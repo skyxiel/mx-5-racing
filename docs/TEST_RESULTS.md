@@ -3,6 +3,40 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-21: Phase 2 Stage A, KL-047 fix F-1 (ADR-036.1; session phase2-fixes)
+| Command | Result |
+|---|---|
+| `dotnet test Mx5Racing.sln` before | 183 tests: 178 pass, 5 known FAIL (T-NUM-11, T-STR-7, T-NUM-9 ×2, CT-2) |
+| `dotnet test Mx5Racing.sln` after | **187 tests: 181 pass, 6 FAIL**: the same 5 known + **R-047-1 (new, fails its proposed bound, see below)** |
+| Godot `--build-solutions` / `-- --selftest` | build OK; `SELFTEST PASSED (0 failures)` |
+
+**New tests** (`LowSpeedStabilityTests.cs`, thresholds from KL-047_Investigation §7):
+| Id | Result |
+|---|---|
+| R-047-1 replication, road, K = 10, raw wheel-speed slip | **FAIL**: HP rms 0.274 rad/s (bound 0.25 proposed; before 1.61), 0 backward spins (before: 14 with ζ_ls 0), dominant 17.5 Hz amp 0.17 rad/s. With the κ′ driver: 0.13. Bound is the director's decision; not tuned. |
+| R-047-2 free decay ζ(V) 0.25–20 m/s, rear, clutch decoupled | PASS: ζ_sim 0.54–0.78 (min was 0.072 at 3 m/s); sim vs discrete oracle +1.3…+2.2 % (bound 15 %) |
+| R-047-3 steady-state Fx invariance at 5/15/30 m/s | PASS: worst relative difference 4.2e-12 (bound 1e-9) |
+| R-047-4 higher-speed behaviour | reported below (no in-test pre-fix model exists to compare against) |
+| R-047-5 P2 §8.2 open-loop set, both bases | PASS: 0 backward spins except stall runs (exempt, now detected per tick); HP max < 1 rad/s except road start-from-rest (1.09 rad/s, the 5 Hz launch-wheelspin trend; was 1.93; report only) |
+
+**Before / after (stock outputs that moved, all from the F-1 model change):**
+| Output | Before | After | Change |
+|---|---|---|---|
+| CT-1 Cup best 0–60 (5500 rpm) | 6.501 s | 6.500 s | −0.02 % |
+| RT-1 trap | 102.46 mph | 102.45 mph | −0.01 % |
+| RT-3 ET (rollout) | 14.562 s | 14.594 s | +0.22 % |
+| RT-2 best 0–60 (2500 rpm, rollout) | 6.469 s | 6.504 s | **+0.54 %** (R-047-4 asked ≤ 0.5 %; now just outside the ±10 % stage-1a band of 5.9 s; report-only test) |
+| RT-4 60–0 | 45.37 m (ratio 1.330) | 44.80 m (1.314) | −1.26 % |
+| CT-2 top speed | 67.91 m/s | 67.90 m/s | — |
+| T-NUM-2 braking error @1/1920 | 0.0092 % | 0.0091 % | — |
+| T-NUM-6 energy residual @1/1920 | 0.152 % | 0.042 % | better |
+| T-NUM-9 Cup pedal 0.5 rock-back / wheel roll-back | 20.45 / 5.69 mm | 20.40 / 5.59 mm | small |
+| T-NUM-11 vs continuous oracle @1/1920 | ζ +9.6 % (old oracle) | ω_d −3.5 %, ζ +1.9 % (new oracle, AR(2)); vs implicit-Euler prediction ζ −0.07 % | still FAIL (KL-020, numerical) |
+| State hashes (determinism tests) | e.g. 83353F8CDAA60E72 | C9CEFD395341B57E | expected: model change; determinism tests still pass |
+
+**Expectation changes:** T-NUM-11 oracle re-derived for the new model and measured by AR(2) (ADR-036.1; tolerance unchanged). H1 / R-047-2 AR(2) window limited to 4 envelope time constants (measurement only; tolerance unchanged). `Brk_60_0_Matrix_ReportOnly` RT-4 pin moved 45.3–45.45 → 44.75–44.85 m (ADR-036.1). First attempt without Vehicle.cs step 6a broke T-NUM-2 braking (0.21 % > 0.1 %, splitting bias c_xd a dt); fixed by giving the body the damper at the solved tread rate, not by changing the bound.
+
+
 ## 2026-12-20: Stage 1 road test (sub-session stage1-roadtest; road_test_reference.md §5)
 | Command | Result |
 |---|---|

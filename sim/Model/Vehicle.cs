@@ -419,6 +419,21 @@ public sealed class Vehicle
         d.LsdTorque = lsd.Lambda;
         for (int i = 0; i < 4; i++) d.BrakeTorque[i] = brakes[i].Lambda;
 
+        // 6a. Carcass damper force seen by the body (ADR-036.1): the damper term at the SOLVED tread rate,
+        // c_xd sigma (kappa'_{k+1} - kappa'_k)/dt = start value + c_xd (R dOmega - |V_cx| dkappa'), instead of the
+        // start-of-step value. The body speed is updated after the wheel block, so the start-of-step value carries a slip
+        // speed jump of a dt every substep (first-order bias c_xd a dt; T-NUM-2 braking 0.009 % -> 0.21 % without this).
+        // Zero in steady state like the damper itself; not applied when the force was scaled back to the friction limit.
+        var fxBody = new double[4];
+        for (int i = 0; i < 4; i++)
+        {
+            fxBody[i] = wk[i].F.Fx;
+            if (wk[i].F.ScaledBack || fn[i] <= 0) continue;
+            var ts = sp.TyreAt(i);
+            double cxd = wk[i].F.DFxDOmega / ts.RollingRadiusM;
+            fxBody[i] += wk[i].F.DFxDOmega * (xNew[i] - blk.X[i]) - cxd * Math.Abs(wk[i].Vcx) * (kNew[i] - blk.Kappa[i]);
+        }
+
         // 6. Assemble body forces and moments (step k).
         var fE = new Vec3(0, 0, -sp.MassKg * g) + tl.ForceE;
         var mB = tl.MomentB;
@@ -432,7 +447,7 @@ public sealed class Vehicle
         double pNc = tl.ForceE.Dot(s.VelocityE) + tl.MomentB.Dot(wB);
         for (int i = 0; i < 4; i++)
         {
-            var fi = nG[i] * fn[i] + xw[i] * wk[i].F.Fx + yw[i] * wk[i].F.Fy;
+            var fi = nG[i] * fn[i] + xw[i] * fxBody[i] + yw[i] * wk[i].F.Fy;
             if (anchor)
             {
                 var dxy = new Vec3(P[i].X - s.AnchorPoints[i].X, P[i].Y - s.AnchorPoints[i].Y, 0);
@@ -452,7 +467,7 @@ public sealed class Vehicle
         d.TestAnchorActive = anchor;
 
         // Wheel/engine side power at step k: tyre reaction, rolling resistance, engine, friction pairs, efficiency loss.
-        for (int i = 0; i < 4; i++) pNc += s.WheelSpin[i] * (-reW[i] * wk[i].F.Fx + wk[i].F.My);
+        for (int i = 0; i < 4; i++) pNc += s.WheelSpin[i] * (-reW[i] * fxBody[i] + wk[i].F.My);
         pNc += WorkOfPairs(brakes, lsd, clutch, s, pathOpen, te, etaS, ratio, tCl, omegaE, omegaM, eta);
 
         // 7a. Semi-implicit Euler for the body.

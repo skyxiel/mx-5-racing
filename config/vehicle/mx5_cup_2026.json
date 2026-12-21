@@ -2034,7 +2034,16 @@
         "ref": null,
         "url": null,
         "confidence": "medium",
-        "notes": "Numerical treatment."
+        "notes": "Numerical treatment. Since ADR-036.1 it applies to the lateral direction only; longitudinal uses carcass_damping_ratio_long."
+      },
+      "carcass_damping_ratio_long": {
+        "value": 0.5,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": "RR-027",
+        "url": null,
+        "confidence": "low",
+        "notes": "Longitudinal carcass/tread damping ratio zeta_c of the wheel+tread mode, a damper in parallel with the tread spring acting on sigma dkappa'/dt; does not fade with speed and is zero in steady state (ADR-036.1, fix F-1 for KL-047, docs/phase2/KL-047_Investigation.md §5). 0.5 reuses the old low_speed_damping_ratio so standstill behaviour is unchanged; it is not a sourced value. Source needed: Pacejka transient / rigid-ring chapters (RR-027, not read). Order needed against an aggressive slip driver: >= 0.3 (investigation §3.4). RR register: 2026-12-21 additions."
       },
       "rolling_resistance_smoothing_speed": {
         "value": 0.1,

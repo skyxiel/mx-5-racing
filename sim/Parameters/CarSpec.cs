@@ -73,6 +73,8 @@ public sealed record TyreSpec
     public double RelaxationLengthLatM { get; init; }
     public double LowSpeedBlendSpeedMs { get; init; }
     public double LowSpeedDampingRatio { get; init; }
+    /// <summary>Longitudinal carcass/tread damping ratio zeta_c on sigma dkappa'/dt, non-fading (ADR-036.1; ASSUMED). [-]</summary>
+    public double CarcassDampingRatioLong { get; init; }
     public double RollingResistanceCoeff { get; init; }
     public double RollingResistanceSmoothingSpeedMs { get; init; }
     public double WheelSpinInertiaKgM2 { get; init; }

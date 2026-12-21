@@ -10,11 +10,11 @@ public struct TyreForces
     public double Fx, Fy;
     /// <summary>Aligning moment about z_W. [N m]</summary>
     public double Mz;
-    /// <summary>dFx/dkappa' at the evaluated state (MF part only, before any scale-back). [N]</summary>
+    /// <summary>dFx/dkappa' at the evaluated state (MF part plus the carcass damping -c_xd |V_cx|, before any scale-back). [N]</summary>
     public double DFxDKappa;
     /// <summary>dFx/dq' (combined-slip coupling). [N]</summary>
     public double DFxDQ;
-    /// <summary>dFx/dOmega from the low-speed damping term: c_x w R_e. [N s/rad]</summary>
+    /// <summary>dFx/dOmega from the carcass damping term: c_xd R_e (ADR-036.1). [N s/rad]</summary>
     public double DFxDOmega;
     /// <summary>Rolling-resistance moment about y_W (opposes rolling). [N m]</summary>
     public double My;
@@ -188,19 +188,27 @@ public sealed class Mx5T1(TyreSpec spec)
         double trail = t0 * Math.Max(0.0, 1.0 - Math.Abs(q) / tanAlphaSl);
         double mz = -trail * fy;
 
-        // Low-speed damping (tyres.md §4.7): numerical, below v_low only.
-        double w = 1.0 - SmoothStep(0.0, s.LowSpeedBlendSpeedMs, Math.Abs(vcx));
-        double dFxDOmega = 0;
-        if (w > 0)
+        // Longitudinal carcass/tread damping (ADR-036.1, KL-047 fix F-1): a damper in parallel with the tread spring,
+        // F = c_xd sigma dkappa'/dt = c_xd (Omega R_e - V_cx - |V_cx| kappa'). It does not fade with speed and is zero
+        // in steady state (dkappa'/dt = 0), so the force-slip curve and steady wheelspin are unchanged. With V = 0 it is
+        // the old low-speed term with w = 1. Slopes: dF/dOmega = c_xd R_e, dF/dkappa' = -c_xd |V_cx|.
+        double dFxDOmega;
         {
             double iw = s.WheelSpinInertiaKgM2, re = s.RollingRadiusM;
             double wnx = re * Math.Sqrt(kx / (s.RelaxationLengthLongM * iw));
-            double cxd = 2.0 * s.LowSpeedDampingRatio * wnx * iw / (re * re);
+            double cxd = 2.0 * s.CarcassDampingRatioLong * wnx * iw / (re * re);
+            fx += -cxd * (vsx + Math.Abs(vcx) * kappa);
+            dFxDOmega = cxd * re;
+            dFxDk -= cxd * Math.Abs(vcx);
+        }
+
+        // Lateral low-speed damping (tyres.md §4.7): numerical, below v_low only (unchanged by ADR-036.1).
+        double w = 1.0 - SmoothStep(0.0, s.LowSpeedBlendSpeedMs, Math.Abs(vcx));
+        if (w > 0)
+        {
             double wny = Math.Sqrt(ky / (s.RelaxationLengthLatM * cornerMassKg));
             double cyd = 2.0 * s.LowSpeedDampingRatio * wny * cornerMassKg;
-            fx += -cxd * vsx * w;
             fy += -cyd * vcy * w;
-            dFxDOmega = cxd * w * re; // d(-cxd (vcx - Omega re) w)/dOmega
         }
 
         // Scale back to the friction limit (tyres.md §4.5, §4.7).

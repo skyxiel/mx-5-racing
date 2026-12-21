@@ -124,6 +124,7 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 - **What:** the linearly implicit block update damps the wheel-spin/lagged-slip mode more than the continuous model: T-NUM-11 measures ζ +21.8 % (0.254 → 0.310) and ω_d −1.5 % at 1/960 s; +10.4 % at 1/1920 s, +4.5 % at 1/3840 s (first order, as implicit Euler predicts).
 - **Impact:** wheel-speed oscillations after brake/throttle steps die out faster than they should; tyre/drivetrain feel slightly over-damped.
 - **Plan:** director/simulation-engineer decide: accept with a looser T-NUM-11 bound, or dt = 1/1920 s (fallback, §2.1; ≈ 2× cost, still ≈ 6 % of one core).
+- **2026-12-21 (ADR-036.1):** T-NUM-11's oracle was re-derived (ζ = ζ_c + V/(2σω_n) = 0.747 at 20 m/s) and the measurement changed to an AR(2) fit over 4 envelope time constants (zero-crossing/peak counting cannot measure ζ ≈ 0.75). The sim matches the linearly-implicit-Euler prediction (ζ −0.07 %, ω_d +1.6 %); against the continuous oracle it is ω_d −3.5 %, ζ +1.9 % at 1/1920 s, −1.1 %/+1.1 % at 1/3840 s (first order). Still FAIL against the 1 % bound: numerical, not a model error.
 
 ### KL-021 Low-speed tread-deflection limit (numerical treatment, not in the spec): PENDING-APPROVAL
 - **What:** after every substep |κ′| ≤ μx F_N/(K_x w) and |q′| ≤ μy F_N/(K_y w) (setting `tyre_low_speed_deflection_limit` in `config/sim/sim_settings.json`). Without it a locked wheel stopped with κ′ = −1 stored, and the stored force then pushed the car backwards at up to 1.1 m/s.
@@ -266,10 +267,11 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 - **Impact:** CT-2 **fails** its real-car bound (solo top speed 67.9 m/s, limiter-bound, against ≤ 65.3 m/s). RT-1 trap is 102.5 mph against 94.1–97.0 (fails ±5 %). 0–60 is ≈ 0.15 s too quick. With a diagnostic test-only drag load at CdA 0.7, CT-2 gives 64.1 m/s and RT-1 95.95 mph.
 - **Plan:** P-RT-1 (road_test_results.md §4): drag model reading the DB keys; the road CdA needs a source.
 
-### KL-047 Low-speed wheel/tyre oscillation while the clutch slips: OPEN
+### KL-047 Low-speed wheel/tyre oscillation while the clutch slips: MODEL CAUSE FIXED (ADR-036.1, 2026-12-21); residual driver effect OPEN
 - **What:** below ≈ 3 m/s, with the clutch slipping (engine inertia decoupled), the driven wheels' spin oscillates at ≈ 15 Hz between ≈ 0 and 20 rad/s when the drive torque is modulated (seen with a throttle-feathering launch driver, road base). The lagged slip can still drive forward while a wheel briefly turns backwards. The wheel + tyre-carcass torsional mode is lightly damped at low speed.
 - **Impact:** no launch or traction controller can be built on the slip signal at walking pace. Full-throttle launches are not affected visibly (the tyres saturate). The headless slip-limited driver was dropped for this reason.
 - **Plan:** P-RT-2: tyre-engineer / simulation-engineer to analyse the low-speed tyre transient (relates to KL-001, KL-021).
+- **2026-12-21 (ADR-036.1, fix F-1):** the faded longitudinal low-speed damping is replaced by a non-fading carcass damper on the tread deflection rate (`tyre.carcass_damping_ratio_long` 0.5, ASSUMED). The wheel+tread mode now has ζ ≥ 0.54 at every speed (valley was 0.072 at 3 m/s), and the sim matches the discrete oracle within 2.2 % (R-047-2). Open-loop set: no backward spin except stalls (R-047-5). Replication with the raw wheel-speed slip driver (K = 10): HP rms 1.61 → 0.274 rad/s, 0 backward spins, but a small 17.5 Hz driver-loop residual remains (amp 0.17 rad/s), so R-047-1's proposed 0.25 rad/s bound is **not met**. With the lagged-slip (κ′) driver the HP rms is 0.13 rad/s (launch transient only). Residual = controller design (F-2: drivers use κ′ or a filtered wheel speed); director to decide the R-047-1 bound.
 
 ### KL-048 Clutch heat is not modelled: OPEN
 - **What:** the clutch can slip indefinitely. The best Cup launch in the CT-1 sweep (5 500 rpm) slips for 4.6 s and dissipates 270 kJ; 4 000 rpm dissipates 142 kJ and is 0.10 s slower. The real clutch's thermal limit is UNKNOWN.
@@ -291,3 +293,6 @@ The road base's tyre μ is a dev placeholder equal to the Cup slick (RR-059, ADR
 
 ### KL-053 Rear-only tyre change: no balance direction check: OPEN
 A tyre component scales peak μ and peak slip only (stiffness not scaled, no data). On the rear axle alone it barely changes the linear-range balance, and the stock car is front-limited, so neither peak a_y nor step-steer yaw rate moved in T-MOD-TYRE-1 (0.882 → 0.884 g; 0.2035 → 0.2034 rad/s). The per-axle mechanics are verified exactly (targets, other axle unchanged); a near-limit balance metric is a director decision.
+
+### KL-054 Longitudinal carcass damping ratio is ASSUMED: OPEN (ADR-036.1)
+`tyre.carcass_damping_ratio_long` = 0.5 reuses the old low-speed ratio; no source has been read (RR-027 candidate, not read). It sets the wheel+tread mode damping (ζ 0.54–0.78 from 0 to 20 m/s) and above ≈ 10 m/s it adds a lead (τ_d = 2ζ_c/ω_n ≈ 7.8 ms) to longitudinal force build-up, so it affects transients and FFB, not steady-state forces (R-047-3: identical within 4e-12). The body sees the damper at the solved tread rate (Vehicle.cs step 6a) to avoid a first-order splitting bias. The lateral low-speed damping still fades over 0–3 m/s (unchanged; lateral F-1 to be decided separately).

@@ -1,6 +1,20 @@
 # Development log
 
 
+## 2026-12-21: Phase 2 Stage A, KL-047 fix F-1 (session phase2-fixes; ADR-036.1)
+**Done**
+- `Mx5T1.cs`: the longitudinal low-speed damping (faded over 0–3 m/s) is replaced by a non-fading carcass damper F = c_xd(ΩR − V − |V|κ′) = c_xd σκ̇′; slopes into DFxDOmega and DFxDKappa. Lateral low-speed damping unchanged.
+- New DB key `tyre.carcass_damping_ratio_long` 0.5 ASSUMED (both bases), with VEHICLE_SPECIFICATION and RESEARCH_REGISTER entries (technical-researcher role, approved by ADR-036.1).
+- `Vehicle.cs` step 6a: the body uses the damper at the solved tread rate. Without it, the body speed update after the wheel block gave a first-order bias c_xd·a·dt (T-NUM-2 braking 0.21 %).
+- Tests R-047-1/2/3/5; T-NUM-11 oracle re-derived; RT-4 pin moved.
+
+**Learned / decided**
+- The model part of KL-047 is fixed (no damping valley; sim = discrete oracle within 2 %). With an unfiltered wheel-speed slip driver a small 17.5 Hz residual remains, a controller effect (F-2).
+- Measuring heavily damped modes needs a short fit window; the old 0.3 s window was dominated by the slow speed trend.
+
+**Next**: Stage B (EBD).
+
+
 ## 2026-12-20: Stage 1 road-test checks and standing-start diagnosis (sub-session stage1-roadtest)
 **Done**
 - Road-test harness in `sim/Headless/`: `RoadTest.cs` (optional `road_test` block in scenario files; launch driver that holds the launch rpm by clutch slip until lock-up; shift at an rpm or on the limiter; 1-ft rollout, trap speed, clutch heat, per-tick samples; a test-only diagnostic drag load), `RoadTestSuite.cs` (launch sweep, best run, base spec via the garage), `PointMassLaunch.cs` (independent M2 hand calc). The runner prints the sweep and writes traces when a scenario has a `road_test` block.

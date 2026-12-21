@@ -250,6 +250,7 @@ public static class CarSpecAssembler
         RelaxationLengthLatM = p.Scalar("tyre.relaxation_length_lat"),
         LowSpeedBlendSpeedMs = p.Scalar("tyre.low_speed_blend_speed"),
         LowSpeedDampingRatio = p.Scalar("tyre.low_speed_damping_ratio"),
+        CarcassDampingRatioLong = p.Scalar("tyre.carcass_damping_ratio_long"),
         RollingResistanceCoeff = p.Scalar("tyre.rolling_resistance_coeff"),
         RollingResistanceSmoothingSpeedMs = p.Scalar("tyre.rolling_resistance_smoothing_speed"),
         WheelSpinInertiaKgM2 = p.Scalar("tyre.wheel_spin_inertia"),

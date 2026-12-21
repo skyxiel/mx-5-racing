@@ -201,7 +201,8 @@ public class BrakingInvestigationTests(ITestOutputHelper output)
             File.WriteAllText(Path.Combine(dir, "matrix.json"), json);
         }
         // Consistency with the recorded RT-4 baseline (Regression_Baseline §5): the matrix base case IS RT-4.
-        Assert.InRange(runs[0].DistM, 45.3, 45.45);
+        // Re-pinned by ADR-036.1 (KL-047 carcass damping): RT-4 45.37 -> 44.80 m (TEST_RESULTS 2026-12-21, stage A).
+        Assert.InRange(runs[0].DistM, 44.75, 44.85);
     }
 
     // =================================================================================================================

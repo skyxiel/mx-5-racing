@@ -253,7 +253,8 @@ Every force target is a dev placeholder until calibration C1 (`docs/research/tyr
 | `relaxation_length_long` | 0.3 | m | ESTIMATED | RR-027, RR-022 | low | Rule of thumb sigma ~ wheel radius (passenger tyres; race tyres likely shorter). Via RR-022 until the RR-027 page is cited. **G-10** |
 | `relaxation_length_lat` | 0.3 | m | ESTIMATED | RR-027, RR-022 | low | As above. **G-10** |
 | `low_speed_blend_speed` | 3 | m/s | ASSUMED | — | medium | Numerical treatment (tyres.md §4.7; ADR-026). |
-| `low_speed_damping_ratio` | 0.5 | none | ASSUMED | — | medium | Numerical treatment. |
+| `low_speed_damping_ratio` | 0.5 | none | ASSUMED | — | medium | Numerical treatment. Lateral only since ADR-036.1. |
+| `carcass_damping_ratio_long` | 0.5 | none | ASSUMED | RR-027 (not read) | low | Longitudinal carcass/tread damper on σκ̇′, non-fading, zero in steady state (ADR-036.1, KL-047 fix F-1). 0.5 reuses the old low-speed ratio; source needed. KL-054. **G-10** |
 | `rolling_resistance_smoothing_speed` | 0.1 | m/s | ASSUMED | — | medium | Numerical treatment. |
 | `rolling_resistance_coeff` | 0.012 | none | ESTIMATED | RR-100, RR-029 | low | Car tyres 0.0062-0.015, ordinary car tyres on concrete 0.010-0.015 (RR-100); race compound and low pressure push up: range 0.010-0.020. Constant with speed (ASSUMED) until RR-029 is read. Was a stage-1 TEST-VALUE (0). docs/research/stage1_test_values_research.md §6; ADR-032. **G-10** |
 | `vertical_stiffness` | — | N/m | UNKNOWN | — | low | Blocks the sim: needs a value before Phase 3. **G-10** |
