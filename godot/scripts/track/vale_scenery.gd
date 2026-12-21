@@ -52,12 +52,13 @@ func build(roads: ValeRoads, sim: Node, world: Dictionary, obstacles: RefCounted
 					if not _grass(sim, p, left * side) or Vector2(p.x, p.z).distance_to(garage_g) < 70.0:
 						continue
 					p.y = sim.FieldHeightAt(p) - 0.1
-					var kind := "conifer" if rng.randf() < 0.35 else "round"
+					var roll := rng.randf()
+					var kind := "conifer" if roll < 0.3 else ("round" if roll < 0.62 else ("poplar" if roll < 0.76 else ("birch" if roll < 0.88 else "bush")))
 					var s := rng.randf_range(0.75, 1.35)
 					var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.2), s)), p)
 					_add(chunks, p, kind, xf, Color.from_hsv(rng.randf_range(0.22, 0.32), rng.randf_range(0.5, 0.8), rng.randf_range(0.75, 1.1)))
-					if obstacles != null:
-						obstacles.AddTree(p, s)
+					if obstacles != null and kind != "bush":
+						obstacles.AddTree(p, s * (0.7 if kind == "birch" else 1.0))
 			if hedges and i % HEDGE_STEP == 0:
 				for side: float in [-1.0, 1.0]:
 					var off2 := w[i] * 0.5 + 4.0
@@ -69,7 +70,9 @@ func build(roads: ValeRoads, sim: Node, world: Dictionary, obstacles: RefCounted
 					_add(chunks, q, "hedge", xf2, Color(1, 1, 1))
 					if obstacles != null:
 						obstacles.AddHedge(q, atan2(-t.x, -t.z), 3.15)
-	var meshes := {"round": _tree_mesh(false), "conifer": _tree_mesh(true), "hedge": _hedge_mesh()}
+	var meshes := {"hedge": _hedge_mesh()}
+	for k: String in ["round", "conifer", "poplar", "birch", "bush"]:
+		meshes[k] = _tree_mesh(k)
 	for key: Vector2i in chunks:
 		var c: Dictionary = chunks[key]
 		for kind: String in c:
@@ -113,34 +116,43 @@ static func _add(chunks: Dictionary, p: Vector3, kind: String, xf: Transform3D, 
 	(c[kind] as Array).append([xf, col])
 
 
-## One-surface tree: trunk + crown with vertex colours (the instance colour tints it).
-static func _tree_mesh(conifer: bool) -> ArrayMesh:
+## One-surface tree per kind: trunk + crown blobs with vertex colours (the instance colour tints it). Several
+## offset blobs / tiers give a broken silhouette instead of a single sphere or cone.
+static func _tree_mesh(kind: String) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.18
-	trunk.bottom_radius = 0.28
-	trunk.height = 3.0
-	trunk.radial_segments = 6
-	trunk.rings = 1
-	trunk.cap_top = false
-	trunk.cap_bottom = false
-	_append(st, trunk, Transform3D(Basis(), Vector3(0, 1.5, 0)), Color(0.45, 0.36, 0.28))
-	if conifer:
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.0
-		cone.bottom_radius = 2.6
-		cone.height = 7.5
-		cone.radial_segments = 8
-		cone.rings = 1
-		_append(st, cone, Transform3D(Basis(), Vector3(0, 5.6, 0)), Color(0.55, 0.75, 0.55))
-	else:
-		var crown := SphereMesh.new()
-		crown.radius = 3.0
-		crown.height = 5.4
-		crown.radial_segments = 9
-		crown.rings = 5
-		_append(st, crown, Transform3D(Basis(), Vector3(0, 5.2, 0)), Color(0.7, 0.85, 0.6))
+	var bark := Color(0.45, 0.36, 0.28)
+	var leaf := Color(0.7, 0.85, 0.6)
+	match kind:
+		"conifer":
+			_trunk(st, 0.22, 0.13, 3.0, bark)
+			for k in 3:   # three tiers, each narrower and higher
+				var cone := CylinderMesh.new()
+				cone.top_radius = 0.0
+				cone.bottom_radius = 2.7 - 0.7 * k
+				cone.height = 4.2 - 0.6 * k
+				cone.radial_segments = 9
+				cone.rings = 1
+				_append(st, cone, Transform3D(Basis(Vector3.UP, 0.6 * k), Vector3(0, 3.6 + 2.2 * k, 0)), Color(0.5, 0.7, 0.52).darkened(0.08 * k))
+		"poplar":
+			_trunk(st, 0.2, 0.12, 3.0, bark)
+			_blob(st, Vector3(0, 7.4, 0), Vector3(1.3, 4.6, 1.3), leaf.darkened(0.05))
+			_blob(st, Vector3(0.3, 10.6, 0.2), Vector3(0.9, 2.2, 0.9), leaf)
+		"birch":
+			_trunk(st, 0.16, 0.08, 6.0, Color(0.86, 0.85, 0.8))
+			_blob(st, Vector3(0.3, 6.2, 0), Vector3(2.0, 2.4, 1.8), leaf.lightened(0.1))
+			_blob(st, Vector3(-0.8, 5.0, 0.6), Vector3(1.4, 1.5, 1.3), leaf.lightened(0.05))
+			_blob(st, Vector3(0.5, 7.8, -0.4), Vector3(1.2, 1.3, 1.2), leaf.lightened(0.15))
+		"bush":
+			_blob(st, Vector3(0, 0.8, 0), Vector3(1.6, 1.1, 1.4), leaf.darkened(0.1))
+			_blob(st, Vector3(1.1, 0.6, 0.4), Vector3(1.0, 0.8, 1.0), leaf.darkened(0.05))
+			_blob(st, Vector3(-0.9, 0.6, -0.5), Vector3(1.1, 0.8, 0.9), leaf.darkened(0.15))
+		_:   # round broadleaf: main crown + side lobes
+			_trunk(st, 0.28, 0.16, 3.4, bark)
+			_blob(st, Vector3(0, 5.4, 0), Vector3(2.9, 2.5, 2.7), leaf)
+			_blob(st, Vector3(1.8, 4.6, 0.6), Vector3(1.8, 1.6, 1.7), leaf.darkened(0.06))
+			_blob(st, Vector3(-1.5, 4.9, -1.0), Vector3(1.9, 1.7, 1.8), leaf.darkened(0.1))
+			_blob(st, Vector3(0.3, 7.0, 0.8), Vector3(1.7, 1.4, 1.6), leaf.lightened(0.08))
 	st.generate_normals()
 	var mesh := st.commit()
 	var mat := StandardMaterial3D.new()
@@ -149,6 +161,28 @@ static func _tree_mesh(conifer: bool) -> ArrayMesh:
 	mat.roughness = 0.95
 	mesh.surface_set_material(0, mat)
 	return mesh
+
+
+static func _trunk(st: SurfaceTool, r0: float, r1: float, h: float, col: Color) -> void:
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = r1
+	trunk.bottom_radius = r0
+	trunk.height = h
+	trunk.radial_segments = 6
+	trunk.rings = 1
+	trunk.cap_top = false
+	trunk.cap_bottom = false
+	_append(st, trunk, Transform3D(Basis(), Vector3(0, h * 0.5, 0)), col)
+
+
+## Ellipsoid blob (low-poly sphere scaled per axis).
+static func _blob(st: SurfaceTool, at: Vector3, size: Vector3, col: Color) -> void:
+	var s := SphereMesh.new()
+	s.radius = 1.0
+	s.height = 2.0
+	s.radial_segments = 8
+	s.rings = 4
+	_append(st, s, Transform3D(Basis().scaled(size), at), col)
 
 
 static func _hedge_mesh() -> ArrayMesh:

@@ -225,12 +225,14 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 - **What:** off the roads the ground is the EA 1 m DTM, with road cut/fill faded over 25 m. Natural slopes reach 214 % near the site boundary and old quarries (not smoothed, no walls). No trees, fences, ditches or barriers; buildings are plain boxes with no collision.
 - **Impact:** a car can drive anywhere, including up steep banks and through buildings.
 - **Plan:** collision volumes and boundary fence in a later Vale pass.
+- **Update 2026-12-21 (map pass):** buildings and the garage now stop the car (KL-044 interim contact). Sheds have a plinth, palette cladding and a low-pitch roof. No boundary fence yet; steep natural banks remain.
 
 ### KL-040 Vale render cost: terrain triangles: CLOSED 2026-12-20
 - **What:** terrain is 1 m data drawn at 2 m in 128 m chunks (near LOD within 650 m) plus an 8 m far LOD with skirts: 2.68 M triangles built, ~0.5 M drawn per frame, 206 draw calls. Measured 75 fps vsync-locked (13.3 ms) at 1600×900 on the owner's PC (RX 6600); the process step is 9.75 ms (cause not profiled; the world itself has no per-frame work beyond two trigger checks).
 - **Impact:** fine on a mid PC; weaker GPUs may need a smaller near radius. The 19 MB ground file loads in ~4.6 s.
 - **Plan:** shader-based terrain/clipmap if load time or memory matters.
 - **Closed 2026-12-20 (ui-menus):** the 9.75 ms "process" figure is the vsync wait inside the engine's process monitor. With vsync off Vale runs at ~413 fps (2.42 ms frame) with trees, 478 draw calls; the drive scene's own `_process` is 0.11 ms. Load is mesh building (~4.5 s), not file reading (~0.03 s).
+- **Update 2026-12-21 (map pass, vsync off, 1600×900, owner's PC, `--perf`):** time-trial start chase view 2.42 → 2.51 ms (421 k → 619 k primitives, 339 → 348 draw calls); garage spawn 3.69 → 4.43 ms (767 k → 1.05 M primitives, 470 → 525 draws). Cost is the multi-blob trees (5 kinds, ~250–350 triangles each) and kerb/paint meshes.
 
 ### KL-041 Garage tyres on the road base: grip order not meaningful yet: OPEN
 - **What:** garage tyre ratios (garage_tyres_and_mods.md §1.3) multiply a reference tyre's μ. R-compound and 200TW are defined against the Cup slick, whose μ is the ASSUMED dev placeholder 1.0; the road base's OE summer tyre is its own placeholder 1.0. So on the road base the 200TW gives μ 0.92/0.93 and the OE road tyre 1.0, an inverted order. Winter is consistent (× OE tyre).

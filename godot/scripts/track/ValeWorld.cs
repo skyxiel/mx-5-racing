@@ -758,9 +758,15 @@ public partial class ValeWorld : Node3D
     {
         var node = new Node3D { Name = "Sheds" };
         AddChild(node);
-        var mat = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.57f, 0.55f), Roughness = 0.9f };
+        // Industrial sheds: cladding colour from a small palette, dark plinth, low-pitch roof with a slight overhang.
+        Color[] cladding = { new(0.55f, 0.57f, 0.55f), new(0.62f, 0.6f, 0.55f), new(0.42f, 0.5f, 0.55f), new(0.6f, 0.62f, 0.64f), new(0.5f, 0.45f, 0.4f) };
+        var mats = Array.ConvertAll(cladding, c => new StandardMaterial3D { AlbedoColor = c, Roughness = 0.85f });
+        var roofMat = new StandardMaterial3D { AlbedoColor = new Color(0.27f, 0.29f, 0.31f), Roughness = 0.7f, MetallicSpecular = 0.3f };
+        var plinthMat = new StandardMaterial3D { AlbedoColor = new Color(0.33f, 0.33f, 0.32f), Roughness = 0.95f };
+        int bi = 0;
         foreach (Godot.Collections.Dictionary b in _world["buildings"].AsGodotArray())
         {
+            var mat = mats[bi++ % mats.Length];
             Vector2 c = V2(b["centre_xy"]);
             float yaw = (float)(double)b["yaw_rad"], l = (float)(double)b["length_m"], w = (float)(double)b["width_m"];
             Vector2 u = new(Mathf.Cos(yaw), Mathf.Sin(yaw)), v = new(-u.Y, u.X);
@@ -772,7 +778,16 @@ public partial class ValeWorld : Node3D
             mi.Position = G(c.X, c.Y, lo - 1f + height / 2);
             mi.Rotation = new Vector3(0, yaw, 0);
             node.AddChild(mi);
-            TriangleCount += 12;
+            var plinth = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(w + 0.1f, 1.0f + (hi - lo), l + 0.1f) }, MaterialOverride = plinthMat };
+            plinth.Position = G(c.X, c.Y, lo - 1f + (1.0f + hi - lo) / 2 + 0.6f);
+            plinth.Rotation = mi.Rotation;
+            node.AddChild(plinth);
+            float pitch = Math.Min(2.5f, 0.12f * w);
+            var roof = new MeshInstance3D { Mesh = new PrismMesh { Size = new Vector3(w + 0.8f, pitch, l + 0.8f) }, MaterialOverride = roofMat };
+            roof.Position = G(c.X, c.Y, lo - 1f + height + pitch / 2);
+            roof.Rotation = mi.Rotation;
+            node.AddChild(roof);
+            TriangleCount += 12 + 12 + 8;
             Obstacles.AddBoxIso(c.X, c.Y, yaw, l / 2, w / 2);
         }
     }

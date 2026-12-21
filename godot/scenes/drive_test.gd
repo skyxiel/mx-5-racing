@@ -968,6 +968,8 @@ func _top_camera(spec: String) -> void:
 
 ## Dev: `-- --perf` prints frame time, our own script time and draw calls after 5 s of rendering.
 func _print_perf() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)   # dev measurement only; settings untouched
+	Engine.max_fps = 0
 	await get_tree().create_timer(5.0).timeout
 	var prims := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
 	var draws := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
