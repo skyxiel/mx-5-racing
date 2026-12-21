@@ -307,3 +307,22 @@ The rear limit is R_e |F_x0,rear(κ̄′_front)|: rear slip never above front sl
 
 ### KL-056 ABS is an idealised slip regulator: OPEN (ADR-036.2 stage D)
 Road car only. The brake torque is capped at R_e |F_x0(κ_t)| at the wheel's load and surface, κ_t = 0.8 × peak slip (ASSUMED). There is no valve cycling, wheel-speed filtering or pressure dynamics, so it is close to the ideal stop (+2.3 %): an upper bound on real ABS. Pure-slip force: cornering is not deducted. Real Mazda calibration UNKNOWN. Cup ABS off (race-trim status UNKNOWN). Same 2 m/s cut-out as EBD.
+
+### KL-057 No unsprung mass DOF; Stage E BLOCKED on tyre vertical data: OPEN (ADR-036, director 2026-12-21)
+- **What:** each corner is one massless spring–damper. The wheel has no vertical mass, so wheel hop, kerb response and tyre-load variation from unsprung mass are absent (PHYSICS_MODEL §7.16, P2 §5.8, task T-16).
+- **Why blocked:** the DOF's behaviour (the wheel-hop mode) is set by the tyre's vertical stiffness and damping. Both are UNKNOWN. The only number (k_t 230 kN/m, range 180–300, numerical_simulation.md §2.1) has no source. Implementing on it would validate nothing, so the director has held Stage E.
+- **Data needed** (tyre-engineer / technical-researcher; register ids, page references):
+  1. `tyre.vertical_stiffness` k_t [N/m] for the Michelin Cup tyre (215/40 R17 or the Cup size) at the race cold/hot pressure. Ideally load–deflection data, or at least a range with a source (RR-027/028 or Michelin data).
+  2. Tyre vertical damping c_t [N·s/m], or a sourced damping ratio of the wheel-hop mode.
+  3. `tyre.wheel_mass` (tyre + wheel), plus hub, brake and upright mass per corner, front/rear, replacing `suspension.unsprung_mass_front/rear` 35 kg (ASSUMED). The Flis/Brembo parts lists may give part masses.
+  4. The share of spring, damper and ARB that counts as unsprung (motion-ratio-weighted link masses), if available.
+- **Hand-calc tests to run once the data exists:**
+  - Quarter-car eigenfrequencies:
+    - Wheel hop f_hop = (1/2π)√((k_w + k_t)/m_u).
+    - Body f_body = (1/2π)√(k_ride/m_s), with k_ride = k_w k_t/(k_w + k_t).
+    - Sim free decay within 2 % per corner, front and rear, at 1/1920 s and 1/7680 s.
+  - Wheel-hop damping: ζ_hop = (c_w + c_t)/(2√((k_w + k_t) m_u)), within 10 %.
+  - Static: tyre deflection F_s/k_t, and ride height and corner loads unchanged within 0.1 % (W-4 still passes).
+  - Step bump (e.g. 20 mm at 20 m/s): peak tyre load and contact loss against the 2-DOF linear oracle. F_N ≥ 0 always, contact ⇔ F_N > 0.
+  - Energy: T-NUM-6 residual first order, and still ≤ 0.1 % at 1/1920 s.
+  - Stock outputs (RT/CT, W-1…W-4, T-NUM-2/9) reported before/after; nothing tuned to targets.
