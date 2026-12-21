@@ -273,7 +273,9 @@ ADR-024: ABS/EBD hardware VERIFIED, modelled active (ASSUMED), calibration UNKNO
 | `rear_disc_diameter` | 11 | in | ASSUMED | RR-005 | medium | Road ND2 value (0.2794 m). |
 | `bias_adjustment` | not permitted; bias is a fixed vehicle property | text | VERIFIED | RR-002 | high | Allowed-adjustments list (v18 p.3) has no bias adjuster; anything not listed is banned (ADR-024). |
 | `abs_hardware` | Mazda OEM 2023 ABS/EBD unit NGY0-43-7A0, SAS module and four ABS wheel-speed sensors required on 2025-MY Cup cars | text | VERIFIED | RR-012 | high | TSB #2026-01-08 (ADR-024). |
-| `abs_active` | modelled active, OEM-like four-channel logic; 'ABS off' switch for testing only | text | ASSUMED | RR-012, RR-002 | medium | ADR-024. Open question for Flis: active in race trim, with which calibration? **G-07** |
+| `abs_active` | not modelled | text | ASSUMED | RR-012, RR-002 | medium | Corrected 2026-12-21 (ADR-036.2): the sim has no ABS. Open question for Flis: active in race trim, with which calibration? |
+| `ebd_enabled` | 1 | none | ASSUMED (Cup) / VERIFIED (road, RR-179) | RR-012, RR-179 | medium | EBD model (ADR-036.2): rear service-brake torque ≤ R_e |F_x0,rear(κ′_front)|; behaviour ASSUMED, calibration UNKNOWN. KL-055 |
+| `ebd_cutout_speed` | 2.0 | m/s | ASSUMED | — | low | EBD off below this contact speed; no source read. KL-055 |
 | `abs_calibration` | — | text | UNKNOWN | — | low | Cup calibration UNKNOWN (ADR-024). **G-07** |
 | `front_disc_diameter` | — | m | UNKNOWN | — | low | 310 mm figure comes from a search excerpt of RR-048 (unreachable page): NOT approved until read (ADR-024). **G-07** |
 | `front_disc_thickness` | — | m | UNKNOWN | — | low | 28 mm from the same excerpt (RR-048): not approved. **G-07** |
@@ -288,7 +290,7 @@ ADR-024: ABS/EBD hardware VERIFIED, modelled active (ASSUMED), calibration UNKNO
 | `max_line_pressure` | — | Pa | UNKNOWN | — | low | p_max at full pedal. The approved torques assume 100 bar (ASSUMED, stage1_test_values_research.md §7). **G-07** |
 | `pedal_ratio_booster_master_cylinder` | — | text | UNKNOWN | — | low | OEM, mechanical functions as delivered (RR-001 3.12.6). **G-07** |
 | `brake_torque_max_front_per_wheel` | 2000 | N*m | ESTIMATED | RR-048, RR-016 | low | T = mu_pad p A_eff r_eff = 0.45 (ASSUMED) x 100 bar (ASSUMED) x 3.449e-3 m^2 (36+30 mm per side, RR-048 excerpt) x 0.128 m (ASSUMED) = 1990 N*m; range 1700-2500. Was a stage-1 TEST-VALUE (1500). docs/research/stage1_test_values_research.md §7; ADR-032. |
-| `brake_torque_max_rear_per_wheel` | 670 | N*m | ASSUMED | ADR-032 | low | CALIBRATION standing in for the road car's EBD (not modelled): effective rear max at full pedal giving bias 0.75 (front-first up to mu ~1.18). Hardware capacity ~1200 N*m (brake_torque_hardware_rear_per_wheel). Remove when EBD/ABS is modelled (ADR-024, ADR-032). Was a stage-1 TEST-VALUE (600). |
+| ~~`brake_torque_max_rear_per_wheel`~~ | ~~670~~ | N*m | RETIRED | ADR-032, ADR-036.2 | — | Calibration standing in for EBD; removed from the DB 2026-12-21. The solver now reads `brake_torque_hardware_rear_per_wheel` (1200, ESTIMATED) behind EBD. |
 | `brake_torque_hardware_rear_per_wheel` | 1200 | N*m | ESTIMATED | RR-099, RR-005 | low | 0.45 (ASSUMED) x 100 bar (ASSUMED) x 2.268e-3 m^2 (38 mm floating, RR-099 excerpt) x 0.118 m (ASSUMED, 280 mm disc) = 1204 N*m. Not read by the stage-1 solver (EBD missing). docs/research/stage1_test_values_research.md §7. |
 | `disc_mass_thermal_properties` | — | text | UNKNOWN | — | low | Not used before Phase 4. **G-07** |
 

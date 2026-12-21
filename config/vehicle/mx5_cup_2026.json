@@ -2159,14 +2159,32 @@
         "confidence": "high",
         "notes": "TSB #2026-01-08 (ADR-024)."
       },
+      "ebd_enabled": {
+        "value": 1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": "RR-012",
+        "url": null,
+        "confidence": "medium",
+        "notes": "2025 Cup: OEM ABS/EBD hardware required (RR-012, VERIFIED); whether EBD is active in race trim is UNKNOWN, assumed active (ADR-036.2). Model: rear service-brake torque limited to R_e |F_x0,rear(kappa'_front)| (rear slip never above front, ASSUMED design rule; calibration UNKNOWN). 1 = on."
+      },
+      "ebd_cutout_speed": {
+        "value": 2.0,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Contact speed below which EBD does not act (wheel-speed sensing near standstill). No source read; order of magnitude only (ADR-036.2). Below it the rear gets pedal x hardware torque."
+      },
       "abs_active": {
-        "value": "modelled active, OEM-like four-channel logic; 'ABS off' switch for testing only",
+        "value": "not modelled",
         "unit": "text",
         "status": "ASSUMED",
         "ref": "RR-012, RR-002",
         "url": "https://flisperformance.com/wp-content/uploads/2026/01/ND2-TSB-2026-01-09-2025-ND.2-PMU-MX-5C-Updates.pdf",
         "confidence": "medium",
-        "notes": "ADR-024. Open question for Flis: active in race trim, with which calibration?",
+        "notes": "Corrected 2026-12-21 (ADR-036.2): the sim has no ABS; the earlier text said modelled active. ADR-024. Open question for Flis: active in race trim, with which calibration?",
         "gap": "G-07"
       },
       "abs_calibration": {
@@ -2307,15 +2325,6 @@
         "confidence": "low",
         "notes": "T = mu_pad p A_eff r_eff = 0.45 (ASSUMED) x 100 bar (ASSUMED) x 3.449e-3 m^2 (36+30 mm per side, RR-048 excerpt) x 0.128 m (ASSUMED) = 1990 N*m; range 1700-2500. Was a stage-1 TEST-VALUE (1500). docs/research/stage1_test_values_research.md §7; ADR-032."
       },
-      "brake_torque_max_rear_per_wheel": {
-        "value": 670,
-        "unit": "N*m",
-        "status": "ASSUMED",
-        "ref": "ADR-032",
-        "url": null,
-        "confidence": "low",
-        "notes": "CALIBRATION standing in for the road car's EBD (not modelled): effective rear max at full pedal giving bias 0.75 (front-first up to mu ~1.18). Hardware capacity ~1200 N*m (brake_torque_hardware_rear_per_wheel). Remove when EBD/ABS is modelled (ADR-024, ADR-032). Was a stage-1 TEST-VALUE (600)."
-      },
       "brake_torque_hardware_rear_per_wheel": {
         "value": 1200,
         "unit": "N*m",
@@ -2323,7 +2332,7 @@
         "ref": "RR-099, RR-005",
         "url": "https://www.autodoc.co.uk/dri/14574565",
         "confidence": "low",
-        "notes": "0.45 (ASSUMED) x 100 bar (ASSUMED) x 2.268e-3 m^2 (38 mm floating, RR-099 excerpt) x 0.118 m (ASSUMED, 280 mm disc) = 1204 N*m. Not read by the stage-1 solver (EBD missing). docs/research/stage1_test_values_research.md §7."
+        "notes": "Read by the solver since ADR-036.2 (behind EBD; the 670 N*m stand-in brake_torque_max_rear_per_wheel is retired). 0.45 (ASSUMED) x 100 bar (ASSUMED) x 2.268e-3 m^2 (38 mm floating, RR-099 excerpt) x 0.118 m (ASSUMED, 280 mm disc) = 1204 N*m. docs/research/stage1_test_values_research.md §7."
       },
       "handbrake_torque_max_per_wheel": {
         "value": 0,

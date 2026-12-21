@@ -341,7 +341,20 @@ public sealed class Vehicle
         var brakes = new Pair[4];
         for (int i = 0; i < 4; i++)
         {
-            brakes[i] = new Pair { Name = "brake" + i, Cap = Math.Clamp(u.Brake, 0, 1) * sp.BrakeTorqueMaxNm[i], Stuck = s.BrakeStuck[i], Dir = s.BrakeDir[i] };
+            d.EbdLimited[i] = false;
+            double cap = Math.Clamp(u.Brake, 0, 1) * sp.BrakeTorqueMaxNm[i];
+            // EBD (ADR-036.2, PHYSICS_MODEL §7.13a; behaviour ASSUMED, calibration UNKNOWN): a rear wheel's service-brake
+            // torque is limited to what its tyre reacts at the front axle's lagged slip, R_e |F_x0,rear(kappa'_front, F_N)|,
+            // so the rear never slips more than the front (steady state). kappa' is the low-passed slip (KL-047 F-2), not raw
+            // wheel speed. Off below the cut-out speed (no wheel-speed signal near standstill).
+            if (i >= 2 && sp.EbdEnabled && cap > 0 && fn[i] > 0 && Math.Abs(wk[i].Vcx) > sp.EbdCutoutSpeedMs)
+            {
+                double kf = 0.5 * (s.SlipKappa[0] + s.SlipKappa[1]);
+                double fBrake = -TyreAt(i).PureForce(fn[i], kf, false, sfc[i]) * Math.Sign(wk[i].Vcx); // > 0 opposes motion
+                double tEbd = reW[i] * Math.Max(0.0, fBrake);
+                if (tEbd < cap) { cap = tEbd; d.EbdLimited[i] = true; }
+            }
+            brakes[i] = new Pair { Name = "brake" + i, Cap = cap, Stuck = s.BrakeStuck[i], Dir = s.BrakeDir[i] };
             brakes[i].Row[i] = 1;
             if (!brakes[i].Stuck && s.WheelSpin[i] != 0) brakes[i].Dir = Math.Sign(s.WheelSpin[i]);
         }

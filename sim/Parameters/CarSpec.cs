@@ -163,8 +163,12 @@ public sealed record CarSpec
     public TyreSpec? TyreRear { get; init; }
     public EngineSpec Engine { get; init; } = new();
     public DrivetrainSpec Drivetrain { get; init; } = new();
-    /// <summary>Brake torque capacity per wheel at full pedal, FL FR RL RR. [N m]</summary>
+    /// <summary>Brake torque capacity per wheel at full pedal, FL FR RL RR (rear = hardware since ADR-036.2). [N m]</summary>
     public double[] BrakeTorqueMaxNm { get; init; } = [];
+    /// <summary>Electronic brake-force distribution on the rear service brakes (ADR-036.2; PHYSICS_MODEL §7.13a).</summary>
+    public bool EbdEnabled { get; init; }
+    /// <summary>EBD inactive below this contact speed (wheel-speed sensing cut-out; ASSUMED). [m/s]</summary>
+    public double EbdCutoutSpeedMs { get; init; }
     /// <summary>Road-wheel angle at full steering command (both fronts, no Ackermann in v1). [rad]</summary>
     public double RoadWheelLockRad { get; init; }
     /// <summary>Steering-wheel angle at full lock, each side, delta_H,lock (steering.md §2.2). [rad]</summary>

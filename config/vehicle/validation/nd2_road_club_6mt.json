@@ -1452,14 +1452,32 @@
         "confidence": "high",
         "notes": "Road ND2 value (0.2794 m)."
       },
+      "ebd_enabled": {
+        "value": 1,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-179",
+        "url": null,
+        "confidence": "medium",
+        "notes": "Road ND: ABS with EBD and Brake Assist standard (VERIFIED, read in WP-3). The EBD model behaviour is ASSUMED, calibration UNKNOWN (ADR-036.2). 1 = on."
+      },
+      "ebd_cutout_speed": {
+        "value": 2.0,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Contact speed below which EBD does not act (wheel-speed sensing near standstill). No source read; order of magnitude only (ADR-036.2). Below it the rear gets pedal x hardware torque."
+      },
       "abs_active": {
-        "value": "modelled active, OEM-like four-channel logic; 'ABS off' switch for testing only",
+        "value": "not modelled",
         "unit": "text",
         "status": "ASSUMED",
         "ref": "RR-012, RR-002",
         "url": "https://flisperformance.com/wp-content/uploads/2026/01/ND2-TSB-2026-01-09-2025-ND.2-PMU-MX-5C-Updates.pdf",
         "confidence": "medium",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. ADR-024. Open question for Flis: active in race trim, with which calibration?"
+        "notes": "Corrected 2026-12-21 (ADR-036.2): the sim has no ABS; the earlier text said modelled active. Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. ADR-024. Open question for Flis: active in race trim, with which calibration?"
       },
       "abs_calibration": {
         "value": null,
@@ -1479,15 +1497,6 @@
         "confidence": "low",
         "notes": "Dev placeholder: the Cup ESTIMATED front value reused. The road caliper piston size is UNKNOWN. Stops are tyre-limited: any cap above the front lock torque (about 1180 N m at mu 1.0) gives the same stopping distance; pedal-to-lock travel differs."
       },
-      "brake_torque_max_rear_per_wheel": {
-        "value": 670,
-        "unit": "N*m",
-        "status": "ASSUMED",
-        "ref": "ADR-032",
-        "url": null,
-        "confidence": "low",
-        "notes": "Same calibration as the Cup DB, standing in for the OEM EBD (ADR-032 item 3): same rear hardware, same ABS/EBD family. Removed when EBD is modelled (ADR-024)."
-      },
       "brake_torque_hardware_rear_per_wheel": {
         "value": 1200,
         "unit": "N*m",
@@ -1495,7 +1504,7 @@
         "ref": "RR-099, RR-005",
         "url": "https://www.autodoc.co.uk/dri/14574565",
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. 0.45 (ASSUMED) x 100 bar (ASSUMED) x 2.268e-3 m^2 (38 mm floating, RR-099 excerpt) x 0.118 m (ASSUMED, 280 mm disc) = 1204 N*m. Not read by the stage-1 solver (EBD missing). docs/research/stage1_test_values_research.md §7."
+        "notes": "Read by the solver since ADR-036.2 (behind EBD; the 670 N*m stand-in brake_torque_max_rear_per_wheel is retired). Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. 0.45 (ASSUMED) x 100 bar (ASSUMED) x 2.268e-3 m^2 (38 mm floating, RR-099 excerpt) x 0.118 m (ASSUMED, 280 mm disc) = 1204 N*m. docs/research/stage1_test_values_research.md §7."
       }
     },
     "aero": {

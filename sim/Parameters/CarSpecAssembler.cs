@@ -90,7 +90,10 @@ public static class CarSpecAssembler
         double driveline = p.Scalar("transmission.driveline_inertias");
 
         double brakeF = p.Scalar("brakes.brake_torque_max_front_per_wheel");
-        double brakeR = p.Scalar("brakes.brake_torque_max_rear_per_wheel");
+        // ADR-036.2: the rear calibration stand-in (670 N m) is retired; the rear hardware torque sits behind EBD.
+        double brakeR = p.Scalar("brakes.brake_torque_hardware_rear_per_wheel");
+        bool ebd = p.Scalar("brakes.ebd_enabled") != 0;
+        double ebdCut = p.Scalar("brakes.ebd_cutout_speed");
         double wheelLock = p.Scalar("steering.mean_road_wheel_lock");
         double swLock = p.Scalar("steering.steering_wheel_lock_each_side");
         double ratio = p.Scalar("steering.steering_ratio");
@@ -181,6 +184,8 @@ public static class CarSpecAssembler
             Engine = engine,
             Drivetrain = drivetrain,
             BrakeTorqueMaxNm = [brakeF, brakeF, brakeR, brakeR],
+            EbdEnabled = ebd,
+            EbdCutoutSpeedMs = ebdCut,
             SteeringWheelLockRad = swLock,
             SteeringRatio = ratio,
             MechanicalTrailM = trailM,

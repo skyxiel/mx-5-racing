@@ -143,7 +143,8 @@ public class SurfaceTests(ITestOutputHelper output)
             }
             double mu = sumF / sumN, dHand = v0 * v0 / (2 * G * mu);
 
-            var v = TestCar.Make();
+            // EBD off (ADR-036.2): the hand calc needs all four wheels locked; EBD keeps the rears off lock by design.
+            var v = TestCar.Make(TestCar.Spec with { EbdEnabled = false });
             v.Surfaces = SurfaceLayer.Uniform(table, name);
             v.Reset(0, 0, 0, v0, 0);
             double kapSum = 0; int kapN = 0;

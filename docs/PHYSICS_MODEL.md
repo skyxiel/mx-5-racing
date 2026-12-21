@@ -741,6 +741,11 @@ The existing friction-pair law is the right core: `differential.md` L1–L5, T_l
 - **Handbrake (drift):** a new driver input `Handbrake` ∈ [0, 1] (adapter, input map) adds rear brake capacity T_hb = u_hb·T_hb,max through the existing friction pairs. A hydraulic handbrake component sets T_hb,max (vendor data; otherwise ASSUMED). The stock car has the mechanical handbrake. It is not modelled until a value exists: T_hb,max = 0, so it is identity.
 - **Tests:** T-BRK-1: the bias share at full pedal; T-BRK-2: the front/rear lock order changes with β (headless straight stop); T-BRK-3: the handbrake locks the rears at speed with fronts rolling; T-NUM-12 (stick/slip) with handbrake + LSD.
 
+### 7.13a EBD (ADR-036.2, implemented 2026-12-21)
+- Rear service brake per wheel: Cap = min(p T_hw,r, R_e max(0, −sgn(V_cx) F_x0,r(κ̄′_f, F_N))) when `brakes.ebd_enabled` and |V_cx| > `brakes.ebd_cutout_speed`; otherwise p T_hw,r. κ̄′_f = mean front lagged slip at step k; F_x0,r = the rear tyre's pure-slip curve at its own load and surface.
+- Meaning: the rear may not slip more than the front (steady state). It is an idealised slip-matching EBD (no threshold, no valve dynamics); behaviour ASSUMED, calibration UNKNOWN (KL-055). The rear lags the front's slip build-up by the relaxation time.
+- Retires the 670 N·m rear calibration (KL-032). Diagnostic `StepDiagnostics.EbdLimited[i]`.
+
 ### 7.14 Tyre pressure (`tyre_pressure_v1`) — M (needs PB Stage 6.1)
 - **Model** (MF 6.1-style; tyres.md §8): dp = (p − p_nom)/p_nom.
   - K_y scale (1 + p_Ky·dp);

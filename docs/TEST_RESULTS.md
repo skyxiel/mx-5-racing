@@ -3,6 +3,26 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-21: Phase 2 Stage B, EBD and rear torque (ADR-036.2; session phase2-fixes)
+| Command | Result |
+|---|---|
+| `dotnet test` (tests project, `--artifacts-path build/art_phase2fixes` because another session held the shared bin) | **189 tests: 183 pass, 6 FAIL**: T-NUM-11, T-STR-7, T-NUM-9 ×2, CT-2 (known) and R-047-1 (stage A, bound for the director) |
+| Godot `--build-solutions` / `-- --selftest` | build OK; `SELFTEST PASSED (0 failures)` |
+
+**New tests** (`BrakeEbdTests.cs`): **R-BRK-1** PASS. Pedal 0.3–1.0 from 60 mph, both bases: no rear locks before a front (rears never lock). The EBD-off contrast with the hardware rear torque locks the rears first from pedal 0.5 (Cup rear 0.446 s, front never; road 0.407 s). `Ebd_InactiveBelowCutout_BitIdentical` PASS.
+
+**Before / after (stage A → stage B):**
+| Output | Stage A | Stage B | Why |
+|---|---|---|---|
+| RT-4 60–0 (road, pedal 1, no ABS) | 44.80 m (ratio 1.314) | **45.78 m (1.342)** | fronts lock at 0.10 s (no ABS); EBD keeps rears at the locked fronts' slip; rear mean T_b 427 N·m. Before stage A: 45.37 m. |
+| T-NUM-9 stop, Cup pedal 0.5: wheel roll-back | 5.598 mm (FAIL < 1 mm) | **0.000 mm (passes this assertion)** | rear hardware torque 600 N·m at pedal 0.5 holds the wheel (was 335 N·m, rear ratio 1.13) |
+| T-NUM-9 stop: ground-point rock-back | 20.39 mm | 23.47 mm | now the first failing assertion (< 2 cm, unsourced; stage C) |
+| CT-1, RT-1, RT-2, RT-3, CT-2 | — | unchanged (no braking) | |
+| Cup 60–0 at pedal 0.5 / 1.0 | — | 42.57 / 45.23 m (EBD off, hardware rear: 41.78 / 44.27 m) | reported only; no Cup target (ABS status UNKNOWN) |
+
+**Expectation changes (ADR-036.2):** `SurfaceTests.LockedWheelBrakingDistanceFrom20MsMatchesHandCalc` now runs with EBD off, because its hand calc needs all four wheels locked. `Brk_60_0_Matrix_ReportOnly` RT-4 pin 44.75–44.85 → 45.73–45.83 m. The matrix's "rear 1200 N m (test copy)" cases now equal stock.
+
+
 ## 2026-12-21: Phase 2 Stage A, KL-047 fix F-1 (ADR-036.1; session phase2-fixes)
 | Command | Result |
 |---|---|

@@ -1,6 +1,20 @@
 # Development log
 
 
+## 2026-12-21: Phase 2 Stage B, EBD (session phase2-fixes; ADR-036.2)
+**Done**
+- `Vehicle.cs`: EBD cap on each rear service brake, R_e |F_x0,rear(κ̄′_front)| above a 2 m/s cut-out (PHYSICS_MODEL §7.13a). `StepDiagnostics.EbdLimited`.
+- DB (both bases): `brake_torque_max_rear_per_wheel` (670 N·m calibration) removed; the solver reads `brake_torque_hardware_rear_per_wheel` (1200). New `ebd_enabled` (Cup ASSUMED, road VERIFIED RR-179) and `ebd_cutout_speed` (ASSUMED). `abs_active` → "not modelled". RR-179 registered. KL-032 closed, KL-055 opened.
+- Tests: R-BRK-1, EBD cut-out identity; surface locked-wheel test runs EBD off; RT-4 pin moved.
+
+**Learned / decided**
+- At pedal 0.3 the Cup already brakes at ≈ 0.56 g. There the hardware rear/front torque ratio (0.6) is above the rear/front load ratio (0.58), so EBD trims the rear slightly at almost every pedal.
+- EBD alone does not shorten RT-4: without ABS the fronts lock, and the rears may only follow the locked fronts' slip.
+- A second session runs `dotnet test` on the shared `bin/`; use `--artifacts-path build/...` to avoid the lock.
+
+**Next**: Stage C (test clean-up).
+
+
 ## 2026-12-21: Phase 2 Stage A, KL-047 fix F-1 (session phase2-fixes; ADR-036.1)
 **Done**
 - `Mx5T1.cs`: the longitudinal low-speed damping (faded over 0–3 m/s) is replaced by a non-fading carcass damper F = c_xd(ΩR − V − |V|κ′) = c_xd σκ̇′; slopes into DFxDOmega and DFxDKappa. Lateral low-speed damping unchanged.
