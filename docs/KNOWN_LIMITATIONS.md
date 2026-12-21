@@ -180,7 +180,7 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 - **Impact:** body roll and pitch are about right, but kerb strikes, sharp bumps and wheel hop are damped about 3–6 times too hard, so the car reacts more harshly and transmits more load over kerbs than the real one.
 - **Plan:** a two-slope (bilinear) damper per suspension.md §3.2, specified by simulation-engineer from the `damper_fv_*_typical` tables in the DB.
 
-### KL-032 Rear brake torque is a calibration standing in for EBD: OPEN
+### KL-032 Rear brake torque is a calibration standing in for EBD: CLOSED 2026-12-21 (ADR-036.2: EBD modelled, rear = hardware 1200 N·m; see KL-055)
 - **What:** the DB's rear brake torque at full pedal is 670 N·m (ASSUMED calibration, ADR-032). The hardware could give about 1 200 N·m, but then the rears would lock first, because the road car relies on its EBD to limit rear pressure and the sim has no EBD/ABS (KL-023).
 - **Impact:** brake bias is fixed at 0.75 front. Front-first lock holds up to tyre μ ≈ 1.18; above that the rears would lock first. The real EBD varies the rear limit with load.
 - **Plan:** remove the calibration when EBD/ABS is modelled (ADR-024, brake-steering-engineer).
@@ -213,6 +213,7 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 - **What:** on Vale the sim reads `track/terrain/vale_pg_v1_ground.f32` (1 m grid, bicubic Catmull-Rom, C1) generated from the road data, not `RoadSurface` per road. On road centre lines it matches the data to median 0.4 mm, p90 45 mm, max 0.59 m (junction blend zones); the time-trial centre line to 0.109 m max. Surface ids are nearest-node at 1 m (edges ±0.5 m).
 - **Impact:** banking and camber are rebuilt from the grid, so features under ~2 m (kerb lips, crowns) are smoothed; at junctions the drive surface is a relaxed blend, not either road's exact section. The rendered meshes are draped on the same grid (display lifts 0.02–0.055 m).
 - **Plan:** per-road `RoadSurface` near the car with the grid as fallback, if kerb or crown detail ever matters.
+- **Update 2026-12-21 (map pass):** the time-trial kerbs are now drawn raised (0.9 m wide, 0.06 m crown above the course mesh, 1 m red/white blocks); the sim surface still has no lip there (display only).
 
 ### KL-038 Vale road grades changed by the custom-circuit overlap, one steep gore: OPEN
 - **What:** where the owner's custom circuit shares ground with design roads, the design roads were re-pinned to the circuit's heights (soft 10 m zone, ramps 40 m at ≤ 6 %). Largest height changes: R015 5.33 m, R014 5.20 m, R019 3.29 m, R023 3.09 m, R122 2.88 m, R013 2.57 m. One ~4 m² gore between R023 and R044 at J032 (x ≈ −586, y ≈ −870) keeps a 90 % cross-slope; on-road p99 slope 39 % (bowl lane 5 bank). Plot: `research/track_design/vale_pg_v1_tt_overlap.png`.
@@ -296,3 +297,6 @@ A tyre component scales peak μ and peak slip only (stiffness not scaled, no dat
 
 ### KL-054 Longitudinal carcass damping ratio is ASSUMED: OPEN (ADR-036.1)
 `tyre.carcass_damping_ratio_long` = 0.5 reuses the old low-speed ratio; no source has been read (RR-027 candidate, not read). It sets the wheel+tread mode damping (ζ 0.54–0.78 from 0 to 20 m/s) and above ≈ 10 m/s it adds a lead (τ_d = 2ζ_c/ω_n ≈ 7.8 ms) to longitudinal force build-up, so it affects transients and FFB, not steady-state forces (R-047-3: identical within 4e-12). The body sees the damper at the solved tread rate (Vehicle.cs step 6a) to avoid a first-order splitting bias. The lateral low-speed damping still fades over 0–3 m/s (unchanged; lateral F-1 to be decided separately).
+
+### KL-055 EBD is an idealised slip-matching model: OPEN (ADR-036.2)
+The rear limit is R_e |F_x0,rear(κ̄′_front)|: rear slip never above front slip, with no threshold, no hold/dump valve dynamics and pure-slip force (cornering not deducted, so under combined braking and cornering the limit is slightly high). The real Mazda EBD calibration is UNKNOWN; whether it is active on the Cup car in race trim is UNKNOWN (assumed active). Cut-out speed 2.0 m/s ASSUMED. At brake application the rear builds with the front's lagged slip (≈ σ/V later than with pressure alone). With fronts locked (no ABS) the rear limit follows the locked front's sliding force, so rears stay unlocked (R-BRK-1). The Cup braking target stays unset (ABS status UNKNOWN).

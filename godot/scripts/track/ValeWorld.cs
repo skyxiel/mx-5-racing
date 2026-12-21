@@ -204,7 +204,25 @@ public partial class ValeWorld : Node3D
         MetallicSpecular = 0.12f,   // low: asphalt/grass must not mirror the sky at grazing angles
     };
 
-    private readonly StandardMaterial3D _roadMat = VertexMat(0.85f);
+    private static readonly Shader SurfaceShader = GD.Load<Shader>("res://godot/assets/track/world_surface.gdshader");
+
+    /// <summary>Vertex-coloured surface with world-space grain/patches (godot/assets/track/world_surface.gdshader).</summary>
+    private static ShaderMaterial SurfaceMat(float grainScale, float grain, float patchScale, float patch, float large, Color patchTint, float rough)
+    {
+        var m = new ShaderMaterial { Shader = SurfaceShader };
+        m.SetShaderParameter("grain_scale", grainScale);
+        m.SetShaderParameter("grain_strength", grain);
+        m.SetShaderParameter("patch_scale", patchScale);
+        m.SetShaderParameter("patch_strength", patch);
+        m.SetShaderParameter("large_strength", large);
+        m.SetShaderParameter("patch_tint", new Vector3(patchTint.R, patchTint.G, patchTint.B));
+        m.SetShaderParameter("roughness_base", rough);
+        return m;
+    }
+
+    // Asphalt: fine aggregate grain, darker repair patches; grass: mottled, dry patches, large-scale variation.
+    private readonly ShaderMaterial _roadMat = SurfaceMat(8f, 0.2f, 0.12f, 0.08f, 0.1f, new Color(0.92f, 0.92f, 0.96f), 0.86f);
+    private static ShaderMaterial TerrainMat() => SurfaceMat(2.5f, 0.30f, 0.06f, 0.0f, 0.22f, new Color(1.22f, 1.12f, 0.72f), 1.0f);
 
     private void AddMesh(MeshAcc acc, string name, Material mat, Node parent, bool roadSurface, bool terrain = false)
     {
@@ -258,7 +276,7 @@ public partial class ValeWorld : Node3D
         var f = Field!;
         var node = new Node3D { Name = "Terrain" };
         AddChild(node);
-        var mat = VertexMat(1.0f);
+        var mat = TerrainMat();
         int step = 2;                                       // 2 m display grid from the 1 m drive surface
         int nxd = (f.Nx - 1) / step + 1, nyd = (f.Ny - 1) / step + 1;
         // Road proximity on the display grid: sink the display ground under and next to roads.
@@ -386,6 +404,7 @@ public partial class ValeWorld : Node3D
         AddChild(node);
         var lines = Godot.FileAccess.GetFileAsString(csvPath).Split('\n');
         var byId = new Dictionary<string, (List<Vector2> P, List<float> W, string Surf)>();
+        var sById = new Dictionary<string, List<float>>();
         var order = new List<string>();
         for (int k = 1; k < lines.Length; k++)
         {
@@ -393,11 +412,22 @@ public partial class ValeWorld : Node3D
             if (f.Length < 9) continue;
             if (!byId.TryGetValue(f[0], out var r)) { byId[f[0]] = r = (new List<Vector2>(), new List<float>(), f[8]); order.Add(f[0]); }
             r.P.Add(new Vector2(P(f[2]), P(f[3])));
+            if (!sById.TryGetValue(f[0], out var sl)) sById[f[0]] = sl = new List<float>();
+            sl.Add(P(f[1]));
             r.W.Add(P(f[5]));
         }
         var bowlIds = new HashSet<string>();
         foreach (Godot.Collections.Dictionary m in _world["roads"].AsGodotArray())
             if ((string)m["group"] == "bowl") bowlIds.Add((string)m["id"]);
+        // Stretches shared with the time-trial course carry the course's own markings: no road paint there.
+        var onCourse = new Dictionary<string, List<(float, float)>>();
+        foreach (Godot.Collections.Dictionary o in ((Godot.Collections.Dictionary)_world["time_trial"])["overlap_with_vale_roads"].AsGodotArray())
+        {
+            string rid = (string)o["road"];
+            if (!onCourse.TryGetValue(rid, out var ol)) onCourse[rid] = ol = new List<(float, float)>();
+            ol.Add(((float)(double)o["s0_m"] - 15f, (float)(double)o["s1_m"] + 15f));
+        }
+        var paint = new MeshAcc();
         foreach (var id in order)
         {
             if (bowlIds.Contains(id)) continue;   // the bowl annulus is built from its cross-section
@@ -408,10 +438,78 @@ public partial class ValeWorld : Node3D
             Ribbon(acc, pts, w, w, SurfaceLift(surf), _ => col, false);
             AddMesh(acc, "Road_" + id, _roadMat, node, true);
             RoadCount++;
+            if (surf == "asphalt" && pts.Count > 14 && w[0] >= 2.5f) RoadPaint(paint, pts, w, sById[id], onCourse.GetValueOrDefault(id));
         }
+        AddMesh(paint, "RoadPaint", VertexMat(0.6f), node, false);
     }
 
     private static float P(string s) => float.Parse(s, CultureInfo.InvariantCulture);
+
+    private static readonly Color LineWhite = new(0.9f, 0.9f, 0.87f);
+
+    /// <summary>Edge lines 0.3 m inside both edges and, on roads 6 m and wider, a centre dash (2 m paint, 6 m gap);
+    /// left off within 12 m of each end (junctions) and on stretches shared with the time-trial course.</summary>
+    private void RoadPaint(MeshAcc acc, List<Vector2> pts, List<float> w, List<float> s, List<(float, float)>? skip)
+    {
+        int n = pts.Count;
+        var ends = new bool[n];
+        for (int i = 0; i < n; i++)
+        {
+            ends[i] = i >= 6 && i < n - 6;
+            if (skip != null) foreach (var (a, b) in skip) if (s[i] >= a && s[i] <= b) ends[i] = false;
+        }
+        Ribbon(acc, Offset(pts, w, -0.3f, true), Fill(n, 0.08f), Fill(n, 0.08f), LiftPaint, _ => LineWhite, false, mask: ends);
+        Ribbon(acc, Offset(pts, w, -0.3f, false), Fill(n, 0.08f), Fill(n, 0.08f), LiftPaint, _ => LineWhite, false, mask: ends);
+        if (w[0] < 3f) return;
+        var dash = new bool[n];
+        for (int i = 0; i < n; i++) dash[i] = ends[i] && i % 4 < 2;
+        Ribbon(acc, pts, Fill(n, 0.06f), Fill(n, 0.06f), LiftPaint, _ => LineWhite, false, mask: dash);
+    }
+
+    /// <summary>Raised kerb outside one edge of a closed course: 0.9 m wide, crowned 0.06 m above the course surface
+    /// (display only: the sim drive surface has no kerb lip, KL-037), 1 m red/white blocks, resampled at 0.5 m,
+    /// normals from the cross-section on the ground normal.</summary>
+    private void Kerb(MeshAcc acc, List<Vector2> pts, List<float> hw, bool[] mask, bool left)
+    {
+        float[] lat = { 0f, 0.12f, 0.35f, 0.65f, 0.9f };    // outward from the road edge
+        float[] dz = { 0f, 0.045f, 0.06f, 0.045f, 0f };
+        var red = new Color(0.78f, 0.08f, 0.07f); var white = new Color(0.93f, 0.93f, 0.9f);
+        int n = pts.Count;
+        var edge = Offset(pts, hw, 0f, left);
+        int block = 0;
+        for (int i = 0; i < n; i++)
+        {
+            int j = (i + 1) % n;
+            if (!mask[i] || !mask[j]) continue;
+            Vector2 a = edge[i], b = edge[j];
+            float segLen = (b - a).Length();
+            int sub = Math.Max(1, (int)Math.Round(segLen / 1.0f));
+            for (int q = 0; q < sub; q++, block++)
+            {
+                var col = block % 2 == 0 ? red : white;
+                var v = new Vector3[3 * lat.Length]; var nn = new Vector3[v.Length]; var cc = new Color[v.Length];
+                for (int r = 0; r < 3; r++)
+                {
+                    float f = (q + r * 0.5f) / sub;
+                    Vector2 p0 = a.Lerp(b, f);
+                    Vector2 t = (b - a) / Math.Max(segLen, 1e-3f);
+                    Vector2 outv = left ? new Vector2(-t.Y, t.X) : new Vector2(t.Y, -t.X);
+                    Vector3 outG = new(-outv.Y, 0, -outv.X);
+                    for (int k = 0; k < lat.Length; k++)
+                    {
+                        Vector2 p = p0 + outv * lat[k];
+                        int idx = r * lat.Length + k;
+                        v[idx] = G(p.X, p.Y, H(p.X, p.Y) + LiftCourse + dz[k]);
+                        int k0 = Math.Max(0, k - 1), k1 = Math.Min(lat.Length - 1, k + 1);
+                        float slope = (dz[k1] - dz[k0]) / (lat[k1] - lat[k0]);
+                        nn[idx] = (N(p.X, p.Y) - outG * slope).Normalized();
+                        cc[idx] = col;
+                    }
+                }
+                acc.Grid(v, nn, cc, 3, lat.Length);
+            }
+        }
+    }
 
     private void BuildBowl()
     {
@@ -502,9 +600,10 @@ public partial class ValeWorld : Node3D
         Ribbon(paint, Offset(pts, wl, -0.35f, true), Fill(n, 0.1f), Fill(n, 0.1f), LiftPaint, _ => new Color(0.92f, 0.92f, 0.9f), true);
         Ribbon(paint, Offset(pts, wr, -0.35f, false), Fill(n, 0.1f), Fill(n, 0.1f), LiftPaint, _ => new Color(0.92f, 0.92f, 0.9f), true);
         var km = kerb.ToArray();
-        Func<int, Color> kc = i => (i / 2) % 2 == 0 ? new Color(0.85f, 0.1f, 0.1f) : new Color(0.95f, 0.95f, 0.95f);
-        Ribbon(paint, Offset(pts, wl, 0.45f, true), Fill(n, 0.45f), Fill(n, 0.45f), LiftPaint, kc, true, mask: km);
-        Ribbon(paint, Offset(pts, wr, 0.45f, false), Fill(n, 0.45f), Fill(n, 0.45f), LiftPaint, kc, true, mask: km);
+        var kerbs = new MeshAcc();
+        Kerb(kerbs, pts, wl, km, true);
+        Kerb(kerbs, pts, wr, km, false);
+        AddMesh(kerbs, "CourseKerbs", VertexMat(0.55f), node, false);
         // start/finish (white), sector lines (yellow), start box outline (yellow)
         double L = CourseLengthM;
         void CrossLine(double st, Color col, float len)
