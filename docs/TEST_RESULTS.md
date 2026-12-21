@@ -3,6 +3,29 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-21: Phase 2 Stage C, test clean-up (ADR-036.3–5; session phase2-fixes)
+| Command | Result |
+|---|---|
+| `dotnet test` (tests project, `--artifacts-path build/art_phase2fixes`) | **195 tests: 191 pass, 4 FAIL**: T-NUM-11 (KL-020, numerical), T-NUM-9 slow full lock (KL-022, parallel steer), R-047-1 (stage A, bound for the director), CT-2 (known) |
+| Godot `--build-solutions` / `-- --selftest` | build OK; `SELFTEST PASSED (0 failures)` |
+
+**Expectation changes, each with its ADR:**
+| Test | Before | Now | ADR |
+|---|---|---|---|
+| `TNum9_StopWithoutRollingBack` | one test, pedal 0.5: roll-back < 1 mm (failed first, so the rock-back < 2 cm check was never reached, T-24) | **removed and split** into 9a / 9b / 9c below | 036.3 |
+| T-NUM-9a `TNum9a_HoldIsNumericallyExact` (new) | — | pedal 0.5, 30 s: ground-point drift < 1e-6 mm and \|v\| < 1e-6 m/s over max(all-stuck + 1 s, 8 s) → 30 s. **PASS** (4.6e-10 mm, 7.4e-12 m/s). The window is the WP-4 probe's (8 s → 30 s gave the quoted 7e-10 mm); at all-stuck + 1 s the spring-back is still settling physically (0.37 mm). | 036.3 |
+| T-NUM-9b `TNum9b_FullPedalNoSlipWithMargin` (new) | — | pedal 1.0: max R_e\|F_x\|/cap < 1 on every wheel (0.462 / 0.413), roll-back from all-stuck < 0.01 mm (0.000), rock-back within the derived limit (23.42 ≤ 35.01 mm). **PASS** | 036.3 |
+| T-NUM-9c `TNum9c_HalfPedal_RollBackAndRockBack` (new) | report-only while ratio ≥ 1 | promoted: the ratio is now 0.910 / 0.830 (< 1, EBD + hardware rear), so roll-back < 0.01 mm is asserted (0.000 mm); rock-back 23.47 ≤ 34.41 mm asserted. **PASS** | 036.3, 036.2 |
+| Rock-back bound | 2 cm (unsourced, masked) | **derived limit** h\|θ_stop − θ_rest\| + 2ū, ū = mean F_x,i/k_x,i at the stop, k_x = K_x(F_N)/σ (pitch release at support-point level + undamped step-release bound of the tread spring); Physics_Test_Decisions §1.7 | 036.3 |
+| T-STR-7 car, 3 % drop | asserted (failed) | **report only** (currently "no"); the timing assertion is kept and passes | 036.4 |
+| W-1 steady turn (new) | — | per-axle lateral transfer within ±8 % of the oracle: +0.2 / +1.1 / +2.3 % at a_y 3 / 6 / 8 m/s²; ΣF_N = m g (0.000 %); contact kept. **PASS** | 036.5 |
+| W-2 trail braking (new) | — | corner loads within ±10 % of the oracle: worst 1.5 %; inside rear lightest at a_x −5.1, a_y 6.4. **PASS** | 036.5 |
+| W-3 unloading allowed (new) | — | test copy with CG 0.450 → 1.128 m (oracle lift at 5.00 m/s²): FL lifts at 4.878 m/s² (−2.4 %, bound ±5 %); F_N ≥ 0, contact ⇔ F_N > 0, no NaN, contact recovers. **PASS** | 036.5 |
+| W-4 static + substeps (new) | — | static loads = DB (0.000 %); transfer per a_y 8 vs 32 substeps identical to 0.01 N/(m/s²). **PASS** | 036.5 |
+
+The W oracle is this sim's suspension (support points h below the CG, no roll centres, KL-014), with the −m g h roll/pitch correction. It checks the load distribution at the measured accelerations, not the tyre grip.
+
+
 ## 2026-12-21: Phase 2 Stage B, EBD and rear torque (ADR-036.2; session phase2-fixes)
 | Command | Result |
 |---|---|

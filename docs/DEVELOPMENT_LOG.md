@@ -1,6 +1,19 @@
 # Development log
 
 
+## 2026-12-21: Phase 2 Stage C, test clean-up (session phase2-fixes; ADR-036.3–5)
+**Done**
+- T-NUM-9 stop split into 9a (numerical hold), 9b (pedal 1 no slip), 9c (pedal 0.5, promoted after EBD); rock-back unmasked with a derived limit.
+- T-STR-7 3 % drop → report only; timing kept.
+- `WheelLoadTests.cs`: W-1…W-4 with a roll/pitch-stiffness oracle; all pass.
+
+**Learned / decided**
+- The "+1 s" hold window in Physics_Test_Decisions §1.5 did not match the probe that produced its numbers (8 s → 30 s). At +1 s the spring-back is still settling.
+- The sim's wheel loads match the geometry-free oracle to ≤ 2.3 % (steady) and ≤ 1.5 % (trail braking); lift a_y is −2.4 %.
+
+**Next**: stop and report to the director before Stage D (ABS, road car) and E (unsprung DOF).
+
+
 ## 2026-12-21: Phase 2 Stage B, EBD (session phase2-fixes; ADR-036.2)
 **Done**
 - `Vehicle.cs`: EBD cap on each rear service brake, R_e |F_x0,rear(κ̄′_front)| above a 2 m/s cut-out (PHYSICS_MODEL §7.13a). `StepDiagnostics.EbdLimited`.

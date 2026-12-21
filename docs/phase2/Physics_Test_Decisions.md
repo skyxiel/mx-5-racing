@@ -100,6 +100,17 @@ Further measurements:
 - Unmask the hidden rock-back assertion (Task_Register T-24). It is currently unreachable after the first assert fails.
 - Keep the existing T-NUM-9 stop test failing until the director approves this split. Do not delete it silently.
 
+### 1.7 Implemented (2026-12-21, ADR-036.3; session phase2-fixes)
+- `TNum9a_HoldIsNumericallyExact`, `TNum9b_FullPedalNoSlipWithMargin`, `TNum9c_HalfPedal_RollBackAndRockBack` replace `TNum9_StopWithoutRollingBack`.
+- **Hold window:** max(all-stuck + 1 s, 8 s) → 30 s. The 7.3e-10 mm above came from the probe's 8 s → 30 s window. At all-stuck + 1 s the spring-back is still settling (0.37 mm), which is physical, not drift.
+- **Derived rock-back limit:** L = h |θ_stop − θ_rest| + 2 ū, with ū = ¼ Σ |F_x,i| / k_x,i at the stop and k_x,i = K_x(F_N,i)/σ.
+  - ū is the quasi-static tread recoil. The settled offset, 14.8 mm, equals it.
+  - 2ū bounds the overshoot of a spring released from a preload without damping.
+  - h Δθ is the pitch release moved to the support-point level.
+  - Today: 23.5 mm against L = 34.4 mm (pedal 0.5) and 35.0 mm (pedal 1).
+  - It is an upper bound, not a prediction: it still fails a release that overshoots by more than an undamped spring could.
+- **9c promoted** (ratio 0.91 / 0.83 < 1 after EBD): roll-back < 0.01 mm is asserted.
+
 ---
 
 ## 2. T-STR-7 car and the "wheel goes light" check

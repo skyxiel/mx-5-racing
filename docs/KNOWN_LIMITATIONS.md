@@ -136,6 +136,8 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 - **Impact:** small rock-back after hard stops; slow manoeuvres at full lock (pit lane, hairpins) less accurate.
 - **Plan:** (a) real brake torques (G-gap) and the low-speed tyre parameters, then re-run; (b) steering geometry (Ackermann) is a steering-model item for brake-steering-engineer.
 
+- **2026-12-21 (ADR-036.2/3):** the brake-slip half is resolved. With EBD and the hardware rear torque the reaction ratio at pedal 0.5 is 0.91 / 0.83, there is no brake slip, and roll-back is 0.000 mm (T-NUM-9c). T-NUM-9 is split into 9a/9b/9c with a derived rock-back limit; all pass. The full-lock circle (T-NUM-9 slow full lock, −11.6 %, parallel steer) stays OPEN.
+
 ### KL-023 Stage-1 vehicle simplifications in the C# sim: ACCEPTED (stage 1)
 - **What:** no ABS (the car has one, ADR-024; full brake locks the fronts); no aero; flat ground at one height, one grip level everywhere (grass is shown on the HUD but has no effect); rolling resistance off (TEST-VALUE 0); no reverse gear; engine stall/auto-restart is a simple ASSUMED rule; driveline efficiency is folded into engine torque when the clutch is locked; idle controller is proportional only, so idle sits at ≈ 808 rpm, not the 850 target; tyre deflection energy is not counted in the T-NUM-6 energy bookkeeping.
 - **Impact:** lap times and braking are not representative; launch, braking and slow manoeuvres differ from the real car.

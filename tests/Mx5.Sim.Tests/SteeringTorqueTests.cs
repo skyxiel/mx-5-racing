@@ -119,7 +119,10 @@ public class SteeringTorqueTests(ITestOutputHelper output)
         output.WriteLine($"peak restoring T_sw {tPk.tsw:F3} N m at t {tPk.t:F2} s (a_y {tPk.ay:F2}, front F_y {tPk.fyF:F0} N); front F_y peak {fPk.fyF:F0} N at t {fPk.t:F2} s (a_y {fPk.ay:F2}); T_sw there {fPk.tsw:F3} N m");
         Assert.True(tPk.t < fPk.t, "rim torque must peak before the front axle force does");
         output.WriteLine($"rim torque drop at the front-force peak: {100 * (1 - fPk.tsw / tPk.tsw):F1} %");
-        Assert.True(Math.Abs(fPk.tsw) < 0.97 * Math.Abs(tPk.tsw), "rim torque must already be falling at the front-force peak");
+        // ADR-036.4: the 3 % drop bound has no source (Physics_Test_Decisions §2.3), so it is REPORT ONLY until a measured
+        // rim-torque drop for this car exists. Not tuned: the caster trail stays as ESTIMATED.
+        bool drop3 = Math.Abs(fPk.tsw) < 0.97 * Math.Abs(tPk.tsw);
+        output.WriteLine($"REPORT ONLY (ADR-036.4): rim torque already >= 3 % below its peak at the front-force peak: {(drop3 ? "yes" : "no")}");
     }
 
     /// <summary>T-STR-8: parking speeds, no NaN, torque bounded.</summary>

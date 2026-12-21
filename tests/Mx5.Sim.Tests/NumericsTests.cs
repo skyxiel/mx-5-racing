@@ -294,35 +294,119 @@ public class NumericsTests(ITestOutputHelper output)
         Assert.True(Math.Abs(aSim - aOracle) / Math.Abs(aOracle) < 0.02);
     }
 
-    [Fact]
-    public void TNum9_StopWithoutRollingBack()
+    // ---------------------------------------------------------------------------------------------------------------
+    // T-NUM-9 stop, split by ADR-036.3 (docs/phase2/Physics_Test_Decisions.md §1.6): 9a numerical hold, 9b physical
+    // no-slip with margin (pedal 1), 9c half pedal (promoted after EBD, ADR-036.2) with the rock-back check unmasked.
+    // Replaces TNum9_StopWithoutRollingBack, whose first assertion masked the rock-back check (Task_Register T-24).
+    // ---------------------------------------------------------------------------------------------------------------
+
+    private sealed record StopResult(double RockBackM, double SettledM, double RollBackFromStuckM, double DriftAfterHoldM,
+        double MaxSpeedAfterHold, double RatioFront, double RatioRear, double TStop, double TStuck, double LimitM,
+        double PitchReleaseM, double RecoilM, int SlipEvents);
+
+    /// <summary>
+    /// Straight stop from 15 m/s at a constant pedal on the Cup car, then held for <paramref name="seconds"/> in total.
+    /// Ground point = the body point midway between the axles at the support-point level (−h), as before.
+    /// Ratio = max over wheels and time after the CG stop of R_e |F_x| / (pedal T_max): the tyre reaction against the
+    /// brake's holding capacity (EBD is inactive there: below its cut-out speed).
+    /// Rock-back limit (derived, ADR-036.3): h |θ_stop − θ_rest| + 2 ū, with ū the mean quasi-static tread recoil
+    /// F_x,i / k_x,i at the stop (k_x = K_x(F_N)/σ, the tread spring of tyres.md §4.7); 2 ū is the largest overshoot of a
+    /// spring released from a preload without damping, h Δθ the pitch release moved to the support-point level.
+    /// </summary>
+    private static StopResult Stop(double pedal, double seconds)
     {
-        // Observables: the ground point midway between the axles (not the CG, which moves with pitch) and the
-        // wheel rotation angles. Spring-back on the tyre's longitudinal compliance is reported separately from rolling.
         var v = TestCar.Make();
+        var sp = v.Spec;
         v.Reset(0, 0, 0, 15, 0);
-        double a = v.Spec.CgToFrontAxleM, b = v.Spec.CgToRearAxleM, h = v.Spec.CgHeightM;
+        double a = sp.CgToFrontAxleM, b = sp.CgToRearAxleM, h = sp.CgHeightM;
         double Ground() => (v.State.PositionE + v.State.OrientationEB.ToMatrix() * new Vec3((a - b) / 2, 0, -h)).X;
-        double gStop = double.NaN, minAfter = double.PositiveInfinity, maxSpeedLast = 0;
-        double[]? angStop = null; double minAngDelta = 0;
-        int ticks = 8 * 240;
+        double Pitch() => v.State.OrientationEB.ToEuler().Pitch;
+        var u = new DriverInputs { Brake = pedal };
+        double gStop = double.NaN, minAfter = double.PositiveInfinity, thStop = 0, recoil = 0, tStop = double.NaN, tStuck = double.NaN;
+        double[]? angStuck = null; double minAngDelta = 0, gHold = double.NaN, drift = 0, vMax = 0, rF = 0, rR = 0;
+        int slips = 0; bool wasStuck = false;
+        int ticks = (int)(seconds * 240);
         for (int k = 0; k < ticks; k++)
         {
-            v.Tick(new DriverInputs { Brake = 0.5 });
-            if (double.IsNaN(gStop) && v.State.VelocityE.X <= 0) { gStop = Ground(); angStop = (double[])v.State.WheelAngle.Clone(); }
-            if (angStop is not null)
+            v.Tick(u);
+            var st = v.State;
+            if (double.IsNaN(gStop) && st.VelocityE.X <= 0)
             {
-                minAfter = Math.Min(minAfter, Ground());
-                for (int i = 0; i < 4; i++) minAngDelta = Math.Min(minAngDelta, v.State.WheelAngle[i] - angStop[i]);
+                gStop = Ground(); thStop = Pitch(); tStop = v.SimTimeS;
+                for (int i = 0; i < 4; i++)
+                {
+                    var ty = v.TyreAt(i);
+                    double kx = ty.SlipStiffnessX(v.Diag.NormalLoad[i]) / sp.TyreAt(i).RelaxationLengthLongM;
+                    recoil += Math.Abs(v.Diag.Fx[i]) / kx / 4;
+                }
             }
-            if (k >= ticks - 240) maxSpeedLast = Math.Max(maxSpeedLast, v.State.VelocityE.Length);
+            if (double.IsNaN(gStop)) continue;
+            minAfter = Math.Min(minAfter, Ground());
+            for (int i = 0; i < 4; i++)
+            {
+                double r = sp.TyreAt(i).RollingRadiusM * Math.Abs(v.Diag.Fx[i]) / (pedal * sp.BrakeTorqueMaxNm[i]);
+                if (i < 2) rF = Math.Max(rF, r); else rR = Math.Max(rR, r);
+            }
+            bool allStuck = st.BrakeStuck[0] && st.BrakeStuck[1] && st.BrakeStuck[2] && st.BrakeStuck[3];
+            if (wasStuck && !allStuck) slips++;
+            wasStuck = allStuck;
+            if (allStuck && angStuck is null) { angStuck = (double[])st.WheelAngle.Clone(); tStuck = v.SimTimeS; }
+            if (angStuck is not null)
+                for (int i = 0; i < 4; i++) minAngDelta = Math.Min(minAngDelta, st.WheelAngle[i] - angStuck[i]);
+            // Hold window from max(all-stuck + 1 s, 8 s): the window of the WP-4 probe that gave 7e-10 mm (Physics_Test_Decisions
+            // §1.5 quotes "+1 s", but at +1 s the tread/pitch spring-back, zeta ~0.1 at ~4 Hz, is still settling: physical).
+            if (!double.IsNaN(tStuck) && v.SimTimeS >= Math.Max(tStuck + 1.0, 8.0))
+            {
+                if (double.IsNaN(gHold)) gHold = Ground();
+                drift = Math.Max(drift, Math.Abs(Ground() - gHold));
+                vMax = Math.Max(vMax, st.VelocityE.Length);
+            }
         }
-        double rockBack = gStop - minAfter, rollBack = -minAngDelta * v.Spec.Tyre.RollingRadiusM, settled = gStop - Ground();
-        output.WriteLine($"brake 50 % from 15 m/s, held: ground point moved back up to {rockBack * 1000:F2} mm after the stop and rests {settled * 1000:F2} mm behind the stop point (tyre longitudinal compliance spring-back; the CG moves more because of pitch)");
-        output.WriteLine($"wheel rotation backwards after the stop: {rollBack * 1000:F3} mm at the rolling radius; max speed in the last second {maxSpeedLast:E2} m/s");
-        Assert.True(rollBack < 1e-3, "wheels do not roll back (< 1 mm)");
-        Assert.True(maxSpeedLast < 1e-3, "car at rest within 1 s");
-        Assert.True(rockBack < 0.02, "compliance spring-back < 2 cm");
+        double pitchRel = h * Math.Abs(thStop - Pitch());
+        return new StopResult(gStop - minAfter, gStop - Ground(), -minAngDelta * sp.Tyre.RollingRadiusM, drift, vMax, rF, rR,
+            tStop, tStuck, pitchRel + 2 * recoil, pitchRel, recoil, slips);
+    }
+
+    private void Print(string name, StopResult r) =>
+        output.WriteLine($"{name}: CG stop {r.TStop:F3} s, all 4 brakes stuck {r.TStuck:F3} s; rock-back {r.RockBackM * 1000:F2} mm (limit {r.LimitM * 1000:F2} = pitch release {r.PitchReleaseM * 1000:F2} + 2 x recoil {r.RecoilM * 1000:F2} mm), rests {r.SettledM * 1000:F2} mm back; wheel roll-back from all-stuck {r.RollBackFromStuckM * 1000:F4} mm; max R_e|F_x|/cap F/R {r.RatioFront:F3}/{r.RatioRear:F3}; brake slip events after all-stuck {r.SlipEvents}; hold window drift {r.DriftAfterHoldM * 1000:E2} mm, max |v| {r.MaxSpeedAfterHold:E2} m/s");
+
+    /// <summary>T-NUM-9a (numerical): once all four brakes stick, the solver holds the car exactly (30 s).</summary>
+    [Fact]
+    public void TNum9a_HoldIsNumericallyExact()
+    {
+        var r = Stop(0.5, 30);
+        Print("T-NUM-9a pedal 0.5, 30 s", r);
+        Assert.False(double.IsNaN(r.TStuck), "all four brakes stick");
+        Assert.True(r.DriftAfterHoldM < 1e-9, "ground-point drift < 1e-6 mm over the hold window");
+        Assert.True(r.MaxSpeedAfterHold < 1e-6, "max |v| < 1e-6 m/s over the hold window");
+    }
+
+    /// <summary>T-NUM-9b (physical): with holding capacity to spare (pedal 1) no brake slips and no wheel rolls back.</summary>
+    [Fact]
+    public void TNum9b_FullPedalNoSlipWithMargin()
+    {
+        var r = Stop(1.0, 8);
+        Print("T-NUM-9b pedal 1.0", r);
+        Assert.True(r.RatioFront < 1 && r.RatioRear < 1, "tyre reaction below the holding capacity on every wheel");
+        Assert.True(r.RollBackFromStuckM < 1e-5, "wheel roll-back from all-stuck < 0.01 mm");
+        Assert.True(r.RockBackM <= r.LimitM, "rock-back within the derived limit");
+    }
+
+    /// <summary>
+    /// T-NUM-9c (half pedal): report-only while the reaction ratio is >= 1 (brake slip is then physical, static = kinetic
+    /// friction); promoted to roll-back &lt; 0.01 mm when the ratio is &lt; 1, as it is with EBD and the hardware rear
+    /// torque (ADR-036.2). Rock-back is asserted against the derived limit (ADR-036.3), unmasked.
+    /// </summary>
+    [Fact]
+    public void TNum9c_HalfPedal_RollBackAndRockBack()
+    {
+        var r = Stop(0.5, 8);
+        Print("T-NUM-9c pedal 0.5", r);
+        Assert.True(r.RockBackM <= r.LimitM, $"rock-back {r.RockBackM * 1000:F2} mm within the derived limit {r.LimitM * 1000:F2} mm");
+        if (r.RatioFront < 1 && r.RatioRear < 1)
+            Assert.True(r.RollBackFromStuckM < 1e-5, "ratio < 1: wheel roll-back from all-stuck < 0.01 mm");
+        else
+            output.WriteLine("REPORT ONLY: reaction ratio >= 1, roll-back is physical brake slip (Physics_Test_Decisions §1.5)");
     }
 
     [Fact]
