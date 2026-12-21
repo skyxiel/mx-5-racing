@@ -51,6 +51,7 @@ belong to `docs/PHYSICS_MODEL.md` (simulation-engineer). ADRs below refer to it 
 | 033 | Garage first scope approved (5 tyres, ~10 adjustments, overlay layer); road base allowed for open mode; loose-surface model and `config/sim/surfaces.json` accepted; RR-110…133, RR-140…147 to be registered | Accepted |
 | 034 | Modification architecture adopted (component builds, mass composition, capability gating, ADR-033 migration); open questions settled; aero drag in the stock car; implementation order | Accepted |
 | 035 | Physics stays in C# (owner decision 2026-12-21); BIB §2.1 "C++" read as "the independent physics library", which is `sim/` in C# | Accepted |
+| 036 | WP-2/3/4 findings: KL-047 fix F-1, EBD before ABS, T-NUM-9 split, T-STR-7 report-only, W-1..4 | Accepted |
 
 ---
 
@@ -686,3 +687,17 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 **Decision.** The owner confirmed on 2026-12-21: keep C#. Wherever BIB says "C++ physics engine/library", read it as the independent physics library `sim/`, in C#, with no Godot references. `physics/` stays read-only reference until its deletion proposal (`docs/phase2/Old_Cpp_Folder_Deletion_Proposal.md`) is approved.
 
 **Status.** Accepted.
+
+## ADR-036 — WP-2/3/4 findings accepted (2026-12-21)
+
+**Context.** These are the Phase 2 defect investigations: `docs/phase2/KL-047_Investigation.md`, `ABS_and_Braking_Investigation.md` and `Physics_Test_Decisions.md`.
+
+**Decision.**
+1. **KL-047:** fix F-1 is approved. Tread damping no longer fades at low speed and acts on the tread deflection rate. Its damping ratio is tagged ASSUMED with a register entry, and its source is still needed. The fix comes with a regression test.
+2. **Brakes:** EBD is implemented first. The 670 N·m rear stand-in is retired once EBD exists. ABS is modelled for the road car (VERIFIED). For the Cup car it stays off, with status UNKNOWN, until race-trim evidence turns up. The DB text for `abs_active` is corrected to "not modelled" through technical-researcher.
+3. **T-NUM-9:** split it into a numerical part (the drift assertion), a physical part (the rollback, with the conditions defined) and a report-only part. The rock-back check is unmasked, with a limit derived in the decisions doc.
+4. **T-STR-7:** the 3% check becomes report-only until a source exists.
+5. **Wheel-load tests W-1…W-4:** approved.
+6. **`telemetry/phase2/`:** gitignored, since it can be regenerated.
+
+**Status.** Accepted. Implementation is serial, one session in `sim/` at a time.

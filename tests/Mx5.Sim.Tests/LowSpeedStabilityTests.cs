@@ -78,7 +78,8 @@ internal sealed class SubstepTrace
         string dir = Path.Combine(root, "telemetry", "phase2", group);
         Directory.CreateDirectory(dir);
         var ci = CultureInfo.InvariantCulture;
-        using var w = new StreamWriter(Path.Combine(dir, name + ".csv"), false, new UTF8Encoding(false));
+        string safe = new string(name.Select(ch => char.IsLetterOrDigit(ch) || ch == '_' || ch == '.' || ch == '-' ? ch : '_').ToArray());
+        using var w = new StreamWriter(Path.Combine(dir, safe + ".csv"), false, new UTF8Encoding(false));
         w.WriteLine($"# Phase 2 investigation trace '{name}', every substep (dt {Dt.ToString("R", ci)} s). SI, ISO 8855. Drive torque = carrier/2 -/+ LSD.");
         var h = new StringBuilder("t_s,vx_ms,throttle,clutch_pedal,brake_pedal,steer_cmd,gear,engine_rads,engine_tq_nm,clutch_tq_nm,clutch_stuck,carrier_tq_nm,lsd_tq_nm,lsd_stuck");
         foreach (var n in new[] { "fl", "fr", "rl", "rr" })
@@ -275,20 +276,20 @@ public class LowSpeedStabilityTests(ITestOutputHelper output)
     /// spin of the chosen wheel(s) is kicked by +1 rad/s (test-only state edit: an ideal torque impulse). The response
     /// of Omega over the next 0.3 s is fitted with an AR(2) model and compared with <see cref="WheelTreadOracle"/>.
     /// </summary>
-    private DecayResult FreeDecay(CarSpec spec, double v, bool rear, bool clutchLocked, string? csv = null)
+    private DecayResult FreeDecay(CarSpec spec, double v, bool rear, bool clutchLocked, string? csv = null, int substeps = 8)
     {
-        var car = Make(spec);
+        var car = new Vehicle(spec, TestCar.Settings, SimInfo.TickRateHz, substeps);
         car.Reset(0, 0, 0, v, clutchLocked ? 1 : 0);
         var u = new DriverInputs();
         if (clutchLocked) u.Throttle = 0; // idle controller only; clutch pedal up
         int settle = (int)(0.3 / car.Dt), n = (int)(0.3 / car.Dt);
         var tr = new SubstepTrace();
-        for (int k = 0; k < settle; k++) { car.StepSubstep(u, default, k % 8 == 0); tr.Add(car, u); }
+        for (int k = 0; k < settle; k++) { car.StepSubstep(u, default, k % substeps == 0); tr.Add(car, u); }
         int[] kicked = rear ? [2, 3] : [0];
         foreach (int i in kicked) car.State.WheelSpin[i] += 1.0;
         if (rear && clutchLocked) car.State.EngineSpeed += car.Spec.Drivetrain.OverallRatio(1) * 1.0;
         int i0 = tr.Count;
-        for (int k = 0; k < n; k++) { car.StepSubstep(u, default, (settle + k) % 8 == 0); tr.Add(car, u); }
+        for (int k = 0; k < n; k++) { car.StepSubstep(u, default, (settle + k) % substeps == 0); tr.Add(car, u); }
         if (csv != null) tr.WriteCsv("kl047_free_decay", csv);
         int w = kicked[0];
         var (wnS, zS) = Sig.Ar2(tr.Omega[w], i0 + 1, tr.Count, car.Dt);
@@ -320,6 +321,26 @@ public class LowSpeedStabilityTests(ITestOutputHelper output)
                 double err = (r.ZetaSim - r.ZetaD) / r.ZetaD;
                 output.WriteLine($"  {r.V,5:F2} | {r.W,5:F3} | {r.WnSim / (2 * Math.PI),6:F2} Hz {r.ZetaSim,7:F4} | {r.WnC / (2 * Math.PI),6:F2} Hz {r.ZetaC,7:F4} | {r.WnD / (2 * Math.PI),6:F2} Hz {r.ZetaD,7:F4} | {100 * err,7:F2} %");
             }
+            if (!rear)
+            {
+                output.WriteLine("  timestep check (front wheel): substeps 8 / 32 / 128 -> sim zeta vs discrete oracle at that dt");
+                foreach (double v in new[] { 3.0, 20.0 })
+                    foreach (int ns in new[] { 8, 32, 128 })
+                    {
+                        var r = FreeDecay(Cup, v, false, false, null, ns);
+                        output.WriteLine($"    V {v,4:F1} N {ns,3}: sim zeta {r.ZetaSim:F4}, discrete oracle {r.ZetaD:F4}, continuous {r.ZetaC:F4} (sim - discrete {100 * (r.ZetaSim - r.ZetaD) / r.ZetaD:F2} %)");
+                    }
+            }
+            if (Environment.GetEnvironmentVariable("MX5_PHASE2_TELEMETRY") == "1")
+            {
+                string root = Path.GetDirectoryName(ParameterDatabase.FindRepoFile("project.godot"))!;
+                string dir = Path.Combine(root, "telemetry", "phase2", "kl047_free_decay");
+                Directory.CreateDirectory(dir);
+                var ci = CultureInfo.InvariantCulture;
+                File.WriteAllLines(Path.Combine(dir, $"summary_{(rear ? (locked ? "rear_locked" : "rear_neutral") : "front")}.csv"),
+                    new[] { "v_ms,blend_w,fn_sim_hz,zeta_sim,fn_cont_hz,zeta_cont,fn_disc_hz,zeta_disc" }.Concat(res.Select(r => string.Join(",",
+                        new[] { r.V, r.W, r.WnSim / (2 * Math.PI), r.ZetaSim, r.WnC / (2 * Math.PI), r.ZetaC, r.WnD / (2 * Math.PI), r.ZetaD }.Select(x => x.ToString("G6", ci))))));
+            }
             var valley = res.Where(r => double.IsFinite(r.ZetaSim)).OrderBy(r => r.ZetaSim).First();
             output.WriteLine($"  -> minimum sim damping ratio {valley.ZetaSim:F4} at {valley.V:F2} m/s ({valley.WnSim / (2 * Math.PI):F1} Hz)");
             // Fact that holds today: every fitted mode is finite and damped (no open-loop instability of the linear mode).
@@ -334,9 +355,9 @@ public class LowSpeedStabilityTests(ITestOutputHelper output)
     // P2 §8.2 open-loop scenarios (tools/scenarios/kl047_*.json), Cup and road base.
     // ------------------------------------------------------------------------------------------------------------
 
-    private sealed record OscMetrics(string Name, double MaxHpRad, double HpRms, double DomF, double DomAmp, int Reversals, (int C, int L, int B) Trans, long Guard, double VEnd);
+    internal sealed record OscMetrics(string Name, double MaxHpRad, double HpRms, double DomF, double DomAmp, int Reversals, (int C, int L, int B) Trans, long Guard, double VEnd);
 
-    private OscMetrics Measure(string name, SubstepTrace tr, Vehicle car, int i0 = 0)
+    internal OscMetrics Measure(string name, SubstepTrace tr, Vehicle car, int i0 = 0)
     {
         double maxHp = 0, rms = 0, domF = double.NaN, domA = 0;
         int rev = 0;
@@ -354,7 +375,7 @@ public class LowSpeedStabilityTests(ITestOutputHelper output)
         return new OscMetrics(name, maxHp, rms, domF, domA, rev, tr.Transitions(i0), car.State.PivotGuardCount, tr.Vx[^1]);
     }
 
-    private void Print(OscMetrics m) =>
+    internal void Print(OscMetrics m) =>
         output.WriteLine($"  {m.Name,-44} driven-wheel HP max {m.MaxHpRad,7:F3} rad/s, HP rms {m.HpRms,7:F4} | dominant 5-100 Hz {m.DomF,6:F2} Hz amp {m.DomAmp,7:F4} rad/s | backward-spin events {m.Reversals,3} | transitions clutch {m.Trans.C,4} lsd {m.Trans.L,4} brake {m.Trans.B,4} | pivot guard {m.Guard} | v_end {m.VEnd:F2} m/s");
 
     public static readonly string[] OpenLoopScenarios =
@@ -447,88 +468,149 @@ public class LowSpeedStabilityTests(ITestOutputHelper output)
     }
 
     // ------------------------------------------------------------------------------------------------------------
+    // H2/H3 replication of the original observation: launch clutch law + throttle feathering on the slip signal.
+    // ------------------------------------------------------------------------------------------------------------
+
+    internal sealed record FeatherCfg(double PrelaunchS, double LaunchRpm, double TargetSlip, double Gain, double[] Gains);
+
+    internal static (Scenario Sc, FeatherCfg Cfg) FeatherLaunchScenario()
+    {
+        string path = Phase2Run.Scen("kl047_throttle_feather_launch.json");
+        var sc = Scenario.Load(path);
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        var d = doc.RootElement.GetProperty("test_driver");
+        return (sc, new FeatherCfg(d.GetProperty("prelaunch_s").GetDouble(), d.GetProperty("launch_rpm").GetDouble(),
+            d.GetProperty("target_slip").GetDouble(), d.GetProperty("gain_per_unit_slip").GetDouble(),
+            d.GetProperty("gain_sweep_per_unit_slip").EnumerateArray().Select(e => e.GetDouble()).ToArray()));
+    }
+
+    /// <summary>
+    /// TEST-ONLY driver (not car physics). Prelaunch: brake 1, clutch down, throttle P-control to the launch rpm (as
+    /// RoadTest.cs). Launch: clutch torque = max(T_e, 0) + 3.0 (omega_e - omega_launch) until lock-up (RoadTest.cs law);
+    /// throttle = clamp(1 - K (s - s*), 0, 1) with s = (R_e Omega_rear,mean - V)/max(V, 1). Both once per 240 Hz tick.
+    /// </summary>
+    internal static Func<Vehicle, double, DriverInputs, DriverInputs> FeatherLaunchDriver(FeatherCfg c, double gain, bool lagSlip = false)
+    {
+        bool launching = true;
+        return (car, t, u) =>
+        {
+            var s = car.State; var sp = car.Spec;
+            double hold = c.LaunchRpm * Units.RpmToRadS;
+            u = new DriverInputs();
+            if (t < c.PrelaunchS)
+            {
+                u.Throttle = Math.Clamp(0.3 + RoadTestRunner.PrelaunchThrottleGain * (hold - s.EngineSpeed), 0, 1);
+                u.Clutch = 1; u.Brake = 1;
+                return u;
+            }
+            double re = sp.TyreAt(2).RollingRadiusM;
+            Vec3 hx = s.OrientationEB.ToMatrix() * Vec3.UnitX;
+            double vx = s.VelocityE.Dot(hx);
+            double slip = lagSlip ? 0.5 * (s.SlipKappa[2] + s.SlipKappa[3])
+                                  : (re * 0.5 * (s.WheelSpin[2] + s.WheelSpin[3]) - vx) / Math.Max(Math.Abs(vx), 1.0);
+            u.Throttle = Math.Clamp(1 - gain * (slip - c.TargetSlip), 0, 1);
+            if (launching)
+            {
+                double input = sp.Drivetrain.OverallRatio(Math.Max(s.Gear, 1)) * 0.5 * (s.WheelSpin[2] + s.WheelSpin[3]);
+                if (s.ClutchStuck || input >= hold - 1.0) launching = false;
+                else
+                {
+                    double want = Math.Max(car.Diag.EngineTorque, 0) + RoadTestRunner.LaunchGainNmSPerRad * (s.EngineSpeed - hold);
+                    u.Clutch = Math.Clamp(1 - want / sp.Drivetrain.ClutchCapacityNm, 0, 1);
+                }
+            }
+            return u;
+        };
+    }
+
+    internal OscMetrics RunFeatherLaunch(string name, CarSpec spec, double gain, SimSettings? settings = null, bool lagSlip = false, string group = "kl047_feather_launch", int substeps = 8)
+    {
+        var (sc, cfg) = FeatherLaunchScenario();
+        var car = new Vehicle(spec, settings ?? TestCar.Settings, SimInfo.TickRateHz, substeps);
+        var tr = Phase2Run.Run(sc, car, FeatherLaunchDriver(cfg, gain, lagSlip));
+        tr.WriteCsv(group, name);
+        int i0 = (int)((cfg.PrelaunchS + 0.1) / tr.Dt);
+        // Restrict to the low-speed part (V < 5 m/s) of the launch.
+        int i1 = tr.Count;
+        for (int k = i0; k < tr.Count; k++) if (tr.Vx[k] > 5.0) { i1 = k; break; }
+        var sub = Measure(name, tr, car, i0);
+        double maxHp = 0, rms = 0, domF = double.NaN, domA = 0;
+        for (int i = 2; i < 4; i++)
+        {
+            var hp = Sig.HighPass(tr.Omega[i], tr.Dt, HpWindowS);
+            for (int k = i0; k < i1; k++) maxHp = Math.Max(maxHp, Math.Abs(hp[k]));
+            rms = Math.Max(rms, Sig.Rms(hp, i0, i1));
+            var (f, a) = Sig.Dominant(tr.Omega[i], i0, i1, tr.Dt, 5, 100);
+            if (a > domA) { domA = a; domF = f; }
+        }
+        return sub with { Name = $"{name} [V<5 m/s: {(i1 - i0) * tr.Dt:F2} s]", MaxHpRad = maxHp, HpRms = rms, DomF = domF, DomAmp = domA };
+    }
+
+    [Fact]
+    public void H2H3_ThrottleFeatherLaunch_GainSweep_ReportOnly()
+    {
+        var (sc, cfg) = FeatherLaunchScenario();
+        output.WriteLine($"Throttle-feathering launch (test-only driver): prelaunch {cfg.PrelaunchS} s at {cfg.LaunchRpm} rpm, launch clutch law, throttle = 1 - K (s - {cfg.TargetSlip}); metrics while V < 5 m/s.");
+        foreach (var (baseId, spec) in new[] { ("road_nd2_club", Road), ("cup_2026", Cup) })
+        {
+            foreach (double k in cfg.Gains) Print(RunFeatherLaunch($"{baseId} K={k:F0} wheel-speed slip", spec, k));
+            foreach (double k in cfg.Gains.Where(g => g > 0)) Print(RunFeatherLaunch($"{baseId} K={k:F0} lagged slip kappa'", spec, k, lagSlip: true));
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
     // Hypothesis toggles H1/H3/H4/H5/H6 on the closed-loop case that oscillates (test-only spec/settings copies).
     // ------------------------------------------------------------------------------------------------------------
 
     [Fact]
     public void Hypotheses_Toggles_ReportOnly()
     {
-        FeatherScenario(out double gain, out double target, out double ff, out _);
-        var cup = Cup;
-        TyreSpec T(Func<TyreSpec, TyreSpec> f, TyreSpec t) => f(t);
-        CarSpec Tyres(Func<TyreSpec, TyreSpec> f) => cup with { Tyre = f(cup.Tyre), TyreRear = cup.TyreRear is null ? null : f(cup.TyreRear) };
-        output.WriteLine($"Toggles on the closed-loop driver at its nominal gain K = {gain} (Cup). Each line changes ONE thing (test copy).");
-        var cases = new List<(string Name, CarSpec Spec, SimSettings? Set)>
+        var (_, cfg) = FeatherLaunchScenario();
+        double gain = cfg.Gain;
+        var road = Road;
+        CarSpec Tyres(Func<TyreSpec, TyreSpec> f) => road with { Tyre = f(road.Tyre), TyreRear = road.TyreRear is null ? null : f(road.TyreRear) };
+        output.WriteLine($"Toggles on the KL-047 replication (road base, throttle-feather launch, K = {gain}). Each line changes ONE thing (in-memory test copy, not a proposal).");
+        var cases = new List<(string Name, CarSpec Spec, SimSettings? Set, int Sub)>
         {
-            ("baseline", cup, null),
-            ("H1 low-speed damping ratio 0.5 -> 0 (none)", Tyres(t => t with { LowSpeedDampingRatio = 0 }), null),
-            ("H1 low-speed damping ratio 0.5 -> 1.0", Tyres(t => t with { LowSpeedDampingRatio = 1.0 }), null),
-            ("H1 blend speed 3 -> 6 m/s", Tyres(t => t with { LowSpeedBlendSpeedMs = 6 }), null),
-            ("H1 relaxation length 0.3 -> 0.15 m", Tyres(t => t with { RelaxationLengthLongM = 0.15 }), null),
-            ("H1 wheel inertia 0.96 -> 1.92 kg m2", Tyres(t => t with { WheelSpinInertiaKgM2 = 1.92 }), null),
-            ("H4 deflection clamp OFF (settings copy)", cup, TestCar.Settings with { TyreLowSpeedDeflectionLimit = false }),
-            ("H5 LSD effectively locked (preload 1e5 N m)", cup with { Drivetrain = cup.Drivetrain with { LsdPreloadNm = 1e5 } }, null),
-            ("H5 open diff (preload 0, locking 0)", cup with { Drivetrain = cup.Drivetrain with { LsdPreloadNm = 0, LsdLockingAccel = 0, LsdLockingDecel = 0 } }, null),
-            ("H6 rolling resistance 0", Tyres(t => t with { RollingResistanceCoeff = 0 }), null),
+            ("baseline", road, null, 8),
+            ("NUM substeps 8 -> 32 (dt 1/7680 s)", road, null, 32),
+            ("H1 low-speed damping ratio 0.5 -> 0 (none)", Tyres(t => t with { LowSpeedDampingRatio = 0 }), null, 8),
+            ("H1 low-speed damping ratio 0.5 -> 1.0", Tyres(t => t with { LowSpeedDampingRatio = 1.0 }), null, 8),
+            ("H1 blend speed 3 -> 6 m/s", Tyres(t => t with { LowSpeedBlendSpeedMs = 6 }), null, 8),
+            ("H1 blend speed 3 -> 1e6 m/s (never fades)", Tyres(t => t with { LowSpeedBlendSpeedMs = 1e6 }), null, 8),
+            ("H1 relaxation length 0.3 -> 0.15 m", Tyres(t => t with { RelaxationLengthLongM = 0.15 }), null, 8),
+            ("H1 wheel inertia x2", Tyres(t => t with { WheelSpinInertiaKgM2 = 2 * t.WheelSpinInertiaKgM2 }), null, 8),
+            ("H2 throttle lag x0.1", road with { Engine = road.Engine with { ThrottleTimeConstantS = 0.1 * road.Engine.ThrottleTimeConstantS } }, null, 8),
+            ("H4 deflection clamp OFF (settings copy)", road, TestCar.Settings with { TyreLowSpeedDeflectionLimit = false }, 8),
+            ("H5 LSD effectively locked (preload 1e5 N m)", road with { Drivetrain = road.Drivetrain with { LsdPreloadNm = 1e5 } }, null, 8),
+            ("H5 open diff (preload 0, locking 0)", road with { Drivetrain = road.Drivetrain with { LsdPreloadNm = 0, LsdLockingAccel = 0, LsdLockingDecel = 0 } }, null, 8),
+            ("H6 rolling resistance 0", Tyres(t => t with { RollingResistanceCoeff = 0 }), null, 8),
         };
-        foreach (var c in cases) Print(RunFeather("toggle " + c.Name, c.Spec, gain, target, ff, c.Set));
-    }
-
-    // ------------------------------------------------------------------------------------------------------------
-    // Prototype of the proposed fix, OUTSIDE the sim: one driven wheel at constant V with the same MX5-T1 force,
-    // relaxation equation, discrete scheme and 240 Hz slip driver; compares the current low-speed damping form with
-    // the proposed carcass-damping form. Evidence for the proposal only; the sim is not changed (WP-2 is read-only).
-    // ------------------------------------------------------------------------------------------------------------
-
-    /// <summary>Wheel + tread at constant speed V; damping form 0 = current (c w v_sx, faded), 1 = proposed (c sigma kappa'_dot, not faded).</summary>
-    internal static (double HpMax, double DomF, double ZetaFit) MiniWheel(TyreSpec t, double fn, double v, int form, double gain, double target, double ff, double ratioToWheel, double durationS = 2.0)
-    {
-        var bare = new Mx5.Sim.Tyres.Mx5T1(t with { LowSpeedDampingRatio = 0 });
-        double re = t.RollingRadiusM, sig = t.RelaxationLengthLongM, iw = t.WheelSpinInertiaKgM2, dt = 1.0 / 1920;
-        double kx0 = bare.SlipStiffnessX(fn);
-        double wnx = re * Math.Sqrt(kx0 / (sig * iw)), cxd = 2 * t.LowSpeedDampingRatio * wnx * iw / (re * re);
-        double tt = Math.Clamp(Math.Abs(v) / t.LowSpeedBlendSpeedMs, 0, 1), wBlend = form == 0 ? 1 - tt * tt * (3 - 2 * tt) : 1.0;
-        double om = v / re, kap = 0, drive = 0;
-        var omega = new List<double>();
-        int steps = (int)(durationS / dt);
-        for (int k = 0; k < steps; k++)
+        foreach (var c in cases)
+            Print(RunFeatherLaunch("toggle " + c.Name, c.Spec, gain, c.Set, substeps: c.Sub, group: "kl047_toggles"));
+        output.WriteLine("Damping needed: low-speed damping applied at ALL speeds (blend 1e6 m/s, a test stand-in for a non-fading carcass damper) vs its ratio and the driver gain. HP max [rad/s] while V < 5 m/s:");
+        foreach (double z in new[] { 0.05, 0.1, 0.2, 0.3, 0.5 })
         {
-            if (k % 8 == 0)
-            {
-                double slip = re * om - v;
-                drive = ratioToWheel * Math.Clamp(ff - gain * (slip - target), 0, 307);
-            }
-            var f = bare.Evaluate(fn, kap, 0, 0, v, 0, v - om * re, om, 300);
-            double fx = f.Fx, dfk = f.DFxDKappa;
-            // Damping force and its slopes (Omega, kappa').
-            double fd, dfdOm, dfdK;
-            double kdot = (om * re - v - Math.Abs(v) * kap) / sig;
-            if (form == 0) { fd = cxd * wBlend * (om * re - v); dfdOm = cxd * wBlend * re; dfdK = 0; }
-            else { fd = cxd * sig * kdot; dfdOm = cxd * re; dfdK = -cxd * Math.Abs(v); }
-            // Linearly implicit step of (Omega, kappa') as the sim's block (tyre slopes implicit).
-            double tau = drive - re * (fx + fd) + f.My;
-            double j11 = -re * dfdOm / iw, j12 = -re * (dfk + dfdK) / iw, j21 = re / sig, j22 = -Math.Abs(v) / sig;
-            double f1 = tau / iw, f2 = kdot;
-            double a11 = 1 - dt * j11, a12 = -dt * j12, a21 = -dt * j21, a22 = 1 - dt * j22, det = a11 * a22 - a12 * a21;
-            double d1 = dt * (a22 * f1 - a12 * f2) / det, d2 = dt * (-a21 * f1 + a11 * f2) / det;
-            om += d1; kap += d2;
-            omega.Add(om);
+            var sb = new StringBuilder($"  zeta {z,4:F2}:");
+            foreach (double k in new[] { 5.0, 10.0, 20.0, 40.0 })
+                sb.Append($"  K={k,2:F0} {RunFeatherLaunch($"sweep z{z} K{k}", Tyres(t => t with { LowSpeedBlendSpeedMs = 1e6, LowSpeedDampingRatio = z }), k, group: "kl047_damping_sweep").MaxHpRad,6:F2}");
+            output.WriteLine(sb.ToString());
         }
-        var hp = Sig.HighPass(omega, dt, HpWindowS);
-        int i0 = (int)(0.5 / dt);
-        double mx = 0; for (int k = i0; k < hp.Length; k++) mx = Math.Max(mx, Math.Abs(hp[k]));
-        var (fdom, _) = Sig.Dominant(omega, i0, omega.Count, dt, 5, 100);
-        return (mx, fdom, double.NaN);
+        output.WriteLine($"Throttle time constant (road base): {road.Engine.ThrottleTimeConstantS} s; wheel inertia {road.TyreAt(2).WheelSpinInertiaKgM2} kg m2; overall 1st {road.Drivetrain.OverallRatio(1):F3}; Cup overall 1st {Cup.Drivetrain.OverallRatio(1):F3}");
     }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Proposed fix, linear check OUTSIDE the sim: damping ratio of the wheel+tread mode with the current faded
+    // slip-velocity damping vs the proposed non-faded damping on the tread deflection rate (sigma kappa'_dot), same
+    // discrete scheme. Evidence for the proposal only; the sim is not changed (WP-2 is read-only).
+    // ------------------------------------------------------------------------------------------------------------
 
     [Fact]
     public void ProposedFix_Prototype_CarcassDamping_ReportOnly()
     {
-        FeatherScenario(out double gain, out double target, out double ff, out double[] gains);
         var t = Cup.TyreAt(2);
         double fn = Cup.Corners[2].StaticLoadN;
-        double nWheel = 0.5 * Cup.Drivetrain.Efficiency * Cup.Drivetrain.OverallRatio(1);
-        output.WriteLine($"Mini wheel model (one rear wheel, constant V, F_N {fn:F0} N, MX5-T1 force, same discrete scheme and 240 Hz slip driver). Drive = {nWheel:F3} x clutch torque.");
+        output.WriteLine($"Wheel+tread mode, one rear wheel, F_N {fn:F0} N, zeta_ls {t.LowSpeedDampingRatio} (DB, ASSUMED), dt 1/1920 s.");
         output.WriteLine("Linear mode (oracle): current form vs proposed form. Columns: V | zeta current (discrete) | zeta proposed (discrete)");
         foreach (double v in new[] { 0.5, 1.0, 2.0, 2.5, 3.0, 4.0, 5.0, 10.0, 20.0 })
         {
@@ -536,14 +618,6 @@ public class LowSpeedStabilityTests(ITestOutputHelper output)
             double zp = ProposedZeta(t, fn, v);
             output.WriteLine($"  {v,5:F1} m/s | {cur.ZetaD,7:F4} | {zp,7:F4}");
         }
-        output.WriteLine("Closed loop, mini model. Columns: V | K | form | HP max [rad/s] | dominant [Hz]");
-        foreach (double v in new[] { 1.0, 2.0, 2.8, 4.0, 10.0 })
-            foreach (double k in gains)
-                foreach (int form in new[] { 0, 1 })
-                {
-                    var r = MiniWheel(t, fn, v, form, k, target, ff, nWheel);
-                    output.WriteLine($"  {v,4:F1} | {k,5:F0} | {(form == 0 ? "current " : "proposed")} | {r.HpMax,8:F3} | {r.DomF,6:F2}");
-                }
     }
 
     /// <summary>Discrete-scheme damping of the proposed form F = K_x kappa' + c_xd sigma kappa'_dot (no fade).</summary>

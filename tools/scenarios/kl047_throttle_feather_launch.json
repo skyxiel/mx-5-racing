@@ -1,0 +1,30 @@
+{
+ "name": "kl047_throttle_feather_launch",
+ "description": "KL-047 replication (H2/H3): standing start in 1st. Prelaunch 1 s (brake 1, clutch down, throttle P-control to the launch rpm), then the road-test launch clutch law (clutch torque = max(T_e,0) + 3.0 (omega_e - omega_launch), RoadTest.cs) PLUS a TEST-ONLY throttle-feathering slip loop once per tick: throttle = clamp(1 - K (s - s*), 0, 1), s = (R_e Omega_rear - V)/max(V, 1 m/s). Not car physics; controls below are overwritten.",
+ "duration_s": 5,
+ "initial": {
+  "speed_ms": 0,
+  "gear": 1
+ },
+ "telemetry_every_substep": true,
+ "controls": [
+  {
+   "t": 0
+  }
+ ],
+ "test_driver": {
+  "type": "launch_hold_plus_throttle_feather",
+  "prelaunch_s": 1.0,
+  "launch_rpm": 2500,
+  "target_slip": 0.1,
+  "gain_per_unit_slip": 10,
+  "gain_sweep_per_unit_slip": [
+   0,
+   2,
+   5,
+   10,
+   20,
+   40
+  ]
+ }
+}

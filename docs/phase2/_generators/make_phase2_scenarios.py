@@ -33,19 +33,19 @@ def write(name, doc):
 
 # ---------------------------------------------------------------- WP-2 KL-047 (P2 §8.2)
 write("kl047_start_from_rest", {
-    "description": "KL-047 P2 §8.2 'starting from rest': 1st gear, at rest, clutch pedal down, throttle 0.25 from t=0; clutch released linearly 1.0 -> 0 over 1.0-2.5 s, then held. Open loop. Telemetry every substep.",
+    "description": "KL-047 P2 §8.2 'starting from rest': 1st gear, at rest, clutch pedal down, throttle 0.5 from t=0; clutch released linearly 1.0 -> 0 over 1.0-3.0 s, then held. Open loop. Telemetry every substep.",
     "duration_s": 5, "initial": {"speed_ms": 0, "gear": 1}, "telemetry_every_substep": True,
-    "controls": [{"t": 0, "throttle": 0.25, "clutch": 1.0}] + ramp(1.0, 2.5, "clutch", 1.0, 0.0, {"throttle": 0.25}),
+    "controls": [{"t": 0, "throttle": 0.5, "clutch": 1.0}] + ramp(1.0, 3.0, "clutch", 1.0, 0.0, {"throttle": 0.5}),
 })
 write("kl047_very_low_throttle", {
-    "description": "KL-047 'very low throttle': 1st gear at rest, throttle 0 (idle controller only), clutch released 1.0 -> 0 over 0.5-2.5 s (idle creep). Open loop.",
+    "description": "KL-047 'very low throttle': 1st gear at rest, throttle 0 (idle controller only), clutch released 1.0 -> 0 over 0.5-2.5 s (idle creep attempt; the engine stalls under the ASSUMED stall rule, which makes this the stall/torque-removal transient case). Open loop.",
     "duration_s": 6, "initial": {"speed_ms": 0, "gear": 1}, "telemetry_every_substep": True,
     "controls": [{"t": 0, "clutch": 1.0}] + ramp(0.5, 2.5, "clutch", 1.0, 0.0),
 })
 write("kl047_gentle_acceleration", {
-    "description": "KL-047 'gentle acceleration': 1st gear rolling at 1.0 m/s, clutch engaged, throttle 0.15 constant. Passes through the 2.5-5 m/s band. Open loop.",
-    "duration_s": 6, "initial": {"speed_ms": 1.0, "gear": 1}, "telemetry_every_substep": True,
-    "controls": [{"t": 0, "throttle": 0.15}],
+    "description": "KL-047 'gentle acceleration': 1st gear at rest, throttle 0.3, clutch released slowly 1.0 -> 0 over 1.0-4.0 s, then throttle 0.3 held: accelerates gently through 0-5 m/s. Open loop.",
+    "duration_s": 8, "initial": {"speed_ms": 0, "gear": 1}, "telemetry_every_substep": True,
+    "controls": [{"t": 0, "throttle": 0.3, "clutch": 1.0}] + ramp(1.0, 4.0, "clutch", 1.0, 0.0, {"throttle": 0.3}),
 })
 write("kl047_coast_neutral", {
     "description": "KL-047 'coasting': neutral at 3.5 m/s, no inputs (rolling resistance only). Open loop.",
@@ -99,5 +99,12 @@ write("brk_60_0_baseline", {
     "test_matrix": {"brake_ramp_s": [0.0, 0.05, 0.2], "pedal": [1.0, 0.8, 0.6, 0.5, 0.4],
                     "rear_torque_nm": [670, 1200], "substeps": [8, 16, 32], "sliding_ratio": [0.8, 0.9, 1.0],
                     "ideal_slip_target": [0.06, 0.08, 0.10, 0.12]},
+})
+write("kl047_throttle_feather_launch", {
+    "description": "KL-047 replication (H2/H3): standing start in 1st. Prelaunch 1 s (brake 1, clutch down, throttle P-control to the launch rpm), then the road-test launch clutch law (clutch torque = max(T_e,0) + 3.0 (omega_e - omega_launch), RoadTest.cs) PLUS a TEST-ONLY throttle-feathering slip loop once per tick: throttle = clamp(1 - K (s - s*), 0, 1), s = (R_e Omega_rear - V)/max(V, 1 m/s). Not car physics; controls below are overwritten.",
+    "duration_s": 5, "initial": {"speed_ms": 0, "gear": 1}, "telemetry_every_substep": True,
+    "controls": [{"t": 0}],
+    "test_driver": {"type": "launch_hold_plus_throttle_feather", "prelaunch_s": 1.0, "launch_rpm": 2500, "target_slip": 0.10,
+                     "gain_per_unit_slip": 10, "gain_sweep_per_unit_slip": [0, 2, 5, 10, 20, 40]},
 })
 print("written")

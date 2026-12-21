@@ -1,6 +1,6 @@
 {
  "name": "kl047_very_low_throttle",
- "description": "KL-047 'very low throttle': 1st gear at rest, throttle 0 (idle controller only), clutch released 1.0 -> 0 over 0.5-2.5 s (idle creep). Open loop.",
+ "description": "KL-047 'very low throttle': 1st gear at rest, throttle 0 (idle controller only), clutch released 1.0 -> 0 over 0.5-2.5 s (idle creep attempt; the engine stalls under the ASSUMED stall rule, which makes this the stall/torque-removal transient case). Open loop.",
  "duration_s": 6,
  "initial": {
   "speed_ms": 0,

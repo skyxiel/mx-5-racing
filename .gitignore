@@ -14,3 +14,10 @@ TestResults/
 
 # Local Claude settings
 .claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Phase 2 raw telemetry (regenerable, ~70 MB)
+/telemetry/phase2/
