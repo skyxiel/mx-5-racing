@@ -202,7 +202,7 @@
    "oneway": false,
    "length_m": 39.29,
    "samples": 21,
-   "max_grade_pct": 12.4,
+   "max_grade_pct": 15.6,
    "grade_limit_pct": 27.0,
    "max_cut_fill_m": 1.03,
    "on_time_trial_course": true,
@@ -223,9 +223,9 @@
    "oneway": false,
    "length_m": 56.27,
    "samples": 29,
-   "max_grade_pct": 9.2,
+   "max_grade_pct": 11.1,
    "grade_limit_pct": 27.0,
-   "max_cut_fill_m": 0.12,
+   "max_cut_fill_m": 0.31,
    "on_time_trial_course": false,
    "osm_way_ids": [
     88566278
@@ -433,7 +433,7 @@
    "oneway": false,
    "length_m": 42.04,
    "samples": 22,
-   "max_grade_pct": 26.6,
+   "max_grade_pct": 29.2,
    "grade_limit_pct": 27.0,
    "max_cut_fill_m": 3.47,
    "on_time_trial_course": true,
@@ -475,7 +475,7 @@
    "oneway": false,
    "length_m": 93.99,
    "samples": 48,
-   "max_grade_pct": 8.7,
+   "max_grade_pct": 10.0,
    "grade_limit_pct": 27.0,
    "max_cut_fill_m": 0.76,
    "on_time_trial_course": true,
@@ -496,9 +496,9 @@
    "oneway": false,
    "length_m": 53.41,
    "samples": 28,
-   "max_grade_pct": 9.7,
+   "max_grade_pct": 16.2,
    "grade_limit_pct": 27.0,
-   "max_cut_fill_m": 1.6,
+   "max_cut_fill_m": 1.59,
    "on_time_trial_course": true,
    "osm_way_ids": [
     88566294
@@ -517,7 +517,7 @@
    "oneway": false,
    "length_m": 40.98,
    "samples": 21,
-   "max_grade_pct": 11.2,
+   "max_grade_pct": 11.1,
    "grade_limit_pct": 27.0,
    "max_cut_fill_m": 3.04,
    "on_time_trial_course": true,
@@ -559,9 +559,9 @@
    "oneway": false,
    "length_m": 81.02,
    "samples": 42,
-   "max_grade_pct": 7.3,
+   "max_grade_pct": 7.5,
    "grade_limit_pct": 27.0,
-   "max_cut_fill_m": 0.22,
+   "max_cut_fill_m": 0.23,
    "on_time_trial_course": true,
    "osm_way_ids": [
     88566297
@@ -580,9 +580,9 @@
    "oneway": false,
    "length_m": 36.33,
    "samples": 19,
-   "max_grade_pct": 17.5,
+   "max_grade_pct": 22.4,
    "grade_limit_pct": 27.0,
-   "max_cut_fill_m": 0.37,
+   "max_cut_fill_m": 0.25,
    "on_time_trial_course": false,
    "osm_way_ids": [
     88566297
@@ -853,9 +853,9 @@
    "oneway": false,
    "length_m": 39.75,
    "samples": 21,
-   "max_grade_pct": 5.5,
+   "max_grade_pct": 7.7,
    "grade_limit_pct": 27.0,
-   "max_cut_fill_m": 0.48,
+   "max_cut_fill_m": 0.42,
    "on_time_trial_course": false,
    "osm_way_ids": [
     88566333
@@ -958,9 +958,9 @@
    "oneway": false,
    "length_m": 257.96,
    "samples": 130,
-   "max_grade_pct": 19.0,
+   "max_grade_pct": 23.4,
    "grade_limit_pct": 27.0,
-   "max_cut_fill_m": 0.51,
+   "max_cut_fill_m": 2.75,
    "on_time_trial_course": false,
    "osm_way_ids": [
     88566340
@@ -979,9 +979,9 @@
    "oneway": false,
    "length_m": 11.68,
    "samples": 7,
-   "max_grade_pct": 18.8,
+   "max_grade_pct": 18.7,
    "grade_limit_pct": 27.0,
-   "max_cut_fill_m": 0.58,
+   "max_cut_fill_m": 0.69,
    "on_time_trial_course": false,
    "osm_way_ids": [
     88566340
@@ -1000,7 +1000,7 @@
    "oneway": false,
    "length_m": 195.43,
    "samples": 99,
-   "max_grade_pct": 11.1,
+   "max_grade_pct": 14.2,
    "grade_limit_pct": 27.0,
    "max_cut_fill_m": 0.76,
    "on_time_trial_course": true,
@@ -1273,9 +1273,9 @@
    "oneway": false,
    "length_m": 207.32,
    "samples": 105,
-   "max_grade_pct": 32.9,
+   "max_grade_pct": 29.2,
    "grade_limit_pct": 27.0,
-   "max_cut_fill_m": 0.7,
+   "max_cut_fill_m": 1.31,
    "on_time_trial_course": true,
    "osm_way_ids": [
     88566371
@@ -1672,7 +1672,7 @@
    "oneway": false,
    "length_m": 42.12,
    "samples": 22,
-   "max_grade_pct": 3.4,
+   "max_grade_pct": 3.1,
    "grade_limit_pct": 12.0,
    "max_cut_fill_m": 0.1,
    "on_time_trial_course": false,
@@ -1861,7 +1861,7 @@
    "oneway": false,
    "length_m": 32.75,
    "samples": 17,
-   "max_grade_pct": 5.4,
+   "max_grade_pct": 4.6,
    "grade_limit_pct": 30.0,
    "max_cut_fill_m": 0.46,
    "on_time_trial_course": false,
@@ -1924,7 +1924,7 @@
    "oneway": false,
    "length_m": 11.53,
    "samples": 7,
-   "max_grade_pct": 7.7,
+   "max_grade_pct": 9.4,
    "grade_limit_pct": 30.0,
    "max_cut_fill_m": 0.11,
    "on_time_trial_course": false,
@@ -2050,7 +2050,7 @@
    "oneway": false,
    "length_m": 116.78,
    "samples": 59,
-   "max_grade_pct": 7.2,
+   "max_grade_pct": 5.4,
    "grade_limit_pct": 30.0,
    "max_cut_fill_m": 0.18,
    "on_time_trial_course": false,
@@ -2073,7 +2073,7 @@
    "samples": 32,
    "max_grade_pct": 22.2,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 0.34,
+   "max_cut_fill_m": 0.28,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205169701
@@ -2113,7 +2113,7 @@
    "oneway": false,
    "length_m": 50.76,
    "samples": 26,
-   "max_grade_pct": 11.6,
+   "max_grade_pct": 14.8,
    "grade_limit_pct": 30.0,
    "max_cut_fill_m": 0.56,
    "on_time_trial_course": false,
@@ -2134,9 +2134,9 @@
    "oneway": false,
    "length_m": 421.51,
    "samples": 212,
-   "max_grade_pct": 22.1,
+   "max_grade_pct": 23.4,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 0.56,
+   "max_cut_fill_m": 1.44,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205171311
@@ -2241,7 +2241,7 @@
    "samples": 56,
    "max_grade_pct": 21.5,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 0.38,
+   "max_cut_fill_m": 0.29,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205171313
@@ -2365,9 +2365,9 @@
    "oneway": false,
    "length_m": 84.96,
    "samples": 43,
-   "max_grade_pct": 17.2,
+   "max_grade_pct": 23.1,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 0.52,
+   "max_cut_fill_m": 0.7,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205171452
@@ -2428,9 +2428,9 @@
    "oneway": false,
    "length_m": 121.95,
    "samples": 62,
-   "max_grade_pct": 33.6,
+   "max_grade_pct": 25.6,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 3.08,
+   "max_cut_fill_m": 6.96,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205171454
@@ -2449,9 +2449,9 @@
    "oneway": false,
    "length_m": 197.46,
    "samples": 100,
-   "max_grade_pct": 30.8,
+   "max_grade_pct": 25.9,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 1.59,
+   "max_cut_fill_m": 3.98,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205171454
@@ -2470,9 +2470,9 @@
    "oneway": false,
    "length_m": 114.08,
    "samples": 58,
-   "max_grade_pct": 21.5,
+   "max_grade_pct": 24.1,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 0.63,
+   "max_cut_fill_m": 1.17,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205171454
@@ -2493,7 +2493,7 @@
    "samples": 79,
    "max_grade_pct": 30.0,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 0.99,
+   "max_cut_fill_m": 1.58,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205171455
@@ -2514,7 +2514,7 @@
    "samples": 27,
    "max_grade_pct": 3.4,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 0.19,
+   "max_cut_fill_m": 0.18,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205171456
@@ -2554,9 +2554,9 @@
    "oneway": false,
    "length_m": 52.14,
    "samples": 27,
-   "max_grade_pct": 11.6,
+   "max_grade_pct": 18.3,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 0.35,
+   "max_cut_fill_m": 0.51,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205171456
@@ -2617,9 +2617,9 @@
    "oneway": false,
    "length_m": 79.26,
    "samples": 41,
-   "max_grade_pct": 6.6,
+   "max_grade_pct": 10.3,
    "grade_limit_pct": 27.0,
-   "max_cut_fill_m": 0.5,
+   "max_cut_fill_m": 0.77,
    "on_time_trial_course": true,
    "osm_way_ids": [
     205257881
@@ -2638,9 +2638,9 @@
    "oneway": false,
    "length_m": 124.45,
    "samples": 63,
-   "max_grade_pct": 36.0,
+   "max_grade_pct": 28.0,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 1.56,
+   "max_cut_fill_m": 4.42,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205900598
@@ -2659,7 +2659,7 @@
    "oneway": false,
    "length_m": 17.6,
    "samples": 10,
-   "max_grade_pct": 9.2,
+   "max_grade_pct": 13.5,
    "grade_limit_pct": 30.0,
    "max_cut_fill_m": 0.49,
    "on_time_trial_course": false,
@@ -2680,9 +2680,9 @@
    "oneway": false,
    "length_m": 18.44,
    "samples": 10,
-   "max_grade_pct": 14.1,
+   "max_grade_pct": 20.3,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 0.5,
+   "max_cut_fill_m": 0.71,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205900600
@@ -2701,9 +2701,9 @@
    "oneway": false,
    "length_m": 4.46,
    "samples": 3,
-   "max_grade_pct": 9.5,
+   "max_grade_pct": 9.8,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 0.05,
+   "max_cut_fill_m": 0.39,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205900600
@@ -2722,9 +2722,9 @@
    "oneway": false,
    "length_m": 33.92,
    "samples": 18,
-   "max_grade_pct": 8.7,
+   "max_grade_pct": 16.3,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 0.21,
+   "max_cut_fill_m": 0.47,
    "on_time_trial_course": false,
    "osm_way_ids": [
     205900600
@@ -2869,7 +2869,7 @@
    "oneway": false,
    "length_m": 20.43,
    "samples": 11,
-   "max_grade_pct": 4.6,
+   "max_grade_pct": 4.9,
    "grade_limit_pct": 12.0,
    "max_cut_fill_m": 0.06,
    "on_time_trial_course": false,
@@ -2953,7 +2953,7 @@
    "oneway": false,
    "length_m": 18.66,
    "samples": 10,
-   "max_grade_pct": 0.4,
+   "max_grade_pct": 0.5,
    "grade_limit_pct": 12.0,
    "max_cut_fill_m": 0.05,
    "on_time_trial_course": false,
@@ -3039,7 +3039,7 @@
    "samples": 161,
    "max_grade_pct": 14.5,
    "grade_limit_pct": 30.0,
-   "max_cut_fill_m": 0.46,
+   "max_cut_fill_m": 0.67,
    "on_time_trial_course": false,
    "osm_way_ids": [
     1455059763
@@ -3815,7 +3815,7 @@
     -594.28,
     -895.99
    ],
-   "z_m": 41.525,
+   "z_m": 41.288,
    "roads": [
     "R019",
     "R045",
@@ -4064,7 +4064,7 @@
     -592.26,
     -884.49
    ],
-   "z_m": 39.613,
+   "z_m": 39.696,
    "roads": [
     "R023",
     "R044",
@@ -4817,7 +4817,7 @@
     -294.14,
     -944.43
    ],
-   "z_m": 54.923,
+   "z_m": 54.831,
    "roads": [
     "R111",
     "R124",
@@ -4900,7 +4900,7 @@
     -266.03,
     -922.78
    ],
-   "z_m": 51.033,
+   "z_m": 50.99,
    "roads": [
     "R114",
     "R115",
@@ -4955,7 +4955,7 @@
     -263.21,
     -919.33
    ],
-   "z_m": 50.433,
+   "z_m": 50.57,
    "roads": [
     "R120",
     "R127",

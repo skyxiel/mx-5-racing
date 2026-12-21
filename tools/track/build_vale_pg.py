@@ -321,6 +321,78 @@ def tt_kerbs(tt):
     return k > KERB_CURVATURE
 
 
+GORE_REACH_M = 70.0      # along each road from the junction
+GORE_ROAD_GRADE = 0.06   # ASSUMED: cross-slope allowed while two road surfaces overlap
+GORE_BANK_GRADE = 0.25   # ASSUMED: grass bank allowed in the gap once the road edges separate
+GORE_ITERS = 20
+GORE_JUNCTION_GRADE = 0.15  # ASSUMED: next to the junction the pull may change a road's grade by up to 15 %
+GORE_RAMP_GRADE = 0.08   # ASSUMED: the pull fades along the road at <= 8 %
+
+
+def gore_constraint(roads, D):
+    """Roads meeting in a narrow Y overlap for tens of metres; if their profiles differ there (e.g. one was
+    re-pinned to the circuit) the plane fit near the junction is not enough and the gore between them becomes a
+    wall (J032: 90 % cross-slope). For each pair of roads at a junction, limit the height difference between a
+    sample and the nearest point of the other road to what the gap can carry (road cross-slope over the overlap,
+    a grass bank beyond the edges); move both roads half-way each (samples on the circuit stay put)."""
+    bowl_j = {j["id"] for j in D["junctions"] if any(x in ("R036", "R037", "R038") for x in j["roads"])}
+    report = {}
+    for jid, lst in _ends(roads, D).items():
+        lst = [(r, a) for r, a in lst if r["kind"] != "bowl"]
+        if jid in bowl_j or len(lst) < 2:
+            continue
+        base = {id(r): r["z"].copy() for r, _a in lst}
+        acc = {id(r): np.zeros_like(r["z"]) for r, _a in lst}
+        for _ in range(GORE_ITERS):
+            corr = [np.zeros_like(r["z"]) for r, _a in lst]
+            for ia, (ra, aa) in enumerate(lst):
+                da = ra["s"] if aa else ra["s"][-1] - ra["s"]
+                for ib, (rb, ab) in enumerate(lst):
+                    if ib == ia or rb is ra:
+                        continue
+                    db = rb["s"] if ab else rb["s"][-1] - rb["s"]
+                    mb = db < GORE_REACH_M
+                    if mb.sum() < 2:
+                        continue
+                    sep, j = cKDTree(rb["xy"][mb]).query(ra["xy"])
+                    zb = rb["z"][mb][j]
+                    hw = ra["hw"] + rb["hw"]
+                    allowed = GORE_ROAD_GRADE * np.minimum(sep, hw) + GORE_BANK_GRADE * np.maximum(sep - hw, 0.0)
+                    dz = ra["z"] - zb
+                    excess = np.sign(dz) * np.maximum(np.abs(dz) - allowed, 0.0)
+                    excess[(da >= GORE_REACH_M) | (da < 0.5)] = 0.0
+                    lock_a = ra.get("tt_on")
+                    lock_b = rb.get("tt_on")
+                    share = np.full(len(excess), 0.5)
+                    if lock_b is not None:
+                        share[lock_b[mb][j]] = 1.0
+                    if lock_a is not None:
+                        share[lock_a] = 0.0
+                    c = -excess * share
+                    better = np.abs(c) > np.abs(corr[ia])
+                    corr[ia][better] = c[better]
+            moved = 0.0
+            for (r, a), c in zip(lst, corr):
+                if not c.any():
+                    continue
+                # Accumulated pull, spread as ramps (<= GORE_RAMP_GRADE), zero at the junction and on the circuit.
+                tgt = acc[id(r)] + 0.6 * c
+                dist = np.abs(r["s"][:, None] - r["s"][None, :])
+                up = np.max(np.maximum(tgt, 0.0)[None, :] - GORE_RAMP_GRADE * dist, axis=1).clip(0.0)
+                dn = np.max(np.maximum(-tgt, 0.0)[None, :] - GORE_RAMP_GRADE * dist, axis=1).clip(0.0)
+                cap = GORE_JUNCTION_GRADE * dist[:, 0 if a else -1]
+                if r.get("tt_on") is not None and r["tt_on"].any():
+                    cap = np.minimum(cap, GORE_RAMP_GRADE * np.min(dist[:, r["tt_on"]], axis=1))
+                new = np.minimum(up, cap) - np.minimum(dn, cap)
+                moved = max(moved, float(np.abs(new - acc[id(r)]).max()))
+                acc[id(r)] = new
+                r["z"] = base[id(r)] + new
+                report[(jid, r["id"])] = float(np.abs(new).max())
+            if moved < 0.02:
+                break
+    return {f"{k[0]}/{k[1]}": round(v, 2) for k, v in sorted(report.items()) if v > 0.05}
+
+
 def pin_to_tt(roads, tt):
     """Pull every road's height onto the circuit's surface wherever its centre line is on that surface."""
     tree = cKDTree(tt["xy"])
@@ -676,6 +748,8 @@ def main():
     touched = {jid for jid, lst in _ends(roads, D).items() if any((r["id"], a) in frozen for r, a in lst)}
     jz.update(pin_junctions(roads, D, fixed, frozenset(frozen), only=touched))
     junction_planes(roads, D)
+    gore = gore_constraint(roads, D)
+    print("gore constraint (max pull per junction/road, m):", gore)
     for jid, lst in _ends(roads, D).items():
         zs = [r["z"][0 if a else -1] for r, a in lst if r["kind"] != "bowl"]
         if zs:
