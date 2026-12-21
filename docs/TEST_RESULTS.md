@@ -238,3 +238,20 @@ Environment: Godot 4.8.stable.steam.6b1d9928d, Windows 11, no joypads connected.
 
 ## C++ physics
 No tests yet. No toolchain installed (see CURRENT_STATUS).
+
+
+## Modification system, MB stages 1–2 and PM §7.2 (ADR-034, 2026-12-21)
+`dotnet test tests/Mx5.Sim.Tests`: **169 / 174 pass.** The 5 failures are the known baseline: TNum11, TStr7, TNum9 ×2, CT-2. CT-2 still fails because PM §7.7 drag was stopped by the Phase 2 brief. Godot `--build-solutions` OK; `-- --selftest` SELFTEST PASSED (0 failures).
+
+New tests (all pass, all print what they measure):
+- **T-MOD-MASS-1…4** (`ModificationTests`): composed M is exact; r_cg is within 1e-12; I_cg matches a hand parallel-axis tensor to 1e-9 relative. Moving an item: Δ front fraction = Δm·Δx/(M·L) (−7.544e-3 both), I_zz matches the hand value, and static corner loads match M g b/(2L). Cross weight matches the hand value to 1e-12. Refusals for M ≤ 0, CG outside the wheelbase/track, non-PD inertia, and triangle inequality.
+- **T-MOD-STOCK-1/2/3:** the stock build equals `CarSpec.LoadDefault()` bitwise (214 leaves, doubles compared as bit patterns). 1,000 random builds (seed 20261220; 964 applied, 36 refused), then stock: 0 leaves differ, same setup id, same 20 s drive hash. Add-then-remove of every offered component gives the build bitwise.
+- **T-MIG-1/2:** 49 ADR-033 option/preset setup ids unchanged; the only change is `road_nd2_club roof=rf` (now a mass item). The fixture presets, migrated builds and saved-setup round trips give the same `CarSpec` bitwise.
+- **T-MOD-GATE-1:** with only `mass_composition_v1`, the spool is listed but not offered, and `Check` gives "needs the diff_types_v1 model (not built yet)". With the flag it is offered. The camber setup is refused without `camber_v1`.
+- **T-MOD-CAT-1/2** (`CatalogueTests`): 44 components load. Fits are applied and driven 10 s on asphalt and `grass_wet` (KL-051): every fit stable, only the declared `affects` change, and removal restores the base bitwise. Gated fits are refused with the reason. 16 direction checks pass.
+- **T-MOD-TYRE-1/2** (`PhysicsExtensionTests`, PM §7.2):
+  - TyreRear = copy of Tyre gives the same drive hash.
+  - A rear-only tw200 gives rear PeakMu and F_y(α) equal to the tw200 targets, with the front unchanged. tw200 all round lowers the peak a_y (0.882 → 0.822 g). Rear-only: no direction asserted (KL-053).
+  - Per-axle load sensitivity is used. Coasting Ω_R/Ω_F = R_e,F/R_e,R (0.97090 vs 0.97087), and the engine speed at reset uses the rear R_e.
+  - Energy residual 0.156 % with different front/rear I_w and R_e.
+- Adapted: T-GAR-3 maps `mass_composition` and the effective rear tyre (`TyreRear ?? Tyre`); all T-GAR pass.

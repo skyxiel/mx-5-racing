@@ -273,3 +273,19 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 - **What:** the clutch can slip indefinitely. The best Cup launch in the CT-1 sweep (5 500 rpm) slips for 4.6 s and dissipates 270 kJ; 4 000 rpm dissipates 142 kJ and is 0.10 s slower. The real clutch's thermal limit is UNKNOWN.
 - **Impact:** the best-of launch sweep is optimistic for high launch rpm, and so is a player who slips the clutch for long.
 - **Plan:** P-RT-7: report the energy now; add a thermal limit when a clutch source exists.
+
+
+### KL-049 Toe measurement diameter: OPEN (ADR-034 item 5)
+The Cup guide's toe in mm does not state the diameter it is measured across (RR-073). The DB key `suspension.toe_measurement_diameter` is 17 in, the rim (ASSUMED). At the tyre OD (≈ 0.61 m) the angles would be about ×1.4 smaller. Toe (`toe_v1`) is not built yet (stopped by the Phase 2 brief), so nothing uses the key today.
+
+### KL-050 Road base has no aero CdA: OPEN
+`aero.drag_area_CdA` is UNKNOWN in `nd2_road_club_6mt.json`. When PM §7.7 drag lands (stopped by the Phase 2 brief), the road car would get no drag; proposal to the director: 0.7 m² ASSUMED, the same as the Cup car, until sourced.
+
+### KL-051 No ice surface for T-MOD-CAT-1: OPEN
+MODIFICATION_ARCHITECTURE §13 asks for a 10 s drive "on the ice surface". `config/sim/surfaces.json` has no ice, so T-MOD-CAT-1 uses the lowest-grip surface there (`grass_wet`) and says so.
+
+### KL-052 Road-base tyre directions cannot be checked: OPEN
+The road base's tyre μ is a dev placeholder equal to the Cup slick (RR-059, ADR-033 item 4). So on the road base, "R-compound / 200TW grip more than the OE tyre" (engineering expectation) is not true in the sim and T-MOD-CAT-2 does not check it (components record it under `direction_pending`). Closes with the road-tyre vehicle-level fit.
+
+### KL-053 Rear-only tyre change: no balance direction check: OPEN
+A tyre component scales peak μ and peak slip only (stiffness not scaled, no data). On the rear axle alone it barely changes the linear-range balance, and the stock car is front-limited, so neither peak a_y nor step-steer yaw rate moved in T-MOD-TYRE-1 (0.882 → 0.884 g; 0.2035 → 0.2034 rad/s). The per-axle mechanics are verified exactly (targets, other axle unchanged); a near-limit balance metric is a director decision.

@@ -1,0 +1,617 @@
+{
+ "name": "kl047_diff_transfer",
+ "description": "KL-047 'differential torque transfer': 1st gear at 2.0 m/s, clutch engaged, steer ramp to full lock over 0.5 s, throttle 0.2: inner/outer rear speeds differ, the LSD transfers torque. Open loop.",
+ "duration_s": 6,
+ "initial": {
+  "speed_ms": 2.0,
+  "gear": 1
+ },
+ "telemetry_every_substep": true,
+ "controls": [
+  {
+   "t": 0.0,
+   "steer_cmd": 0.0,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.004167,
+   "steer_cmd": 0.008333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.008333,
+   "steer_cmd": 0.016667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.0125,
+   "steer_cmd": 0.025,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.016667,
+   "steer_cmd": 0.033333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.020833,
+   "steer_cmd": 0.041667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.025,
+   "steer_cmd": 0.05,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.029167,
+   "steer_cmd": 0.058333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.033333,
+   "steer_cmd": 0.066667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.0375,
+   "steer_cmd": 0.075,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.041667,
+   "steer_cmd": 0.083333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.045833,
+   "steer_cmd": 0.091667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.05,
+   "steer_cmd": 0.1,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.054167,
+   "steer_cmd": 0.108333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.058333,
+   "steer_cmd": 0.116667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.0625,
+   "steer_cmd": 0.125,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.066667,
+   "steer_cmd": 0.133333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.070833,
+   "steer_cmd": 0.141667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.075,
+   "steer_cmd": 0.15,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.079167,
+   "steer_cmd": 0.158333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.083333,
+   "steer_cmd": 0.166667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.0875,
+   "steer_cmd": 0.175,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.091667,
+   "steer_cmd": 0.183333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.095833,
+   "steer_cmd": 0.191667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.1,
+   "steer_cmd": 0.2,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.104167,
+   "steer_cmd": 0.208333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.108333,
+   "steer_cmd": 0.216667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.1125,
+   "steer_cmd": 0.225,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.116667,
+   "steer_cmd": 0.233333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.120833,
+   "steer_cmd": 0.241667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.125,
+   "steer_cmd": 0.25,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.129167,
+   "steer_cmd": 0.258333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.133333,
+   "steer_cmd": 0.266667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.1375,
+   "steer_cmd": 0.275,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.141667,
+   "steer_cmd": 0.283333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.145833,
+   "steer_cmd": 0.291667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.15,
+   "steer_cmd": 0.3,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.154167,
+   "steer_cmd": 0.308333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.158333,
+   "steer_cmd": 0.316667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.1625,
+   "steer_cmd": 0.325,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.166667,
+   "steer_cmd": 0.333333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.170833,
+   "steer_cmd": 0.341667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.175,
+   "steer_cmd": 0.35,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.179167,
+   "steer_cmd": 0.358333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.183333,
+   "steer_cmd": 0.366667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.1875,
+   "steer_cmd": 0.375,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.191667,
+   "steer_cmd": 0.383333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.195833,
+   "steer_cmd": 0.391667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.2,
+   "steer_cmd": 0.4,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.204167,
+   "steer_cmd": 0.408333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.208333,
+   "steer_cmd": 0.416667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.2125,
+   "steer_cmd": 0.425,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.216667,
+   "steer_cmd": 0.433333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.220833,
+   "steer_cmd": 0.441667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.225,
+   "steer_cmd": 0.45,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.229167,
+   "steer_cmd": 0.458333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.233333,
+   "steer_cmd": 0.466667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.2375,
+   "steer_cmd": 0.475,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.241667,
+   "steer_cmd": 0.483333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.245833,
+   "steer_cmd": 0.491667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.25,
+   "steer_cmd": 0.5,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.254167,
+   "steer_cmd": 0.508333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.258333,
+   "steer_cmd": 0.516667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.2625,
+   "steer_cmd": 0.525,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.266667,
+   "steer_cmd": 0.533333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.270833,
+   "steer_cmd": 0.541667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.275,
+   "steer_cmd": 0.55,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.279167,
+   "steer_cmd": 0.558333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.283333,
+   "steer_cmd": 0.566667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.2875,
+   "steer_cmd": 0.575,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.291667,
+   "steer_cmd": 0.583333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.295833,
+   "steer_cmd": 0.591667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.3,
+   "steer_cmd": 0.6,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.304167,
+   "steer_cmd": 0.608333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.308333,
+   "steer_cmd": 0.616667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.3125,
+   "steer_cmd": 0.625,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.316667,
+   "steer_cmd": 0.633333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.320833,
+   "steer_cmd": 0.641667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.325,
+   "steer_cmd": 0.65,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.329167,
+   "steer_cmd": 0.658333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.333333,
+   "steer_cmd": 0.666667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.3375,
+   "steer_cmd": 0.675,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.341667,
+   "steer_cmd": 0.683333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.345833,
+   "steer_cmd": 0.691667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.35,
+   "steer_cmd": 0.7,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.354167,
+   "steer_cmd": 0.708333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.358333,
+   "steer_cmd": 0.716667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.3625,
+   "steer_cmd": 0.725,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.366667,
+   "steer_cmd": 0.733333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.370833,
+   "steer_cmd": 0.741667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.375,
+   "steer_cmd": 0.75,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.379167,
+   "steer_cmd": 0.758333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.383333,
+   "steer_cmd": 0.766667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.3875,
+   "steer_cmd": 0.775,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.391667,
+   "steer_cmd": 0.783333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.395833,
+   "steer_cmd": 0.791667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.4,
+   "steer_cmd": 0.8,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.404167,
+   "steer_cmd": 0.808333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.408333,
+   "steer_cmd": 0.816667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.4125,
+   "steer_cmd": 0.825,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.416667,
+   "steer_cmd": 0.833333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.420833,
+   "steer_cmd": 0.841667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.425,
+   "steer_cmd": 0.85,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.429167,
+   "steer_cmd": 0.858333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.433333,
+   "steer_cmd": 0.866667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.4375,
+   "steer_cmd": 0.875,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.441667,
+   "steer_cmd": 0.883333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.445833,
+   "steer_cmd": 0.891667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.45,
+   "steer_cmd": 0.9,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.454167,
+   "steer_cmd": 0.908333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.458333,
+   "steer_cmd": 0.916667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.4625,
+   "steer_cmd": 0.925,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.466667,
+   "steer_cmd": 0.933333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.470833,
+   "steer_cmd": 0.941667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.475,
+   "steer_cmd": 0.95,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.479167,
+   "steer_cmd": 0.958333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.483333,
+   "steer_cmd": 0.966667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.4875,
+   "steer_cmd": 0.975,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.491667,
+   "steer_cmd": 0.983333,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.495833,
+   "steer_cmd": 0.991667,
+   "throttle": 0.2
+  },
+  {
+   "t": 0.5,
+   "steer_cmd": 1.0,
+   "throttle": 0.2
+  }
+ ]
+}

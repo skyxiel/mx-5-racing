@@ -1,0 +1,561 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using Mx5.Sim.Headless;
+using Mx5.Sim.Model;
+using Mx5.Sim.Parameters;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Mx5.Sim.Tests;
+
+// =====================================================================================================================
+// Phase 2 WP-2 (P2 Part 8, KL-047): low-speed driven-wheel stability investigation.
+// Write-up: docs/phase2/KL-047_Investigation.md. Plots: docs/phase2/Low_Speed_Stability_Tests/.
+// INVESTIGATION TESTS: they read the sim and never change it. Spec/settings changes below are in-memory test copies
+// used to separate hypotheses (never parameter proposals, ADR-019). Most checks are REPORT ONLY (printed); the
+// asserts are limited to facts that hold today (finite results, the identified mode matches its analytic oracle).
+// Full-rate (1920 Hz) CSV traces are written only when the environment variable MX5_PHASE2_TELEMETRY=1 is set, to
+// telemetry/phase2/<group>/ (plots: python -I docs/phase2/_generators/plot_phase2_investigations.py).
+// =====================================================================================================================
+
+/// <summary>Per-substep recorder (1920 Hz) of the channels P2 §8.2 asks for, plus stick/slip flags.</summary>
+internal sealed class SubstepTrace
+{
+    public double Dt;
+    public readonly List<double> T = [], Vx = [], Engine = [], EngineTq = [], ClutchTq = [], LsdTq = [], Carrier = [];
+    public readonly List<double> Throttle = [], ClutchPedal = [], BrakePedal = [], Steer = [];
+    public readonly List<int> Gear = [];
+    public readonly List<bool> ClutchStuck = [], LsdStuck = [];
+    public readonly List<double>[] Omega = New(), Kappa = New(), Fx = New(), Fn = New(), BrakeTq = New(), Drive = New(), WheelV = New();
+    public readonly List<bool>[] BrakeStuck = [[], [], [], []];
+    private static List<double>[] New() => [[], [], [], []];
+    public int Count => T.Count;
+
+    public void Add(Vehicle v, in DriverInputs u)
+    {
+        var s = v.State; var d = v.Diag;
+        Dt = v.Dt;
+        T.Add(v.SimTimeS);
+        Vec3 hx = s.OrientationEB.ToMatrix() * Vec3.UnitX;
+        Vx.Add(s.VelocityE.Dot(hx));
+        Engine.Add(s.EngineSpeed); EngineTq.Add(d.EngineTorque); ClutchTq.Add(d.ClutchTorque); LsdTq.Add(d.LsdTorque);
+        Carrier.Add(s.CarrierTorque); Throttle.Add(u.Throttle); ClutchPedal.Add(u.Clutch); BrakePedal.Add(u.Brake); Steer.Add(u.SteerCmd);
+        Gear.Add(s.Gear); ClutchStuck.Add(s.ClutchStuck); LsdStuck.Add(s.LsdStuck);
+        for (int i = 0; i < 4; i++)
+        {
+            Omega[i].Add(s.WheelSpin[i]); Kappa[i].Add(s.SlipKappa[i]); Fx[i].Add(d.Fx[i]); Fn[i].Add(d.NormalLoad[i]);
+            BrakeTq[i].Add(d.BrakeTorque[i]); BrakeStuck[i].Add(s.BrakeStuck[i]);
+            WheelV[i].Add(s.WheelSpin[i] * v.Spec.TyreAt(i).RollingRadiusM);
+        }
+        // Drive torque on each rear wheel: half the carrier torque -/+ the LSD constraint torque (Row RL -0.5, RR +0.5).
+        Drive[0].Add(0); Drive[1].Add(0);
+        Drive[2].Add(0.5 * s.CarrierTorque - 0.5 * d.LsdTorque);
+        Drive[3].Add(0.5 * s.CarrierTorque + 0.5 * d.LsdTorque);
+    }
+
+    /// <summary>Counts of stick/slip state changes (H3 clutch, H5 LSD, brakes).</summary>
+    public (int Clutch, int Lsd, int Brake) Transitions(int i0 = 0)
+    {
+        int c = 0, l = 0, b = 0;
+        for (int k = Math.Max(1, i0); k < Count; k++)
+        {
+            if (ClutchStuck[k] != ClutchStuck[k - 1]) c++;
+            if (LsdStuck[k] != LsdStuck[k - 1]) l++;
+            for (int i = 0; i < 4; i++) if (BrakeStuck[i][k] != BrakeStuck[i][k - 1]) b++;
+        }
+        return (c, l, b);
+    }
+
+    public void WriteCsv(string group, string name)
+    {
+        if (Environment.GetEnvironmentVariable("MX5_PHASE2_TELEMETRY") != "1") return;
+        string root = Path.GetDirectoryName(ParameterDatabase.FindRepoFile("project.godot"))!;
+        string dir = Path.Combine(root, "telemetry", "phase2", group);
+        Directory.CreateDirectory(dir);
+        var ci = CultureInfo.InvariantCulture;
+        using var w = new StreamWriter(Path.Combine(dir, name + ".csv"), false, new UTF8Encoding(false));
+        w.WriteLine($"# Phase 2 investigation trace '{name}', every substep (dt {Dt.ToString("R", ci)} s). SI, ISO 8855. Drive torque = carrier/2 -/+ LSD.");
+        var h = new StringBuilder("t_s,vx_ms,throttle,clutch_pedal,brake_pedal,steer_cmd,gear,engine_rads,engine_tq_nm,clutch_tq_nm,clutch_stuck,carrier_tq_nm,lsd_tq_nm,lsd_stuck");
+        foreach (var n in new[] { "fl", "fr", "rl", "rr" })
+            h.Append($",{n}_omega_rads,{n}_wheel_v_ms,{n}_kappa_lag,{n}_fx_n,{n}_fn_n,{n}_brake_tq_nm,{n}_brake_stuck,{n}_drive_tq_nm");
+        w.WriteLine(h.ToString());
+        for (int k = 0; k < Count; k++)
+        {
+            var sb = new StringBuilder();
+            void A(double x) { sb.Append(x.ToString("G9", ci)); sb.Append(','); }
+            A(T[k]); A(Vx[k]); A(Throttle[k]); A(ClutchPedal[k]); A(BrakePedal[k]); A(Steer[k]); A(Gear[k]); A(Engine[k]); A(EngineTq[k]);
+            A(ClutchTq[k]); A(ClutchStuck[k] ? 1 : 0); A(Carrier[k]); A(LsdTq[k]); A(LsdStuck[k] ? 1 : 0);
+            for (int i = 0; i < 4; i++) { A(Omega[i][k]); A(WheelV[i][k]); A(Kappa[i][k]); A(Fx[i][k]); A(Fn[i][k]); A(BrakeTq[i][k]); A(BrakeStuck[i][k] ? 1 : 0); A(Drive[i][k]); }
+            sb.Length--;
+            w.WriteLine(sb.ToString());
+        }
+    }
+}
+
+/// <summary>Signal helpers: detrending, dominant frequency (Hann DFT), AR(2) modal fit, linear 2-state oracle.</summary>
+internal static class Sig
+{
+    /// <summary>x minus its centred moving average over <paramref name="windowS"/>: removes the slow trend.</summary>
+    public static double[] HighPass(IReadOnlyList<double> x, double dt, double windowS)
+    {
+        int n = x.Count, h = Math.Max(1, (int)Math.Round(0.5 * windowS / dt));
+        var pre = new double[n + 1];
+        for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + x[i];
+        var y = new double[n];
+        for (int i = 0; i < n; i++)
+        {
+            int a = Math.Max(0, i - h), b = Math.Min(n, i + h + 1);
+            y[i] = x[i] - (pre[b] - pre[a]) / (b - a);
+        }
+        return y;
+    }
+
+    public static double Rms(IReadOnlyList<double> x, int i0, int i1)
+    {
+        double s = 0; int n = 0;
+        for (int i = Math.Max(0, i0); i < Math.Min(x.Count, i1); i++) { s += x[i] * x[i]; n++; }
+        return n > 0 ? Math.Sqrt(s / n) : 0;
+    }
+
+    /// <summary>Peak of the Hann-windowed amplitude spectrum in [fMin, fMax] (0.25 Hz grid). Amplitude in signal units.</summary>
+    public static (double F, double Amp) Dominant(IReadOnlyList<double> x, int i0, int i1, double dt, double fMin = 2, double fMax = 200)
+    {
+        i0 = Math.Max(0, i0); i1 = Math.Min(x.Count, i1);
+        int n = i1 - i0;
+        if (n < 16) return (double.NaN, 0);
+        double mean = 0; for (int i = i0; i < i1; i++) mean += x[i]; mean /= n;
+        var w = new double[n]; double ws = 0;
+        for (int k = 0; k < n; k++) { w[k] = 0.5 - 0.5 * Math.Cos(2 * Math.PI * k / (n - 1)); ws += w[k]; }
+        double bestF = double.NaN, bestA = 0;
+        for (double f = fMin; f <= fMax; f += 0.25)
+        {
+            double re = 0, im = 0, om = 2 * Math.PI * f * dt;
+            for (int k = 0; k < n; k++) { double v = (x[i0 + k] - mean) * w[k]; re += v * Math.Cos(om * k); im -= v * Math.Sin(om * k); }
+            double a = 2 * Math.Sqrt(re * re + im * im) / ws;
+            if (a > bestA) { bestA = a; bestF = f; }
+        }
+        return (bestF, bestA);
+    }
+
+    /// <summary>
+    /// AR(2) + constant least-squares fit y[n] = a1 y[n-1] + a2 y[n-2] + c over [i0, i1); returns the equivalent
+    /// continuous mode (natural frequency, damping ratio) of the discrete poles. NaN if a pole is not positive real/complex.
+    /// </summary>
+    public static (double Wn, double Zeta) Ar2(IReadOnlyList<double> y, int i0, int i1, double dt)
+    {
+        var m = new double[3, 3]; var r = new double[3];
+        for (int k = i0 + 2; k < i1; k++)
+        {
+            double[] phi = [y[k - 1], y[k - 2], 1.0];
+            for (int a = 0; a < 3; a++) { r[a] += phi[a] * y[k]; for (int b = 0; b < 3; b++) m[a, b] += phi[a] * phi[b]; }
+        }
+        var c = Dense.Solve(m, r);
+        return PolesToMode(c[0], c[1], dt);
+    }
+
+    /// <summary>Mode of the discrete characteristic z^2 - a1 z - a2 = 0 (sample time dt).</summary>
+    public static (double Wn, double Zeta) PolesToMode(double a1, double a2, double dt)
+    {
+        double disc = a1 * a1 + 4 * a2;
+        if (disc < 0)
+        {
+            double mag = Math.Sqrt(-a2), ang = Math.Atan2(Math.Sqrt(-disc) / 2, a1 / 2);
+            double sr = Math.Log(mag) / dt, si = ang / dt, wn = Math.Sqrt(sr * sr + si * si);
+            return (wn, -sr / wn);
+        }
+        double z1 = a1 / 2 + Math.Sqrt(disc) / 2, z2 = a1 / 2 - Math.Sqrt(disc) / 2;
+        if (z1 <= 0 || z2 <= 0) return (double.NaN, double.NaN);
+        double s1 = Math.Log(z1) / dt, s2 = Math.Log(z2) / dt;
+        if (s1 * s2 <= 0) return (double.NaN, double.NaN);
+        double w = Math.Sqrt(s1 * s2);
+        return (w, -(s1 + s2) / (2 * w));
+    }
+
+    /// <summary>Mode of a real 2x2 continuous matrix A: (natural frequency, damping ratio).</summary>
+    public static (double Wn, double Zeta) Mode(double a, double b, double c, double d)
+    {
+        double tr = a + d, det = a * d - b * c;
+        if (det <= 0) return (double.NaN, double.NaN);
+        double wn = Math.Sqrt(det);
+        return (wn, -tr / (2 * wn));
+    }
+
+    /// <summary>Mode of the discrete 2x2 transition matrix M (eigenvalues mapped by s = ln(lambda)/dt).</summary>
+    public static (double Wn, double Zeta) DiscreteMode(double m11, double m12, double m21, double m22, double dt) =>
+        PolesToMode(m11 + m22, -(m11 * m22 - m12 * m21), dt);
+}
+
+/// <summary>Linear wheel + lagged-slip (tread) model of one wheel at speed V (KL-047 hypothesis H1 oracle).</summary>
+internal static class WheelTreadOracle
+{
+    /// <summary>
+    /// State (Omega, kappa'). I Omega' = -R_e(K_x kappa' + c_xd w (R_e Omega - V)) + dMy/dOmega Omega;
+    /// sigma kappa'' = R_e Omega - V - |V| kappa'. Returns the continuous mode, the mode of the sim's discrete scheme
+    /// (linearly implicit block with the tyre slopes, rolling-resistance slope explicit, tyres.md §4.7), and w.
+    /// </summary>
+    public static (double WnC, double ZetaC, double WnD, double ZetaD, double W, double Cxd) Predict(
+        TyreSpec t, double fn, double v, double inertia, double dt, bool includeRollingSlope = true)
+    {
+        var tyre = new Mx5.Sim.Tyres.Mx5T1(t);
+        double kx = tyre.SlipStiffnessX(fn), re = t.RollingRadiusM, sig = t.RelaxationLengthLongM;
+        double tt = Math.Clamp(Math.Abs(v) / t.LowSpeedBlendSpeedMs, 0, 1);
+        double w = 1 - tt * tt * (3 - 2 * tt);
+        // c_xd is built from the wheel's own spin inertia (Mx5T1.cs), not the effective inertia of the mode.
+        double wnx = re * Math.Sqrt(kx / (sig * t.WheelSpinInertiaKgM2));
+        double cxd = 2 * t.LowSpeedDampingRatio * wnx * t.WheelSpinInertiaKgM2 / (re * re);
+        double om0 = v / re;
+        double sech = 1 / Math.Cosh(om0 * re / t.RollingResistanceSmoothingSpeedMs);
+        double dMy = includeRollingSlope ? -t.RollingResistanceCoeff * fn * t.UnloadedRadiusM * re / t.RollingResistanceSmoothingSpeedMs * sech * sech : 0;
+        // Continuous A.
+        double a11 = (-re * re * cxd * w + dMy) / inertia, a12 = -re * kx / inertia, a21 = re / sig, a22 = -Math.Abs(v) / sig;
+        var (wc, zc) = Sig.Mode(a11, a12, a21, a22);
+        // Discrete: x+ = x + dt (I - dt J)^-1 A x, J = A without the rolling-resistance slope (H6: explicit).
+        double j11 = -re * re * cxd * w / inertia, j12 = a12, j21 = a21, j22 = a22;
+        double p11 = 1 - dt * j11, p12 = -dt * j12, p21 = -dt * j21, p22 = 1 - dt * j22, det = p11 * p22 - p12 * p21;
+        double i11 = p22 / det, i12 = -p12 / det, i21 = -p21 / det, i22 = p11 / det;
+        double m11 = 1 + dt * (i11 * a11 + i12 * a21), m12 = dt * (i11 * a12 + i12 * a22);
+        double m21 = dt * (i21 * a11 + i22 * a21), m22 = 1 + dt * (i21 * a12 + i22 * a22);
+        var (wd, zd) = Sig.DiscreteMode(m11, m12, m21, m22, dt);
+        return (wc, zc, wd, zd, w, cxd);
+    }
+}
+
+/// <summary>Shared scenario runner for the Phase 2 investigations: per-substep stepping with the game's tick ZOH.</summary>
+internal static class Phase2Run
+{
+    public static string Scen(string file) => ParameterDatabase.FindRepoFile(Path.Combine("tools", "scenarios", file));
+
+    /// <summary>Runs a scenario file (controls, gear events, loads as <see cref="ScenarioRunner"/>), recording every substep.</summary>
+    public static SubstepTrace Run(Scenario sc, Vehicle v, Func<Vehicle, double, DriverInputs, DriverInputs>? driver = null)
+    {
+        v.AutoClutch = sc.AutoClutch;
+        v.Reset(sc.X, sc.Y, sc.YawRad, sc.SpeedMs, sc.Gear, sc.HeightOffsetM);
+        var tr = new SubstepTrace();
+        long ticks = (long)Math.Round(sc.DurationS * sc.TickRateHz);
+        for (long k = 0; k < ticks; k++)
+        {
+            double t = k * v.TickDtS;
+            var u = sc.ControlsAt(t);
+            int ev = sc.GearEventIn(t, v.TickDtS);
+            u.GearUp = ev > 0; u.GearDown = ev < 0;
+            if (driver != null) u = driver(v, t, u);
+            var loads = sc.LoadsAt(t);
+            for (int n = 0; n < v.SubstepsPerTick; n++)
+            {
+                v.StepSubstep(u, loads, n == 0);
+                tr.Add(v, u);
+            }
+        }
+        return tr;
+    }
+}
+
+public class LowSpeedStabilityTests(ITestOutputHelper output)
+{
+    private static readonly string[] Wn = ["FL", "FR", "RL", "RR"];
+    private const double HpWindowS = 0.05; // high-pass window: passes >= ~15 Hz, removes the trend
+
+    private static CarSpec Cup => TestCar.Spec;
+    private static CarSpec Road => RoadTestValidationTests.Spec("road_nd2_club");
+    private static Vehicle Make(CarSpec spec, SimSettings? settings = null) => new(spec, settings ?? TestCar.Settings);
+
+    // ------------------------------------------------------------------------------------------------------------
+    // H1 quantified: free decay of the wheel + tread mode at constant speed, against the analytic and discrete oracle.
+    // ------------------------------------------------------------------------------------------------------------
+
+    private sealed record DecayResult(double V, double WnSim, double ZetaSim, double WnC, double ZetaC, double WnD, double ZetaD, double W);
+
+    /// <summary>
+    /// Free-decay test: car rolling straight at V in neutral (or gear 1, clutch locked), settled for 0.3 s, then the
+    /// spin of the chosen wheel(s) is kicked by +1 rad/s (test-only state edit: an ideal torque impulse). The response
+    /// of Omega over the next 0.3 s is fitted with an AR(2) model and compared with <see cref="WheelTreadOracle"/>.
+    /// </summary>
+    private DecayResult FreeDecay(CarSpec spec, double v, bool rear, bool clutchLocked, string? csv = null)
+    {
+        var car = Make(spec);
+        car.Reset(0, 0, 0, v, clutchLocked ? 1 : 0);
+        var u = new DriverInputs();
+        if (clutchLocked) u.Throttle = 0; // idle controller only; clutch pedal up
+        int settle = (int)(0.3 / car.Dt), n = (int)(0.3 / car.Dt);
+        var tr = new SubstepTrace();
+        for (int k = 0; k < settle; k++) { car.StepSubstep(u, default, k % 8 == 0); tr.Add(car, u); }
+        int[] kicked = rear ? [2, 3] : [0];
+        foreach (int i in kicked) car.State.WheelSpin[i] += 1.0;
+        if (rear && clutchLocked) car.State.EngineSpeed += car.Spec.Drivetrain.OverallRatio(1) * 1.0;
+        int i0 = tr.Count;
+        for (int k = 0; k < n; k++) { car.StepSubstep(u, default, (settle + k) % 8 == 0); tr.Add(car, u); }
+        if (csv != null) tr.WriteCsv("kl047_free_decay", csv);
+        int w = kicked[0];
+        var (wnS, zS) = Sig.Ar2(tr.Omega[w], i0 + 1, tr.Count, car.Dt);
+        var t = spec.TyreAt(w);
+        double fn = tr.Fn[w][i0];
+        double inertia = t.WheelSpinInertiaKgM2;
+        if (rear && clutchLocked)
+        {
+            // Both rear wheels move together with the engine: per wheel I_w + N^2 I_e / 2 (efficiency ignored).
+            double nr = spec.Drivetrain.OverallRatio(1);
+            inertia += 0.5 * nr * nr * spec.Engine.InertiaKgM2;
+        }
+        var o = WheelTreadOracle.Predict(t, fn, tr.Vx[i0], inertia, car.Dt);
+        return new DecayResult(v, wnS, zS, o.WnC, o.ZetaC, o.WnD, o.ZetaD, o.W);
+    }
+
+    [Fact]
+    public void H1_WheelTreadMode_DampingVersusSpeed()
+    {
+        double[] speeds = [0.25, 0.5, 1.0, 1.5, 2.0, 2.5, 2.75, 3.0, 3.5, 4.0, 5.0, 7.0, 10.0, 15.0, 20.0];
+        foreach (var (label, rear, locked) in new[] { ("front wheel, free", false, false), ("rear pair, neutral (clutch decoupled)", true, false), ("rear pair, 1st gear clutch LOCKED", true, true) })
+        {
+            output.WriteLine($"H1 free decay, Cup, {label}. Columns: V [m/s] | blend w | sim AR(2) f_n [Hz], zeta | analytic continuous f_n, zeta | analytic discrete (sim scheme) f_n, zeta | sim vs discrete zeta error");
+            var res = new List<DecayResult>();
+            foreach (double v in speeds)
+            {
+                var r = FreeDecay(Cup, v, rear, locked, $"decay_{(rear ? (locked ? "rear_locked" : "rear_neutral") : "front")}_{v.ToString("0.00", CultureInfo.InvariantCulture)}");
+                res.Add(r);
+                double err = (r.ZetaSim - r.ZetaD) / r.ZetaD;
+                output.WriteLine($"  {r.V,5:F2} | {r.W,5:F3} | {r.WnSim / (2 * Math.PI),6:F2} Hz {r.ZetaSim,7:F4} | {r.WnC / (2 * Math.PI),6:F2} Hz {r.ZetaC,7:F4} | {r.WnD / (2 * Math.PI),6:F2} Hz {r.ZetaD,7:F4} | {100 * err,7:F2} %");
+            }
+            var valley = res.Where(r => double.IsFinite(r.ZetaSim)).OrderBy(r => r.ZetaSim).First();
+            output.WriteLine($"  -> minimum sim damping ratio {valley.ZetaSim:F4} at {valley.V:F2} m/s ({valley.WnSim / (2 * Math.PI):F1} Hz)");
+            // Fact that holds today: every fitted mode is finite and damped (no open-loop instability of the linear mode).
+            Assert.All(res.Where(r => r.V >= 0.5), r => Assert.True(double.IsFinite(r.ZetaSim) && r.ZetaSim > 0, $"{label} V {r.V}: zeta {r.ZetaSim}"));
+            // The sim's free decay is the wheel+tread mode of the equations as written (oracle check, 2.5..20 m/s in neutral).
+            if (!locked)
+                Assert.All(res.Where(r => r.V >= 2.5), r => Assert.True(Math.Abs(r.ZetaSim - r.ZetaD) / r.ZetaD < 0.15, $"{label} V {r.V}: sim zeta {r.ZetaSim:F4} vs discrete oracle {r.ZetaD:F4}"));
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // P2 §8.2 open-loop scenarios (tools/scenarios/kl047_*.json), Cup and road base.
+    // ------------------------------------------------------------------------------------------------------------
+
+    private sealed record OscMetrics(string Name, double MaxHpRad, double HpRms, double DomF, double DomAmp, int Reversals, (int C, int L, int B) Trans, long Guard, double VEnd);
+
+    private OscMetrics Measure(string name, SubstepTrace tr, Vehicle car, int i0 = 0)
+    {
+        double maxHp = 0, rms = 0, domF = double.NaN, domA = 0;
+        int rev = 0;
+        for (int i = 2; i < 4; i++)
+        {
+            var hp = Sig.HighPass(tr.Omega[i], tr.Dt, HpWindowS);
+            for (int k = i0; k < tr.Count; k++) maxHp = Math.Max(maxHp, Math.Abs(hp[k]));
+            rms = Math.Max(rms, Sig.Rms(hp, i0, tr.Count));
+            var (f, a) = Sig.Dominant(tr.Omega[i], i0, tr.Count, tr.Dt, 5, 100);
+            if (a > domA) { domA = a; domF = f; }
+            // Backward wheel rotation while the car moves forward > 0.2 m/s: the KL-047 signature.
+            for (int k = Math.Max(1, i0); k < tr.Count; k++)
+                if (tr.Omega[i][k] < 0 && tr.Omega[i][k - 1] >= 0 && tr.Vx[k] > 0.2) rev++;
+        }
+        return new OscMetrics(name, maxHp, rms, domF, domA, rev, tr.Transitions(i0), car.State.PivotGuardCount, tr.Vx[^1]);
+    }
+
+    private void Print(OscMetrics m) =>
+        output.WriteLine($"  {m.Name,-44} driven-wheel HP max {m.MaxHpRad,7:F3} rad/s, HP rms {m.HpRms,7:F4} | dominant 5-100 Hz {m.DomF,6:F2} Hz amp {m.DomAmp,7:F4} rad/s | backward-spin events {m.Reversals,3} | transitions clutch {m.Trans.C,4} lsd {m.Trans.L,4} brake {m.Trans.B,4} | pivot guard {m.Guard} | v_end {m.VEnd:F2} m/s");
+
+    public static readonly string[] OpenLoopScenarios =
+    [
+        "kl047_start_from_rest.json", "kl047_very_low_throttle.json", "kl047_gentle_acceleration.json", "kl047_coast_neutral.json",
+        "kl047_coast_in_gear.json", "kl047_low_speed_braking.json", "kl047_gear_engagement.json", "kl047_diff_transfer.json",
+        "kl047_near_zero_breakaway.json", "kl047_clutch_slip_constant.json",
+    ];
+
+    [Fact]
+    public void OpenLoop_P2_8_2_Scenarios_ReportOnly()
+    {
+        output.WriteLine("P2 §8.2 open-loop scenarios (controls exactly as the JSON keyframes, 240 Hz ZOH, recorded at 1920 Hz). HP = Omega minus its 50 ms centred mean.");
+        foreach (var (baseId, spec) in new[] { ("cup_2026", Cup), ("road_nd2_club", Road) })
+        {
+            output.WriteLine($"Base {baseId}:");
+            foreach (var file in OpenLoopScenarios)
+            {
+                var sc = Scenario.Load(Phase2Run.Scen(file));
+                var car = Make(spec);
+                var tr = Phase2Run.Run(sc, car);
+                tr.WriteCsv("kl047_open_loop", $"{baseId}_{Path.GetFileNameWithoutExtension(file)}");
+                var m = Measure(Path.GetFileNameWithoutExtension(file), tr, car);
+                Print(m);
+                Assert.True(double.IsFinite(m.MaxHpRad) && double.IsFinite(m.VEnd), $"{file} on {baseId}: non-finite result");
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // H2: closed-loop slip-feedback driver (the KL-047 observation used a feathering driver).
+    // ------------------------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Test-only slip-limiting launch driver (scenario driver, not car physics): once per 240 Hz tick it reads the rear
+    /// wheel slip velocity s = R_e Omega_rear,mean - V (a wheel-speed signal, as a real traction controller sees) and sets
+    /// the clutch torque command T = T_ff - K (s - s*), held for the tick (ZOH, one tick delay). Throttle 1 keeps the
+    /// engine above the gearbox so the clutch slips (the KL-047 condition). Clutch pedal = 1 - T/capacity.
+    /// </summary>
+    private static Func<Vehicle, double, DriverInputs, DriverInputs> SlipDriver(double gainNmPerMs, double targetMs, double ffNm, double startS = 0.0)
+        => (car, t, u) =>
+        {
+            if (t < startS) return u;
+            var s = car.State;
+            double re = car.Spec.TyreAt(2).RollingRadiusM;
+            Vec3 hx = s.OrientationEB.ToMatrix() * Vec3.UnitX;
+            double vx = s.VelocityE.Dot(hx);
+            double slip = re * 0.5 * (s.WheelSpin[2] + s.WheelSpin[3]) - vx;
+            double tq = Math.Clamp(ffNm - gainNmPerMs * (slip - targetMs), 0, car.Spec.Drivetrain.ClutchCapacityNm);
+            u.Throttle = 1;
+            u.Clutch = 1 - tq / car.Spec.Drivetrain.ClutchCapacityNm;
+            return u;
+        };
+
+    private static Scenario FeatherScenario(out double gain, out double target, out double ff, out double[] gains)
+    {
+        string path = Phase2Run.Scen("kl047_feather_driver.json");
+        var sc = Scenario.Load(path);
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        var d = doc.RootElement.GetProperty("test_driver");
+        gain = d.GetProperty("gain_nm_per_ms").GetDouble();
+        target = d.GetProperty("target_slip_ms").GetDouble();
+        ff = d.GetProperty("feedforward_clutch_nm").GetDouble();
+        gains = d.GetProperty("gain_sweep_nm_per_ms").EnumerateArray().Select(e => e.GetDouble()).ToArray();
+        return sc;
+    }
+
+    private OscMetrics RunFeather(string name, CarSpec spec, double gain, double target, double ff, SimSettings? settings = null, double startSpeed = double.NaN)
+    {
+        var sc = FeatherScenario(out _, out _, out _, out _);
+        if (double.IsFinite(startSpeed)) sc = new Scenario { Name = sc.Name, DurationS = sc.DurationS, SpeedMs = startSpeed, Gear = sc.Gear };
+        var car = Make(spec, settings);
+        var tr = Phase2Run.Run(sc, car, SlipDriver(gain, target, ff));
+        tr.WriteCsv("kl047_feather", name);
+        int i0 = (int)(0.5 / tr.Dt);
+        return Measure(name, tr, car, i0);
+    }
+
+    [Fact]
+    public void H2_ClosedLoopSlipDriver_GainSweep_ReportOnly()
+    {
+        var sc = FeatherScenario(out double gain, out double target, out double ff, out double[] gains);
+        output.WriteLine($"H2 closed-loop slip driver (test-only): start {sc.SpeedMs} m/s in gear {sc.Gear}, throttle 1, clutch torque = {ff} N m - K (s - {target} m/s), 240 Hz ZOH; metrics after 0.5 s.");
+        foreach (var (baseId, spec) in new[] { ("cup_2026", Cup), ("road_nd2_club", Road) })
+            foreach (double k in gains)
+                Print(RunFeather($"{baseId} K={k:F0} N m s/m", spec, k, target, ff));
+        output.WriteLine("Same driver started at 10 m/s (mode damping ~0.17):");
+        foreach (double k in gains)
+            Print(RunFeather($"cup_2026 at 10 m/s K={k:F0}", Cup, k, target, ff, startSpeed: 10));
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Hypothesis toggles H1/H3/H4/H5/H6 on the closed-loop case that oscillates (test-only spec/settings copies).
+    // ------------------------------------------------------------------------------------------------------------
+
+    [Fact]
+    public void Hypotheses_Toggles_ReportOnly()
+    {
+        FeatherScenario(out double gain, out double target, out double ff, out _);
+        var cup = Cup;
+        TyreSpec T(Func<TyreSpec, TyreSpec> f, TyreSpec t) => f(t);
+        CarSpec Tyres(Func<TyreSpec, TyreSpec> f) => cup with { Tyre = f(cup.Tyre), TyreRear = cup.TyreRear is null ? null : f(cup.TyreRear) };
+        output.WriteLine($"Toggles on the closed-loop driver at its nominal gain K = {gain} (Cup). Each line changes ONE thing (test copy).");
+        var cases = new List<(string Name, CarSpec Spec, SimSettings? Set)>
+        {
+            ("baseline", cup, null),
+            ("H1 low-speed damping ratio 0.5 -> 0 (none)", Tyres(t => t with { LowSpeedDampingRatio = 0 }), null),
+            ("H1 low-speed damping ratio 0.5 -> 1.0", Tyres(t => t with { LowSpeedDampingRatio = 1.0 }), null),
+            ("H1 blend speed 3 -> 6 m/s", Tyres(t => t with { LowSpeedBlendSpeedMs = 6 }), null),
+            ("H1 relaxation length 0.3 -> 0.15 m", Tyres(t => t with { RelaxationLengthLongM = 0.15 }), null),
+            ("H1 wheel inertia 0.96 -> 1.92 kg m2", Tyres(t => t with { WheelSpinInertiaKgM2 = 1.92 }), null),
+            ("H4 deflection clamp OFF (settings copy)", cup, TestCar.Settings with { TyreLowSpeedDeflectionLimit = false }),
+            ("H5 LSD effectively locked (preload 1e5 N m)", cup with { Drivetrain = cup.Drivetrain with { LsdPreloadNm = 1e5 } }, null),
+            ("H5 open diff (preload 0, locking 0)", cup with { Drivetrain = cup.Drivetrain with { LsdPreloadNm = 0, LsdLockingAccel = 0, LsdLockingDecel = 0 } }, null),
+            ("H6 rolling resistance 0", Tyres(t => t with { RollingResistanceCoeff = 0 }), null),
+        };
+        foreach (var c in cases) Print(RunFeather("toggle " + c.Name, c.Spec, gain, target, ff, c.Set));
+    }
+
+    // ------------------------------------------------------------------------------------------------------------
+    // Prototype of the proposed fix, OUTSIDE the sim: one driven wheel at constant V with the same MX5-T1 force,
+    // relaxation equation, discrete scheme and 240 Hz slip driver; compares the current low-speed damping form with
+    // the proposed carcass-damping form. Evidence for the proposal only; the sim is not changed (WP-2 is read-only).
+    // ------------------------------------------------------------------------------------------------------------
+
+    /// <summary>Wheel + tread at constant speed V; damping form 0 = current (c w v_sx, faded), 1 = proposed (c sigma kappa'_dot, not faded).</summary>
+    internal static (double HpMax, double DomF, double ZetaFit) MiniWheel(TyreSpec t, double fn, double v, int form, double gain, double target, double ff, double ratioToWheel, double durationS = 2.0)
+    {
+        var bare = new Mx5.Sim.Tyres.Mx5T1(t with { LowSpeedDampingRatio = 0 });
+        double re = t.RollingRadiusM, sig = t.RelaxationLengthLongM, iw = t.WheelSpinInertiaKgM2, dt = 1.0 / 1920;
+        double kx0 = bare.SlipStiffnessX(fn);
+        double wnx = re * Math.Sqrt(kx0 / (sig * iw)), cxd = 2 * t.LowSpeedDampingRatio * wnx * iw / (re * re);
+        double tt = Math.Clamp(Math.Abs(v) / t.LowSpeedBlendSpeedMs, 0, 1), wBlend = form == 0 ? 1 - tt * tt * (3 - 2 * tt) : 1.0;
+        double om = v / re, kap = 0, drive = 0;
+        var omega = new List<double>();
+        int steps = (int)(durationS / dt);
+        for (int k = 0; k < steps; k++)
+        {
+            if (k % 8 == 0)
+            {
+                double slip = re * om - v;
+                drive = ratioToWheel * Math.Clamp(ff - gain * (slip - target), 0, 307);
+            }
+            var f = bare.Evaluate(fn, kap, 0, 0, v, 0, v - om * re, om, 300);
+            double fx = f.Fx, dfk = f.DFxDKappa;
+            // Damping force and its slopes (Omega, kappa').
+            double fd, dfdOm, dfdK;
+            double kdot = (om * re - v - Math.Abs(v) * kap) / sig;
+            if (form == 0) { fd = cxd * wBlend * (om * re - v); dfdOm = cxd * wBlend * re; dfdK = 0; }
+            else { fd = cxd * sig * kdot; dfdOm = cxd * re; dfdK = -cxd * Math.Abs(v); }
+            // Linearly implicit step of (Omega, kappa') as the sim's block (tyre slopes implicit).
+            double tau = drive - re * (fx + fd) + f.My;
+            double j11 = -re * dfdOm / iw, j12 = -re * (dfk + dfdK) / iw, j21 = re / sig, j22 = -Math.Abs(v) / sig;
+            double f1 = tau / iw, f2 = kdot;
+            double a11 = 1 - dt * j11, a12 = -dt * j12, a21 = -dt * j21, a22 = 1 - dt * j22, det = a11 * a22 - a12 * a21;
+            double d1 = dt * (a22 * f1 - a12 * f2) / det, d2 = dt * (-a21 * f1 + a11 * f2) / det;
+            om += d1; kap += d2;
+            omega.Add(om);
+        }
+        var hp = Sig.HighPass(omega, dt, HpWindowS);
+        int i0 = (int)(0.5 / dt);
+        double mx = 0; for (int k = i0; k < hp.Length; k++) mx = Math.Max(mx, Math.Abs(hp[k]));
+        var (fdom, _) = Sig.Dominant(omega, i0, omega.Count, dt, 5, 100);
+        return (mx, fdom, double.NaN);
+    }
+
+    [Fact]
+    public void ProposedFix_Prototype_CarcassDamping_ReportOnly()
+    {
+        FeatherScenario(out double gain, out double target, out double ff, out double[] gains);
+        var t = Cup.TyreAt(2);
+        double fn = Cup.Corners[2].StaticLoadN;
+        double nWheel = 0.5 * Cup.Drivetrain.Efficiency * Cup.Drivetrain.OverallRatio(1);
+        output.WriteLine($"Mini wheel model (one rear wheel, constant V, F_N {fn:F0} N, MX5-T1 force, same discrete scheme and 240 Hz slip driver). Drive = {nWheel:F3} x clutch torque.");
+        output.WriteLine("Linear mode (oracle): current form vs proposed form. Columns: V | zeta current (discrete) | zeta proposed (discrete)");
+        foreach (double v in new[] { 0.5, 1.0, 2.0, 2.5, 3.0, 4.0, 5.0, 10.0, 20.0 })
+        {
+            var cur = WheelTreadOracle.Predict(t, fn, v, t.WheelSpinInertiaKgM2, 1.0 / 1920);
+            double zp = ProposedZeta(t, fn, v);
+            output.WriteLine($"  {v,5:F1} m/s | {cur.ZetaD,7:F4} | {zp,7:F4}");
+        }
+        output.WriteLine("Closed loop, mini model. Columns: V | K | form | HP max [rad/s] | dominant [Hz]");
+        foreach (double v in new[] { 1.0, 2.0, 2.8, 4.0, 10.0 })
+            foreach (double k in gains)
+                foreach (int form in new[] { 0, 1 })
+                {
+                    var r = MiniWheel(t, fn, v, form, k, target, ff, nWheel);
+                    output.WriteLine($"  {v,4:F1} | {k,5:F0} | {(form == 0 ? "current " : "proposed")} | {r.HpMax,8:F3} | {r.DomF,6:F2}");
+                }
+    }
+
+    /// <summary>Discrete-scheme damping of the proposed form F = K_x kappa' + c_xd sigma kappa'_dot (no fade).</summary>
+    internal static double ProposedZeta(TyreSpec t, double fn, double v)
+    {
+        var tyre = new Mx5.Sim.Tyres.Mx5T1(t);
+        double kx = tyre.SlipStiffnessX(fn), re = t.RollingRadiusM, sig = t.RelaxationLengthLongM, iw = t.WheelSpinInertiaKgM2, dt = 1.0 / 1920;
+        double wnx = re * Math.Sqrt(kx / (sig * iw)), cxd = 2 * t.LowSpeedDampingRatio * wnx * iw / (re * re);
+        // I Om' = -re (kx k + cxd (re Om - |v| k)); sig k' = re Om - |v| k  (deviations)
+        double a11 = -re * re * cxd / iw, a12 = -re * (kx - cxd * Math.Abs(v)) / iw, a21 = re / sig, a22 = -Math.Abs(v) / sig;
+        double p11 = 1 - dt * a11, p12 = -dt * a12, p21 = -dt * a21, p22 = 1 - dt * a22, det = p11 * p22 - p12 * p21;
+        // fully implicit linear: x+ = (I - dt A)^-1 x
+        return Sig.DiscreteMode(p22 / det, -p12 / det, -p21 / det, p11 / det, dt).Zeta;
+    }
+}

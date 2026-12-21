@@ -146,3 +146,24 @@
 - No C++ compiler, CMake or Ninja. No git repo. godot-cpp for 4.8 not confirmed.
 
 **Next**: see NEXT_TASKS.md.
+
+
+## 2026-12-21 — ADR-034 modification system: MB stages 1–2, PM §7.1/§7.2
+- **Step 0** (as technical-researcher, ADR-034 approval):
+  - RR-150…178 registered.
+  - DB 1.3.0 / v1.2:
+    - static camber −2.8/−3.0° (PUBLISHED-INCOMPLETE);
+    - Cup baseline toe keys;
+    - toe measurement diameter (ASSUMED);
+    - camber roll factors (ASSUMED);
+    - Cup ride height;
+    - handbrake 0 (identity).
+  - `air_density` added to the sim settings.
+- **Stage 1:**
+  - `Build`, schema v2 (slots, components with mass items, setup parameters), `MassComposer` (PM §7.1), `CarSpecAssembler` split, `SimCapabilities`.
+  - `GarageService` rewritten for `config/garage/{slots.json,components/**,setup/,presets/}`.
+  - All ADR-033 files migrated; the originals are kept as test fixtures in `tests/Mx5.Sim.Tests/Fixtures/garage_adr033`.
+- **Stage 2:** catalogue of 44 components in 17 categories. Gated ones are loaded but hidden. Each component has `affects` (CarSpec paths) and `direction`.
+- **PM §7.2 per-axle tyres:** `Vehicle` has one `Mx5T1` per axle, with per-wheel R_e, I_w and relaxation lengths; gear speed uses the rear R_e. Capability `per_axle_tyres_v1` is on.
+- **Stopped by the Phase 2 brief** (director, 2026-12-21): PM §7.4 toe, §7.3 camber, §7.5 steering geometry, §7.9 diff types + handbrake, §7.7 aero. Draft code and tests were written for 7.4/7.5/7.9/7.13/7.7 but never run. They were removed from `Vehicle.cs` and parked outside the repo (hand-over note).
+- **Stock car behaviour:** unchanged (bitwise; T-MOD-STOCK-1/2).

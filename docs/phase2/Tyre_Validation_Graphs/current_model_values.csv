@@ -1,0 +1,564 @@
+# MX5-T1 as in the DB on 2026-12-21. All force targets ASSUMED dev placeholders (ADR-027). Not validated.
+graph,tyre,x_name,x,y_name,y
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,0.0,Fy_N@1500,0.0
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,1.0,Fy_N@1500,486.99614761588174
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,2.0,Fy_N@1500,946.8755353300243
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,3.0000000000000004,Fy_N@1500,1295.6526574890008
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,4.0,Fy_N@1500,1486.5192461342695
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,5.0,Fy_N@1500,1557.7892514090825
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,6.000000000000001,Fy_N@1500,1567.207461514166
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,7.0,Fy_N@1500,1551.4804505468833
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,8.0,Fy_N@1500,1527.8929094669934
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,9.0,Fy_N@1500,1503.5060478405044
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,10.0,Fy_N@1500,1480.8784996860659
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,11.0,Fy_N@1500,1460.7280894450016
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,12.000000000000002,Fy_N@1500,1443.0623046042563
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,13.0,Fy_N@1500,1427.6425985831781
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,14.0,Fy_N@1500,1414.1702942694328
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,14.999999999999998,Fy_N@1500,1402.3572851445028
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,16.0,Fy_N@1500,1391.949416494535
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,17.0,Fy_N@1500,1382.7308864643805
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,18.0,Fy_N@1500,1374.521535317143
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,19.0,Fy_N@1500,1367.1719511148915
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,20.0,Fy_N@1500,1360.558368220511
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,0.0,Fy_N@2750,0.0
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,1.0,Fy_N@2750,777.025333436292
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,2.0,Fy_N@2750,1558.6009609373784
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,3.0000000000000004,Fy_N@2750,2205.074714156337
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,4.0,Fy_N@2750,2583.389046913028
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,5.0,Fy_N@2750,2728.8337868944477
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,6.000000000000001,Fy_N@2750,2748.1041899014363
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,7.0,Fy_N@2750,2716.6193803792507
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,8.0,Fy_N@2750,2670.320330766894
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,9.0,Fy_N@2750,2623.4415644871133
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,10.0,Fy_N@2750,2580.793287970396
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,11.0,Fy_N@2750,2543.487476394106
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,12.000000000000002,Fy_N@2750,2511.3014673464622
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,13.0,Fy_N@2750,2483.6061624560275
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,14.0,Fy_N@2750,2459.714966576327
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,14.999999999999998,Fy_N@2750,2439.003685848039
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,16.0,Fy_N@2750,2420.9417282984914
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,17.0,Fy_N@2750,2405.090641996751
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,18.0,Fy_N@2750,2391.0922028345854
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,19.0,Fy_N@2750,2378.6546131207097
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,20.0,Fy_N@2750,2367.5398564671846
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,0.0,Fy_N@4000,0.0
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,1.0,Fy_N@4000,939.2488035281535
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,2.0,Fy_N@4000,1965.6577544172885
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,3.0000000000000004,Fy_N@4000,2919.9994496291624
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,4.0,Fy_N@4000,3534.829054559876
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,5.0,Fy_N@4000,3782.1221534140036
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,6.000000000000001,Fy_N@4000,3815.0674474418074
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,7.0,Fy_N@4000,3762.863522031981
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,8.0,Fy_N@4000,3688.2423249454696
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,9.0,Fy_N@4000,3614.9202156544693
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,10.0,Fy_N@4000,3550.0723595905074
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,11.0,Fy_N@4000,3494.781835572057
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,12.000000000000002,Fy_N@4000,3448.1597434532937
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,13.0,Fy_N@4000,3408.8537914093104
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,14.0,Fy_N@4000,3375.55948544431
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,14.999999999999998,Fy_N@4000,3347.164115066588
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,16.0,Fy_N@4000,3322.7618121468804
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,17.0,Fy_N@4000,3301.628361807479
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,18.0,Fy_N@4000,3283.187823208133
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,19.0,Fy_N@4000,3266.981671171974
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,20.0,Fy_N@4000,3252.643259754619
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,0.0,Fy_N@5500,0.0
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,1.0,Fy_N@5500,1007.7158270731071
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,2.0,Fy_N@5500,2226.089944009291
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,3.0000000000000004,Fy_N@5500,3531.592120628928
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,4.0,Fy_N@5500,4482.917448186179
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,5.0,Fy_N@5500,4890.24574725186
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,6.000000000000001,Fy_N@5500,4945.014037168644
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,7.0,Fy_N@5500,4861.5841998993055
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,8.0,Fy_N@5500,4746.6420809794445
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,9.0,Fy_N@5500,4637.99204424257
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,10.0,Fy_N@5500,4545.321303432224
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,11.0,Fy_N@5500,4468.859491115765
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,12.000000000000002,Fy_N@5500,4406.253391787207
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,13.0,Fy_N@5500,4354.841972036238
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,14.0,Fy_N@5500,4312.308681035271
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,14.999999999999998,Fy_N@5500,4276.7954353728555
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,16.0,Fy_N@5500,4246.855794549843
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,17.0,Fy_N@5500,4221.373956040686
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,18.0,Fy_N@5500,4199.488765447466
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,19.0,Fy_N@5500,4180.532176219991
+Fy_vs_alpha,Cup: Michelin 20/61-17 H,alpha_deg,20.0,Fy_N@5500,4163.98209041525
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,0.0,Fy_N@1500,0.0
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,1.0,Fy_N@1500,487.8401461847822
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,2.0,Fy_N@1500,948.185647380325
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,3.0000000000000004,Fy_N@1500,1296.9777324708396
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,4.0,Fy_N@1500,1487.7137250015714
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,5.0,Fy_N@1500,1558.9132651637194
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,6.000000000000001,Fy_N@1500,1568.3219587538244
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,7.0,Fy_N@1500,1552.6070683935668
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,8.0,Fy_N@1500,1529.0326533139546
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,9.0,Fy_N@1500,1504.6538348441854
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,10.0,Fy_N@1500,1482.0289063051894
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,11.0,Fy_N@1500,1461.8769073753804
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,12.000000000000002,Fy_N@1500,1444.2066488920811
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,13.0,Fy_N@1500,1428.780639048546
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,14.0,Fy_N@1500,1415.3009567919103
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,14.999999999999998,Fy_N@1500,1403.480011445893
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,16.0,Fy_N@1500,1393.0639902024104
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,17.0,Fy_N@1500,1383.8373126844606
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,18.0,Fy_N@1500,1375.6199590178808
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,19.0,Fy_N@1500,1368.2626024372473
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,20.0,Fy_N@1500,1361.6415260994263
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,0.0,Fy_N@2750,0.0
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,1.0,Fy_N@2750,780.8988820545804
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,2.0,Fy_N@2750,1564.5648163250576
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,3.0000000000000004,Fy_N@2750,2210.690468770424
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,4.0,Fy_N@2750,2587.838459126261
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,5.0,Fy_N@2750,2732.668675653719
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,6.000000000000001,Fy_N@2750,2751.8553676865754
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,7.0,Fy_N@2750,2720.4816344866813
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,8.0,Fy_N@2750,2674.311335690136
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,9.0,Fy_N@2750,2627.5258059625367
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,10.0,Fy_N@2750,2584.930486420113
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,11.0,Fy_N@2750,2547.6456823072667
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,12.000000000000002,Fy_N@2750,2515.4582380075512
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,13.0,Fy_N@2750,2487.7466863851187
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,14.0,Fy_N@2750,2463.829918346603
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,14.999999999999998,Fy_N@2750,2443.087503122374
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,16.0,Fy_N@2750,2424.9913698173095
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,17.0,Fy_N@2750,2409.104730592064
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,18.0,Fy_N@2750,2395.070445221356
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,19.0,Fy_N@2750,2382.5974102432087
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,20.0,Fy_N@2750,2371.448042706665
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,0.0,Fy_N@4000,0.0
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,1.0,Fy_N@4000,947.4212572729543
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,2.0,Fy_N@4000,1978.902018243466
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,3.0000000000000004,Fy_N@4000,2932.890217249658
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,4.0,Fy_N@4000,3544.745020432073
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,5.0,Fy_N@4000,3790.3050897235034
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,6.000000000000001,Fy_N@4000,3823.0098481526056
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,7.0,Fy_N@4000,3771.113337047296
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,8.0,Fy_N@4000,3696.8330620145466
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,9.0,Fy_N@4000,3623.743517246869
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,10.0,Fy_N@4000,3559.016128503184
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,11.0,Fy_N@4000,3503.762412491877
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,12.000000000000002,Fy_N@4000,3457.121573622182
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,13.0,Fy_N@4000,3417.7623230702143
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,14.0,Fy_N@4000,3384.3944621870305
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,14.999999999999998,Fy_N@4000,3355.9146193923107
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,16.0,Fy_N@4000,3331.422892015866
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,17.0,Fy_N@4000,3310.198809824218
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,18.0,Fy_N@4000,3291.668735112564
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,19.0,Fy_N@4000,3275.375515967131
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,20.0,Fy_N@4000,3260.9532820800036
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,0.0,Fy_N@5500,0.0
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,1.0,Fy_N@5500,1020.4930033559007
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,2.0,Fy_N@5500,2248.2920986676695
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,3.0000000000000004,Fy_N@5500,3555.074104851949
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,4.0,Fy_N@5500,4501.6830071314425
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,5.0,Fy_N@5500,4905.7293333690295
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,6.000000000000001,Fy_N@5500,4960.030050570669
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,7.0,Fy_N@5500,4877.152652690633
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,8.0,Fy_N@5500,4762.766249797729
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,9.0,Fy_N@5500,4654.438357086867
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,10.0,Fy_N@5500,4561.880516087204
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,11.0,Fy_N@5500,4485.390869784974
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,12.000000000000002,Fy_N@5500,4422.672956059814
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,13.0,Fy_N@5500,4371.104021041862
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,14.0,Fy_N@5500,4328.39143644331
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,14.999999999999998,Fy_N@5500,4292.6914936747735
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,16.0,Fy_N@5500,4262.566126758556
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,17.0,Fy_N@5500,4236.904226052878
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,18.0,Fy_N@5500,4214.847098621934
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,19.0,Fy_N@5500,4195.727820145836
+Fy_vs_alpha,Road: OE 205/45 R17,alpha_deg,20.0,Fy_N@5500,4179.024621655729
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.0,Fx_N@1500,0.0
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.05,Fx_N@1500,1285.4254112455658
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.1,Fx_N@1500,1568.2412790697674
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.15,Fx_N@1500,1518.151027014013
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.2,Fx_N@1500,1461.0137711305406
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.25,Fx_N@1500,1420.5789353660527
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.3,Fx_N@1500,1392.2967926817141
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.35000000000000003,Fx_N@1500,1371.828514950968
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.4,Fx_N@1500,1356.4678711161569
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.45,Fx_N@1500,1344.5705359411627
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.5,Fx_N@1500,1335.1090964248956
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.55,Fx_N@1500,1327.417548595362
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.6,Fx_N@1500,1321.0485515500213
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.65,Fx_N@1500,1315.691887406978
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.7000000000000001,Fx_N@1500,1311.126302120085
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.75,Fx_N@1500,1307.1900659600321
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.8,Fx_N@1500,1303.7623852192787
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.85,Fx_N@1500,1300.7513140088197
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.9,Fx_N@1500,1298.0856813430628
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.9500000000000001,Fx_N@1500,1295.7095694711331
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,1.0,Fx_N@1500,1293.57845526683
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.0,Fx_N@2750,0.0
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.05,Fx_N@2750,2282.428515039648
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.1,Fx_N@2750,2750.1998546511627
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.15,Fx_N@2750,2666.7645509498443
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.2,Fx_N@2750,2569.639693049847
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.25,Fx_N@2750,2499.678857822341
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.3,Fx_N@2750,2450.1100624765277
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.35000000000000003,Fx_N@2750,2413.893642789869
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.4,Fx_N@2750,2386.5174867056376
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.45,Fx_N@2750,2365.193459464562
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.5,Fx_N@2750,2348.158257378283
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.55,Fx_N@2750,2334.2581656497364
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.6,Fx_N@2750,2322.712474317128
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.65,Fx_N@2750,2312.9764668534663
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.7000000000000001,Fx_N@2750,2304.6596457627097
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.75,Fx_N@2750,2297.4753225232885
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.8,Fx_N@2750,2291.2085664971596
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.85,Fx_N@2750,2285.6952389288563
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.9,Fx_N@2750,2280.807920260825
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.9500000000000001,Fx_N@2750,2276.446242350417
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,1.0,Fx_N@2750,2272.530106294654
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.0,Fx_N@4000,0.0
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.05,Fx_N@4000,3208.789445956689
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.1,Fx_N@4000,3818.604651162791
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.15,Fx_N@4000,3708.9418147073757
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.2,Fx_N@4000,3578.5706129318073
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.25,Fx_N@4000,3482.9206204669554
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.3,Fx_N@4000,3414.2360435491964
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.35000000000000003,Fx_N@4000,3363.5537594145344
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.4,Fx_N@4000,3324.9530268214935
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.45,Fx_N@4000,3294.707933035202
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.5,Fx_N@4000,3270.4312362889937
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.55,Fx_N@4000,3250.54535480587
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.6,Fx_N@4000,3233.9742431355835
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.65,Fx_N@4000,3219.962221935472
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.7000000000000001,Fx_N@4000,3207.9645999904105
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.75,Fx_N@4000,3197.579628927225
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.8,Fx_N@4000,3188.5049127799325
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.85,Fx_N@4000,3180.5087122260843
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.9,Fx_N@4000,3173.4105785539277
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.9500000000000001,Fx_N@4000,3167.0679863700734
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,1.0,Fx_N@4000,3161.3669170923613
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.0,Fx_N@5500,0.0
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.05,Fx_N@5500,4222.581647398533
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.1,Fx_N@5500,4950.799418604651
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.15,Fx_N@5500,4818.328037391813
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.2,Fx_N@5500,4656.647810057055
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.25,Fx_N@5500,4535.27310084675
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.3,Fx_N@5500,4446.639960642209
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.35000000000000003,Fx_N@5500,4380.419482953399
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.4,Fx_N@5500,4329.504356656307
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.45,Fx_N@5500,4289.313051771199
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.5,Fx_N@5500,4256.859845578791
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.55,Fx_N@5500,4230.14598560733
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.6,Fx_N@5500,4207.794075845429
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.65,Fx_N@5500,4188.828645451679
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.7000000000000001,Fx_N@5500,4172.541626108587
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.75,Fx_N@5500,4158.407644652009
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.8,Fx_N@5500,4146.029218087195
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.85,Fx_N@5500,4135.10037373454
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.9,Fx_N@5500,4125.381922097332
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,0.9500000000000001,Fx_N@5500,4116.684283475732
+Fx_vs_kappa,Cup: Michelin 20/61-17 H,kappa,1.0,Fx_N@5500,4108.8553246370575
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.0,Fx_N@1500,0.0
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.05,Fx_N@1500,1286.0771906626358
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.1,Fx_N@1500,1569.3548387096773
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.15,Fx_N@1500,1519.1881775072109
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.2,Fx_N@1500,1461.982389670382
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.25,Fx_N@1500,1421.5105461466826
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.3,Fx_N@1500,1393.208362096351
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.35000000000000003,Fx_N@1500,1372.7286970933483
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.4,Fx_N@1500,1357.3612852824535
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.45,Fx_N@1500,1345.4597853112136
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.5,Fx_N@1500,1335.9957207580621
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.55,Fx_N@1500,1328.3024962868815
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.6,Fx_N@1500,1321.9324264657114
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.65,Fx_N@1500,1316.5750845229438
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.7000000000000001,Fx_N@1500,1312.009085392507
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.75,Fx_N@1500,1308.0726147629725
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.8,Fx_N@1500,1304.6448229671614
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.85,Fx_N@1500,1301.6337263116652
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.9,Fx_N@1500,1298.9681278140968
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.9500000000000001,Fx_N@1500,1296.5920915760844
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,1.0,Fx_N@1500,1294.4610816430984
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.0,Fx_N@2750,0.0
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.05,Fx_N@2750,2284.6827342677993
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.1,Fx_N@2750,2753.9426523297493
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.15,Fx_N@2750,2670.260810260245
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.2,Fx_N@2750,2572.9092438466264
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.25,Fx_N@2750,2502.822969037257
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.3,Fx_N@2750,2453.184835728072
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.35000000000000003,Fx_N@2750,2416.928288417282
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.4,Fx_N@2750,2389.527854199818
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.45,Fx_N@2750,2368.1886070895753
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.5,Fx_N@2750,2351.143611655976
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.55,Fx_N@2750,2337.237109635793
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.6,Fx_N@2750,2325.6871880062827
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.65,Fx_N@2750,2315.9483937298796
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.7000000000000001,Fx_N@2750,2307.629763085582
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.75,Fx_N@2750,2300.444303856683
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.8,Fx_N@2750,2294.17688266959
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.85,Fx_N@2750,2288.6632225499143
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.9,Fx_N@2750,2283.775807985474
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.9500000000000001,Fx_N@2750,2279.4142031764486
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,1.0,Fx_N@2750,2275.498260876777
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.0,Fx_N@4000,0.0
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.05,Fx_N@4000,3213.7012510159607
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.1,Fx_N@4000,3826.523297491039
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.15,Fx_N@4000,3716.361736432679
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.2,Fx_N@4000,3585.5198133551753
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.25,Fx_N@4000,3489.6026576733466
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.3,Fx_N@4000,3420.767218867707
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.35000000000000003,Fx_N@4000,3369.9959598330365
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.4,Fx_N@4000,3331.3404168264683
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.45,Fx_N@4000,3301.0603266650564
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.5,Fx_N@4000,3276.7606606143445
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.55,Fx_N@4000,3256.8594008999285
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.6,Fx_N@4000,3240.2778617241806
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.65,Fx_N@4000,3226.2587310725626
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.7000000000000001,Fx_N@4000,3214.256274431406
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.75,Fx_N@4000,3203.868057621036
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.8,Fx_N@4000,3194.791222731101
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.85,Fx_N@4000,3186.793712646938
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.9,Fx_N@4000,3179.6948559951848
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.9500000000000001,Fx_N@4000,3173.351968874714
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,1.0,Fx_N@4000,3167.6509182971377
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.0,Fx_N@5500,0.0
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.05,Fx_N@5500,4232.21170450893
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.1,Fx_N@5500,4965.770609318996
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.15,Fx_N@5500,4832.410914718706
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.2,Fx_N@5500,4669.8643289246675
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.25,Fx_N@5500,4547.981933515745
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.3,Fx_N@5500,4459.054355836156
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.35000000000000003,Fx_N@5500,4392.656115503138
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.4,Fx_N@5500,4341.629062557896
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.45,Fx_N@5500,4301.364723896659
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.5,Fx_N@5500,4268.86248097349
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.55,Fx_N@5500,4242.114961247077
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.6,Fx_N@5500,4219.739566799618
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.65,Fx_N@5500,4200.757569763971
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.7000000000000001,Fx_N@5500,4184.458796202105
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.75,Fx_N@5500,4170.316473401993
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.8,Fx_N@5500,4157.932165438789
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.85,Fx_N@5500,4146.999237026292
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.9,Fx_N@5500,4137.278029391588
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,0.9500000000000001,Fx_N@5500,4128.57862508046
+Fx_vs_kappa,Road: OE 205/45 R17,kappa,1.0,Fx_N@5500,4120.748644296647
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,250.0,mu_y_peak,1.0909156976744185
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,492.47491638795987,mu_y_peak,1.0821048358870655
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,734.9498327759197,mu_y_peak,1.0732939740997123
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,977.4247491638796,mu_y_peak,1.064483112312359
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,1219.8996655518395,mu_y_peak,1.0556722505250058
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,1462.3745819397993,mu_y_peak,1.0468613887376526
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,1704.8494983277592,mu_y_peak,1.0380505269502995
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,1947.324414715719,mu_y_peak,1.0292396651629463
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,2189.799331103679,mu_y_peak,1.020428803375593
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,2432.2742474916386,mu_y_peak,1.0116179415882398
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,2674.7491638795987,mu_y_peak,1.0028070798008866
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,2917.2240802675583,mu_y_peak,0.9939962180135334
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,3159.6989966555184,mu_y_peak,0.9851853562261803
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,3402.173913043478,mu_y_peak,0.9763744944388271
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,3644.648829431438,mu_y_peak,0.9675636326514739
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,3887.1237458193978,mu_y_peak,0.9587527708641207
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,4129.598662207358,mu_y_peak,0.9499419090767676
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,4372.0735785953175,mu_y_peak,0.9411310472894143
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,4614.548494983277,mu_y_peak,0.9323201855020612
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,4857.023411371237,mu_y_peak,0.923509323714708
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,5099.498327759197,mu_y_peak,0.9146984619273547
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,5341.973244147157,mu_y_peak,0.9058876001400016
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,5584.448160535117,mu_y_peak,0.8970767383526483
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,5826.923076923076,mu_y_peak,0.8882658765652952
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,6069.397993311037,mu_y_peak,0.8874273255813954
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,6311.872909698996,mu_y_peak,0.8874273255813954
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,6554.347826086956,mu_y_peak,0.8874273255813954
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,6796.822742474916,mu_y_peak,0.8874273255813954
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,7039.297658862876,mu_y_peak,0.8874273255813954
+mu_vs_load,Cup: Michelin 20/61-17 H,Fz_N,7281.772575250836,mu_y_peak,0.8874273255813954
+mu_vs_load,Road: OE 205/45 R17,Fz_N,250.0,mu_y_peak,1.0910394265232974
+mu_vs_load,Road: OE 205/45 R17,Fz_N,492.47491638795987,mu_y_peak,1.0823485693050912
+mu_vs_load,Road: OE 205/45 R17,Fz_N,734.9498327759197,mu_y_peak,1.0736577120868847
+mu_vs_load,Road: OE 205/45 R17,Fz_N,977.4247491638796,mu_y_peak,1.0649668548686781
+mu_vs_load,Road: OE 205/45 R17,Fz_N,1219.8996655518395,mu_y_peak,1.0562759976504716
+mu_vs_load,Road: OE 205/45 R17,Fz_N,1462.3745819397993,mu_y_peak,1.0475851404322654
+mu_vs_load,Road: OE 205/45 R17,Fz_N,1704.8494983277592,mu_y_peak,1.0388942832140589
+mu_vs_load,Road: OE 205/45 R17,Fz_N,1947.324414715719,mu_y_peak,1.0302034259958524
+mu_vs_load,Road: OE 205/45 R17,Fz_N,2189.799331103679,mu_y_peak,1.0215125687776458
+mu_vs_load,Road: OE 205/45 R17,Fz_N,2432.2742474916386,mu_y_peak,1.0128217115594396
+mu_vs_load,Road: OE 205/45 R17,Fz_N,2674.7491638795987,mu_y_peak,1.004130854341233
+mu_vs_load,Road: OE 205/45 R17,Fz_N,2917.2240802675583,mu_y_peak,0.9954399971230266
+mu_vs_load,Road: OE 205/45 R17,Fz_N,3159.6989966555184,mu_y_peak,0.9867491399048202
+mu_vs_load,Road: OE 205/45 R17,Fz_N,3402.173913043478,mu_y_peak,0.9780582826866137
+mu_vs_load,Road: OE 205/45 R17,Fz_N,3644.648829431438,mu_y_peak,0.9693674254684073
+mu_vs_load,Road: OE 205/45 R17,Fz_N,3887.1237458193978,mu_y_peak,0.9606765682502008
+mu_vs_load,Road: OE 205/45 R17,Fz_N,4129.598662207358,mu_y_peak,0.9519857110319944
+mu_vs_load,Road: OE 205/45 R17,Fz_N,4372.0735785953175,mu_y_peak,0.9432948538137879
+mu_vs_load,Road: OE 205/45 R17,Fz_N,4614.548494983277,mu_y_peak,0.9346039965955815
+mu_vs_load,Road: OE 205/45 R17,Fz_N,4857.023411371237,mu_y_peak,0.9259131393773751
+mu_vs_load,Road: OE 205/45 R17,Fz_N,5099.498327759197,mu_y_peak,0.9172222821591686
+mu_vs_load,Road: OE 205/45 R17,Fz_N,5341.973244147157,mu_y_peak,0.9085314249409622
+mu_vs_load,Road: OE 205/45 R17,Fz_N,5584.448160535117,mu_y_peak,0.8998405677227557
+mu_vs_load,Road: OE 205/45 R17,Fz_N,5826.923076923076,mu_y_peak,0.8911497105045492
+mu_vs_load,Road: OE 205/45 R17,Fz_N,6069.397993311037,mu_y_peak,0.8824588532863428
+mu_vs_load,Road: OE 205/45 R17,Fz_N,6311.872909698996,mu_y_peak,0.8737679960681364
+mu_vs_load,Road: OE 205/45 R17,Fz_N,6554.347826086956,mu_y_peak,0.8650771388499299
+mu_vs_load,Road: OE 205/45 R17,Fz_N,6796.822742474916,mu_y_peak,0.8563862816317235
+mu_vs_load,Road: OE 205/45 R17,Fz_N,7039.297658862876,mu_y_peak,0.847695424413517
+mu_vs_load,Road: OE 205/45 R17,Fz_N,7281.772575250836,mu_y_peak,0.8390045671953106
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,-2273.668958530021,Fy_N,39.23287226984933
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,-2281.8663269201265,Fy_N,43.716136545915376
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,-2292.152177765798,Fy_N,49.35784966826574
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,-2305.4318377301465,Fy_N,56.67435312532016
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,-2323.213112562423,Fy_N,66.5428048146267
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,-2348.192881713171,Fy_N,80.58315850669447
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,-2385.6556517046142,Fy_N,102.15419087818809
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,-2447.1939391873266,Fy_N,139.51827388233428
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,-2560.4140570292807,Fy_N,219.41748501530546
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,-2711.1163082157523,Fy_N,471.6384655482487
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,0.0,Fy_N,777.3830898789205
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,2711.116308215752,Fy_N,471.6384655482482
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,2560.4140570292807,Fy_N,219.41748501530546
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,2447.1939391873266,Fy_N,139.51827388233423
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,2385.6556517046142,Fy_N,102.15419087818806
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,2348.192881713171,Fy_N,80.58315850669447
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,2323.213112562423,Fy_N,66.54280481462668
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,2305.4318377301465,Fy_N,56.67435312532016
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,2292.152177765798,Fy_N,49.35784966826574
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,2281.8663269201265,Fy_N,43.716136545915376
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha1,2273.668958530021,Fy_N,39.23287226984933
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,-2272.6032134678057,Fy_N,78.45311580083714
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,-2280.5414640292997,Fy_N,87.40850400127573
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,-2290.460951425964,Fy_N,98.67347873300935
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,-2303.198655572948,Fy_N,113.2742951196769
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,-2320.129713872043,Fy_N,132.95092958053365
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,-2343.665525085481,Fy_N,160.90709365575967
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,-2378.383166470125,Fy_N,203.7517733854611
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,-2433.7254692280117,Fy_N,277.58839167776745
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,-2528.3923122979313,Fy_N,433.41140739838175
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,-2596.888837638203,Fy_N,903.5575984378884
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,0.0,Fy_N,1559.415058150575
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,2596.888837638202,Fy_N,903.5575984378873
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,2528.3923122979313,Fy_N,433.41140739838175
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,2433.7254692280117,Fy_N,277.58839167776733
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,2378.383166470125,Fy_N,203.75177338546104
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,2343.665525085481,Fy_N,160.90709365575967
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,2320.129713872043,Fy_N,132.9509295805336
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,2303.198655572948,Fy_N,113.2742951196769
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,2290.460951425964,Fy_N,98.67347873300935
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,2280.5414640292997,Fy_N,87.40850400127573
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha2,2272.6032134678057,Fy_N,78.45311580083714
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,-2268.3420721533967,Fy_N,156.80522847875676
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,-2275.248661105905,Fy_N,174.62713039769056
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,-2283.712328863568,Fy_N,197.01013311694962
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,-2294.302457823957,Fy_N,225.956024529656
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,-2307.8785440766956,Fy_N,264.8322135657777
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,-2325.7548935264513,Fy_N,319.76440476267896
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,-2349.8409607685253,Fy_N,403.1374581551892
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,-2381.7584252064917,Fy_N,544.0118126019745
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,-2410.3677500021195,Fy_N,826.9279775010801
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,-2237.694868457024,Fy_N,1554.9690920489666
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,0.0,Fy_N,2585.0298266153454
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,2237.694868457024,Fy_N,1554.9690920489654
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,2410.3677500021195,Fy_N,826.9279775010801
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,2381.7584252064917,Fy_N,544.0118126019743
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,2349.840960768525,Fy_N,403.1374581551891
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,2325.7548935264513,Fy_N,319.76440476267896
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,2307.8785440766956,Fy_N,264.8322135657776
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,2294.302457823957,Fy_N,225.956024529656
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,2283.712328863568,Fy_N,197.01013311694962
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,2275.248661105905,Fy_N,174.62713039769056
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha4,2268.3420721533967,Fy_N,156.80522847875676
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,-2261.246705589293,Fy_N,234.95547774251014
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,-2266.450868794788,Fy_N,261.4674627699314
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,-2272.52209884168,Fy_N,294.6781174530931
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,-2279.603832418305,Fy_N,337.4669746159109
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,-2287.747638042502,Fy_N,394.6150090582219
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,-2296.590190973893,Fy_N,474.6464258568592
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,-2304.1246097282747,Fy_N,594.2313385132856
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,-2301.3406690343622,Fy_N,790.1506960170577
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,-2243.113006830336,Fy_N,1155.9422827042158
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,-1850.4151741020726,Fy_N,1923.5092662485838
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,0.0,Fy_N,2749.902359842128
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,1850.4151741020733,Fy_N,1923.5092662485824
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,2243.113006830336,Fy_N,1155.9422827042158
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,2301.3406690343622,Fy_N,790.1506960170574
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,2304.1246097282738,Fy_N,594.2313385132854
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,2296.590190973893,Fy_N,474.6464258568592
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,2287.7476380425023,Fy_N,394.6150090582218
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,2279.603832418305,Fy_N,337.4669746159109
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,2272.52209884168,Fy_N,294.6781174530931
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,2266.450868794788,Fy_N,261.4674627699314
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha6,2261.246705589293,Fy_N,234.95547774251014
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,-2238.596367146638,Fy_N,390.2485145666312
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,-2238.493585496451,Fy_N,433.2754206736232
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,-2237.1866728427285,Fy_N,486.73405923866574
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,-2233.6127876328355,Fy_N,554.8151631653153
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,-2225.628563658555,Fy_N,644.190602353553
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,-2208.5950079720615,Fy_N,766.0174373112648
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,-2171.5303597451552,Fy_N,939.9354861539601
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,-2085.4658216299385,Fy_N,1201.717154604031
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,-1865.5126485666372,Fy_N,1611.5107759553832
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,-1269.896544058854,Fy_N,2198.4317564411645
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,0.0,Fy_N,2582.4490010795093
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,1269.896544058855,Fy_N,2198.4317564411635
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,1865.5126485666372,Fy_N,1611.5107759553832
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,2085.4658216299385,Fy_N,1201.7171546040306
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,2171.5303597451552,Fy_N,939.93548615396
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,2208.5950079720615,Fy_N,766.0174373112648
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,2225.628563658555,Fy_N,644.1906023535529
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,2233.6127876328355,Fy_N,554.8151631653153
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,2237.1866728427285,Fy_N,486.73405923866574
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,2238.493585496451,Fy_N,433.2754206736232
+combined_const_alpha,Cup: Michelin 20/61-17 H,Fx_N@alpha10,2238.596367146638,Fy_N,390.2485145666312
+05_grip_vs_temperature.png,Cup: Michelin 20/61-17 H,tread temperature (°C),10.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Cup: Michelin 20/61-17 H,tread temperature (°C),21.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Cup: Michelin 20/61-17 H,tread temperature (°C),32.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Cup: Michelin 20/61-17 H,tread temperature (°C),43.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Cup: Michelin 20/61-17 H,tread temperature (°C),54.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Cup: Michelin 20/61-17 H,tread temperature (°C),65.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Cup: Michelin 20/61-17 H,tread temperature (°C),76.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Cup: Michelin 20/61-17 H,tread temperature (°C),87.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Cup: Michelin 20/61-17 H,tread temperature (°C),98.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Cup: Michelin 20/61-17 H,tread temperature (°C),109.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Cup: Michelin 20/61-17 H,tread temperature (°C),120.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Road: OE 205/45 R17,tread temperature (°C),10.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Road: OE 205/45 R17,tread temperature (°C),21.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Road: OE 205/45 R17,tread temperature (°C),32.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Road: OE 205/45 R17,tread temperature (°C),43.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Road: OE 205/45 R17,tread temperature (°C),54.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Road: OE 205/45 R17,tread temperature (°C),65.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Road: OE 205/45 R17,tread temperature (°C),76.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Road: OE 205/45 R17,tread temperature (°C),87.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Road: OE 205/45 R17,tread temperature (°C),98.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Road: OE 205/45 R17,tread temperature (°C),109.0,mu_y_peak,1.0
+05_grip_vs_temperature.png,Road: OE 205/45 R17,tread temperature (°C),120.0,mu_y_peak,1.0
+06_grip_vs_pressure.png,Cup: Michelin 20/61-17 H,hot inflation pressure (bar),1.5,mu_y_peak,1.0
+06_grip_vs_pressure.png,Cup: Michelin 20/61-17 H,hot inflation pressure (bar),1.63,mu_y_peak,1.0
+06_grip_vs_pressure.png,Cup: Michelin 20/61-17 H,hot inflation pressure (bar),1.76,mu_y_peak,1.0
+06_grip_vs_pressure.png,Cup: Michelin 20/61-17 H,hot inflation pressure (bar),1.89,mu_y_peak,1.0
+06_grip_vs_pressure.png,Cup: Michelin 20/61-17 H,hot inflation pressure (bar),2.02,mu_y_peak,1.0
+06_grip_vs_pressure.png,Cup: Michelin 20/61-17 H,hot inflation pressure (bar),2.15,mu_y_peak,1.0
+06_grip_vs_pressure.png,Cup: Michelin 20/61-17 H,hot inflation pressure (bar),2.28,mu_y_peak,1.0
+06_grip_vs_pressure.png,Cup: Michelin 20/61-17 H,hot inflation pressure (bar),2.4099999999999997,mu_y_peak,1.0
+06_grip_vs_pressure.png,Cup: Michelin 20/61-17 H,hot inflation pressure (bar),2.54,mu_y_peak,1.0
+06_grip_vs_pressure.png,Cup: Michelin 20/61-17 H,hot inflation pressure (bar),2.67,mu_y_peak,1.0
+06_grip_vs_pressure.png,Cup: Michelin 20/61-17 H,hot inflation pressure (bar),2.8,mu_y_peak,1.0
+06_grip_vs_pressure.png,Road: OE 205/45 R17,hot inflation pressure (bar),1.5,mu_y_peak,1.0
+06_grip_vs_pressure.png,Road: OE 205/45 R17,hot inflation pressure (bar),1.63,mu_y_peak,1.0
+06_grip_vs_pressure.png,Road: OE 205/45 R17,hot inflation pressure (bar),1.76,mu_y_peak,1.0
+06_grip_vs_pressure.png,Road: OE 205/45 R17,hot inflation pressure (bar),1.89,mu_y_peak,1.0
+06_grip_vs_pressure.png,Road: OE 205/45 R17,hot inflation pressure (bar),2.02,mu_y_peak,1.0
+06_grip_vs_pressure.png,Road: OE 205/45 R17,hot inflation pressure (bar),2.15,mu_y_peak,1.0
+06_grip_vs_pressure.png,Road: OE 205/45 R17,hot inflation pressure (bar),2.28,mu_y_peak,1.0
+06_grip_vs_pressure.png,Road: OE 205/45 R17,hot inflation pressure (bar),2.4099999999999997,mu_y_peak,1.0
+06_grip_vs_pressure.png,Road: OE 205/45 R17,hot inflation pressure (bar),2.54,mu_y_peak,1.0
+06_grip_vs_pressure.png,Road: OE 205/45 R17,hot inflation pressure (bar),2.67,mu_y_peak,1.0
+06_grip_vs_pressure.png,Road: OE 205/45 R17,hot inflation pressure (bar),2.8,mu_y_peak,1.0
+transient,both,x_m,0.0,Fy_frac,0.0
+transient,both,x_m,0.1505016722408027,Fy_frac,0.39448275802920363
+transient,both,x_m,0.3010033444816054,Fy_frac,0.6333488696760801
+transient,both,x_m,0.45150501672240806,Fy_frac,0.7779864188007849
+transient,both,x_m,0.6020066889632107,Fy_frac,0.8655669486321919
+transient,both,x_m,0.7525083612040134,Fy_frac,0.9185984695060464
+transient,both,x_m,0.9030100334448161,Fy_frac,0.9507099697630995
+transient,both,x_m,1.0535117056856187,Fy_frac,0.9701540368342949
+transient,both,x_m,1.2040133779264215,Fy_frac,0.9819277546999402
+transient,both,x_m,1.354515050167224,Fy_frac,0.9890569438696881
+garage_ladder,OE road summer 205/45 R17 (Potenza S001 class),base,road_nd2_club,mu_y0,1.0
+garage_ladder,"R-compound DOT track tyre (Hoosier R7/A7, Advan A055 class)",base,road_nd2_club,mu_y0,0.96
+garage_ladder,"Winter 205/45 R17, dry asphalt only",base,road_nd2_club,mu_y0,0.94
+garage_ladder,200-treadwear extreme-performance summer (RE-71RS class),base,road_nd2_club,mu_y0,0.92
+garage_ladder,"Michelin Pilot Sport Competition 20/61-17 H (dry, Cup spec)",base,cup_2026,mu_y0,1.0
+garage_ladder,"R-compound DOT track tyre (Hoosier R7/A7, Advan A055 class)",base,cup_2026,mu_y0,0.96
+garage_ladder,200-treadwear extreme-performance summer (RE-71RS class),base,cup_2026,mu_y0,0.92

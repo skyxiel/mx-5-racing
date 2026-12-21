@@ -1,0 +1,31 @@
+{
+ "name": "kl047_feather_driver",
+ "description": "KL-047 closed-loop case (hypothesis H2): 1st gear rolling at 2.0 m/s; a TEST-ONLY slip-limiting driver (LowSpeedStabilityTests.SlipDriver) sets the clutch torque once per tick from the rear wheel slip velocity: T = feedforward - K (s - s*). Throttle 1. Not car physics. The controls below are overwritten by the driver.",
+ "duration_s": 4,
+ "initial": {
+  "speed_ms": 2.0,
+  "gear": 1
+ },
+ "telemetry_every_substep": true,
+ "controls": [
+  {
+   "t": 0,
+   "throttle": 1.0,
+   "clutch": 0.8
+  }
+ ],
+ "test_driver": {
+  "type": "slip_limiter_clutch",
+  "target_slip_ms": 0.3,
+  "feedforward_clutch_nm": 120,
+  "gain_nm_per_ms": 150,
+  "gain_sweep_nm_per_ms": [
+   0,
+   30,
+   75,
+   150,
+   300,
+   600
+  ]
+ }
+}

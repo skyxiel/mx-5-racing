@@ -50,6 +50,7 @@ belong to `docs/PHYSICS_MODEL.md` (simulation-engineer). ADRs below refer to it 
 | 032 | Researched stage-1 values approved (steering geometry, suspension, dampers, ARBs, brakes, wheel inertia, Crr); road-test reference adopted; RR-059…RR-077, RR-091…RR-103 to be registered | Accepted |
 | 033 | Garage first scope approved (5 tyres, ~10 adjustments, overlay layer); road base allowed for open mode; loose-surface model and `config/sim/surfaces.json` accepted; RR-110…133, RR-140…147 to be registered | Accepted |
 | 034 | Modification architecture adopted (component builds, mass composition, capability gating, ADR-033 migration); open questions settled; aero drag in the stock car; implementation order | Accepted |
+| 035 | Physics stays in C# (owner decision 2026-12-21); BIB §2.1 "C++" read as "the independent physics library", which is `sim/` in C# | Accepted |
 
 ---
 
@@ -675,5 +676,13 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
    - The slow standing start comes from the test method, road-tyre wheelspin and real inertia; no physics bug was found.
    - RT-4 is +33% because there is no ABS model. ABS is a later stage, and the Cup car uses the road ABS (KL).
    - KL-047 (low-speed driven-wheel oscillation) goes to tyre-engineer.
+
+**Status.** Accepted.
+
+## ADR-035 — Physics stays in C#
+
+**Context.** BIB §2.1 (2026-12-21) names C++ as the physics language. ADR-030 had already moved the physics to C# at the owner's request. The C# library `sim/` works, is tested, and is what the game, garage and FFB run on. BIB §3.3 itself says not to rewrite working systems merely for a cleaner-looking architecture.
+
+**Decision.** The owner confirmed on 2026-12-21: keep C#. Wherever BIB says "C++ physics engine/library", read it as the independent physics library `sim/`, in C#, with no Godot references. `physics/` stays read-only reference until its deletion proposal (`docs/phase2/Old_Cpp_Folder_Deletion_Proposal.md`) is approved.
 
 **Status.** Accepted.

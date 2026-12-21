@@ -130,10 +130,13 @@ public class GarageTests(ITestOutputHelper output)
     {
         var baseSpec = G.Apply(G.DefaultSelection(baseId, GarageMode.Open)).Spec;
         var r = G.Apply(G.DefaultSelection(baseId, GarageMode.Open).With(category, option));
-        var diff = Diff(baseSpec, r.Spec).Where(k => k != "Source").ToList();
+        // The rear tyre as driven: TyreRear null means "same as Tyre" (PM §7.2).
+        static CarSpec Eff(CarSpec s) => s with { TyreRear = s.TyreRear ?? s.Tyre };
+        var diff = Diff(Eff(baseSpec), Eff(r.Spec)).Where(k => k != "Source").ToList();
         var keys = r.Changes.Select(c => c.Key).Distinct().ToList();
         var patterns = keys.Select(k => Allowed.TryGetValue(k, out var p) ? p : throw new Xunit.Sdk.XunitException($"No field map for '{k}'"))
-            .Select(p => category == "tyre_rear" ? p.Replace(@"^Tyre\.", @"^TyreRear\.") : p).ToList(); // rear-axle slot (PM §7.2)
+            // PM §7.2: a rear-axle slot changes TyreRear only; any other tyre key changes both axles' tyres.
+            .Select(p => category == "tyre_rear" ? p.Replace(@"^Tyre\.", @"^TyreRear\.") : p.Replace(@"^Tyre\.", @"^Tyre(Rear)?\.")).ToList();
         var unexpected = diff.Where(f => !patterns.Any(p => Regex.IsMatch(f, p))).ToList();
         output.WriteLine($"{baseId} {category}={option}: keys [{string.Join(", ", keys)}]");
         foreach (var f in diff)
@@ -143,7 +146,9 @@ public class GarageTests(ITestOutputHelper output)
         }
         output.WriteLine($"  unexpected: {unexpected.Count}; flag '{r.HudFlag}'; id {r.SetupId}");
         Assert.Empty(unexpected);
-        Assert.NotEmpty(diff);
+        // A rear tyre equal to the base's own tyre is a legal no-change choice.
+        bool sameAsFront = category == "tyre_rear" && G.ActiveOption(G.DefaultSelection(baseId, GarageMode.Open), "tyre")?.Id == option;
+        if (!sameAsFront) Assert.NotEmpty(diff);
         Assert.DoesNotContain(diff, f => f.Contains("Damping"));
     }
 

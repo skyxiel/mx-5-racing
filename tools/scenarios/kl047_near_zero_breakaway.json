@@ -1,0 +1,5784 @@
+{
+ "name": "kl047_near_zero_breakaway",
+ "description": "KL-047 'near-zero wheel speed': 1st gear at rest, brake 0.1 held, throttle 0.3; clutch pedal 1.0 -> 0.55 over 0.5-4.5 s so the slipping-clutch torque grows until the brakes break away and the car creeps. Open loop.",
+ "duration_s": 6,
+ "initial": {
+  "speed_ms": 0,
+  "gear": 1
+ },
+ "telemetry_every_substep": true,
+ "controls": [
+  {
+   "t": 0,
+   "brake": 0.1,
+   "throttle": 0.3,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.5,
+   "clutch": 1.0,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.504167,
+   "clutch": 0.999531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.508333,
+   "clutch": 0.999062,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.5125,
+   "clutch": 0.998594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.516667,
+   "clutch": 0.998125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.520833,
+   "clutch": 0.997656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.525,
+   "clutch": 0.997188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.529167,
+   "clutch": 0.996719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.533333,
+   "clutch": 0.99625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.5375,
+   "clutch": 0.995781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.541667,
+   "clutch": 0.995313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.545833,
+   "clutch": 0.994844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.55,
+   "clutch": 0.994375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.554167,
+   "clutch": 0.993906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.558333,
+   "clutch": 0.993437,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.5625,
+   "clutch": 0.992969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.566667,
+   "clutch": 0.9925,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.570833,
+   "clutch": 0.992031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.575,
+   "clutch": 0.991563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.579167,
+   "clutch": 0.991094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.583333,
+   "clutch": 0.990625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.5875,
+   "clutch": 0.990156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.591667,
+   "clutch": 0.989688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.595833,
+   "clutch": 0.989219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.6,
+   "clutch": 0.98875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.604167,
+   "clutch": 0.988281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.608333,
+   "clutch": 0.987812,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.6125,
+   "clutch": 0.987344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.616667,
+   "clutch": 0.986875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.620833,
+   "clutch": 0.986406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.625,
+   "clutch": 0.985938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.629167,
+   "clutch": 0.985469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.633333,
+   "clutch": 0.985,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.6375,
+   "clutch": 0.984531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.641667,
+   "clutch": 0.984062,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.645833,
+   "clutch": 0.983594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.65,
+   "clutch": 0.983125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.654167,
+   "clutch": 0.982656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.658333,
+   "clutch": 0.982187,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.6625,
+   "clutch": 0.981719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.666667,
+   "clutch": 0.98125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.670833,
+   "clutch": 0.980781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.675,
+   "clutch": 0.980313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.679167,
+   "clutch": 0.979844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.683333,
+   "clutch": 0.979375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.6875,
+   "clutch": 0.978906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.691667,
+   "clutch": 0.978437,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.695833,
+   "clutch": 0.977969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.7,
+   "clutch": 0.9775,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.704167,
+   "clutch": 0.977031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.708333,
+   "clutch": 0.976562,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.7125,
+   "clutch": 0.976094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.716667,
+   "clutch": 0.975625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.720833,
+   "clutch": 0.975156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.725,
+   "clutch": 0.974688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.729167,
+   "clutch": 0.974219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.733333,
+   "clutch": 0.97375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.7375,
+   "clutch": 0.973281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.741667,
+   "clutch": 0.972812,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.745833,
+   "clutch": 0.972344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.75,
+   "clutch": 0.971875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.754167,
+   "clutch": 0.971406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.758333,
+   "clutch": 0.970938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.7625,
+   "clutch": 0.970469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.766667,
+   "clutch": 0.97,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.770833,
+   "clutch": 0.969531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.775,
+   "clutch": 0.969063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.779167,
+   "clutch": 0.968594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.783333,
+   "clutch": 0.968125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.7875,
+   "clutch": 0.967656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.791667,
+   "clutch": 0.967187,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.795833,
+   "clutch": 0.966719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.8,
+   "clutch": 0.96625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.804167,
+   "clutch": 0.965781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.808333,
+   "clutch": 0.965313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.8125,
+   "clutch": 0.964844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.816667,
+   "clutch": 0.964375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.820833,
+   "clutch": 0.963906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.825,
+   "clutch": 0.963438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.829167,
+   "clutch": 0.962969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.833333,
+   "clutch": 0.9625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.8375,
+   "clutch": 0.962031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.841667,
+   "clutch": 0.961562,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.845833,
+   "clutch": 0.961094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.85,
+   "clutch": 0.960625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.854167,
+   "clutch": 0.960156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.858333,
+   "clutch": 0.959688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.8625,
+   "clutch": 0.959219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.866667,
+   "clutch": 0.95875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.870833,
+   "clutch": 0.958281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.875,
+   "clutch": 0.957812,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.879167,
+   "clutch": 0.957344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.883333,
+   "clutch": 0.956875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.8875,
+   "clutch": 0.956406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.891667,
+   "clutch": 0.955937,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.895833,
+   "clutch": 0.955469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.9,
+   "clutch": 0.955,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.904167,
+   "clutch": 0.954531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.908333,
+   "clutch": 0.954063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.9125,
+   "clutch": 0.953594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.916667,
+   "clutch": 0.953125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.920833,
+   "clutch": 0.952656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.925,
+   "clutch": 0.952187,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.929167,
+   "clutch": 0.951719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.933333,
+   "clutch": 0.95125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.9375,
+   "clutch": 0.950781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.941667,
+   "clutch": 0.950313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.945833,
+   "clutch": 0.949844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.95,
+   "clutch": 0.949375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.954167,
+   "clutch": 0.948906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.958333,
+   "clutch": 0.948438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.9625,
+   "clutch": 0.947969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.966667,
+   "clutch": 0.9475,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.970833,
+   "clutch": 0.947031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.975,
+   "clutch": 0.946562,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.979167,
+   "clutch": 0.946094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.983333,
+   "clutch": 0.945625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.9875,
+   "clutch": 0.945156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.991667,
+   "clutch": 0.944688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 0.995833,
+   "clutch": 0.944219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.0,
+   "clutch": 0.94375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.004167,
+   "clutch": 0.943281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.008333,
+   "clutch": 0.942813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.0125,
+   "clutch": 0.942344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.016667,
+   "clutch": 0.941875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.020833,
+   "clutch": 0.941406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.025,
+   "clutch": 0.940937,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.029167,
+   "clutch": 0.940469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.033333,
+   "clutch": 0.94,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.0375,
+   "clutch": 0.939531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.041667,
+   "clutch": 0.939063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.045833,
+   "clutch": 0.938594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.05,
+   "clutch": 0.938125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.054167,
+   "clutch": 0.937656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.058333,
+   "clutch": 0.937188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.0625,
+   "clutch": 0.936719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.066667,
+   "clutch": 0.93625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.070833,
+   "clutch": 0.935781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.075,
+   "clutch": 0.935312,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.079167,
+   "clutch": 0.934844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.083333,
+   "clutch": 0.934375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.0875,
+   "clutch": 0.933906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.091667,
+   "clutch": 0.933438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.095833,
+   "clutch": 0.932969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.1,
+   "clutch": 0.9325,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.104167,
+   "clutch": 0.932031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.108333,
+   "clutch": 0.931563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.1125,
+   "clutch": 0.931094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.116667,
+   "clutch": 0.930625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.120833,
+   "clutch": 0.930156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.125,
+   "clutch": 0.929688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.129167,
+   "clutch": 0.929219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.133333,
+   "clutch": 0.92875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.1375,
+   "clutch": 0.928281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.141667,
+   "clutch": 0.927813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.145833,
+   "clutch": 0.927344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.15,
+   "clutch": 0.926875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.154167,
+   "clutch": 0.926406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.158333,
+   "clutch": 0.925937,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.1625,
+   "clutch": 0.925469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.166667,
+   "clutch": 0.925,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.170833,
+   "clutch": 0.924531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.175,
+   "clutch": 0.924063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.179167,
+   "clutch": 0.923594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.183333,
+   "clutch": 0.923125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.1875,
+   "clutch": 0.922656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.191667,
+   "clutch": 0.922188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.195833,
+   "clutch": 0.921719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.2,
+   "clutch": 0.92125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.204167,
+   "clutch": 0.920781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.208333,
+   "clutch": 0.920312,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.2125,
+   "clutch": 0.919844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.216667,
+   "clutch": 0.919375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.220833,
+   "clutch": 0.918906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.225,
+   "clutch": 0.918438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.229167,
+   "clutch": 0.917969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.233333,
+   "clutch": 0.9175,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.2375,
+   "clutch": 0.917031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.241667,
+   "clutch": 0.916562,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.245833,
+   "clutch": 0.916094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.25,
+   "clutch": 0.915625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.254167,
+   "clutch": 0.915156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.258333,
+   "clutch": 0.914687,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.2625,
+   "clutch": 0.914219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.266667,
+   "clutch": 0.91375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.270833,
+   "clutch": 0.913281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.275,
+   "clutch": 0.912813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.279167,
+   "clutch": 0.912344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.283333,
+   "clutch": 0.911875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.2875,
+   "clutch": 0.911406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.291667,
+   "clutch": 0.910937,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.295833,
+   "clutch": 0.910469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.3,
+   "clutch": 0.91,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.304167,
+   "clutch": 0.909531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.308333,
+   "clutch": 0.909062,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.3125,
+   "clutch": 0.908594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.316667,
+   "clutch": 0.908125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.320833,
+   "clutch": 0.907656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.325,
+   "clutch": 0.907188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.329167,
+   "clutch": 0.906719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.333333,
+   "clutch": 0.90625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.3375,
+   "clutch": 0.905781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.341667,
+   "clutch": 0.905312,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.345833,
+   "clutch": 0.904844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.35,
+   "clutch": 0.904375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.354167,
+   "clutch": 0.903906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.358333,
+   "clutch": 0.903438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.3625,
+   "clutch": 0.902969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.366667,
+   "clutch": 0.9025,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.370833,
+   "clutch": 0.902031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.375,
+   "clutch": 0.901563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.379167,
+   "clutch": 0.901094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.383333,
+   "clutch": 0.900625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.3875,
+   "clutch": 0.900156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.391667,
+   "clutch": 0.899687,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.395833,
+   "clutch": 0.899219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.4,
+   "clutch": 0.89875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.404167,
+   "clutch": 0.898281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.408333,
+   "clutch": 0.897813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.4125,
+   "clutch": 0.897344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.416667,
+   "clutch": 0.896875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.420833,
+   "clutch": 0.896406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.425,
+   "clutch": 0.895938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.429167,
+   "clutch": 0.895469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.433333,
+   "clutch": 0.895,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.4375,
+   "clutch": 0.894531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.441667,
+   "clutch": 0.894062,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.445833,
+   "clutch": 0.893594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.45,
+   "clutch": 0.893125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.454167,
+   "clutch": 0.892656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.458333,
+   "clutch": 0.892188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.4625,
+   "clutch": 0.891719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.466667,
+   "clutch": 0.89125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.470833,
+   "clutch": 0.890781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.475,
+   "clutch": 0.890313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.479167,
+   "clutch": 0.889844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.483333,
+   "clutch": 0.889375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.4875,
+   "clutch": 0.888906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.491667,
+   "clutch": 0.888437,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.495833,
+   "clutch": 0.887969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.5,
+   "clutch": 0.8875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.504167,
+   "clutch": 0.887031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.508333,
+   "clutch": 0.886563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.5125,
+   "clutch": 0.886094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.516667,
+   "clutch": 0.885625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.520833,
+   "clutch": 0.885156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.525,
+   "clutch": 0.884688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.529167,
+   "clutch": 0.884219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.533333,
+   "clutch": 0.88375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.5375,
+   "clutch": 0.883281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.541667,
+   "clutch": 0.882812,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.545833,
+   "clutch": 0.882344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.55,
+   "clutch": 0.881875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.554167,
+   "clutch": 0.881406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.558333,
+   "clutch": 0.880938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.5625,
+   "clutch": 0.880469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.566667,
+   "clutch": 0.88,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.570833,
+   "clutch": 0.879531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.575,
+   "clutch": 0.879062,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.579167,
+   "clutch": 0.878594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.583333,
+   "clutch": 0.878125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.5875,
+   "clutch": 0.877656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.591667,
+   "clutch": 0.877188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.595833,
+   "clutch": 0.876719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.6,
+   "clutch": 0.87625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.604167,
+   "clutch": 0.875781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.608333,
+   "clutch": 0.875313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.6125,
+   "clutch": 0.874844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.616667,
+   "clutch": 0.874375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.620833,
+   "clutch": 0.873906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.625,
+   "clutch": 0.873437,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.629167,
+   "clutch": 0.872969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.633333,
+   "clutch": 0.8725,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.6375,
+   "clutch": 0.872031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.641667,
+   "clutch": 0.871563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.645833,
+   "clutch": 0.871094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.65,
+   "clutch": 0.870625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.654167,
+   "clutch": 0.870156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.658333,
+   "clutch": 0.869687,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.6625,
+   "clutch": 0.869219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.666667,
+   "clutch": 0.86875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.670833,
+   "clutch": 0.868281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.675,
+   "clutch": 0.867812,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.679167,
+   "clutch": 0.867344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.683333,
+   "clutch": 0.866875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.6875,
+   "clutch": 0.866406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.691667,
+   "clutch": 0.865938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.695833,
+   "clutch": 0.865469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.7,
+   "clutch": 0.865,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.704167,
+   "clutch": 0.864531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.708333,
+   "clutch": 0.864062,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.7125,
+   "clutch": 0.863594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.716667,
+   "clutch": 0.863125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.720833,
+   "clutch": 0.862656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.725,
+   "clutch": 0.862187,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.729167,
+   "clutch": 0.861719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.733333,
+   "clutch": 0.86125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.7375,
+   "clutch": 0.860781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.741667,
+   "clutch": 0.860313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.745833,
+   "clutch": 0.859844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.75,
+   "clutch": 0.859375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.754167,
+   "clutch": 0.858906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.758333,
+   "clutch": 0.858437,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.7625,
+   "clutch": 0.857969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.766667,
+   "clutch": 0.8575,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.770833,
+   "clutch": 0.857031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.775,
+   "clutch": 0.856563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.779167,
+   "clutch": 0.856094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.783333,
+   "clutch": 0.855625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.7875,
+   "clutch": 0.855156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.791667,
+   "clutch": 0.854688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.795833,
+   "clutch": 0.854219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.8,
+   "clutch": 0.85375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.804167,
+   "clutch": 0.853281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.808333,
+   "clutch": 0.852812,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.8125,
+   "clutch": 0.852344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.816667,
+   "clutch": 0.851875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.820833,
+   "clutch": 0.851406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.825,
+   "clutch": 0.850938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.829167,
+   "clutch": 0.850469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.833333,
+   "clutch": 0.85,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.8375,
+   "clutch": 0.849531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.841667,
+   "clutch": 0.849063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.845833,
+   "clutch": 0.848594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.85,
+   "clutch": 0.848125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.854167,
+   "clutch": 0.847656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.858333,
+   "clutch": 0.847187,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.8625,
+   "clutch": 0.846719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.866667,
+   "clutch": 0.84625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.870833,
+   "clutch": 0.845781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.875,
+   "clutch": 0.845313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.879167,
+   "clutch": 0.844844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.883333,
+   "clutch": 0.844375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.8875,
+   "clutch": 0.843906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.891667,
+   "clutch": 0.843438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.895833,
+   "clutch": 0.842969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.9,
+   "clutch": 0.8425,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.904167,
+   "clutch": 0.842031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.908333,
+   "clutch": 0.841562,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.9125,
+   "clutch": 0.841094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.916667,
+   "clutch": 0.840625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.920833,
+   "clutch": 0.840156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.925,
+   "clutch": 0.839688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.929167,
+   "clutch": 0.839219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.933333,
+   "clutch": 0.83875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.9375,
+   "clutch": 0.838281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.941667,
+   "clutch": 0.837813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.945833,
+   "clutch": 0.837344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.95,
+   "clutch": 0.836875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.954167,
+   "clutch": 0.836406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.958333,
+   "clutch": 0.835938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.9625,
+   "clutch": 0.835469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.966667,
+   "clutch": 0.835,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.970833,
+   "clutch": 0.834531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.975,
+   "clutch": 0.834063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.979167,
+   "clutch": 0.833594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.983333,
+   "clutch": 0.833125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.9875,
+   "clutch": 0.832656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.991667,
+   "clutch": 0.832187,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 1.995833,
+   "clutch": 0.831719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.0,
+   "clutch": 0.83125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.004167,
+   "clutch": 0.830781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.008333,
+   "clutch": 0.830313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.0125,
+   "clutch": 0.829844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.016667,
+   "clutch": 0.829375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.020833,
+   "clutch": 0.828906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.025,
+   "clutch": 0.828438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.029167,
+   "clutch": 0.827969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.033333,
+   "clutch": 0.8275,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.0375,
+   "clutch": 0.827031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.041667,
+   "clutch": 0.826563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.045833,
+   "clutch": 0.826094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.05,
+   "clutch": 0.825625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.054167,
+   "clutch": 0.825156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.058333,
+   "clutch": 0.824688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.0625,
+   "clutch": 0.824219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.066667,
+   "clutch": 0.82375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.070833,
+   "clutch": 0.823281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.075,
+   "clutch": 0.822812,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.079167,
+   "clutch": 0.822344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.083333,
+   "clutch": 0.821875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.0875,
+   "clutch": 0.821406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.091667,
+   "clutch": 0.820937,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.095833,
+   "clutch": 0.820469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.1,
+   "clutch": 0.82,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.104167,
+   "clutch": 0.819531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.108333,
+   "clutch": 0.819063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.1125,
+   "clutch": 0.818594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.116667,
+   "clutch": 0.818125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.120833,
+   "clutch": 0.817656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.125,
+   "clutch": 0.817188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.129167,
+   "clutch": 0.816719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.133333,
+   "clutch": 0.81625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.1375,
+   "clutch": 0.815781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.141667,
+   "clutch": 0.815312,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.145833,
+   "clutch": 0.814844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.15,
+   "clutch": 0.814375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.154167,
+   "clutch": 0.813906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.158333,
+   "clutch": 0.813438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.1625,
+   "clutch": 0.812969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.166667,
+   "clutch": 0.8125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.170833,
+   "clutch": 0.812031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.175,
+   "clutch": 0.811562,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.179167,
+   "clutch": 0.811094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.183333,
+   "clutch": 0.810625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.1875,
+   "clutch": 0.810156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.191667,
+   "clutch": 0.809688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.195833,
+   "clutch": 0.809219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.2,
+   "clutch": 0.80875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.204167,
+   "clutch": 0.808281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.208333,
+   "clutch": 0.807813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.2125,
+   "clutch": 0.807344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.216667,
+   "clutch": 0.806875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.220833,
+   "clutch": 0.806406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.225,
+   "clutch": 0.805937,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.229167,
+   "clutch": 0.805469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.233333,
+   "clutch": 0.805,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.2375,
+   "clutch": 0.804531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.241667,
+   "clutch": 0.804063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.245833,
+   "clutch": 0.803594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.25,
+   "clutch": 0.803125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.254167,
+   "clutch": 0.802656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.258333,
+   "clutch": 0.802188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.2625,
+   "clutch": 0.801719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.266667,
+   "clutch": 0.80125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.270833,
+   "clutch": 0.800781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.275,
+   "clutch": 0.800312,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.279167,
+   "clutch": 0.799844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.283333,
+   "clutch": 0.799375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.2875,
+   "clutch": 0.798906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.291667,
+   "clutch": 0.798438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.295833,
+   "clutch": 0.797969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.3,
+   "clutch": 0.7975,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.304167,
+   "clutch": 0.797031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.308333,
+   "clutch": 0.796563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.3125,
+   "clutch": 0.796094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.316667,
+   "clutch": 0.795625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.320833,
+   "clutch": 0.795156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.325,
+   "clutch": 0.794687,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.329167,
+   "clutch": 0.794219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.333333,
+   "clutch": 0.79375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.3375,
+   "clutch": 0.793281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.341667,
+   "clutch": 0.792813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.345833,
+   "clutch": 0.792344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.35,
+   "clutch": 0.791875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.354167,
+   "clutch": 0.791406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.358333,
+   "clutch": 0.790938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.3625,
+   "clutch": 0.790469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.366667,
+   "clutch": 0.79,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.370833,
+   "clutch": 0.789531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.375,
+   "clutch": 0.789062,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.379167,
+   "clutch": 0.788594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.383333,
+   "clutch": 0.788125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.3875,
+   "clutch": 0.787656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.391667,
+   "clutch": 0.787188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.395833,
+   "clutch": 0.786719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.4,
+   "clutch": 0.78625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.404167,
+   "clutch": 0.785781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.408333,
+   "clutch": 0.785313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.4125,
+   "clutch": 0.784844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.416667,
+   "clutch": 0.784375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.420833,
+   "clutch": 0.783906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.425,
+   "clutch": 0.783438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.429167,
+   "clutch": 0.782969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.433333,
+   "clutch": 0.7825,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.4375,
+   "clutch": 0.782031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.441667,
+   "clutch": 0.781563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.445833,
+   "clutch": 0.781094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.45,
+   "clutch": 0.780625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.454167,
+   "clutch": 0.780156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.458333,
+   "clutch": 0.779688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.4625,
+   "clutch": 0.779219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.466667,
+   "clutch": 0.77875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.470833,
+   "clutch": 0.778281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.475,
+   "clutch": 0.777813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.479167,
+   "clutch": 0.777344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.483333,
+   "clutch": 0.776875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.4875,
+   "clutch": 0.776406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.491667,
+   "clutch": 0.775938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.495833,
+   "clutch": 0.775469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.5,
+   "clutch": 0.775,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.504167,
+   "clutch": 0.774531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.508333,
+   "clutch": 0.774062,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.5125,
+   "clutch": 0.773594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.516667,
+   "clutch": 0.773125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.520833,
+   "clutch": 0.772656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.525,
+   "clutch": 0.772188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.529167,
+   "clutch": 0.771719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.533333,
+   "clutch": 0.77125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.5375,
+   "clutch": 0.770781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.541667,
+   "clutch": 0.770313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.545833,
+   "clutch": 0.769844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.55,
+   "clutch": 0.769375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.554167,
+   "clutch": 0.768906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.558333,
+   "clutch": 0.768437,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.5625,
+   "clutch": 0.767969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.566667,
+   "clutch": 0.7675,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.570833,
+   "clutch": 0.767031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.575,
+   "clutch": 0.766563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.579167,
+   "clutch": 0.766094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.583333,
+   "clutch": 0.765625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.5875,
+   "clutch": 0.765156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.591667,
+   "clutch": 0.764687,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.595833,
+   "clutch": 0.764219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.6,
+   "clutch": 0.76375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.604167,
+   "clutch": 0.763281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.608333,
+   "clutch": 0.762813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.6125,
+   "clutch": 0.762344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.616667,
+   "clutch": 0.761875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.620833,
+   "clutch": 0.761406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.625,
+   "clutch": 0.760938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.629167,
+   "clutch": 0.760469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.633333,
+   "clutch": 0.76,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.6375,
+   "clutch": 0.759531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.641667,
+   "clutch": 0.759062,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.645833,
+   "clutch": 0.758594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.65,
+   "clutch": 0.758125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.654167,
+   "clutch": 0.757656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.658333,
+   "clutch": 0.757188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.6625,
+   "clutch": 0.756719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.666667,
+   "clutch": 0.75625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.670833,
+   "clutch": 0.755781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.675,
+   "clutch": 0.755313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.679167,
+   "clutch": 0.754844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.683333,
+   "clutch": 0.754375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.6875,
+   "clutch": 0.753906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.691667,
+   "clutch": 0.753437,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.695833,
+   "clutch": 0.752969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.7,
+   "clutch": 0.7525,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.704167,
+   "clutch": 0.752031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.708333,
+   "clutch": 0.751563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.7125,
+   "clutch": 0.751094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.716667,
+   "clutch": 0.750625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.720833,
+   "clutch": 0.750156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.725,
+   "clutch": 0.749688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.729167,
+   "clutch": 0.749219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.733333,
+   "clutch": 0.74875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.7375,
+   "clutch": 0.748281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.741667,
+   "clutch": 0.747812,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.745833,
+   "clutch": 0.747344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.75,
+   "clutch": 0.746875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.754167,
+   "clutch": 0.746406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.758333,
+   "clutch": 0.745938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.7625,
+   "clutch": 0.745469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.766667,
+   "clutch": 0.745,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.770833,
+   "clutch": 0.744531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.775,
+   "clutch": 0.744063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.779167,
+   "clutch": 0.743594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.783333,
+   "clutch": 0.743125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.7875,
+   "clutch": 0.742656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.791667,
+   "clutch": 0.742188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.795833,
+   "clutch": 0.741719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.8,
+   "clutch": 0.74125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.804167,
+   "clutch": 0.740781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.808333,
+   "clutch": 0.740313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.8125,
+   "clutch": 0.739844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.816667,
+   "clutch": 0.739375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.820833,
+   "clutch": 0.738906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.825,
+   "clutch": 0.738438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.829167,
+   "clutch": 0.737969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.833333,
+   "clutch": 0.7375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.8375,
+   "clutch": 0.737031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.841667,
+   "clutch": 0.736563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.845833,
+   "clutch": 0.736094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.85,
+   "clutch": 0.735625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.854167,
+   "clutch": 0.735156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.858333,
+   "clutch": 0.734687,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.8625,
+   "clutch": 0.734219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.866667,
+   "clutch": 0.73375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.870833,
+   "clutch": 0.733281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.875,
+   "clutch": 0.732812,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.879167,
+   "clutch": 0.732344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.883333,
+   "clutch": 0.731875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.8875,
+   "clutch": 0.731406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.891667,
+   "clutch": 0.730938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.895833,
+   "clutch": 0.730469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.9,
+   "clutch": 0.73,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.904167,
+   "clutch": 0.729531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.908333,
+   "clutch": 0.729063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.9125,
+   "clutch": 0.728594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.916667,
+   "clutch": 0.728125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.920833,
+   "clutch": 0.727656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.925,
+   "clutch": 0.727188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.929167,
+   "clutch": 0.726719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.933333,
+   "clutch": 0.72625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.9375,
+   "clutch": 0.725781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.941667,
+   "clutch": 0.725313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.945833,
+   "clutch": 0.724844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.95,
+   "clutch": 0.724375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.954167,
+   "clutch": 0.723906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.958333,
+   "clutch": 0.723437,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.9625,
+   "clutch": 0.722969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.966667,
+   "clutch": 0.7225,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.970833,
+   "clutch": 0.722031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.975,
+   "clutch": 0.721563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.979167,
+   "clutch": 0.721094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.983333,
+   "clutch": 0.720625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.9875,
+   "clutch": 0.720156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.991667,
+   "clutch": 0.719688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 2.995833,
+   "clutch": 0.719219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.0,
+   "clutch": 0.71875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.004167,
+   "clutch": 0.718281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.008333,
+   "clutch": 0.717812,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.0125,
+   "clutch": 0.717344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.016667,
+   "clutch": 0.716875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.020833,
+   "clutch": 0.716406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.025,
+   "clutch": 0.715938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.029167,
+   "clutch": 0.715469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.033333,
+   "clutch": 0.715,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.0375,
+   "clutch": 0.714531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.041667,
+   "clutch": 0.714063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.045833,
+   "clutch": 0.713594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.05,
+   "clutch": 0.713125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.054167,
+   "clutch": 0.712656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.058333,
+   "clutch": 0.712187,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.0625,
+   "clutch": 0.711719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.066667,
+   "clutch": 0.71125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.070833,
+   "clutch": 0.710781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.075,
+   "clutch": 0.710313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.079167,
+   "clutch": 0.709844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.083333,
+   "clutch": 0.709375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.0875,
+   "clutch": 0.708906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.091667,
+   "clutch": 0.708438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.095833,
+   "clutch": 0.707969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.1,
+   "clutch": 0.7075,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.104167,
+   "clutch": 0.707031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.108333,
+   "clutch": 0.706562,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.1125,
+   "clutch": 0.706094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.116667,
+   "clutch": 0.705625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.120833,
+   "clutch": 0.705156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.125,
+   "clutch": 0.704688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.129167,
+   "clutch": 0.704219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.133333,
+   "clutch": 0.70375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.1375,
+   "clutch": 0.703281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.141667,
+   "clutch": 0.702813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.145833,
+   "clutch": 0.702344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.15,
+   "clutch": 0.701875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.154167,
+   "clutch": 0.701406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.158333,
+   "clutch": 0.700937,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.1625,
+   "clutch": 0.700469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.166667,
+   "clutch": 0.7,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.170833,
+   "clutch": 0.699531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.175,
+   "clutch": 0.699063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.179167,
+   "clutch": 0.698594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.183333,
+   "clutch": 0.698125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.1875,
+   "clutch": 0.697656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.191667,
+   "clutch": 0.697188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.195833,
+   "clutch": 0.696719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.2,
+   "clutch": 0.69625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.204167,
+   "clutch": 0.695781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.208333,
+   "clutch": 0.695312,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.2125,
+   "clutch": 0.694844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.216667,
+   "clutch": 0.694375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.220833,
+   "clutch": 0.693906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.225,
+   "clutch": 0.693438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.229167,
+   "clutch": 0.692969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.233333,
+   "clutch": 0.6925,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.2375,
+   "clutch": 0.692031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.241667,
+   "clutch": 0.691563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.245833,
+   "clutch": 0.691094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.25,
+   "clutch": 0.690625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.254167,
+   "clutch": 0.690156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.258333,
+   "clutch": 0.689688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.2625,
+   "clutch": 0.689219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.266667,
+   "clutch": 0.68875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.270833,
+   "clutch": 0.688281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.275,
+   "clutch": 0.687812,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.279167,
+   "clutch": 0.687344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.283333,
+   "clutch": 0.686875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.2875,
+   "clutch": 0.686406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.291667,
+   "clutch": 0.685938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.295833,
+   "clutch": 0.685469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.3,
+   "clutch": 0.685,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.304167,
+   "clutch": 0.684531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.308333,
+   "clutch": 0.684063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.3125,
+   "clutch": 0.683594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.316667,
+   "clutch": 0.683125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.320833,
+   "clutch": 0.682656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.325,
+   "clutch": 0.682188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.329167,
+   "clutch": 0.681719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.333333,
+   "clutch": 0.68125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.3375,
+   "clutch": 0.680781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.341667,
+   "clutch": 0.680313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.345833,
+   "clutch": 0.679844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.35,
+   "clutch": 0.679375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.354167,
+   "clutch": 0.678906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.358333,
+   "clutch": 0.678438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.3625,
+   "clutch": 0.677969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.366667,
+   "clutch": 0.6775,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.370833,
+   "clutch": 0.677031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.375,
+   "clutch": 0.676563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.379167,
+   "clutch": 0.676094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.383333,
+   "clutch": 0.675625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.3875,
+   "clutch": 0.675156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.391667,
+   "clutch": 0.674688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.395833,
+   "clutch": 0.674219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.4,
+   "clutch": 0.67375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.404167,
+   "clutch": 0.673281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.408333,
+   "clutch": 0.672813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.4125,
+   "clutch": 0.672344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.416667,
+   "clutch": 0.671875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.420833,
+   "clutch": 0.671406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.425,
+   "clutch": 0.670937,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.429167,
+   "clutch": 0.670469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.433333,
+   "clutch": 0.67,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.4375,
+   "clutch": 0.669531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.441667,
+   "clutch": 0.669063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.445833,
+   "clutch": 0.668594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.45,
+   "clutch": 0.668125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.454167,
+   "clutch": 0.667656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.458333,
+   "clutch": 0.667188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.4625,
+   "clutch": 0.666719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.466667,
+   "clutch": 0.66625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.470833,
+   "clutch": 0.665781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.475,
+   "clutch": 0.665312,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.479167,
+   "clutch": 0.664844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.483333,
+   "clutch": 0.664375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.4875,
+   "clutch": 0.663906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.491667,
+   "clutch": 0.663438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.495833,
+   "clutch": 0.662969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.5,
+   "clutch": 0.6625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.504167,
+   "clutch": 0.662031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.508333,
+   "clutch": 0.661563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.5125,
+   "clutch": 0.661094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.516667,
+   "clutch": 0.660625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.520833,
+   "clutch": 0.660156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.525,
+   "clutch": 0.659687,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.529167,
+   "clutch": 0.659219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.533333,
+   "clutch": 0.65875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.5375,
+   "clutch": 0.658281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.541667,
+   "clutch": 0.657813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.545833,
+   "clutch": 0.657344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.55,
+   "clutch": 0.656875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.554167,
+   "clutch": 0.656406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.558333,
+   "clutch": 0.655938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.5625,
+   "clutch": 0.655469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.566667,
+   "clutch": 0.655,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.570833,
+   "clutch": 0.654531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.575,
+   "clutch": 0.654062,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.579167,
+   "clutch": 0.653594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.583333,
+   "clutch": 0.653125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.5875,
+   "clutch": 0.652656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.591667,
+   "clutch": 0.652188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.595833,
+   "clutch": 0.651719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.6,
+   "clutch": 0.65125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.604167,
+   "clutch": 0.650781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.608333,
+   "clutch": 0.650313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.6125,
+   "clutch": 0.649844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.616667,
+   "clutch": 0.649375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.620833,
+   "clutch": 0.648906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.625,
+   "clutch": 0.648438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.629167,
+   "clutch": 0.647969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.633333,
+   "clutch": 0.6475,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.6375,
+   "clutch": 0.647031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.641667,
+   "clutch": 0.646563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.645833,
+   "clutch": 0.646094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.65,
+   "clutch": 0.645625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.654167,
+   "clutch": 0.645156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.658333,
+   "clutch": 0.644688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.6625,
+   "clutch": 0.644219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.666667,
+   "clutch": 0.64375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.670833,
+   "clutch": 0.643281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.675,
+   "clutch": 0.642813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.679167,
+   "clutch": 0.642344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.683333,
+   "clutch": 0.641875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.6875,
+   "clutch": 0.641406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.691667,
+   "clutch": 0.640937,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.695833,
+   "clutch": 0.640469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.7,
+   "clutch": 0.64,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.704167,
+   "clutch": 0.639531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.708333,
+   "clutch": 0.639063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.7125,
+   "clutch": 0.638594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.716667,
+   "clutch": 0.638125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.720833,
+   "clutch": 0.637656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.725,
+   "clutch": 0.637188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.729167,
+   "clutch": 0.636719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.733333,
+   "clutch": 0.63625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.7375,
+   "clutch": 0.635781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.741667,
+   "clutch": 0.635313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.745833,
+   "clutch": 0.634844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.75,
+   "clutch": 0.634375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.754167,
+   "clutch": 0.633906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.758333,
+   "clutch": 0.633438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.7625,
+   "clutch": 0.632969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.766667,
+   "clutch": 0.6325,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.770833,
+   "clutch": 0.632031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.775,
+   "clutch": 0.631563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.779167,
+   "clutch": 0.631094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.783333,
+   "clutch": 0.630625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.7875,
+   "clutch": 0.630156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.791667,
+   "clutch": 0.629688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.795833,
+   "clutch": 0.629219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.8,
+   "clutch": 0.62875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.804167,
+   "clutch": 0.628281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.808333,
+   "clutch": 0.627813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.8125,
+   "clutch": 0.627344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.816667,
+   "clutch": 0.626875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.820833,
+   "clutch": 0.626406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.825,
+   "clutch": 0.625938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.829167,
+   "clutch": 0.625469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.833333,
+   "clutch": 0.625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.8375,
+   "clutch": 0.624531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.841667,
+   "clutch": 0.624062,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.845833,
+   "clutch": 0.623594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.85,
+   "clutch": 0.623125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.854167,
+   "clutch": 0.622656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.858333,
+   "clutch": 0.622188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.8625,
+   "clutch": 0.621719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.866667,
+   "clutch": 0.62125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.870833,
+   "clutch": 0.620781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.875,
+   "clutch": 0.620313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.879167,
+   "clutch": 0.619844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.883333,
+   "clutch": 0.619375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.8875,
+   "clutch": 0.618906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.891667,
+   "clutch": 0.618437,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.895833,
+   "clutch": 0.617969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.9,
+   "clutch": 0.6175,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.904167,
+   "clutch": 0.617031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.908333,
+   "clutch": 0.616563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.9125,
+   "clutch": 0.616094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.916667,
+   "clutch": 0.615625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.920833,
+   "clutch": 0.615156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.925,
+   "clutch": 0.614688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.929167,
+   "clutch": 0.614219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.933333,
+   "clutch": 0.61375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.9375,
+   "clutch": 0.613281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.941667,
+   "clutch": 0.612812,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.945833,
+   "clutch": 0.612344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.95,
+   "clutch": 0.611875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.954167,
+   "clutch": 0.611406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.958333,
+   "clutch": 0.610938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.9625,
+   "clutch": 0.610469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.966667,
+   "clutch": 0.61,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.970833,
+   "clutch": 0.609531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.975,
+   "clutch": 0.609063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.979167,
+   "clutch": 0.608594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.983333,
+   "clutch": 0.608125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.9875,
+   "clutch": 0.607656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.991667,
+   "clutch": 0.607187,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 3.995833,
+   "clutch": 0.606719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.0,
+   "clutch": 0.60625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.004167,
+   "clutch": 0.605781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.008333,
+   "clutch": 0.605313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.0125,
+   "clutch": 0.604844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.016667,
+   "clutch": 0.604375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.020833,
+   "clutch": 0.603906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.025,
+   "clutch": 0.603438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.029167,
+   "clutch": 0.602969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.033333,
+   "clutch": 0.6025,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.0375,
+   "clutch": 0.602031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.041667,
+   "clutch": 0.601562,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.045833,
+   "clutch": 0.601094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.05,
+   "clutch": 0.600625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.054167,
+   "clutch": 0.600156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.058333,
+   "clutch": 0.599688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.0625,
+   "clutch": 0.599219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.066667,
+   "clutch": 0.59875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.070833,
+   "clutch": 0.598281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.075,
+   "clutch": 0.597813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.079167,
+   "clutch": 0.597344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.083333,
+   "clutch": 0.596875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.0875,
+   "clutch": 0.596406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.091667,
+   "clutch": 0.595938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.095833,
+   "clutch": 0.595469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.1,
+   "clutch": 0.595,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.104167,
+   "clutch": 0.594531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.108333,
+   "clutch": 0.594062,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.1125,
+   "clutch": 0.593594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.116667,
+   "clutch": 0.593125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.120833,
+   "clutch": 0.592656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.125,
+   "clutch": 0.592188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.129167,
+   "clutch": 0.591719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.133333,
+   "clutch": 0.59125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.1375,
+   "clutch": 0.590781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.141667,
+   "clutch": 0.590313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.145833,
+   "clutch": 0.589844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.15,
+   "clutch": 0.589375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.154167,
+   "clutch": 0.588906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.158333,
+   "clutch": 0.588438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.1625,
+   "clutch": 0.587969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.166667,
+   "clutch": 0.5875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.170833,
+   "clutch": 0.587031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.175,
+   "clutch": 0.586563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.179167,
+   "clutch": 0.586094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.183333,
+   "clutch": 0.585625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.1875,
+   "clutch": 0.585156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.191667,
+   "clutch": 0.584688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.195833,
+   "clutch": 0.584219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.2,
+   "clutch": 0.58375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.204167,
+   "clutch": 0.583281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.208333,
+   "clutch": 0.582813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.2125,
+   "clutch": 0.582344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.216667,
+   "clutch": 0.581875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.220833,
+   "clutch": 0.581406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.225,
+   "clutch": 0.580938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.229167,
+   "clutch": 0.580469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.233333,
+   "clutch": 0.58,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.2375,
+   "clutch": 0.579531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.241667,
+   "clutch": 0.579063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.245833,
+   "clutch": 0.578594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.25,
+   "clutch": 0.578125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.254167,
+   "clutch": 0.577656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.258333,
+   "clutch": 0.577187,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.2625,
+   "clutch": 0.576719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.266667,
+   "clutch": 0.57625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.270833,
+   "clutch": 0.575781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.275,
+   "clutch": 0.575313,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.279167,
+   "clutch": 0.574844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.283333,
+   "clutch": 0.574375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.2875,
+   "clutch": 0.573906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.291667,
+   "clutch": 0.573438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.295833,
+   "clutch": 0.572969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.3,
+   "clutch": 0.5725,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.304167,
+   "clutch": 0.572031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.308333,
+   "clutch": 0.571562,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.3125,
+   "clutch": 0.571094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.316667,
+   "clutch": 0.570625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.320833,
+   "clutch": 0.570156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.325,
+   "clutch": 0.569688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.329167,
+   "clutch": 0.569219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.333333,
+   "clutch": 0.56875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.3375,
+   "clutch": 0.568281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.341667,
+   "clutch": 0.567813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.345833,
+   "clutch": 0.567344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.35,
+   "clutch": 0.566875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.354167,
+   "clutch": 0.566406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.358333,
+   "clutch": 0.565938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.3625,
+   "clutch": 0.565469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.366667,
+   "clutch": 0.565,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.370833,
+   "clutch": 0.564531,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.375,
+   "clutch": 0.564063,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.379167,
+   "clutch": 0.563594,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.383333,
+   "clutch": 0.563125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.3875,
+   "clutch": 0.562656,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.391667,
+   "clutch": 0.562188,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.395833,
+   "clutch": 0.561719,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.4,
+   "clutch": 0.56125,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.404167,
+   "clutch": 0.560781,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.408333,
+   "clutch": 0.560312,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.4125,
+   "clutch": 0.559844,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.416667,
+   "clutch": 0.559375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.420833,
+   "clutch": 0.558906,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.425,
+   "clutch": 0.558438,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.429167,
+   "clutch": 0.557969,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.433333,
+   "clutch": 0.5575,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.4375,
+   "clutch": 0.557031,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.441667,
+   "clutch": 0.556563,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.445833,
+   "clutch": 0.556094,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.45,
+   "clutch": 0.555625,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.454167,
+   "clutch": 0.555156,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.458333,
+   "clutch": 0.554688,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.4625,
+   "clutch": 0.554219,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.466667,
+   "clutch": 0.55375,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.470833,
+   "clutch": 0.553281,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.475,
+   "clutch": 0.552813,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.479167,
+   "clutch": 0.552344,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.483333,
+   "clutch": 0.551875,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.4875,
+   "clutch": 0.551406,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.491667,
+   "clutch": 0.550938,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.495833,
+   "clutch": 0.550469,
+   "brake": 0.1,
+   "throttle": 0.3
+  },
+  {
+   "t": 4.5,
+   "clutch": 0.55,
+   "brake": 0.1,
+   "throttle": 0.3
+  }
+ ]
+}

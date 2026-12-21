@@ -1,5 +1,20 @@
 # Garage backend: data files and C# API
 
+> **Schema v2 (ADR-034, 2026-12-21).** Sections 1–3 below describe the ADR-033 layout, which has been migrated:
+> - `config/garage/slots.json`: slots, MB categories, layers, per-base defaults.
+> - `components/<category>/<name>.json`: format `mx5-component/2`, with effects, mass items, model inputs, `model_requirements`, `affects`/`direction`, and `legacy_option_id`.
+> - `setup/*.json`: discrete or continuous setup parameters, active only while an exposing component is fitted.
+> - `presets/*.json`: format `mx5-build/1`.
+>
+> API additions: `Build`, `ToBuild`/`ToSelection`, `Apply(Build)`, `Components`, `ContinuousSetupFor`, and `Load(dir, settings, capabilities)`.
+>
+> Rules:
+> - Options whose model is not in `SimCapabilities.Implemented` are hidden and refused with "needs the X model (not built yet)".
+> - Effects may not write mass/CG/inertia keys; only mass items may (composed by `MassComposer`, PHYSICS_MODEL §7.1).
+> - Setup ids are unchanged for migrated content; the RF roof's id changed, because it is now a positioned mass item.
+>
+> See MODIFICATION_ARCHITECTURE.md.
+
 Owner: csharp-developer (code), technical-researcher (data, ADR-019). Decision: ADR-033 items 1–4. Research: `docs/research/garage_tyres_and_mods.md` (§1.3 tyre ratios, §3 format, §4 first scope). Written 2026-12-19. Tests: `tests/Mx5.Sim.Tests/GarageTests.cs` (T-GAR-1…12).
 
 The garage builds a `CarSpec` from **one base file plus a selection of overlays**. It never writes a base file. Every changed value carries a status tag, a range and an RR id, and the result says how many estimates are active.

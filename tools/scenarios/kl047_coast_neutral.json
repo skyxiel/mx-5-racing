@@ -1,0 +1,15 @@
+{
+ "name": "kl047_coast_neutral",
+ "description": "KL-047 'coasting': neutral at 3.5 m/s, no inputs (rolling resistance only). Open loop.",
+ "duration_s": 6,
+ "initial": {
+  "speed_ms": 3.5,
+  "gear": 0
+ },
+ "telemetry_every_substep": true,
+ "controls": [
+  {
+   "t": 0
+  }
+ ]
+}

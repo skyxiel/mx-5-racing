@@ -84,13 +84,17 @@ public class CatalogueTests(ITestOutputHelper output)
                 if (errors.Count > 0) { output.WriteLine($"  {b}/{mode} {slot}: refused by the rules: {string.Join(" | ", errors)}"); continue; }
                 var baseR = G.Apply(G.DefaultSelection(b, mode));
                 var r = G.Apply(build);
-                var prefixes = c.Affects.Select(a => slot == "tyre_rear" ? a.Replace("Tyre.", "TyreRear.") : a).ToArray();
-                var diff = ModificationTests.BitDiff(baseR.Spec, r.Spec, "Source");
+                // PM §7.2: a rear-axle slot changes TyreRear only; any other tyre field changes both axles' (effective) tyres.
+                var prefixes = c.Affects.SelectMany(a => slot == "tyre_rear" ? [a.Replace("Tyre.", "TyreRear.")]
+                    : a.StartsWith("Tyre.", StringComparison.Ordinal) ? new[] { a, "TyreRear." + a[5..] } : [a]).ToArray();
+                static CarSpec Eff(CarSpec s) => s with { TyreRear = s.TyreRear ?? s.Tyre }; // rear tyre as driven (PM §7.2)
+                var diff = ModificationTests.BitDiff(Eff(baseR.Spec), Eff(r.Spec), "Source");
                 var unexpected = diff.Where(f => !prefixes.Any(p => f.StartsWith(p, StringComparison.Ordinal))).ToList();
                 var back = ModificationTests.BitDiff(baseR.Spec, G.Apply(build.WithoutComponent(slot)).Spec);
                 output.WriteLine($"  {b}/{mode} {slot}: {diff.Count} leaves change, unexpected [{string.Join(", ", unexpected)}]; removed -> {back.Count} differ; id {r.SetupId}");
                 Assert.Empty(unexpected);
-                Assert.NotEmpty(diff);
+                bool sameAsFront = slot == "tyre_rear" && G.ActiveOption(G.DefaultSelection(b, mode), "tyre")?.Component?.Id == c.Id;
+                if (!sameAsFront) Assert.NotEmpty(diff);
                 Assert.Empty(back);
                 Assert.True(Drive(r.Spec, table, "asphalt", output, "drive"));
                 Assert.True(Drive(r.Spec, table, low, output, "drive"));

@@ -1,0 +1,17 @@
+{
+ "name": "kl047_clutch_slip_constant",
+ "description": "KL-047 core condition, open loop: 1st gear rolling at 2.0 m/s, throttle 1 (engine runs above the gearbox), clutch pedal held at 0.8 from t=0 -> constant slipping torque 61 N m. Passes through 2.5-5 m/s. Open loop.",
+ "duration_s": 4,
+ "initial": {
+  "speed_ms": 2.0,
+  "gear": 1
+ },
+ "telemetry_every_substep": true,
+ "controls": [
+  {
+   "t": 0,
+   "throttle": 1.0,
+   "clutch": 0.8
+  }
+ ]
+}

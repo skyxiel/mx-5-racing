@@ -95,3 +95,7 @@ If the wheel ever pushes hard or won't stop: press P (pause fades it), or Alt-Ta
 - The Steam build of Godot cannot run C#.
 - A Steam-launched Godot lets Steam Input grab the controller. Launch from the desktop shortcut **MX-5 Racing (Godot .NET)**; the Steam build cannot run C# at all.
 - A game embedded in the editor's Game tab gets no pad input. Embedding is off for this project.
+
+
+## Modification system: MB stages 1–2 + PM §7.2 (ADR-034, 2026-12-21)
+Done: schema v2 / Build / MassComposer / capabilities / migration (setup ids preserved except the RF roof); catalogue with gating; per-axle tyres. Capabilities on: `mass_composition_v1`, `per_axle_tyres_v1`. Stopped by the Phase 2 brief before toe, camber, steering geometry, diff types/handbrake and aero. Tests 169/174 (baseline 5 failures).

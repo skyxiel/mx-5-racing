@@ -1,0 +1,16 @@
+{
+ "name": "kl047_gentle_acceleration",
+ "description": "KL-047 'gentle acceleration': 1st gear rolling at 1.0 m/s, clutch engaged, throttle 0.15 constant. Passes through the 2.5-5 m/s band. Open loop.",
+ "duration_s": 6,
+ "initial": {
+  "speed_ms": 1.0,
+  "gear": 1
+ },
+ "telemetry_every_substep": true,
+ "controls": [
+  {
+   "t": 0,
+   "throttle": 0.15
+  }
+ ]
+}

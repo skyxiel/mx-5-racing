@@ -1,0 +1,19 @@
+{
+ "name": "kl047_coast_in_gear",
+ "description": "KL-047 'coasting in gear': 1st gear at 4.0 m/s, clutch engaged, throttle 0 (engine braking + idle controller); clutch pedal down at 3.0 s to avoid the stall. Open loop.",
+ "duration_s": 5,
+ "initial": {
+  "speed_ms": 4.0,
+  "gear": 1
+ },
+ "telemetry_every_substep": true,
+ "controls": [
+  {
+   "t": 0
+  },
+  {
+   "t": 3.0,
+   "clutch": 1.0
+  }
+ ]
+}

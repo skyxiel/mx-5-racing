@@ -1,0 +1,115 @@
+{
+ "name": "brk_60_0_baseline",
+ "description": "WP-3 60-0 mph matrix base case = RT-4 procedure: 26.8224 m/s in 3rd, throttle 0, clutch down, brake pedal 0 -> 1 over 0.05 s at t = 0, held until v < 0.1 m/s. The matrix (BrakingInvestigationTests) varies torque, bias, ramp, timestep, tyre mu/sliding ratio and the test-only ideal-slip limiter around this.",
+ "duration_s": 10,
+ "initial": {
+  "speed_ms": 26.8224,
+  "gear": 3
+ },
+ "telemetry_every_substep": true,
+ "controls": [
+  {
+   "t": 0,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.0,
+   "brake": 0.0,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.004167,
+   "brake": 0.083333,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.008333,
+   "brake": 0.166667,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.0125,
+   "brake": 0.25,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.016667,
+   "brake": 0.333333,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.020833,
+   "brake": 0.416667,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.025,
+   "brake": 0.5,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.029167,
+   "brake": 0.583333,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.033333,
+   "brake": 0.666667,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.0375,
+   "brake": 0.75,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.041667,
+   "brake": 0.833333,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.045833,
+   "brake": 0.916667,
+   "clutch": 1.0
+  },
+  {
+   "t": 0.05,
+   "brake": 1.0,
+   "clutch": 1.0
+  }
+ ],
+ "test_matrix": {
+  "brake_ramp_s": [
+   0.0,
+   0.05,
+   0.2
+  ],
+  "pedal": [
+   1.0,
+   0.8,
+   0.6,
+   0.5,
+   0.4
+  ],
+  "rear_torque_nm": [
+   670,
+   1200
+  ],
+  "substeps": [
+   8,
+   16,
+   32
+  ],
+  "sliding_ratio": [
+   0.8,
+   0.9,
+   1.0
+  ],
+  "ideal_slip_target": [
+   0.06,
+   0.08,
+   0.1,
+   0.12
+  ]
+ }
+}
