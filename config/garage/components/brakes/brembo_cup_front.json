@@ -1,0 +1,45 @@
+{
+  "schema": "mx5-component/2",
+  "id": "brakes.brembo_cup_front",
+  "name": "Brembo Racing front kit, PAGID pads",
+  "description": "Cup front brakes; rear stock 280 mm.",
+  "category": "brakes",
+  "slot": "brake_front",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "cup",
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "As delivered: the base car's values (no change).",
+    "affects": []
+  },
+  "caveat": null,
+  "metadata": {
+    "ref": "VS §8"
+  }
+}

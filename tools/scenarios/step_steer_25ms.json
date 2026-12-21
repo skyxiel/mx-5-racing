@@ -1,0 +1,10 @@
+{
+  "name": "step_steer_25ms",
+  "description": "T-NUM-2 scenario (a): 25 m/s in 4th, step steer to 2 deg road-wheel angle (steer_cmd = 2/31.4) at t = 0.5 s, part throttle, 5 s.",
+  "duration_s": 5,
+  "initial": { "speed_ms": 25, "gear": 4 },
+  "controls": [
+    { "t": 0, "throttle": 0.25 },
+    { "t": 0.5, "throttle": 0.25, "steer_cmd": 0.0636942675 }
+  ]
+}

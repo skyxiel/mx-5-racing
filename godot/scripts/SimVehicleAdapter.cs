@@ -1,0 +1,461 @@
+using System;
+using System.Diagnostics;
+using Godot;
+using Mx5.Sim;
+using Mx5.Sim.Model;
+using Mx5.Sim.Parameters;
+using Mx5.Sim.Road;
+
+namespace Mx5Racing;
+
+/// <summary>
+/// Thin adapter between Godot and the C# physics library in <c>sim/</c> (ADR-030).
+///
+/// The ONLY place where ISO 8855 (x forward, y left, z up; doubles) meets Godot (X right, Y up, -Z forward;
+/// floats). Axis map M (PHYSICS_MODEL §1.3, C19): (x_g, y_g, z_g) = (-y_iso, z_iso, -x_iso); rotations
+/// R_g = M R Mᵀ. Steering sign flip (C20): VehicleControls.steering +1 = clockwise (right) → ISO steer_cmd = −steering.
+/// The adapter does no dynamics: it copies controls in, calls <see cref="Vehicle.Tick"/>, copies state out.
+///
+/// Called from GDScript (drive_test.gd) once per Godot physics tick; Godot's physics rate must equal
+/// <see cref="TickRateHz"/> (set in project.godot).
+/// </summary>
+public partial class SimVehicleAdapter : Node
+{
+    /// <summary>Auto clutch (driver aid, PHYSICS_MODEL §4.3 engine/gearbox): on by default from config/sim/sim_settings.json.</summary>
+    [Export] public bool AutoClutch { get; set; } = true;
+
+    private Vehicle? _vehicle;
+    private readonly double[] _spinAngle = new double[4];
+
+    public Vehicle Vehicle => _vehicle ?? throw new InvalidOperationException("SimVehicleAdapter.Setup() not called");
+    public int TickRateHz => SimInfo.TickRateHz;
+    /// <summary>Number of TEST-VALUE parameters in use (shown on the HUD banner).</summary>
+    public int TestValueCount => Vehicle.Spec.TestValuesUsed.Length;
+    public string LoadError { get; private set; } = "";
+    public double WheelbaseM => Vehicle.Spec.WheelbaseM;
+    public double SteerLockRad => Vehicle.Spec.RoadWheelLockRad;
+    /// <summary>The car's steering-wheel lock each side, δ_H,lock (DB steering.steering_wheel_lock_each_side, ASSUMED). [deg]</summary>
+    public double SteeringWheelLockDeg => Vehicle.Spec.SteeringWheelLockRad * 180 / Math.PI;
+
+    /// <summary>Force feedback to drive after each tick (null = none, e.g. the self-test's extra cars).</summary>
+    public Ffb.ForceFeedback? Ffb { get; set; }
+    /// <summary>
+    /// True when the steering comes from a real wheel (profile "wheel"): VehicleControls.steering is then the rim
+    /// position as a fraction of the wheel's half rotation, and is mapped 1:1 in angle to the car's steering wheel:
+    ///   rim angle θ = s · rotation/2,  steer_cmd = −clamp(θ / δ_H,lock, −1, 1)   (steering.md §9, KL-013).
+    /// False (keyboard, pad): steer_cmd = −s, full input = full lock.
+    /// </summary>
+    public bool WheelMapping { get; set; }
+    /// <summary>Wheel rotation lock to lock used by <see cref="WheelMapping"/> (from the FFB settings when present). [deg]</summary>
+    public double WheelRotationDeg { get; set; } = 900;
+    /// <summary>Last ISO steer_cmd given to the sim (−1..1, + = left).</summary>
+    public double LastSteerCmd { get; private set; }
+
+    public override void _Ready() => Setup();
+
+    // >>> ui-menus (godot-developer, 2026-12-19): adapter accessors for the garage and HUD (flagged; no dynamics change)
+    private string _groundKind = "", _groundPath = "";
+
+    /// <summary>The car's rev limit (DB engine.rev_limit) for the HUD's rpm scale and shift lights. [rev/min]</summary>
+    public double RevLimitRpm => Vehicle.Spec.Engine.RevLimitRadS * Units.RadSToRpm;
+
+    /// <summary>Garage: replaces the Vehicle with one built from <paramref name="spec"/> (the sim has no live part swap,
+    /// docs/GARAGE.md) and re-attaches the same ground and surfaces. The car must be reset afterwards (ResetCar).</summary>
+    public bool UseSpec(CarSpec spec)
+    {
+        try
+        {
+            var settings = _vehicle?.Settings ?? SimSettings.LoadDefault(ProjectSettings.GlobalizePath("res://"));
+            _vehicle = new Vehicle(spec, settings);
+            _vehicle.AutoClutch = AutoClutch;
+            _table = null; // re-check the surface table against the new tyre
+            return _groundKind switch
+            {
+                "field" => UseHeightfield(_groundPath),
+                "road" => UseRoad(_groundPath),
+                _ => true,
+            };
+        }
+        catch (Exception e)
+        {
+            LoadError = e.Message;
+            GD.PushError("SimVehicleAdapter.UseSpec: " + e.Message);
+            return false;
+        }
+    }
+    // <<< ui-menus
+
+    /// <summary>Loads CarSpec and settings from the repo (idempotent). Returns false and sets <see cref="LoadError"/> on failure.</summary>
+    public bool Setup()
+    {
+        if (_vehicle != null) return true;
+        try
+        {
+            string root = ProjectSettings.GlobalizePath("res://");
+            var settings = SimSettings.LoadDefault(root);
+            _vehicle = new Vehicle(CarSpec.LoadDefault(root), settings);
+            AutoClutch = settings.AutoClutchEnabledDefault;
+            _vehicle.AutoClutch = AutoClutch;
+            return true;
+        }
+        catch (Exception e)
+        {
+            LoadError = e.Message;
+            GD.PushError("SimVehicleAdapter: " + e.Message);
+            return false;
+        }
+    }
+
+    // ---------------------------------------------------------------- axes --
+
+    public static Vector3 IsoToGodot(Vec3 v) => new((float)-v.Y, (float)v.Z, (float)-v.X);
+    public static Vec3 GodotToIso(Vector3 v) => new(-v.Z, -v.X, v.Y);
+
+    /// <summary>R_g = M R Mᵀ, built column by column: column j of R_g is M·R·(Mᵀ e_j).</summary>
+    public static Basis IsoToGodot(Mat3 r)
+    {
+        Vector3 Col(Vector3 eg) => IsoToGodot(r * GodotToIso(eg));
+        return new Basis(Col(Vector3.Right), Col(Vector3.Up), Col(Vector3.Back));
+    }
+
+    // ---------------------------------------------------------------- road --
+
+    private RoadSurface? _road;
+    private HeightfieldGround? _field;
+    private static readonly System.Collections.Generic.Dictionary<string, HeightfieldGround> FieldCache = new();
+
+    /// <summary>Loads (once per path, shared by every adapter and the world builder) a drive-surface heightfield
+    /// (<c>track/terrain/*_ground.json</c>, written by tools/track/build_vale_pg.py from the road data file).</summary>
+    public static HeightfieldGround LoadHeightfield(string jsonPath)
+    {
+        string abs = ProjectSettings.GlobalizePath(jsonPath);
+        lock (FieldCache)
+        {
+            if (!FieldCache.TryGetValue(abs, out var g)) FieldCache[abs] = g = HeightfieldGround.Load(abs);
+            return g;
+        }
+    }
+
+    /// <summary>Drive on a drive-surface heightfield (open map with a road network: Vale Proving Ground). The sim reads the
+    /// heightfield bicubically (C1); the road meshes are built from the same heightfield, never read by the sim.</summary>
+    public bool UseHeightfield(string jsonPath)
+    {
+        try
+        {
+            _field = LoadHeightfield(jsonPath);
+            _road = null;
+            _groundKind = "field"; _groundPath = jsonPath;   // ui-menus: for UseSpec
+            Vehicle.Ground = _field;
+            Vehicle.Surfaces = LoadSurfaceMap(jsonPath);
+            _surfacesOff = null;
+            return true;
+        }
+        catch (Exception e)
+        {
+            LoadError = e.Message;
+            GD.PushError("SimVehicleAdapter.UseHeightfield: " + e.Message);
+            return false;
+        }
+    }
+
+    /// <summary>Ground height under a Godot-frame point (its Y ignored), in Godot Y; NaN when no heightfield is in use.</summary>
+    public double FieldHeightAt(Vector3 p) => _field == null ? double.NaN : _field.HeightAt(-p.Z, -p.X);
+
+    /// <summary>Raw surface id under a Godot-frame point (0 asphalt, 1 grass, 2 kerb, 3 concrete, 4 dirt); −1 without a heightfield.</summary>
+    public int FieldSurfaceAt(Vector3 p) => _field == null ? -1 : _field.RawSurfaceAt(-p.Z, -p.X);
+
+    /// <summary>Drive on the road surface from a track data file (res:// path of the .csv; the .json beside it).
+    /// The SAME file the road mesh is built from: the sim never reads the mesh (PHYSICS_MODEL §4.4).</summary>
+    public bool UseRoad(string csvPath)
+    {
+        try
+        {
+            _road = RoadSurface.Load(ProjectSettings.GlobalizePath(csvPath));
+            _field = null;
+            _groundKind = "road"; _groundPath = csvPath;     // ui-menus: for UseSpec
+            Vehicle.Ground = _road;
+            Vehicle.Surfaces = RoadSurfaces(_road, ProjectSettings.GlobalizePath(csvPath));
+            _surfacesOff = null;
+            return true;
+        }
+        catch (Exception e)
+        {
+            LoadError = e.Message;
+            GD.PushError("SimVehicleAdapter.UseRoad: " + e.Message);
+            return false;
+        }
+    }
+
+    /// <summary>Flat ground plane (set at the next reset to the spawn height).</summary>
+    public void UseFlat()
+    {
+        _road = null;
+        _field = null;
+        _groundKind = "";                                   // ui-menus: for UseSpec
+        Vehicle.Surfaces = null;
+        _surfacesOff = null;
+        Vehicle.GroundHeightM = 0;
+    }
+
+    /// <summary>Surface layer for a heightfield drive surface (dirt-physics hook, KL-036): the 1 m surface map
+    /// written beside the ground file (`*_ground.json` → `*_surface_map.json`), read by the dirt session's
+    /// GridSurfaceProvider. Null (every surface drives like asphalt, as before) when the map or table is missing.</summary>
+    Mx5.Sim.Surface.SurfaceLayer? LoadSurfaceMap(string groundJson)
+    {
+        string g = ProjectSettings.GlobalizePath(groundJson);
+        string map = g.EndsWith("_ground.json") ? g[..^"_ground.json".Length] + "_surface_map.json" : "";
+        if (map == "" || !System.IO.File.Exists(map)) return null;
+        try
+        {
+            var table = SurfaceTable();
+            var warnings = new System.Collections.Generic.List<string>();
+            var grid = Mx5.Sim.Surface.GridSurfaceProvider.Load(map, table, warnings);
+            foreach (var w in warnings) GD.PushWarning("surface map: " + w);
+            return new Mx5.Sim.Surface.SurfaceLayer(table, grid);
+        }
+        catch (Exception e)
+        {
+            GD.PushWarning("SimVehicleAdapter: surface map not used: " + e.Message);
+            return null;
+        }
+    }
+
+    static Mx5.Sim.Surface.SurfaceTable? _table;
+
+    /// <summary>config/sim/surfaces.json, loaded once and checked against the tyre (throws on a bad table).</summary>
+    Mx5.Sim.Surface.SurfaceTable SurfaceTable()
+    {
+        if (_table != null) return _table;
+        var t = Mx5.Sim.Surface.SurfaceTable.LoadDefault(ProjectSettings.GlobalizePath("res://"));
+        t.ValidateAgainst(Vehicle.Tyre);
+        return _table = t;
+    }
+
+    /// <summary>Surface layer for a single-road track (dirt-physics hook, KL-036): on the road, the runs of the CSV's
+    /// optional `surface` column (none → asphalt all round); off the road, a grass verge (the track files have no
+    /// terrain surface map). Null when the table cannot be loaded (then everything drives like asphalt, as before).</summary>
+    Mx5.Sim.Surface.SurfaceLayer? RoadSurfaces(RoadSurface road, string csvAbs)
+    {
+        try
+        {
+            var table = SurfaceTable();
+            var segs = new System.Collections.Generic.List<(double, int)>();
+            using (var rd = new System.IO.StreamReader(csvAbs))
+            {
+                var head = (rd.ReadLine() ?? "").Split(',');
+                int iS = Array.IndexOf(head, "s_m"), iF = Array.IndexOf(head, "surface");
+                if (iS >= 0 && iF >= 0)
+                {
+                    string? prev = null;
+                    for (string? line = rd.ReadLine(); line != null; line = rd.ReadLine())
+                    {
+                        var c = line.Split(',');
+                        if (c.Length <= Math.Max(iS, iF) || c[iF] == prev) continue;
+                        prev = c[iF];
+                        segs.Add((double.Parse(c[iS], System.Globalization.CultureInfo.InvariantCulture), table.IndexOf(prev)));
+                    }
+                }
+            }
+            var verge = new Mx5.Sim.Surface.UniformSurfaceProvider(table.IndexOf("grass"));
+            return new Mx5.Sim.Surface.SurfaceLayer(table,
+                new Mx5.Sim.Surface.RoadSurfaceProvider(road, verge, table.TransitionWidthM, segs));
+        }
+        catch (Exception e)
+        {
+            GD.PushWarning("SimVehicleAdapter: road surfaces not used: " + e.Message);
+            return null;
+        }
+    }
+
+    Mx5.Sim.Surface.SurfaceLayer? _surfacesOff;
+
+    /// <summary>True when the sim uses per-wheel ground surfaces. Setting false parks the layer (every surface drives
+    /// like asphalt, the pre-ADR-033 behaviour; used by the self-test to prove asphalt is unchanged); true restores it.</summary>
+    public bool SurfacesActive
+    {
+        get => Vehicle.Surfaces != null;
+        set
+        {
+            if (!value && Vehicle.Surfaces != null) { _surfacesOff = Vehicle.Surfaces; Vehicle.Surfaces = null; }
+            else if (value && Vehicle.Surfaces == null && _surfacesOff != null) { Vehicle.Surfaces = _surfacesOff; _surfacesOff = null; }
+        }
+    }
+
+    /// <summary>Per wheel (FL, FR, RL, RR): name of the main surface under the tyre in the last substep ("" without a layer).</summary>
+    public string[] WheelSurfaceNames()
+    {
+        var l = Vehicle.Surfaces;
+        var r = new string[4];
+        for (int i = 0; i < 4; i++) r[i] = l == null ? "" : l.Table[Vehicle.Diag.SurfaceMain[i]].Name;
+        return r;
+    }
+
+    /// <summary>Per wheel: the surface's friction scale on the asphalt reference (1 on asphalt or without a layer).</summary>
+    public double[] WheelMuScale() => (double[])Vehicle.Diag.SurfaceMuScale.Clone();
+
+    /// <summary>Contact points used by the sim in the last substep (Godot frame): corner position with the sim's road height.</summary>
+    public Vector3[] WheelContacts()
+    {
+        var v = Vehicle;
+        var r = v.State.OrientationEB.ToMatrix();
+        var o = new Vector3[4];
+        for (int i = 0; i < 4; i++)
+        {
+            var p = v.State.PositionE + r * v.Spec.Corners[i].PositionB;
+            o[i] = IsoToGodot(new Vec3(p.X, p.Y, v.Diag.GroundHeight[i]));
+        }
+        return o;
+    }
+
+    // ---------------------------------------------- display geometry (car model) --
+    // Read-only accessors for the car model (godot/assets/car/mx5_car.gd); added by godot-developer 2026-12-18.
+
+    /// <summary>Unloaded tyre radius (DB tyre.radius_unloaded). [m]</summary>
+    public double UnloadedRadiusM => Vehicle.Spec.Tyre.UnloadedRadiusM;
+    /// <summary>Steering-wheel angle / road-wheel angle, constant (δ_H,lock / δ_lock; DB steering, ADR-032). [-]</summary>
+    public double SteeringRatio => Vehicle.Spec.SteeringWheelLockRad / Vehicle.Spec.RoadWheelLockRad;
+
+    /// <summary>Corner points r_i in the display body frame (Godot axes; origin = the VehicleState reference point,
+    /// ground level midway between the axles at the design pose), FL, FR, RL, RR.</summary>
+    public Vector3[] CornerPointsVisual()
+    {
+        var sp = Vehicle.Spec;
+        var refB = new Vec3((sp.CgToFrontAxleM - sp.CgToRearAxleM) / 2, 0, -sp.CgHeightM);
+        var o = new Vector3[4];
+        for (int i = 0; i < 4; i++) o[i] = IsoToGodot(sp.Corners[i].PositionB - refB);
+        return o;
+    }
+
+    /// <summary>Wheel centres as the sim's corner model places them (Godot world frame): corner point moved along body z
+    /// by the suspension travel (compression − design compression) plus the unloaded radius. Used by the self-test to
+    /// check that the drawn wheels follow the sim.</summary>
+    public Vector3[] WheelCentres()
+    {
+        var v = Vehicle;
+        var s = v.State;
+        var r = s.OrientationEB.ToMatrix();
+        var o = new Vector3[4];
+        for (int i = 0; i < 4; i++)
+        {
+            var c = v.Spec.Corners[i];
+            double travel = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - c.DesignCompressionM;
+            o[i] = IsoToGodot(s.PositionE + r * (c.PositionB + new Vec3(0, 0, travel + v.Spec.Tyre.UnloadedRadiusM)));
+        }
+        return o;
+    }
+
+    /// <summary>Surface id per wheel from the last substep (0 road, 1 off road).</summary>
+    public int[] WheelSurfaces() => (int[])Vehicle.Diag.Surface.Clone();
+
+    /// <summary>True if every state value is finite (self-test).</summary>
+    public bool StateFinite()
+    {
+        var s = Vehicle.State;
+        double sum = s.PositionE.X + s.PositionE.Y + s.PositionE.Z + s.VelocityE.Length + s.AngularVelocityB.Length + s.EngineSpeed;
+        for (int i = 0; i < 4; i++) sum += s.WheelSpin[i] + s.SlipKappa[i] + s.SlipQ[i];
+        return double.IsFinite(sum);
+    }
+
+    // ------------------------------------------------------------- control --
+
+    /// <summary>Places the car at rest with the ground point midway between the axles at <paramref name="groundPoint"/>
+    /// (Godot frame) and Godot yaw <paramref name="yaw"/> (rotation.y; equal to the ISO yaw, see T-AX-3). Starts in 1st.</summary>
+    public void ResetCar(Vector3 groundPoint, float yaw)
+    {
+        var v = Vehicle;
+        v.AutoClutch = AutoClutch;
+        var g = GodotToIso(groundPoint);
+        if (_road == null && _field == null) v.GroundHeightM = g.Z;
+        double off = (v.Spec.CgToFrontAxleM - v.Spec.CgToRearAxleM) / 2; // ground point is this far ahead of the CG
+        v.Reset(g.X - off * Math.Cos(yaw), g.Y - off * Math.Sin(yaw), yaw, 0, 1);
+        Array.Clear(_spinAngle);
+        Ffb?.NotifyReset();
+    }
+
+    /// <summary>One 240 Hz tick. <paramref name="controls"/> is a GDScript VehicleControls; <paramref name="shift"/> +1 up, −1 down, 0 none.</summary>
+    public void StepTick(GodotObject controls, int shift)
+    {
+        var v = Vehicle;
+        v.AutoClutch = AutoClutch;
+        double sIn = (double)controls.Get("steering");
+        double lockRad = v.Spec.SteeringWheelLockRad;
+        double rotation = Ffb?.WheelRotationDeg ?? WheelRotationDeg;
+        double rimRight = WheelMapping ? sIn * rotation / 2 * Math.PI / 180 : sIn * lockRad;
+        double steerCmd = WheelMapping ? -Math.Clamp(rimRight / lockRad, -1, 1) : -sIn;
+        LastSteerCmd = steerCmd;
+        var u = new DriverInputs
+        {
+            SteerCmd = steerCmd,
+            Throttle = (double)controls.Get("throttle"),
+            Brake = (double)controls.Get("brake"),
+            Clutch = (double)controls.Get("clutch"),
+            GearUp = shift > 0,
+            GearDown = shift < 0,
+        };
+        v.Tick(u);
+        // FFB straight from the tick (tyre forces just computed), not from the render frame.
+        long tickEnd = Stopwatch.GetTimestamp();
+        Ffb?.OnSimTick(v.SteeringWheelTorqueTickMeanNm, rimRight, WheelMapping ? lockRad : 0, tickEnd);
+    }
+
+    /// <summary>Tick-mean steering torque of the last tick (ISO, + = CCW) [N m]: what the FFB receives.</summary>
+    public double SteeringTorqueNm => Vehicle.SteeringWheelTorqueTickMeanNm;
+
+    /// <summary>Writes the display snapshot into a GDScript VehicleState (Godot frame, floats). Lap fields are left alone.</summary>
+    public void FillState(GodotObject state)
+    {
+        var v = Vehicle;
+        var s = v.State;
+        var r = s.OrientationEB.ToMatrix();
+        double a = v.Spec.CgToFrontAxleM, b = v.Spec.CgToRearAxleM;
+        // Body reference point = ground point midway between the axles at the design pose (vehicle_state.gd).
+        var p = s.PositionE + r * new Vec3((a - b) / 2, 0, -v.Spec.CgHeightM);
+        var travel = new double[4];
+        for (int i = 0; i < 4; i++)
+        {
+            // WheelAngle is wrapped in the sim; accumulate the increment so the display angle stays unwrapped.
+            double d = Math.IEEERemainder(s.WheelAngle[i] - _spinAngle[i] % (2 * Math.PI), 2 * Math.PI);
+            _spinAngle[i] += d;
+            travel[i] = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - v.Spec.Corners[i].DesignCompressionM;
+        }
+        state.Set("position", IsoToGodot(p));
+        state.Set("orientation", IsoToGodot(r).GetRotationQuaternion());
+        state.Set("velocity", IsoToGodot(s.VelocityE));
+        state.Set("speed", (float)s.VelocityE.Length);
+        state.Set("engine_rpm", (float)(s.EngineSpeed * Units.RadSToRpm));
+        state.Set("gear", s.Gear);
+        state.Set("wheel_spin_angle", (double[])_spinAngle.Clone());
+        state.Set("suspension_travel", travel);
+        state.Set("steering_angle", (float)v.Diag.SteerAngle[0]);
+        state.Set("sim_time", (float)v.SimTimeS);
+    }
+
+    // ------------------------------------------------------- T-AX checks --
+
+    /// <summary>T-AX-1..3 (PHYSICS_MODEL §5). Returns an empty string on pass, else the failures.</summary>
+    public static string AxisSelfCheck()
+    {
+        var fails = new System.Collections.Generic.List<string>();
+        var m = IsoToGodot(Mat3.Identity);
+        if (!m.IsEqualApprox(Basis.Identity)) fails.Add("T-AX-1: M I Mᵀ != I");
+        var mm = new Basis(IsoToGodot(Vec3.UnitX), IsoToGodot(Vec3.UnitY), IsoToGodot(Vec3.UnitZ));
+        if (Math.Abs(mm.Determinant() - 1) > 1e-6) fails.Add($"T-AX-1: det M = {mm.Determinant()}");
+        var rnd = new Random(7);
+        for (int k = 0; k < 20; k++)
+        {
+            var v = new Vec3(rnd.NextDouble() - 0.5, rnd.NextDouble() - 0.5, rnd.NextDouble() - 0.5) * 100;
+            var back = GodotToIso(IsoToGodot(v));
+            if ((back - v).Length > 1e-4 * v.Length) fails.Add("T-AX-2: vector round trip"); // float precision at the boundary
+            var q = Quat.FromEuler(rnd.NextDouble() * 6 - 3, rnd.NextDouble() - 0.5, rnd.NextDouble() - 0.5);
+            var rg = IsoToGodot(q.ToMatrix());
+            var w = IsoToGodot(q.ToMatrix() * v);
+            if ((rg * IsoToGodot(v) - w).Length() > 1e-4f * (float)v.Length) fails.Add("T-AX-2: rotation round trip");
+        }
+        var yawed = IsoToGodot(Quat.FromAxisAngle(Vec3.UnitZ, 0.1).ToMatrix());
+        if (Math.Abs(yawed.GetEuler().Y - 0.1f) > 1e-6f) fails.Add($"T-AX-3: yaw +0.1 → rotation.y {yawed.GetEuler().Y}");
+        if (!IsoToGodot(Vec3.UnitX).IsEqualApprox(Vector3.Forward)) fails.Add("T-AX-3: ISO +x != Godot −Z");
+        // Forward wheel spin = positive rotation about ISO +y (left) = rotation about Godot −X.
+        if (!IsoToGodot(Vec3.UnitY).IsEqualApprox(Vector3.Left)) fails.Add("T-AX-3: ISO +y != Godot −X");
+        return string.Join("; ", fails);
+    }
+}

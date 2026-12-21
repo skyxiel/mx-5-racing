@@ -1,0 +1,33 @@
+class_name MenuScreen
+extends Control
+## Base of every menu screen: builds itself in _ready (build()), uses the shared
+## theme, and focuses its first button so the wheel's D-pad / a pad / the
+## keyboard can drive it (ui_up/down/left/right, ui_accept; ui_cancel = back).
+
+var _first: Control = null
+
+
+func _ready() -> void:
+	theme = Ui.theme()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	build()
+
+
+## Override: add the screen's controls.
+func build() -> void:
+	pass
+
+
+func focus_first() -> void:
+	if _first != null and is_instance_valid(_first) and _first.is_visible_in_tree():
+		_first.grab_focus()
+
+
+## ui_cancel / Back button.
+func back() -> void:
+	Game.pop_screen()
+
+
+## Back button at the bottom of a column.
+func back_button(parent: Node, text := "Back") -> Button:
+	return Ui.button(parent, text, back, 160)

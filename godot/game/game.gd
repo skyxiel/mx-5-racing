@@ -1,0 +1,562 @@
+extends Node
+## Autoload "Game": the game flow around the drive scene.
+##
+##   main menu (main_menu.tscn) -> map select -> loading screen -> driving (drive_test.tscn)
+##   driving -> pause menu (resume, restart, reset, teleport, garage, settings, main menu)
+##
+## Owns what must outlive a scene change: the player settings (GameSettings), the
+## force-feedback node (one device owner for the whole run, so every menu
+## transition and pause fades the wheel: ForceFeedback sends nothing unless the
+## sim ticks, and Paused is set on every menu/pause/load), the garage bridge and
+## the current garage selection, the menu stack and toasts.
+##
+## Self-test (`-- --selftest`): flow checks here (screens build, settings and
+## garage round trips), then the drive scene's own self-test via the loading screen.
+
+signal settings_changed
+
+const MENU_SCENE := "res://godot/scenes/main_menu.tscn"
+const DRIVE_SCENE := "res://godot/scenes/drive_test.tscn"
+const GARAGE_CURRENT := "user://garage_current.json"
+const FfbScript := preload("res://godot/scripts/ffb/ForceFeedback.cs")
+const GarageBridgeScript := preload("res://godot/scripts/garage/GarageBridge.cs")
+const WorldPreloadScript := preload("res://godot/scripts/track/WorldPreload.cs")
+const VALE_WORLD := "res://track/geometry/vale_pg_v1.json"
+## Map cards for the map select screen. "tt": has a time-trial course.
+const MAPS := [
+	{"id": "vale", "title": "Vale Proving Ground", "tt": true,
+		"desc": "Open proving ground: 171 roads, banked bowl, Long Mile, Beacon Hill route, round pad, town loop, scrubland trails and the time-trial circuit. Loads in about 5 s."},
+	{"id": "mini", "title": "Mini test track", "tt": false,
+		"desc": "675 m test loop with a flat test pad. Quick to load; the self-test runs here."},
+	{"id": "custom", "title": "Custom circuit", "tt": false,
+		"desc": "The owner's 5.3 km circuit on its own, draped on the real terrain (1 m LIDAR)."},
+]
+
+var settings: GameSettings
+var ffb: Node = null            ## ForceFeedback (C#), lives for the whole run
+var garage: Node = null         ## GarageBridge (C#)
+var garage_ok := false
+var garage_selection: Dictionary = {}   ## applied selection {base, mode, options}
+var garage_info: Dictionary = {}        ## GarageBridge.Evaluate(garage_selection)
+var map_id := "vale"
+var mode := "drive"             ## "drive" | "time_trial"
+var selftest := false
+var drive: Node = null          ## the drive scene while driving
+var paused := false
+var flow_failures := PackedStringArray()
+
+var _ui: CanvasLayer
+var _toast_box: VBoxContainer
+var _stack: Array[Control] = []
+var loading: Control = null
+var _shot_seq := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	selftest = "--selftest" in OS.get_cmdline_user_args()
+	settings = GameSettings.load_from("user://settings_selftest.json" if selftest else GameSettings.PATH, not selftest)
+	if not selftest:
+		ControlsStore.apply_keybinds()
+	ffb = FfbScript.new()
+	ffb.name = "ForceFeedback"
+	ffb.Paused = true
+	add_child(ffb)
+	garage = GarageBridgeScript.new()
+	garage.name = "GarageBridge"
+	add_child(garage)
+	garage_ok = garage.Load()
+	if garage_ok:
+		_load_garage_current()
+	_ui = CanvasLayer.new()
+	_ui.layer = 20
+	add_child(_ui)
+	var toasts := CanvasLayer.new()
+	toasts.layer = 30
+	add_child(toasts)
+	_toast_box = VBoxContainer.new()
+	_toast_box.theme = Ui.theme()
+	_toast_box.alignment = BoxContainer.ALIGNMENT_END
+	_toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_toast_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_toast_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_toast_box.position -= Vector2(24, 24)
+	toasts.add_child(_toast_box)
+	if not selftest:
+		settings.apply_graphics.call_deferred(get_viewport())
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		if drive != null and not paused and loading == null and bool(settings.get_value("gameplay", "auto_pause")) and not selftest:
+			open_pause()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		if ffb != null:
+			ffb.Paused = true
+
+
+func _input(event: InputEvent) -> void:
+	if _stack.is_empty() or loading != null:
+		return
+	if event.is_action_pressed(&"ui_cancel") and not event.is_echo():
+		var top: Control = _stack.back()
+		if top.has_method("back"):
+			top.back()
+		else:
+			pop_screen()
+		get_viewport().set_input_as_handled()
+
+
+# ------------------------------------------------------------------ screens --
+
+func push_screen(c: Control) -> Control:
+	if not _stack.is_empty():
+		_stack.back().visible = false
+	_stack.append(c)
+	_ui.add_child(c)
+	if c.has_method("focus_first"):
+		c.focus_first.call_deferred()
+	return c
+
+
+func pop_screen() -> void:
+	if _stack.is_empty():
+		return
+	var c: Control = _stack.pop_back()
+	c.queue_free()
+	if not _stack.is_empty():
+		var top: Control = _stack.back()
+		top.visible = true
+		if top.has_method("on_return"):
+			top.on_return()
+		if top.has_method("focus_first"):
+			top.focus_first.call_deferred()
+	elif drive != null and paused:
+		close_pause()
+
+
+func clear_screens() -> void:
+	for c in _stack:
+		c.queue_free()
+	_stack.clear()
+
+
+func menu_open() -> bool:
+	return not _stack.is_empty() or loading != null
+
+
+func top_screen() -> Control:
+	return null if _stack.is_empty() else _stack.back()
+
+
+## Called by main_menu.tscn when it is ready.
+func on_menu_scene_ready() -> void:
+	drive = null
+	paused = false
+	ffb.Paused = true
+	clear_screens()
+	if selftest:
+		run_flow_selftest.call_deferred()
+		return
+	var args := OS.get_cmdline_user_args()
+	for a in args:
+		if a.begins_with("--ui-shots="):
+			push_screen(MainMenu.new())
+			run_ui_shots.call_deferred(a.trim_prefix("--ui-shots="))
+			return
+	# Dev options that drive straight away (no menus): see drive_test.gd.
+	for a in args:
+		for p: String in ["--perf", "--shot=", "--shot-still=", "--spawn=", "--spawn-s=", "--circuit=", "--topcam=", "--tt", "--drive", "--camera="]:
+			if a.begins_with(p):
+				var map := "vale"
+				for b in args:
+					if b.begins_with("--circuit="):
+						map = b.trim_prefix("--circuit=")
+				start_drive(map, "time_trial" if "--tt" in args else "drive")
+				return
+	push_screen(MainMenu.new())
+
+
+func goto_main_menu() -> void:
+	ffb.Paused = true
+	if drive != null and drive.has_method("set_paused"):
+		drive.set_paused(true)
+	drive = null
+	paused = false
+	clear_screens()
+	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+func quit_game() -> void:
+	ffb.Paused = true
+	if drive != null and drive.has_method("set_paused"):
+		drive.set_paused(true)
+	await get_tree().create_timer(0.15).timeout   # let the wheel's fade reach zero before closing
+	get_tree().quit()
+
+
+# ------------------------------------------------------------------ driving --
+
+func start_drive(map: String, drive_mode: String) -> void:
+	map_id = map
+	mode = drive_mode if map == "vale" else "drive"
+	ffb.Paused = true
+	if drive != null and drive.has_method("set_paused"):
+		drive.set_paused(true)
+	drive = null
+	paused = false
+	clear_screens()
+	if loading != null:
+		loading.queue_free()
+	loading = LoadingScreen.new()
+	loading.setup(_map_card(map))
+	_ui.add_child(loading)
+	_load_and_go(map)
+
+
+func _map_card(map: String) -> Dictionary:
+	for m: Dictionary in MAPS:
+		if m.id == map:
+			return m
+	return MAPS[0]
+
+
+func _load_and_go(map: String) -> void:
+	var l: LoadingScreen = loading
+	l.set_progress(0.02, "Reading the map")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if map == "vale":
+		var world: Variant = JSON.parse_string(FileAccess.get_file_as_string(VALE_WORLD))
+		var ground := "res://" + String((world as Dictionary).get("ground", "")) if world is Dictionary else ""
+		var t0 := Time.get_ticks_msec()
+		var th := Thread.new()
+		th.start(func() -> String: return WorldPreloadScript.Preload(ground))
+		while th.is_alive():
+			var e := (Time.get_ticks_msec() - t0) / 1000.0
+			l.set_progress(0.04 + 0.5 * minf(e / 4.6, 0.97), "Drive surface (1 m heightfield, 19 MB)  %.1f s" % e)
+			await get_tree().process_frame
+		var err: String = th.wait_to_finish()
+		if err != "":
+			l.set_progress(0.55, "Drive surface failed: " + err)
+			push_error("Loading: " + err)
+		print("LOAD drive surface %.2f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	l.set_progress(0.56, "Building the scene")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().change_scene_to_file(DRIVE_SCENE)
+
+
+## Called by the drive scene during its set-up: f = 0..1 of its own steps.
+func report_loading(f: float, text: String) -> void:
+	if loading != null:
+		(loading as LoadingScreen).set_progress(0.56 + 0.44 * clampf(f, 0.0, 1.0), text)
+
+
+## Called by the drive scene when it is ready to drive.
+func drive_ready(scene: Node) -> void:
+	drive = scene
+	paused = false
+	if loading != null:
+		var l := loading
+		loading = null
+		(l as LoadingScreen).finish()
+	ffb.Paused = false
+
+
+func restart_session() -> void:
+	start_drive(map_id, mode)
+
+
+# -------------------------------------------------------------------- pause --
+
+func toggle_pause() -> void:
+	if paused:
+		close_pause()
+	else:
+		open_pause()
+
+
+func open_pause() -> void:
+	if drive == null or loading != null:
+		return
+	paused = true
+	drive.set_paused(true)
+	if _stack.is_empty():
+		push_screen(PauseMenu.new())
+
+
+func close_pause() -> void:
+	clear_screens()
+	paused = false
+	if drive != null:
+		drive.set_paused(false)
+
+
+## Garage screen from the menu (context "menu") or from driving ("drive").
+func open_garage(context: String) -> void:
+	if context == "drive":
+		if drive == null:
+			return
+		paused = true
+		drive.set_paused(true)
+	push_screen(GarageScreen.new(context))
+
+
+# ------------------------------------------------------------------- garage --
+
+func _load_garage_current() -> void:
+	var sel: Dictionary = {}
+	if not selftest and FileAccess.file_exists(GARAGE_CURRENT):
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(GARAGE_CURRENT))
+		if d is Dictionary:
+			sel = d
+	if sel.is_empty():
+		sel = garage.DefaultSelection("cup_2026", "cup")
+	var info: Dictionary = garage.Evaluate(sel)
+	if not bool(info.get("ok", false)):
+		push_warning("Saved garage selection refused (%s); using Cup-spec" % [info.get("errors", [])])
+		sel = garage.DefaultSelection("cup_2026", "cup")
+		info = garage.Evaluate(sel)
+	garage_selection = sel
+	garage_info = info
+
+
+## Makes sel the car for the next (or current) drive. Returns "" or why not.
+func set_garage_selection(sel: Dictionary) -> String:
+	var info: Dictionary = garage.Evaluate(sel)
+	if not bool(info.get("ok", false)):
+		return " ".join(PackedStringArray(info.get("errors", [])))
+	garage_selection = sel.duplicate(true)
+	garage_info = info
+	if not selftest:
+		var f := FileAccess.open(GARAGE_CURRENT, FileAccess.WRITE)
+		if f != null:
+			f.store_string(JSON.stringify(sel, "  "))
+	return ""
+
+
+func setup_name() -> String:
+	if not garage_ok:
+		return "base"
+	return garage.NameForSetupId(String(garage_info.get("setup_id", "base")))
+
+
+# ------------------------------------------------------------- QoL helpers --
+
+func toast(text: String, seconds := 2.5, color := Ui.TEXT) -> void:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", Ui.box(Color(0.08, 0.09, 0.11, 0.92), 6, 16, Ui.ACCENT.darkened(0.2)))
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := Ui.label(p, text, 18, color)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast_box.add_child(p)
+	print("TOAST " + text)
+	var tw := p.create_tween()
+	tw.tween_interval(seconds)
+	tw.tween_property(p, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(p.queue_free)
+
+
+## Saves the window to user://screenshots/ (or `path`) and shows a toast. Returns the file path.
+func screenshot(path := "") -> String:
+	if path == "":
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://screenshots"))
+		_shot_seq += 1
+		path = "user://screenshots/mx5_%s_%02d.png" % [Time.get_datetime_string_from_system(false, false).replace(":", "").replace("-", ""), _shot_seq]
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(path)
+	toast("Screenshot saved: " + ProjectSettings.globalize_path(path).get_file())
+	return ProjectSettings.globalize_path(path)
+
+
+func save_settings() -> void:
+	if settings.save():
+		toast("Settings saved")
+	settings_changed.emit()
+
+
+# ---------------------------------------------------------------- self-test --
+
+func flow_check(ok: bool, what: String) -> void:
+	print(("PASS  " if ok else "FAIL  ") + what)
+	if not ok:
+		flow_failures.append(what)
+
+
+## Headless flow checks, then the drive scene's self-test through the loading screen.
+func run_flow_selftest() -> void:
+	flow_check(Ui.theme() != null, "flow: UI theme builds")
+	# Settings round trip on a self-test file.
+	var p := "user://settings_selftest.json"
+	var s := GameSettings.load_from(p, false)
+	s.data.units = "mph"
+	s.set_value("hud", "minimap", false)
+	s.set_key("camera_next", KEY_C)
+	s.save()
+	var s2 := GameSettings.load_from(p)
+	flow_check(s2.mph() and not s2.hud_on("minimap") and s2.key("camera_next") == KEY_C and s2.key("pause") == KEY_ESCAPE,
+		"flow: settings save/load round trip (units, HUD item, key; missing keys default)")
+	flow_check(absf(s2.speed_value(44.704) - 100.0) < 1e-6 and absf(settings.speed_value(10.0) - 36.0) < 1e-6,
+		"flow: speed display 44.704 m/s = 100 mph, 10 m/s = 36 km/h")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	settings = GameSettings.load_from(p, false)
+	# Controls store: a rebind round trip on a self-test copy.
+	var cp := "user://controls_selftest.json"
+	var cs := ControlsStore.open(cp)
+	cs.set_device_binding("wheel", "throttle", {"type": "joy_axis", "device": -1, "index": 4, "min": 1.0, "max": -1.0, "deadzone": 0.05, "curve": 1.0})
+	cs.set_command_binding("wheel", "restart_lap", {"type": "joy_button", "device": -1, "index": 5})
+	cs.save()
+	var cfg := ControlsConfig.load_file(cp)
+	var tb: Array[InputBinding] = cfg.profiles["wheel"].bindings(&"throttle")
+	flow_check(cfg.problems.is_empty() and tb[0].index == 4 and cfg.profiles["wheel"].command_bindings(&"restart_lap").size() == 1,
+		"flow: controls rebind saves a config the mapper loads (%s)" % [cfg.problems])
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(cp))
+	# Garage bridge.
+	flow_check(garage_ok, "flow: garage data loads (%s)" % garage.LoadError)
+	if garage_ok:
+		var base: Dictionary = garage.DefaultSelection("cup_2026", "cup")
+		var ev: Dictionary = garage.Evaluate(base)
+		flow_check(ev.ok and ev.badge == "CUP-SPEC" and ev.hud_flag == "", "flow: garage Cup-spec evaluates (%s, '%s')" % [ev.get("badge"), ev.get("hud_flag")])
+		var cats: Array = garage.Categories("cup_2026", "cup")
+		flow_check(cats.size() >= 4, "flow: garage lists %d Cup categories" % cats.size())
+		var light: Dictionary = base.duplicate(true)
+		light.options["fuel"] = "minus30l"
+		var ev2: Dictionary = garage.Evaluate(light)
+		flow_check(not ev2.ok and (ev2.errors as Array).size() > 0, "flow: Cup car under minimum weight refused: %s" % [ev2.get("errors")])
+		var soft: Dictionary = base.duplicate(true)
+		soft.options["front_arb"] = "soft"
+		var ev3: Dictionary = garage.Evaluate(soft)
+		flow_check(ev3.ok and ev3.modified and String(ev3.hud_flag).begins_with("MODIFIED") and ev3.setup_id != ev.setup_id,
+			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
+		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
+	# Every screen builds.
+	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), SettingsScreen.new(), GarageScreen.new("menu"),
+			ResultsScreen.new("user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
+		push_screen(c)
+		await get_tree().process_frame
+		flow_check(c.is_inside_tree() and c.get_child_count() > 0, "flow: %s screen builds" % c.get_script().get_global_name())
+	clear_screens()
+	_selftest_results_file()
+	await get_tree().process_frame
+	# On to the drive scene's self-test through the loading screen.
+	start_drive("mini", "drive")
+
+
+## Results screen data: delete a lap from a self-test log.
+func _selftest_results_file() -> void:
+	var p := "user://time_trials_selftest_flow.json"
+	var data := {"version": 1, "courses": {"c": {"laps": [
+		{"lap_time_s": 100.0, "sector_times_s": [30.0, 40.0, 30.0], "date": "2026-12-19T10:00:00", "unix_time": 1, "setup_id": "base", "valid": true, "invalid_reason": ""},
+		{"lap_time_s": 99.0, "sector_times_s": [31.0, 38.0, 30.0], "date": "2026-12-19T10:02:00", "unix_time": 2, "setup_id": "base", "valid": true, "invalid_reason": ""},
+		{"lap_time_s": 95.0, "sector_times_s": [29.0], "date": "2026-12-19T10:04:00", "unix_time": 3, "setup_id": "base", "valid": false, "invalid_reason": "reset"}]}}}
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	f.store_string(JSON.stringify(data))
+	f.close()
+	flow_check(is_equal_approx(TimeTrial.theoretical_best("c", p), 98.0), "flow: theoretical best = sum of best sectors (98.000)")
+	flow_check(TimeTrial.delete_lap("c", 1, p) and TimeTrial.laps("c", p).size() == 2 and float(TimeTrial.best_lap("c", p).lap_time_s) == 100.0,
+		"flow: delete lap removes it from the log")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+
+
+# ------------------------------------------------------------ UI screenshots --
+
+## Dev: `-- --ui-shots=C:/dir` takes a screenshot of every screen (menus, settings tabs,
+## garage, records, loading, HUD, pause, teleport, in-drive garage) and quits. Needs a window.
+## The records screen uses a separate demo log (user://time_trials_uishots.json, labelled DEMO).
+func run_ui_shots(dir: String) -> void:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var shot := func(name: String) -> void:
+		await get_tree().create_timer(0.6).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, name])
+		print("UI shot " + name)
+	await get_tree().create_timer(1.5).timeout
+	await shot.call("01_main_menu")
+	push_screen(MapSelect.new("drive"))
+	await shot.call("02_map_select")
+	pop_screen()
+	push_screen(MapSelect.new("time_trial"))
+	await shot.call("03_map_select_time_trial")
+	pop_screen()
+	var ss: SettingsScreen = push_screen(SettingsScreen.new())
+	await get_tree().process_frame
+	for i in ss._tabs.get_tab_count():
+		ss._tabs.current_tab = i
+		await shot.call("04_settings_%d_%s" % [i, ss._tabs.get_tab_title(i).to_lower().replace(" ", "_").replace("&", "and")])
+	clear_screens()
+	push_screen(MainMenu.new())
+	var gs: GarageScreen = push_screen(GarageScreen.new("menu"))
+	await shot.call("05_garage_cup_spec")
+	gs._sel.options["front_arb"] = "soft"
+	gs._sel.options["ballast"] = "3"
+	gs._refresh(true)
+	await shot.call("06_garage_estimates_flagged")
+	gs._sel.options.erase("ballast")
+	gs._sel.options["fuel"] = "minus30l"
+	gs._refresh(true)
+	await shot.call("07_garage_illegal")
+	var open_sel: Dictionary = garage.DefaultSelection("road_nd2_club", "open")
+	open_sel.options["springs"] = "fm_300_175"
+	open_sel.options["tyre"] = "tw200"
+	gs._sel = open_sel
+	gs._refresh(true)
+	await shot.call("08_garage_open_mode")
+	pop_screen()
+	var demo := "user://time_trials_uishots.json"
+	var laps: Array = []
+	var base_t := [62.41, 71.88, 58.92]
+	for k in 7:
+		var secs := [base_t[0] + 0.37 * sin(k * 1.7), base_t[1] + 0.52 * cos(k * 1.3), base_t[2] + 0.29 * sin(k * 2.1 + 1)]
+		var valid := k != 2 and k != 5
+		laps.append({"lap_time_s": snappedf(secs[0] + secs[1] + secs[2], 0.001), "sector_times_s": secs.map(func(x: float) -> float: return snappedf(x, 0.001)),
+			"date": "2026-12-19T15:%02d:00" % (10 + k * 4), "unix_time": 1766156000 + k, "setup_id": "base",
+			"setup_name": "DEMO DATA (screenshot only)", "valid": valid, "invalid_reason": "" if valid else ("off_track" if k == 2 else "reset")})
+	var f := FileAccess.open(demo, FileAccess.WRITE)
+	f.store_string(JSON.stringify({"version": 1, "courses": {"vale_custom_circuit_v1": {"laps": laps}}}))
+	f.close()
+	push_screen(ResultsScreen.new(demo))
+	await shot.call("09_time_trial_records_demo")
+	pop_screen()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(demo))
+	push_screen(CreditsScreen.new())
+	await shot.call("10_credits")
+	pop_screen()
+	start_drive("vale", "time_trial")
+	for _i in 6:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir + "/11_loading.png")
+	while drive == null:
+		await get_tree().process_frame
+	await get_tree().create_timer(3.0).timeout
+	await shot.call("12_hud_time_trial_start_box")
+	Input.action_press(&"throttle")
+	await get_tree().create_timer(5.0).timeout
+	await shot.call("13_hud_driving")
+	Input.action_release(&"throttle")
+	drive.hud.toggle_debug()
+	await shot.call("14_hud_debug_overlay")
+	drive.hud.toggle_debug()
+	drive.hud.show_lap_panel([["LAP COMPLETE (DEMO PANEL)", 22, Ui.TEXT], ["3:13.210", 44, Ui.TEXT], ["S1 62.41 (+0.12)   S2 71.88 (-0.30)   S3 58.92 (+0.05)", 17, Ui.DIM], ["Setup: Cup-spec (base)", 15, Ui.DIM]], 5.0)
+	await shot.call("15_hud_end_of_lap_panel_demo")
+	open_pause()
+	await shot.call("16_pause_menu")
+	push_screen(TeleportMenu.new())
+	await shot.call("17_teleport_menu")
+	close_pause()
+	drive.teleport("bowl")
+	await get_tree().create_timer(0.5).timeout
+	open_garage("drive")
+	await shot.call("18_garage_from_drive")
+	close_pause()
+	drive.teleport("route:hill_main")
+	await get_tree().create_timer(1.5).timeout
+	await shot.call("19_hud_hill_route_scenery")
+	drive.rig.select(2)
+	await get_tree().create_timer(1.0).timeout
+	await shot.call("20_chase_scenery")
+	print("UI shots done: " + dir)
+	get_tree().quit()

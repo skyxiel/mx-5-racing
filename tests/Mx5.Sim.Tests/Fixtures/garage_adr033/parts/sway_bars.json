@@ -1,0 +1,65 @@
+{
+  "category": "sway_bars",
+  "title": "Sway-bar set (road base)",
+  "kind": "part",
+  "layer": 41,
+  "options": [
+    {
+      "id": "oem",
+      "title": "OEM ND bars",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "road_nd2_club"
+      ],
+      "entries": [],
+      "caveat": "Road base: front 11 050, rear 7 800 N m/rad, ESTIMATED (stage1_test_values_research.md §2)."
+    },
+    {
+      "id": "tube_racing_beat_class",
+      "title": "Tubular front + rear bars (Racing Beat class)",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.arb_front_stiffness",
+          "op": "scale",
+          "value": 3.32,
+          "range": [
+            1.91,
+            3.39
+          ],
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-125, RR-094",
+          "confidence": "low",
+          "notes": "Torsion-only ratio of tube sections at equal arms (ESTIMATED geometry; arm lengths ASSUMED equal to stock). Front 1.125 x 0.188 in tube vs the stock hollow 0.90 x 0.09 in bar the road base uses: (1.125^4 - 0.749^4)/(0.90^4 - 0.72^4) = 3.32. Range: 1.91 if stock is read as a 23 mm solid bar (garage note §2b) to the vendor's 3.39 claim."
+        },
+        {
+          "key": "suspension.arb_rear_stiffness",
+          "op": "scale",
+          "value": 3.97,
+          "range": [
+            3.97,
+            3.97
+          ],
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-125, RR-094",
+          "confidence": "low",
+          "notes": "Torsion-only ratio of tube sections at equal arms (ESTIMATED geometry; arm lengths ASSUMED equal to stock). Rear 0.625 x 0.188 in tube vs the stock 0.44 in solid bar: (0.625^4 - 0.249^4)/0.44^4 = 3.97. Range not bounded by any published figure (arm lengths UNKNOWN)."
+        }
+      ],
+      "caveat": "Geometry estimate; vendor stiffness claims are excerpts only."
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "mx5-component/2",
+  "id": "intake_exhaust.catback_tune_class",
+  "name": "Cat-back exhaust + tune (CorkSport class)",
+  "description": "Cat-back exhaust with a matching calibration.",
+  "category": "intake_exhaust",
+  "slot": "intake_exhaust",
+  "compatible": {
+    "bases": [
+      "cup_2026",
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "engine_curve_mods_v1"
+  ],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Torque delta near 6500 rpm.",
+    "affects": [
+      "Engine.WotTorqueNm"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Hidden until PM §7.10; masses not found.",
+  "data": {
+    "delta": {
+      "value": "+8 whp / +6 lb-ft @ 6500 rpm",
+      "status": "ASSUMED",
+      "ref": "RR-122"
+    }
+  },
+  "metadata": {}
+}

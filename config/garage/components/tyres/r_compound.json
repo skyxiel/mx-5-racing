@@ -1,0 +1,126 @@
+{
+  "schema": "mx5-component/2",
+  "id": "tyres.r_compound",
+  "name": "R-compound DOT track tyre (Hoosier R7/A7, Advan A055 class)",
+  "description": "R-compound DOT track tyre (Hoosier R7/A7, Advan A055 class). Tyre class from garage_tyres_and_mods.md §1 (ratios to the Cup slick).",
+  "category": "tyres",
+  "slot": "tyre",
+  "slots": [
+    "tyre",
+    "tyre_rear"
+  ],
+  "legacy_option_id": "r_compound",
+  "compatible": {
+    "bases": [
+      "cup_2026",
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "reference_base": "cup_2026",
+  "effects": [
+    {
+      "key": "tyre.mu_y_peak_nominal",
+      "op": "scale",
+      "value": 0.96,
+      "range": [
+        0.835,
+        1.018
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-110, RR-111, RR-112",
+      "confidence": "low",
+      "notes": "Lateral peak mu ratio. Ratio to the Cup slick: Tire Rack 4C/4B lap times, GT S8M slick vs A7 (lap-time elasticity 0.10-0.69), uncertainty -13 %/+6 %. garage_tyres_and_mods.md §1.3. Absolute value = Cup base mu (ASSUMED placeholder) x ratio."
+    },
+    {
+      "key": "tyre.mu_x_peak_nominal",
+      "op": "scale",
+      "value": 0.96,
+      "range": [
+        0.835,
+        1.018
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-110, RR-111, RR-112",
+      "confidence": "low",
+      "notes": "Longitudinal peak mu ratio. Ratio to the Cup slick: Tire Rack 4C/4B lap times, GT S8M slick vs A7 (lap-time elasticity 0.10-0.69), uncertainty -13 %/+6 %. garage_tyres_and_mods.md §1.3. Absolute value = Cup base mu (ASSUMED placeholder) x ratio."
+    },
+    {
+      "key": "tyre.slip_angle_at_peak",
+      "op": "scale",
+      "value": 0.96,
+      "range": [
+        0.835,
+        1.018
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-027",
+      "confidence": "low",
+      "notes": "Brush theory: alpha_sl = atan(3 mu F_N / K_y), so peak slip scales with f_mu / f_K; f_K = 1 (stiffness not scaled, ASSUMED). garage_tyres_and_mods.md §1.4."
+    },
+    {
+      "key": "tyre.slip_ratio_at_peak",
+      "op": "scale",
+      "value": 0.96,
+      "range": [
+        0.835,
+        1.018
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-027",
+      "confidence": "low",
+      "notes": "As slip_angle_at_peak, longitudinal. garage_tyres_and_mods.md §1.4."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes the MX5-T1 peak friction (and its peak slip) of the axle(s) it is fitted to; stiffness and load sensitivity not scaled (no data).",
+    "affects": [
+      "Tyre.MuX0",
+      "Tyre.MuY0",
+      "Tyre.SlipAngleAtPeakRad",
+      "Tyre.SlipRatioAtPeak"
+    ],
+    "direction": {
+      "cup_2026": {
+        "lateral_grip": "-",
+        "longitudinal_grip": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs).",
+    "direction_pending": {
+      "road_nd2_club": "Expected + grip vs the OE road tyre, but the road base tyre mu is a dev placeholder equal to the Cup slick until its vehicle-level fit (RR-059, ADR-033 item 4); not checkable until then (KNOWN_LIMITATIONS KL-052)."
+    }
+  },
+  "caveat": "Ratio to the Cup tyre is lap-time derived, -13 %/+6 %. On the road base the absolute grip still comes from the Cup tyre's placeholder, while the OE road tyre is its own placeholder: their order is not meaningful until both are calibrated (KL-041).",
+  "metadata": {
+    "temperature_window": "R7 hot/dry, A7 cool/light cars (vendor wording, text only, not modelled)",
+    "fall_off": "R7 fell off after lap 1 in RR-112; not modelled",
+    "pressure_guidance": "Hoosier chart 24-26 psi cold / 32-34 psi hot for 2200-2600 lb cars (RR-119, not read)",
+    "wet_ratio_vs_200tw": "0.57-0.67 lateral (RR-110), stored, not used"
+  }
+}

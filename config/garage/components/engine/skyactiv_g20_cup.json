@@ -1,0 +1,45 @@
+{
+  "schema": "mx5-component/2",
+  "id": "engine.skyactiv_g20_cup",
+  "name": "Sealed SKYACTIV-G 2.0 (Cup)",
+  "description": "Sealed Cup engine: 181 hp, 151 lb-ft @ 4000 rpm (VERIFIED peaks, ESTIMATED curve).",
+  "category": "engine",
+  "slot": "engine",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "cup",
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "As delivered: the base car's values (no change).",
+    "affects": []
+  },
+  "caveat": null,
+  "metadata": {
+    "ref": "VS §2"
+  }
+}

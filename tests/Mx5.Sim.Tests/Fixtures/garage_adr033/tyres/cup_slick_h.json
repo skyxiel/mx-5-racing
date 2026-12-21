@@ -1,0 +1,25 @@
+{
+  "id": "cup_slick_h",
+  "title": "Michelin Pilot Sport Competition 20/61-17 H (dry, Cup spec)",
+  "category": "tyre",
+  "kind": "tyre",
+  "layer": 10,
+  "bases": [
+    "cup_2026"
+  ],
+  "modes": [
+    "cup",
+    "open"
+  ],
+  "default_on": [
+    "cup_2026"
+  ],
+  "reference_base": null,
+  "entries": [],
+  "caveat": "Base tyre. Its mu is a dev placeholder (ASSUMED 1.0) until calibration C1/C2 (ADR-027).",
+  "metadata": {
+    "mspn": "58304",
+    "ref": "RR-003, RR-116",
+    "status_of_force_targets": "ASSUMED (dev placeholder)"
+  }
+}

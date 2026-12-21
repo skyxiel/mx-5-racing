@@ -1,0 +1,220 @@
+class_name TimeTrial
+extends RefCounted
+## Time trial on a closed course (Vale: the owner's custom circuit), on top of LapTimer.
+##
+## Flow: drive into the yellow start box (ValeWorld signal TimeTrialStartEntered -> arm()),
+## cross the start/finish line -> lap 1 starts; every lap completed while armed is
+## saved. Disarmed by a reset/teleport, or after OFF_COURSE_DISARM_S away from the course.
+##
+## Lap log (every completed lap, not just the best), file `user://time_trials.json`:
+##   {"version": 1, "courses": {"<course id>": {"laps": [
+##       {"lap_time_s", "sector_times_s": [..], "date" (ISO local), "unix_time",
+##        "setup_id" ("base" until the garage exists), "valid", "invalid_reason"}]}}}
+## A lap is invalid if the car centre went more than LapTimer.OFF_TRACK_MARGIN beyond
+## an edge ("off_track"), a sector was skipped ("missed_sector"), or the car was reset
+## during the lap ("reset" - the lap is then aborted and logged as invalid, lap time
+## = time until the reset, no sector list beyond what was reached).
+## Read API (for the later menus session): best_lap(course), best_sectors(course),
+## laps(course), courses(). Static helpers read the file; no node needed.
+
+const FILE_VERSION := 1
+const DEFAULT_PATH := "user://time_trials.json"
+const OFF_COURSE_DISARM_S := 5.0
+
+var course_id: String
+var timer: LapTimer
+var path: String
+var setup_id := "base"
+var setup_name := ""            ## readable setup name saved with each lap (menus session, 2026-12-19)
+var armed := false
+var recorded_laps := 0
+## Splits of the lap in progress: lap time when each sector (1..n-1) was entered.
+var _splits: PackedFloat64Array = []
+var _last_lap_number := 0
+var _last_sector := 0
+var _lap_armed := false        ## the lap in progress started while armed
+var _away := 0.0
+var _last_sector_times: PackedFloat64Array = []
+var last_sector_deltas: PackedFloat64Array = []   ## last lap's sectors minus best sectors (before this lap)
+var last_lap: Dictionary = {}  ## the record just saved (end-of-lap panel)
+var best_lap_time := -1.0      ## best valid lap in the log for this course (cached; refreshed when a lap is saved)
+
+
+func _init(t: LapTimer, id: String, file_path: String = DEFAULT_PATH) -> void:
+	timer = t
+	course_id = id
+	path = file_path
+	_refresh_best()
+
+
+func _refresh_best() -> void:
+	var b := TimeTrial.best_lap(course_id, path)
+	best_lap_time = float(b.lap_time_s) if not b.is_empty() else -1.0
+
+
+func arm() -> void:
+	armed = true
+	_away = 0.0
+
+
+## Call after a reset/teleport. A timed lap in progress is logged as invalid ("reset").
+func on_reset() -> void:
+	if armed and _lap_armed and timer.lap_number > 0 and timer.lap_time > 0.0:
+		_record(timer.lap_time, _sectors_so_far(timer.lap_time, false), false, "reset")
+	armed = false
+	_lap_armed = false
+	_splits.clear()
+	_last_lap_number = 0
+	_last_sector = 0
+
+
+## Call after every LapTimer.step().
+func observe(dt: float) -> void:
+	if not timer.near_track:
+		_away += dt
+		if _away > OFF_COURSE_DISARM_S:
+			armed = false
+	else:
+		_away = 0.0
+	if timer.lap_number != _last_lap_number:
+		if timer.lap_number > _last_lap_number and _last_lap_number > 0 and _lap_armed:
+			var lt := timer.last_lap_time
+			var secs := _sectors_so_far(lt, true)
+			var reason := ""
+			if not timer.last_lap_valid:
+				reason = "missed_sector" if _splits.size() < timer.track.sector_starts.size() - 1 else "off_track"
+			_record(lt, secs, timer.last_lap_valid, reason)
+		_last_lap_number = timer.lap_number
+		_lap_armed = armed
+		_splits.clear()
+		_last_sector = 0
+	if timer.sector_index != _last_sector:
+		if timer.sector_index == _last_sector + 1:
+			_splits.append(timer.lap_time)
+		_last_sector = timer.sector_index
+
+
+func _sectors_so_far(lap_time: float, complete: bool) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	var prev := 0.0
+	for s in _splits:
+		out.append(s - prev)
+		prev = s
+	if complete:
+		out.append(lap_time - prev)
+	return out
+
+
+func _record(lap_time: float, sectors: PackedFloat64Array, valid: bool, reason: String) -> void:
+	var data := TimeTrial.load_file(path)
+	var best_before := TimeTrial.best_sectors_in(data, course_id)
+	var courses: Dictionary = data["courses"]
+	if not courses.has(course_id):
+		courses[course_id] = {"laps": []}
+	(courses[course_id]["laps"] as Array).append({
+		"lap_time_s": snappedf(lap_time, 0.001),
+		"sector_times_s": Array(sectors).map(func(x: float) -> float: return snappedf(x, 0.001)),
+		"date": Time.get_datetime_string_from_system(false, true),
+		"unix_time": int(Time.get_unix_time_from_system()),
+		"setup_id": setup_id,
+		"setup_name": setup_name,
+		"valid": valid,
+		"invalid_reason": reason,
+	})
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		push_error("TimeTrial: cannot write %s" % path)
+		return
+	f.store_string(JSON.stringify(data, " "))
+	f.close()
+	recorded_laps += 1
+	last_lap = (courses[course_id]["laps"] as Array).back()
+	_refresh_best()
+	_last_sector_times = sectors
+	last_sector_deltas.clear()
+	if valid and best_before.size() == sectors.size():
+		for k in sectors.size():
+			last_sector_deltas.append(sectors[k] - float(best_before[k]))
+
+
+# ------------------------------------------------------------------ read API --
+
+static func load_file(file_path: String = DEFAULT_PATH) -> Dictionary:
+	var empty := {"version": FILE_VERSION, "courses": {}}
+	if not FileAccess.file_exists(file_path):
+		return empty
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(file_path))
+	if not (d is Dictionary) or int((d as Dictionary).get("version", 0)) != FILE_VERSION or not (d as Dictionary).has("courses"):
+		push_warning("TimeTrial: %s has an unknown format; starting a new log (old file kept as .bak)" % file_path)
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(file_path), ProjectSettings.globalize_path(file_path + ".bak"))
+		return empty
+	return d
+
+
+static func courses(file_path: String = DEFAULT_PATH) -> PackedStringArray:
+	return PackedStringArray((load_file(file_path)["courses"] as Dictionary).keys())
+
+
+static func laps(course: String, file_path: String = DEFAULT_PATH) -> Array:
+	var c: Dictionary = load_file(file_path)["courses"]
+	return c[course]["laps"] if c.has(course) else []
+
+
+## Best valid lap (the whole record) or {} if none.
+static func best_lap(course: String, file_path: String = DEFAULT_PATH) -> Dictionary:
+	var best := {}
+	for l: Dictionary in laps(course, file_path):
+		if l.valid and (best.is_empty() or float(l.lap_time_s) < float(best.lap_time_s)):
+			best = l
+	return best
+
+
+## Best time of each sector over all valid laps (the "ideal lap" parts).
+static func best_sectors(course: String, file_path: String = DEFAULT_PATH) -> PackedFloat64Array:
+	return best_sectors_in(load_file(file_path), course)
+
+
+## Sum of the best sectors (the "ideal lap"), or -1 without a complete set.
+static func theoretical_best(course: String, file_path: String = DEFAULT_PATH) -> float:
+	var b := best_sectors(course, file_path)
+	if b.is_empty():
+		return -1.0
+	var t := 0.0
+	for x in b:
+		if is_inf(x):
+			return -1.0
+		t += x
+	return t
+
+
+## Removes lap `index` (position in laps(course)) from the log. Returns false if there is no such lap.
+static func delete_lap(course: String, index: int, file_path: String = DEFAULT_PATH) -> bool:
+	var data := load_file(file_path)
+	var c: Dictionary = data["courses"]
+	if not c.has(course) or index < 0 or index >= (c[course]["laps"] as Array).size():
+		return false
+	(c[course]["laps"] as Array).remove_at(index)
+	var f := FileAccess.open(file_path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(data, " "))
+	return true
+
+
+static func best_sectors_in(data: Dictionary, course: String) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	var c: Dictionary = data["courses"]
+	if not c.has(course):
+		return out
+	for l: Dictionary in c[course]["laps"]:
+		if not l.valid:
+			continue
+		var s: Array = l.sector_times_s
+		if out.is_empty():
+			out.resize(s.size())
+			out.fill(INF)
+		if s.size() != out.size():
+			continue
+		for k in s.size():
+			out[k] = minf(out[k], float(s[k]))
+	return out

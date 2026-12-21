@@ -1,0 +1,45 @@
+{
+  "purpose": "Numerical settings and driver aids for the C# sim (not vehicle data). Each value is tagged; none comes from the real car.",
+  "values": {
+    "implicit_pivot_epsilon": {
+      "value": 0.05, "unit": "none", "status": "ASSUMED",
+      "basis": "PHYSICS_MODEL 2.2.1 item 1 pivot guard: smallest allowed pivot of (I - dt J) in the wheel-block elimination. Pivots are about 1 in normal running; 0.05 means dt times an unstable eigenvalue above 0.95."
+    },
+    "anchor_stiffness": {
+      "value": 250000.0, "unit": "N/m", "status": "ASSUMED",
+      "basis": "Test-only horizontal anchor per corner (ADR-028). With about 280 kg per corner: omega = 30 rad/s, omega dt = 0.03 at 1/960 s (< 0.5 required by PHYSICS_MODEL 4.3)."
+    },
+    "anchor_damping": {
+      "value": 15000.0, "unit": "N*s/m", "status": "ASSUMED",
+      "basis": "About 0.9 of critical damping for the anchor above."
+    },
+    "auto_clutch_enabled_default": {
+      "value": 1.0, "unit": "none", "status": "ASSUMED",
+      "basis": "Driver aid, not car physics: 1 = on by default in the game (pad drivers have no clutch pedal). Headless scenarios set it themselves."
+    },
+    "auto_clutch_full_engagement_speed": {
+      "value": 4000.0, "unit": "rpm", "status": "ASSUMED",
+      "basis": "Driver aid: clutch command falls linearly from 1 at idle speed to 0 at this engine speed (like a centrifugal clutch), so a launch with no clutch pedal does not stall."
+    },
+    "tyre_low_speed_deflection_limit": {
+      "value": 1.0, "unit": "none", "status": "ASSUMED",
+      "basis": "1 = on. Numerical low-speed treatment NOT in tyres.md 4.7 (proposed to simulation-engineer/tyre-engineer): below v_low the lagged slips are limited to |kappa'| <= mu_x F_N/(K_x w), |q'| <= mu_y F_N/(K_y w), w the low-speed blend weight. Physically: a tread spring of stiffness K/sigma cannot hold more than the friction force. Without it a locked-wheel stop leaves kappa' = -1 (30 cm of 'deflection') and the car is pushed backwards at about 1 m/s."
+    },
+    "ground_height": {
+      "value": 0.0, "unit": "m", "status": "ASSUMED",
+      "basis": "Stage 1 flat ground plane z_g (PHYSICS_MODEL 4.3)."
+    },
+    "idle_controller_band": {
+      "value": 100.0, "unit": "rad/s", "status": "SIM-SETTING",
+      "basis": "Controller tuning, not vehicle data (ADR-032 item 5; the real Bosch ECU idle logic is UNKNOWN). Proportional idle controller u_idle = clamp((w_idle - w_e)/band, 0, u_max) (engine.md 4.4: K_idle = 0.01 s/rad = 1/band). Being P-only it droops: idle settles near 808 rpm for the 900 rpm target. Moved from the stage-1 test values on 2026-12-18."
+    },
+    "air_density": {
+      "value": 1.225, "unit": "kg/m^3", "status": "ASSUMED",
+      "basis": "Environment, not vehicle data: ISA sea level, ISO 2533, dry air, no wind (DB aero.environment_default, RR-047 not read). Used by the aero model (PHYSICS_MODEL §7.7, ADR-034 item 3)."
+    },
+    "idle_throttle_max": {
+      "value": 0.15, "unit": "none", "status": "SIM-SETTING",
+      "basis": "Controller tuning, not vehicle data (ADR-032 item 5): largest throttle the idle controller may add (engine.md 4.4). Moved from the stage-1 test values on 2026-12-18."
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "schema": "mx5-component/2",
+  "id": "tyres.tw200",
+  "name": "200-treadwear extreme-performance summer (RE-71RS class)",
+  "description": "200-treadwear extreme-performance summer (RE-71RS class). Tyre class from garage_tyres_and_mods.md §1 (ratios to the Cup slick).",
+  "category": "tyres",
+  "slot": "tyre",
+  "slots": [
+    "tyre",
+    "tyre_rear"
+  ],
+  "legacy_option_id": "tw200",
+  "compatible": {
+    "bases": [
+      "cup_2026",
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "reference_base": "cup_2026",
+  "effects": [
+    {
+      "key": "tyre.mu_y_peak_nominal",
+      "op": "scale",
+      "value": 0.92,
+      "range": [
+        0.78,
+        1.06
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-110, RR-111, RR-112, RR-113",
+      "confidence": "low",
+      "notes": "Lateral peak mu ratio. Ratio to the Cup slick, chained: 4F 200TW/R-comp (1.04/1.09 g, 92.10/95.47 ft) x R-comp/slick (0.96). Uncertainty +/-10-15 %; the wider 15 % is used for the range. garage_tyres_and_mods.md §1.3."
+    },
+    {
+      "key": "tyre.mu_x_peak_nominal",
+      "op": "scale",
+      "value": 0.93,
+      "range": [
+        0.79,
+        1.07
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-110, RR-111, RR-112, RR-113",
+      "confidence": "low",
+      "notes": "Longitudinal peak mu ratio. Ratio to the Cup slick, chained: 4F 200TW/R-comp (1.04/1.09 g, 92.10/95.47 ft) x R-comp/slick (0.96). Uncertainty +/-10-15 %; the wider 15 % is used for the range. garage_tyres_and_mods.md §1.3."
+    },
+    {
+      "key": "tyre.slip_angle_at_peak",
+      "op": "scale",
+      "value": 0.92,
+      "range": [
+        0.78,
+        1.06
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-027",
+      "confidence": "low",
+      "notes": "Brush theory: alpha_sl = atan(3 mu F_N / K_y), so peak slip scales with f_mu / f_K; f_K = 1 (stiffness not scaled, ASSUMED). garage_tyres_and_mods.md §1.4."
+    },
+    {
+      "key": "tyre.slip_ratio_at_peak",
+      "op": "scale",
+      "value": 0.93,
+      "range": [
+        0.79,
+        1.07
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-027",
+      "confidence": "low",
+      "notes": "As slip_angle_at_peak, longitudinal. garage_tyres_and_mods.md §1.4."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes the MX5-T1 peak friction (and its peak slip) of the axle(s) it is fitted to; stiffness and load sensitivity not scaled (no data).",
+    "affects": [
+      "Tyre.MuX0",
+      "Tyre.MuY0",
+      "Tyre.SlipAngleAtPeakRad",
+      "Tyre.SlipRatioAtPeak"
+    ],
+    "direction": {
+      "cup_2026": {
+        "lateral_grip": "-",
+        "longitudinal_grip": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs).",
+    "direction_pending": {
+      "road_nd2_club": "Expected + grip vs the OE road tyre, but the road base tyre mu is a dev placeholder equal to the Cup slick until its vehicle-level fit (RR-059, ADR-033 item 4); not checkable until then (KNOWN_LIMITATIONS KL-052)."
+    }
+  },
+  "caveat": "+/-10-15 % to the Cup tyre; brands inside the class differ by 1-3 % (RR-113), so one entry stands for the class. Road-base caveat as for the R-compound (KL-041).",
+  "metadata": {
+    "wet_ratio_vs_r_compound": "about 1.5-1.7 lateral (RR-110), stored, not used",
+    "examples": "RE-71RS, A052, RT660+, Rival S 1.5"
+  }
+}

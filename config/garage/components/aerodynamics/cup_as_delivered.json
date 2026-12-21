@@ -1,0 +1,45 @@
+{
+  "schema": "mx5-component/2",
+  "id": "aerodynamics.cup_as_delivered",
+  "name": "Bodywork as delivered (Cup rule)",
+  "description": "Cup bodywork as delivered (VERIFIED rule); CdA 0.7 ASSUMED (DB).",
+  "category": "aerodynamics",
+  "slot": "aero",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "cup",
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "As delivered: the base car's values (no change).",
+    "affects": []
+  },
+  "caveat": null,
+  "metadata": {
+    "ref": "RR-001"
+  }
+}

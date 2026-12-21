@@ -1,0 +1,45 @@
+{
+  "schema": "mx5-component/2",
+  "id": "intake_exhaust.cup_stock",
+  "name": "Cup intake and exhaust (homologated)",
+  "description": "As homologated.",
+  "category": "intake_exhaust",
+  "slot": "intake_exhaust",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "cup",
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "As delivered: the base car's values (no change).",
+    "affects": []
+  },
+  "caveat": null,
+  "metadata": {
+    "ref": "RR-002"
+  }
+}

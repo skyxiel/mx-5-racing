@@ -1,0 +1,16 @@
+{
+  "_note": "full_scale_nm 5 -> 20 N m after ADR-032 trail 0.044 m (steady turn about 8.8 N m, peak about 19 N m at the rim; 5 N m clipped all cornering). Force-feedback and wheel defaults (driver comfort / hardware, NOT vehicle data; every value ASSUMED). The driver's own copy is saved to user://ffb_settings.json from the in-game panel (F3). Strength and cap start LOW on purpose so the first hands-on test is gentle (director, 2026-12-18). Output sign: + = push the rim clockwise; 'invert' flips it if hands-on step 1 shows the wheel pushing the wrong way.",
+  "enabled": true,
+  "strength": 0.25,
+  "full_scale_nm": 20.0,
+  "damping": 0.1,
+  "road_detail": 1.0,
+  "road_detail_split_hz": 10.0,
+  "min_force": 0.0,
+  "max_output": 0.3,
+  "invert": false,
+  "wheel_rotation_deg": 900,
+  "ramp_in_s": 1.0,
+  "fade_out_s": 0.25,
+  "end_stop_deg": 10
+}

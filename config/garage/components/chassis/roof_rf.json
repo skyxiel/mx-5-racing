@@ -1,0 +1,77 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.roof_rf",
+  "name": "RF (retractable fastback)",
+  "description": "Retractable fastback body instead of the soft top (road base).",
+  "category": "chassis",
+  "slot": "roof",
+  "legacy_option_id": "rf",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [
+    {
+      "name": "RF roof and mechanism, net of the soft top",
+      "mass": 113,
+      "mass_unit": "lb",
+      "mass_class": "sprung",
+      "corner": null,
+      "position": [
+        -64.724,
+        0.0,
+        41.704
+      ],
+      "position_unit": "in",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "ASSUMED",
+      "ref": "RR-129",
+      "notes": "Position solved from the published facts (RR-129, excerpts): +113 lb, weight split 51:49 (was 52:48), CG height 19.5 vs 18.5 in. x = -64.72 in (behind the front axle), z = 41.70 in. Point mass (own inertia ASSUMED 0)."
+    }
+  ],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Adds mass behind the cabin and high up: total mass, front/rear split, CG height and the inertia tensor change (parallel-axis).",
+    "affects": [
+      "MassKg",
+      "CgToFrontAxleM",
+      "CgToRearAxleM",
+      "CgHeightM",
+      "InertiaB",
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "mass": "+",
+        "cg_height": "+",
+        "front_fraction": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Mass, split and CG from excerpts (ASSUMED); the item position is solved from them. Own inertia of the roof not included.",
+  "metadata": {}
+}

@@ -1,0 +1,164 @@
+class_name TrackGeometry
+extends RefCounted
+## Track centreline loaded from the ADR-006 files (CSV samples + JSON metadata).
+##
+## The files are in the physics earth frame (ISO 8855: x forward, y left, z up).
+## This loader converts each point to Godot axes with PHYSICS_MODEL.md §1.3.3:
+##   (X, Y, Z)_godot = (-y, z, -x)_iso
+## Everything this class returns is in Godot world coordinates [m].
+##
+## Dev-only loading: `track/` is .gdignore'd, so res:// reads work in editor and
+## command-line runs but not in an exported build (same situation as ADR-008).
+
+var name: String = ""
+var length: float = 0.0
+var points: PackedVector3Array = []        ## centreline [m], Godot frame
+var tangents: PackedVector3Array = []      ## unit direction of travel
+var s_values: PackedFloat64Array = []      ## distance along track [m]
+var half_width_left: PackedFloat32Array = []
+var half_width_right: PackedFloat32Array = []
+var sector_starts: PackedFloat64Array = [] ## [m], first is 0 = start/finish
+var problems := PackedStringArray()
+
+
+static func iso_to_godot(v: Vector3) -> Vector3:
+	return Vector3(-v.y, v.z, -v.x)
+
+
+static func load_files(csv_path: String, json_path: String) -> TrackGeometry:
+	var t := TrackGeometry.new()
+	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
+	if meta is Dictionary:
+		t.name = String(meta.get("name", ""))
+		t.length = float(meta.get("length_m", 0.0))
+		for s: Variant in meta.get("sector_start_s_m", [0.0]):
+			t.sector_starts.append(float(s))
+	else:
+		t.problems.append("cannot read " + json_path)
+	var f := FileAccess.open(csv_path, FileAccess.READ)
+	if f == null:
+		t.problems.append("cannot open " + csv_path)
+		return t
+	var header := f.get_csv_line()
+	var col := {}
+	for i in header.size():
+		col[header[i].strip_edges()] = i
+	for key in ["s_m", "x_m", "y_m", "z_m", "width_left_m", "width_right_m"]:
+		if not col.has(key):
+			t.problems.append("CSV missing column " + key)
+			return t
+	while not f.eof_reached():
+		var row := f.get_csv_line()
+		if row.size() < header.size():
+			continue
+		t.s_values.append(float(row[col["s_m"]]))
+		t.points.append(iso_to_godot(Vector3(float(row[col["x_m"]]), float(row[col["y_m"]]), float(row[col["z_m"]]))))
+		t.half_width_left.append(float(row[col["width_left_m"]]))
+		t.half_width_right.append(float(row[col["width_right_m"]]))
+	var n := t.points.size()
+	if n < 3:
+		t.problems.append("too few samples")
+		return t
+	if t.length <= 0.0:
+		t.length = t.s_values[n - 1] + t.points[n - 1].distance_to(t.points[0])
+	for i in n:
+		t.tangents.append((t.points[(i + 1) % n] - t.points[i - 1]).normalized())
+	return t
+
+
+func is_valid() -> bool:
+	return problems.is_empty() and points.size() >= 3
+
+
+func size() -> int:
+	return points.size()
+
+
+## Unit vector pointing to the driver's left at sample i (Godot frame).
+func left_normal(i: int) -> Vector3:
+	return Vector3.UP.cross(tangents[i]).normalized()
+
+
+## Nearest centreline sample to `p`. Searches +/- `window` samples around
+## `hint`; pass hint < 0 for a full search (after a reset or teleport).
+func nearest_index(p: Vector3, hint: int = -1, window: int = 40) -> int:
+	var n := points.size()
+	var best := 0
+	var best_d := INF
+	if hint < 0:
+		for i in n:
+			var d := _flat_dist2(points[i], p)
+			if d < best_d:
+				best_d = d
+				best = i
+		return best
+	for k in range(-window, window + 1):
+		var i := posmod(hint + k, n)
+		var d := _flat_dist2(points[i], p)
+		if d < best_d:
+			best_d = d
+			best = i
+	return best
+
+
+## Signed lateral offset of `p` from the centreline at sample i [m], + = left.
+func lateral_offset(p: Vector3, i: int) -> float:
+	return (p - points[i]).dot(left_normal(i))
+
+
+## True if `p` (near sample i) is within the road edges.
+func is_on_track(p: Vector3, i: int) -> bool:
+	var d := lateral_offset(p, i)
+	return d <= half_width_left[i] and d >= -half_width_right[i]
+
+
+## Distance along the track of `p` near sample i [m], in [0, length).
+func s_at(p: Vector3, i: int) -> float:
+	var along := (p - points[i]).dot(tangents[i])
+	return fposmod(s_values[i] + along, length)
+
+
+## Sector index (0-based) for distance s.
+func sector_at(s: float) -> int:
+	var k := 0
+	for j in sector_starts.size():
+		if s >= sector_starts[j]:
+			k = j
+	return k
+
+
+func _flat_dist2(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length_squared()
+
+
+## Height of the ROAD MESH that TrackBuilder draws (flat quads between samples i and i+1, edges at the
+## half widths, same triangles), without its small display lift; NAN if `p` is not over the quads near sample i.
+## Used only to compare the mesh with the sim's road surface (self-test); the sim never reads the mesh.
+func mesh_height_at(p: Vector3, i: int) -> float:
+	var n := points.size()
+	for k in range(-2, 2):
+		var a0 := posmod(i + k, n)
+		var a1 := (a0 + 1) % n
+		var a := points[a0] + left_normal(a0) * -half_width_right[a0]
+		var b := points[a0] + left_normal(a0) * half_width_left[a0]
+		var c := points[a1] + left_normal(a1) * -half_width_right[a1]
+		var d := points[a1] + left_normal(a1) * half_width_left[a1]
+		for tri in [[a, b, d], [a, d, c]]:
+			var y := _tri_height(p, tri[0], tri[1], tri[2])
+			if not is_nan(y):
+				return y
+	return NAN
+
+
+static func _tri_height(p: Vector3, a: Vector3, b: Vector3, c: Vector3) -> float:
+	var v0 := Vector2(b.x - a.x, b.z - a.z)
+	var v1 := Vector2(c.x - a.x, c.z - a.z)
+	var v2 := Vector2(p.x - a.x, p.z - a.z)
+	var den := v0.x * v1.y - v1.x * v0.y
+	if absf(den) < 1e-9:
+		return NAN
+	var u := (v2.x * v1.y - v1.x * v2.y) / den
+	var v := (v0.x * v2.y - v2.x * v0.y) / den
+	if u < -1e-6 or v < -1e-6 or u + v > 1.0 + 1e-6:
+		return NAN
+	return a.y + u * (b.y - a.y) + v * (c.y - a.y)

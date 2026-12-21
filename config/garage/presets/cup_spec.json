@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "cup_spec",
+  "name": "Cup car as delivered",
+  "base": "cup_2026",
+  "class": "cup",
+  "components": {},
+  "setup": {},
+  "notes": "Base Cup car: every category at its default. Setup id equals the base id."
+}

@@ -1,0 +1,217 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using Mx5.Sim.Garage;
+using GArray = Godot.Collections.Array;
+using GDict = Godot.Collections.Dictionary;
+
+namespace Mx5Racing;
+
+/// <summary>
+/// Godot-facing wrapper of the garage backend (<c>sim/Garage/</c>, docs/GARAGE.md) for the GDScript garage screen,
+/// time-trial results and the drive scene. Display/selection only: every number comes from the garage data files
+/// through <see cref="GarageService"/>; this class never holds car values of its own.
+///
+/// A selection crosses into GDScript as a Dictionary <c>{"base": id, "mode": "cup"|"open", "options": {category: option}}</c>.
+/// Applying a selection builds a new <c>Vehicle</c> in the <see cref="SimVehicleAdapter"/> (<see cref="ApplyTo"/>).
+/// </summary>
+public partial class GarageBridge : Node
+{
+    private static GarageService? _service;
+    public string LoadError { get; private set; } = "";
+    public static string SetupsPath => ProjectSettings.GlobalizePath("user://garage_setups.json");
+
+    private GarageService Svc => _service ?? throw new InvalidOperationException("GarageBridge.Load() not called or failed");
+
+    /// <summary>Loads config/garage/ once per process (shared by every bridge). False + <see cref="LoadError"/> on failure.</summary>
+    public bool Load()
+    {
+        if (_service != null) return true;
+        try { _service = GarageService.LoadDefault(ProjectSettings.GlobalizePath("res://")); return true; }
+        catch (Exception e) { LoadError = e.Message; GD.PushError("GarageBridge: " + e.Message); return false; }
+    }
+
+    // ---------------------------------------------------------------- selections
+
+    private static GarageMode Mode(string m) => m == "open" ? GarageMode.Open : GarageMode.Cup;
+    private static string ModeName(GarageMode m) => m == GarageMode.Open ? "open" : "cup";
+
+    public static GarageSelection ToSelection(GDict d)
+    {
+        var opts = new Dictionary<string, string>();
+        if (d.TryGetValue("options", out var o))
+            foreach (var (k, v) in o.AsGodotDictionary()) opts[k.AsString()] = v.AsString();
+        return new GarageSelection(d.TryGetValue("base", out var b) ? b.AsString() : "cup_2026",
+            Mode(d.TryGetValue("mode", out var m) ? m.AsString() : "cup"), opts);
+    }
+
+    public static GDict FromSelection(GarageSelection s)
+    {
+        var o = new GDict();
+        foreach (var (k, v) in s.Options) o[k] = v;
+        return new GDict { ["base"] = s.BaseId, ["mode"] = ModeName(s.Mode), ["options"] = o };
+    }
+
+    public GDict DefaultSelection(string baseId, string mode) => FromSelection(Svc.DefaultSelection(baseId, Mode(mode)));
+
+    // ------------------------------------------------------------------- catalogue
+
+    public GArray Bases()
+    {
+        var a = new GArray();
+        foreach (var b in Svc.Bases)
+            a.Add(new GDict { ["id"] = b.Id, ["title"] = b.Title, ["modes"] = new GArray(b.Modes.Select(m => (Variant)ModeName(m))) });
+        return a;
+    }
+
+    /// <summary>Categories offered for (base, mode), each with its options and every entry's value, range, status and RR id.</summary>
+    public GArray Categories(string baseId, string mode)
+    {
+        var a = new GArray();
+        foreach (var c in Svc.CategoriesFor(baseId, Mode(mode)))
+        {
+            var opts = new GArray();
+            foreach (var o in c.Options)
+            {
+                var entries = new GArray();
+                foreach (var e in o.Entries)
+                    entries.Add(new GDict
+                    {
+                        ["key"] = e.Key, ["op"] = e.Op, ["value"] = e.Value, ["unit"] = e.Unit,
+                        ["range"] = new GArray(e.Range.Select(x => (Variant)x)), ["status"] = e.Status,
+                        ["ref"] = e.Ref ?? "", ["notes"] = e.Notes ?? "", ["estimate"] = StatusTag.IsEstimate(e.Status),
+                    });
+                opts.Add(new GDict
+                {
+                    ["id"] = o.Id, ["title"] = o.Title, ["is_default"] = o.IsDefaultOn(baseId),
+                    ["weakest"] = o.WeakestStatus, ["estimate"] = o.HasEstimates, ["caveat"] = o.Caveat ?? "",
+                    ["cup_legal"] = o.Modes.Contains(GarageMode.Cup), ["entries"] = entries,
+                });
+            }
+            a.Add(new GDict { ["id"] = c.Id, ["title"] = c.Title, ["kind"] = c.Kind, ["options"] = opts });
+        }
+        return a;
+    }
+
+    /// <summary>Id of the option in force for a category (selected, or the base default).</summary>
+    public string ActiveOption(GDict sel, string categoryId) => Svc.ActiveOption(ToSelection(sel), categoryId)?.Id ?? "";
+
+    public GArray Presets()
+    {
+        var a = new GArray();
+        foreach (var p in Svc.Presets)
+            a.Add(new GDict { ["id"] = p.Id, ["title"] = p.Title, ["notes"] = p.Notes ?? "", ["selection"] = FromSelection(p.Selection) });
+        return a;
+    }
+
+    // ---------------------------------------------------------------------- checks
+
+    /// <summary>Legality reasons (empty = legal), one plain sentence each.</summary>
+    public GArray Check(GDict sel) => new(Svc.Check(ToSelection(sel)).Select(s => (Variant)s));
+
+    public string SetupId(GDict sel)
+    {
+        try { return Svc.SetupId(ToSelection(sel)); } catch (Exception e) { return "?" + e.Message; }
+    }
+
+    /// <summary>Everything the garage screen shows for a selection. "ok" false → "errors" lists why.</summary>
+    public GDict Evaluate(GDict sel)
+    {
+        var s = ToSelection(sel);
+        var errors = Svc.Check(s);
+        var d = new GDict { ["ok"] = errors.Count == 0, ["errors"] = new GArray(errors.Select(x => (Variant)x)) };
+        if (errors.Count > 0) return d;
+        try
+        {
+            var r = Svc.Apply(s);
+            d["setup_id"] = r.SetupId;
+            d["badge"] = r.Badge;
+            d["hud_flag"] = r.HudFlag;
+            d["modified"] = r.IsModified;
+            d["estimate_count"] = r.Estimates.Count;
+            var est = new GArray();
+            foreach (var e in r.Estimates)
+                est.Add(new GDict { ["category"] = e.CategoryId, ["option"] = e.OptionId, ["title"] = e.Title, ["status"] = e.WeakestStatus, ["caveat"] = e.Caveat ?? "" });
+            d["estimates"] = est;
+            var ch = new GArray();
+            foreach (var c in r.Changes)
+                ch.Add(new GDict
+                {
+                    ["key"] = c.Key, ["unit"] = c.Unit, ["old"] = c.OldValue ?? double.NaN, ["new"] = c.NewValue ?? double.NaN,
+                    ["status"] = c.ResultStatus, ["ref"] = c.Ref ?? "", ["category"] = c.CategoryId, ["option"] = c.OptionId,
+                    ["range"] = new GArray(c.Range.Select(x => (Variant)x)), ["overlay_unit"] = c.OverlayUnit, ["op"] = c.Op,
+                });
+            d["changes"] = ch;
+            d["manifest"] = new GArray(r.ManifestLines().Select(x => (Variant)x));
+        }
+        catch (GarageRuleException e) { d["ok"] = false; d["errors"] = new GArray(e.Reasons.Select(x => (Variant)x)); }
+        catch (Exception e) { d["ok"] = false; d["errors"] = new GArray { e.Message }; }
+        return d;
+    }
+
+    /// <summary>Builds the car for <paramref name="sel"/> and gives it to the adapter (new Vehicle; caller resets the car).
+    /// Returns "" on success, else the reason.</summary>
+    public string ApplyTo(Node adapter, GDict sel)
+    {
+        if (adapter is not SimVehicleAdapter a) return "no sim adapter";
+        try
+        {
+            var r = Svc.Apply(ToSelection(sel));
+            return a.UseSpec(r.Spec) ? "" : a.LoadError;
+        }
+        catch (GarageRuleException e) { return string.Join(" ", e.Reasons); }
+        catch (Exception e) { return e.Message; }
+    }
+
+    // ---------------------------------------------------------------- named setups
+
+    /// <summary>Saved setups: name, selection, setup id when saved, and "changed" when the data behind it has changed since.</summary>
+    public GArray SavedSetups()
+    {
+        var a = new GArray();
+        try
+        {
+            foreach (var s in GarageSetupStore.LoadAll(SetupsPath))
+            {
+                string now = "";
+                try { now = Svc.SetupId(s.Selection); } catch (Exception) { now = "?"; }
+                a.Add(new GDict { ["name"] = s.Name, ["selection"] = FromSelection(s.Selection), ["setup_id"] = s.SetupIdWhenSaved, ["changed"] = now != s.SetupIdWhenSaved });
+            }
+        }
+        catch (Exception e) { GD.PushWarning("GarageBridge: setups file not read: " + e.Message); }
+        return a;
+    }
+
+    /// <summary>"" on success, else why it was refused.</summary>
+    public string SaveSetup(string name, GDict sel)
+    {
+        try { GarageSetupStore.Save(SetupsPath, name.Trim(), ToSelection(sel), Svc); return ""; }
+        catch (GarageRuleException e) { return string.Join(" ", e.Reasons); }
+        catch (Exception e) { return e.Message; }
+    }
+
+    public bool DeleteSetup(string name)
+    {
+        try { return GarageSetupStore.Delete(SetupsPath, name); } catch (Exception) { return false; }
+    }
+
+    /// <summary>Readable name for a setup id in the time-trial log: a saved setup or preset with that id, the base
+    /// default ("Cup-spec"), or the id itself.</summary>
+    public string NameForSetupId(string id)
+    {
+        if (id == "" || id == "base") return "Cup-spec (base)";
+        foreach (var b in Svc.Bases)
+            foreach (var m in b.Modes)
+                if (SetupId(FromSelection(Svc.DefaultSelection(b.Id, m))) == id) return $"{b.Title}, {ModeName(m)} (base)";
+        try
+        {
+            foreach (var s in GarageSetupStore.LoadAll(SetupsPath))
+                if (s.SetupIdWhenSaved == id) return s.Name;
+        }
+        catch (Exception) { }
+        foreach (var p in Svc.Presets)
+            if (SetupId(FromSelection(p.Selection)) == id) return p.Title;
+        return id;
+    }
+}

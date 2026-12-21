@@ -1,0 +1,58 @@
+{
+  "schema": "mx5-component/2",
+  "id": "tyres.oe_road_summer",
+  "name": "OE road summer 205/45 R17 (Potenza S001 class)",
+  "description": "OE road summer 205/45 R17 (Potenza S001 class). Tyre class from garage_tyres_and_mods.md §1 (ratios to the Cup slick).",
+  "category": "tyres",
+  "slot": "tyre",
+  "legacy_option_id": "oe_road_summer",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes the MX5-T1 peak friction (and its peak slip) of the axle(s) it is fitted to; stiffness and load sensitivity not scaled (no data).",
+    "affects": [
+      "Tyre.MuX0",
+      "Tyre.MuY0",
+      "Tyre.SlipAngleAtPeakRad",
+      "Tyre.SlipRatioAtPeak"
+    ],
+    "direction": {
+      "cup_2026": {
+        "lateral_grip": "-",
+        "longitudinal_grip": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Base tyre of the road car. Its mu is a dev placeholder until it is fitted at vehicle level to 0.95 g / 112 ft (RR-059); that fit needs its own ADR (ADR-033 item 4).",
+  "metadata": {
+    "size": "205/45 R17 84W",
+    "ref": "RR-068, RR-132"
+  }
+}

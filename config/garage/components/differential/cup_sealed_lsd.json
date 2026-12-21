@@ -1,0 +1,45 @@
+{
+  "schema": "mx5-component/2",
+  "id": "differential.cup_sealed_lsd",
+  "name": "Sealed Cup LSD (0000-02-MS14-SD)",
+  "description": "Clutch-pack LSD; preload 50 N*m, locking 0.333/0.333 ASSUMED (DB).",
+  "category": "differential",
+  "slot": "differential",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "cup",
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "As delivered: the base car's values (no change).",
+    "affects": []
+  },
+  "caveat": null,
+  "metadata": {
+    "ref": "VS"
+  }
+}

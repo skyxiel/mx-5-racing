@@ -1,0 +1,49 @@
+{
+  "schema": "mx5-component/2",
+  "id": "suspension.cup_penske_eibach",
+  "name": "Cup springs and Penske dampers",
+  "description": "Cup springs 500/300 lbf/in, Penske dampers (VERIFIED parts).",
+  "category": "suspension",
+  "slot": "springs",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "cup",
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [
+    "alignment_toe",
+    "alignment_camber_front",
+    "alignment_camber_rear"
+  ],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "As delivered: the base car's values (no change).",
+    "affects": []
+  },
+  "caveat": null,
+  "metadata": {
+    "ref": "RR-011"
+  }
+}

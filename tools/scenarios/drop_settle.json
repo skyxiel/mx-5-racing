@@ -1,0 +1,8 @@
+{
+  "name": "drop_settle",
+  "description": "T-NUM-7: car released 0.3 m above its design pose, neutral, no inputs, settles. Telemetry every substep.",
+  "duration_s": 4,
+  "initial": { "height_offset_m": 0.3, "gear": 0 },
+  "telemetry_every_substep": true,
+  "controls": [ { "t": 0 } ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "cup_spec",
+  "title": "Cup car as delivered",
+  "base": "cup_2026",
+  "mode": "cup",
+  "options": {},
+  "notes": "Base Cup car: every category at its default. Setup id equals the base id."
+}

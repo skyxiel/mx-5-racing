@@ -1,0 +1,731 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using Godot;
+using Mx5.Sim.Road;
+
+namespace Mx5Racing;
+
+/// <summary>
+/// Vale Proving Ground (PROJECT_BRIEF Stage 3): builds the whole drivable world from the world file written by
+/// <c>tools/track/build_vale_pg.py</c> (<c>track/geometry/vale_pg_v1.json</c>): terrain, every road, the banked bowl,
+/// the round pad, the time-trial course (the owner's custom circuit at its real position) with kerbs and timing gates,
+/// the garage (placeholder building, drive-in bay) and plain sheds/signs.
+///
+/// Display only. The sim reads the drive-surface heightfield (<see cref="HeightfieldGround"/>, bicubic) that the
+/// builder generated from the road data; every mesh vertex here is put on THAT surface (plus a small display lift),
+/// so what you see is what the tyres touch. Axes: ISO (x east, y north, z up) → Godot (−y, z, −x).
+///
+/// Hooks for later sessions (documented in docs/PROGRESS.md, Stage 3):
+///  - signal <c>GarageEntered</c> / <c>GarageExited</c>: car centre enters / leaves the marked drive-in bay in front of
+///    the workshop door. drive_test.gd connects them to a stub (HUD message). The garage UI is built later.
+///  - signal <c>TimeTrialStartEntered</c>: car centre enters the yellow start box 40–70 m before the course's line.
+///  - <see cref="UpdateTriggers"/> must be called once per physics tick with the car position (Godot frame).
+///  - <see cref="SpawnGarage"/>, <see cref="SpawnTimeTrial"/>, <see cref="SpawnBowl"/>: ground point + yaw.
+/// </summary>
+public partial class ValeWorld : Node3D
+{
+    [Signal] public delegate void GarageEnteredEventHandler();
+    [Signal] public delegate void GarageExitedEventHandler();
+    [Signal] public delegate void TimeTrialStartEnteredEventHandler();
+
+    // Display lifts above the drive surface [m] (avoid z-fighting; included in the self-test's mesh/sim check).
+    private const float LiftDirt = 0.02f, LiftAsphalt = 0.03f, LiftConcrete = 0.035f, LiftCourse = 0.045f, LiftPaint = 0.055f;
+    private const float TerrainSink = 0.12f;          // display terrain under/near roads sits this far below
+    private const int ChunkCells = 64;                 // terrain chunk = 64 cells of 2 m = 128 m
+    private const float NearLodEnd = 650f;             // 2 m terrain within this, 8 m beyond
+
+    public string LoadError { get; private set; } = "";
+    public string Attribution { get; private set; } = "";
+    public HeightfieldGround? Field { get; private set; }
+    public int RoadCount { get; private set; }
+    public int TriangleCount { get; private set; }
+    public int TerrainTriangleCount { get; private set; }
+    public double CourseLengthM { get; private set; }
+    public string CourseCsv { get; private set; } = "";
+    public string CourseJson { get; private set; } = "";
+    public string GroundJson { get; private set; } = "";
+    public bool InGarageBay { get; private set; }
+    public bool InStartBox { get; private set; }
+
+    private Godot.Collections.Dictionary _world = new();
+    private Vector2 _bayC, _bayU; private float _bayHw, _bayHd;          // ISO: centre, unit along door normal
+    private Vector2 _boxC, _boxU; private float _boxHl, _boxHw;
+    private Vector2 _spawnXy; private float _spawnYaw;
+    private Vector2 _ttStartXy; private float _ttStartYaw;
+    private readonly List<Vector3> _tris = new();                       // road-type triangles (Godot) for MeshHeightAt
+    private readonly Dictionary<long, List<int>> _triHash = new();
+    private const float HashCell = 8f;
+
+    private static Vector3 G(double x, double y, double z) => new((float)-y, (float)z, (float)-x);
+
+    private float H(double x, double y) => (float)Field!.HeightAt(x, y);
+
+    private Vector3 N(double x, double y)
+    {
+        var (_, gx, gy) = Field!.Eval(x, y);
+        return new Vector3((float)gy, 1f, (float)gx).Normalized(); // ISO (−gx, −gy, 1) → Godot (−nY, nZ, −nX)
+    }
+
+    // ------------------------------------------------------------------------------------------------ build --
+
+    public bool Build(string worldJsonPath)
+    {
+        if (!BuildBegin(worldJsonPath)) return false;
+        while (BuildStep() != "") { }
+        return LoadError == "";
+    }
+
+    // >>> ui-menus (godot-developer, 2026-12-19): the same build split into steps so the loading screen can show progress.
+    private int _step = -1;
+    private static readonly string[] StepNames = ["Terrain", "Roads", "Bowl", "Round pad", "Time-trial course", "Garage", "Buildings", "Signs"];
+    /// <summary>Number of <see cref="BuildStep"/> calls after <see cref="BuildBegin"/>.</summary>
+    public int BuildStepCount => StepNames.Length;
+    /// <summary>Name of the step the next <see cref="BuildStep"/> call will run ("" when done).</summary>
+    public string NextStepName => _step >= 0 && _step < StepNames.Length ? StepNames[_step] : "";
+
+    /// <summary>Reads the world file and the drive-surface heightfield (cached: preload it on a thread to hide the ~4 s read).</summary>
+    public bool BuildBegin(string worldJsonPath)
+    {
+        try
+        {
+            _world = Json.ParseString(Godot.FileAccess.GetFileAsString(worldJsonPath)).AsGodotDictionary();
+            string root = "res://";
+            GroundJson = root + (string)_world["ground"];
+            Field = SimVehicleAdapter.LoadHeightfield(GroundJson);
+            var attr = _world["attribution"].AsGodotArray();
+            Attribution = string.Join(" ", attr);
+            var tt = (Godot.Collections.Dictionary)_world["time_trial"];
+            CourseCsv = root + (string)tt["csv"];
+            CourseJson = root + (string)tt["json"];
+            CourseLengthM = (double)tt["length_m"];
+            _step = 0;
+            return true;
+        }
+        catch (Exception e)
+        {
+            LoadError = e.Message + "\n" + e.StackTrace;
+            GD.PushError("ValeWorld: " + e.Message);
+            _step = -1;
+            return false;
+        }
+    }
+
+    /// <summary>Runs the next build step; returns its name, or "" when there is nothing left (or it failed: see LoadError).</summary>
+    public string BuildStep()
+    {
+        if (_step < 0 || _step >= StepNames.Length) return "";
+        string name = StepNames[_step];
+        try
+        {
+            switch (_step)
+            {
+                case 0: BuildTerrain(); break;
+                case 1: BuildRoads("res://" + (string)_world["roads_csv"]); break;
+                case 2: BuildBowl(); break;
+                case 3: BuildPad(); break;
+                case 4: BuildCourse((Godot.Collections.Dictionary)_world["time_trial"]); break;
+                case 5: BuildGarage(); break;
+                case 6: BuildBuildings(); break;
+                case 7: BuildSigns(); break;
+            }
+            _step++;
+            return name;
+        }
+        catch (Exception e)
+        {
+            LoadError = e.Message + "\n" + e.StackTrace;
+            GD.PushError("ValeWorld: " + e.Message);
+            _step = -1;
+            return "";
+        }
+    }
+
+    /// <summary>The world file as parsed (roads, junctions, routes, signs, garage...) for the minimap, teleports and scenery.</summary>
+    public Godot.Collections.Dictionary WorldData() => _world;
+    // <<< ui-menus
+
+    /// <summary>Simple mesh accumulator (vertex colour, own normals).</summary>
+    private sealed class MeshAcc
+    {
+        public readonly List<Vector3> V = new(), Nn = new();
+        public readonly List<Color> C = new();
+        public readonly List<int> I = new();
+        public int Tris => I.Count / 3;
+
+        /// <summary>Grid of rows × cols vertices (row-major); quads between neighbours.</summary>
+        public void Grid(Vector3[] v, Vector3[] n, Color[] c, int rows, int cols, bool[]? quadMask = null)
+        {
+            int b = V.Count;
+            V.AddRange(v); Nn.AddRange(n); C.AddRange(c);
+            // Godot front faces are clockwise seen from the front, i.e. (p1−p0)×(p2−p0) points AWAY from the
+            // viewer. Pick the order per grid so the front face is the side the vertex normals point to
+            // (otherwise the back face is drawn, lit with the flipped normal, and looks dark).
+            bool flip = false;
+            if (rows > 1 && cols > 1)
+            {
+                var g = (v[1] - v[0]).Cross(v[cols + 1] - v[0]);
+                flip = g.Dot(n[0]) > 0;
+            }
+            for (int r = 0; r + 1 < rows; r++)
+                for (int k = 0; k + 1 < cols; k++)
+                {
+                    if (quadMask != null && !quadMask[r * (cols - 1) + k]) continue;
+                    int a = b + r * cols + k, bb = a + 1, cc = a + cols, d = cc + 1;
+                    if (flip) { I.Add(a); I.Add(d); I.Add(bb); I.Add(a); I.Add(cc); I.Add(d); }
+                    else { I.Add(a); I.Add(bb); I.Add(d); I.Add(a); I.Add(d); I.Add(cc); }
+                }
+        }
+
+        public MeshInstance3D? Instance(string name, Material mat)
+        {
+            if (I.Count == 0) return null;
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex] = V.ToArray();
+            arrays[(int)Mesh.ArrayType.Normal] = Nn.ToArray();
+            arrays[(int)Mesh.ArrayType.Color] = C.ToArray();
+            arrays[(int)Mesh.ArrayType.Index] = I.ToArray();
+            var m = new ArrayMesh();
+            m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+            return new MeshInstance3D { Name = name, Mesh = m, MaterialOverride = mat };
+        }
+    }
+
+    private static StandardMaterial3D VertexMat(float rough = 0.9f) => new()
+    {
+        VertexColorUseAsAlbedo = true,
+        CullMode = BaseMaterial3D.CullModeEnum.Disabled,
+        Roughness = rough,
+        MetallicSpecular = 0.12f,   // low: asphalt/grass must not mirror the sky at grazing angles
+    };
+
+    private readonly StandardMaterial3D _roadMat = VertexMat(0.85f);
+
+    private void AddMesh(MeshAcc acc, string name, Material mat, Node parent, bool roadSurface, bool terrain = false)
+    {
+        var mi = acc.Instance(name, mat);
+        if (mi == null) return;
+        parent.AddChild(mi);
+        TriangleCount += acc.Tris;
+        if (terrain) TerrainTriangleCount += acc.Tris;
+        if (!roadSurface) return;
+        for (int t = 0; t < acc.I.Count; t += 3)
+        {
+            int id = _tris.Count / 3;
+            Vector3 a = acc.V[acc.I[t]], b = acc.V[acc.I[t + 1]], c = acc.V[acc.I[t + 2]];
+            _tris.Add(a); _tris.Add(b); _tris.Add(c);
+            int x0 = (int)Math.Floor(Math.Min(a.X, Math.Min(b.X, c.X)) / HashCell), x1 = (int)Math.Floor(Math.Max(a.X, Math.Max(b.X, c.X)) / HashCell);
+            int z0 = (int)Math.Floor(Math.Min(a.Z, Math.Min(b.Z, c.Z)) / HashCell), z1 = (int)Math.Floor(Math.Max(a.Z, Math.Max(b.Z, c.Z)) / HashCell);
+            for (int i = x0; i <= x1; i++)
+                for (int k = z0; k <= z1; k++)
+                {
+                    long key = ((long)i << 32) ^ (uint)k;
+                    if (!_triHash.TryGetValue(key, out var l)) _triHash[key] = l = new List<int>();
+                    l.Add(id);
+                }
+        }
+    }
+
+    /// <summary>Height (Godot Y) of the topmost road-type mesh triangle under a Godot point; NaN if none.</summary>
+    public float MeshHeightAt(Vector3 p)
+    {
+        long key = ((long)(int)Math.Floor(p.X / HashCell) << 32) ^ (uint)(int)Math.Floor(p.Z / HashCell);
+        if (!_triHash.TryGetValue(key, out var l)) return float.NaN;
+        float best = float.NaN;
+        foreach (int id in l)
+        {
+            Vector3 a = _tris[3 * id], b = _tris[3 * id + 1], c = _tris[3 * id + 2];
+            float v0x = b.X - a.X, v0z = b.Z - a.Z, v1x = c.X - a.X, v1z = c.Z - a.Z, v2x = p.X - a.X, v2z = p.Z - a.Z;
+            float den = v0x * v1z - v1x * v0z;
+            if (Math.Abs(den) < 1e-9f) continue;
+            float u = (v2x * v1z - v1x * v2z) / den, v = (v0x * v2z - v2x * v0z) / den;
+            if (u < -1e-5f || v < -1e-5f || u + v > 1 + 1e-5f) continue;
+            float y = a.Y + u * (b.Y - a.Y) + v * (c.Y - a.Y);
+            if (float.IsNaN(best) || y > best) best = y;
+        }
+        return best;
+    }
+
+    // ---------------------------------------------------------------------------------------------- terrain --
+
+    private void BuildTerrain()
+    {
+        var f = Field!;
+        var node = new Node3D { Name = "Terrain" };
+        AddChild(node);
+        var mat = VertexMat(1.0f);
+        int step = 2;                                       // 2 m display grid from the 1 m drive surface
+        int nxd = (f.Nx - 1) / step + 1, nyd = (f.Ny - 1) / step + 1;
+        // Road proximity on the display grid: sink the display ground under and next to roads.
+        bool NearRoad(int ix1, int iy1)
+        {
+            for (int dy = -2; dy <= 2; dy++)
+                for (int dx = -2; dx <= 2; dx++)
+                {
+                    double x = f.X0 + (ix1 + dx) * f.CellM, y = f.Y0 + (iy1 + dy) * f.CellM;
+                    if (f.RawSurfaceAt(x, y) != HeightfieldGround.GrassId) return true;
+                }
+            return false;
+        }
+        for (int cy = 0; cy < nyd - 1; cy += ChunkCells)
+            for (int cx = 0; cx < nxd - 1; cx += ChunkCells)
+                foreach (var (lod, s, begin, end) in new[] { (0, 1, 0f, NearLodEnd), (1, 4, NearLodEnd, 0f) })
+                {
+                    int cols = Math.Min(ChunkCells, nxd - 1 - cx) / s + 1, rows = Math.Min(ChunkCells, nyd - 1 - cy) / s + 1;
+                    var v = new Vector3[rows * cols]; var n = new Vector3[rows * cols]; var c = new Color[rows * cols];
+                    for (int r = 0; r < rows; r++)
+                        for (int k = 0; k < cols; k++)
+                        {
+                            int ix1 = (cx + k * s) * step, iy1 = (cy + r * s) * step;
+                            double x = f.X0 + ix1 * f.CellM, y = f.Y0 + iy1 * f.CellM;
+                            float h = H(x, y);
+                            bool road = lod == 0 && NearRoad(ix1, iy1);
+                            if (road) h -= TerrainSink;
+                            if (lod == 1) h -= 0.3f;                // far LOD slightly lower: never pokes through roads
+                            var nn = N(x, y);
+                            float steep = Mathf.Clamp((1 - nn.Y) * 6f, 0, 1);
+                            int idx = r * cols + k;
+                            v[idx] = G(x, y, h); n[idx] = nn;
+                            c[idx] = new Color(0.36f, 0.52f, 0.25f).Lerp(new Color(0.55f, 0.47f, 0.33f), steep);
+                        }
+                    var acc = new MeshAcc();
+                    acc.Grid(v, n, c, rows, cols);
+                    // skirts on the chunk edges hide LOD cracks
+                    void Skirt(IEnumerable<int> ids)
+                    {
+                        var list = new List<int>(ids);
+                        var sv = new Vector3[list.Count * 2]; var sn = new Vector3[list.Count * 2]; var sc = new Color[list.Count * 2];
+                        for (int q = 0; q < list.Count; q++)
+                        {
+                            sv[q] = v[list[q]]; sv[list.Count + q] = v[list[q]] - new Vector3(0, 3f, 0);
+                            sn[q] = sn[list.Count + q] = n[list[q]];
+                            sc[q] = sc[list.Count + q] = c[list[q]];
+                        }
+                        acc.Grid(sv, sn, sc, 2, list.Count);
+                    }
+                    Skirt(Range(0, cols, 1));
+                    Skirt(Range((rows - 1) * cols, cols, 1));
+                    Skirt(Range(0, rows, cols));
+                    Skirt(Range(cols - 1, rows, cols));
+                    var mi = acc.Instance($"Chunk_{cx}_{cy}_L{lod}", mat);
+                    if (mi == null) continue;
+                    mi.VisibilityRangeBegin = begin;
+                    mi.VisibilityRangeEnd = end;
+                    mi.CastShadow = lod == 0 ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
+                    node.AddChild(mi);
+                    if (lod == 0) { TerrainTriangleCount += acc.Tris; TriangleCount += acc.Tris; }
+                }
+    }
+
+    private static IEnumerable<int> Range(int start, int count, int stride)
+    {
+        for (int i = 0; i < count; i++) yield return start + i * stride;
+    }
+
+    // ------------------------------------------------------------------------------------------------ roads --
+
+    private static Color SurfaceColour(string s) => s switch
+    {
+        "concrete" => new Color(0.56f, 0.56f, 0.53f),
+        "dirt" or "gravel" => new Color(0.46f, 0.37f, 0.25f),
+        _ => new Color(0.21f, 0.21f, 0.23f),
+    };
+
+    private static float SurfaceLift(string s) => s switch
+    {
+        "concrete" => LiftConcrete,
+        "dirt" or "gravel" => LiftDirt,
+        _ => LiftAsphalt,
+    };
+
+    /// <summary>Ribbon draped on the drive surface. pts: ISO centre line; hwL/hwR half widths; lateral spacing ~2.5 m.</summary>
+    private void Ribbon(MeshAcc acc, IList<Vector2> pts, IList<float> hwL, IList<float> hwR, float lift, Func<int, Color> colour, bool closed,
+        float e0Frac = -1, float e1Frac = 1, bool[]? mask = null, float maxLat = 2.5f)
+    {
+        int n = pts.Count;
+        int rows = closed ? n + 1 : n;
+        float wmax = 0;
+        for (int i = 0; i < n; i++) wmax = Math.Max(wmax, hwL[i] + hwR[i]);
+        int cols = Math.Max(2, (int)Math.Ceiling(wmax * (e1Frac - e0Frac) / 2 / maxLat) + 1);
+        var v = new Vector3[rows * cols]; var nn = new Vector3[rows * cols]; var c = new Color[rows * cols];
+        for (int r = 0; r < rows; r++)
+        {
+            int i = r % n;
+            Vector2 a = pts[closed ? (i - 1 + n) % n : Math.Max(0, i - 1)], b = pts[closed ? (i + 1) % n : Math.Min(n - 1, i + 1)];
+            Vector2 t = (b - a).Normalized();
+            Vector2 left = new(-t.Y, t.X);
+            for (int k = 0; k < cols; k++)
+            {
+                float fr = e0Frac + (e1Frac - e0Frac) * k / (cols - 1);      // −1 right edge … +1 left edge
+                float e = fr >= 0 ? fr * hwL[i] : fr * hwR[i];
+                Vector2 p = pts[i] + left * e;
+                int idx = r * cols + k;
+                v[idx] = G(p.X, p.Y, H(p.X, p.Y) + lift);
+                nn[idx] = N(p.X, p.Y);
+                c[idx] = colour(i);
+            }
+        }
+        bool[]? qm = null;
+        if (mask != null)
+        {
+            qm = new bool[(rows - 1) * (cols - 1)];
+            for (int r = 0; r + 1 < rows; r++)
+                for (int k = 0; k + 1 < cols; k++) qm[r * (cols - 1) + k] = mask[r % n] && mask[(r + 1) % n];
+        }
+        acc.Grid(v, nn, c, rows, cols, qm);
+    }
+
+    private void BuildRoads(string csvPath)
+    {
+        var node = new Node3D { Name = "Roads" };
+        AddChild(node);
+        var lines = Godot.FileAccess.GetFileAsString(csvPath).Split('\n');
+        var byId = new Dictionary<string, (List<Vector2> P, List<float> W, string Surf)>();
+        var order = new List<string>();
+        for (int k = 1; k < lines.Length; k++)
+        {
+            var f = lines[k].Trim().Split(',');
+            if (f.Length < 9) continue;
+            if (!byId.TryGetValue(f[0], out var r)) { byId[f[0]] = r = (new List<Vector2>(), new List<float>(), f[8]); order.Add(f[0]); }
+            r.P.Add(new Vector2(P(f[2]), P(f[3])));
+            r.W.Add(P(f[5]));
+        }
+        var bowlIds = new HashSet<string>();
+        foreach (Godot.Collections.Dictionary m in _world["roads"].AsGodotArray())
+            if ((string)m["group"] == "bowl") bowlIds.Add((string)m["id"]);
+        foreach (var id in order)
+        {
+            if (bowlIds.Contains(id)) continue;   // the bowl annulus is built from its cross-section
+            var (pts, w, surf) = byId[id];
+            if (pts.Count < 2) continue;
+            var acc = new MeshAcc();
+            var col = SurfaceColour(surf);
+            Ribbon(acc, pts, w, w, SurfaceLift(surf), _ => col, false);
+            AddMesh(acc, "Road_" + id, _roadMat, node, true);
+            RoadCount++;
+        }
+    }
+
+    private static float P(string s) => float.Parse(s, CultureInfo.InvariantCulture);
+
+    private void BuildBowl()
+    {
+        var b = (Godot.Collections.Dictionary)_world["bowl"];
+        double ri = (double)b["inner_radius_m"], ro = (double)b["outer_radius_m"];
+        int na = 720, nr = 14;
+        var v = new Vector3[(na + 1) * nr]; var n = new Vector3[v.Length]; var c = new Color[v.Length];
+        for (int a = 0; a <= na; a++)
+        {
+            double th = 2 * Math.PI * a / na;
+            for (int k = 0; k < nr; k++)
+            {
+                double r = ri + (ro - ri) * k / (nr - 1);
+                double x = r * Math.Cos(th), y = r * Math.Sin(th);
+                int idx = a * nr + k;
+                v[idx] = G(x, y, H(x, y) + LiftAsphalt);
+                n[idx] = N(x, y);
+                c[idx] = new Color(0.23f, 0.23f, 0.25f);
+            }
+        }
+        var acc = new MeshAcc();
+        acc.Grid(v, n, c, na + 1, nr);
+        AddMesh(acc, "Bowl", _roadMat, this, true);
+        // Lane lines: dashed white (6 m dash, 6 m gap).
+        var lines = new MeshAcc();
+        foreach (var lr in b["lane_line_radii_m"].AsGodotArray())
+        {
+            double r0 = (double)lr;
+            int nd = (int)(2 * Math.PI * r0 / 12);
+            for (int d = 0; d < nd; d++)
+            {
+                double t0 = d * 2 * Math.PI / nd, t1 = t0 + 6 / r0;
+                var pv = new Vector3[4]; var pn = new Vector3[4]; var pc = new Color[4];
+                int q = 0;
+                foreach (double th in new[] { t0, t1 })
+                    foreach (double rr in new[] { r0 - 0.08, r0 + 0.08 })
+                    {
+                        double x = rr * Math.Cos(th), y = rr * Math.Sin(th);
+                        pv[q] = G(x, y, H(x, y) + LiftPaint); pn[q] = N(x, y); pc[q] = new Color(0.92f, 0.92f, 0.9f); q++;
+                    }
+                lines.Grid(pv, pn, pc, 2, 2);
+            }
+        }
+        AddMesh(lines, "BowlLaneLines", VertexMat(0.6f), this, false);
+    }
+
+    private void BuildPad()
+    {
+        var p = (Godot.Collections.Dictionary)_world["pad"];
+        var cxy = p["centre_xy"].AsGodotArray();
+        double cx = (double)cxy[0], cy = (double)cxy[1], R = (double)p["radius_m"];
+        int nr = 18, na = 96;
+        var v = new Vector3[nr * (na + 1)]; var n = new Vector3[v.Length]; var c = new Color[v.Length];
+        for (int k = 0; k < nr; k++)
+            for (int a = 0; a <= na; a++)
+            {
+                double r = R * k / (nr - 1), th = 2 * Math.PI * a / na;
+                double x = cx + r * Math.Cos(th), y = cy + r * Math.Sin(th);
+                int idx = k * (na + 1) + a;
+                v[idx] = G(x, y, H(x, y) + LiftConcrete); n[idx] = N(x, y);
+                c[idx] = SurfaceColour("concrete") * (k % 4 == 3 ? 0.9f : 1f);
+            }
+        var acc = new MeshAcc();
+        acc.Grid(v, n, c, nr, na + 1);
+        AddMesh(acc, "RoundPad", _roadMat, this, true);
+    }
+
+    // ------------------------------------------------------------------------------------------ time trial --
+
+    private void BuildCourse(Godot.Collections.Dictionary tt)
+    {
+        var node = new Node3D { Name = "TimeTrialCourse" };
+        AddChild(node);
+        var lines = Godot.FileAccess.GetFileAsString(CourseCsv).Split('\n');
+        var pts = new List<Vector2>(); var wl = new List<float>(); var wr = new List<float>(); var kerb = new List<bool>(); var s = new List<float>();
+        for (int k = 1; k < lines.Length; k++)
+        {
+            var f = lines[k].Trim().Split(',');
+            if (f.Length < 8) continue;
+            s.Add(P(f[0])); pts.Add(new Vector2(P(f[1]), P(f[2]))); wl.Add(P(f[4])); wr.Add(P(f[5])); kerb.Add(f[7] == "1");
+        }
+        int n = pts.Count;
+        var road = new MeshAcc();
+        Ribbon(road, pts, wl, wr, LiftCourse, _ => new Color(0.19f, 0.19f, 0.21f), true);
+        AddMesh(road, "CourseRoad", _roadMat, node, true);
+        // Edge lines and kerbs
+        var paint = new MeshAcc();
+        Ribbon(paint, Offset(pts, wl, -0.35f, true), Fill(n, 0.1f), Fill(n, 0.1f), LiftPaint, _ => new Color(0.92f, 0.92f, 0.9f), true);
+        Ribbon(paint, Offset(pts, wr, -0.35f, false), Fill(n, 0.1f), Fill(n, 0.1f), LiftPaint, _ => new Color(0.92f, 0.92f, 0.9f), true);
+        var km = kerb.ToArray();
+        Func<int, Color> kc = i => (i / 2) % 2 == 0 ? new Color(0.85f, 0.1f, 0.1f) : new Color(0.95f, 0.95f, 0.95f);
+        Ribbon(paint, Offset(pts, wl, 0.45f, true), Fill(n, 0.45f), Fill(n, 0.45f), LiftPaint, kc, true, mask: km);
+        Ribbon(paint, Offset(pts, wr, 0.45f, false), Fill(n, 0.45f), Fill(n, 0.45f), LiftPaint, kc, true, mask: km);
+        // start/finish (white), sector lines (yellow), start box outline (yellow)
+        double L = CourseLengthM;
+        void CrossLine(double st, Color col, float len)
+        {
+            int i = Index(s, st);
+            var seg = new List<Vector2> { pts[i], pts[(i + 1) % n] };
+            var dir = (pts[(i + 1) % n] - pts[i]).Normalized();
+            seg[1] = pts[i] + dir * len;
+            Ribbon(paint, seg, new List<float> { wl[i], wl[i] }, new List<float> { wr[i], wr[i] }, LiftPaint, _ => col, false);
+        }
+        CrossLine(0, new Color(1, 1, 1), 1.0f);
+        var sectors = tt["sector_start_s_m"].AsGodotArray();
+        for (int k = 1; k < sectors.Count; k++) CrossLine((double)sectors[k], new Color(1f, 0.85f, 0.1f), 0.6f);
+        var box = tt["start_box_s_m"].AsGodotArray();
+        double b0 = (double)box[0], b1 = (double)box[1];
+        CrossLine(b0, new Color(1f, 0.85f, 0.1f), 0.4f);
+        CrossLine(b1, new Color(1f, 0.85f, 0.1f), 0.4f);
+        var boxMask = new bool[n];
+        for (int i = 0; i < n; i++) boxMask[i] = s[i] >= b0 && s[i] <= b1;
+        Ribbon(paint, Offset(pts, wl, -0.8f, true), Fill(n, 0.15f), Fill(n, 0.15f), LiftPaint + 0.002f, _ => new Color(1f, 0.85f, 0.1f), true, mask: boxMask);
+        Ribbon(paint, Offset(pts, wr, -0.8f, false), Fill(n, 0.15f), Fill(n, 0.15f), LiftPaint + 0.002f, _ => new Color(1f, 0.85f, 0.1f), true, mask: boxMask);
+        AddMesh(paint, "CoursePaint", VertexMat(0.6f), node, false);
+
+        // Gate posts with labels
+        void Gate(double st, string text, Color col)
+        {
+            int i = Index(s, st);
+            var dir = (pts[(i + 1) % n] - pts[i]).Normalized();
+            var left = new Vector2(-dir.Y, dir.X);
+            foreach (var side in new[] { 1f, -1f })
+            {
+                var p = pts[i] + left * side * ((side > 0 ? wl[i] : wr[i]) + 2.0f);
+                var post = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.3f, 4f, 0.3f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = col } };
+                post.Position = G(p.X, p.Y, H(p.X, p.Y) + 2f);
+                node.AddChild(post);
+            }
+            var lab = new Label3D { Text = text, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.01f, FontSize = 96, OutlineSize = 16, Modulate = col };
+            lab.Position = G(pts[i].X, pts[i].Y, H(pts[i].X, pts[i].Y) + 5.5f);
+            node.AddChild(lab);
+        }
+        Gate(0, "START / FINISH", new Color(1, 1, 1));
+        for (int k = 1; k < sectors.Count; k++) Gate((double)sectors[k], $"S{k + 1}", new Color(1f, 0.85f, 0.1f));
+        Gate(0.5 * (b0 + b1), "TIME TRIAL START", new Color(1f, 0.85f, 0.1f));
+
+        int im = Index(s, 0.5 * (b0 + b1));
+        _boxC = pts[im];
+        _boxU = (pts[(im + 1) % n] - pts[(im - 1 + n) % n]).Normalized();
+        _boxHl = (float)(0.5 * (b1 - b0)); _boxHw = wl[im];
+        int i0 = Index(s, b0 + 6);   // inside the box: arms the time trial at once
+        _ttStartXy = pts[i0];
+        var d0 = pts[(i0 + 1) % n] - pts[i0];
+        _ttStartYaw = Mathf.Atan2(d0.Y, d0.X);
+    }
+
+    private static List<float> Fill(int n, float v) { var l = new List<float>(n); for (int i = 0; i < n; i++) l.Add(v); return l; }
+
+    private static int Index(List<float> s, double st)
+    {
+        int best = 0;
+        for (int i = 0; i < s.Count; i++) if (Math.Abs(s[i] - st) < Math.Abs(s[best] - st)) best = i;
+        return best;
+    }
+
+    /// <summary>Points offset sideways from the centre line to (edge + extra), left or right.</summary>
+    private static List<Vector2> Offset(List<Vector2> pts, List<float> hw, float extra, bool left)
+    {
+        int n = pts.Count;
+        var o = new List<Vector2>(n);
+        for (int i = 0; i < n; i++)
+        {
+            var t = (pts[(i + 1) % n] - pts[(i - 1 + n) % n]).Normalized();
+            var l = new Vector2(-t.Y, t.X);
+            o.Add(pts[i] + l * (left ? 1 : -1) * (hw[i] + extra));
+        }
+        return o;
+    }
+
+    // ------------------------------------------------------------------------------------- garage, sheds --
+
+    private static Vector2 V2(Variant v) { var a = v.AsGodotArray(); return new Vector2((float)(double)a[0], (float)(double)a[1]); }
+
+    private void BuildGarage()
+    {
+        var g = (Godot.Collections.Dictionary)_world["garage"];
+        var node = new Node3D { Name = "Garage" };
+        AddChild(node);
+        Vector2 c = V2(g["centre_xy"]);
+        float yaw = (float)(double)g["yaw_rad"];
+        float len = (float)(double)g["length_m"], dep = (float)(double)g["depth_m"], hgt = (float)(double)g["height_m"];
+        float floor = (float)(double)g["floor_z_m"];
+        Vector2 ds = V2(g["door_side_xy"]), door = V2(g["door_centre_xy"]);
+        // Building: long axis along yaw. Godot box: local −Z = ISO heading (yaw), so length goes on Z.
+        var wall = new StandardMaterial3D { AlbedoColor = new Color(0.62f, 0.64f, 0.66f), Roughness = 0.8f };
+        var bld = new MeshInstance3D { Name = "Workshop", Mesh = new BoxMesh { Size = new Vector3(dep, hgt + 3f, len) }, MaterialOverride = wall };
+        bld.Position = G(c.X, c.Y, floor + (hgt + 3f) / 2 - 3f);
+        bld.Rotation = new Vector3(0, yaw, 0);
+        node.AddChild(bld);
+        // Door (dark panel) on the door side
+        float dyaw = Mathf.Atan2(ds.Y, ds.X);
+        var dm = new MeshInstance3D { Name = "Door", Mesh = new BoxMesh { Size = new Vector3(9f, 5.5f, 0.3f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.12f, 0.13f, 0.15f) } };
+        dm.Position = G(door.X + ds.X * 0.1f, door.Y + ds.Y * 0.1f, floor + 2.75f);
+        dm.Rotation = new Vector3(0, dyaw, 0);
+        node.AddChild(dm);
+        var lab = new Label3D { Text = "VALE WORKSHOP", PixelSize = 0.03f, FontSize = 96, OutlineSize = 12, Modulate = new Color(0.95f, 0.95f, 0.95f) };
+        lab.Position = G(door.X + ds.X * 0.4f, door.Y + ds.Y * 0.4f, floor + 7f);
+        lab.Rotation = new Vector3(0, dyaw + Mathf.Pi, 0);
+        node.AddChild(lab);
+        // Apron (concrete) and the marked bay
+        var ap = (Godot.Collections.Dictionary)g["apron"];
+        Vector2 ac = V2(ap["centre_xy"]);
+        float ahl = (float)(double)ap["half_length_m"], ahd = (float)(double)ap["half_depth_m"];
+        Vector2 u = new(Mathf.Cos(yaw), Mathf.Sin(yaw));      // along the building (apron length)
+        var apron = new MeshAcc();
+        Rect(apron, ac, u, ahl, ahd, LiftConcrete, SurfaceColour("concrete"), 2f);
+        AddMesh(apron, "Apron", _roadMat, node, true);
+        var bay = (Godot.Collections.Dictionary)g["bay"];
+        _bayC = V2(bay["centre_xy"]); _bayU = ds.Normalized();
+        _bayHw = (float)(double)bay["half_width_m"]; _bayHd = (float)(double)bay["half_depth_m"];
+        var paint = new MeshAcc();
+        var yel = new Color(1f, 0.85f, 0.1f);
+        Vector2 across = new(-_bayU.Y, _bayU.X);
+        Rect(paint, _bayC + across * _bayHw, _bayU, 0.08f, _bayHd, LiftPaint, yel, 2f, swap: true);
+        Rect(paint, _bayC - across * _bayHw, _bayU, 0.08f, _bayHd, LiftPaint, yel, 2f, swap: true);
+        Rect(paint, _bayC + _bayU * _bayHd, across, _bayHw, 0.08f, LiftPaint, yel, 2f);
+        AddMesh(paint, "BayMarking", VertexMat(0.6f), node, false);
+        var bl = new Label3D { Text = "GARAGE BAY", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.015f, FontSize = 80, OutlineSize = 12, Modulate = yel };
+        bl.Position = G(_bayC.X, _bayC.Y, H(_bayC.X, _bayC.Y) + 3f);
+        node.AddChild(bl);
+        var sp = (Godot.Collections.Dictionary)_world["spawn"];
+        _spawnXy = V2(sp["xy"]);
+        _spawnYaw = (float)(double)sp["yaw_rad"];
+    }
+
+    /// <summary>Oriented rectangle draped on the surface: half extents hl along u, hd across (swap: hl across, hd along).</summary>
+    private void Rect(MeshAcc acc, Vector2 c, Vector2 u, float hl, float hd, float lift, Color col, float spacing, bool swap = false)
+    {
+        Vector2 a = swap ? new Vector2(-u.Y, u.X) : u, b = swap ? u : new Vector2(-u.Y, u.X);
+        int nl = Math.Max(2, (int)Math.Ceiling(2 * hl / spacing) + 1), nd = Math.Max(2, (int)Math.Ceiling(2 * hd / spacing) + 1);
+        var v = new Vector3[nl * nd]; var n = new Vector3[v.Length]; var cc = new Color[v.Length];
+        for (int r = 0; r < nd; r++)
+            for (int k = 0; k < nl; k++)
+            {
+                var p = c + a * (-hl + 2 * hl * k / (nl - 1)) + b * (-hd + 2 * hd * r / (nd - 1));
+                int i = r * nl + k;
+                v[i] = G(p.X, p.Y, H(p.X, p.Y) + lift); n[i] = N(p.X, p.Y); cc[i] = col;
+            }
+        acc.Grid(v, n, cc, nd, nl);
+    }
+
+    private void BuildBuildings()
+    {
+        var node = new Node3D { Name = "Sheds" };
+        AddChild(node);
+        var mat = new StandardMaterial3D { AlbedoColor = new Color(0.55f, 0.57f, 0.55f), Roughness = 0.9f };
+        foreach (Godot.Collections.Dictionary b in _world["buildings"].AsGodotArray())
+        {
+            Vector2 c = V2(b["centre_xy"]);
+            float yaw = (float)(double)b["yaw_rad"], l = (float)(double)b["length_m"], w = (float)(double)b["width_m"];
+            Vector2 u = new(Mathf.Cos(yaw), Mathf.Sin(yaw)), v = new(-u.Y, u.X);
+            float lo = float.MaxValue, hi = float.MinValue;
+            foreach (var p in new[] { c + u * l / 2 + v * w / 2, c + u * l / 2 - v * w / 2, c - u * l / 2 + v * w / 2, c - u * l / 2 - v * w / 2, c })
+            { float h = H(p.X, p.Y); lo = Math.Min(lo, h); hi = Math.Max(hi, h); }
+            float height = 6f + (hi - lo) + 1f;
+            var mi = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(w, height, l) }, MaterialOverride = mat };
+            mi.Position = G(c.X, c.Y, lo - 1f + height / 2);
+            mi.Rotation = new Vector3(0, yaw, 0);
+            node.AddChild(mi);
+            TriangleCount += 12;
+        }
+    }
+
+    private void BuildSigns()
+    {
+        var node = new Node3D { Name = "Signs" };
+        AddChild(node);
+        var postMat = new StandardMaterial3D { AlbedoColor = new Color(0.3f, 0.3f, 0.32f) };
+        foreach (Godot.Collections.Dictionary s in _world["signs"].AsGodotArray())
+        {
+            Vector2 p = V2(s["xy"]);
+            float h = H(p.X, p.Y);
+            var post = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.15f, 2.6f, 0.15f) }, MaterialOverride = postMat };
+            post.Position = G(p.X, p.Y, h + 1.3f);
+            node.AddChild(post);
+            var lab = new Label3D { Text = (string)s["text"], Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.012f, FontSize = 72, OutlineSize = 14,
+                Modulate = new Color(1, 1, 1), VisibilityRangeEnd = 400f };
+            lab.Position = G(p.X, p.Y, h + 3.0f);
+            node.AddChild(lab);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------- spawns, triggers --
+
+    private (Vector3 Point, float Yaw) Spawn(Vector2 xy, float yaw) => (G(xy.X, xy.Y, H(xy.X, xy.Y)), yaw);
+
+    /// <summary>On the garage apron, facing away from the door. Godot ground point + Godot yaw (= ISO yaw).</summary>
+    public Godot.Collections.Array SpawnGarage() { var (p, y) = Spawn(_spawnXy, _spawnYaw); return new() { p, y }; }
+
+    /// <summary>Inside the time-trial start box, facing the line.</summary>
+    public Godot.Collections.Array SpawnTimeTrial() { var (p, y) = Spawn(_ttStartXy, _ttStartYaw); return new() { p, y }; }
+
+    /// <summary>On bowl lane 3 (r = 511 m) at the south point, facing anticlockwise (the bowl's direction).</summary>
+    public Godot.Collections.Array SpawnBowl() { var (p, y) = Spawn(new Vector2(0, -511f), 0f); return new() { p, y }; }
+
+    /// <summary>Call once per physics tick with the car position (Godot frame); emits the trigger signals on entry/exit.</summary>
+    public void UpdateTriggers(Vector3 carGodot)
+    {
+        var q = new Vector2(-carGodot.Z, -carGodot.X);
+        bool bay = Inside(q, _bayC, _bayU, _bayHd, _bayHw);
+        if (bay && !InGarageBay) EmitSignal(SignalName.GarageEntered);
+        else if (!bay && InGarageBay) EmitSignal(SignalName.GarageExited);
+        InGarageBay = bay;
+        bool box = Inside(q, _boxC, _boxU, _boxHl, _boxHw);
+        if (box && !InStartBox) EmitSignal(SignalName.TimeTrialStartEntered);
+        InStartBox = box;
+    }
+
+    /// <summary>Godot position of the garage bay centre (for tests and the later garage screen).</summary>
+    public Vector3 GarageBayCentre() => G(_bayC.X, _bayC.Y, H(_bayC.X, _bayC.Y));
+
+    public Vector3 StartBoxCentre() => G(_boxC.X, _boxC.Y, H(_boxC.X, _boxC.Y));
+
+    private static bool Inside(Vector2 q, Vector2 c, Vector2 u, float halfAlong, float halfAcross)
+    {
+        var d = q - c;
+        return Math.Abs(d.Dot(u)) <= halfAlong && Math.Abs(d.Dot(new Vector2(-u.Y, u.X))) <= halfAcross;
+    }
+}

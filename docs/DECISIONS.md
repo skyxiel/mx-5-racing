@@ -1,0 +1,679 @@
+# DECISIONS — architecture decision log
+
+Owner of this file: `software-architect` (MASTER_PROMPT §25). Each entry is an ADR
+(Architecture Decision Record): **context** (the problem), **decision**, **alternatives**
+considered, **consequences** (what it costs and what it forces), **status**.
+
+Status values: **Accepted** (in force), **Accepted — implemented** (already in the code),
+**Proposed** (recommended, needs owner OK or a later phase), **Superseded by ADR-xxx**.
+
+Never edit an accepted decision in place to change its meaning — add a new ADR that
+supersedes it, so the reasoning history stays readable.
+
+Coordinate frames, axis signs, units and the timestep value are **not** decided here: they
+belong to `docs/PHYSICS_MODEL.md` (simulation-engineer). ADRs below refer to it as
+"the conventions".
+
+| # | Title | Status |
+|---|---|---|
+| 001 | Module boundaries and dependency direction | Accepted |
+| 002 | GDExtension binding lives in `godot_ext/` | Accepted |
+| 003 | Interface across the binding (controls in, state out) | Accepted |
+| 004 | Fixed-step loop: core owns the accumulator, Godot drives it per frame | Superseded by ADR-013 |
+| 005 | Build toolchain (CMake, MSVC, godot-cpp, GoogleTest, headless runner) | Accepted — tools not yet installed |
+| 006 | Data formats: vehicle config, track, telemetry | Accepted (format only; schemas later); SI-only rule superseded by ADR-016 |
+| 007 | Input map holds keyboard only; joypads/wheels read by explicit device + axis | Accepted — implemented |
+| 008 | `config/` is `.gdignore`'d: dev-only loading via res://, exported builds need a plan | Proposed |
+| 009 | Coordinate/unit conventions are owned by PHYSICS_MODEL.md | Accepted |
+| 010 | Vehicle: ND2 Whelen Mazda MX-5 Cup car, 2026 IMSA spec (one car, no mixed generations) | Accepted |
+| 011 | Physics axes ISO 8855; ISO→Godot rotation and double→float only in the binding | Accepted |
+| 012 | Steering: sign flip only in the binding, scaling to an angle only in C++ | Accepted |
+| 013 | Timestep dt = 1/960 s, integer substeps per Godot physics tick (supersedes ADR-004) | Accepted — dt is an ASSUMPTION pending T-NUM-2 |
+| 014 | Godot physics ticks = 120 Hz | Proposed — `project.godot` not changed yet |
+| 015 | Integrator: semi-implicit Euler, unit quaternion for orientation, deterministic build | Accepted |
+| 016 | Config files may use published units; the loader converts (supersedes ADR-006 SI-only rule) | Accepted |
+| 017 | Director brief adopted; keep current repo layout (numbered-folder proposal mapped, not applied) | Accepted |
+| 018 | Status tags: VERIFIED · PUBLISHED-INCOMPLETE · ESTIMATED · ASSUMED · UNKNOWN (PLACEHOLDER folded into ASSUMED) | Accepted — docs to be migrated |
+| 019 | Parameter database = `config/vehicle/*.json`; single source of truth; central approval for changes | Accepted |
+| 020 | Registers in Markdown/CSV, not .xlsx | Accepted |
+| 021 | Phase order follows the director brief; Godot work frozen at mock-state prototype until Phase 7 | Accepted |
+| 022 | Reference build = 2025-MY Cup car, homologation v20, 2026 IMSA rules; tyre 20/61-17 | Accepted |
+| 023 | SADEV ratios: input stage 22/19 reading adopted (ESTIMATED) | Accepted — confirm with onboard rpm/speed |
+| 024 | ABS/EBD: OEM 2023 unit present; modelled as active, calibration UNKNOWN; brake bias fixed | Accepted — confirm with Flis |
+| 025 | Body sits on four corner spring–dampers from stage 1; load-transfer formulas become test oracles | Accepted |
+| 026 | Numerics: dt 1/960 s kept (fallback 1/1920 s); implicit per-wheel spin/slip update; stick/slip friction; penalty contact (amends ADR-013, ADR-015) | Accepted — pending convergence tests |
+| 027 | Phase 1 model selections and estimates approved (tyre MX5-T1, torque curve, CG/inertias, CdA) | Accepted |
+| 028 | Extra dev placeholders accepted as ASSUMED; stage-1 test-only anchor spring and external loads approved | Accepted |
+| 029 | Vehicle definition v1 frozen (DB schema 1.1.0, 202 params); MSVC + CMake installed; stage-1 C++ unblocked | Accepted |
+| 030 | Owner brief (PROJECT_BRIEF.md) adopted: Godot 4.8 .NET + C#, physics in `sim/` at 240 Hz; C++ library and GDExtension dropped | Accepted |
+| 031 | Stage-1 review: 8 substeps per 240 Hz tick (1/1920 s); low-speed tread-deflection limit approved; stage-1 TEST-VALUEs accepted for development; two spec corrections | Accepted |
+| 032 | Researched stage-1 values approved (steering geometry, suspension, dampers, ARBs, brakes, wheel inertia, Crr); road-test reference adopted; RR-059…RR-077, RR-091…RR-103 to be registered | Accepted |
+| 033 | Garage first scope approved (5 tyres, ~10 adjustments, overlay layer); road base allowed for open mode; loose-surface model and `config/sim/surfaces.json` accepted; RR-110…133, RR-140…147 to be registered | Accepted |
+| 034 | Modification architecture adopted (component builds, mass composition, capability gating, ADR-033 migration); open questions settled; aero drag in the stock car; implementation order | Accepted |
+
+---
+
+## ADR-001 — Module boundaries and dependency direction
+
+**Context.** §7 and §26 require the physics to be independent of the graphics engine and
+headless-testable; Godot must only *display* physics state. Without a hard boundary, it is
+very easy for vehicle maths to creep into GDScript (e.g. "just compute speed here") and
+then nobody can test it without launching the game.
+
+**Decision.** Five modules, with dependencies pointing **one way only** (arrow = "may use"):
+
+```
+                 ┌──────────────────────┐
+ Godot app  ───► │ godot_ext/ (binding) │ ───► physics/ (C++ core library)
+ godot/          └──────────────────────┘          ▲
+                                                   │ links
+                       tools/headless runner ──────┘
+                       tests/ (GoogleTest) ────────┘
+
+ telemetry/  = file format + Python analysis; reads CSV written by the core.
+ tools/ (Python) = offline analysis, plots, track generation. Reads/writes files only.
+```
+
+| Module | Folder | Language | May depend on | Must NOT depend on |
+|---|---|---|---|---|
+| Physics core | `physics/` | C++17 | C++ standard library, small header-only libs (e.g. JSON parser, ADR-006) | Godot, godot-cpp, any renderer, OS input |
+| Binding | `godot_ext/` | C++17 + godot-cpp | physics core, godot-cpp | — (it is the only place both worlds meet) |
+| Godot app | `godot/` | GDScript, scenes | binding classes, Godot | vehicle maths of any kind |
+| Telemetry | `telemetry/` | core writes CSV (C++); analysis in Python | the CSV schema | Godot |
+| Python tools | `tools/`, `track/analysis/` | Python | files (CSV/JSON) | the running game; C++ internals |
+
+Rules that follow:
+- Godot's own physics (Jolt) is used only for non-car things if ever needed (e.g. cones); it never touches the car.
+- The core logs telemetry itself (it has every variable at every tick); Godot does not assemble telemetry rows.
+- Python tools talk to the sim through **files**, not through bindings. If live data is ever needed it is a later ADR.
+
+**Alternatives.**
+- *Physics in GDScript or Godot's physics engine* — rejected: no headless unit tests, tied to the renderer's frame loop, and Jolt is a general rigid-body engine, not a tyre/suspension model.
+- *Python bindings to the core (pybind11) for tools* — not now: adds a second binding to maintain. Files are enough for offline analysis. Revisit if a tool needs to call the model directly (e.g. tyre-curve plotting from the exact C++ code).
+
+**Consequences.** Every physical quantity Godot shows must be exposed by the binding — slightly more plumbing, but the plumbing *is* the test boundary. Any PR that adds a Godot include under `physics/` is a boundary violation and is rejected.
+
+**Status.** Accepted.
+
+---
+
+## ADR-002 — GDExtension binding lives in `godot_ext/`
+
+**Context.** CLAUDE.md allows the binding in `physics/integration/` *or* `godot_ext/`. One must be chosen before any code exists.
+
+**Decision.** **`godot_ext/`** at the repo root (with a `.gdignore`, like other non-Godot source folders). The built library and its `.gdextension` descriptor are *output* into `godot/bin/` (e.g. `godot/bin/mx5_physics.gdextension` + `godot/bin/windows/mx5_physics.dll`), because Godot can only load an extension from inside `res://`.
+
+**Why not `physics/integration/`.** In §22, `physics/integration/` sits beside `tyres/`, `brakes/`, `suspension/` — in a physics library "integration" naturally means **numerical time integration** (the integrator: Euler, RK4…). Putting Godot code there would (1) collide with that meaning and (2) place Godot headers *inside* the tree that must contain none, so a simple rule like "nothing under `physics/` includes godot-cpp" could no longer be checked with one grep.
+
+**Alternatives.** `physics/integration/` (rejected above); `godot/extensions/src/` (rejected: puts C++ sources in the Godot-scanned tree and mixes build inputs with project assets).
+
+**Consequences.** `physics/integration/` stays reserved for the integrator. CLAUDE.md still mentions both options — its owner should reduce that line to `godot_ext/` (not changed here; this session only edits DECISIONS.md). `godot/bin/` holds build outputs; whether binaries are committed to git is decided when the repo is initialised (ADR-005).
+
+**Status.** Accepted.
+
+---
+
+## ADR-003 — Interface across the binding (controls in, state out)
+
+**Context.** §26 asks to keep five kinds of data separate: physical state, control inputs, parameters, rendering data, telemetry data. The binding is where control inputs enter and rendering data leaves; if this interface is fuzzy, Godot ends up poking at internal physics objects.
+
+**Decision.** The core exposes plain C++ value types (no pointers into internals) and one façade class. Names are indicative; the cpp-developer finalises them.
+
+*In — `ControlInputs` (one per simulation tick):*
+
+| Field | Range | Meaning |
+|---|---|---|
+| `steering` | −1 … +1 | fraction of steering-wheel lock |
+| `throttle` | 0 … 1 | pedal travel |
+| `brake` | 0 … 1 | pedal travel (not force) |
+| `clutch` | 0 … 1 | pedal travel; 1 = pressed = disengaged |
+| `gear_up`, `gear_down` | bool | true on exactly one simulation tick per press |
+
+These mirror `godot/input/vehicle_controls.gd` exactly. They are dimensionless, so no SI conversion applies. Two deliberate rules:
+1. **Steering sign is converted in the binding, once.** Godot's `VehicleControls` uses +1 = clockwise / car turns right (driver's view). The core uses whatever sign the conventions (PHYSICS_MODEL.md) choose — if that is ISO 8855, positive steer is *left*. The binding does the flip in one function with a unit test; nothing else may flip signs.
+2. **Gear pulses are latched as events.** Godot may produce a `gear_up` on a frame where zero or several sim ticks run (ADR-004). The binding stores "one pending shift" and hands it to the **first** sim tick that runs, then clears it. A press is never lost and never doubled.
+
+*Out — `VehicleState` snapshot (read-only copy, after each tick):*
+- time: sim time [s], tick index
+- chassis pose: position [m], orientation (unit quaternion), linear and angular velocity — in the conventions' world frame
+- per wheel (FL, FR, RL, RR): steer angle [rad], spin angle [rad] and speed [rad/s], suspension travel [m], contact flag
+- driver displays: speed [m/s], engine speed [rad/s], gear (int, −1 = R, 0 = N), pedal/steer values as applied
+- later (Phase 2+): steering-rack torque for force feedback
+
+*Godot side:* a GDExtension class (e.g. `Mx5Vehicle`, a `Node`) with `set_controls(...)`, `get_state()` returning a typed object/Dictionary, `reset(...)`, and `load_config(path)`. The binding converts the conventions' frame to Godot's frame (Godot: Y up, −Z forward, right-handed) **in one place**; the HUD converts m/s → km/h and rad/s → rpm at display time only.
+
+Rendering-only data (interpolated pose, ADR-004) is computed in the binding from two consecutive `VehicleState`s; it never feeds back into physics. Telemetry is written by the core, not read through this interface.
+
+**Alternatives.**
+- *Expose internal objects (tyre, engine…) to GDScript* — rejected: breaks the boundary and makes refactoring the core a Godot-breaking change.
+- *Pass raw device input to the core* — rejected by §15 ("separate raw device inputs from simulated vehicle controls"); the input layer already normalises.
+- *Steering in radians of road-wheel angle* — rejected: the wheel→road-wheel ratio and rack geometry are physics (steering model, §7), so the core should receive driver intent and compute the angle itself.
+
+**Consequences.** Adding a HUD readout means adding a field to `VehicleState` (cheap, deliberate). The snapshot copy costs a few hundred bytes per tick — negligible.
+
+**Status.** Accepted. Field list is a starting set; additions don't need a new ADR, changes of meaning or sign do.
+
+---
+
+## ADR-004 — Fixed-step loop: core owns the accumulator, Godot drives it per frame
+
+**Context.** §7: fixed physics timestep, independent of render frame rate, with an accumulator, and a headless mode. Vehicle models with stiff tyres/suspension typically need a much smaller step than 60 Hz (the value is the simulation-engineer's call, via convergence tests). Someone has to decide *who counts time*.
+
+**Decision.**
+- The core provides `step(controls)` (advances exactly one fixed `dt`) **and** a small engine-independent `FixedStepRunner`: `advance(real_elapsed_s)` adds to an accumulator and runs `floor(acc / dt)` ticks, returning the interpolation factor α = leftover/dt.
+- **Godot calls `advance(delta)` once per rendered frame** from the binding's `_process`. The binding draws the car at `lerp(previous_state, current_state, α)`, so motion is smooth even when frame rate and sim rate don't divide evenly.
+- Controls are sampled once per frame and held for all ticks of that frame (gear pulses: first tick only, ADR-003).
+- A **max ticks per frame** cap prevents the "spiral of death" (a slow frame causing more ticks, causing a slower frame…). If hit, the sim runs slower than real time and a warning counter is shown in the debug HUD — it never silently changes `dt`.
+- The headless runner uses the same `FixedStepRunner` (or calls `step` in a plain loop as fast as possible), so dev and test runs execute identical code.
+- Single-threaded for now.
+
+**Alternatives.**
+- *Use Godot's `_physics_process` and set `physics_ticks_per_second` to the sim rate* — rejected: couples the sim to engine settings, also runs Jolt/other physics at that rate, Godot caps steps per frame on its own terms, and the headless C++ tests would not exercise the same loop.
+- *Sim on its own thread at a fixed real-time rate* — deferred: needed only if force feedback demands a steady high rate (§16) independent of rendering. Adds locking/double-buffering complexity. Revisit in the FFB phase; the snapshot interface (ADR-003) is already thread-friendly.
+
+**Consequences.** The input layer currently refreshes `VehicleControls` in `_physics_process` (Godot's tick, 60 Hz by default). That is fine for analog values; gear pulses are safe because of the latch. Input latency is at most one render frame — acceptable for now, revisit with FFB.
+
+**Status.** Superseded by ADR-013 (the outer loop is Godot's `_physics_process`, not `_process`). The step cap, display-only interpolation and gear-pulse latch survive in ADR-013.
+
+---
+
+## ADR-005 — Build toolchain
+
+**Context.** §4 names C++, CMake, GoogleTest, GDExtension. godot-cpp (the official C++ bindings for GDExtension) must match the engine's API. Checked on this machine on 2026-12-15 (see "Missing tools" below).
+
+**Decision.**
+
+| Item | Choice | Reason |
+|---|---|---|
+| Build system | **CMake** (current 3.x/4.x release, minimum set by the chosen godot-cpp tag) + **Ninja** generator | §4; one build for core, tests, runner and binding. godot-cpp supports CMake officially, though its docs call it secondary to SCons — if the CMake path fails for the binding, fall back to SCons for `godot_ext/` only (core and tests stay CMake). |
+| Compiler | **MSVC** (Visual Studio 2022 Build Tools or Community, workload "Desktop development with C++") | Same compiler family as official Godot Windows builds and godot-cpp's primary Windows target; ships with its own CMake + Ninja. clang-cl is an acceptable second compiler later (good for extra warnings). MinGW rejected: ABI/CRT mixing headaches with MSVC-built engines. |
+| Language | **C++17** for core and binding | godot-cpp requires C++17; one standard for both avoids surprises. Bump only with a reason. |
+| godot-cpp | **Pinned tag/commit**, bindings generated from *this exact engine's* API: run `godot --dump-extension-api` with the 4.8 binary and point godot-cpp's custom-API-file option at the result; `.gdextension` gets `compatibility_minimum = "4.8"` | godot-cpp changed versioning (v10.x on master, in beta, targets 4.3+ via `api_version`; per-version branches stopped at 4.5). No confirmed 4.8 branch found (sources below). Generating from the installed engine removes guesswork. **Action for cpp-developer:** confirm the newest godot-cpp tag that builds against the 4.8 API dump before writing code, and record the commit here. |
+| Tests | **GoogleTest**, pulled with CMake `FetchContent` at a pinned release tag | §4; no system install needed. CTest runs it. |
+| Headless runner | Executable `mx5_headless` (in `tools/` or `physics/apps/`), links the core only: reads vehicle config + scripted control CSV, writes telemetry CSV | §7 headless mode; enables regression/convergence tests and CI with no GPU. Godot's own `--headless` flag is used separately for scene smoke tests. |
+| Engine binary | Godot **4.8.stable.steam.6b1d9928d** at `C:\Program Files (x86)\Steam\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe` | Steam auto-updates could silently move the engine to 4.9 and break the API match. Disable auto-update for Godot in Steam, or keep a copy of the exact 4.8 build for builds and CI. |
+| Python | 3.12 (installed) with a project virtual environment and a `requirements.txt` | §4 tools; a venv keeps project packages separate from the system. |
+| Version control | Git (installed) — **project is not yet a git repo** | §4 requires Git/GitHub/Actions. Initialising the repo is the owner's call; until then, sessions share one folder with no history or rollback. |
+
+**Alternatives.** SCons-only (Godot's native system; rejected as the main build because the core and tests are plain CMake and §4 names CMake); Catch2/doctest instead of GoogleTest (fine libraries, but §4 names GoogleTest and it integrates with CTest/CI well).
+
+**Consequences.** Nothing C++ can be built on this machine until a compiler and CMake are installed (below). CI (GitHub Actions, Windows runner) must use the same pinned godot-cpp and API dump.
+
+### Missing tools (checked 2026-12-15)
+
+| Tool | Status | Needed for |
+|---|---|---|
+| C++ compiler (MSVC `cl` / clang / g++) | **MISSING** — none found, no Visual Studio install detected (`vswhere` absent) | everything C++ |
+| CMake | **MISSING** (VS Build Tools include one, or install standalone) | build |
+| Ninja | **MISSING** (included with VS C++ workload) | build |
+| SciPy, pandas, Jupyter, pytest | **MISSING** (Python packages) | §4 analysis tools, notebooks, Python tests |
+| SCons | missing — only needed if the CMake fallback above is triggered | binding fallback |
+| Python 3.12.10, NumPy, Matplotlib | present | — |
+| Git 2.55, GitHub CLI (`gh`) | present (folder not a repo yet) | — |
+| Godot 4.8.stable.steam | present (not on PATH) | — |
+| Blender | not checked | assets (§4), not needed before Phase 3 |
+
+Minimal install to unblock Phase 1: **Visual Studio 2022 Build Tools with "Desktop development with C++"** (gives MSVC, CMake, Ninja), then `pip install scipy pandas jupyter pytest` in a venv. All free/open or free-to-use (§27.11).
+
+**Status.** Accepted — tools not yet installed.
+
+---
+
+## ADR-006 — Data formats (choice only; schemas come later)
+
+**Context.** §26/§27 demand every vehicle value carry a source tag and units; §17 asks for a documented telemetry format; the track (§14) must be inspectable and editable. Three readers exist: the C++ core, Godot, and Python.
+
+**Decision.**
+
+| Data | Format | Notes |
+|---|---|---|
+| Vehicle config | **JSON**, `config/vehicle/*.json` | Every parameter is an object, not a bare number: `{"value": 1.2, "unit": "m", "tag": "ESTIMATE", "ref": "RR-012"}`. Values stored **in SI only**; the loader checks the `unit` string and refuses mismatches (no silent conversion). Tags as in CLAUDE.md; `ref` = RESEARCH_REGISTER id. C++ parses with a small header-only library (e.g. nlohmann/json, MIT — licence to be confirmed per §27.13). |
+| Simulation settings | JSON, `config/simulation/*.json` | timestep, max ticks/frame, log rate… |
+| Controls | JSON, `config/controls/default_controls.json` | already in use (ADR-007). |
+| Track geometry | **CSV** of centreline samples by distance + a **JSON** metadata file, under `track/geometry/` | CSV columns roughly `s, x, y, z, width_left, width_right, bank` (exact schema later, in the conventions' frame). JSON holds name, closed-loop flag, sector/start-line distances, source/tags. A Python tool generates the visual mesh as **glTF 2.0** for Godot/Blender; the physics queries the road from the same source data, so visuals and physics cannot disagree about where the road is. |
+| Telemetry | **CSV** (one row per logged sample, header names carry units, e.g. `speed_mps`, `yaw_rate_radps`) + **JSON sidecar** per session | Sidecar: schema version, sim `dt`, log rate, vehicle-config hash, build id, track id. CSV opens in Excel, pandas, anything — matches §17 "CSV with a documented schema". Schema lives in `telemetry/schemas/`. |
+
+**Why JSON over TOML/YAML.** JSON is read natively by Godot (`JSON`), Python (`json`) and one small C++ header; TOML/YAML need extra parsers in at least two of the three. JSON's lack of comments is covered by the `tag`/`ref` fields, which are better than comments because the loader can check them.
+
+**Alternatives.** Binary telemetry (Parquet/HDF5/MoTeC `.ld`) — faster and smaller but not human-inspectable; MoTeC's format is proprietary. Revisit only if CSV size or write speed becomes a measured problem. Track as a mesh only (rejected: not analysable for curvature/elevation, §14).
+
+**Consequences.** Config files are verbose (an object per number) — accepted, because traceability is a project non-negotiable. A schema-version field in every file lets formats evolve without breaking old telemetry.
+
+**Status.** Accepted (format choice). The "SI only, refuse mismatches" rule for vehicle config is superseded by ADR-016. Full schemas: architect + simulation-engineer, Phase 1.
+
+---
+
+## ADR-007 — Input map holds keyboard only; joypads/wheels read by explicit device + axis
+
+*(Decided and implemented by the input session; recorded here.)*
+
+**Context.** Godot's Input Map lets an action listen to a joypad axis with device **−1 = "any device"**. With a wheel and a separate pedal set (or a gamepad also plugged in), an "any device" axis event matches **every** connected joypad. Many pedal sets also report a released pedal as **−1 or +1** (not 0), so a mapping that assumes 0 = released reads a resting pedal as full throttle or full brake.
+
+**Decision.** `project.godot`'s input map contains **keyboard bindings only** (steer, throttle, brake, clutch, gears, debug keys). All joypad/wheel/pedal input is read directly by `godot/input/` with an **explicit device index and axis number** from `config/controls/default_controls.json`, then passed through per-axis calibration (range, rest value, dead zone, inversion) before becoming `VehicleControls`.
+
+**Alternatives.** Input-map joypad events per device (rejected: device indices can change between sessions and the input map has no calibration/rest-value concept); a third-party input plugin (unneeded so far).
+
+**Consequences.** Calibration and device selection live in one JSON file that the player/owner can edit. Wheel profile axis/button numbers are **PLACEHOLDER** until tested on real hardware. A future in-game "detect axis" screen writes to the same JSON.
+
+**Status.** Accepted — implemented.
+
+---
+
+## ADR-008 — `config/` is `.gdignore`'d: dev-only loading via res://, exported builds need a plan
+
+**Context.** `config/` carries a `.gdignore` (per CLAUDE.md, non-Godot folders are hidden from the editor). The controls JSON loads fine in editor/dev runs because the file physically exists in the project folder, but Godot **excludes `.gdignore`'d folders from exported builds**, so an exported game would start with no controls config. The C++ core has the same need for `config/vehicle/` — and it cannot read `res://` paths at all, because it has no Godot (ADR-001).
+
+**Options.**
+1. **Remove `.gdignore` from `config/` and add `config/*.json` to the export's "non-resource files" filter.** Simple; but files end up inside the `.pck` (read-only, and still unreadable by the C++ core without passing bytes through the binding).
+2. **Ship `config/` next to the executable and resolve paths at runtime**: in dev, `ProjectSettings.globalize_path("res://config/...")`; in an export, `OS.get_executable_path().get_base_dir() + "/config/..."`; user overrides (e.g. recalibrated wheel) saved to `user://`. One small path-resolver function used by GDScript and passed to the C++ core as a real filesystem path.
+3. **Move controls JSON under `godot/`** — fixes only controls, not vehicle/simulation config, and blurs ADR-001.
+
+**Decision (proposed).** **Option 2.** It gives both Godot and the C++ core a normal file path, keeps configs human-editable after export (useful for a sim), and keeps `config/` out of the editor scan. Nothing needs to change now: dev runs already work. Implement the resolver when the first export is attempted (not before Phase 3), plus an export step that copies `config/` beside the `.exe`.
+
+**Consequences.** Until then, **exported builds will not find their config** — any export test must expect this. Code should already load config through one helper function so the switch is a one-line change.
+
+**Status.** Proposed — owner to confirm; no work needed in Phase 0–1.
+
+---
+
+## ADR-009 — Coordinate/unit conventions are owned by PHYSICS_MODEL.md
+
+**Context.** Axis directions, sign of steer/yaw, wheel ordering and units must be one single source of truth; deciding them in two documents invites contradictions.
+
+**Decision.** The simulation-engineer defines them in `docs/PHYSICS_MODEL.md`. This log only fixes *where conversions happen*: (a) device → normalised controls in `godot/input/`; (b) normalised steering sign and physics frame ↔ Godot frame in `godot_ext/` only (ADR-003); (c) SI → display units in the HUD only. Any conflict between this file and PHYSICS_MODEL.md on a convention is resolved in favour of PHYSICS_MODEL.md.
+
+**Status.** Accepted.
+
+
+---
+
+## ADR-010 — Vehicle generation and competition specification
+
+*(Recorded by the Phase 0 research session; vault mirror: `01 Vehicle/MX-5 Cup Spec Decision.md`. Source ids refer to `docs/RESEARCH_REGISTER.md`.)*
+
+**Context.** MASTER_PROMPT §6 requires one exact MX-5 Cup generation and competition spec before physics work, with no mixing of generations. "MX-5 Cup" has covered several cars and rulebooks since 1990.
+
+**Decision.** Model the **ND2-generation Whelen Mazda MX-5 Cup car to the 2026 IMSA rules**: a 2019-or-newer-built ND2 Cup car defined by the IMSA 2026 MX-5 Cup Technical Regulations rev. 2026-01-14 (RR-001); the 2025 ND.2 Mazda MX-5 Cup Homologation Document v18, 2025-01-15, and its TSBs (RR-002); dry tyre Michelin Pilot Sport Competition 20/61-17 compound H (RR-003, RR-004); SADEV 6-speed sequential gearbox and sealed LSD (RR-002, RR-007); sealed SKYACTIV-G 2.0 with series-controlled Bosch ECU (RR-001, RR-007).
+
+**Reasoning.** (1) It is the current car of the main series and the only MX-5 Cup variant with a current public rulebook *and* homologation document, so values trace to primary sources. (2) ND1 (2016–2018) and ND2 engines differ in power and redline (RR-006), so only ND2 data is used; NA/NB/NC data is excluded. (3) Road-car data comes only from the 2019 ND2 road car (RR-005) and only for parts the Cup rules keep as Mazda stock; each use is tagged. (4) ND1 cars upgraded to ND2 are also legal (RR-001 Art. 3.5.1); we model a 2019+ built car to avoid that mix. (5) The tyre changed from BFGoodrich to Michelin for 2024 (RR-003, RR-009); BFGoodrich-era data is excluded.
+
+**Alternatives.** BRSCC MX-5 SuperCup (UK), KNAF MX-5 Cup (NL), Miata Canada Cup, Spec Miata / Spec MX-5 — rejected: different rulebooks, parts and generations, and less primary documentation.
+
+**Consequences.** `docs/VEHICLE_SPECIFICATION.md` holds this one car; values from other generations or series are rejected. Physics-critical data that is not public (tyre forces, CG, inertias, aero, damper curves, LSD locking, confirmed gear ratios) is listed there as GAPs G-01…G-11 with approximation strategies and must stay configurable (fits ADR-006 vehicle config). Re-check for a newer (2026) homologation version before freezing values.
+
+**Status.** Accepted.
+
+---
+
+## ADR-011 — Physics axes ISO 8855; ISO→Godot rotation and double→float only in the binding
+
+*(Decided by the conventions session in `docs/PHYSICS_MODEL.md` §1.3, §2.6; recorded here per ADR-009.)*
+
+**Context.** The physics needs one axis convention, and Godot has its own (Y up, −Z forward). Mixing them inside the physics is the classic source of sign bugs.
+
+**Decision.** The physics uses **ISO 8855**: right-handed, x forward, y left, z up; wheel order FL, FR, RL, RR. The fixed rotation matrix **M** (ISO +x → Godot −Z, +y → −X, +z → +Y; det M = +1, a pure rotation) is applied **only in the binding** (`godot_ext/`), to positions, vectors and orientations alike. Physics state is `double`; the cast to Godot's 32-bit floats also happens only in the binding.
+
+**Why.** ISO 8855 is the convention of most vehicle-dynamics literature (Pacejka included), so equations can be copied without re-deriving signs. Because M is a rotation and not a mirror, cross products (angular velocity, moments) convert with the same M — no special cases. Yaw even keeps its sign in both systems.
+
+**Alternatives.** SAE J670 (z down, y right) — rejected, less common in modern tyre literature. Doing physics directly in Godot's axes — rejected: every textbook equation would need re-signing, and the library would carry Godot's convention (breaks ADR-001).
+
+**Consequences.** Track geometry for physics is stored in the ISO earth frame; Y-up assets are converted with Mᵀ in the C++ track loader. Tests T-AX-1..3 check M. PHYSICS_MODEL.md still names the binding folder as "`physics/integration/` or `godot_ext/`"; per ADR-002 it is `godot_ext/` (for the simulation-engineer to tidy).
+
+**Status.** Accepted.
+
+---
+
+## ADR-012 — Steering: sign flip only in the binding, scaling to an angle only in C++
+
+*(PHYSICS_MODEL.md §1.5.)*
+
+**Decision.** `VehicleControls.steering` (+1 = right) becomes `DriverInputs.steer_cmd = −steering` (ISO, +1 = left) in the binding, and nothing else happens there. The C++ steering model turns `steer_cmd` into a steering-wheel angle using the lock angle (a vehicle parameter) and then into road-wheel angles. Headless scenario files use the ISO sign directly.
+
+**Why.** The input layer stays driver-oriented (what a calibration screen shows), the physics stays ISO, and the lock angle is vehicle data that belongs with the physics, not with the glue code. This confirms and sharpens ADR-003 rule 1.
+
+**Consequences.** End-to-end check T-STEER-1 (s = +1 → car turns right on screen). If a real wheel's rotation range differs from the car's lock-to-lock, the input layer's normalisation decides the mapping (KL-013).
+
+**Status.** Accepted.
+
+---
+
+## ADR-013 — Timestep dt = 1/960 s, integer substeps per Godot physics tick (supersedes ADR-004)
+
+*(PHYSICS_MODEL.md §2.1, §2.3, §2.5, §2.6.)*
+
+**Context.** ADR-004 had the C++ core run its own accumulator from Godot's per-frame `_process(delta)`. The conventions work showed a simpler, more deterministic option.
+
+**Decision.**
+- **dt = 1/960 s ≈ 1.04 ms — ASSUMPTION**, configurable, to be confirmed by convergence test T-NUM-2 (result recorded here when run).
+- **The outer loop is Godot's own fixed-step `_physics_process`.** Each Godot physics tick the binding passes the held controls and an **integer N = dt_tick / dt**; the library runs N substeps and publishes one snapshot. Godot's float `delta` is never passed to the physics.
+- **The library rejects a configuration where dt_tick / dt is not a whole number.** 960 divides by 60, 120, 240 and 480, so every common tick rate works.
+- Sim time = `step_count × dt`, with `step_count` a 64-bit integer.
+- Controls are held for all N substeps; `gear_up`/`gear_down` are applied on the first substep only (ADR-003 latch).
+- If rendering is too slow, Godot's `max_physics_steps_per_frame` limits ticks and sim time runs slower than real time; dt never grows.
+- Rendering interpolates between the previous and current snapshot (Godot's built-in physics interpolation or a manual lerp/slerp using `Engine.get_physics_interpolation_fraction()`), display-only.
+
+**Why this replaces ADR-004.** Godot's `_physics_process` *already is* a fixed-step accumulator decoupled from the render rate (the §7 requirement), so a second accumulator in C++ duplicated it. Integer N means every tick advances exactly the same simulated time with no leftover fraction, so a run recorded in Godot replays bit-identically in the headless runner (T-NUM-4). It also lines up with the input layer, which already updates `VehicleControls` once per physics tick. ADR-004's objection ("would run Godot's physics at the sim rate") does not apply: Godot ticks at 60–120 Hz, and the 960 Hz substeps happen inside the C++ library.
+
+**Consequences.** The headless runner calls the same `step` with the same N rule. The displayed car lags the newest physics state by up to one tick (KL-006). Input latency is one tick (8.3 ms at 120 Hz, ADR-014).
+
+**Status.** Accepted — dt value is an ASSUMPTION until T-NUM-2 passes.
+
+---
+
+## ADR-014 — Godot physics ticks = 120 Hz
+
+*(PHYSICS_MODEL.md §2.1.)*
+
+**Decision (proposed).** Set `physics/common/physics_ticks_per_second = 120` in `project.godot` (N = 8 substeps). Godot's default 60 Hz (N = 16) also works.
+
+**Why.** Halves input-sampling latency (8.3 ms instead of 16.7 ms) at negligible CPU cost, since the expensive work is the 960 Hz substeps, which are the same either way. Matters most for force feedback later.
+
+**Consequences.** Raises the default `max_physics_steps_per_frame` stakes slightly (more ticks per slow frame); keep the default cap and watch the slow-motion counter. Godot-side scripts in `_physics_process` (input layer) run twice as often — trivial cost.
+
+**Status.** Proposed — the `project.godot` change is **not made yet**; owner of the change: godot-developer.
+
+---
+
+## ADR-015 — Integrator: semi-implicit Euler, unit quaternion for orientation, deterministic build
+
+*(PHYSICS_MODEL.md §2.2, §2.6.)*
+
+**Decision.**
+- **Semi-implicit (symplectic) Euler**: update velocities from forces, then positions from the *new* velocities. RK4 is kept only as a test-time reference for smooth cases.
+- **Orientation as a unit quaternion** (Hamilton, scalar-first), updated with the exponential map and renormalised each step; Euler angles are output only (telemetry/HUD). Rotational dynamics use Euler's equations in the body frame.
+- **Determinism:** no wall-clock or Godot `delta` in the physics, fixed iteration order, seeded randomness only, no threads inside a step; MSVC `/fp:precise` (never `/fp:fast`), flags recorded with test results. Bit-identical results are promised only for the same build on the same platform.
+
+**Why.** One force evaluation per step (RK4 needs four, and tyre/suspension evaluation is the expensive part); bounded oscillation for springs where explicit Euler blows up; honest behaviour at discontinuities (gear change, bump stop). Accuracy is controlled by the small dt and proven by T-NUM-2, not assumed. Quaternions have no gimbal lock.
+
+**Consequences.** Adds `/fp:precise` to ADR-005's compiler settings. The low-speed wheel-spin instability is handled in the tyre model, not by shrinking dt (PHYSICS_MODEL §2.4, KL-001/002).
+
+**Status.** Accepted.
+
+---
+
+## ADR-016 — Config files may use published units; the loader converts (supersedes ADR-006 SI-only rule)
+
+*(PHYSICS_MODEL.md §1.2, boundary B1.)*
+
+**Context.** ADR-006 said vehicle config stores SI values only and the loader rejects any other unit. PHYSICS_MODEL.md defines the config loader as boundary B1, where published units (deg, rpm, lbf/in, psi…) are converted.
+
+**Decision.** A config value may carry its published unit (`{"value": 450, "unit": "lbf/in", ...}`); the C++ loader converts it to SI using one shared units header (conversion table C1–C18) and **rejects unknown units**. Inside the library everything is SI. Telemetry CSV stays SI with ISO axes.
+
+**Why.** Copying a number exactly as the source prints it, with its unit, keeps the transcription checkable against RESEARCH_REGISTER — hand-converting first is where typos hide. The safety ADR-006 wanted (no silent unit mistakes) is kept by the mandatory `unit` field and the unknown-unit rejection. Conventions win on unit questions (ADR-009).
+
+**Consequences.** Unit-conversion test T-UNIT-1 covers every row of the table. Each factor is defined once per language (C++, GDScript, Python).
+
+**Status.** Accepted.
+
+---
+
+### Sources consulted (2026-12-15)
+- godot-cpp README (master, v10.x beta, `api_version`, branches up to 4.5): https://cdn.jsdelivr.net/gh/godotengine/godot-cpp@master/README.md
+- Godot docs, CMake build system for godot-cpp (CMake secondary to SCons): https://docs.godotengine.org/en/stable/tutorials/scripting/cpp/build_system/cmake.html
+- Forum, godot-cpp versioning after 4.5: https://forum.godotengine.org/t/gdextension-godot-cpp-versioning-after-4-5/145070
+- Local check: `godot --version` → 4.8.stable.steam.6b1d9928d; tool presence via PowerShell `Get-Command`.
+
+
+---
+
+## ADR-017 — Director brief adopted; current layout kept
+
+**Context.** The owner issued a second brief (`docs/project_overview/DIRECTOR_BRIEF.md`). It proposes a numbered layout (`00_PROJECT_MANAGEMENT/` … `08_RELEASES/`) with the Godot project in `06_GAME/Godot_Project/`.
+
+**Decision.** Adopt the brief's requirements, roles, standards and phase order. Keep the current layout: the repo root is the Godot project, so moving it would break every `res://` path and the binding plan (ADR-002), and would gain nothing. Mapping: 00 → `docs/` (management files); 01 → `docs/VEHICLE_SPECIFICATION.md`, `docs/RESEARCH_REGISTER.md`, `config/vehicle/`; 02 → `docs/research/`; 03 → `physics/`; 04 → `tests/`, `docs/TEST_RESULTS.md`; 05 → `tools/`; 06 → `godot/`; 07 → `docs/`; 08 → `builds/` (later).
+
+**Alternatives.** Re-layout to numbered folders (rejected: churn, and Godot must own the root or live in a subfolder with a second project file).
+
+**Status.** Accepted.
+
+---
+
+## ADR-018 — One status vocabulary
+
+**Context.** MASTER_PROMPT used VERIFIED / PUBLISHED-INCOMPLETE / ESTIMATE / ASSUMPTION / PLACEHOLDER. The director brief uses VERIFIED / ESTIMATED / UNKNOWN / ASSUMED.
+
+**Decision.** Use **VERIFIED · PUBLISHED-INCOMPLETE · ESTIMATED · ASSUMED · UNKNOWN**.
+- PUBLISHED-INCOMPLETE is kept: "published, but units or conditions are missing" is a real and common case (for example "sealed 181 hp").
+- PLACEHOLDER is folded into ASSUMED with the note "dev placeholder".
+- UNKNOWN marks a gap that has no value yet. The sim must not run on an UNKNOWN value; it must be replaced by an ESTIMATED or ASSUMED value first.
+
+**Consequences.** VEHICLE_SPECIFICATION, the vault and the GDScript placeholders are renamed by the parameter owner (technical-researcher). Old tags are read as: ESTIMATE = ESTIMATED, ASSUMPTION = ASSUMED, PLACEHOLDER = ASSUMED.
+
+**Status.** Accepted; migration pending.
+
+---
+
+## ADR-019 — Parameter database and central approval
+
+**Decision.** The parameter database is `config/vehicle/mx5_cup_2026.json`, in ADR-006/016 format. Each parameter has `value`, `unit`, `status`, `ref` (RR id), `url`, `confidence` (high/medium/low), and `notes`. It is the single source of truth: the C++ loader reads it, and `VEHICLE_SPECIFICATION.md` is the human-readable view and must match it.
+**Only `technical-researcher` edits it**, and only after the director approves. Specialist agents propose changes in their report under "Proposed parameter changes", with a source; they never edit the file themselves. The same applies to `RESEARCH_REGISTER.md`: agents list "Proposed register entries" and the parameter owner merges them.
+
+**Why.** Brief §9 says no agent may change vehicle parameters on its own. Parallel agents writing to one register would also overwrite each other's edits.
+
+**Status.** Accepted.
+
+---
+
+## ADR-020 — Registers in Markdown/CSV, not .xlsx
+
+**Context.** The brief lists `.xlsx` registers (task, risk, spec, source, unknowns).
+
+**Decision.** Use Markdown tables, or CSV where a tool reads them. They can be diffed, read by agents and scripts, and edited in any text editor or in Obsidian. Excel opens CSV directly if the owner prefers it. New files: `docs/RISK_REGISTER.md`, `docs/TASK_REGISTER.md` and `docs/UNKNOWN_PARAMETERS.md` (ranked).
+
+**Status.** Accepted.
+
+---
+
+## ADR-021 — Phase order and Godot freeze
+
+**Decision.** Follow brief §11: 1 Research → 2 Architecture → 3 Core model → 4 Detailed physics → 5 Validation → 6 Track → 7 Godot → 8 Advanced. The input layer and the camera/HUD prototype (built on mock state) are kept as they are; no further Godot work until Phase 7, apart from bug fixes. The Apex Motorsport Park circuit from MASTER_PROMPT §14 is still in scope as the Phase 6 track.
+The vehicle definition (ADR-010, ND2 Cup, 2026 IMSA rules) is **frozen when T2 and T3 are reviewed by the owner**. Until then, no C++ vehicle code.
+
+**Status.** Accepted.
+
+
+---
+
+## ADR-022 — Reference build
+
+**Context.** The 2026 grid mixes ND1 cars that have the upgrade kit, 2019–2024 ND2 cars, and 2025-MY ND2 cars. The steering engineer could not fix a steering ratio without knowing the body year. The brief says the tyre is 215/40 R17.
+
+**Decision.** Simulate **one 2025-model-year ND2 Cup car**, built to homologation v20 (RR-011) under the 2026 IMSA rules (RR-001). That build requires the Mazda **2023** OEM ABS unit, wheel-speed sensors, steering rack (NA1J-32-110F) and ECU (RR-012). So the 2019–2023 road rack applies, not the 2024+ rack. Tyre size is **20/61-17**, as printed in the homologation, the TSB and the Michelin price sheet (RR-002/011, RR-003, RR-004). "215/40 R17" appears only in marketing copy and the owner's brief, so it is rejected as the spec value and recorded as a naming discrepancy. Product name (Pilot Sport Competition vs Pilot Sport Cup^T H1): still open.
+
+**Status.** Accepted. This answers the steering doc's S-A1 and the "which body year" question.
+
+---
+
+## ADR-023 — SADEV ratio reading
+
+**Context.** The homologation prints tooth pairs plus a "19/22" pair. The earlier spec table left out the input stage in the gearbox column but included it in the overall column. Reading the pair the other way changes the overall ratios by about 34 %.
+
+**Decision.** Adopt the powertrain engineer's reading (`docs/research/drivetrain.md`). The 19/22 pair is the input stage (22/19 step-down), so the gearbox ratios are 2.3985, 1.8390, 1.4887, 1.2682, 1.1116 and 1.0000, and the overall ratios with the 3.455 ring and pinion are 8.287 down to 3.455. Status **ESTIMATED, medium confidence**. Director check: at 7500 rpm with r = 0.300 m, the speeds per gear are 102 / 134 / 165 / 194 / 221 / 245 km/h. The alternative reading gives about 329 km/h in 6th, which is implausible for a car this size and power. The tyre's speed rating supports this but is not proof.
+
+**Consequences.** Fix the gearbox column in the spec. Confirmation test: engine rpm against road speed in any two gears from onboard data. Gear-to-gear ratios don't depend on the tyre radius.
+
+**Status.** Accepted. Upgrade to VERIFIED only with onboard data or written confirmation from SADEV/Flis.
+
+---
+
+## ADR-024 — ABS/EBD and brake bias
+
+**Context.** The G-07 strategy said "ABS off by default". The brakes engineer found no ABS removal part, OEM parts required throughout, and Mazda sizing the Brembo pistons to work with the factory ABS. The parameter owner separately found that 2025-MY cars *require* the 2023 OEM ABS unit (RR-012).
+
+**Decision.**
+- ABS/EBD hardware is **present (VERIFIED, RR-012)**.
+- It is modelled as **active** with an OEM-like four-channel logic, as an **ASSUMED** behaviour. Its Cup calibration is **UNKNOWN**.
+- An "ABS off" switch is kept for testing only.
+- Brake bias is a **fixed vehicle property**, not a setup option: the homologation lists no bias adjuster, and anything not listed is banned (brakes doc finding 1).
+- The 310 mm front-disc figure comes from a search snippet and is **not approved**. It stays UNKNOWN until the page itself is read.
+
+**Status.** Accepted. Open question for Flis: is ABS active in race trim, and with which calibration?
+
+---
+
+## ADR-025 — Corner spring–dampers from stage 1
+
+**Context.** The vehicle dynamics doc points out that computing wheel loads from a load-transfer formula needs the current step's acceleration, which is circular.
+
+**Decision.** From stage 1, the 6-DOF body sits on four corner spring–dampers (wheel rate = k·MR², helper spring, bump stop). Wheel loads come out of the suspension. The steady-state load-transfer formulas (Milliken/Gillespie) are **test oracles**: expected values the tests check against, not model equations. PHYSICS_MODEL §4 (update order, step 3) is to be revised by `simulation-engineer`.
+
+**Status.** Accepted.
+
+---
+
+## ADR-026 — Numerical scheme (amends ADR-013, ADR-015)
+
+**Context.** `docs/research/numerical_simulation.md` shows:
+- the spring-like modes are well inside the stability limit at 1/960 s (largest ω·dt ≈ 0.26);
+- wheel spin with steady-state slip goes unstable below about 5 m/s whatever the dt;
+- a tanh smoothing of dry friction would let the car creep on a hill with the brakes on.
+
+**Decision.**
+1. Keep dt = 1/960 s. If the convergence test T-NUM fails, fall back to 1/1920 s.
+2. Semi-implicit Euler for the body, suspension, steering and driveline.
+3. A **linearly implicit update for each wheel's spin and slip states**. The rear axle's two wheels and the engine are coupled whenever the clutch or LSD is locked.
+4. **Transient (relaxation-length) slip** with a documented low-speed damping term. This also resolves KL-001/002.
+5. **Stick/slip** friction for brakes, clutch and LSD; no tanh smoothing.
+6. All contact (tyre, bump stops) as penalty springs; no constraint solver.
+7. The rack is lumped with the steering column, and the clutch disc with a neighbouring inertia.
+8. Floating-point contraction explicitly off, and the compiler and C runtime pinned for determinism.
+
+**Status.** Accepted, pending tests T-NUM-1 to T-NUM-n. The literature references were cited from memory and must be verified before they enter the register.
+
+---
+
+## ADR-027 — Phase 1 model selections and estimates
+
+**Decision.** These are approved for entry into the parameter database by `technical-researcher`, each with its tag and source:
+- **Tyre model MX5-T1** (`docs/research/tyres.md`): a simplified Magic Formula derived in closed form from physical targets (peak μ, slip at peak, normalised stiffness, sliding ratio, load sensitivity); normalised-slip combined slip; brush-trail Mz; relaxation states. **Every target is ASSUMED dev placeholder** (μ = 1.0, etc.) until calibration data exists. Camber is off in v1; temperature, pressure and wear are deferred.
+- **Torque curve** (`docs/research/engine.md`): peak 204.73 N·m at 4000 rpm. Above 4000 rpm it falls as T = T_pk − k(ω−ω₄)^n with n ≈ 3.83. Director check: n follows from requiring peak power at 7000 rpm, giving 3.82 ✓. Status **ESTIMATED** from 4000 to 7500 rpm and **ASSUMED** below 4000 rpm. It uses road ND2 figures for the sealed engine, which the series rates at the same 181 hp.
+- **Mass properties** (`docs/research/vehicle_dynamics.md`): CG height 0.45 m (sensitivity range 0.40–0.50 m) and inertias I_xx ≈ 410, I_yy ≈ 1500, I_zz ≈ 1600 kg·m², all **ESTIMATED** from regressions. Mass at the 1122.6 kg minimum with a 52/48 split is **ASSUMED**.
+- **Aero:** CdA 0.70 m², **ASSUMED** placeholder. Lift 0 (ASSUMED). **No downforce is entered.**
+- **Springs:** keep the lbf/in reading as PUBLISHED-INCOMPLETE. Ride frequencies of 2–3 Hz support it; reading them as N/mm gives an implausible 6.6 Hz.
+- **Steering ratio:** 15.5 (ASSUMED for the Cup car, using the 2019–2023 rack per ADR-022).
+- **Tyre radius:** unloaded R₀ = 0.305 m and effective rolling radius 0.300 m, both **ESTIMATED** from the size designation.
+
+**Not approved:** any value sourced only from a search snippet or a 403'd page (310 mm disc, Autoblog motion ratio) until the source itself is read. Literature citations not re-checked this session (Milliken/Gillespie page numbers, the numerical-methods references) go in as "to verify".
+
+**Status.** Accepted.
+
+
+---
+
+## ADR-028 — Extra dev placeholders; stage-1 test inputs
+
+**Context.** (1) The parameter owner entered 34 development values from the research docs that ADR-027 neither approved nor rejected (throttle lag, idle and stall speed, shift times, default alignment, lumped driveline inertia, …). (2) The PHYSICS_MODEL v0.2 stage-1 spec adds two inputs that exist only in tests: a horizontal anchor spring–damper at each corner, and an external force and moment.
+
+**Decision.** (1) Accepted as **ASSUMED**. ADR-018 requires the sim to run on ASSUMED or ESTIMATED values rather than UNKNOWN ones. Each of these has a note saying it has no source, and each stays in UNKNOWN_PARAMETERS for replacement. The director audit (2026-12-15) found 70 ASSUMED values in total, and all of them carry such a note. (2) Approved. They are available only in headless scenario files and are never set by the game or the binding. The anchor is a spring because ADR-026 rules out constraints. Telemetry must record when either is active.
+
+**Status.** Accepted.
+
+## ADR-029 — Vehicle definition v1 frozen; toolchain in place
+
+**Context.** ADR-021 holds the stage-1 C++ work until the owner has reviewed the T2/T3 outputs and the vehicle definition is frozen. On 2026-12-15 the owner asked for the research to be implemented in the physics model, and Visual Studio 2022 Build Tools (MSVC 19.44) and CMake 4.4.4 were installed. A trial CMake build and run passed.
+
+**Decision.** The owner's request is taken as the go-ahead to freeze the vehicle definition. `config/vehicle/mx5_cup_2026.json` schema 1.1.0, with its 202 parameters, becomes **vehicle definition v1**, the baseline for stage 1. Freezing changes no status tag: ASSUMED and UNKNOWN values stay labelled and stay in UNKNOWN_PARAMETERS. Changes after the freeze still follow ADR-019, and each one bumps the definition version and is logged here. The Phase 3 stage-1 build (PHYSICS_MODEL §4.3) is unblocked.
+
+**Notes.** MSVC reports `__cplusplus` as 199711 unless `/Zc:__cplusplus` is set, so CMake targets must set it (or test `_MSVC_LANG`). CMake is at `C:\Program Files\CMake\bin` and MSVC under `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools`.
+
+**Status.** Accepted.
+
+## ADR-030 — Switch to Godot .NET and C#; owner brief adopted
+
+**Context.** On 2026-12-18 the owner gave a new master brief (`docs/PROJECT_BRIEF.md`) and asked for this project to be converted to C# instead of restarted. The brief fixes several choices: Godot 4.8 .NET and C#; our own physics in `sim/` at 240 updates a second, with no `VehicleBody3D`; SDL3 for wheel input and force feedback; and ten stages, each of which leaves a drivable game. When this decision was taken, the C++ stage-1 library in `physics/` had been written in part (47 files) but never built or tested.
+
+**Decision.**
+1. **Language and engine.** Godot 4.8 .NET with C#. `sim/` is a plain .NET class library with no reference to Godot, so it builds and its tests run headless with `dotnet test`. The Godot project references it, and a thin C# adapter under `godot/` plays the part that ADR-002/003 gave the GDExtension binding. ADR-002, ADR-005 (C++ toolchain) and the C++ parts of ADR-001/003 are superseded. Their intent stays: engine-independent core, controls in, state out, and headless mode always works.
+2. **Timestep.** The sim runs at 240 Hz, the rate the brief fixes, and the Godot physics tick is set to 240 Hz. ADR-026 found that wheel spin and tyre relaxation need about 1/960 s, so the sim takes 4 internal substeps per tick, pending the T-NUM convergence tests. This amends ADR-013, ADR-014 and ADR-026. The sim uses doubles; the adapter converts to float and between ISO 8855 and Godot axes, as ADR-011/012 already require.
+3. **Kept unchanged.** The parameter database and its ownership (ADR-019), the status tags (ADR-018), vehicle definition v1 (ADR-029), PHYSICS_MODEL.md as the spec, the research docs and RESEARCH_REGISTER. The brief's `CarSpec` is the C# type loaded from `config/vehicle/mx5_cup_2026.json`, so numbers stay in the data file.
+4. **Superseded.** ADR-021: the Godot freeze and the "one car, one track" phase order give way to the brief's stage order. The stand-in drive test stays only until `sim/` drives the car.
+5. **Existing code.** The GDScript input, camera and HUD code is ported to C# a piece at a time; Godot .NET runs both languages side by side meanwhile. The C++ files in `physics/` stay read-only as a reference for the port and are deleted, with the owner's OK, once the C# tests cover the same ground. Visual Studio Build Tools and CMake stay installed; .NET builds also use MSBuild.
+
+**Consequences.** The Steam build of Godot cannot run C#, so the Godot 4.8 .NET editor is needed. Agent `cpp-developer` becomes `csharp-developer`.
+
+**Status.** Accepted.
+
+## ADR-031 — Stage-1 C# review decisions
+
+**Context.** The C# stage-1 port (2026-12-18) passes 60 of 64 sim tests, and the drive-test self-test passes 19/19 on the sim. The director re-ran both. The port raised decisions in KL-020 to KL-024.
+
+**Decision.**
+1. **Timestep.** The sim takes 8 substeps per 240 Hz tick, so dt = 1/1920 s, the ADR-026 fallback. The two convergence failures (T-NUM-2 and T-NUM-11) show the expected first-order error, so halving dt halves the error. Measured cost is 29 µs per substep in Debug, about 5.6% of one core at 1/1920 s, which is affordable. The test bounds stay as they are. Anything that still fails at 1/1920 s is reported, not loosened.
+2. **KL-021, low-speed tread-deflection limit: approved.** Below the low-speed blend speed, the lagged slips are capped so that the tread spring never holds more than the friction force. This is a physical limit, not a tuning constant. It remains a setting (`tyre_low_speed_deflection_limit`), and tyre-engineer folds it into `docs/research/tyres.md` §4.7.
+3. **KL-024: the 12 TEST-VALUEs in `config/vehicle/stage1_test_values.json` are accepted for development only.** They stay flagged in telemetry headers and on the HUD. technical-researcher is to research them and propose register entries or database values under ADR-019. They are not vehicle data.
+4. **Spec corrections approved** (simulation-engineer applies them to PHYSICS_MODEL.md). The T-NUM-3 bound becomes excursion ≤ ωh/(2−ωh). The roll and pitch frequency oracles gain the −m·g·h term.
+5. **KL-022: accepted as stage-1 limitations.** These are the 3.7 mm roll-back after a 50% brake stop on test-value brakes, and the full-lock circle being 11% wide without Ackermann. Ackermann geometry belongs in the steering stage. The roll-back is re-checked once the brake values are researched.
+
+**Status.** Accepted.
+
+## ADR-032 — Researched stage-1 values approved
+
+**Context.** Three research notes, dated 2026-12-18, propose values to replace the stage-1 TEST-VALUEs (ADR-031 item 3) and the steering placeholders, and set up the road-test reference: `docs/research/stage1_test_values_research.md`, `docs/research/steering_geometry.md` and `docs/research/road_test_reference.md`.
+
+**Decision.** technical-researcher applies the following to the parameter DB and the register (ADR-019). Each value carries the status tag and source given in its note. Each entry leaves `config/vehicle/stage1_test_values.json` once it is in the DB.
+1. **Steering:** mechanical trail 0.044 m (ESTIMATED, from 8.3° caster); scrub radius +0.015 m (ESTIMATED); steering ratio stays 15.5, retagged PUBLISHED-INCOMPLETE (Mazda 2016 spec sheet). KPI, caster, lock angles and turning circles are added as their own rows. The sim keeps outputting unassisted rim torque; the EPS calibration is UNKNOWN, and the FFB strength setting does the scaling.
+2. **Suspension:** front motion ratio 0.67 (ESTIMATED; replaces 1.0, which rested on an unread snippet, RR-053). Damping uses Penske's low-speed values: ζ ≈ 0.80/0.85 front and 1.10/1.00 rear (bump/rebound). The linear damper over-damps kerbs above the knee; a new KL entry records this until a two-slope damper is specified. ARB front 47,000 N·m/rad (low confidence, range 30,000–70,000), rear 7,800 N·m/rad. Front damper length 19.050 in, from Penske's drawing (primary), replacing 19.35 in.
+3. **Brakes:** front 2,000 N·m per wheel. Rear 670 N·m per wheel, as a **documented calibration standing in for the road car's EBD**: the hardware could give about 1,200 N·m, but EBD is not modelled. This calibration is removed when EBD is modelled (ADR-024).
+4. **Wheels and tyres:** wheel spin inertia 0.96 kg·m² (ESTIMATED); rolling resistance 0.012 (ESTIMATED).
+5. **Idle controller:** `engine.idle_controller_band` and `engine.idle_throttle_max` are controller settings, not car data. They move to `config/sim/sim_settings.json`. The idle target conflict (DB 900 rpm vs KL-023 850 rpm) goes back to technical-researcher; the DB keeps 900 until a source settles it.
+6. **Road tests:** `road_test_reference.md` is adopted. The stage-1 checks are CT-1 (Cup 0–60 vs hand calc), RT-1 (road-car ¼-mile trap), CT-2 (Cup solo top speed ≤ 65.3 m/s), RT-3/RT-2 (road-car ¼-mile time and 0–60), and RT-4 (60–0, report only). A test-only road-car file `config/vehicle/validation/nd2_road_club_6mt.json` is allowed for the RT checks. It is never used by the game.
+7. **Register:** RR-059…RR-077 and RR-091…RR-103 are registered as proposed. Snippet-only sources stay "Not read — to verify".
+
+After applying, csharp-developer re-runs every test and the KL-022 checks on the new values and reports changes in behaviour. No test bound is loosened.
+
+**Status.** Accepted.
+
+**Applied 2026-12-18 (technical-researcher, ADR-029 version log).** `config/vehicle/mx5_cup_2026.json` schema 1.1.0 → **1.2.0 = vehicle definition v1.1** (219 parameters; change log in `vehicle.change_log`). Items 1–4 entered as tagged in the notes. New keys: per-axle `suspension.damping_ratio_{bump,rebound}_{front,rear}` (replacing the single TEST-VALUE pair), `damper_fv_{front,rear}_typical`, `bump_stop_part`, `bump_stop_gap_from_static` and `bump_stop_rate_factor` (ASSUMED), `brakes.brake_torque_max_{front,rear}_per_wheel` and `brake_torque_hardware_rear_per_wheel`, steering lock angles, turning circles and `eps_type`. Brake piston sizes stay UNKNOWN in the DB (excerpt only, ADR-027); they appear only in the derivation notes. `motion_ratio_rear` stays 0.9 ASSUMED (0.88 was proposed but is not in this ADR). Item 5: idle settings now in `config/sim/sim_settings.json` (status SIM-SETTING). `stage1_test_values.json` is empty. Item 6: stub `config/vehicle/validation/nd2_road_club_6mt.json`. Item 7: register RR-059…RR-077, RR-091…RR-103, amendments to RR-048, RR-053, RR-055.
+
+## ADR-033 — Garage first scope, road base and loose surfaces
+
+**Context.** `docs/research/garage_tyres_and_mods.md` (garage research) and `docs/research/loose_surfaces.md` with PHYSICS_MODEL §4.6 (dirt physics), both 2026-12-19. The owner asked for a garage with tyre types and mods, and for dirt physics.
+
+**Decision.**
+1. **Garage first scope**, as in §4 of the research note: 5 tyres (Cup slick base, R-compound class, 200TW class, OE road summer and winter dry-only on the road base). Adjustments:
+   - Cup mode: front ARB Soft/Medium/Stiff and disconnect, rear ARB connect/disconnect, fuel, ballast with the legal minimum enforced (the TR's 2475 lb governs).
+   - Open mode: spring sets, sway-bar sets, wheels, ECU tune, roof.
+   Everything listed as deferred stays deferred.
+2. **ASSUMED setup steps may be offered**, each flagged "estimate" in the garage UI and in telemetry, with its range. Examples: front ARB Soft/Stiff at ×0.8/×1.25 of Medium, and vendor-claim ECU gains. They are never shown as data.
+3. **Garage overlay layer.** It sits on top of the base DB and is separate from TEST-VALUEs. Files live in `config/garage/` (tyres, parts, presets) using the §3 format. The base DB is never edited by the garage. A spring part keeps the damper coefficient c fixed, not ζ. Every combination gets a stable setup id, which is used in time-trial saves. The HUD shows "MODIFIED · n estimates" when any non-base item is active.
+4. **Road base (P3) approved** for open mode and road tyres: `config/vehicle/validation/nd2_road_club_6mt.json` becomes a proper road ND2 base, sourced from road_test_reference.md, with every value tagged. Calibrating the OE road tyre against 0.95 g / 112 ft needs its own ADR, after a validation run.
+5. **Loose surfaces:** the model in PHYSICS_MODEL §4.6 is accepted. `config/sim/surfaces.json` is its home, as sim data rather than car data. All surface values stay at their current tags (no VERIFIED value), recorded as KL-033…036. The drive-test hook goes in through the map build.
+6. **Register:** RR-110…133 and RR-140…147 are registered as proposed. Snippet-only sources are marked "Not read — to verify".
+
+**Status.** Accepted.
+
+## ADR-034 — Modular vehicle modification architecture
+
+**Context.** The owner's binding requirement is `docs/MODIFICATION_BRIEF.md` (MB). The design is `docs/MODIFICATION_ARCHITECTURE.md` plus PHYSICS_MODEL §7.1–7.17. The parts data is `docs/research/mod_catalogue_drift_race.md`. The road-test results are `docs/research/road_test_results.md`. All dated 2026-12-20.
+
+**Decision.**
+1. **The architecture is adopted.** A build is the immutable base DB, plus installed components (with mass items and positions), plus setup values, which together give the derived `CarSpec`.
+   - Mass, CG and inertia are composed from the components (parallel-axis).
+   - Components are gated by capability: a part is offered only when the sim models what it changes.
+   - Stock restore is bit-identical by construction.
+   - Performance estimates are always computed, never stored as bonuses.
+   - The ADR-033 garage migrates into this system; there is no parallel system.
+2. **The open questions (architecture §15) are settled:**
+   1. Drift and Race builds use the `cup_2026` base. Road-car parts stay on the road base.
+   2. The `SETUP` tag is accepted as a non-data tag, like SIM-SETTING.
+   3. Clutch under-capacity is refused in Cup mode. In open class it is allowed with a warning, and the clutch slips.
+   4. The RF roof's setup id changes; that is accepted.
+   5. Light wheels are offered with an "unsprung DOF not modelled" caveat.
+   6. Engine swaps are offered only with published full-load curves, masses and positions. They are never offered with ASSUMED curves, which would be invented data.
+   7. Cost is display only, as published (currency and date). There is no in-game economy for now.
+3. **Aero drag in the stock car.** PM §7.7 drag goes into the stock car, using the DB's CdA, which keeps its existing tag. Lift stays 0 until a ClA value is sourced. The stock car's behaviour changes (CT-1 and CT-2 are re-run); this is accepted, because missing drag is the wrong physics (CT-2 was failing).
+4. **EBD.** A rear-brake bias and EBD model (PM §7.13) is a prerequisite for any brake or bias component. KL-032 is closed when that model lands.
+5. **Camber and toe.** tyre-engineer sources a camber coefficient range before camber settings are offered. Toe uses the Cup guide's mm values, converted at the rim diameter (ASSUMED), with the ×1.4 alternative recorded in KL.
+6. **Implementation order**, following architecture §14:
+   - MB stage 1: schema v2, MassComposer, CarSpecAssembler, capabilities, migration.
+   - MB stage 2: catalogue with data only.
+   - MB stage 3, in this order: 7.1, 7.2, 7.4, 7.3, 7.5, 7.9 plus handbrake, 7.7, then the rest.
+   - Then the presets, setup UI and build management (MB stages 4–6).
+7. **Register:** RR-150…178 are registered as proposed in the catalogue note. The architecture report's DB proposals (static camber, etc.) are applied by technical-researcher where they are sourced.
+8. **Road-test results are accepted.**
+   - CT-1 passes. RT-1 passes at ±10%. RT-3 passes.
+   - The slow standing start comes from the test method, road-tyre wheelspin and real inertia; no physics bug was found.
+   - RT-4 is +33% because there is no ABS model. ABS is a later stage, and the Cup car uses the road ABS (KL).
+   - KL-047 (low-speed driven-wheel oscillation) goes to tyre-engineer.
+
+**Status.** Accepted.

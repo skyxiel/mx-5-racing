@@ -1,0 +1,107 @@
+{
+  "category": "springs",
+  "title": "Spring set (road base)",
+  "kind": "part",
+  "layer": 40,
+  "options": [
+    {
+      "id": "oem",
+      "title": "OEM ND springs",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "road_nd2_club"
+      ],
+      "entries": [],
+      "caveat": "Road base: 2.40 / 1.20 kgf/mm vendor listing of the OEM rate (ASSUMED, RR-123)."
+    },
+    {
+      "id": "fm_300_175",
+      "title": "Flyin' Miata ND springs 300 / 175 lb/in (soft top)",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.spring_rate_front",
+          "op": "set",
+          "value": 300,
+          "range": [
+            300,
+            300
+          ],
+          "unit": "lbf/in",
+          "status": "PUBLISHED-INCOMPLETE",
+          "ref": "RR-123",
+          "confidence": "low",
+          "notes": "Vendor catalogue rate (excerpt, not read). The damper is the stock one: the garage keeps its coefficient c, not the damping ratio (ADR-033 item 3)."
+        },
+        {
+          "key": "suspension.spring_rate_rear",
+          "op": "set",
+          "value": 175,
+          "range": [
+            175,
+            175
+          ],
+          "unit": "lbf/in",
+          "status": "PUBLISHED-INCOMPLETE",
+          "ref": "RR-123",
+          "confidence": "low",
+          "notes": "As front. RF variant 205 lb/in rear is not offered (soft-top base)."
+        }
+      ],
+      "caveat": "Vendor figures seen only as excerpts. Ride-height drop not modelled."
+    },
+    {
+      "id": "ohlins_70_40",
+      "title": "Öhlins Road & Track 70 / 40 N/mm",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.spring_rate_front",
+          "op": "set",
+          "value": 70000,
+          "range": [
+            70000,
+            70000
+          ],
+          "unit": "N/m",
+          "status": "PUBLISHED-INCOMPLETE",
+          "ref": "RR-124",
+          "confidence": "low",
+          "notes": "Retailer listing (excerpt, not read). Öhlins damper curves UNKNOWN: the stock damper coefficient c is kept (KL-042)."
+        },
+        {
+          "key": "suspension.spring_rate_rear",
+          "op": "set",
+          "value": 40000,
+          "range": [
+            40000,
+            40000
+          ],
+          "unit": "N/m",
+          "status": "PUBLISHED-INCOMPLETE",
+          "ref": "RR-124",
+          "confidence": "low",
+          "notes": "As front."
+        }
+      ],
+      "caveat": "Springs only: the Öhlins dampers' curves are UNKNOWN, so the stock damper c is kept."
+    }
+  ]
+}

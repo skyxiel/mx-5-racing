@@ -1,0 +1,43 @@
+{
+  "schema": "mx5-component/2",
+  "id": "suspension.sway_bars_oem",
+  "name": "OEM ND bars",
+  "description": "OEM ND bars.",
+  "category": "suspension",
+  "slot": "sway_bars",
+  "legacy_option_id": "oem",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes nothing (as delivered).",
+    "affects": []
+  },
+  "caveat": "Road base: front 11 050, rear 7 800 N m/rad, ESTIMATED (stage1_test_values_research.md §2).",
+  "metadata": {}
+}

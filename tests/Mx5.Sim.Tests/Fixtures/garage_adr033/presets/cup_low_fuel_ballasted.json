@@ -1,0 +1,11 @@
+{
+  "id": "cup_low_fuel_ballasted",
+  "title": "Cup, -20 L fuel with ballast to the minimum",
+  "base": "cup_2026",
+  "mode": "cup",
+  "options": {
+    "fuel": "minus20l",
+    "ballast": "4"
+  },
+  "notes": "-20 L x 0.745 kg/L = 14.9 kg (32.8 lb) removed; 4 plates (40 lb) keep the car at or above 2475 lb."
+}

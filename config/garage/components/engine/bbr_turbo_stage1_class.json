@@ -1,0 +1,71 @@
+{
+  "schema": "mx5-component/2",
+  "id": "engine.bbr_turbo_stage1_class",
+  "name": "Bolt-on turbo kit, ~7 psi (BBR Stage 1 class)",
+  "description": "Twin-scroll turbo, intercooler, downpipe, intake and calibration.",
+  "category": "engine",
+  "slot": "engine",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [
+    "ecu.*"
+  ],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "engine_curve_mods_v1"
+  ],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 4995,
+    "currency": "GBP",
+    "status": "ASSUMED",
+    "ref": "RR-122 (+VAT, fitted, 2017)"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": "Needs an open calibration (ECU-02) and an uprated clutch (320 N*m > OE ~290 N*m). Not Cup-legal."
+  },
+  "performance_implications": {
+    "text": "New full-load torque curve with a higher and earlier peak; boost lag; more heat.",
+    "affects": [
+      "Engine.WotTorqueNm"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Hidden until the engine-curve model (PM §7.10) exists; kit mass UNKNOWN.",
+  "data": {
+    "peak_power": {
+      "value": 248,
+      "unit": "hp",
+      "rpm": 7150,
+      "status": "ASSUMED",
+      "ref": "RR-122"
+    },
+    "peak_torque": {
+      "value": 236,
+      "unit": "lbf*ft",
+      "rpm": 3250,
+      "status": "ASSUMED",
+      "ref": "RR-122"
+    },
+    "basis": "crank or wheel not stated; curve to be built by the engine.md §3.2 two-point method when engine_curve_mods_v1 exists"
+  },
+  "metadata": {}
+}

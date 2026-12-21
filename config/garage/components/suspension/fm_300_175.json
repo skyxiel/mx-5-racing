@@ -1,0 +1,80 @@
+{
+  "schema": "mx5-component/2",
+  "id": "suspension.fm_300_175",
+  "name": "Flyin' Miata ND springs 300 / 175 lb/in (soft top)",
+  "description": "Flyin' Miata ND springs 300 / 175 lb/in (soft top).",
+  "category": "suspension",
+  "slot": "springs",
+  "legacy_option_id": "fm_300_175",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "suspension.spring_rate_front",
+      "op": "set",
+      "value": 300,
+      "range": [
+        300,
+        300
+      ],
+      "unit": "lbf/in",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-123",
+      "confidence": "low",
+      "notes": "Vendor catalogue rate (excerpt, not read). The damper is the stock one: the garage keeps its coefficient c, not the damping ratio (ADR-033 item 3)."
+    },
+    {
+      "key": "suspension.spring_rate_rear",
+      "op": "set",
+      "value": 175,
+      "range": [
+        175,
+        175
+      ],
+      "unit": "lbf/in",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-123",
+      "confidence": "low",
+      "notes": "As front. RF variant 205 lb/in rear is not offered (soft-top base)."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes suspension.spring_rate_front, suspension.spring_rate_rear.",
+    "affects": [
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "roll_stiffness": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Vendor figures seen only as excerpts. Ride-height drop not modelled.",
+  "metadata": {}
+}

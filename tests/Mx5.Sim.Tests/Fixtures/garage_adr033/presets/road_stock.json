@@ -1,0 +1,8 @@
+{
+  "id": "road_stock",
+  "title": "Road ND2 Club, stock",
+  "base": "road_nd2_club",
+  "mode": "open",
+  "options": {},
+  "notes": "Road base as published."
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "mx5-component/2",
+  "id": "wheels.oem_17x7",
+  "name": "OEM ND 17 x 7 (8.07 kg)",
+  "description": "OEM ND 17 x 7 (8.07 kg).",
+  "category": "wheels",
+  "slot": "wheels",
+  "legacy_option_id": "oem_17x7",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes nothing (as delivered).",
+    "affects": []
+  },
+  "caveat": null,
+  "metadata": {}
+}

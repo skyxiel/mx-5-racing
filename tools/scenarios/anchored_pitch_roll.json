@@ -1,0 +1,12 @@
+{
+  "name": "anchored_pitch_roll",
+  "description": "T-SIGN-3 / T-VD-1 style: anchored body (test-only), +2000 N m pitch moment from 1 s, +2000 N m roll moment from 3 s.",
+  "duration_s": 5,
+  "initial": { "gear": 0 },
+  "controls": [ { "t": 0 } ],
+  "test_loads": [
+    { "t": 0, "anchor": true },
+    { "t": 1, "anchor": true, "moment_b_nm": [0, 2000, 0] },
+    { "t": 3, "anchor": true, "moment_b_nm": [2000, 0, 0] }
+  ]
+}

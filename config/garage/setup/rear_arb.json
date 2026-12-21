@@ -1,0 +1,59 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "rear_arb",
+  "label": "Rear anti-roll bar (connect / disconnect)",
+  "category": "setup",
+  "layer": 71,
+  "exposed_by": [
+    "suspension.cup_arbs"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "options": [
+    {
+      "id": "connected",
+      "title": "Connected (stock Mazda bar)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [
+        "cup_2026"
+      ],
+      "entries": [],
+      "caveat": "DB value 7 800 N m/rad ESTIMATED."
+    },
+    {
+      "id": "disconnected",
+      "title": "Disconnected",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.arb_rear_stiffness",
+          "op": "set",
+          "value": 0,
+          "range": [
+            0,
+            0
+          ],
+          "unit": "N*m/rad",
+          "status": "VERIFIED",
+          "ref": "RR-002, RR-010",
+          "confidence": "high",
+          "notes": "Either bar may be disconnected (TSB 2022-01-13 #D). A disconnected bar adds no roll stiffness."
+        }
+      ]
+    }
+  ],
+  "range_basis": "Cup: delivered Medium + 2 holes + disconnect (RR-116, RR-002); per-hole rates ASSUMED (ADR-033 item 2)."
+}

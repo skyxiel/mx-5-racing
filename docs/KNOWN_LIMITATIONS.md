@@ -1,0 +1,275 @@
+# KNOWN_LIMITATIONS.md
+
+Owner: `simulation-engineer`. Started 2026-12-15 (Phase 0). MASTER_PROMPT §27.10: limitations are listed, never hidden.
+
+Each entry: **what** the limitation is, **impact** on results, **mitigation / plan**, **status**. IDs are permanent (a resolved entry keeps its ID and is marked RESOLVED). Section references (§) point to [`PHYSICS_MODEL.md`](PHYSICS_MODEL.md) unless marked MASTER_PROMPT.
+
+Status values: OPEN (real, not yet addressed) · ACCEPTED (deliberate, impact judged small) · PENDING-TEST (believed fine, not yet proven).
+
+---
+
+## Numerical
+
+### KL-001 Slip definitions are singular at standstill: PENDING-TEST (fix specified, ADR-026)
+- **What:** slip ratio κ and slip angle α both divide by |v_cx| (§1.4). At v → 0 they are undefined, and tiny velocity noise gives huge slip values.
+- **Impact (if untreated):** the car jitters or creeps when stopped, at launch, and in slow pit manoeuvres.
+- **Fix (accepted, ADR-026 item 4):** the tyre never uses the steady-state κ, α as inputs. From stage 2 it uses lagged slip states κ′, q′ (relaxation-length transient model, `docs/research/tyres.md` §4.7), which need no division by |v_cx|, plus a documented low-speed damping term below v_low (KL-017). Updated in the implicit wheel blocks (§2.2.1).
+- **Remaining:** relaxation lengths and the low-speed damping parameters are placeholders. Becomes RESOLVED when T-NUM-9 (parked, slope, stop, launch) and T-NUM-11 pass.
+### KL-002 dt = 1/960 s is not yet validated: PENDING-TEST
+- **What:** the timestep is an ASSUMPTION (§2.1). With steady-state slip the wheel-spin update would be unstable below v_crit = dt·C_κ·R_e²/(2·I_w) ≈ 2–9 m/s for estimated parameters, whatever dt (`docs/research/numerical_simulation.md` §4.2).
+- **Amended (ADR-026):** the stability part is addressed by design: lagged slip states plus the linearly implicit wheel blocks (§2.2.1) remove the v_crit limit, and all spring-like modes are estimated at ω·dt ≤ 0.26. What remains open is **accuracy**: whether the first-order error at 1/960 s is within tolerance.
+- **Plan:** T-NUM-2 (convergence) and T-NUM-8 (stability sweep, including the pivot-guard counter) once stage-2/3 models exist. If T-NUM-2 fails, dt = 1/1920 s (fallback, §2.1). Record the final dt in DECISIONS.md.
+### KL-003 Brake friction near zero wheel speed: PENDING-TEST (fix specified, ADR-026)
+- **What:** brake torque opposes wheel spin and cannot reverse it. An explicit update of a braked wheel near Ω = 0 overshoots through zero and chatters; a smoothed (tanh) friction law would need a transition of ≈ 1 rad/s to be stable and would let the car creep on a slope.
+- **Fix (accepted, ADR-026 item 5):** stick/slip treatment for brakes, clutch and LSD (§2.2.1 item 2): a pair that can hold sticks exactly; no smoothing.
+- **Remaining:** becomes RESOLVED when T-NUM-12 (brake stop without chatter) and the slope-hold part of T-NUM-9 pass.
+### KL-004 First-order integrator: ACCEPTED (PENDING-TEST for error size)
+- **What:** semi-implicit Euler has global error proportional to dt (§2.2). It is a deliberate choice (one force evaluation per step, bounded oscillation energy).
+- **Impact:** small systematic error per step; amplitude-stable but slightly phase-shifted oscillations.
+- **Plan:** T-NUM-2 quantifies the error against dt/2, dt/4, dt/8 and an RK4 reference; if the error is too large, reduce dt before changing the integrator.
+
+### KL-007 Bit-identical determinism only within one build: ACCEPTED
+- **What:** determinism (§2.6) is promised for the same binary on the same platform. Different compilers/CPUs may round differently.
+- **Impact:** a telemetry file from another machine or compiler may differ in the last digits and diverge slowly over long runs.
+- **Plan:** cross-build comparisons use a documented tolerance; compiler, C-runtime version and floating-point flags (contraction off, ADR-026) are logged with every test result; within one build, Release vs Debug equality is tested (T-NUM-4).
+
+### KL-009 Rendering uses 32-bit floats: ACCEPTED
+- **What:** Godot's standard build stores transforms as float32; the binding casts the double-precision physics state for display (§1.2 C21).
+- **Impact:** about 0.2 mm resolution at 2 km from the origin: invisible. Physics is unaffected because it never reads float32 data back.
+- **Plan:** none needed for a single track of normal size; revisit only if the track origin is placed far from the circuit.
+
+### KL-015 Single-threaded physics step: ACCEPTED
+- **What:** no multithreading inside a step (§2.6), to keep determinism simple.
+- **Impact:** performance only. One car at ~1 kHz is expected to be cheap (ASSUMPTION, to benchmark).
+- **Plan:** benchmark once stage-3 models exist; only parallelise with a specified deterministic scheme.
+
+## Timing and latency
+
+### KL-005 Controls are sampled once per outer tick: ACCEPTED
+- **What:** driver inputs are held constant over the N substeps of a tick (§2.3).
+- **Impact:** input latency up to one tick (8.3 ms at the proposed 120 Hz, 16.7 ms at Godot's default 60 Hz), on top of device and OS latency.
+- **Plan:** keep the tick rate at 120 Hz or higher if latency is noticeable; the rate is a project setting, not a physics change.
+
+### KL-006 Render interpolation adds up to one tick of display lag: ACCEPTED
+- **What:** the drawn car is interpolated between the previous and current snapshot (§2.5), so it is up to one outer tick behind the newest physics state.
+- **Impact:** ≤ 8.3 ms extra visual latency at 120 Hz. Smooth motion is worth more than that.
+- **Plan:** none; measure total input-to-photon latency during wheel testing.
+
+### KL-008 Simulation slows down if the PC cannot keep up: ACCEPTED
+- **What:** if rendering is too slow for Godot to run every tick (`max_physics_steps_per_frame`), simulated time runs slower than wall-clock time (§2.1).
+- **Impact:** the game appears in slow motion on an overloaded machine. Lap times remain correct in simulated time (they come from `step_count`), but would not match a stopwatch.
+- **Plan:** the HUD/debug overlay should show when the sim falls behind real time; never "fix" it by enlarging dt.
+
+### KL-010 Force-feedback output limited to the outer tick rate: OPEN
+- **What:** snapshots, including any steering-torque output, are published once per outer tick (§2.3), not per substep.
+- **Impact:** FFB updates at 60 to 120 Hz, which may feel coarse on direct-drive wheels.
+- **Plan:** revisit when FFB is designed (MASTER_PROMPT §16): options include averaging substep torque into the snapshot or a dedicated higher-rate FFB channel.
+- **Update 2026-12-18:** FFB built. The torque is the mean over the tick's 8 substeps, sent once per 240 Hz tick straight from the tick. See KL-028 for the remaining limit: Godot runs the physics ticks in bursts once per rendered frame.
+
+## Modelling scope
+
+### KL-011 Flat, non-rotating earth and standard gravity: ACCEPTED
+- **What:** the earth frame is flat and inertial; g = 9.80665 m/s² (ASSUMPTION, §1.1).
+- **Impact:** Earth curvature and Coriolis effects are negligible over a km-scale track; local gravity differs from standard by < 0.3 %.
+- **Plan:** none.
+
+### KL-014 No vehicle data validated; stage 1 has no tyres: OPEN
+- **What:** this specification contains no Mazda, tyre or suspension parameters (MASTER_PROMPT §27.1–2); the parameter database holds them, mostly as ESTIMATED, ASSUMED or UNKNOWN. Stage 1 is a 6-DOF body on four massless corner spring–dampers (ADR-025) with no tyre horizontal forces; the corner force acts along the ground normal, not a suspension axis (§4.3).
+- **Impact:** no result can be compared with the real car yet; stage-1 roll and pitch come from equivalent ride rates, not suspension geometry.
+- **Plan:** parameters via the database / RESEARCH_REGISTER (ADR-019); models added stage by stage (MASTER_PROMPT §8); stage 4 replaces the corner element with suspension + unsprung mass + tyre.
+## Conventions and interfaces
+
+### KL-012 Slip-angle sign must be matched to each tyre data source: OPEN
+- **What:** sources disagree on the sign of the slip angle. This project defines α by formula so that F_y and α share a sign (§1.4).
+- **Impact:** using published tyre coefficients fitted with the opposite sign would mirror the cornering force: the car would steer into a slide instead of out of it.
+- **Plan:** `vehicle-dynamics-researcher` records the source's convention in RESEARCH_REGISTER; any conversion happens at the config loader (B1); test T-SIGN-2 checks the result.
+
+### KL-013 Physical steering-wheel rotation vs. the car's steering lock: OPEN
+- **What:** `VehicleControls.steering` is a fraction of lock (§1.5). If the physical wheel's rotation range differs from the car's lock-to-lock, a given wheel rotation in degrees does not equal the same rotation of the car's steering wheel.
+- **Impact:** the driver's hands do not match the in-car steering-wheel angle; this affects realism, not physics correctness.
+- **Plan:** input layer/calibration decision (device rotation range set to match the car's lock, once researched); car lock is PLACEHOLDER until VEHICLE_SPECIFICATION has it.
+- **Update 2026-12-18:** wheel profile now maps 1:1 in angle (PHYSICS_MODEL §4.5) using the "wheel rotation" setting (default 900°, must match the Thrustmaster Control Panel). The car's lock is 486° each side (ASSUMED, road ratio), so a 900° wheel reaches 92.6 % of the car's lock; a wheel set beyond 972° hits a force end stop at the car's lock. Keyboard/pad unchanged (full input = full lock).
+
+## Tyre model (MX5-T1, `docs/research/tyres.md`)
+
+### KL-016 Camber has no effect on tyre forces in v1: OPEN
+- **What:** tyre model v1 sets the camber terms to zero (no camber thrust, no camber effect on grip), because no camber data exists for this tyre.
+- **Impact:** not neutral: Michelin specifies camber limits for this tyre and the car runs large negative camber, so camber matters to its grip. Setup changes to camber have no effect, and grip at the real camber is whatever the placeholder targets give.
+- **Plan:** add camber terms when proxy trend data (e.g. a registered comparable racing tyre) or Michelin data exists; test with the tyre camber tests in `tyres.md`.
+
+### KL-017 Low-speed tyre damping is a numerical treatment: ACCEPTED (PENDING-TEST)
+- **What:** below a blend speed v_low a slip-velocity damping force is added to the lagged-slip tyre (`tyres.md` §4.7) so the wheel–tyre oscillation does not ring at standstill. It is not measured tyre physics.
+- **Impact:** tyre forces below v_low (pit lane, launch, parking) are partly set by the damping ratio and v_low, not by tyre data. Above v_low it has no effect.
+- **Plan:** record it as a documented calibration in DECISIONS.md (ADR-026 item 4); keep v_low as low as T-NUM-9 allows; check that removing it above v_low changes no result (T-NUM-8).
+
+### KL-018 Tyre coefficients are development placeholders: OPEN
+- **What:** every MX5-T1 target (peak μ, slip at peak, stiffness, load sensitivity, relaxation lengths) is an ASSUMED dev placeholder (ADR-027); no Michelin force-and-moment data exists (G-01).
+- **Impact:** absolute grip, balance and lap times are not predictions of the real car. The tyre is the largest single source of error in the simulator.
+- **Plan:** calibration process in `tyres.md` (Michelin data on request, or a registered proxy dataset); never label results as Michelin-accurate until then.
+
+## Contact
+
+### KL-019 Single-point road contact under-samples short road features: OPEN
+- **What:** one road query per corner per substep (§4.2). At 57 m/s the car travels ≈ 6 cm per substep, so features shorter than ≈ 12 cm are under-sampled, and a point contact does not envelop edges the way a ≈ 0.1–0.15 m contact patch does.
+- **Impact:** kerbs and sharp bumps give spikier, more step-size-dependent loads than a real tyre.
+- **Plan:** filter the road profile over the contact length or add an enveloping model with the track work (DB §11 step 6); T-NUM-2 checks kerb strikes for dt dependence.
+
+---
+
+## Stage-1 C# implementation (`sim/`, 2026-12-18, csharp-developer)
+
+Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL-020); T-NUM-12 and the slope hold of T-NUM-9 pass (KL-003 progress); T-NUM-2 shows first order (p = 1.00) with the lateral-position error at 1/960 s just over its proposed bound (2.29 cm vs 2 cm, KL-002). Results: TEST_RESULTS.md 2026-12-18.
+
+### KL-020 Implicit wheel/slip update adds numerical damping at 1/960 s: OPEN
+- **What:** the linearly implicit block update damps the wheel-spin/lagged-slip mode more than the continuous model: T-NUM-11 measures ζ +21.8 % (0.254 → 0.310) and ω_d −1.5 % at 1/960 s; +10.4 % at 1/1920 s, +4.5 % at 1/3840 s (first order, as implicit Euler predicts).
+- **Impact:** wheel-speed oscillations after brake/throttle steps die out faster than they should; tyre/drivetrain feel slightly over-damped.
+- **Plan:** director/simulation-engineer decide: accept with a looser T-NUM-11 bound, or dt = 1/1920 s (fallback, §2.1; ≈ 2× cost, still ≈ 6 % of one core).
+
+### KL-021 Low-speed tread-deflection limit (numerical treatment, not in the spec): PENDING-APPROVAL
+- **What:** after every substep |κ′| ≤ μx F_N/(K_x w) and |q′| ≤ μy F_N/(K_y w) (setting `tyre_low_speed_deflection_limit` in `config/sim/sim_settings.json`). Without it a locked wheel stopped with κ′ = −1 stored, and the stored force then pushed the car backwards at up to 1.1 m/s.
+- **Impact:** caps stored tyre deflection at what friction can hold; none above a few m/s, where the lagged slip relaxes on its own.
+- **Plan:** simulation-engineer to review and write it into PHYSICS_MODEL §4.3 / an ADR, or replace it.
+
+### KL-022 Tyre spring-back after a stop can slip the brakes; full-lock circles are too wide: OPEN
+- **What:** (a) After a 50 % brake stop from 15 m/s the stored tyre force releases: the car rocks back 16 mm (rests 11 mm behind the stop point) and the rear brakes (TEST-VALUE 600 N·m max) briefly slip, rolling the wheels back 3.7 mm (T-NUM-9 limit 1 mm). (b) Stage 1 steers both fronts by the same angle (no Ackermann): at full lock and ≈ 1 m/s the fronts fight, the yaw rate is 11 % below the kinematic bicycle and the circle is 4.48 m instead of 3.97 m (T-NUM-9 limit 5 %). Coasting at full lock, the stored lateral deflection also makes the car oscillate slowly after it stops.
+- **Impact:** small rock-back after hard stops; slow manoeuvres at full lock (pit lane, hairpins) less accurate.
+- **Plan:** (a) real brake torques (G-gap) and the low-speed tyre parameters, then re-run; (b) steering geometry (Ackermann) is a steering-model item for brake-steering-engineer.
+
+### KL-023 Stage-1 vehicle simplifications in the C# sim: ACCEPTED (stage 1)
+- **What:** no ABS (the car has one, ADR-024; full brake locks the fronts); no aero; flat ground at one height, one grip level everywhere (grass is shown on the HUD but has no effect); rolling resistance off (TEST-VALUE 0); no reverse gear; engine stall/auto-restart is a simple ASSUMED rule; driveline efficiency is folded into engine torque when the clutch is locked; idle controller is proportional only, so idle sits at ≈ 808 rpm, not the 850 target; tyre deflection energy is not counted in the T-NUM-6 energy bookkeeping.
+- **Impact:** lap times and braking are not representative; launch, braking and slow manoeuvres differ from the real car.
+- **Plan:** later stages per PB; ABS with brake-steering-engineer, aero and road height with the stage plan.
+
+### KL-024 Stage-1 runs on TEST VALUES: CLOSED (ADR-032, 2026-12-18)
+- **What:** 13 parameters needed by the model are UNKNOWN in the database; they are supplied by `config/vehicle/stage1_test_values.json` (status TEST-VALUE, each with a basis), listed in every telemetry header and counted on the HUD banner: front motion ratio, ARB stiffnesses (0), bump-stop gap and rate, damping ratios, wheel spin inertia, rolling resistance (0), brake torques, idle controller band and max.
+- **Impact:** handling, ride and braking are not the real car's.
+- **Plan:** technical-researcher to replace them in the database with approved values (proposals in the 2026-12-18 report).
+
+### KL-025 Off-road ground is the road cross-section extended sideways: ACCEPTED (stage 1)
+- **What:** beyond the road edge the sim's ground continues the road's cross-section (h = z(s) + e·tan β(s)), surface id OFF-ROAD (PHYSICS_MODEL §4.4). The displayed ground matches it out to the 2 m shoulder (`tools/track/build_terrain.py`), then blends to the LIDAR terrain over 4–25 m. Grip is the same as on the road (KL-023).
+- **Impact:** a car more than ≈ 2 m off the road drives on an invisible extension of the road, not on the grass/banks you see; on the inside of very tight corners (radius < half width + shoulder) the projection is less well defined.
+- **Plan:** an off-road ground model (heightfield shared by sim and mesh, grass grip) with the track/run-off work.
+
+### KL-026 Road mesh is linear between 2 m samples; the sim road is a spline: OPEN
+- **What:** the road mesh (TrackBuilder) uses flat quads between the 2 m samples, edges along the sample normals; the sim uses the cubic-spline surface. On tight corners on gradients the two disagree: the custom-circuit autopilot lap logged max |sim − mesh| = 5.5 cm at the wheels (680,816 samples).
+- **Impact:** visual only (wheels can look a few cm sunk or floating on tight, steep corners); the sim never reads the mesh.
+- **Plan:** build the road mesh vertices from the sim's road surface (same file, spline heights) and/or finer spacing; re-check the logged Δh.
+
+### KL-027 Wheel input while our SDL drives the force-feedback motor is unverified: OPEN
+- **What:** Godot reads the TMX through its own built-in SDL; the FFB opens the same wheel through a second SDL 3 (ppy.SDL3-CS). Tested 2026-12-18: both open the device in one process, a zero-level effect runs, Godot keeps the pad connected. Not tested: Godot's axis readings while an effect runs (needs someone turning the wheel), and the device path in the game (the wheel was unplugged when the game was run).
+- **Impact:** if Godot stops getting wheel input while forces run, the wheel would be undrivable with FFB on.
+- **Plan:** owner hands-on step 0. Fallback (director decision): read the wheel's axes and buttons through our SDL as well.
+
+### KL-028 FFB commands leave in bursts at the render rate: OPEN
+- **What:** the command is sent in the same call as the sim tick (no render-frame delay), but Godot runs the 240 Hz physics ticks back-to-back at the start of each rendered frame (4 per frame at 60 fps). So the wheel sees ~4 updates within ~1 ms, then a gap of one frame. Latency stats (tick end → command issued, interval between commands) are measured and logged every 10 s and at exit, but have not yet been measured with the wheel connected.
+- **Impact:** effective FFB update ≈ the frame rate; at 60 fps up to ~17 ms between fresh values.
+- **Plan:** read the logged numbers from the owner; if the interval matters, run the sim on its own 240 Hz thread (architect review) so commands are evenly spaced.
+
+### KL-029 Wheel button numbers are guesses: OPEN
+- **What:** the TMX's buttons 2–14 were recorded without names. Defaults: D-pad (Godot 11–14) for garage/reset/test pad/camera, buttons 9 (pause) and 8 (FFB panel) unverified. Garage is a placeholder message (no garage yet).
+- **Plan:** owner checks in `input_debug.tscn` and edits `config/controls/default_controls.json` (`profiles.wheel.commands`).
+
+### KL-030 Steering torque magnitude is a placeholder: OPEN
+- **What:** steering torque comes only from the tyre's pneumatic trail (mechanical trail and scrub radius are 0 TEST-VALUEs; weight jacking and EPS not modelled). The tyre's trail falls from 10 mm at small slip to zero at 11°; at the grip peak (5.75°) the aligning moment is still 78 % of its peak. In a 20 m/s steer ramp the rim torque peaks (−3.85 N·m) 0.9 s before the front axle's force does, but has dropped only 8 % when grip peaks.
+- **Impact:** the "going light" cue exists but is mild, and the absolute strength is not validated (no Cup steering-torque data). Real cars keep a caster-trail torque that this lacks, so feel at the limit is lighter relative to on-centre than a real car's might be.
+- **Plan:** ESTIMATED caster/mechanical trail and KPI from suspension geometry (`suspension-engineer`), then weight jacking via the vector form (steering.md §3.1).
+
+### KL-031 Linear damper over-damps kerbs and bumps: OPEN
+- **What:** each corner damper is linear, with one bump and one rebound coefficient per axle (ADR-032). The coefficients come from the low-speed part of Penske's typical Cup curves (secant at 2 in/s shaft speed, RR-097): ζ 0.80/0.85 front, 1.10/1.00 rear. The real damper is digressive: above its knee (about 0.04 m/s shaft) the slope drops to ζ ≈ 0.13–0.27.
+- **Impact:** body roll and pitch are about right, but kerb strikes, sharp bumps and wheel hop are damped about 3–6 times too hard, so the car reacts more harshly and transmits more load over kerbs than the real one.
+- **Plan:** a two-slope (bilinear) damper per suspension.md §3.2, specified by simulation-engineer from the `damper_fv_*_typical` tables in the DB.
+
+### KL-032 Rear brake torque is a calibration standing in for EBD: OPEN
+- **What:** the DB's rear brake torque at full pedal is 670 N·m (ASSUMED calibration, ADR-032). The hardware could give about 1 200 N·m, but then the rears would lock first, because the road car relies on its EBD to limit rear pressure and the sim has no EBD/ABS (KL-023).
+- **Impact:** brake bias is fixed at 0.75 front. Front-first lock holds up to tyre μ ≈ 1.18; above that the rears would lock first. The real EBD varies the rear limit with load.
+- **Plan:** remove the calibration when EBD/ABS is modelled (ADR-024, brake-steering-engineer).
+
+### KL-033 Loose-surface tyre factors are road-tyre ratios with placeholders: OPEN
+- **What:** surfaces (PHYSICS_MODEL §4.6) scale the slick's MX5-T1 curve by ratios taken from road-tyre tables. The sources are secondary (loose_surfaces.md, proposed RR-140…146).
+  - Grass μ (0.5 dry, 0.31 wet) is ASSUMED: no source value was found.
+  - Gravel stiffness 0.10 and peak slip ×10 come from one secondary MF fit of unknown origin.
+  - The dirt, mud and grass stiffness and peak-slip factors are ASSUMED.
+  - The relaxation length is unchanged on every surface.
+- **Impact:** grip *levels* on gravel and dirt are roughly right for a road tyre. A slick is probably worse off-road. The *feel* (how much slip is needed before grip builds) is uncertain, and so is everything on grass.
+- **Plan:** read the primary texts (Wong, Bosch, Cenek grass study, NHTSA gravel report), then calibrate against any loose-surface force-slip data (RR-146).
+
+### KL-034 No sinkage or deep-gravel model: OPEN
+- **What:** soft ground only adds rolling resistance Δf_r. The car does not sink, there are no ruts, and the wheels are not dragged by deep loose gravel (gravel traps). The `gravel` entry is a rolled gravel trail.
+- **Impact:** gravel traps and deep mud would stop the car too gently, and the car never gets stuck.
+- **Plan:** a separate `gravel_trap` entry with Bekker-type sinkage if the map gets traps (needs soil data).
+
+### KL-035 Surface roughness is a synthetic ISO-8608-class field under a point contact: OPEN
+- **What:** off-road bumps are 8 deterministic plane waves (1–10 m) with the RMS of an assumed ISO 8608 class (C for gravel and dirt, D for mud and grass). They are not measured profiles. The class-to-surface mapping is ASSUMED, and the class values are partly from recall (RR-144).
+- **Impact:** the bumps are plausible but generic, and they repeat across the map. Waves under 1 m are left out, because point contact (KL-019) would pass them through unfiltered.
+- **Plan:** use measured profiles or a tyre enveloping model if ride quality off road matters.
+
+### KL-036 Surfaces are not wired into the drive test yet: OPEN
+- **What:** `Vehicle.Surfaces` is null in the game until the map session adds the lookup hook (see the dirt-physics hand-over). Until then every surface drives like asphalt (as before; KL-023 still holds in the game).
+- **Plan:** the hook described in the hand-over: build a `SurfaceLayer` from `config/sim/surfaces.json` + `RoadSurfaceProvider` (road segments) over a `GridSurfaceProvider` (terrain surface map).
+- **Update 2026-12-19 (vale-pg-build): CLOSED.** `SimVehicleAdapter` builds the layer on every road map. Vale (`UseHeightfield`): `GridSurfaceProvider` over the 1 m surface map `track/terrain/vale_pg_v1_surface_map.json` (asphalt, concrete, dirt, gravel, grass; kerb paint → asphalt). mini/custom (`UseRoad`): `RoadSurfaceProvider` from the CSV `surface` column (absent → asphalt) over a grass verge. Flat pad: none. Self-test: a dirt trail reads dirt (μ scale 0.80); asphalt runs are bit-identical with the layer on/off. No Vale road is gravel: the design and OSM tag the trails dirt (design report says "dirt/gravel"); the builder maps `gravel` to id 5 if the design changes.
+
+### KL-037 Vale drive surface is a 1 m heightfield, not the road data itself: OPEN
+- **What:** on Vale the sim reads `track/terrain/vale_pg_v1_ground.f32` (1 m grid, bicubic Catmull-Rom, C1) generated from the road data, not `RoadSurface` per road. On road centre lines it matches the data to median 0.4 mm, p90 45 mm, max 0.59 m (junction blend zones); the time-trial centre line to 0.109 m max. Surface ids are nearest-node at 1 m (edges ±0.5 m).
+- **Impact:** banking and camber are rebuilt from the grid, so features under ~2 m (kerb lips, crowns) are smoothed; at junctions the drive surface is a relaxed blend, not either road's exact section. The rendered meshes are draped on the same grid (display lifts 0.02–0.055 m).
+- **Plan:** per-road `RoadSurface` near the car with the grid as fallback, if kerb or crown detail ever matters.
+
+### KL-038 Vale road grades changed by the custom-circuit overlap, one steep gore: OPEN
+- **What:** where the owner's custom circuit shares ground with design roads, the design roads were re-pinned to the circuit's heights (soft 10 m zone, ramps 40 m at ≤ 6 %). Largest height changes: R015 5.33 m, R014 5.20 m, R019 3.29 m, R023 3.09 m, R122 2.88 m, R013 2.57 m. One ~4 m² gore between R023 and R044 at J032 (x ≈ −586, y ≈ −870) keeps a 90 % cross-slope; on-road p99 slope 39 % (bowl lane 5 bank). Plot: `research/track_design/vale_pg_v1_tt_overlap.png`.
+- **Impact:** those hill roads are not exactly the v0 design's DTM-following profile; the gore can upset a car that cuts that corner.
+- **Plan:** fix the J032 gore by hand-shaping the junction if it bothers anyone in driving.
+
+### KL-039 Vale off-road ground is DTM at 1 m with cut/fill fades only: OPEN
+- **What:** off the roads the ground is the EA 1 m DTM, with road cut/fill faded over 25 m. Natural slopes reach 214 % near the site boundary and old quarries (not smoothed, no walls). No trees, fences, ditches or barriers; buildings are plain boxes with no collision.
+- **Impact:** a car can drive anywhere, including up steep banks and through buildings.
+- **Plan:** collision volumes and boundary fence in a later Vale pass.
+
+### KL-040 Vale render cost: terrain triangles: CLOSED 2026-12-20
+- **What:** terrain is 1 m data drawn at 2 m in 128 m chunks (near LOD within 650 m) plus an 8 m far LOD with skirts: 2.68 M triangles built, ~0.5 M drawn per frame, 206 draw calls. Measured 75 fps vsync-locked (13.3 ms) at 1600×900 on the owner's PC (RX 6600); the process step is 9.75 ms (cause not profiled; the world itself has no per-frame work beyond two trigger checks).
+- **Impact:** fine on a mid PC; weaker GPUs may need a smaller near radius. The 19 MB ground file loads in ~4.6 s.
+- **Plan:** shader-based terrain/clipmap if load time or memory matters.
+- **Closed 2026-12-20 (ui-menus):** the 9.75 ms "process" figure is the vsync wait inside the engine's process monitor. With vsync off Vale runs at ~413 fps (2.42 ms frame) with trees, 478 draw calls; the drive scene's own `_process` is 0.11 ms. Load is mesh building (~4.5 s), not file reading (~0.03 s).
+
+### KL-041 Garage tyres on the road base: grip order not meaningful yet: OPEN
+- **What:** garage tyre ratios (garage_tyres_and_mods.md §1.3) multiply a reference tyre's μ. R-compound and 200TW are defined against the Cup slick, whose μ is the ASSUMED dev placeholder 1.0; the road base's OE summer tyre is its own placeholder 1.0. So on the road base the 200TW gives μ 0.92/0.93 and the OE road tyre 1.0, an inverted order. Winter is consistent (× OE tyre).
+- **Impact:** open-mode tyre comparisons on the road base are not meaningful; every such car shows "MODIFIED · n estimates" and its changes stay tagged ASSUMED.
+- **Plan:** the OE-tyre vehicle-level fit to 0.95 g / 34.1 m (RR-059) under its own ADR (ADR-033 item 4) and Cup calibration C1/C2; or the missing S001 ↔ 200TW link (research note §6 Q4).
+
+### KL-042 Garage parts change only what CarSpec can hold: OPEN
+- **What:** (a) damper coefficients c are held at the base car's values, so aftermarket springs run on stock dampers and the Öhlins/Koni curves are not modelled; (b) ballast, fuel and the RF roof change mass (and the roof its split and CG height) but not inertia, and ballast/fuel do not move the CG (positions UNKNOWN); (c) fuel options are relative to the base car's fuel load, which is UNKNOWN, as is the Cup tank capacity, so no upper fuel limit is checked; (d) wheels change spin inertia only (no unsprung mass in CarSpec); (e) the ECU tune is a uniform ×1.054 torque scale (vendor claim, shape ASSUMED); (f) the front ARB Soft/Stiff steps are ASSUMED ×0.8/×1.25.
+- **Impact:** setup effects are first-order only; every ASSUMED step is flagged in the result (`Estimates`, `HudFlag`).
+- **Plan:** per research note §5 (model extensions) and §6 (data).
+
+### KL-043 Road ND2 base still has dev placeholders: OPEN
+- **What:** `nd2_road_club_6mt.json` (ADR-033 item 4) carries road facts where published (ratios, FD, mass, dimensions, split, engine), but tyre force targets, damping ratios (0.35, no source), clutch capacity, front brake torque, inertias and CG height (excerpt) are ASSUMED, and CdA is UNKNOWN. With the soft OEM springs the zero-length corner spring gives a design compression of 0.27–0.28 m (Cup 0.06–0.07 m), i.e. an unrealistically long droop before a wheel unloads.
+- **Impact:** the road car is a configuration check (method M1), not a validated car. A smoke run (T-GAR-12, auto-clutch, shifts at 7000 rpm, no launch sweep or rollout) gives 0–60 mph 7.0 s against the magazines' 5.4–5.9 s: not a test result, but a lead for RT-2 (launch sweep, 7450 rpm shifts, 1-ft rollout, road tyre μ).
+- **Plan:** run RT-1…RT-4 per road_test_reference.md §5; spring preload/droop travel when hard points are known.
+- **Update 2026-12-20:** RT-1…RT-4 run (`docs/research/road_test_results.md`). The 7.0 s smoke figure is test method plus traction: 6.47 s with rollout (6.12 s shifting on the limiter) against 5.4–5.9 s. The remaining gap is wheelspin on the placeholder road tyre. The launch also shows a ±15 % rear-load pitch/heave swing on the placeholder damping.
+
+**Status updates 2026-12-18 (ADR-031, dt = 1/1920 s):** KL-002: T-NUM-2 passes at 1/1920 s (lateral error 1.07 cm). KL-020: T-NUM-11 still fails at 1/1920 s (ζ +10.4 %, ω_d +0.35 %). KL-021: approved. KL-022: accepted for stage 1, still failing as expected (3.5 mm roll-back; −11.4 % yaw).
+
+**Status updates 2026-12-18 (ADR-032 applied, schema 1.2.0):** KL-024 **CLOSED**: the stage-1 model reads no TEST-VALUE (the HUD and telemetry list none); the idle controller band and clamp are sim settings. KL-023: rolling resistance is now on (f_r 0.012). KL-022 (still failing, now worse): (a) the wheels roll back 5.7 mm after the 50 % stop (was 3.5 mm; bound 1 mm). The car rests 14.7 mm behind the stop point (was 11 mm). The softer front (MR 0.67) gives more dive to spring back; the slightly higher rear holding torque (335 vs 300 N·m at 50 % pedal) does not offset it. (b) full lock unchanged: yaw −11.6 %. KL-020: T-NUM-11 ζ +9.55 % at 1/1920 s (was +10.4 %; wheel inertia 0.96). KL-030: the trail is now 0.044 m ESTIMATED and the scrub 0.015 m. Rim torque is about 5× larger (peak −18.8 N·m in the T-STR-7 ramp, was −3.85), and it falls only 0.7 % between its peak and the front-force peak (was 8 %). The T-STR-7 car test now **fails** its "already falling" criterion, as steering_geometry.md §5.2 predicted. With the FFB defaults (strength 0.25, full scale 5 N·m), the output reaches the 0.3 cap from about 6 N·m of rim torque, i.e. a_y ≈ 2.5 m/s². Moderate cornering therefore clips.
+
+### KL-044 Vale trees and hedges have no collision: OPEN
+- **What:** the 1226 trees and 991 hedge segments are visual only (MultiMesh), placed on grass only.
+- **Impact:** the car drives through them, as through buildings (KL-039).
+- **Plan:** with the collision pass of KL-039.
+
+### KL-045 Time-trial ghost and delta use the best lap's 5 m trace: OPEN
+- **What:** delta is time at the same distance along the course from `user://tt_reference.json` (best valid lap, samples every 5 m); the ghost replays 10 Hz samples. Neither depends on the setup, so the reference can come from another setup.
+- **Impact:** a fine guide, not telemetry-grade; the reference is replaced only by a faster valid lap.
+- **Plan:** per-setup references if the owner wants them.
+
+### KL-046 No aerodynamic drag or lift in the sim: OPEN
+- **What:** CarSpec does not read `aero.*` (Cup `drag_area_CdA` 0.7 ASSUMED; road CdA UNKNOWN). Straight-line speed is limited only by rolling resistance and the rev limiter.
+- **Impact:** CT-2 **fails** its real-car bound (solo top speed 67.9 m/s, limiter-bound, against ≤ 65.3 m/s). RT-1 trap is 102.5 mph against 94.1–97.0 (fails ±5 %). 0–60 is ≈ 0.15 s too quick. With a diagnostic test-only drag load at CdA 0.7, CT-2 gives 64.1 m/s and RT-1 95.95 mph.
+- **Plan:** P-RT-1 (road_test_results.md §4): drag model reading the DB keys; the road CdA needs a source.
+
+### KL-047 Low-speed wheel/tyre oscillation while the clutch slips: OPEN
+- **What:** below ≈ 3 m/s, with the clutch slipping (engine inertia decoupled), the driven wheels' spin oscillates at ≈ 15 Hz between ≈ 0 and 20 rad/s when the drive torque is modulated (seen with a throttle-feathering launch driver, road base). The lagged slip can still drive forward while a wheel briefly turns backwards. The wheel + tyre-carcass torsional mode is lightly damped at low speed.
+- **Impact:** no launch or traction controller can be built on the slip signal at walking pace. Full-throttle launches are not affected visibly (the tyres saturate). The headless slip-limited driver was dropped for this reason.
+- **Plan:** P-RT-2: tyre-engineer / simulation-engineer to analyse the low-speed tyre transient (relates to KL-001, KL-021).
+
+### KL-048 Clutch heat is not modelled: OPEN
+- **What:** the clutch can slip indefinitely. The best Cup launch in the CT-1 sweep (5 500 rpm) slips for 4.6 s and dissipates 270 kJ; 4 000 rpm dissipates 142 kJ and is 0.10 s slower. The real clutch's thermal limit is UNKNOWN.
+- **Impact:** the best-of launch sweep is optimistic for high launch rpm, and so is a player who slips the clutch for long.
+- **Plan:** P-RT-7: report the energy now; add a thermal limit when a clutch source exists.

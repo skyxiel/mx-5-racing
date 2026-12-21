@@ -1,0 +1,118 @@
+{
+  "schema": "mx5-component/2",
+  "id": "steering.angle_kit_65_analogue",
+  "name": "Drift angle kit, 65 deg class (NA/NC analogue)",
+  "description": "Replacement knuckles/lower arms (and rack spacers) for large steering lock with parallel steering.",
+  "category": "steering",
+  "slot": "steering",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "steer_geometry_v1"
+  ],
+  "effects": [
+    {
+      "key": "steering.mean_road_wheel_lock",
+      "op": "set",
+      "value": 65,
+      "range": [
+        55,
+        65
+      ],
+      "unit": "deg",
+      "status": "ASSUMED",
+      "ref": "RR-170",
+      "confidence": "low",
+      "notes": "Wisefab WFR80 (NC/RX-8) and Destroy or Die (NA/NB) quote up to 65 deg (vendor excerpts). No ND kit found: analogue chassis (catalogue STR-01)."
+    },
+    {
+      "key": "steering.max_wheel_angle_inner",
+      "op": "set",
+      "value": 65,
+      "range": [
+        55,
+        65
+      ],
+      "unit": "deg",
+      "status": "ASSUMED",
+      "ref": "RR-170",
+      "confidence": "low",
+      "notes": "Parallel steering: inner and outer lock equal."
+    },
+    {
+      "key": "steering.ackermann_fraction",
+      "op": "set",
+      "value": 0,
+      "range": [
+        0,
+        0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-170",
+      "confidence": "low",
+      "notes": "WFR80 'parallel steering' (vendor)."
+    },
+    {
+      "key": "steering.steering_ratio",
+      "op": "scale",
+      "value": 0.483,
+      "range": [
+        0.483,
+        0.571
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-170",
+      "confidence": "low",
+      "notes": "Constant-ratio model with the steering-wheel lock unchanged: i_s scales with mean lock 31.4/65 = 0.483 (31.4/55 = 0.571). Real kits change the steering-arm length; geometry UNKNOWN."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [
+    {
+      "check": "tyre_body_clearance_at_lock",
+      "status": "UNKNOWN",
+      "on_unknown": "warn"
+    }
+  ],
+  "cost": {
+    "value": 2750,
+    "currency": "USD",
+    "status": "ASSUMED",
+    "ref": "RR-170 (Wisefab WFR80, one listing, NC)"
+  },
+  "installation": {
+    "requires_alignment": true,
+    "labour_hours": null,
+    "notes": "Knuckles, lower arms, rack relocation; coilovers for clearance. ND EPS rack: NA-style spacers do not transfer."
+  },
+  "performance_implications": {
+    "text": "More road-wheel lock for the same steering-wheel lock (quicker overall ratio) and parallel steering, so the front tyres can follow a large drift angle.",
+    "affects": [
+      "RoadWheelLockRad",
+      "InnerWheelLockRad",
+      "SteeringRatio",
+      "AckermannFraction"
+    ],
+    "direction": {
+      "*": {
+        "steer_lock": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "ASSUMED for the ND (analogue chassis). Tyre-to-body clearance at 65 deg not checked. Self-steer from caster needs a steering DOF (not modelled).",
+  "metadata": {}
+}

@@ -1,0 +1,39 @@
+{
+  "hill_loop1_west": {
+    "name": "Loop 1 West",
+    "length_m": 1244.0,
+    "max_grade_pct_20m": 11.0,
+    "steepest_100m_mean_pct": 8.2,
+    "height_range_m": 34.5,
+    "min_z_od": 82.2,
+    "max_z_od": 116.6
+  },
+  "hill_loop2_south": {
+    "name": "Loop 2 South",
+    "length_m": 649.0,
+    "max_grade_pct_20m": 12.4,
+    "steepest_100m_mean_pct": 11.8,
+    "height_range_m": 22.4,
+    "min_z_od": 76.5,
+    "max_z_od": 98.9
+  },
+  "hill_loop3_east": {
+    "name": "Loop 3 East",
+    "length_m": 1471.0,
+    "max_grade_pct_20m": 22.3,
+    "steepest_100m_mean_pct": 21.4,
+    "height_range_m": 61.9,
+    "min_z_od": 68.7,
+    "max_z_od": 130.5
+  },
+  "hill_main": {
+    "name": "Main timed lap",
+    "length_m": 4437.0,
+    "max_grade_pct_20m": 22.3,
+    "steepest_100m_mean_pct": 21.4,
+    "height_range_m": 73.7,
+    "total_climb_m": 164.0
+  },
+  "_published": "Published hill route gradients 6.5%–26% (Millbrook test-track page, search snippet; 1980 Commercial Motor: 6.7%–26%)",
+  "_method": "grade = height change over a 20 m baseline on the design profile (LIDAR smoothed σ 2 m, then σ 8 m along the road)"
+}

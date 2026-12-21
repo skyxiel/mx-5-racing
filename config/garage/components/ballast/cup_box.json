@@ -1,0 +1,47 @@
+{
+  "schema": "mx5-component/2",
+  "id": "ballast.cup_box",
+  "name": "Cup ballast box (passenger floor)",
+  "description": "Mandatory ballast box, 10 lb plates; coordinates UNKNOWN.",
+  "category": "ballast",
+  "slot": "ballast_box",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "cup",
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [
+    "ballast"
+  ],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "As delivered: the base car's values (no change).",
+    "affects": []
+  },
+  "caveat": null,
+  "metadata": {
+    "ref": "RR-116"
+  }
+}

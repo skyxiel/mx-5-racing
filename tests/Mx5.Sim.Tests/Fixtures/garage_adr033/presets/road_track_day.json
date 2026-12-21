@@ -1,0 +1,12 @@
+{
+  "id": "road_track_day",
+  "title": "Road ND2, 200TW tyres, FM springs, tube bars",
+  "base": "road_nd2_club",
+  "mode": "open",
+  "options": {
+    "tyre": "tw200",
+    "springs": "fm_300_175",
+    "sway_bars": "tube_racing_beat_class"
+  },
+  "notes": "Example open-mode combination; every changed value is flagged."
+}

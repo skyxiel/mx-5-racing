@@ -1,0 +1,81 @@
+{
+  "id": "r_compound",
+  "title": "R-compound DOT track tyre (Hoosier R7/A7, Advan A055 class)",
+  "category": "tyre",
+  "kind": "tyre",
+  "layer": 10,
+  "bases": [
+    "cup_2026",
+    "road_nd2_club"
+  ],
+  "modes": [
+    "open"
+  ],
+  "default_on": [],
+  "reference_base": "cup_2026",
+  "entries": [
+    {
+      "key": "tyre.mu_y_peak_nominal",
+      "op": "scale",
+      "value": 0.96,
+      "range": [
+        0.835,
+        1.018
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-110, RR-111, RR-112",
+      "confidence": "low",
+      "notes": "Lateral peak mu ratio. Ratio to the Cup slick: Tire Rack 4C/4B lap times, GT S8M slick vs A7 (lap-time elasticity 0.10-0.69), uncertainty -13 %/+6 %. garage_tyres_and_mods.md §1.3. Absolute value = Cup base mu (ASSUMED placeholder) x ratio."
+    },
+    {
+      "key": "tyre.mu_x_peak_nominal",
+      "op": "scale",
+      "value": 0.96,
+      "range": [
+        0.835,
+        1.018
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-110, RR-111, RR-112",
+      "confidence": "low",
+      "notes": "Longitudinal peak mu ratio. Ratio to the Cup slick: Tire Rack 4C/4B lap times, GT S8M slick vs A7 (lap-time elasticity 0.10-0.69), uncertainty -13 %/+6 %. garage_tyres_and_mods.md §1.3. Absolute value = Cup base mu (ASSUMED placeholder) x ratio."
+    },
+    {
+      "key": "tyre.slip_angle_at_peak",
+      "op": "scale",
+      "value": 0.96,
+      "range": [
+        0.835,
+        1.018
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-027",
+      "confidence": "low",
+      "notes": "Brush theory: alpha_sl = atan(3 mu F_N / K_y), so peak slip scales with f_mu / f_K; f_K = 1 (stiffness not scaled, ASSUMED). garage_tyres_and_mods.md §1.4."
+    },
+    {
+      "key": "tyre.slip_ratio_at_peak",
+      "op": "scale",
+      "value": 0.96,
+      "range": [
+        0.835,
+        1.018
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-027",
+      "confidence": "low",
+      "notes": "As slip_angle_at_peak, longitudinal. garage_tyres_and_mods.md §1.4."
+    }
+  ],
+  "caveat": "Ratio to the Cup tyre is lap-time derived, -13 %/+6 %. On the road base the absolute grip still comes from the Cup tyre's placeholder, while the OE road tyre is its own placeholder: their order is not meaningful until both are calibrated (KL-041).",
+  "metadata": {
+    "temperature_window": "R7 hot/dry, A7 cool/light cars (vendor wording, text only, not modelled)",
+    "fall_off": "R7 fell off after lap 1 in RR-112; not modelled",
+    "pressure_guidance": "Hoosier chart 24-26 psi cold / 32-34 psi hot for 2200-2600 lb cars (RR-119, not read)",
+    "wet_ratio_vs_200tw": "0.57-0.67 lateral (RR-110), stored, not used"
+  }
+}

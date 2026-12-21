@@ -1,0 +1,78 @@
+{
+  "purpose": "Ground surfaces for the tyre model MX5-T1 (PHYSICS_MODEL §4.6, docs/research/loose_surfaces.md). Factors are relative to the surface the tyre parameters were set for (dry asphalt), which must be the first entry and the identity. Every value tagged (ADR-018). Proposed register ids RR-140..RR-147 are NOT yet in RESEARCH_REGISTER (proposal, ADR-019). Simulation data, not vehicle data: kept outside the parameter database.",
+  "schema": "1.0.0",
+  "transition_width": {
+    "value": 0.3, "unit": "m", "status": "ASSUMED",
+    "basis": "Width over which two surfaces are blended at a boundary (smoothstep). About the contact patch length (~0.15 m) plus margin: a tyre straddling the edge is partly on each surface. Keeps tyre forces continuous."
+  },
+  "surfaces": [
+    {
+      "name": "asphalt",
+      "note": "Reference (calibration) surface: identity. Do not change.",
+      "mu_scale": { "value": 1.0, "status": "ASSUMED", "basis": "definition" }
+    },
+    {
+      "name": "concrete",
+      "mu_scale": { "value": 1.0, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-140", "basis": "Wong table groups dry asphalt and dry concrete: peak 0.8-0.9, sliding 0.75 (secondary transcription)." },
+      "rolling_resistance_extra": { "value": 0.0, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-141", "basis": "Bosch: concrete/asphalt one row, 0.013." }
+    },
+    {
+      "name": "gravel",
+      "note": "Compacted/rolled gravel trail (not a deep gravel trap).",
+      "mu_scale": { "value": 0.706, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-140", "basis": "Wong gravel peak 0.60 / dry asphalt peak 0.85 (mid of 0.8-0.9). Range 0.67-0.75." },
+      "stiffness_scale": { "value": 0.10, "status": "ESTIMATED", "ref": "RR-143", "basis": "Ratio of initial slopes B*C*D of the gravel and asphalt MF fits used by Tavernini et al. 2013 (via ICINCO 2017; secondary, origin unverified): 1.00 / 10.0. Range 0.1-1.0; top calibration item." },
+      "peak_slip_scale": { "value": 10.0, "status": "ESTIMATED", "ref": "RR-142, RR-143", "basis": "Peak moved to locked wheel (kappa_m = 1.0 with the tyre's 0.10): force rises up to lock on loose gravel (NHTSA ABS-on-gravel tests: locked/ABS-off stops shorter). The MF fit puts the peak beyond lock (ratio ~20). Range 10-20." },
+      "sliding_ratio_x": { "value": 0.99, "status": "ESTIMATED", "ref": "RR-143", "basis": "Shape factor C = 1.09 of the gravel MF fit gives r = sin(pi/2 (2 - C)) = 0.99: flat after the peak (no fall-off). Must stay < 1 (tyres.md 4.4)." },
+      "sliding_ratio_y": { "value": 0.99, "status": "ESTIMATED", "ref": "RR-143", "basis": "As x (no separate lateral data)." },
+      "rolling_resistance_extra": { "value": 0.007, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-141", "basis": "Bosch rolled gravel 0.02 - concrete/asphalt 0.013." },
+      "roughness_rms": { "value": 0.0048, "unit": "m", "status": "ASSUMED", "ref": "RR-144", "basis": "ISO 8608 class C geometric mean Gd(0.1) = 256e-6 m^3, w = 2, integrated over 1-10 m wavelength: sqrt(0.09 Gd). Class choice for a gravel trail is ASSUMED; class values partly recall (verify against ISO 8608)." },
+      "roughness_wavelength_min": { "value": 1.0, "unit": "m", "status": "ASSUMED", "basis": "Shorter waves are enveloped by the tyre; point contact (KL-019) would overstate them." },
+      "roughness_wavelength_max": { "value": 10.0, "unit": "m", "status": "ASSUMED", "basis": "Longer waves belong to the terrain height data." }
+    },
+    {
+      "name": "dirt",
+      "note": "Dry earth road / hard-packed dirt trail.",
+      "mu_scale": { "value": 0.80, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-140", "basis": "Wong earth road dry peak 0.68 / 0.85." },
+      "sliding_ratio_x": { "value": 0.956, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-140", "basis": "Wong sliding/peak 0.65/0.68." },
+      "sliding_ratio_y": { "value": 0.956, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-140", "basis": "As x." },
+      "stiffness_scale": { "value": 0.5, "status": "ASSUMED", "ref": "RR-146", "basis": "No data. Between asphalt (1) and the loose-gravel fit (0.1)." },
+      "peak_slip_scale": { "value": 3.0, "status": "ASSUMED", "ref": "RR-146", "basis": "No data. Between asphalt (1) and loose gravel (10)." },
+      "rolling_resistance_extra": { "value": 0.037, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-141", "basis": "Bosch unpaved road 0.05 - 0.013." },
+      "roughness_rms": { "value": 0.0048, "unit": "m", "status": "ASSUMED", "ref": "RR-144", "basis": "ISO 8608 class C, 1-10 m (as gravel)." },
+      "roughness_wavelength_min": { "value": 1.0, "unit": "m", "status": "ASSUMED" },
+      "roughness_wavelength_max": { "value": 10.0, "unit": "m", "status": "ASSUMED" }
+    },
+    {
+      "name": "mud",
+      "note": "Wet earth road / wet dirt.",
+      "mu_scale": { "value": 0.647, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-140", "basis": "Wong earth road wet peak 0.55 / 0.85." },
+      "sliding_ratio_x": { "value": 0.82, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-140", "basis": "Wong sliding 0.40-0.50 (mid 0.45) / peak 0.55: falls off past the peak." },
+      "sliding_ratio_y": { "value": 0.82, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-140", "basis": "As x." },
+      "stiffness_scale": { "value": 0.3, "status": "ASSUMED", "ref": "RR-146", "basis": "No data." },
+      "peak_slip_scale": { "value": 3.0, "status": "ASSUMED", "ref": "RR-146", "basis": "No data." },
+      "rolling_resistance_extra": { "value": 0.067, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-141", "basis": "Wong car tyre on medium-hard soil 0.08 - 0.013 (sinkage)." },
+      "roughness_rms": { "value": 0.0096, "unit": "m", "status": "ASSUMED", "ref": "RR-144", "basis": "ISO 8608 class D (Gd = 1024e-6), 1-10 m." },
+      "roughness_wavelength_min": { "value": 1.0, "unit": "m", "status": "ASSUMED" },
+      "roughness_wavelength_max": { "value": 10.0, "unit": "m", "status": "ASSUMED" }
+    },
+    {
+      "name": "grass",
+      "note": "Dry mown grass verge. Friction is the largest gap: no grass value was found in a primary source.",
+      "mu_scale": { "value": 0.5, "status": "ASSUMED", "ref": "RR-145", "basis": "UNKNOWN in the sources read; placeholder between wet grass (~0.31, unverified) and dry earth (0.80). Replace when Cenek et al. (NZ roadside grass) is read." },
+      "stiffness_scale": { "value": 0.5, "status": "ASSUMED", "ref": "RR-146", "basis": "No data." },
+      "rolling_resistance_extra": { "value": 0.087, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-141", "basis": "Bosch 'field' 0.10-0.35, low end (mown verge, not ploughed) - 0.013." },
+      "roughness_rms": { "value": 0.0096, "unit": "m", "status": "ASSUMED", "ref": "RR-144", "basis": "ISO 8608 class D, 1-10 m." },
+      "roughness_wavelength_min": { "value": 1.0, "unit": "m", "status": "ASSUMED" },
+      "roughness_wavelength_max": { "value": 10.0, "unit": "m", "status": "ASSUMED" }
+    },
+    {
+      "name": "grass_wet",
+      "mu_scale": { "value": 0.31, "status": "ASSUMED", "ref": "RR-145", "basis": "Unverified search-snippet table: wet grassy field 0.20 vs dry asphaltic concrete 0.65 in the same table. Original source unknown." },
+      "stiffness_scale": { "value": 0.5, "status": "ASSUMED", "ref": "RR-146", "basis": "No data." },
+      "rolling_resistance_extra": { "value": 0.087, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-141", "basis": "As grass." },
+      "roughness_rms": { "value": 0.0096, "unit": "m", "status": "ASSUMED", "ref": "RR-144" },
+      "roughness_wavelength_min": { "value": 1.0, "unit": "m", "status": "ASSUMED" },
+      "roughness_wavelength_max": { "value": 10.0, "unit": "m", "status": "ASSUMED" }
+    }
+  ]
+}

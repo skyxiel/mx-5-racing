@@ -1,0 +1,82 @@
+{
+  "schema": "mx5-component/2",
+  "id": "ecu.tune_n1_class",
+  "name": "Flash tune (VersaTuner / Fab9 N1 class)",
+  "description": "Flash tune (VersaTuner / Fab9 N1 class).",
+  "category": "ecu",
+  "slot": "ecu",
+  "legacy_option_id": "tune_n1_class",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "engine.wot_torque_curve_4000_7500",
+      "op": "scale",
+      "value": 1.054,
+      "column": 1,
+      "range": [
+        1.042,
+        1.065
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-122, RR-121",
+      "confidence": "low",
+      "notes": "Vendor claim +7-11 whp on the stock 168 whp (RR-121, excerpt) = +4.2-6.5 %; midpoint 9 whp = +5.4 %. Applied as a uniform torque scale; the real gain's rpm shape is UNKNOWN."
+    },
+    {
+      "key": "engine.wot_torque_curve_below_4000",
+      "op": "scale",
+      "value": 1.054,
+      "column": 1,
+      "range": [
+        1.042,
+        1.065
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-122, RR-121",
+      "confidence": "low",
+      "notes": "As above, same uniform scale."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes engine.wot_torque_curve_4000_7500, engine.wot_torque_curve_below_4000.",
+    "affects": [
+      "Engine.WotTorqueNm"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Vendor claim, no dyno sheet. Uniform scale (shape ASSUMED). Rev limit unchanged.",
+  "metadata": {}
+}

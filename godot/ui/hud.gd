@@ -1,0 +1,422 @@
+class_name Hud
+extends CanvasLayer
+## Driver HUD. Display only: the scene feeds it the (interpolated) VehicleState,
+## the controls, timing and settings.
+##
+## Layout: bottom centre instrument cluster (shift lights, gear, speed, revs);
+## top left timing (lap, delta to best, sectors, best/last, time-trial state, setup
+## badge); top right minimap; bottom right input bars; bottom left controls hint;
+## centre messages and the end-of-lap panel. F12 debug overlay: the development
+## lines (data source banner, camera, controller/surface/lap status, FFB latency,
+## map attribution) and optionally the FFB graph.
+## Which elements show: Settings > HUD (GameSettings "hud"); units km/h or mph.
+## Unit conversion happens HERE and only here: the state is SI (m/s).
+
+const MPS_TO_KMH := 3.6
+const LIGHTS := 10
+## RPM bar full-scale until the scene gives the car's rev limit (set_rev_limit). Display range only.
+@export var rpm_display_max: float = 8000.0
+## Top-left warning: says where the numbers come from (debug overlay).
+@export var banner_text: String = "MOCK DATA - display test, not physics"
+
+var settings: GameSettings = null    ## null: defaults (test scenes)
+var rev_limit_rpm := 0.0
+var _warn: Label
+
+var speed_label: Label
+var gear_label: Label
+var rpm_bar: ProgressBar
+var rpm_label: Label
+var lap_label: Label
+var sector_label: Label
+var last_lap_label: Label
+var best_label: Label
+var delta_label: Label
+var sector_cells: Array[Label] = []
+var tt_label: Label
+var setup_label: Label
+var camera_label: Label
+var status_label: Label
+var input_box: VBoxContainer
+var steer_slider: HSlider
+var input_bars: Dictionary = {}   ## &"throttle" / &"brake" / &"clutch" -> ProgressBar
+var ffb_graph: FfbGraph
+var message_label: Label
+var minimap: Minimap
+var hint_label: Label
+var debug_box: VBoxContainer
+var _cluster: PanelContainer
+var _lights: Array[ColorRect] = []
+var _timing: PanelContainer
+var _in_panel: PanelContainer
+var _lap_panel: PanelContainer
+var _lap_box: VBoxContainer
+var _message_time := 0.0
+var _hint_time := 0.0
+var _lap_time_left := 0.0
+var _debug := false
+var _flash := 0.0
+
+
+func _ready() -> void:
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = Ui.theme()
+	add_child(root)
+
+	# Bottom centre: instrument cluster.
+	_cluster = PanelContainer.new()
+	_cluster.add_theme_stylebox_override("panel", Ui.box(Color(0.04, 0.05, 0.06, 0.72), 10, 18))
+	root.add_child(_cluster)
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 4)
+	_cluster.add_child(cv)
+	var lights := HBoxContainer.new()
+	lights.add_theme_constant_override("separation", 5)
+	lights.alignment = BoxContainer.ALIGNMENT_CENTER
+	cv.add_child(lights)
+	for k in LIGHTS:
+		var r := ColorRect.new()
+		r.custom_minimum_size = Vector2(30, 13)
+		r.color = Color(1, 1, 1, 0.08)
+		lights.add_child(r)
+		_lights.append(r)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 22)
+	top.alignment = BoxContainer.ALIGNMENT_CENTER
+	cv.add_child(top)
+	gear_label = _label(top, 76)
+	gear_label.custom_minimum_size.x = 64
+	gear_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	speed_label = _label(top, 54)
+	speed_label.custom_minimum_size.x = 250
+	speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	speed_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rpm_bar = ProgressBar.new()
+	rpm_bar.min_value = 0.0
+	rpm_bar.max_value = rpm_display_max
+	rpm_bar.show_percentage = false
+	rpm_bar.custom_minimum_size = Vector2(400, 10)
+	cv.add_child(rpm_bar)
+	rpm_label = _label(cv, 18)
+	rpm_label.add_theme_color_override("font_color", Ui.DIM)
+	rpm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_cluster.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_cluster.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_cluster.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 18)
+
+	# Top left: timing.
+	_timing = PanelContainer.new()
+	_timing.add_theme_stylebox_override("panel", Ui.box(Color(0.04, 0.05, 0.06, 0.66), 8, 14))
+	root.add_child(_timing)
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override("separation", 2)
+	_timing.add_child(tv)
+	var lr := HBoxContainer.new()
+	tv.add_child(lr)
+	lap_label = _label(lr, 30)
+	lap_label.custom_minimum_size.x = 280
+	delta_label = _label(lr, 30)
+	var sr := HBoxContainer.new()
+	sr.add_theme_constant_override("separation", 6)
+	tv.add_child(sr)
+	for k in 3:
+		var c := _label(sr, 20)
+		c.custom_minimum_size = Vector2(116, 0)
+		c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		c.add_theme_stylebox_override("normal", Ui.box(Color(1, 1, 1, 0.06), 3, 4))
+		sector_cells.append(c)
+	sector_label = _label(tv, 20)
+	sector_label.add_theme_color_override("font_color", Ui.DIM)
+	last_lap_label = _label(tv, 20)
+	best_label = _label(tv, 20)
+	best_label.add_theme_color_override("font_color", Ui.BEST)
+	tt_label = _label(tv, 20)
+	tt_label.add_theme_color_override("font_color", Ui.WARN)
+	setup_label = _label(tv, 19)
+	setup_label.add_theme_color_override("font_color", Ui.WARN)
+	_timing.position = Vector2(20, 18)
+
+	# Top right: minimap.
+	minimap = Minimap.new()
+	root.add_child(minimap)
+	minimap.visible = false
+	minimap.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+
+	# Bottom right: driver inputs as the car receives them (hidden until used).
+	_in_panel = PanelContainer.new()
+	_in_panel.add_theme_stylebox_override("panel", Ui.box(Color(0.04, 0.05, 0.06, 0.6), 8, 12))
+	root.add_child(_in_panel)
+	input_box = VBoxContainer.new()
+	input_box.add_theme_constant_override("separation", 3)
+	_in_panel.add_child(input_box)
+	steer_slider = HSlider.new()
+	steer_slider.min_value = -1.0
+	steer_slider.max_value = 1.0
+	steer_slider.step = 0.0
+	steer_slider.editable = false
+	steer_slider.focus_mode = Control.FOCUS_NONE
+	steer_slider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	steer_slider.custom_minimum_size = Vector2(250, 18)
+	input_box.add_child(steer_slider)
+	var cols := {&"throttle": Ui.GOOD, &"brake": Ui.BAD, &"clutch": Color(0.4, 0.6, 1.0)}
+	for ch: StringName in [&"throttle", &"brake", &"clutch"]:
+		var bar := ProgressBar.new()
+		bar.max_value = 1.0
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(250, 12)
+		bar.add_theme_stylebox_override("fill", Ui.box(cols[ch], 2, 0))
+		input_box.add_child(bar)
+		input_bars[ch] = bar
+	_in_panel.visible = false
+	_in_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_in_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_in_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+
+	# Bottom left: controls hint.
+	hint_label = _label(root, 19)
+	hint_label.add_theme_color_override("font_color", Ui.DIM)
+	hint_label.add_theme_constant_override("outline_size", 4)
+	hint_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint_label.custom_minimum_size.x = 640  # stays left of the centre cluster
+	hint_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	hint_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 16)
+
+	# Debug overlay (F12): banner, camera, status, FFB graph.
+	debug_box = VBoxContainer.new()
+	debug_box.add_theme_constant_override("separation", 2)
+	root.add_child(debug_box)
+	_warn = _label(debug_box, 20)
+	_warn.text = banner_text
+	_warn.add_theme_color_override("font_color", Color(1.0, 0.75, 0.2))
+	camera_label = _label(debug_box, 18)
+	status_label = _label(debug_box, 18)
+	for l: Label in [_warn, camera_label, status_label]:
+		l.add_theme_constant_override("outline_size", 4)
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	debug_box.position = Vector2(20, 330)
+
+	ffb_graph = FfbGraph.new()
+	root.add_child(ffb_graph)
+	ffb_graph.visible = false
+	ffb_graph.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	ffb_graph.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	ffb_graph.position.y += 350   # below the minimap
+
+	# Centre: short messages.
+	message_label = Label.new()
+	message_label.add_theme_font_size_override("font_size", 38)
+	message_label.add_theme_constant_override("outline_size", 6)
+	message_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	root.add_child(message_label)
+	message_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 80)
+
+	# Centre: end-of-lap panel.
+	_lap_panel = PanelContainer.new()
+	_lap_panel.add_theme_stylebox_override("panel", Ui.box(Color(0.04, 0.05, 0.06, 0.86), 10, 22, Ui.ACCENT.darkened(0.3)))
+	root.add_child(_lap_panel)
+	_lap_box = VBoxContainer.new()
+	_lap_panel.add_child(_lap_box)
+	_lap_panel.visible = false
+	_apply_visibility()
+
+
+func _hud(item: String) -> bool:
+	if item == "debug":
+		return _debug
+	if settings != null:
+		return settings.hud_on(item)
+	return item != "ffb_graph"
+
+
+## Re-reads which elements are on (call after the settings change).
+func _apply_visibility() -> void:
+	if settings != null:
+		_debug = bool(settings.get_value("hud", "debug"))
+	_cluster.visible = _hud("speed") or _hud("rpm")
+	for l in _lights:
+		l.get_parent().visible = _hud("rpm")
+	rpm_bar.visible = _hud("rpm")
+	rpm_label.visible = _hud("rpm")
+	gear_label.get_parent().visible = _hud("speed")
+	_timing.visible = _hud("timing")
+	setup_label.visible = _hud("setup")
+	debug_box.visible = _debug
+	hint_label.visible = _hud("hint")
+	if minimap != null and settings != null:
+		minimap.rotate_with_car = bool(settings.data.get("minimap_rotate", true))
+
+
+func settings_changed() -> void:
+	_apply_visibility()
+
+
+func toggle_debug() -> void:
+	_debug = not _debug
+	if settings != null:
+		settings.set_value("hud", "debug", _debug)
+	_apply_visibility()
+
+
+func set_rev_limit(rpm: float) -> void:
+	rev_limit_rpm = rpm
+	rpm_display_max = rpm * 1.05
+	rpm_bar.max_value = rpm_display_max
+
+
+func apply_state(s: VehicleState) -> void:
+	if settings != null and settings.mph():
+		speed_label.text = "%3d mph" % roundi(settings.speed_value(s.speed))
+	else:
+		speed_label.text = "%3d km/h" % roundi(s.speed * MPS_TO_KMH)
+	gear_label.text = gear_text(s.gear)
+	rpm_bar.value = s.engine_rpm
+	rpm_label.text = "%d rpm" % roundi(s.engine_rpm)
+	_shift_lights(s.engine_rpm)
+	var lap_name := "Out lap" if s.lap_number <= 0 else "Lap %d" % s.lap_number
+	lap_label.text = "%s   %s" % [lap_name, format_time(s.lap_time)]
+	sector_label.text = "S%d     %s" % [s.sector_index + 1, format_time(s.sector_time)]
+	last_lap_label.text = "Last  " + (format_time(s.last_lap_time) if s.last_lap_time >= 0.0 else "--:--.---")
+
+
+## Shift lights from SHIFT_LIGHT_FROM to SHIFT_LIGHT_TOP of the car's rev limit; all flash at the top.
+func _shift_lights(rpm: float) -> void:
+	if rev_limit_rpm <= 0.0:
+		return
+	var lo := GameSettings.SHIFT_LIGHT_FROM * rev_limit_rpm
+	var hi := GameSettings.SHIFT_LIGHT_TOP * rev_limit_rpm
+	var n := int(clampf((rpm - lo) / (hi - lo), 0.0, 1.0) * LIGHTS + 0.001) if rpm >= lo else 0
+	var flash := rpm >= hi and fmod(Time.get_ticks_msec() / 1000.0, 0.16) < 0.08
+	for k in LIGHTS:
+		var on := k < n
+		var col := Ui.GOOD if k < 4 else (Ui.WARN if k < 7 else Ui.BAD)
+		if flash:
+			col = Color(0.4, 0.6, 1.0)
+		_lights[k].color = col if on or flash else Color(1, 1, 1, 0.08)
+
+
+func set_camera_name(camera_name: String) -> void:
+	if camera_label:
+		camera_label.text = "Camera: %s   [V / camera button, 1-5]" % camera_name
+
+
+## Driver inputs (dimensionless, VehicleControls conventions).
+func apply_controls(c: VehicleControls) -> void:
+	_in_panel.visible = _hud("inputs")
+	input_box.get_parent().visible = _hud("inputs")
+	steer_slider.value = c.steering
+	input_bars[&"throttle"].value = c.throttle
+	input_bars[&"brake"].value = c.brake
+	input_bars[&"clutch"].value = c.clutch
+
+
+## Free text in the debug overlay (controller, surface, lap validity...).
+func set_status(text: String) -> void:
+	if status_label and _debug:
+		status_label.text = text
+
+
+## Time-trial line: delta to the best lap at this point of the lap (NAN = none),
+## sector cells [[time, colour], ...] and the state text.
+func set_timing(delta: float, sectors: Array, best: float, state_text: String) -> void:
+	if not _hud("tt") or is_nan(delta):
+		delta_label.text = ""
+	else:
+		delta_label.text = "%+.2f" % delta
+		delta_label.add_theme_color_override("font_color", Ui.GOOD if delta < 0.0 else Ui.BAD)
+	for k in sector_cells.size():
+		var c := sector_cells[k]
+		c.visible = _hud("tt") and not sectors.is_empty()
+		if k < sectors.size():
+			var sec: Array = sectors[k]
+			c.text = "S%d %s" % [k + 1, "--" if float(sec[0]) <= 0.0 else "%.2f" % float(sec[0])]
+			c.add_theme_color_override("font_color", sec[1])
+	best_label.text = ("Best  " + format_time(best)) if best > 0.0 else ""
+	tt_label.text = state_text
+
+
+func set_setup(text: String) -> void:
+	setup_label.text = text
+
+
+## Controls hint at the bottom left, shown for `seconds` (<= 0: always).
+func show_hint(text: String, seconds := 10.0) -> void:
+	hint_label.text = text
+	_hint_time = seconds
+	hint_label.modulate.a = 1.0
+
+
+## End-of-lap panel: lines = [[text, size, colour], ...].
+func show_lap_panel(lines: Array, seconds := 6.0) -> void:
+	for c in _lap_box.get_children():
+		c.queue_free()
+	for l: Array in lines:
+		var lab := _label(_lap_box, roundi(float(l[1]) * 1.35))
+		lab.text = String(l[0])
+		lab.add_theme_color_override("font_color", l[2])
+		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lap_panel.visible = true
+	_lap_time_left = seconds
+	_lap_panel.reset_size()
+	_lap_panel.set_anchors_and_offsets_preset.call_deferred(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+
+
+static func gear_text(g: int) -> String:
+	if g < 0:
+		return "R"
+	if g == 0:
+		return "N"
+	return str(g)
+
+
+## Seconds -> "m:ss.mmm".
+static func format_time(t: float) -> String:
+	var ms := roundi(t * 1000.0)
+	return "%d:%02d.%03d" % [ms / 60000, (ms / 1000) % 60, ms % 1000]
+
+
+func _label(parent: Node, size: int) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", size)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return l
+
+
+## Replace the data-source warning at run time (drive test: stand-in vs sim physics).
+func set_banner(text: String) -> void:
+	banner_text = text
+	if _warn != null:
+		_warn.text = text
+
+
+## Force-feedback graph: see FfbGraph.show_data. Shown with the debug overlay or the HUD setting.
+func apply_ffb(samples: PackedFloat32Array, requested: PackedFloat32Array, cap: float, clip_fraction: float, status: String) -> void:
+	ffb_graph.visible = _debug or (settings != null and settings.hud_on("ffb_graph"))
+	if ffb_graph.visible:
+		ffb_graph.show_data(samples, requested, cap, clip_fraction, status)
+
+
+## Centre message; seconds <= 0 keeps it until replaced.
+func show_message(text: String, seconds: float) -> void:
+	message_label.text = text
+	_message_time = seconds
+
+
+func _process(delta: float) -> void:
+	if _message_time > 0.0:
+		_message_time -= delta
+		if _message_time <= 0.0:
+			message_label.text = ""
+	if _hint_time > 0.0:
+		_hint_time -= delta
+		if _hint_time < 1.0:
+			hint_label.modulate.a = maxf(_hint_time, 0.0)
+	if _lap_time_left > 0.0:
+		_lap_time_left -= delta
+		if _lap_time_left <= 0.0:
+			_lap_panel.visible = false

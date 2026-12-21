@@ -1,0 +1,156 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://godot/scripts/input_debug.gd" id="1_debug"]
+[ext_resource type="Script" path="res://godot/input/input_mapper.gd" id="2_mapper"]
+
+[node name="InputDebug" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_debug")
+
+[node name="InputMapper" type="Node" parent="."]
+script = ExtResource("2_mapper")
+
+[node name="Background" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="HBox" type="HBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="RawScroll" type="ScrollContainer" parent="Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RawLabel" type="Label" parent="Margin/HBox/RawScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "RAW INPUT"
+
+[node name="Right" type="VBoxContainer" parent="Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Margin/HBox/Right"]
+layout_mode = 2
+text = "NORMALISED VEHICLE CONTROLS"
+
+[node name="Grid" type="GridContainer" parent="Margin/HBox/Right"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="SteeringName" type="Label" parent="Margin/HBox/Right/Grid"]
+layout_mode = 2
+text = "steering"
+
+[node name="SteeringBar" type="HSlider" parent="Margin/HBox/Right/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -1.0
+max_value = 1.0
+step = 0.0
+editable = false
+scrollable = false
+
+[node name="SteeringValue" type="Label" parent="Margin/HBox/Right/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "+0.000"
+
+[node name="ThrottleName" type="Label" parent="Margin/HBox/Right/Grid"]
+layout_mode = 2
+text = "throttle"
+
+[node name="ThrottleBar" type="ProgressBar" parent="Margin/HBox/Right/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="ThrottleValue" type="Label" parent="Margin/HBox/Right/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "+0.000"
+
+[node name="BrakeName" type="Label" parent="Margin/HBox/Right/Grid"]
+layout_mode = 2
+text = "brake"
+
+[node name="BrakeBar" type="ProgressBar" parent="Margin/HBox/Right/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="BrakeValue" type="Label" parent="Margin/HBox/Right/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "+0.000"
+
+[node name="ClutchName" type="Label" parent="Margin/HBox/Right/Grid"]
+layout_mode = 2
+text = "clutch"
+
+[node name="ClutchBar" type="ProgressBar" parent="Margin/HBox/Right/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.0
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="ClutchValue" type="Label" parent="Margin/HBox/Right/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "+0.000"
+
+[node name="GearLabel" type="Label" parent="Margin/HBox/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "gear up presses: 0    gear down presses: 0"
+
+[node name="StatusLabel" type="Label" parent="Margin/HBox/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+autowrap_mode = 3

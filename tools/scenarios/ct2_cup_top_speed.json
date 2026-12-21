@@ -1,0 +1,14 @@
+{
+  "name": "ct2_cup_top_speed",
+  "description": "CT-2 (road_test_reference.md §5): Cup car solo top speed on a flat road. Rolling start at 30 m/s in 5th, full throttle, upshift at 7450 rpm; ends when |dv/dt| < 0.01 m/s^2 for 5 s or at 120 s. Hard bound: <= 65.3 m/s (146 mph, drafted at Daytona, RR-064).",
+  "duration_s": 120,
+  "initial": { "x_m": 0, "y_m": 0, "yaw_deg": 0, "speed_ms": 30, "gear": 5 },
+  "road_test": {
+    "check_id": "CT-2",
+    "base": "cup_2026",
+    "launch_sweep_rpm": [],
+    "include_auto_clutch_launch": true,
+    "shift_up_rpm": 7450,
+    "end_conditions": { "steady_accel_ms2": 0.01, "steady_hold_s": 5 }
+  }
+}

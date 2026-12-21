@@ -1,0 +1,541 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "ballast",
+  "label": "Ballast plates (10 lb steps; Cup minimum weight enforced)",
+  "category": "setup",
+  "layer": 73,
+  "exposed_by": [
+    "ballast.cup_box"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "options": [
+    {
+      "id": "0",
+      "title": "No added ballast",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [
+        "cup_2026"
+      ],
+      "entries": [],
+      "mass_items": []
+    },
+    {
+      "id": "1",
+      "title": "+1 x 10 lb plate (10 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 10,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            10,
+            10
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "title": "+2 x 10 lb plate (20 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 20,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            20,
+            20
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "title": "+3 x 10 lb plate (30 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 30,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            30,
+            30
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "title": "+4 x 10 lb plate (40 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 40,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            40,
+            40
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "title": "+5 x 10 lb plate (50 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 50,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            50,
+            50
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "title": "+6 x 10 lb plate (60 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 60,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            60,
+            60
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "title": "+7 x 10 lb plate (70 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 70,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            70,
+            70
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "title": "+8 x 10 lb plate (80 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 80,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            80,
+            80
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "title": "+9 x 10 lb plate (90 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 90,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            90,
+            90
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "title": "+10 x 10 lb plate (100 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 100,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            100,
+            100
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "title": "+11 x 10 lb plate (110 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 110,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            110,
+            110
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "title": "+12 x 10 lb plate (120 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 120,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            120,
+            120
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "title": "+13 x 10 lb plate (130 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 130,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            130,
+            130
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "title": "+14 x 10 lb plate (140 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 140,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            140,
+            140
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "title": "+15 x 10 lb plate (150 lb)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "ballast plates",
+          "mass": 150,
+          "mass_unit": "lb",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "VERIFIED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-116, RR-001",
+          "range": [
+            150,
+            150
+          ],
+          "confidence": "high",
+          "notes": "10 lb steel plates P/N 0000-08-5128-10 in the mandatory ballast box (Flis 2025 guide p.24-25). The plate mass is VERIFIED; its position is UNKNOWN, so CG height, weight split and inertia are left unchanged (ASSUMED). Ballast box coordinates UNKNOWN (passenger floor, RR-116): mass only, placed at the CG (§4.6)."
+        }
+      ]
+    }
+  ],
+  "range_basis": "10 lb plates P/N 0000-08-5128-10 (RR-116); count 0-15 as ADR-033."
+}

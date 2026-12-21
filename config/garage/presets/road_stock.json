@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "road_stock",
+  "name": "Road ND2 Club, stock",
+  "base": "road_nd2_club",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "Road base as published."
+}

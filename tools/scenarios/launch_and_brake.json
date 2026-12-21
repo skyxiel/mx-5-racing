@@ -1,0 +1,12 @@
+{
+  "name": "launch_and_brake",
+  "description": "Standing start in 1st with full throttle (auto clutch, auto upshift at 7000 rpm) for 10 s, then full brake to a stop.",
+  "duration_s": 16,
+  "initial": { "x_m": 0, "y_m": 0, "yaw_deg": 0, "speed_ms": 0, "gear": 1 },
+  "auto_clutch": true,
+  "auto_shift_up_rpm": 7000,
+  "controls": [
+    { "t": 0, "throttle": 1 },
+    { "t": 10, "brake": 1 }
+  ]
+}

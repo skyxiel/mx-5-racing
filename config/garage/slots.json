@@ -1,0 +1,174 @@
+{
+  "_note": "Slots (MODIFICATION_ARCHITECTURE §6.1): one active component per slot; 'default' = the as-delivered component per base (no effects). 'axle': rear = the slot's tyre.* effects build the rear-axle tyre only (PHYSICS_MODEL §7.2).",
+  "format": "mx5-garage-slots/1",
+  "slots": {
+    "tyre": {
+      "category": "tyres",
+      "title": "Tyres",
+      "layer": 10,
+      "axle": "both",
+      "always_listed": true,
+      "default": {
+        "cup_2026": "tyres.cup_slick_h",
+        "road_nd2_club": "tyres.oe_road_summer"
+      }
+    },
+    "tyre_rear": {
+      "category": "tyres",
+      "title": "Rear tyres (different from the front)",
+      "layer": 11,
+      "axle": "rear",
+      "model_requirements": [
+        "per_axle_tyres_v1"
+      ],
+      "default": {}
+    },
+    "engine": {
+      "category": "engine",
+      "title": "Engine",
+      "layer": 20,
+      "default": {
+        "cup_2026": "engine.skyactiv_g20_cup"
+      }
+    },
+    "intake_exhaust": {
+      "category": "intake_exhaust",
+      "title": "Intake and exhaust",
+      "layer": 21,
+      "default": {
+        "cup_2026": "intake_exhaust.cup_stock"
+      }
+    },
+    "cooling": {
+      "category": "cooling",
+      "title": "Cooling",
+      "layer": 22,
+      "default": {
+        "cup_2026": "cooling.cup_oem_setrab"
+      }
+    },
+    "gearbox": {
+      "category": "gearbox",
+      "title": "Gearbox",
+      "layer": 23,
+      "default": {
+        "cup_2026": "gearbox.sadev_6_cup"
+      }
+    },
+    "clutch": {
+      "category": "clutch",
+      "title": "Clutch and flywheel",
+      "layer": 24,
+      "default": {
+        "cup_2026": "clutch.cup_oem_act"
+      }
+    },
+    "differential": {
+      "category": "differential",
+      "title": "Differential",
+      "layer": 25,
+      "default": {
+        "cup_2026": "differential.cup_sealed_lsd"
+      }
+    },
+    "steering": {
+      "category": "steering",
+      "title": "Steering",
+      "layer": 30,
+      "default": {
+        "cup_2026": "steering.cup_oem"
+      }
+    },
+    "springs": {
+      "category": "suspension",
+      "title": "Spring set (road base)",
+      "layer": 40,
+      "default": {
+        "cup_2026": "suspension.cup_penske_eibach",
+        "road_nd2_club": "suspension.springs_oem"
+      }
+    },
+    "sway_bars": {
+      "category": "suspension",
+      "title": "Sway-bar set (road base)",
+      "layer": 41,
+      "default": {
+        "cup_2026": "suspension.cup_arbs",
+        "road_nd2_club": "suspension.sway_bars_oem"
+      }
+    },
+    "wheels": {
+      "category": "wheels",
+      "title": "Wheels (road base)",
+      "layer": 42,
+      "default": {
+        "cup_2026": "wheels.rays_17x75_cup",
+        "road_nd2_club": "wheels.oem_17x7"
+      }
+    },
+    "ecu": {
+      "category": "ecu",
+      "title": "ECU calibration (road base)",
+      "layer": 43,
+      "default": {
+        "cup_2026": "ecu.bosch_ms6_cup",
+        "road_nd2_club": "ecu.stock"
+      }
+    },
+    "brake_front": {
+      "category": "brakes",
+      "title": "Front brakes",
+      "layer": 44,
+      "default": {
+        "cup_2026": "brakes.brembo_cup_front",
+        "road_nd2_club": "brakes.oem_road_front"
+      }
+    },
+    "handbrake": {
+      "category": "brakes",
+      "title": "Handbrake",
+      "layer": 45,
+      "default": {}
+    },
+    "roof": {
+      "category": "chassis",
+      "title": "Body (road base)",
+      "layer": 50,
+      "default": {
+        "cup_2026": "chassis.cup_cage_hardtop",
+        "road_nd2_club": "chassis.soft_top"
+      }
+    },
+    "aero": {
+      "category": "aerodynamics",
+      "title": "Aerodynamics",
+      "layer": 55,
+      "default": {
+        "cup_2026": "aerodynamics.cup_as_delivered"
+      }
+    },
+    "weight_reduction": {
+      "category": "weight_reduction",
+      "title": "Weight reduction",
+      "layer": 60,
+      "default": {},
+      "notes": "No item has a sourced mass yet (mod_catalogue_drift_race.md §3.15): WGT-01 needs the Cup car's plate count (UNKNOWN), WGT-02/03 item masses (UNKNOWN)."
+    },
+    "fuel_tank": {
+      "category": "chassis",
+      "title": "Fuel tank",
+      "layer": 61,
+      "default": {
+        "cup_2026": "chassis.fuel_tank_cup"
+      }
+    },
+    "ballast_box": {
+      "category": "ballast",
+      "title": "Ballast box",
+      "layer": 62,
+      "default": {
+        "cup_2026": "ballast.cup_box"
+      }
+    }
+  }
+}

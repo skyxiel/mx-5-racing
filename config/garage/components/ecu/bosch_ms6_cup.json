@@ -1,0 +1,45 @@
+{
+  "schema": "mx5-component/2",
+  "id": "ecu.bosch_ms6_cup",
+  "name": "Bosch MS6 Cup ECU (sealed)",
+  "description": "Sealed Cup ECU, release 0112.",
+  "category": "ecu",
+  "slot": "ecu",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "cup",
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "As delivered: the base car's values (no change).",
+    "affects": []
+  },
+  "caveat": null,
+  "metadata": {
+    "ref": "VS §2"
+  }
+}

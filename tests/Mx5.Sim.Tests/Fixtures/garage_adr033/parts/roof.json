@@ -1,0 +1,78 @@
+{
+  "category": "roof",
+  "title": "Body (road base)",
+  "kind": "part",
+  "layer": 50,
+  "options": [
+    {
+      "id": "soft_top",
+      "title": "Soft top, roof up",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "road_nd2_club"
+      ],
+      "entries": []
+    },
+    {
+      "id": "rf",
+      "title": "RF (retractable fastback)",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "dimensions_mass.sim_total_mass",
+          "op": "add",
+          "value": 113,
+          "range": [
+            113,
+            113
+          ],
+          "unit": "lb",
+          "status": "ASSUMED",
+          "ref": "RR-129",
+          "confidence": "low",
+          "notes": "RF vs soft top, 2017 manual: 2445 vs 2332 lb (Mazda USA, excerpt; becomes PUBLISHED-INCOMPLETE once read)."
+        },
+        {
+          "key": "dimensions_mass.front_weight_fraction_cup",
+          "op": "set",
+          "value": 0.51,
+          "range": [
+            0.51,
+            0.51
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-129",
+          "confidence": "low",
+          "notes": "RF weight split 51:49 (excerpt)."
+        },
+        {
+          "key": "dimensions_mass.cg_height",
+          "op": "add",
+          "value": 1.0,
+          "range": [
+            1.0,
+            1.0
+          ],
+          "unit": "in",
+          "status": "ASSUMED",
+          "ref": "RR-129",
+          "confidence": "low",
+          "notes": "C&D CG heights roof up: soft top 18.5 in, RF 19.5 in (via TTAC excerpt)."
+        }
+      ],
+      "caveat": "Mass, split and CG from excerpts. Inertia unchanged (ASSUMED)."
+    }
+  ]
+}

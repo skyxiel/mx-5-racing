@@ -1,0 +1,14 @@
+{
+  "name": "rt4_road_60_0",
+  "description": "RT-4 (road_test_reference.md §5): road ND2 Club base, 60-0 mph. Steady 26.822 m/s in 3rd, throttle 0, clutch pedal down, brake pedal step to 1.0 with a 0.05 s ramp at t = 0; ends at v < 0.1 m/s. REPORT ONLY: road tyre mu ASSUMED and the sim has no ABS (KNOWN_LIMITATIONS).",
+  "duration_s": 10,
+  "initial": { "x_m": 0, "y_m": 0, "yaw_deg": 0, "speed_ms": 26.8224, "gear": 3 },
+  "auto_clutch": false,
+  "road_test": {
+    "check_id": "RT-4",
+    "base": "road_nd2_club",
+    "launch_sweep_rpm": [],
+    "include_auto_clutch_launch": false,
+    "brake_ramp_s": 0.05
+  }
+}

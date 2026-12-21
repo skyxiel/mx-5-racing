@@ -1,0 +1,81 @@
+{
+  "schema": "mx5-component/2",
+  "id": "suspension.tube_racing_beat_class",
+  "name": "Tubular front + rear bars (Racing Beat class)",
+  "description": "Tubular front + rear bars (Racing Beat class).",
+  "category": "suspension",
+  "slot": "sway_bars",
+  "legacy_option_id": "tube_racing_beat_class",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "suspension.arb_front_stiffness",
+      "op": "scale",
+      "value": 3.32,
+      "range": [
+        1.91,
+        3.39
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-125, RR-094",
+      "confidence": "low",
+      "notes": "Torsion-only ratio of tube sections at equal arms (ESTIMATED geometry; arm lengths ASSUMED equal to stock). Front 1.125 x 0.188 in tube vs the stock hollow 0.90 x 0.09 in bar the road base uses: (1.125^4 - 0.749^4)/(0.90^4 - 0.72^4) = 3.32. Range: 1.91 if stock is read as a 23 mm solid bar (garage note §2b) to the vendor's 3.39 claim."
+    },
+    {
+      "key": "suspension.arb_rear_stiffness",
+      "op": "scale",
+      "value": 3.97,
+      "range": [
+        3.97,
+        3.97
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-125, RR-094",
+      "confidence": "low",
+      "notes": "Torsion-only ratio of tube sections at equal arms (ESTIMATED geometry; arm lengths ASSUMED equal to stock). Rear 0.625 x 0.188 in tube vs the stock 0.44 in solid bar: (0.625^4 - 0.249^4)/0.44^4 = 3.97. Range not bounded by any published figure (arm lengths UNKNOWN)."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes suspension.arb_front_stiffness, suspension.arb_rear_stiffness.",
+    "affects": [
+      "ArbFrontNPerM",
+      "ArbRearNPerM"
+    ],
+    "direction": {
+      "*": {
+        "roll_stiffness": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Geometry estimate; vendor stiffness claims are excerpts only.",
+  "metadata": {}
+}

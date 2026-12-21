@@ -1,0 +1,23 @@
+{
+  "id": "oe_road_summer",
+  "title": "OE road summer 205/45 R17 (Potenza S001 class)",
+  "category": "tyre",
+  "kind": "tyre",
+  "layer": 10,
+  "bases": [
+    "road_nd2_club"
+  ],
+  "modes": [
+    "open"
+  ],
+  "default_on": [
+    "road_nd2_club"
+  ],
+  "reference_base": null,
+  "entries": [],
+  "caveat": "Base tyre of the road car. Its mu is a dev placeholder until it is fitted at vehicle level to 0.95 g / 112 ft (RR-059); that fit needs its own ADR (ADR-033 item 4).",
+  "metadata": {
+    "size": "205/45 R17 84W",
+    "ref": "RR-068, RR-132"
+  }
+}

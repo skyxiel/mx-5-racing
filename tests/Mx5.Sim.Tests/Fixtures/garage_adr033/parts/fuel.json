@@ -1,0 +1,167 @@
+{
+  "category": "fuel",
+  "title": "Fuel load (relative to the base race weight)",
+  "kind": "setup",
+  "layer": 72,
+  "options": [
+    {
+      "id": "minus30l",
+      "title": "-30 L relative to base",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "dimensions_mass.sim_total_mass",
+          "op": "add",
+          "value": -22.35,
+          "range": [
+            -23.1,
+            -21.6
+          ],
+          "unit": "kg",
+          "status": "ASSUMED",
+          "ref": "RR-001",
+          "confidence": "low",
+          "notes": "-30 L x 0.745 kg/L (gasoline density ASSUMED; Sunoco 260 GT density not found; range 0.72-0.77 kg/L). Relative to the base car's fuel load, which is UNKNOWN, as is the Cup tank capacity (dimensions_mass.fuel_capacity_cup). CG and inertia unchanged (tank position not modelled)."
+        }
+      ],
+      "caveat": "Removing fuel takes the car below the 2475 lb minimum in Cup mode unless ballast makes it up."
+    },
+    {
+      "id": "minus20l",
+      "title": "-20 L relative to base",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "dimensions_mass.sim_total_mass",
+          "op": "add",
+          "value": -14.9,
+          "range": [
+            -15.4,
+            -14.4
+          ],
+          "unit": "kg",
+          "status": "ASSUMED",
+          "ref": "RR-001",
+          "confidence": "low",
+          "notes": "-20 L x 0.745 kg/L (gasoline density ASSUMED; Sunoco 260 GT density not found; range 0.72-0.77 kg/L). Relative to the base car's fuel load, which is UNKNOWN, as is the Cup tank capacity (dimensions_mass.fuel_capacity_cup). CG and inertia unchanged (tank position not modelled)."
+        }
+      ],
+      "caveat": "Removing fuel takes the car below the 2475 lb minimum in Cup mode unless ballast makes it up."
+    },
+    {
+      "id": "minus10l",
+      "title": "-10 L relative to base",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "dimensions_mass.sim_total_mass",
+          "op": "add",
+          "value": -7.45,
+          "range": [
+            -7.7,
+            -7.2
+          ],
+          "unit": "kg",
+          "status": "ASSUMED",
+          "ref": "RR-001",
+          "confidence": "low",
+          "notes": "-10 L x 0.745 kg/L (gasoline density ASSUMED; Sunoco 260 GT density not found; range 0.72-0.77 kg/L). Relative to the base car's fuel load, which is UNKNOWN, as is the Cup tank capacity (dimensions_mass.fuel_capacity_cup). CG and inertia unchanged (tank position not modelled)."
+        }
+      ],
+      "caveat": "Removing fuel takes the car below the 2475 lb minimum in Cup mode unless ballast makes it up."
+    },
+    {
+      "id": "base",
+      "title": "Base race weight (fuel load of the base car)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [
+        "cup_2026"
+      ],
+      "entries": [],
+      "caveat": "The base car sits at the 2475 lb minimum with an unknown fuel load."
+    },
+    {
+      "id": "plus10l",
+      "title": "+10 L relative to base",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "dimensions_mass.sim_total_mass",
+          "op": "add",
+          "value": 7.45,
+          "range": [
+            7.2,
+            7.7
+          ],
+          "unit": "kg",
+          "status": "ASSUMED",
+          "ref": "RR-001",
+          "confidence": "low",
+          "notes": "+10 L x 0.745 kg/L (gasoline density ASSUMED; Sunoco 260 GT density not found; range 0.72-0.77 kg/L). Relative to the base car's fuel load, which is UNKNOWN, as is the Cup tank capacity (dimensions_mass.fuel_capacity_cup). CG and inertia unchanged (tank position not modelled)."
+        }
+      ]
+    },
+    {
+      "id": "plus20l",
+      "title": "+20 L relative to base",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "dimensions_mass.sim_total_mass",
+          "op": "add",
+          "value": 14.9,
+          "range": [
+            14.4,
+            15.4
+          ],
+          "unit": "kg",
+          "status": "ASSUMED",
+          "ref": "RR-001",
+          "confidence": "low",
+          "notes": "+20 L x 0.745 kg/L (gasoline density ASSUMED; Sunoco 260 GT density not found; range 0.72-0.77 kg/L). Relative to the base car's fuel load, which is UNKNOWN, as is the Cup tank capacity (dimensions_mass.fuel_capacity_cup). CG and inertia unchanged (tank position not modelled)."
+        }
+      ]
+    }
+  ]
+}

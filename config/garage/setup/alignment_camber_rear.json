@@ -1,0 +1,35 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "alignment_camber_rear",
+  "label": "Rear camber",
+  "category": "setup",
+  "layer": 76,
+  "exposed_by": [
+    "suspension.cup_penske_eibach"
+  ],
+  "requires_capability": "camber_v1",
+  "kind": "continuous",
+  "unit_si": "rad",
+  "unit_display": "deg",
+  "min": -3.8,
+  "max": 0.0,
+  "step": 0.1,
+  "default": null,
+  "default_from": "suspension.static_camber_rear",
+  "class_limits": {
+    "cup": {
+      "min": -3.8,
+      "max": 0.0,
+      "ref": "RR-004 (Michelin limit)"
+    }
+  },
+  "maps_to": [
+    {
+      "key": "suspension.static_camber_rear",
+      "op": "set",
+      "unit": "deg"
+    }
+  ],
+  "range_basis": "Cup legal limit -3.8 deg (VERIFIED, RR-004); 0 deg upper end ASSUMED (no positive camber offered). Open-class plate range UNKNOWN.",
+  "notes": "Not offered until the tyre camber coefficients are sourced (ADR-034 item 5): with c_gamma = c_mu_gamma = 0 it would have no effect."
+}

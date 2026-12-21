@@ -1,0 +1,51 @@
+{
+  "schema": "mx5-component/2",
+  "id": "cooling.oil_cooler_thermostatic_class",
+  "name": "Engine oil cooler, thermostatic (Mishimoto class)",
+  "description": "Stacked-plate oil cooler in the front opening.",
+  "category": "cooling",
+  "slot": "cooling",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "engine_thermal_v1"
+  ],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 742.95,
+    "currency": "USD",
+    "status": "ASSUMED",
+    "ref": "RR-163"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Lower oil temperature under sustained load (no thermal model: no effect yet).",
+    "affects": []
+  },
+  "caveat": "Hidden until the engine thermal model (PM §7.15); mass not published.",
+  "data": {
+    "oil_temp_reduction": {
+      "value": "up to 57 degF (vendor; page also prints 29.5 degC)",
+      "status": "ASSUMED",
+      "ref": "RR-163"
+    }
+  },
+  "metadata": {}
+}

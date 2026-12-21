@@ -1,0 +1,44 @@
+{
+  "schema": "mx5-component/2",
+  "id": "brakes.oem_road_front",
+  "name": "OEM front brakes (road)",
+  "description": "Road ND front brakes as delivered.",
+  "category": "brakes",
+  "slot": "brake_front",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "As delivered.",
+    "affects": []
+  },
+  "caveat": null,
+  "metadata": {
+    "ref": "RR-126"
+  }
+}

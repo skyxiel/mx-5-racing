@@ -1,0 +1,15 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "road_track_day",
+  "name": "Road ND2, 200TW tyres, FM springs, tube bars",
+  "base": "road_nd2_club",
+  "class": "open",
+  "components": {
+    "tyre": "tyres.tw200",
+    "springs": "suspension.fm_300_175",
+    "sway_bars": "suspension.tube_racing_beat_class"
+  },
+  "setup": {},
+  "notes": "Example open-mode combination; every changed value is flagged."
+}

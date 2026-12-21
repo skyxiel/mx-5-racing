@@ -1,0 +1,96 @@
+{
+  "schema": "mx5-component/2",
+  "id": "brakes.fm_little_big_brake_front",
+  "name": "Front 'little big brake' (aluminium caliper, stock rotor; Flyin' Miata class)",
+  "description": "Lighter front calipers on the stock rotors (road ND).",
+  "category": "brakes",
+  "slot": "brake_front",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "mass_composition_v1"
+  ],
+  "effects": [],
+  "mass_items": [
+    {
+      "name": "front caliper left, net of stock",
+      "mass": -5.45,
+      "mass_unit": "lb",
+      "mass_class": "unsprung",
+      "corner": "FL",
+      "position": [
+        0.0,
+        0.748,
+        0.308
+      ],
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "ESTIMATED",
+      "ref": "RR-157",
+      "notes": "Vendor: -5.45 lb per front corner (aluminium caliper, stock rotor). Position at the wheel centre (front axle, half the road track 58.9 in, unloaded radius 0.308 m): the caliper sits within about 0.15 m of it."
+    },
+    {
+      "name": "front caliper right, net of stock",
+      "mass": -5.45,
+      "mass_unit": "lb",
+      "mass_class": "unsprung",
+      "corner": "FR",
+      "position": [
+        0.0,
+        -0.748,
+        0.308
+      ],
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "ESTIMATED",
+      "ref": "RR-157",
+      "notes": "Vendor: -5.45 lb per front corner (aluminium caliper, stock rotor). Position at the wheel centre (front axle, half the road track 58.9 in, unloaded radius 0.308 m): the caliper sits within about 0.15 m of it."
+    }
+  ],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 649,
+    "currency": "USD",
+    "status": "ASSUMED",
+    "ref": "RR-157 (USD 649-699, seen 2026-12-20)"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": "Road base."
+  },
+  "performance_implications": {
+    "text": "Removes unsprung mass at the front corners: total mass and front split fall slightly; brake torque unchanged (stock rotor, pad mu unknown).",
+    "affects": [
+      "MassKg",
+      "CgToFrontAxleM",
+      "CgToRearAxleM",
+      "CgHeightM",
+      "InertiaB",
+      "UnsprungMassKg",
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "mass": "-",
+        "front_fraction": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Unsprung effect (wheel hop) not modelled until the unsprung DOF (PM §7.16); torque effect not modelled (no pad/piston data).",
+  "metadata": {}
+}

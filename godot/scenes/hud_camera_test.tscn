@@ -1,0 +1,82 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://godot/scenes/hud_camera_test.gd" id="1_root"]
+[ext_resource type="Script" path="res://godot/scripts/vehicle_visual.gd" id="2_car"]
+[ext_resource type="Script" path="res://godot/cameras/camera_rig.gd" id="3_rig"]
+[ext_resource type="Script" path="res://godot/cameras/chase_camera.gd" id="4_chase"]
+[ext_resource type="Script" path="res://godot/cameras/cockpit_camera.gd" id="5_cockpit"]
+[ext_resource type="Script" path="res://godot/cameras/replay_camera.gd" id="6_replay"]
+[ext_resource type="Script" path="res://godot/ui/hud.gd" id="7_hud"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[sub_resource type="Shader" id="checker_shader"]
+code = "shader_type spatial;
+// 5 m checker in world space, so ground motion is visible at speed.
+uniform float cell = 5.0;
+varying vec3 world_pos;
+void vertex() { world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	vec2 c = floor(world_pos.xz / cell);
+	float k = mod(c.x + c.y, 2.0);
+	ALBEDO = mix(vec3(0.32, 0.34, 0.33), vec3(0.42, 0.44, 0.43), k);
+	ROUGHNESS = 0.9;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="checker_mat"]
+shader = SubResource("checker_shader")
+
+[sub_resource type="PlaneMesh" id="ground_mesh"]
+material = SubResource("checker_mat")
+size = Vector2(400, 400)
+
+[node name="HudCameraTest" type="Node3D"]
+script = ExtResource("1_root")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 20, 0)
+shadow_enabled = true
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("ground_mesh")
+
+[node name="Car" type="Node3D" parent="."]
+script = ExtResource("2_car")
+
+[node name="CameraRig" type="Node" parent="."]
+script = ExtResource("3_rig")
+
+[node name="Chase" type="Camera3D" parent="CameraRig" node_paths=PackedStringArray("target")]
+fov = 65.0
+far = 1000.0
+script = ExtResource("4_chase")
+target = NodePath("../../Car")
+
+[node name="Cockpit" type="Camera3D" parent="CameraRig" node_paths=PackedStringArray("target")]
+fov = 75.0
+near = 0.05
+far = 1000.0
+script = ExtResource("5_cockpit")
+target = NodePath("../../Car")
+
+[node name="Replay" type="Camera3D" parent="CameraRig" node_paths=PackedStringArray("target")]
+far = 1000.0
+script = ExtResource("6_replay")
+target = NodePath("../../Car")
+mounts = PackedVector3Array(62.35, 2.5, -36, 0, 2.5, -72, -62.35, 2.5, -36, -62.35, 2.5, 36, 0, 2.5, 72, 62.35, 2.5, 36)
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("7_hud")

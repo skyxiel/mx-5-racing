@@ -1,0 +1,50 @@
+{
+  "category": "wheels",
+  "title": "Wheels (road base)",
+  "kind": "part",
+  "layer": 42,
+  "options": [
+    {
+      "id": "oem_17x7",
+      "title": "OEM ND 17 x 7 (8.07 kg)",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "road_nd2_club"
+      ],
+      "entries": []
+    },
+    {
+      "id": "te37_17x75",
+      "title": "Volk TE37 17 x 7.5 (6.8 kg)",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "tyre.wheel_spin_inertia",
+          "op": "add",
+          "value": -0.044,
+          "range": [
+            -0.055,
+            -0.035
+          ],
+          "unit": "kg*m^2",
+          "status": "ASSUMED",
+          "ref": "RR-127",
+          "confidence": "low",
+          "notes": "Spin-inertia change for 6.80 vs 8.07 kg wheels: I_wheel = m (0.7 x 0.205^2 + 0.3 x 0.19^2 / 2) = 0.0348 m (70 % barrel at 0.205 m, 30 % disc to 0.19 m: stage1_test_values_research.md §5 split, ASSUMED). Masses from an enthusiast table (excerpt). Unsprung-mass change not modelled (CarSpec has no unsprung mass); rim width has no effect in the model."
+        }
+      ],
+      "caveat": "Only the spin inertia changes in the model."
+    }
+  ]
+}

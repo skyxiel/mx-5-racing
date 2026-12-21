@@ -1,0 +1,66 @@
+{
+  "schema": "mx5-component/2",
+  "id": "wheels.te37_17x75",
+  "name": "Volk TE37 17 x 7.5 (6.8 kg)",
+  "description": "Volk TE37 17 x 7.5 (6.8 kg).",
+  "category": "wheels",
+  "slot": "wheels",
+  "legacy_option_id": "te37_17x75",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "tyre.wheel_spin_inertia",
+      "op": "add",
+      "value": -0.044,
+      "range": [
+        -0.055,
+        -0.035
+      ],
+      "unit": "kg*m^2",
+      "status": "ASSUMED",
+      "ref": "RR-127",
+      "confidence": "low",
+      "notes": "Spin-inertia change for 6.80 vs 8.07 kg wheels: I_wheel = m (0.7 x 0.205^2 + 0.3 x 0.19^2 / 2) = 0.0348 m (70 % barrel at 0.205 m, 30 % disc to 0.19 m: stage1_test_values_research.md §5 split, ASSUMED). Masses from an enthusiast table (excerpt). Unsprung-mass change not modelled (CarSpec has no unsprung mass); rim width has no effect in the model."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes tyre.wheel_spin_inertia.",
+    "affects": [
+      "Tyre.WheelSpinInertiaKgM2"
+    ],
+    "direction": {
+      "*": {
+        "wheel_inertia": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Only the spin inertia changes in the model.",
+  "metadata": {}
+}

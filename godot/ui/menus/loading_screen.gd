@@ -1,0 +1,61 @@
+class_name LoadingScreen
+extends Control
+## Full-screen loading view with a progress bar and the current step.
+## Game drives it: set_progress(fraction, text) during the load, finish() fades it out.
+
+var _bar: ProgressBar
+var _step: Label
+var _pct: Label
+var _card: Dictionary = {}
+
+
+func setup(card: Dictionary) -> void:
+	_card = card
+
+
+func _ready() -> void:
+	theme = Ui.theme()
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = Color(0.05, 0.06, 0.08)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var col := Ui.screen(self, 900, false)
+	Ui.label(col, "LOADING", 18, Ui.ACCENT)
+	Ui.label(col, String(_card.get("title", "")), 44)
+	Ui.para(col, String(_card.get("desc", "")), 17, Ui.DIM)
+	if Game.mode == "time_trial" and _card.get("id", "") == "vale":
+		Ui.para(col, "Time trial: you start in the yellow start box. Cross the line to start the lap; every lap is saved.", 17, Ui.WARN)
+	var sp := Control.new()
+	sp.custom_minimum_size.y = 30
+	col.add_child(sp)
+	_bar = ProgressBar.new()
+	_bar.max_value = 1.0
+	_bar.show_percentage = false
+	_bar.custom_minimum_size.y = 14
+	col.add_child(_bar)
+	var row := Ui.hbox(col)
+	_step = Ui.label(row, "", 16, Ui.DIM)
+	_step.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pct = Ui.label(row, "", 16, Ui.DIM)
+	var tip := Ui.para(col, "Tip: Esc or the wheel's pause button opens the pause menu (teleport, garage, settings). R puts the car back on the nearest road.", 15, Ui.DIM)
+	tip.custom_minimum_size.y = 60
+	if _card.get("id", "") == "vale":
+		Ui.para(col, "Map data: road layout © OpenStreetMap contributors (ODbL 1.0). Heights: contains Environment Agency information © Environment Agency copyright and/or database right 2026 (OGL v3.0).", 13, Ui.DIM)
+
+
+func set_progress(f: float, text: String) -> void:
+	if _bar == null:
+		return
+	_bar.value = maxf(_bar.value, f)
+	_step.text = text
+	_pct.text = "%d %%" % roundi(_bar.value * 100.0)
+
+
+func finish() -> void:
+	set_progress(1.0, "Ready")
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tw := create_tween()
+	tw.tween_property(self, "modulate:a", 0.0, 0.35)
+	tw.tween_callback(queue_free)

@@ -1,0 +1,59 @@
+{
+  "hill_main": {
+    "name": "Beacon Hill Route \u2014 main timed lap",
+    "length_m": 4438.0,
+    "lap_time_s": 168.8,
+    "avg_kph": 94.6,
+    "vmax_kph": 156.6,
+    "vmin_kph": 27.4
+  },
+  "kestrel_lap": {
+    "name": "Kestrel Circuit lap",
+    "length_m": 1346.0,
+    "lap_time_s": 52.6,
+    "avg_kph": 92.1,
+    "vmax_kph": 140.4,
+    "vmin_kph": 63.3
+  },
+  "merlin_lap": {
+    "name": "Merlin Loop lap",
+    "length_m": 1522.0,
+    "lap_time_s": 55.7,
+    "avg_kph": 98.4,
+    "vmax_kph": 158.0,
+    "vmin_kph": 67.0
+  },
+  "town_lap": {
+    "name": "Townscape Loop lap",
+    "length_m": 1264.0,
+    "lap_time_s": 78.3,
+    "avg_kph": 58.1,
+    "vmax_kph": 118.5,
+    "vmin_kph": 22.7
+  },
+  "bowl_lap": {
+    "name": "Vale Bowl lap",
+    "length_m": 3226.0,
+    "lap_time_s": 49.3,
+    "avg_kph": 235.7,
+    "vmax_kph": 235.8,
+    "vmin_kph": 235.6
+  },
+  "_assumptions": {
+    "mu": 1.0,
+    "mass_kg": 1122.6,
+    "CdA_m2": 0.7,
+    "Crr": 0.012,
+    "rho": 1.225,
+    "eta": [
+      0.922,
+      0.922,
+      0.922,
+      0.922,
+      0.922,
+      0.96
+    ],
+    "line": "centre line smoothed sigma 6.0 m",
+    "status": "ESTIMATE \u2014 not validated; ignores load transfer, shift time, banking, racing line"
+  }
+}

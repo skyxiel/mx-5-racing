@@ -1,0 +1,66 @@
+{
+  "category": "ecu",
+  "title": "ECU calibration (road base)",
+  "kind": "part",
+  "layer": 43,
+  "options": [
+    {
+      "id": "stock",
+      "title": "Stock Mazda calibration",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "road_nd2_club"
+      ],
+      "entries": []
+    },
+    {
+      "id": "tune_n1_class",
+      "title": "Flash tune (VersaTuner / Fab9 N1 class)",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "engine.wot_torque_curve_4000_7500",
+          "op": "scale",
+          "value": 1.054,
+          "column": 1,
+          "range": [
+            1.042,
+            1.065
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-122, RR-121",
+          "confidence": "low",
+          "notes": "Vendor claim +7-11 whp on the stock 168 whp (RR-121, excerpt) = +4.2-6.5 %; midpoint 9 whp = +5.4 %. Applied as a uniform torque scale; the real gain's rpm shape is UNKNOWN."
+        },
+        {
+          "key": "engine.wot_torque_curve_below_4000",
+          "op": "scale",
+          "value": 1.054,
+          "column": 1,
+          "range": [
+            1.042,
+            1.065
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-122, RR-121",
+          "confidence": "low",
+          "notes": "As above, same uniform scale."
+        }
+      ],
+      "caveat": "Vendor claim, no dyno sheet. Uniform scale (shape ASSUMED). Rev limit unchanged."
+    }
+  ]
+}

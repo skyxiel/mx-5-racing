@@ -1,0 +1,67 @@
+{
+  "schema": "mx5-component/2",
+  "id": "brakes.hydraulic_handbrake",
+  "name": "Hydraulic handbrake on the rear calipers",
+  "description": "Separate lever and hydraulic line acting on the stock rear calipers.",
+  "category": "brakes",
+  "slot": "handbrake",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "handbrake_v1"
+  ],
+  "effects": [
+    {
+      "key": "brakes.handbrake_torque_max_per_wheel",
+      "op": "set",
+      "value": 1200,
+      "range": [
+        1200,
+        1200
+      ],
+      "unit": "N*m",
+      "status": "ESTIMATED",
+      "ref": "RR-099, RR-005",
+      "confidence": "low",
+      "notes": "Rear hardware capacity per wheel (DB brake_torque_hardware_rear_per_wheel, ESTIMATED from ASSUMED pad mu, pressure and radius). No ND kit or lever ratio published (catalogue BRK-05); band not published."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": "Universal lever (Wilwood/IRP class) plumbed to the rear calipers. Not Cup-legal."
+  },
+  "performance_implications": {
+    "text": "A lever that can lock the rear wheels without the pedal: rotation for drift entries and tight turns.",
+    "affects": [
+      "HandbrakeTorqueMaxNm"
+    ],
+    "direction": {
+      "*": {
+        "handbrake": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Capacity = the rear calipers' full hardware torque (ESTIMATED); lever effort and line pressure not modelled.",
+  "metadata": {}
+}

@@ -1,0 +1,240 @@
+# Test results
+
+Honest record of what was run, on what, and the result. Untested work is listed as untested.
+
+
+## 2026-12-20: Stage 1 road test (sub-session stage1-roadtest; road_test_reference.md §5)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` | **148 / 153 pass, 5 FAIL**: the 4 known (T-NUM-11, two T-NUM-9, T-STR-7) + **CT-2** (honest fail, no aero) |
+| `dotnet test --filter RoadTestValidationTests` | 7 / 8 pass; CT-2 fails |
+| runner on `tools/scenarios/{ct1,ct2,rt1_rt3,rt2,rt4}_*.json` | traces in `telemetry/road_test/`; plot `docs/research/img/road_test_speed_vs_time.png` |
+
+Stage 1 road-test table. Best of a launch sweep (2 500–6 500 rpm + auto-clutch), shift 7 450 rpm; times without / **with** 1-ft rollout. 240 Hz × 8, flat, ISA, no wind. Details: `docs/research/road_test_results.md`.
+
+| Check | Sim | Reference (status) | Criterion | Stage 1a (±10 %) | End of stage 1 (±5 %) |
+|---|---|---|---|---|---|
+| CT-1 Cup 0–60 mph, theory check | 6.50 / **6.08 s** (5 500 rpm); 0–100 km/h 6.81 s | M2 hand calc same inputs 6.38 s; note 6.0–6.3 s (theory, no real data) | ±5 % of M2 at each launch rpm | **PASS** (+1.5…+2.0 %) | **PASS** |
+| CT-2 Cup solo top speed | 67.9 m/s (limiter) | ≤ 65.3 m/s (RR-064, UNKNOWN-grade, drafted); M2 68.2 | ≤ 65.3 and ±2 % of M2 | **FAIL** (KL-046: no aero) | **FAIL** |
+| RT-1 road ¼-mile trap | 102.5 mph | 94.1–97.0 mph (A1–A10, PUBLISHED-INCOMPLETE / UNKNOWN) | band ± tol | **PASS** | **FAIL** (+5.6 %) |
+| RT-3 road ¼-mile ET | 14.93 / **14.56 s** | 14.2–14.5 s | band ± tol | **PASS** | **PASS** |
+| RT-2 road 0–60 | 6.84 / **6.47 s**; 6.12 s on the limiter | 5.4–5.9 s | report only (road tyre μ ASSUMED) | REPORT (inside at the edge) | REPORT (outside) |
+| RT-4 road 60–0 | 45.4 m | 34.1 m (B1) | report only (μ ASSUMED, no ABS) | REPORT (+33 %) | REPORT |
+| Launch driver (holds launch rpm, shifts on limiter) | mean 4 000 rpm while slipping; shift at 7 476 rpm after limiter cut | — | 3 900–4 100 rpm; shift after cut | PASS | — |
+| Standing-start breakdown (road, Cup) | time-loss tables | M2 per step | report (runs and reaches 60 mph) | PASS | — |
+
+Diagnostic only (test-only drag load, Cup CdA 0.7 ASSUMED): CT-2 64.1 m/s, RT-1 95.95 mph, RT-3 14.91 s.
+Not tested: test-mass ±10 kg, road FD 3.58 variant, tick-rate repeatability, SAE correction, a throttle-feathering driver (dropped, KL-047).
+
+## 2026-12-20: menus / UI (sub-session ui-menus)
+| Command | Result |
+|---|---|
+| `Godot --headless --path . -- --selftest` | **SELFTEST PASSED, 111 / 111** (incl. 19 flow checks: settings and controls round trip, garage evaluate/apply/illegal, every screen builds, records delete; menus flow with FFB paused; Vale reset-to-road, teleports, scenery not on roads; Vale builds 4524 ms) |
+| `dotnet test` | **141 / 145**, only the 4 known failures (T-NUM-11, two T-NUM-9, T-STR-7) |
+| `Godot --path . -- --ui-shots=docs/screenshots/ui` | 25 shots, exit 0, no script errors; all looked at |
+| `--perf` on Vale, 1600×900, RX 6600 | before: 75 fps vsync, 13.33 ms, 500 k primitives, 206 draw calls. After: vsync on 75 fps 13.33 ms, 675 k primitives, 478 draw calls; vsync off **413 fps, 2.42 ms**; vsync off without trees 400 fps, 2.50 ms, 568 k, 461 draw calls. Drive-scene `_process` 0.11 ms |
+
+Not tested: a real wheel rebind and FFB fade by hand (no wheel on the test machine), fullscreen modes, the ghost over a full real lap.
+
+## 2026-12-19: garage overlay backend and road ND2 base (sub-session garage-backend, ADR-033)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` (whole suite, incl. other sessions' new tests) | **141 / 145 pass, 4 FAIL**: only the 4 known (T-NUM-11, two T-NUM-9, T-STR-7). |
+| `dotnet test --filter GarageTests` | **52 / 52 pass** |
+
+| Test | Measured | Criterion | Result |
+|---|---|---|---|
+| T-GAR-1 base selection = today's CarSpec | 164 CarSpec leaves compared, 0 differ (Cup and open mode), Source string identical, 0 changes, flag "" | bit-identical | PASS |
+| T-GAR-2 road base loads | 1138.1 kg (2509 lb), L 2.3089 m, a/b 1.108/1.201 m, h 0.470 m, gears 5.087…1.000, FD 2.866, wheel rates 10 565 / 9 532 N/m, ARB 4 937 / 3 453 N/m, R0 0.308 m; refused in Cup mode | values as in the file | PASS |
+| T-GAR-3 each option changes only its fields (35 options on both bases) | 0 unexpected CarSpec fields for every option; damping never changes | field map in docs/GARAGE.md §3 | PASS |
+| T-GAR-4 illegal Cup combos | 8 refused with reasons (R-comp, 200TW, road base, road springs on Cup, −20 L → 2442.2 lb, −30 L + 2 plates → 2445.7 lb, unknown option/category); 3 legal accepted (−20 L + 4 plates = 2482.2 lb) | refused / accepted | PASS |
+| T-GAR-5 setup id | 37 selections → 37 distinct ids; equal across two loads; explicit default = implicit | stable, distinct | PASS |
+| T-GAR-6 tyre μ ratios | R-comp 0.96/0.96, 200TW 0.92/0.93 (Cup and road base, vs Cup slick), winter 0.94/0.77 vs OE; peak slips scale the same | = note §1.3 to 1e-12 | PASS |
+| T-GAR-7 spring part keeps c | c unchanged on all corners; effective ζ 0.350 → 0.234 F / 0.217 R with FM springs | c equal | PASS |
+| T-GAR-8 flags | cup_spec/road_stock "", road_track_day "MODIFIED · 2 estimates" (200TW, bars; FM springs are PUBLISHED-INCOMPLETE), ballast only "MODIFIED · 0 estimates" / CUP SETUP; tyre μ result tag ASSUMED | as stated | PASS |
+| T-GAR-9 ECU tune | 26 knots × 1.054, speeds unchanged | exact | PASS |
+| T-GAR-10 saved setups | save/load/delete round trip; illegal save refused; ids preserved | round trip | PASS |
+| T-GAR-11 base files untouched | SHA-256 and mtime of both base files unchanged after applying every option | unchanged | PASS |
+| T-GAR-12 drive smoke (10 s WOT, 5 s brake) | road_stock 0–60 7.02 s, road_track_day 7.26 s, cup_low_fuel_ballasted 7.22 s; all stop (v < 0.1 m/s), no pivot guards | finite, reaches 60 mph, stops | PASS (smoke only, see KL-043) |
+
+Not covered: no Godot UI (another session); no RT-1…RT-4 road-test runs on the new road base; no sensitivity sweeps over the overlay ranges; tyre classes not driven on a track.
+
+## 2026-12-19: Vale Proving Ground v1 + ground surfaces wired in (sub-session vale-pg-build)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` (run before the garage session added `GarageTests.cs`, which at the time of writing does not compile: `Garage` is a namespace) | **89 / 93 pass, 4 FAIL**: the 4 known (T-NUM-11, two T-NUM-9, T-STR-7 car); the 4 new `HeightfieldGroundTests` pass |
+| Godot `--headless -- --selftest` | **PASSED, 73/73** (incl. 18 Vale + 5 surface checks; custom circuit lap 356.99 s, identical to before surfaces) |
+| `python tools/track/build_vale_pg.py` | ~11 s; outputs + plots `research/track_design/vale_pg_v1_tt_overlap.png`, `vale_pg_v1_surface.png` |
+| `drive_test -- --perf` (1600×900, vsync on, RX 6600) | 75 fps (vsync), frame 13.3 ms, process 9.75 ms, 0.50 M primitives, 206 draw calls; world built 2.68 M triangles (terrain near LOD 2.54 M), 168 road meshes; build 4.6 s |
+
+| Test | Measured | Criterion | Result |
+|---|---|---|---|
+| Heightfield plane / C1 continuity / gradient vs FD | exact to 1e-5 | exact | PASS |
+| Drive surface vs road data on all road centre lines | median 0.4 mm, p90 45 mm, max 0.59 m (junction blends); 9 samples on grass | median < 0.01, p90 < 0.10 m | PASS |
+| Vale bowl lane 3 autopilot, ~60 mph | 124.9 s lap, top 26.5 m/s, 0 off-road ticks, max sim−mesh 0.034 m (119 920 samples) | no NaN, 0 off, < 0.1 m | PASS |
+| Vale time-trial autopilot | 0 off-road ticks, max sim−mesh 0.064 m (353 152); lap 360.68 s valid, sectors 115.554/125.1/120.025 sum to lap; read API | no NaN, 0 off, < 0.1 m, lap logged | PASS |
+| Garage bay / start box triggers | fire once on entry | once | PASS |
+| Vale TT lap with surface layer on vs off | 360.68 s both | equal | PASS |
+| Dirt trail R086 (no road is tagged gravel in the design or OSM, so dirt) | 4 wheels "dirt", μ scale 0.80 each, finite | all wheels dirt, μ scale < 0.95 | PASS |
+| Asphalt unchanged, 3 s fixed inputs, layer on vs off | Vale bowl and custom circuit: final position and speed equal to the last bit | bit-identical | PASS |
+
+Not covered: no human drive of Vale yet; frame time measured only on the owner's PC at 1600×900; the J032 gore (KL-038) is not driven by any test; perf with FFB hardware attached not measured.
+
+## 2026-12-19: car model and cameras (sub-session godot-developer)
+| Command | Result |
+|---|---|
+| Godot `--headless -- --selftest` (drive_test) | **PASSED, 68/68** (incl. Vale checks of the map session) |
+| Godot `hud_camera_test.tscn -- --selftest` | **PASSED** |
+| `car_preview.tscn -- --out=docs/screenshots/car` (windowed) | 10 images; 14 826 triangles; 0.65 ms/frame car alone (vsync off, RX 6600) |
+| `drive_test.tscn -- --circuit=mini --camera=X --shot=...` (vsync off) | Driver 1.85 ms, Bonnet 1.77, Chase 1.87, FarChase 2.17, Replay 1.87 ms/frame |
+
+| Test | Measured | Criterion | Result |
+|---|---|---|---|
+| Drawn wheel centres vs `SimVehicleAdapter.WheelCentres()` while driving at full left lock | 0.00 mm (travel -17/+11/-11/+17 mm) | < 10 mm | PASS |
+| Front wheel mesh steer angle = sim road-wheel angle | equal | equal | PASS |
+| Each of 5 cameras selectable, current, attached (cockpit mounts to 1 mm; chase behind the car), also after moving the car | all | all | PASS |
+| FOV calculator, 27 in 16:9 at 60 cm | 31.3 deg vertical | = 2 atan(h/2d) | PASS |
+
+Not covered: the wheel check uses the same corner model as the sim (it proves the display chain, not tyre deflection, which the sim lacks); head movement and spring feel only checked by eye in stills, not in motion; no wheel/FFB hardware run (input and FFB code untouched).
+
+## 2026-12-19: ground surfaces (PHYSICS_MODEL §4.6, sub-session dirt-physics)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` | **85 / 89 pass, 4 FAIL**: the same 4 known failures (T-NUM-11, two T-NUM-9, T-STR-7 car); all 11 new `SurfaceTests` pass |
+| Godot self-test | **not run** (the game does not use surfaces yet, KL-036) |
+
+| Test | Measured | Criterion | Result |
+|---|---|---|---|
+| Asphalt tyre bit-identical | 720 states (F_N 0–7000 N, κ, q, v), Fx/Fy/Mz/My/dFx/dκ equal bit for bit | exact | PASS |
+| Asphalt car run bit-identical | 12 s launch/shift/slalom/brake, state hash equal every tick | exact | PASS |
+| Table validity | E_x/E_y < 1 for 7 surfaces and all pairwise blends, 0.1–2.1 F_N0 (at F_N0: gravel −3.63/−5.79, wet grass 0.22/−0.26) | E < 1 | PASS |
+| Curve shape at F_N0 | peak Fx/F_N asphalt 1.000 at κ 0.10, locked 0.826; gravel peak 0.706, locked/peak 1.000, monotone to κ = 1; F_y at 0.5 rad/peak: asphalt 0.838, gravel 0.973 | gravel peak < 0.8 × asphalt; gravel no fall-off | PASS |
+| Locked braking 20 m/s → 0 | d_sim vs hand: asphalt 24.87/24.69 (+0.7 %), gravel 29.68/28.89 (+2.7 %), dirt 26.59/26.09 (+1.9 %), mud 34.90/34.58 (+0.9 %), grass 49.43/49.37 (+0.1 %), wet grass 77.85/77.94 (−0.1 %); mean κ′ 1.000 | within 5 % | PASS |
+| Coast-down Δv after 5 s from 20 m/s vs asphalt | gravel 0.3301 vs hand 0.3362 (−1.8 %), dirt 1.7741/1.7769, mud 3.2101/3.2177, grass 4.1728/4.1782 (−0.1…−0.2 %) | within 5 % | PASS (first run failed at −5.4 %: hand calc lacked wheel spin inertia; oracle completed, bound unchanged) |
+| Provider continuity, 1 mm steps | road edge max Δμ 2.500e-3 (bound 2.525e-3); station segment 1.470e-3 (bound 1.485e-3) | ≤ 1.5·Δk/w per step | PASS |
+| Boundary crossing, 15 m/s, brake 0.15, 1/1920 s | largest FL F_x change per substep: hard switch 910 N, blended 20.7 N | blended < 0.25 × hard | PASS |
+| Roughness field | RMS 4.80 mm (target 4.80); gradient = finite difference | ±10 %; 1e-7 | PASS |
+| Gravel drive with roughness | 10 s, no NaN, pivot guard 0, two runs same hash | repeatable | PASS |
+| PGM surface map | pure at cell centres, 0.5/0.5 between rows, outside → grass | exact | PASS |
+
+## 2026-12-18 (stage 1): ADR-032 applied, stage-1 test values replaced by researched values
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` | **74 / 78 pass, 4 FAIL**: known T-NUM-11, two known T-NUM-9 (changed numbers below), **new T-STR-7 (car)** |
+| Godot `--build-solutions`, then `-- --selftest` | **PASS 38/38** (0 failures); HUD banner now reads 0 TEST VALUES (`Spec.TestValuesUsed` empty) |
+
+**Oracle completions (bounds unchanged).** Two oracles assumed zero values that are now real DB values; they were completed, not loosened: TNum10 roll stiffness now includes the ARB term K_φ,ARB (`ArbFrontNPerM·tf² + ArbRearNPerM·tr²`), bound 0.5 % kept; TNum9 slope release now includes rolling resistance (`f_r = C_rr·r_0/r_e`), bound 2 % kept. CarSpec tests updated for the new keys (per-axle damping ratios, idle settings from `sim_settings.json`, empty test-value list; new `RepositoryDatabaseNeedsNoTestValues`).
+
+| Test / quantity | Before (test values) | Now (ADR-032) | Result |
+|---|---|---|---|
+| Wheel rate F / R | — | 39 307 / 42 556 N/m (MR_f 0.67, MR_r 0.90) | — |
+| Heave / pitch modes (rigid tyre) | — | 1.834 / 1.989 Hz | — |
+| Roll frequency (TNum10) | — | 2.962 Hz, K_φ 141 967 N·m/rad | PASS |
+| Static compression F / R | — | 72.8 / 62.1 mm | — |
+| Front damping bump / rebound | — | 5420 / 5758 N·s/m | — |
+| T-NUM-11 ζ at 1/1920 s | +10.4 % | +9.55 % | FAIL (known) |
+| T-NUM-9 stop roll-back | 3.5 mm | **5.69 mm** (rest 14.67 mm behind stop point, max rock-back 20.44 mm), bound 1 mm | FAIL (worse) |
+| T-NUM-9 full lock | yaw −11.59 %, R 4.49 vs 3.97 m | unchanged | FAIL (known) |
+| T-NUM-9 slope release 10 % | — | −0.8241 vs oracle −0.8254 m/s² (−0.15 %) | PASS |
+| T-NUM-12 stick-slip stop | PASS | PASS | PASS |
+| T-STR-4 steady turn ±0.05 at 20 m/s | ±1.717 N·m | **±8.811 N·m** (trail 0.044 m) | PASS |
+| T-STR-7 car, steer ramp | peak −3.85 N·m, −8 % at F_y peak | peak **−18.844 N·m** at 3.98 s, before F_y peak at 4.47 s, but only −0.7 % by then (criterion: already falling) | **FAIL (new)** — predicted in steering_geometry.md §5.2 (caster trail dominates pneumatic trail) |
+| Self-test FFB, steer 0.04 at 22.5 m/s | T_sw −1.518 N·m, req +0.076 | T_sw −7.768 N·m, req +0.388 | INFO: **above cap 0.3** |
+| Self-test FFB, keyboard full lock 5.8 m/s | T_sw 0 (light) | T_sw −13.79 N·m, req +0.690 | INFO: above cap |
+| Smoke 0–100 km/h | — | 7.52 s | — |
+
+**FFB cap exceeded.** With the defaults (strength 0.25, full scale 5 N·m, cap 0.3) the output saturates from |T_sw| = 6 N·m, i.e. from about a_y 2.5 m/s². Steady turns and all real cornering now clip. Nothing changed; scaling is the owner's / director's call (KL-030 update).
+
+## 2026-12-18 (stage 1): force feedback, steering torque, wheel buttons
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` | **74 / 77 pass, 3 FAIL**: the known T-NUM-11 and two T-NUM-9 (unchanged); all 7 new tests pass |
+| Godot `--build-solutions`, then `drive_test.tscn -- --selftest` | **PASS 38/38** (new: T-STR-9 headless sign and magnitude, wheel/pad command mapping, pause, 1:1 lock mapping) |
+| Windowed run `-- --no-ffb --shot=…` | HUD graph and F3 panel rendered and looked at: `docs/screenshots/stage1_ffb_hud.png`, `stage1_ffb_panel.png` |
+| Windowed run `-- --ffb-zero` | ran without errors; **wheel not found** (unplugged at the time), so the in-game device path and latency are NOT measured |
+
+**SDL 3 next to Godot (scratch probes, wheel connected, zero force only):** separate process and same process (second SDL 3 DLL loaded by C# inside Godot 4.8) both open the TMX haptic device (features constant/spring/damper/gain, 1 axis, 128 effects), create and run a zero-level constant effect, update it (0.018–0.023 ms per call mean, 0.21 ms max) and quit; Godot keeps the pad connected. Godot's axis input while an effect runs: **not tested** (KL-027). No non-zero force was ever sent.
+
+**Steering torque (`SteeringTorqueTests`):**
+| Test | Measured | Result |
+|---|---|---|
+| T-STR-7 tyre, F_N 2752 N, 25 m/s | \|M_z\| peak 18.2 N·m at 3.60°; F_y peak 2752 N at 5.75°; M_z there 14.1 N·m (78 %); trail 10.1 mm at 1° → 0 at 11° | PASS (peak before) |
+| T-STR-7 car, steer ramp 0→0.30 over 8 s at ~20 m/s | rim torque peak −3.85 N·m at 3.57 s (a_y 8.49 m/s²); front F_y peak 5355 N at 4.50 s (a_y 8.65); rim torque there −3.54 N·m (−8 %) | PASS |
+| T-STR-4 steady turn ±0.05 at 20 m/s | T_sw −1.717 / +1.717 N·m (restoring both ways, symmetric) | PASS |
+| Straight line 25 m/s, 2 s | max \|T_sw\| 0 (< 1e-6) | PASS |
+| T-STR-5 with test geometry t_m 20 mm, r_s 10 mm | caster trail adds −7.10 N·m to a left turn; equal braking 0; left-only braking +1.29 N·m (pulls left) | PASS |
+| T-STR-8 parking speeds, full-lock sweeps | finite, max \|T_sw\| 0.23 N·m | PASS |
+| FFB processor | left-turn torque → push right; −50 N·m clipped at the cap 0.5; fades to 0 in 0.25 s; NaN → 0 | PASS |
+| Self-test T-STR-9 (headless, steer 0.04 left at 23.3 m/s) | T_sw −1.518 N·m → requested +0.0759 (= −T/5 N·m × 0.25), sent 0 (no device in self-test) | PASS |
+| Self-test, keyboard full lock at 6 m/s | T_sw 0.000: fronts beyond the trail-collapse angle (light wheel) | INFO |
+
+Not verifiable without hands on the wheel: direction, strength, smoothness, lock, latency on the device (owner checklist in PROGRESS.md).
+
+## 2026-12-18 (later): dt = 1/1920 s (ADR-031) and road surface / custom circuit
+Same environment as below.
+
+| Command | Result |
+|---|---|
+| `dotnet build Mx5Racing.sln --no-incremental` | PASS, 0 warnings |
+| `dotnet test tests/Mx5.Sim.Tests` | **67 / 70 pass, 3 FAIL**: T-NUM-11, T-NUM-9 stop roll-back, T-NUM-9 slow full lock (the last two accepted by ADR-031 as stage-1 limitations) |
+| Godot `--build-solutions`, then `drive_test.tscn -- --selftest` | PASS 24/24 (19 mini-track checks + 5 custom-circuit checks) |
+| Windowed run, `--write-movie` (chase and cockpit, at S/F and s = 1900 m) | rendered, looked at; frames in `docs/screenshots/` |
+
+**At 1/1920 s:** T-NUM-2 step steer now passes (lateral 1.07 cm ≤ 2 cm; yaw RMS 0.031 %; speed 0.004 %; braking distance 0.007 %). T-NUM-11 still fails: ω_d +0.35 %, ζ +10.4 % (bound 1 %). T-NUM-9 roll-back 3.5 mm (bound 1 mm), full-lock yaw −11.4 % (bound 5 %). T-NUM-3 now asserts the corrected bound ωh/(2−ωh): met exactly (0.0526, 0.333, 1, 19). T-NUM-6 residual 0.038 % of throughput. T-NUM-4 0 mismatches (incl. 120 Hz × 16 vs 240 Hz × 8). T-PERF-1 28.7 µs/substep = 5.5 % of one core in real time (Debug).
+
+**Road tests (`RoadTests`, all pass):**
+| Test | Measured |
+|---|---|
+| Parked, 15 % grade, inclined plane | ΣF_N 10887.5 N = m g cos θ (0.000 %); front/rear axle −0.09 % / +0.09 % vs rigid-car hand calc; tyre force along slope = m g sin θ (0.000 %), speed 4e-13 m/s |
+| Parked, 15 % grade, road file (circle R 1000 m, z = 150 sin(s/R)) | road normal at s = 0 equals the plane's to 5 digits; same loads as the plane |
+| Parked, 10° bank, road file | ΣF_N = m g cos β (0.000 %); lateral force = m g sin β (0.000 %); left/right 4827/6016 N vs 4848/5995 N hand calc |
+| Crest / dip, vertical radius 416 m | crest at 26.1 m/s: ΣF_N 9170 N vs m(g cos θ + v²κ) 9168 N (+0.02 %, −16.7 % vs static); dip at 32.6 m/s: 13873 vs 13868 N (+0.04 %, +26 %) |
+| Custom circuit smoothness (every 0.1 m, centre and ±4 m, across S/F twice) | no step (max excess 4.8e-5 m), no kink (max 2nd difference 0.0097 1/m = spline max z″; smallest vertical radius 103 m at s ≈ 1908 m); S/F slope −0.0626/−0.0633/−0.0640 continuous |
+| Flat mini-track file vs flat plane, 12 s drive | 0 state-hash mismatches (bit-identical) |
+
+**Custom-circuit autopilot (headless self-test):** full timed lap 353.9 s (5.33 km, slow autopilot, top speed 18.2 m/s), lap valid, no wheel off the road in 170,204 ticks, no NaN/Inf; max |sim road height − road mesh height| at the wheels **5.5 cm** (KL-026).
+
+**Terrain tool:** 598 × 543 nodes at 2 m; ground never above the road within the shoulder (max 0.0 m); min blend width 4.1 m (sections are ≥ 23 m apart; no crossings); max cut/fill on the road 5.7 m. Hillshade checked by eye: no ridges or steps.
+
+**Not tested:** driving the custom circuit by hand with pad or wheel; frame rate with the terrain mesh on the owner's PC; exported build (`track/` is .gdignore'd, dev-only loading).
+
+## 2026-12-18: Stage-1 C# physics (`sim/`) and drive test on the sim
+Environment: Windows 11, .NET SDK 10.0.300 (runtime 10.0.8), Debug build, Ryzen 5 PRO 5650GE; Godot 4.8.stable.mono. All runs on TEST VALUES (KL-024).
+
+| Command | Result |
+|---|---|
+| `dotnet build Mx5Racing.sln --no-incremental` | PASS, 0 warnings (warnings are errors in `sim/`) |
+| `dotnet test tests/Mx5.Sim.Tests` | **60 / 64 pass, 4 FAIL** (below), 44 s |
+| Godot `--headless --path . --build-solutions --quit`, then `--headless --path . res://godot/scenes/drive_test.tscn -- --selftest` | PASS 19/19 with the sim (default); PASS with `use_sim_physics = false` (stand-in) |
+
+**Failures (not tuned away)**
+| Test | Measured | Bound | Note |
+|---|---|---|---|
+| T-NUM-11 wheel/lagged-slip step response | ζ +21.8 %, ω_d −1.53 % at 1/960 s (ζ +10.4 % at 1/1920, +4.5 % at 1/3840) | proposed few % | implicit-Euler numerical damping, first order (KL-020) |
+| T-NUM-2 step steer 25 m/s | lateral position error 2.29 cm after 5 s at 1/960 s (yaw RMS 0.066 % of peak, speed 0.009 %) | 2 cm | observed order p = 0.995 / 0.999 / 1.000; passes at 1/1920 s (1.07 cm) |
+| T-NUM-9 stop without rolling back | wheels roll back 3.7 mm after a 50 % brake stop from 15 m/s; ground point rocks back 16 mm, rests 11 mm behind | 1 mm | tyre spring-back exceeds the TEST-VALUE rear brake hold (KL-022a) |
+| T-NUM-9 slow full lock | yaw rate −11.4 % vs kinematic bicycle at 0.96 m/s; circle 4.48 m vs 3.97 m | 5 % | parallel steer in stage 1 (KL-022b) |
+
+**Passing (measured)**
+- CarSpec (32 cases): unit spot values and round trips (worst 1.2e-16), misspelt units refused, UNKNOWN values refused and named (13 names), TEST-VALUE overlay rules; loads mass 1122.6 kg, a/b 1.109/1.201 m, wheel rates 87.6/42.6 kN/m.
+- Rigid body: T-NUM-1a/1b exact; T-NUM-1c vs RK4 ratio 2.00 per halving; T-NUM-3 bounded at ωh ≤ 1.9 and grows at 2.05 (the proposed bound ωh is wrong; exact excursion ωh/(2−ωh)); T-NUM-5 ||q|−1| ≤ 2.2e-16 over 10⁶ steps; T-NUM-7 drop and settle, no energy gain, loads exact; T-VD-1 static loads exact; T-VD-2 heave 1.9875 Hz / pitch 2.7473 Hz (0.000 %); T-NUM-10 roll 2.9524 vs 2.9525 Hz; T-VD-7 drift 4.9e-7; T-SIGN-3 signs right.
+- Tyre/drivetrain: peak at target slip; analytic slope vs finite difference 5.7e-9; force never above μF_N (max ratio 1.000000); T-SIGN-1/2 signs right; engine peak 181.0 hp; limiter max 7514 rpm; upshift 0.06 s then engages; T-NUM-12 brake stop at 0.0667 s, no chatter.
+- Numerics: T-NUM-2 braking 40→10 m/s distance error 0.016 % at 1/960 s; T-NUM-4 0 hash mismatches (repeat, save/restore at tick 2000, 120 Hz × 8 vs 240 Hz × 4); T-NUM-6 residual 0.076 % of throughput at 1/960 s, halves with dt; T-NUM-8 144 runs (dt × 12 speeds × 4 events) no NaN, pivot guard 0, no chatter (alternating-increment check; the spectral >200 Hz criterion is not implemented); T-NUM-9 parked 60 s drift 0.000 mm, 10 % grade creep 0.000 mm/60 s, release accel −0.936 vs −0.939 m/s² (−0.28 %), launch no chatter.
+- T-PERF-1: 29 µs per substep (Debug), ≈ 2.8 % of one core in real time; budget 250 µs.
+
+**Not tested:** T-NUM-2 kerb strikes (no road profile in stage 1); T-NUM-8 spectral chatter criterion; driving with a pad or wheel in the windowed game (selftest is headless); Release-build timing.
+
+## 2026-12-15: Godot input layer
+Environment: Godot 4.8.stable.steam.6b1d9928d, Windows 11, no joypads connected.
+
+| Test | Command | Result |
+|---|---|---|
+| Headless import | `godot --headless --path . --import` | PASS (exit 0, no errors or warnings) |
+| Input layer self-test (56 checks: calibration maths, config load/validation, keyboard steering slew, throttle/brake, gear-press edge, profile switching) | `godot --headless --path . --script res://tests/godot/test_input_layer.gd` | PASS (56/56). Exit code 1 on any failure; a script error also counts as a failure |
+| Debug scene, headless | `godot --headless --path . --fixed-fps 60 --quit-after 130 res://godot/scenes/input_debug.tscn` | PASS (runs, prints controls once per second) |
+| Debug scene, windowed | same, with `--write-movie` | PASS (layout checked from recorded frames) |
+
+**Not tested (needs hardware):** gamepad sticks/triggers/buttons on a real pad; every axis/button number and range in the `wheel` profile (PLACEHOLDER); wheel paddles.
+
+## C++ physics
+No tests yet. No toolchain installed (see CURRENT_STATUS).

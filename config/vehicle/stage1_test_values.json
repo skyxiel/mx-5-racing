@@ -1,0 +1,8 @@
+{
+  "purpose": "Stage-1 TEST VALUES for parameters the model needs but the parameter database leaves UNKNOWN (null) or does not hold yet. PHYSICS_MODEL.md section 4.3 'Checks' allows a run only when such a value is supplied explicitly marked as a test value.",
+  "warning": "NOT DATA. These are not Mazda, Penske, Michelin or Brembo figures. Each has a stated basis. No handling or validation conclusion may rest on them. They are NOT part of config/vehicle/mx5_cup_2026.json (ADR-019); proposals to replace them go to technical-researcher via the director.",
+  "owner": "csharp-developer (file); entries approved under ADR-031, all replaced 2026-12-18 by ADR-032",
+  "rules": "The loader refuses any entry that would override a database value that is not null, and any entry without status TEST-VALUE and a basis.",
+  "values": {},
+  "history": "2026-12-18 ADR-032: all 15 entries removed. Moved into config/vehicle/mx5_cup_2026.json schema 1.2.0: suspension.motion_ratio_front, arb_front_stiffness, arb_rear_stiffness, bump_stop_gap_from_static, bump_stop_rate_factor, damping_ratio_bump/_rebound (now per axle: damping_ratio_bump_front/_rear, damping_ratio_rebound_front/_rear), tyre.wheel_spin_inertia, tyre.rolling_resistance_coeff, brakes.brake_torque_max_front_per_wheel, brakes.brake_torque_max_rear_per_wheel, steering.mechanical_trail, steering.scrub_radius. Moved to config/sim/sim_settings.json (controller settings, not car data): engine.idle_controller_band -> idle_controller_band, engine.idle_throttle_max -> idle_throttle_max. The file stays so a future model term can be run on an explicitly marked test value (PHYSICS_MODEL §4.3 'Checks')."
+}

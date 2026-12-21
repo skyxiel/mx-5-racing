@@ -1,0 +1,32 @@
+{
+  "_note": "Garage bases (ADR-033). The garage never edits a base file: it loads it read-only and applies overlays from tyres/ and parts/ (docs/GARAGE.md). Paths are relative to the repository root.",
+  "format": "mx5-garage-bases/1",
+  "bases": {
+    "cup_2026": {
+      "title": "MX-5 Cup ND2, 2026 IMSA rules",
+      "database": "config/vehicle/mx5_cup_2026.json",
+      "test_values": "config/vehicle/stage1_test_values.json",
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "minimum_mass": {
+        "key": "dimensions_mass.minimum_weight_incl_driver",
+        "modes": [
+          "cup"
+        ],
+        "rule": "IMSA 2026 TR 3.13.1: minimum 2475 lb including driver, fuel and ballast. The Flis 2025 guide's 2450 lb 'with driver, no fuel' (RR-116) does not govern.",
+        "ref": "RR-001"
+      }
+    },
+    "road_nd2_club": {
+      "title": "MX-5 ND2 road car, Club 6MT soft top",
+      "database": "config/vehicle/validation/nd2_road_club_6mt.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
+    }
+  }
+}

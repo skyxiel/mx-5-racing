@@ -1,0 +1,347 @@
+{
+  "_note": "Controls config for godot/input (MASTER_PROMPT 15). Raw axes are Godot's -1..1 scaling. min/max are the raw readings at rest and at full travel (min > max is allowed and means the axis reads backwards). deadzone is a fraction of normalised travel, curve is the response exponent (1 = linear). All numbers here are ASSUMPTION (comfort defaults for development), not vehicle data. Keys starting with '_' are comments and ignored.",
+  "schema_version": 1,
+  "active_profile": "keyboard",
+  "profiles": {
+    "keyboard": {
+      "description": "Keyboard only. For development and accessibility, not a substitute for wheel and pedals.",
+      "steering": [
+        {
+          "type": "action_pair",
+          "negative": "steer_left",
+          "positive": "steer_right",
+          "rate_per_s": 2.5,
+          "_note": "ASSUMPTION: 0.4 s from centre to full lock, so a tap does not jump to full lock."
+        }
+      ],
+      "throttle": [
+        {
+          "type": "action",
+          "action": "throttle",
+          "rate_per_s": 5.0
+        }
+      ],
+      "brake": [
+        {
+          "type": "action",
+          "action": "brake",
+          "rate_per_s": 5.0
+        }
+      ],
+      "clutch": [
+        {
+          "type": "action",
+          "action": "clutch",
+          "rate_per_s": 5.0
+        }
+      ],
+      "gear_up": [
+        {
+          "type": "action",
+          "action": "gear_up"
+        }
+      ],
+      "gear_down": [
+        {
+          "type": "action",
+          "action": "gear_down"
+        }
+      ]
+    },
+    "gamepad": {
+      "description": "Standard gamepad (SDL layout) on the first connected joypad, keyboard still active.",
+      "steering": [
+        {
+          "type": "joy_axis",
+          "device": -1,
+          "index": 0,
+          "min": -1.0,
+          "max": 1.0,
+          "deadzone": 0.08,
+          "curve": 1.5,
+          "_note": "Left stick X. ASSUMPTION: curve 1.5 gives finer control near centre."
+        },
+        {
+          "type": "action_pair",
+          "negative": "steer_left",
+          "positive": "steer_right",
+          "rate_per_s": 2.5
+        }
+      ],
+      "throttle": [
+        {
+          "type": "joy_axis",
+          "device": -1,
+          "index": 5,
+          "min": 0.0,
+          "max": 1.0,
+          "deadzone": 0.03,
+          "curve": 1.0,
+          "_note": "Right trigger."
+        },
+        {
+          "type": "action",
+          "action": "throttle",
+          "rate_per_s": 5.0
+        }
+      ],
+      "brake": [
+        {
+          "type": "joy_axis",
+          "device": -1,
+          "index": 4,
+          "min": 0.0,
+          "max": 1.0,
+          "deadzone": 0.03,
+          "curve": 1.0,
+          "_note": "Left trigger."
+        },
+        {
+          "type": "action",
+          "action": "brake",
+          "rate_per_s": 5.0
+        }
+      ],
+      "clutch": [
+        {
+          "type": "joy_button",
+          "device": -1,
+          "index": 0,
+          "rate_per_s": 5.0,
+          "_note": "A / cross button."
+        },
+        {
+          "type": "action",
+          "action": "clutch",
+          "rate_per_s": 5.0
+        }
+      ],
+      "gear_up": [
+        {
+          "type": "joy_button",
+          "device": -1,
+          "index": 10,
+          "_note": "Right shoulder."
+        },
+        {
+          "type": "action",
+          "action": "gear_up"
+        }
+      ],
+      "gear_down": [
+        {
+          "type": "joy_button",
+          "device": -1,
+          "index": 9,
+          "_note": "Left shoulder."
+        },
+        {
+          "type": "action",
+          "action": "gear_down"
+        }
+      ],
+      "commands": {
+        "camera_next": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 3,
+            "_note": "Y (SDL layout)."
+          }
+        ],
+        "reset_car": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 4,
+            "_note": "View / Back."
+          }
+        ],
+        "test_pad": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 6,
+            "_note": "Menu / Start."
+          }
+        ],
+        "garage": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 11,
+            "_note": "D-pad up. Placeholder action."
+          }
+        ],
+        "pause": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 12,
+            "_note": "D-pad down."
+          }
+        ]
+      }
+    },
+    "wheel": {
+      "description": "Thrustmaster TMX in PC mode (Godot name \"44F B67F\"), axes and buttons recorded 2026-12-18 with the owner moving each control. Pedals rest at +1 and read -1 fully pressed. Other wheels: open godot/scenes/input_debug.tscn and copy their readings into a new profile.",
+      "steering": [
+        {
+          "type": "joy_axis",
+          "device": -1,
+          "device_name": "B67F",
+          "index": 0,
+          "min": -1.0,
+          "max": 1.0,
+          "deadzone": 0.0,
+          "curve": 1.0,
+          "_note": "TMX axis 0, measured: -1 full left, +1 full right. A wheel needs no centre dead zone or curve by default; the car's steering ratio belongs to the physics."
+        },
+        {
+          "type": "action_pair",
+          "negative": "steer_left",
+          "positive": "steer_right",
+          "rate_per_s": 2.5
+        }
+      ],
+      "throttle": [
+        {
+          "type": "joy_axis",
+          "device": -1,
+          "device_name": "B67F",
+          "index": 3,
+          "min": 1.0,
+          "max": -1.0,
+          "deadzone": 0.02,
+          "curve": 1.0,
+          "_note": "TMX throttle = axis 3, measured +1 at rest, -1 fully pressed."
+        },
+        {
+          "type": "action",
+          "action": "throttle",
+          "rate_per_s": 5.0
+        }
+      ],
+      "brake": [
+        {
+          "type": "joy_axis",
+          "device": -1,
+          "device_name": "B67F",
+          "index": 1,
+          "min": 1.0,
+          "max": -1.0,
+          "deadzone": 0.02,
+          "curve": 1.0,
+          "_note": "TMX brake = axis 1, measured +1 at rest, -1 fully pressed. Brake curve shaping belongs here only as a driver preference; brake force is physics."
+        },
+        {
+          "type": "action",
+          "action": "brake",
+          "rate_per_s": 5.0
+        }
+      ],
+      "clutch": [
+        {
+          "type": "joy_axis",
+          "device": -1,
+          "device_name": "B67F",
+          "index": 2,
+          "min": 1.0,
+          "max": -1.0,
+          "deadzone": 0.02,
+          "curve": 1.0,
+          "_note": "TMX clutch = axis 2, measured +1 at rest, -1 fully pressed."
+        },
+        {
+          "type": "action",
+          "action": "clutch",
+          "rate_per_s": 5.0
+        }
+      ],
+      "gear_up": [
+        {
+          "type": "joy_button",
+          "device": -1,
+          "device_name": "B67F",
+          "index": 1,
+          "_note": "TMX right paddle = button 1 (measured)."
+        },
+        {
+          "type": "action",
+          "action": "gear_up"
+        }
+      ],
+      "gear_down": [
+        {
+          "type": "joy_button",
+          "device": -1,
+          "device_name": "B67F",
+          "index": 0,
+          "_note": "TMX left paddle = button 0 (measured)."
+        },
+        {
+          "type": "action",
+          "action": "gear_down"
+        }
+      ],
+      "commands": {
+        "_note": "TMX defaults, chosen 2026-12-18 without knowing which physical button is which number (owner pressed 2-14 during mapping). 11-14 are Godot's D-pad numbers (up, down, left, right) and should be the TMX D-pad; 2-10 are the face/menu buttons in an unknown order. Check in godot/scenes/input_debug.tscn and change the index here (F5 reloads).",
+        "camera_next": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "device_name": "B67F",
+            "index": 14,
+            "_note": "Assumed D-pad right."
+          }
+        ],
+        "reset_car": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "device_name": "B67F",
+            "index": 12,
+            "_note": "Assumed D-pad down."
+          }
+        ],
+        "test_pad": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "device_name": "B67F",
+            "index": 13,
+            "_note": "Assumed D-pad left."
+          }
+        ],
+        "garage": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "device_name": "B67F",
+            "index": 11,
+            "_note": "Assumed D-pad up. Placeholder action: no garage yet."
+          }
+        ],
+        "pause": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "device_name": "B67F",
+            "index": 9,
+            "_note": "Unknown face/menu button, unverified."
+          }
+        ],
+        "ffb_settings": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "device_name": "B67F",
+            "index": 8,
+            "_note": "Unknown face/menu button, unverified. Opens the force-feedback panel."
+          }
+        ]
+      }
+    }
+  },
+  "_note_commands": "Each profile may have a 'commands' object: camera_next, reset_car, test_pad (mini track only), garage (placeholder: no garage screen yet), pause, ffb_settings. Bindings as for buttons; device_name limits a binding to one device so a wheel's buttons never trigger a pad's commands. Keyboard keys V/R/T/P/F3/Esc are fixed in the scenes and always work."
+}

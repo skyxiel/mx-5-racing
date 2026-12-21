@@ -1,0 +1,16 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# .NET / IDE
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+
+# Old C++ build output (537 MB, regenerable; see docs/phase2/Old_Cpp_Folder_Deletion_Proposal.md)
+/build/
+
+# Local Claude settings
+.claude/settings.local.json

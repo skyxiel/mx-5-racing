@@ -1,0 +1,14 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "cup_low_fuel_ballasted",
+  "name": "Cup, -20 L fuel with ballast to the minimum",
+  "base": "cup_2026",
+  "class": "cup",
+  "components": {},
+  "setup": {
+    "fuel": "minus20l",
+    "ballast": "4"
+  },
+  "notes": "-20 L x 0.745 kg/L = 14.9 kg (32.8 lb) removed; 4 plates (40 lb) keep the car at or above 2475 lb."
+}
