@@ -26,6 +26,9 @@ namespace Mx5Racing;
 /// </summary>
 public partial class ValeWorld : Node3D
 {
+    /// <summary>Static obstacles (garage, sheds; trees/hedges are added by ValeScenery) for the adapter's contact.</summary>
+    public ObstacleField Obstacles { get; } = new();
+
     [Signal] public delegate void GarageEnteredEventHandler();
     [Signal] public delegate void GarageExitedEventHandler();
     [Signal] public delegate void TimeTrialStartEnteredEventHandler();
@@ -599,6 +602,7 @@ public partial class ValeWorld : Node3D
         bld.Position = G(c.X, c.Y, floor + (hgt + 3f) / 2 - 3f);
         bld.Rotation = new Vector3(0, yaw, 0);
         node.AddChild(bld);
+        Obstacles.AddBoxIso(c.X, c.Y, yaw, len / 2, dep / 2);
         // Door (dark panel) on the door side
         float dyaw = Mathf.Atan2(ds.Y, ds.X);
         var dm = new MeshInstance3D { Name = "Door", Mesh = new BoxMesh { Size = new Vector3(9f, 5.5f, 0.3f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.12f, 0.13f, 0.15f) } };
@@ -670,6 +674,7 @@ public partial class ValeWorld : Node3D
             mi.Rotation = new Vector3(0, yaw, 0);
             node.AddChild(mi);
             TriangleCount += 12;
+            Obstacles.AddBoxIso(c.X, c.Y, yaw, l / 2, w / 2);
         }
     }
 

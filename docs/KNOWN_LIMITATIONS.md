@@ -254,6 +254,7 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 - **What:** the 1226 trees and 991 hedge segments are visual only (MultiMesh), placed on grass only.
 - **Impact:** the car drives through them, as through buildings (KL-039).
 - **Plan:** with the collision pass of KL-039.
+- **Update 2026-12-21 (map pass):** interim Godot-side contact: `ObstacleField` (garage, 1 shed box each, tree trunks as circles r = 0.3 m × scale, hedges as 6.3 × 1.3 m boxes; spatial hash) and `SimVehicleAdapter.ResolveObstacles()` after every tick: the car's plan rectangle (length_max × width_max_outer_rim, RR-001, centred mid-wheelbase ASSUMED) is pushed out and a planar impulse (mass, Izz, restitution 0.15 and friction 0.4 ASSUMED, `config/world/obstacle_contact.json`) removes the closing velocity. Self-test: 8.3 m/s into a wall and a tree, stops within 0.06 m of the face. Limits: 2-D (no height: a car cannot clip a roof edge or ride a hedge), no damage, no contact forces through the tyres/suspension, push-out happens after the tick (up to one tick of penetration). Proper fix needs the sim interface proposed in the map-pass report. Trees exist only when the scenery setting is on.
 
 ### KL-045 Time-trial ghost and delta use the best lap's 5 m trace: OPEN
 - **What:** delta is time at the same distance along the course from `user://tt_reference.json` (best valid lap, samples every 5 m); the ghost replays 10 Hz samples. Neither depends on the setup, so the reference can come from another setup.

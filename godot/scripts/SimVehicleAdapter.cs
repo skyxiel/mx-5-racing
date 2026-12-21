@@ -369,6 +369,8 @@ public partial class SimVehicleAdapter : Node
         double off = (v.Spec.CgToFrontAxleM - v.Spec.CgToRearAxleM) / 2; // ground point is this far ahead of the CG
         v.Reset(g.X - off * Math.Cos(yaw), g.Y - off * Math.Sin(yaw), yaw, 0, 1);
         Array.Clear(_spinAngle);
+        ObstacleContactTicks = 0;
+        ObstacleMaxImpactMs = 0;
         Ffb?.NotifyReset();
     }
 
@@ -393,10 +395,98 @@ public partial class SimVehicleAdapter : Node
             GearDown = shift < 0,
         };
         v.Tick(u);
+        if (Obstacles != null) ResolveObstacles();
         // FFB straight from the tick (tyre forces just computed), not from the render frame.
         long tickEnd = Stopwatch.GetTimestamp();
         Ffb?.OnSimTick(v.SteeringWheelTorqueTickMeanNm, rimRight, WheelMapping ? lockRad : 0, tickEnd);
     }
+
+    // >>> obstacle contact (godot-developer, map pass 2026-12-21; KL-044)
+    /// <summary>Static obstacles of the current world, or null (no obstacle contact).</summary>
+    public ObstacleField? Obstacles { get; set; }
+    /// <summary>Ticks with an obstacle contact, and the largest closing speed seen [m/s] (HUD/self-test).</summary>
+    public int ObstacleContactTicks { get; private set; }
+    public double ObstacleMaxImpactMs { get; private set; }
+    private double _bodyHl = double.NaN, _bodyHw, _obsE, _obsMu;
+    private readonly System.Collections.Generic.List<int> _near = [];
+
+    /// <summary>Contact parameters and the body rectangle (parameter DB length_max/width_max_outer_rim, RR-001).</summary>
+    public static (double hl, double hw, double e, double mu, double trunkR, double hedgeHw) ObstacleParams()
+    {
+        string root = ProjectSettings.GlobalizePath("res://");
+        using var db = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "config/vehicle/mx5_cup_2026.json")));
+        var dm = db.RootElement.GetProperty("parameters").GetProperty("dimensions_mass");
+        using var oc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "config/world/obstacle_contact.json")));
+        double V(System.Text.Json.JsonElement e, string k) => e.GetProperty(k).GetProperty("value").GetDouble();
+        var o = oc.RootElement;
+        return (V(dm, "length_max") / 2, V(dm, "width_max_outer_rim") / 2, V(o, "restitution"), V(o, "friction"),
+                V(o, "tree_trunk_radius_m"), V(o, "hedge_half_width_m"));
+    }
+
+    /// <summary>
+    /// Interim Godot-side obstacle contact (the sim has none yet; proposed sim interface in the map-pass report):
+    /// after each tick, the car's plan rectangle is tested against <see cref="Obstacles"/>; on overlap the CG is pushed
+    /// out along the contact normal and a planar rigid-body impulse (mass, yaw inertia Izz, restitution, Coulomb
+    /// friction) removes the closing velocity at the contact point. No forces reach the tyres or suspension directly.
+    /// </summary>
+    public void ResolveObstacles()
+    {
+        var v = Vehicle;
+        if (double.IsNaN(_bodyHl))
+        {
+            try { (_bodyHl, _bodyHw, _obsE, _obsMu, _, _) = ObstacleParams(); }
+            catch (Exception e) { GD.PushError("obstacle contact disabled: " + e.Message); Obstacles = null; return; }
+        }
+        var st = v.State;
+        var sp = v.Spec;
+        Mat3 R = st.OrientationEB.ToMatrix();
+        Vec3 f = R * Vec3.UnitX;
+        double fl = Math.Sqrt(f.X * f.X + f.Y * f.Y);
+        if (fl < 1e-6) return;
+        double hx = f.X / fl, hy = f.Y / fl;
+        double off = (sp.CgToFrontAxleM - sp.CgToRearAxleM) / 2;   // box centre (mid-wheelbase) ahead of the CG
+        double gx = st.PositionE.X, gy = st.PositionE.Y;
+        double cx = gx + off * hx, cy = gy + off * hy;
+        Obstacles!.Query(cx, cy, _bodyHl + 25.0, _near);
+        if (_near.Count == 0) return;
+        double m = sp.MassKg, izz = sp.InertiaB.M22;
+        bool hit = false;
+        foreach (int id in _near)
+        {
+            var s = Obstacles.Shapes[id];
+            if (!ObstacleField.Contact(s, cx, cy, hx, hy, _bodyHl, _bodyHw, out double nx, out double ny, out double depth, out double px, out double py))
+                continue;
+            hit = true;
+            gx += nx * depth; gy += ny * depth; cx += nx * depth; cy += ny * depth;
+            px += nx * depth; py += ny * depth;
+            Vec3 wE = R * st.AngularVelocityB;
+            double rx = px - gx, ry = py - gy;
+            double vx = st.VelocityE.X - wE.Z * ry, vy = st.VelocityE.Y + wE.Z * rx;
+            double vn = vx * nx + vy * ny;
+            if (vn >= 0) continue;
+            ObstacleMaxImpactMs = Math.Max(ObstacleMaxImpactMs, -vn);
+            double rn = rx * ny - ry * nx;
+            double jn = -(1 + _obsE) * vn / (1 / m + rn * rn / izz);
+            double tx = vx - vn * nx, ty = vy - vn * ny, vt = Math.Sqrt(tx * tx + ty * ty);
+            double jx = jn * nx, jy = jn * ny;
+            if (vt > 1e-6)
+            {
+                tx /= vt; ty /= vt;
+                double rt = rx * ty - ry * tx;
+                double jt = Math.Min(_obsMu * jn, vt / (1 / m + rt * rt / izz));
+                jx -= jt * tx; jy -= jt * ty;
+            }
+            st.VelocityE = new Vec3(st.VelocityE.X + jx / m, st.VelocityE.Y + jy / m, st.VelocityE.Z);
+            double dwz = (rx * jy - ry * jx) / izz;
+            st.AngularVelocityB = st.AngularVelocityB + R.Transposed() * new Vec3(0, 0, dwz);
+        }
+        if (hit)
+        {
+            st.PositionE = new Vec3(gx, gy, st.PositionE.Z);
+            ObstacleContactTicks++;
+        }
+    }
+    // <<< obstacle contact
 
     /// <summary>Tick-mean steering torque of the last tick (ISO, + = CCW) [N m]: what the FFB receives.</summary>
     public double SteeringTorqueNm => Vehicle.SteeringWheelTorqueTickMeanNm;

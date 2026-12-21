@@ -39,6 +39,7 @@ const CIRCUIT_ORDER := ["vale", "mini", "custom"]   ## F2 cycles in this order
 const TT_COURSE_ID := "vale_custom_circuit_v1"
 const TT_REFERENCE := "user://tt_reference.json"    ## best lap's time-at-distance trace + ghost path
 const ValeWorldScript := preload("res://godot/scripts/track/ValeWorld.cs")
+const ObstacleFieldScript := preload("res://godot/scripts/track/ObstacleField.cs")
 const PAD_KEY := KEY_T                               ## self-test: the default test-pad key
 const TerrainBuilderScript := preload("res://godot/scripts/track/TerrainBuilder.cs")
 const SimAdapter := preload("res://godot/scripts/SimVehicleAdapter.cs")
@@ -195,6 +196,8 @@ func _setup() -> void:
 		elif Engine.physics_ticks_per_second != sim.TickRateHz:
 			push_error("Godot physics rate %d Hz != sim tick %d Hz (project.godot physics_ticks_per_second)" % [
 				Engine.physics_ticks_per_second, sim.TickRateHz])
+	if sim != null and vale != null:
+		sim.Obstacles = vale.Obstacles   # garage + sheds now; trees and hedges join when the scenery is built
 	if use_sim_physics:
 		ffb = Game.ffb
 		sim.Ffb = ffb
@@ -227,7 +230,7 @@ func _setup() -> void:
 		var sc := ValeScenery.new()
 		sc.name = "Scenery"
 		add_child(sc)
-		sc.build(roads, sim, vale.WorldData())
+		sc.build(roads, sim, vale.WorldData(), vale.Obstacles)
 	_progress(0.92, "Minimap")
 	_setup_minimap()
 	Game.settings.apply_scene(get_tree())
@@ -1521,7 +1524,7 @@ func _selftest_vale() -> void:
 	var t_sc := Time.get_ticks_msec()
 	var sc := ValeScenery.new()
 	add_child(sc)
-	sc.build(rd, s2, w.WorldData())
+	sc.build(rd, s2, w.WorldData(), w.Obstacles)
 	var on_road := 0
 	for mi in sc.get_children():
 		var mm: MultiMesh = (mi as MultiMeshInstance3D).multimesh
@@ -1529,7 +1532,10 @@ func _selftest_vale() -> void:
 			if s2.FieldSurfaceAt(mm.get_instance_transform(k).origin) != 1:
 				on_road += 1
 	_check(sc.tree_count > 500 and on_road == 0, "Vale scenery: %d trees, %d hedge segments, %d chunks, none on a road surface (%d), %d ms" % [sc.tree_count, sc.hedge_count, sc.draw_items, on_road, Time.get_ticks_msec() - t_sc])
+	var obs: RefCounted = w.Obstacles
+	_check(obs.Count > 1000, "Vale obstacles: garage, sheds, trunks and hedges in the contact field (%d shapes)" % obs.Count)
 	sc.queue_free()
+	_selftest_obstacles(s2, w)
 	_selftest_surfaces(s2)
 	# Bowl: lane 3 circle, anticlockwise.
 	var bowl_pts := PackedVector3Array()
@@ -1580,6 +1586,40 @@ func _selftest_vale() -> void:
 ## (no timer) or when the time trial has logged a lap. Returns a summary dictionary.
 ## Ground surfaces (ADR-033, dirt-physics hook): a dirt trail reads dirt and lower grip; asphalt runs are
 ## bit-identical with the surface layer on and off (Vale bowl and the custom circuit road).
+## Car-obstacle contact (KL-044, Godot-side impulse): full throttle from the garage spawn into a wall and
+## into a tree placed ahead; the car's plan rectangle must not pass the obstacle and must come to rest.
+func _selftest_obstacles(s2: Node, w: Node) -> void:
+	var sp: Array = w.SpawnGarage()
+	var yaw: float = sp[1]
+	var fwd := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var side := Vector3(fwd.z, 0.0, -fwd.x)
+	var half_len := 3.915 / 2.0
+	for case in [["wall", 0.0], ["tree", 0.4]]:
+		var field := ObstacleFieldScript.new()
+		var target: Vector3 = sp[0] + fwd * 14.0 + side * float(case[1])
+		if case[0] == "wall":
+			field.AddBox(target, yaw + PI / 2.0, 6.0, 0.5)    # 12 m wide, 1 m thick, across the path
+		else:
+			field.AddTree(target, 1.0)
+		s2.Obstacles = field
+		s2.ResetCar(sp[0], yaw)
+		var c := VehicleControls.new()
+		var st := VehicleState.new()
+		var reach := -1e9
+		for k in 240 * 6:
+			var touched: bool = s2.ObstacleContactTicks > 0   # full throttle until the impact, then brake
+			c.throttle = 0.0 if touched else 1.0
+			c.brake = 0.8 if touched else 0.0
+			s2.StepTick(c, 0)
+			s2.FillState(st)
+			reach = maxf(reach, (st.position - target).dot(fwd) + half_len)
+		var face := -0.5 if case[0] == "wall" else -0.3
+		_check(s2.ObstacleContactTicks > 0 and reach < face + 0.1 and st.speed < 1.0 and s2.StateFinite(),
+			"obstacle contact (%s): impact %.1f m/s, car front reached %.2f m (face at %.2f), end speed %.2f m/s, %d contact ticks" % [
+				case[0], s2.ObstacleMaxImpactMs, reach, face, st.speed, s2.ObstacleContactTicks])
+	s2.Obstacles = null
+
+
 func _selftest_surfaces(s2: Node) -> void:
 	# Scrubland Trails (R086, design surface "dirt"; no Vale road is tagged gravel in the design or OSM).
 	var p := Vector3(722.65, 0.0, 23.36)          # ISO (-23.36, -722.65), heading -y

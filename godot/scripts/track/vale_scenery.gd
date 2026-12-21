@@ -3,8 +3,8 @@ extends Node3D
 ## Cheap roadside scenery for Vale: low-poly trees (round and conifer) and hedges,
 ## placed along the road data on grass only (checked on the sim's own surface map,
 ## so nothing lands on a road, the bowl, the pad or the time-trial course), drawn
-## with MultiMesh in 600 m chunks with a visibility range. Display only: no
-## collisions (KL-039) and nothing the sim reads. Fixed seed, so the same every run.
+## with MultiMesh in 600 m chunks with a visibility range. Trunks and hedges are
+## added to the world's ObstacleField (car contact, KL-044) when one is given. Fixed seed, so the same every run.
 
 const CHUNK := 600.0
 const TREE_RANGE := 1500.0
@@ -17,7 +17,7 @@ var hedge_count := 0
 var draw_items := 0
 
 
-func build(roads: ValeRoads, sim: Node, world: Dictionary) -> void:
+func build(roads: ValeRoads, sim: Node, world: Dictionary, obstacles: RefCounted = null) -> void:
 	if roads == null or sim == null:
 		return
 	var rng := RandomNumberGenerator.new()
@@ -56,6 +56,8 @@ func build(roads: ValeRoads, sim: Node, world: Dictionary) -> void:
 					var s := rng.randf_range(0.75, 1.35)
 					var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.2), s)), p)
 					_add(chunks, p, kind, xf, Color.from_hsv(rng.randf_range(0.22, 0.32), rng.randf_range(0.5, 0.8), rng.randf_range(0.75, 1.1)))
+					if obstacles != null:
+						obstacles.AddTree(p, s)
 			if hedges and i % HEDGE_STEP == 0:
 				for side: float in [-1.0, 1.0]:
 					var off2 := w[i] * 0.5 + 4.0
@@ -65,6 +67,8 @@ func build(roads: ValeRoads, sim: Node, world: Dictionary) -> void:
 					q.y = sim.FieldHeightAt(q)
 					var xf2 := Transform3D(Basis(Vector3.UP, atan2(-t.x, -t.z)), q)
 					_add(chunks, q, "hedge", xf2, Color(1, 1, 1))
+					if obstacles != null:
+						obstacles.AddHedge(q, atan2(-t.x, -t.z), 3.15)
 	var meshes := {"round": _tree_mesh(false), "conifer": _tree_mesh(true), "hedge": _hedge_mesh()}
 	for key: Vector2i in chunks:
 		var c: Dictionary = chunks[key]
