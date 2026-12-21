@@ -746,6 +746,10 @@ The existing friction-pair law is the right core: `differential.md` L1–L5, T_l
 - Meaning: the rear may not slip more than the front (steady state). It is an idealised slip-matching EBD (no threshold, no valve dynamics); behaviour ASSUMED, calibration UNKNOWN (KL-055). The rear lags the front's slip build-up by the relaxation time.
 - Retires the 670 N·m rear calibration (KL-032). Diagnostic `StepDiagnostics.EbdLimited[i]`.
 
+### 7.13b ABS (ADR-036.2 stage D, implemented 2026-12-21)
+- Per wheel, after EBD: Cap = min(Cap, R_e |F_x0(κ_t, F_N)|), κ_t = `brakes.abs_target_slip_fraction` × κ_peak, when `brakes.abs_enabled` and |V_cx| > `brakes.ebd_cutout_speed`.
+- An idealised slip regulator below the force peak (stable: dF/dκ > 0 there). No valve cycling. Road car on, Cup off (KL-056). Diagnostic `StepDiagnostics.AbsLimited[i]`.
+
 ### 7.14 Tyre pressure (`tyre_pressure_v1`) — M (needs PB Stage 6.1)
 - **Model** (MF 6.1-style; tyres.md §8): dp = (p − p_nom)/p_nom.
   - K_y scale (1 + p_Ky·dp);

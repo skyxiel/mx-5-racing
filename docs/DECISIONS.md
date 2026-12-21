@@ -701,3 +701,9 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 6. **`telemetry/phase2/`:** gitignored, since it can be regenerated.
 
 **Status.** Accepted. Implementation is serial, one session in `sim/` at a time.
+
+**Addendum (2026-12-21, director review of stages A–C).**
+- **(a) Body coupling of the carcass damper is ratified** (Vehicle.cs step 6a). The body receives the damper force at the solved tread rate, c_xd σ(κ′_{k+1} − κ′_k)/dt, not the start-of-substep value. Without it the body-after-wheels splitting adds a first-order bias c_xd·a·dt: T-NUM-2 braking went 0.009 % → 0.21 %. With it, T-NUM-2 is 0.009 % and T-NUM-6 0.04 %.
+- **(b) R-047-1 runs on the lagged-slip (κ′) driver** with the 0.25 rad/s bound. The raw wheel-speed driver run is report-only (residual 0.27 rad/s from the test driver's loop).
+- **(c) RT-2 +0.54 % from F-1 is accepted** (6.469 → 6.504 s).
+- **(d) EBD on the Cup car stays ASSUMED** (KL-055).

@@ -160,7 +160,7 @@ public class RoadTestValidationTests(ITestOutputHelper output)
         var sc = LoadScenario("rt4_road_60_0.json");
         var r = RoadTestRunner.Run(sc, sc.RoadTest!, TestCar.Make(Spec("road_nd2_club")), null);
         double dist = r.FinalX, ft = dist / 0.3048;
-        output.WriteLine($"RT-4 (REPORT ONLY: road tyre mu ASSUMED, no ABS in the sim): 60-0 mph {dist:F2} m ({ft:F0} ft) in {r.FinalT:F2} s, final v {r.FinalSpeed:F3} m/s; reference 34.1 m (112 ft, B1); ratio {dist / 34.1:F3}");
+        output.WriteLine($"RT-4 (REPORT ONLY: road tyre mu ASSUMED, ABS = idealised slip regulator, ADR-036.2 stage D): 60-0 mph {dist:F2} m ({ft:F0} ft) in {r.FinalT:F2} s, final v {r.FinalSpeed:F3} m/s; reference 34.1 m (112 ft, B1); ratio {dist / 34.1:F3}");
         Assert.True(r.FinalSpeed < 0.1 && double.IsFinite(dist), "RT-4: did not stop");
     }
     // ------------------------------------------------------------------ standing-start diagnosis

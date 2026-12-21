@@ -2177,8 +2177,26 @@
         "confidence": "low",
         "notes": "Contact speed below which EBD does not act (wheel-speed sensing near standstill). No source read; order of magnitude only (ADR-036.2). Below it the rear gets pedal x hardware torque."
       },
+      "abs_enabled": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": "RR-012",
+        "url": null,
+        "confidence": "medium",
+        "notes": "OEM ABS hardware required on the 2025 Cup (RR-012, VERIFIED); whether ABS is active in race trim and its calibration are UNKNOWN, so off is ASSUMED (ADR-036.2). 0 = off."
+      },
+      "abs_target_slip_fraction": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "ABS target slip as a fraction of tyre.slip_ratio_at_peak (below the peak so a torque limit is stable). No source read; real ABS calibration UNKNOWN. Not tuned to RT-4 (ADR-036.2 stage D, KL-056)."
+      },
       "abs_active": {
-        "value": "not modelled",
+        "value": "off in the sim (race-trim status UNKNOWN; abs_enabled 0)",
         "unit": "text",
         "status": "ASSUMED",
         "ref": "RR-012, RR-002",

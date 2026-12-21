@@ -354,6 +354,18 @@ public sealed class Vehicle
                 double tEbd = reW[i] * Math.Max(0.0, fBrake);
                 if (tEbd < cap) { cap = tEbd; d.EbdLimited[i] = true; }
             }
+            // ABS (ADR-036.2 stage D; idealised slip regulator, behaviour ASSUMED, calibration UNKNOWN): the brake torque is
+            // limited to what the tyre reacts at the target slip kappa_t = f kappa_peak (below the peak, where the force
+            // still rises with slip, so the wheel settles there instead of locking). No valve cycling: an upper bound on
+            // real ABS performance. Same wheel-speed cut-out as EBD.
+            d.AbsLimited[i] = false;
+            if (sp.AbsEnabled && cap > 0 && fn[i] > 0 && Math.Abs(wk[i].Vcx) > sp.EbdCutoutSpeedMs)
+            {
+                var ty = TyreAt(i);
+                double kt = sp.AbsTargetSlipFraction * ty.Spec.SlipRatioAtPeak;
+                double tAbs = reW[i] * Math.Abs(ty.PureForce(fn[i], kt, false, sfc[i]));
+                if (tAbs < cap) { cap = tAbs; d.AbsLimited[i] = true; }
+            }
             brakes[i] = new Pair { Name = "brake" + i, Cap = cap, Stuck = s.BrakeStuck[i], Dir = s.BrakeDir[i] };
             brakes[i].Row[i] = 1;
             if (!brakes[i].Stuck && s.WheelSpin[i] != 0) brakes[i].Dir = Math.Sign(s.WheelSpin[i]);

@@ -137,6 +137,7 @@ public sealed class StepDiagnostics
     public double[] BrakeTorque = new double[4];       // friction torque actually applied (signed, on the wheel) [N m]
     public bool[] TyreLoadClamped = new bool[4];
     public bool[] EbdLimited = new bool[4];            // EBD capped this rear brake this substep (ADR-036.2)
+    public bool[] AbsLimited = new bool[4];            // ABS capped this brake this substep (ADR-036.2, stage D)
     public Vec3 AccelerationE;                          // F_E / m [m/s^2]
     public Vec3 MomentB;                                // [N m]
     public double EngineTorque;                         // T_e [N m]

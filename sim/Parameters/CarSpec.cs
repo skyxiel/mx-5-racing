@@ -169,6 +169,10 @@ public sealed record CarSpec
     public bool EbdEnabled { get; init; }
     /// <summary>EBD inactive below this contact speed (wheel-speed sensing cut-out; ASSUMED). [m/s]</summary>
     public double EbdCutoutSpeedMs { get; init; }
+    /// <summary>ABS (idealised slip regulator, Stage D of ADR-036.2): on for the road car, off for the Cup (UNKNOWN).</summary>
+    public bool AbsEnabled { get; init; }
+    /// <summary>ABS target slip as a fraction of the tyre's peak slip ratio (ASSUMED). [-]</summary>
+    public double AbsTargetSlipFraction { get; init; }
     /// <summary>Road-wheel angle at full steering command (both fronts, no Ackermann in v1). [rad]</summary>
     public double RoadWheelLockRad { get; init; }
     /// <summary>Steering-wheel angle at full lock, each side, delta_H,lock (steering.md §2.2). [rad]</summary>

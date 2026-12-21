@@ -1470,8 +1470,26 @@
         "confidence": "low",
         "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Contact speed below which EBD does not act (wheel-speed sensing near standstill). No source read; order of magnitude only (ADR-036.2). Below it the rear gets pedal x hardware torque."
       },
+      "abs_enabled": {
+        "value": 1,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-179",
+        "url": null,
+        "confidence": "medium",
+        "notes": "Road ND: ABS with EBD and Brake Assist standard (RR-179). The model is an idealised slip regulator (behaviour ASSUMED, calibration UNKNOWN; KL-056). 1 = on."
+      },
+      "abs_target_slip_fraction": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same estimate). ABS target slip as a fraction of tyre.slip_ratio_at_peak (below the peak so a torque limit is stable). No source read; real ABS calibration UNKNOWN. Not tuned to RT-4 (ADR-036.2 stage D, KL-056)."
+      },
       "abs_active": {
-        "value": "not modelled",
+        "value": "modelled: idealised slip regulator (abs_enabled 1, ADR-036.2 stage D)",
         "unit": "text",
         "status": "ASSUMED",
         "ref": "RR-012, RR-002",

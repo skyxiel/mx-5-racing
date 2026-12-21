@@ -630,17 +630,22 @@ public class LowSpeedStabilityTests(ITestOutputHelper output)
     // ADR-036.1 regression tests for fix F-1 (KL-047_Investigation.md §7). Thresholds are the investigation's proposals.
     // ------------------------------------------------------------------------------------------------------------
 
-    /// <summary>R-047-1: the replication (road base, throttle-feather launch, K = 10, wheel-speed slip) no longer oscillates.</summary>
+    /// <summary>
+    /// R-047-1: the replication (road base, throttle-feather launch, K = 10) no longer oscillates. Since the ADR-036 addendum
+    /// the asserted run uses the lagged-slip (kappa') driver, the signal a real driver/controller acts on (F-2); the raw
+    /// wheel-speed driver run is report-only (its residual is the test driver's own 240 Hz loop, not the car).
+    /// </summary>
     [Fact]
     public void R047_1_Replication_NoSustainedOscillation()
     {
-        var (_, cfg) = FeatherLaunchScenario();
-        var m = RunFeatherLaunch("R-047-1 road K=10 wheel-speed slip", Road, 10.0, group: "kl047_regression");
+        var raw = RunFeatherLaunch("R-047-1 road K=10 raw wheel-speed slip (REPORT ONLY)", Road, 10.0, group: "kl047_regression");
+        Print(raw);
+        var m = RunFeatherLaunch("R-047-1 road K=10 lagged slip kappa'", Road, 10.0, lagSlip: true, group: "kl047_regression");
         Print(m);
-        output.WriteLine("Before F-1 (investigation §3.3): HP rms 1.61 rad/s; 14 backward spins with zeta_ls 0. Criterion: HP rms < 0.25 rad/s, 0 backward spins at V > 0.2 m/s.");
-        Assert.True(cfg.Gains.Length > 0);
+        output.WriteLine("Before F-1 (investigation §3.3): HP rms 1.61 rad/s (raw driver); 14 backward spins with zeta_ls 0. Criterion (lagged-slip run): HP rms < 0.25 rad/s, 0 backward spins at V > 0.2 m/s.");
         Assert.True(m.HpRms < 0.25, $"HP rms {m.HpRms:F4} rad/s");
         Assert.Equal(0, m.Reversals);
+        Assert.Equal(0, raw.Reversals);
     }
 
     /// <summary>R-047-2: free decay of the wheel+tread mode, clutch decoupled: no damping valley, sim = discrete oracle.</summary>

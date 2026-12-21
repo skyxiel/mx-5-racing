@@ -273,9 +273,11 @@ ADR-024: ABS/EBD hardware VERIFIED, modelled active (ASSUMED), calibration UNKNO
 | `rear_disc_diameter` | 11 | in | ASSUMED | RR-005 | medium | Road ND2 value (0.2794 m). |
 | `bias_adjustment` | not permitted; bias is a fixed vehicle property | text | VERIFIED | RR-002 | high | Allowed-adjustments list (v18 p.3) has no bias adjuster; anything not listed is banned (ADR-024). |
 | `abs_hardware` | Mazda OEM 2023 ABS/EBD unit NGY0-43-7A0, SAS module and four ABS wheel-speed sensors required on 2025-MY Cup cars | text | VERIFIED | RR-012 | high | TSB #2026-01-08 (ADR-024). |
-| `abs_active` | not modelled | text | ASSUMED | RR-012, RR-002 | medium | Corrected 2026-12-21 (ADR-036.2): the sim has no ABS. Open question for Flis: active in race trim, with which calibration? |
+| `abs_active` | Cup: off in the sim; road: modelled (idealised) | text | ASSUMED | RR-012, RR-002 | medium | Corrected 2026-12-21 (ADR-036.2): the sim has no ABS. Open question for Flis: active in race trim, with which calibration? |
 | `ebd_enabled` | 1 | none | ASSUMED (Cup) / VERIFIED (road, RR-179) | RR-012, RR-179 | medium | EBD model (ADR-036.2): rear service-brake torque ≤ R_e |F_x0,rear(κ′_front)|; behaviour ASSUMED, calibration UNKNOWN. KL-055 |
 | `ebd_cutout_speed` | 2.0 | m/s | ASSUMED | — | low | EBD off below this contact speed; no source read. KL-055 |
+| `abs_enabled` | road 1 / Cup 0 | none | VERIFIED (road, RR-179) / ASSUMED off (Cup; race-trim status UNKNOWN, RR-012) | RR-179, RR-012 | medium | Idealised slip-regulator ABS, ADR-036.2 stage D, KL-056 |
+| `abs_target_slip_fraction` | 0.8 | none | ASSUMED | — | low | Fraction of tyre peak slip; below the peak for a stable torque limit. Not tuned to RT-4. KL-056 |
 | `abs_calibration` | — | text | UNKNOWN | — | low | Cup calibration UNKNOWN (ADR-024). **G-07** |
 | `front_disc_diameter` | — | m | UNKNOWN | — | low | 310 mm figure comes from a search excerpt of RR-048 (unreachable page): NOT approved until read (ADR-024). **G-07** |
 | `front_disc_thickness` | — | m | UNKNOWN | — | low | 28 mm from the same excerpt (RR-048): not approved. **G-07** |

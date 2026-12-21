@@ -94,6 +94,8 @@ public static class CarSpecAssembler
         double brakeR = p.Scalar("brakes.brake_torque_hardware_rear_per_wheel");
         bool ebd = p.Scalar("brakes.ebd_enabled") != 0;
         double ebdCut = p.Scalar("brakes.ebd_cutout_speed");
+        bool abs = p.Scalar("brakes.abs_enabled") != 0;
+        double absFrac = p.Scalar("brakes.abs_target_slip_fraction");
         double wheelLock = p.Scalar("steering.mean_road_wheel_lock");
         double swLock = p.Scalar("steering.steering_wheel_lock_each_side");
         double ratio = p.Scalar("steering.steering_ratio");
@@ -186,6 +188,8 @@ public static class CarSpecAssembler
             BrakeTorqueMaxNm = [brakeF, brakeF, brakeR, brakeR],
             EbdEnabled = ebd,
             EbdCutoutSpeedMs = ebdCut,
+            AbsEnabled = abs,
+            AbsTargetSlipFraction = absFrac,
             SteeringWheelLockRad = swLock,
             SteeringRatio = ratio,
             MechanicalTrailM = trailM,

@@ -75,4 +75,48 @@ public class BrakeEbdTests(ITestOutputHelper output)
         }
         Assert.Equal(Run(spec with { EbdEnabled = false }), Run(spec));
     }
+    // ---------------------------------------------------------------------------------------------------------------
+    // ABS, road car only (ADR-036.2 stage D; R-BRK-2..4 of ABS_and_Braking_Investigation.md §7). Cup: off (UNKNOWN).
+    // ---------------------------------------------------------------------------------------------------------------
+
+    private static CarSpec Road => RoadTestValidationTests.Spec("road_nd2_club");
+
+    [Fact]
+    public void Abs_CapabilityGated_RoadOnCupOff()
+    {
+        Assert.True(Road.AbsEnabled, "road car: ABS standard (RR-179)");
+        Assert.False(TestCar.Spec.AbsEnabled, "Cup: ABS off (race-trim status UNKNOWN)");
+    }
+
+    /// <summary>No lock-up with ABS: road car, pedal 0.3–1.0 from 60 mph, no wheel exceeds 50 % slip above 2 m/s.</summary>
+    [Fact]
+    public void Abs_NoLockUp_PedalSweep()
+    {
+        foreach (double pedal in new[] { 0.3, 0.5, 0.7, 1.0 })
+        {
+            var r = Stop(Road, pedal);
+            output.WriteLine($"road ABS pedal {pedal:F1}: first lock front {r.FrontLockS:F3} s, rear {r.RearLockS:F3} s, 60-0 {r.DistM:F2} m");
+            Assert.True(double.IsNaN(r.FrontLockS) && double.IsNaN(r.RearLockS), $"pedal {pedal}: a wheel locked");
+        }
+    }
+
+    /// <summary>
+    /// R-BRK-2: RT-4 with ABS is no shorter than the test-only ideal slip limiter (target 0.10, ABS off) and at most 5 %
+    /// longer. R-BRK-3: ABS off reproduces the stage-B RT-4 (45.78 m). R-BRK-4: 8 vs 32 substeps within 0.5 %.
+    /// RT-4 is reported against the 34.1 m reference; nothing is tuned to it.
+    /// </summary>
+    [Fact]
+    public void RBrk2to4_Rt4_WithAbs()
+    {
+        var road = Road;
+        var abs8 = BrakingInvestigationTests.Stop("RT-4 ABS", road).R;
+        var abs32 = BrakingInvestigationTests.Stop("RT-4 ABS 32 sub", road, substeps: 32).R;
+        var off = BrakingInvestigationTests.Stop("RT-4 ABS off", road with { AbsEnabled = false }).R;
+        var ideal = BrakingInvestigationTests.Stop("ideal limiter", road with { AbsEnabled = false },
+            lim: new BrakingInvestigationTests.LimiterCfg(0.10, 10, 1.0)).R;
+        output.WriteLine($"RT-4 60-0 (road): ABS {abs8.DistM:F2} m (32 sub {abs32.DistM:F2} m), ABS off {off.DistM:F2} m, test-only ideal slip limiter {ideal.DistM:F2} m; reference 34.1 m (B1): ABS ratio {abs8.DistM / 34.1:F3} (REPORT ONLY, tyre mu ASSUMED)");
+        Assert.True(abs8.DistM >= ideal.DistM - 0.05 && abs8.DistM <= 1.05 * ideal.DistM, "R-BRK-2: ideal <= ABS <= ideal + 5 %");
+        Assert.InRange(off.DistM, 45.73, 45.83);
+        Assert.True(Math.Abs(abs8.DistM - abs32.DistM) / abs32.DistM < 0.005, "R-BRK-4: substep independence");
+    }
 }

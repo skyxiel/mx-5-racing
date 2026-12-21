@@ -3,6 +3,21 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-21: Phase 2 Stage D, road-car ABS (ADR-036.2) + R-047-1 driver change (ADR-036 addendum b)
+| Command | Result |
+|---|---|
+| `dotnet test` (tests project, `--artifacts-path build/art_phase2fixes`) | **198 tests: 195 pass, 3 FAIL** (known: T-NUM-11 KL-020, T-NUM-9 slow full lock KL-022, CT-2) |
+| Godot `--build-solutions` / `-- --selftest` | build OK; `SELFTEST PASSED (0 failures)` |
+
+- **R-047-1 (ADR-036 addendum b):** the assertion now runs on the lagged-slip (κ′) driver. HP rms 0.129 rad/s (< 0.25), 0 backward spins: **PASS**. The raw wheel-speed driver run is report-only (0.274 rad/s, 0 backward spins; backward spins still asserted 0).
+- **ABS tests** (`BrakeEbdTests.cs`): capability gate (road on, Cup off) PASS; no lock-up at pedal 0.3/0.5/0.7/1.0 (road) PASS.
+- **R-BRK-2** PASS: RT-4 with ABS 39.86 m vs the test-only ideal slip limiter 38.95 m (+2.3 %, bound 0…+5 %).
+- **R-BRK-3** PASS: ABS off reproduces 45.78 m.
+- **R-BRK-4** PASS: 32 substeps 39.85 m (−0.03 %).
+- **RT-4 (report only):** 45.78 → **39.86 m, ratio 1.169** against 34.1 m (B1). Not tuned. The remaining gap is the ASSUMED road tyre μ / reference (≈ 40 % of the original +33 %, WP-3). `Brk_60_0_Matrix_ReportOnly` pin moved to 39.81–39.91 m.
+- **Cup outputs:** unchanged (ABS off).
+
+
 ## 2026-12-21: Phase 2 Stage C, test clean-up (ADR-036.3–5; session phase2-fixes)
 | Command | Result |
 |---|---|

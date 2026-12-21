@@ -304,3 +304,6 @@ A tyre component scales peak μ and peak slip only (stiffness not scaled, no dat
 
 ### KL-055 EBD is an idealised slip-matching model: OPEN (ADR-036.2)
 The rear limit is R_e |F_x0,rear(κ̄′_front)|: rear slip never above front slip, with no threshold, no hold/dump valve dynamics and pure-slip force (cornering not deducted, so under combined braking and cornering the limit is slightly high). The real Mazda EBD calibration is UNKNOWN; whether it is active on the Cup car in race trim is UNKNOWN (assumed active). Cut-out speed 2.0 m/s ASSUMED. At brake application the rear builds with the front's lagged slip (≈ σ/V later than with pressure alone). With fronts locked (no ABS) the rear limit follows the locked front's sliding force, so rears stay unlocked (R-BRK-1). The Cup braking target stays unset (ABS status UNKNOWN).
+
+### KL-056 ABS is an idealised slip regulator: OPEN (ADR-036.2 stage D)
+Road car only. The brake torque is capped at R_e |F_x0(κ_t)| at the wheel's load and surface, κ_t = 0.8 × peak slip (ASSUMED). There is no valve cycling, wheel-speed filtering or pressure dynamics, so it is close to the ideal stop (+2.3 %): an upper bound on real ABS. Pure-slip force: cornering is not deducted. Real Mazda calibration UNKNOWN. Cup ABS off (race-trim status UNKNOWN). Same 2 m/s cut-out as EBD.

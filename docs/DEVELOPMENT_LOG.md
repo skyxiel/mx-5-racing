@@ -1,6 +1,12 @@
 # Development log
 
 
+## 2026-12-21: Phase 2 Stage D, road-car ABS (session phase2-fixes; ADR-036.2)
+- `Vehicle.cs`: each brake is capped at R_e |F_x0(κ_t)| with κ_t = 0.8 κ_peak (ASSUMED) above the 2 m/s cut-out. Gated by `brakes.abs_enabled`: road 1 (VERIFIED, RR-179), Cup 0 (ASSUMED off, race-trim status UNKNOWN). `StepDiagnostics.AbsLimited`.
+- RT-4 is 39.86 m (ratio 1.169), 2.3 % over the ideal limiter. R-047-1 now runs on the κ′ driver (director). ADR-036 addendum recorded.
+- Learned: the DB loader rejects a value on an UNKNOWN entry, so "Cup ABS off" is tagged ASSUMED and the notes keep the UNKNOWN status.
+
+
 ## 2026-12-21: Phase 2 Stage C, test clean-up (session phase2-fixes; ADR-036.3–5)
 **Done**
 - T-NUM-9 stop split into 9a (numerical hold), 9b (pedal 1 no slip), 9c (pedal 0.5, promoted after EBD); rock-back unmasked with a derived limit.
