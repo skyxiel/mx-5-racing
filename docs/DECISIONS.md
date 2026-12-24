@@ -52,6 +52,7 @@ belong to `docs/PHYSICS_MODEL.md` (simulation-engineer). ADRs below refer to it 
 | 034 | Modification architecture adopted (component builds, mass composition, capability gating, ADR-033 migration); open questions settled; aero drag in the stock car; implementation order | Accepted |
 | 035 | Physics stays in C# (owner decision 2026-12-21); BIB §2.1 "C++" read as "the independent physics library", which is `sim/` in C# | Accepted |
 | 036 | WP-2/3/4 findings: KL-047 fix F-1, EBD before ABS, T-NUM-9 split, T-STR-7 report-only, W-1..4 | Accepted |
+| 037 | Tyre calibration: common reference load, chain rooted at the OE road tyre, free evidence only, Cup tyre stays ESTIMATED-low | Accepted |
 
 ---
 
@@ -707,3 +708,18 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 - **(b) R-047-1 runs on the lagged-slip (κ′) driver** with the 0.25 rad/s bound. The raw wheel-speed driver run is report-only (residual 0.27 rad/s from the test driver's loop).
 - **(c) RT-2 +0.54 % from F-1 is accepted** (6.469 → 6.504 s).
 - **(d) EBD on the Cup car stays ASSUMED** (KL-055).
+
+## ADR-037 — Tyre calibration approach (2026-12-24)
+
+**Context.** `docs/phase2/Tyre_Calibration_Report.md` (WP-1) left decisions D-1 to D-3 open. The owner approved starting the calibration on 2026-12-24.
+
+**Decision.**
+1. **D-1, option A:** F1–F4 adopted. One reference load of 2750 N for every tyre, behaviour-neutral. The evidence chain is rooted at the OE road tyre. If Cup-car logged data turns up, it replaces the chain (option B).
+2. **D-2:** `range` and `ref` metadata approved for every MX5-T1 force target.
+3. **D-3:** free published evidence only. No TTC purchase or paid Calspan test unless the owner decides to buy one.
+4. **DB changes P-1 to P-5 and P-7** approved for technical-researcher to apply with register entries RR-180 onwards (skip ids already used). **P-6** (Cup load sensitivity −0.18) only if RR-028 is actually read; otherwise the value stays equal to the road tyre's.
+5. **Fits are bands, not points.** A fit that ends on a bound is reported, not accepted. The μ_x fit depends on the idealised ABS, so that dependence is stated with the value.
+6. **Evidence used in a fit is no longer validation.** Once 0.95 g and 112 ft are fitted, RT-4 and the skidpad count as calibration checks and are labelled so.
+7. The Cup tyre is ESTIMATED (low) and is never described as calibrated.
+
+**Status.** Accepted.
