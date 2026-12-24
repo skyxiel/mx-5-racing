@@ -278,6 +278,16 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 - **Plan:** P-RT-2: tyre-engineer / simulation-engineer to analyse the low-speed tyre transient (relates to KL-001, KL-021).
 - **2026-12-21 (ADR-036.1, fix F-1):** the faded longitudinal low-speed damping is replaced by a non-fading carcass damper on the tread deflection rate (`tyre.carcass_damping_ratio_long` 0.5, ASSUMED). The wheel+tread mode now has ζ ≥ 0.54 at every speed (valley was 0.072 at 3 m/s), and the sim matches the discrete oracle within 2.2 % (R-047-2). Open-loop set: no backward spin except stalls (R-047-5). Replication with the raw wheel-speed slip driver (K = 10): HP rms 1.61 → 0.274 rad/s, 0 backward spins, but a small 17.5 Hz driver-loop residual remains (amp 0.17 rad/s), so R-047-1's proposed 0.25 rad/s bound is **not met**. With the lagged-slip (κ′) driver the HP rms is 0.13 rad/s (launch transient only). Residual = controller design (F-2: drivers use κ′ or a filtered wheel speed); director to decide the R-047-1 bound.
 
+- **2026-12-24 (R-047-1 diagnosis, after the ADR-037 tyre fit):** R-047-1 fails at 0.357 rad/s. The cause is the test's lagged-slip K = 10 controller and the metric, not the car. Evidence is in TEST_RESULTS 2026-12-24:
+  - one throttle cut (1 → 0 → 1) after a rear spin-up at V ≈ 2-3 m/s holds about 85 % of the HP energy;
+  - dt-converged; rises monotonically with K; open loop (K = 0) gives 0.154;
+  - threshold dependence on μ_x; clutch not locked during the event; 0 backward spins.
+  - **Proposal for the director (not applied):** assert the KL-047 guard on the car rather than on a bang-bang driver. Any one of:
+    - (a) assert on the open-loop run (K = 0, throttle 1, bound 0.25) and keep the κ′ and raw driver runs report-only;
+    - (b) give the test driver a human-like throttle rate limit, e.g. a full stroke in ≥ 0.1 s (ASSUMED);
+    - (c) take the HP rms over a window that excludes driver throttle reversals.
+  - Keep the 0-backward-spin assertion in all three. Option (a) is the smallest and tests only the car.
+
 ### KL-048 Clutch heat is not modelled: OPEN
 - **What:** the clutch can slip indefinitely. The best Cup launch in the CT-1 sweep (5 500 rpm) slips for 4.6 s and dissipates 270 kJ; 4 000 rpm dissipates 142 kJ and is 0.10 s slower. The real clutch's thermal limit is UNKNOWN.
 - **Impact:** the best-of launch sweep is optimistic for high launch rpm, and so is a player who slips the clutch for long.

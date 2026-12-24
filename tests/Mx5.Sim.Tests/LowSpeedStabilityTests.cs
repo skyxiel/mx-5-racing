@@ -648,6 +648,46 @@ public class LowSpeedStabilityTests(ITestOutputHelper output)
         Assert.Equal(0, raw.Reversals);
     }
 
+    /// <summary>
+    /// R-047-1 diagnosis (REPORT ONLY, director job 2026-12-24): is the residual the car, the K = 10 test controller or the
+    /// metric? mu_x sweep, gain sweep (K = 0 is open loop, throttle 1), substeps, and the HP energy per 0.1 s bin with
+    /// the clutch/LSD state, throttle activity and speed. Test copies only.
+    /// </summary>
+    [Fact]
+    public void R047_1_Diagnosis_ReportOnly()
+    {
+        var road = Road;
+        CarSpec Mu(double mu) => road with { Tyre = road.Tyre with { MuX0 = mu }, TyreRear = road.TyreRear is null ? null : road.TyreRear with { MuX0 = mu } };
+        output.WriteLine($"stock road mu_x0 {road.Tyre.MuX0} (rear {road.TyreAt(2).MuX0})");
+        foreach (double mu in new[] { 1.0, 1.1, road.Tyre.MuX0, 1.3 })
+            foreach (bool lag in new[] { true, false })
+                Print(RunFeatherLaunch($"mu {mu:F3} K=10 {(lag ? "kappa'" : "raw")}", Mu(mu), 10, lagSlip: lag, group: "kl047_diag"));
+        foreach (double k in new[] { 0.0, 2, 5, 10, 20 })
+            Print(RunFeatherLaunch($"K={k} kappa' (K=0: open loop, throttle 1)", road, k, lagSlip: true, group: "kl047_diag"));
+        foreach (int ns in new[] { 16, 32 })
+            Print(RunFeatherLaunch($"K=10 kappa' substeps {ns}", road, 10, lagSlip: true, substeps: ns, group: "kl047_diag"));
+        // Time window of the HP energy, stock, K = 10 kappa' and raw.
+        foreach (bool lag in new[] { true, false })
+        {
+            var (sc, cfg) = FeatherLaunchScenario();
+            var car = new Vehicle(road, TestCar.Settings);
+            var tr = Phase2Run.Run(sc, car, FeatherLaunchDriver(cfg, 10, lag));
+            int i0 = (int)((cfg.PrelaunchS + 0.1) / tr.Dt), bin = (int)(0.1 / tr.Dt);
+            var hpL = Sig.HighPass(tr.Omega[2], tr.Dt, HpWindowS);
+            output.WriteLine($"{(lag ? "kappa'" : "raw")} K=10: t | V | HP rms RL | throttle mean/min/max | clutch stuck % | LSD stuck % | Omega_RL mean | engine rpm");
+            for (int b = i0; b + bin <= tr.Count && tr.Vx[b] < 7; b += bin)
+            {
+                double th = 0, tmin = 1, tmax = 0, cs = 0, ls = 0, om = 0, rpm = 0;
+                for (int q = b; q < b + bin; q++)
+                {
+                    th += tr.Throttle[q] / bin; tmin = Math.Min(tmin, tr.Throttle[q]); tmax = Math.Max(tmax, tr.Throttle[q]);
+                    cs += tr.ClutchStuck[q] ? 100.0 / bin : 0; ls += tr.LsdStuck[q] ? 100.0 / bin : 0; om += tr.Omega[2][q] / bin; rpm += tr.Engine[q] / bin * 60 / (2 * Math.PI);
+                }
+                output.WriteLine($"  {tr.T[b],5:F2} | {tr.Vx[b],5:F2} | {Sig.Rms(hpL, b, b + bin),6:F3} | {th:F2}/{tmin:F2}/{tmax:F2} | {cs,5:F1} | {ls,5:F1} | {om,6:F2} | {rpm,5:F0}");
+            }
+        }
+    }
+
     /// <summary>R-047-2: free decay of the wheel+tread mode, clutch decoupled: no damping valley, sim = discrete oracle.</summary>
     [Fact]
     public void R047_2_FreeDecay_NoValley_MatchesOracle()

@@ -1,6 +1,12 @@
 # Development log
 
 
+## 2026-12-24: R-047-1 diagnosis after the tyre fit (session phase2-fixes; director job 1)
+- Added the report-only test `R047_1_Diagnosis_ReportOnly`. It runs a μ_x sweep, a K sweep including open loop, substeps 8/16/32, and binned HP energy with throttle, clutch and LSD state.
+- Finding: the 0.357 rad/s is a single throttle cut by the lagged-slip K = 10 test driver after a rear spin-up. It is not a car defect and not the clutch-locked mode.
+- R-047-1 is left failing. Proposed guard change in KL-047; director to decide.
+
+
 ## 2026-12-21: Phase 2 Stage D, road-car ABS (session phase2-fixes; ADR-036.2)
 - `Vehicle.cs`: each brake is capped at R_e |F_x0(κ_t)| with κ_t = 0.8 κ_peak (ASSUMED) above the 2 m/s cut-out. Gated by `brakes.abs_enabled`: road 1 (VERIFIED, RR-179), Cup 0 (ASSUMED off, race-trim status UNKNOWN). `StepDiagnostics.AbsLimited`.
 - RT-4 is 39.86 m (ratio 1.169), 2.3 % over the ideal limiter. R-047-1 now runs on the κ′ driver (director). ADR-036 addendum recorded.

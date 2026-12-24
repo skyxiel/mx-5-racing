@@ -3,6 +3,28 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-24: R-047-1 diagnosis after the tyre fit (director job 1; test `R047_1_Diagnosis_ReportOnly`, report only)
+| Run (road feather launch, window prelaunch + 0.1 s to V = 5 m/s) | HP rms rad/s | dominant |
+|---|---|---|
+| κ′ driver K = 10, μ_x0 1.00 / 1.10 / **1.196 (fitted)** / 1.30 | 0.088 / 0.094 / **0.357** / 0.056 | 5-7 Hz |
+| raw driver K = 10, same μ_x0 | 0.217 / 0.220 / 0.210 / 0.203 | 28-32 Hz |
+| κ′ driver μ 1.196, K = 0 (open loop, throttle 1) / 2 / 5 / 10 / 20 | 0.154 / 0.184 / 0.254 / 0.357 / 0.408 | 5-7.5 Hz |
+| κ′ driver K = 10, substeps 8 / 16 / 32 | 0.357 / 0.360 / 0.361 | 7.25-7.5 Hz |
+
+- **Time window (κ′, K = 10, 0.1 s bins of HP rms on RL):** 0.05, 0.20, 0.20, 0.29, **0.89**, 0.11, 0.07, 0.05.
+  - The 0.89 bin (t 1.5-1.6 s, V 3.0 m/s) is the only bin over the bound. It has throttle mean 0.55, min 0.00: the K = 10 controller cuts the throttle to zero once and restores it.
+  - Just before it, Ω_RL jumps from 6.9 to 10.5 rad/s at V 1.7-2.3 m/s: the rear tyres pass their peak slip and spin up.
+  - Clutch not stuck in any bin before V = 4.6 m/s, so the clutch-locked drivetrain mode (≈ 8 Hz) and the lock-up transition are not involved. Lock-up comes after the energy (bins 0.05, 0.02).
+  - Without the 1.5 s bin the rms is about 0.16.
+- **Classification: test driver plus metric, not a car defect.**
+  - Not numerical: converged in dt.
+  - Not a sustained oscillation: one event, then decay; 0 backward spins in every run.
+  - Open loop at throttle 1 (no driver) gives 0.154, under the bound.
+  - The result rises monotonically with the controller gain K.
+  - It depends on μ_x as a threshold: the event happens only when the spin-up overshoot crosses the saturation of the lagged slip loop. The κ′ feedback lags by the relaxation length, so slip builds before the driver reacts. The 0.1 s throttle dip then reads as a 5-7 Hz component in a 0.76 s window.
+- **Not changed:** bound, driver and test. R-047-1 stays FAILING for the director's decision. Proposal in KNOWN_LIMITATIONS KL-047.
+
+
 ## 2026-12-24: tyre calibration stage 4, Cup chain and garage re-reference (ADR-037 P-5, P-7, addendum b)
 | Command | Result |
 |---|---|
