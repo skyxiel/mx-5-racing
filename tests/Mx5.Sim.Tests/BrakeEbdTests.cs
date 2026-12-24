@@ -118,7 +118,8 @@ public class BrakeEbdTests(ITestOutputHelper output)
         Assert.True(abs8.DistM >= ideal.DistM - 0.05 && abs8.DistM <= 1.05 * ideal.DistM, "R-BRK-2: ideal <= ABS <= ideal + 5 %");
         // R-BRK-3 pin moved by ADR-037 P-4 (road mu_x0 1.00 -> 1.196): ABS off 45.78 -> 38.92 m (TEST_RESULTS 2026-12-24).
         // Aero drag in the car (ADR-034 item 3, road CdA 0.7 ASSUMED): 38.92 -> 38.41 m (TEST_RESULTS 2026-12-24, aero).
-        Assert.InRange(off.DistM, 38.36, 38.46);
+        // ADR-038 refit (road mu_x0 1.196 -> 1.179, drag on): ABS off 38.41 -> 38.90 m (TEST_RESULTS 2026-12-24).
+        Assert.InRange(off.DistM, 38.85, 38.95);
         Assert.True(Math.Abs(abs8.DistM - abs32.DistM) / abs32.DistM < 0.005, "R-BRK-4: substep independence");
     }
 }

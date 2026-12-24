@@ -3,6 +3,44 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-24: road tyre refit with air drag (ADR-038 item 1) and the R-047-1 fallback (ADR-038 item 3)
+| Command | Result |
+|---|---|
+| `MX5_TTC_FIT=1 dotnet test --filter TTC_FitRoadTyre` | 26 min; `road_fit.csv`; 8 cases converged, none on a bound |
+| `dotnet test tests/Mx5.Sim.Tests` | **222 tests: 220 pass, 2 FAIL** (known: T-NUM-11 KL-020, T-NUM-9 slow full lock KL-022) |
+
+- **Refit (same method, band and tolerance as ADR-037):**
+  - μ_x0 1.1960 → **1.1790** (band 1.142–1.314).
+  - μ_y0 1.1013 → **1.0991** (band 1.056–1.192). Refitted because the drag-on skidpad residual, +0.0011 g, is outside the fit tolerance (±0.0004 g: the solver's 0.001 μ bracket × 0.852 g per unit μ).
+  - Residuals −0.0001 g and +0.005 m. RT-1..3 were not used.
+- **Carried through:**
+  - Cup μ_y0 1.2485, μ_x0 1.3393 (× 1.13595).
+  - Garage components hold ratios, so they are unchanged.
+  - T-TC-01 golden re-recorded.
+  - Graphs 01–10 regenerated.
+- **Pins moved (ADR-038):**
+  - R-BRK-3 ABS off: 38.41 → 38.90 m, pin 38.85–38.95.
+  - `Brk_60_0_Matrix` base case: 33.76 → 34.14 m, pin 34.09–34.19.
+  - T-TC-13 road passes again (34.14 m).
+
+| Output | before refit (drag on, 44f4188) | after |
+|---|---|---|
+| RT-1 trap | 96.34 mph | 96.32 mph |
+| RT-2 0-60 (rollout) | 5.915 s | 5.944 s |
+| RT-3 ET (rollout) | 14.288 s | 14.312 s |
+| RT-4 / T-TC-13 road | 33.76 m | 34.14 m |
+| CT-1 Cup 0-60 | 6.642 s | 6.643 s |
+| CT-2 Cup top speed | 64.10 m/s | 64.10 m/s |
+| Skidpad quasi-steady road / Cup | 0.9511 / 1.0557 g | 0.9500 / 1.0540 g |
+| Cup 60-0 (no ABS) | 33.82 m (pre-drag run) | 33.91 m |
+| Peak rim torque (T-STR-7, Cup) | 24.51 N·m (pre-drag run) | 24.30 N·m: still above the 20 N·m FFB full scale |
+
+- **R-047-1 after the refit (expectation changed again, ADR-038 item 3 fallback):**
+  - At μ_x0 1.179 the open-loop launch no longer detects the defect: F-1 off 0.054 rad/s, F-1 on 0.204.
+  - Its sensitivity depends on μ_x (at 1.196: off 1.789, on 0.154), so it is now report-only.
+  - The raw wheel-speed driver (K = 10) separates: F-1 on 0.211 rad/s with 0 backward spins; F-1 off 3.351 with 18 backward spins. It is now the asserted run (on < 0.25 and 0 spins; off ≥ 0.25).
+  - Lagged-slip κ′ driver, report only: 0.418.
+
 ## 2026-12-24: R-047-1 asserts on a run that detects the defect (ADR-038 item 3)
 | Command | Result |
 |---|---|

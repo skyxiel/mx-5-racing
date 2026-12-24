@@ -1189,30 +1189,30 @@
         "notes": "Mazda door-placard pressure not read; 30 psi reused from the Cup base. Used only for contact-patch length -> trail."
       },
       "mu_x_peak_nominal": {
-        "value": 1.196,
+        "value": 1.179,
         "unit": "none",
         "status": "ESTIMATED",
         "ref": "RR-059; ADR-037",
         "url": null,
         "confidence": "medium",
-        "notes": "ADR-037 P-4 (calibrated at vehicle level, ESTIMATED): Fit: quasi-steady 200 ft skidpad (T-TC-12, ramp 0.025 m/s^2) to 0.95 g and 60-0 mph with the IDEALISED ABS (T-TC-13, target slip 0.8 kappa_m) to 112 ft, jointly (RR-059, MotorTrend 2019 Club, one test). Residuals a_y -0.0001 g, stop 0.003 m. Band = range over p_muy -0.05..-0.20, p_mux 0..-0.15, ABS target fraction 0.6..1.0 (road_fit.csv). It is a calibration to the car as modelled (LLTD, aero, brake balance, ABS): a model error elsewhere moves it. RT-4 and the skidpad are calibration checks now, not validation (ADR-037 item 6). Depends on the idealised ABS efficiency: at target fraction 0.6 it rises to the top of the band. Correlates with p_mux and kappa_m; independent of mu_y0. Was 1.00143 (ASSUMED placeholder).",
+        "notes": "ADR-037 P-4 (calibrated at vehicle level, ESTIMATED): Fit: quasi-steady 200 ft skidpad (T-TC-12, ramp 0.025 m/s^2) to 0.95 g and 60-0 mph with the IDEALISED ABS (T-TC-13, target slip 0.8 kappa_m) to 112 ft, jointly (RR-059, MotorTrend 2019 Club, one test). Residuals a_y -0.0001 g, stop 0.003 m. Band = range over p_muy -0.05..-0.20, p_mux 0..-0.15, ABS target fraction 0.6..1.0 (road_fit.csv). It is a calibration to the car as modelled (LLTD, aero, brake balance, ABS): a model error elsewhere moves it. RT-4 and the skidpad are calibration checks now, not validation (ADR-037 item 6). Depends on the idealised ABS efficiency: at target fraction 0.6 it rises to the top of the band. Correlates with p_mux and kappa_m; independent of mu_y0. Was 1.00143 (ASSUMED placeholder). [ADR-038 refit with air drag in the car (road CdA 0.7 ASSUMED), same method and band: 1.196 -> 1.179; residuals a_y -0.0001 g, stop 0.005 m. The first fit had no drag and carried its ~1 % braking share in mu_x0.]",
         "range": [
-          1.1589,
-          1.3366
+          1.1415,
+          1.3138
         ],
         "range_ref": "C2 fit band (road_fit.csv): p_mu and ABS-efficiency dependence"
       },
       "mu_y_peak_nominal": {
-        "value": 1.1013,
+        "value": 1.0991,
         "unit": "none",
         "status": "ESTIMATED",
         "ref": "RR-059; ADR-037",
         "url": null,
         "confidence": "medium",
-        "notes": "ADR-037 P-3 (calibrated at vehicle level, ESTIMATED): Fit: quasi-steady 200 ft skidpad (T-TC-12, ramp 0.025 m/s^2) to 0.95 g and 60-0 mph with the IDEALISED ABS (T-TC-13, target slip 0.8 kappa_m) to 112 ft, jointly (RR-059, MotorTrend 2019 Club, one test). Residuals a_y -0.0001 g, stop 0.003 m. Band = range over p_muy -0.05..-0.20, p_mux 0..-0.15, ABS target fraction 0.6..1.0 (road_fit.csv). It is a calibration to the car as modelled (LLTD, aero, brake balance, ABS): a model error elsewhere moves it. RT-4 and the skidpad are calibration checks now, not validation (ADR-037 item 6). Correlates with p_muy (strongest), alpha_m and the LLTD; weakly with mu_x0. Was 1.00143 (ASSUMED placeholder).",
+        "notes": "ADR-037 P-3 (calibrated at vehicle level, ESTIMATED): Fit: quasi-steady 200 ft skidpad (T-TC-12, ramp 0.025 m/s^2) to 0.95 g and 60-0 mph with the IDEALISED ABS (T-TC-13, target slip 0.8 kappa_m) to 112 ft, jointly (RR-059, MotorTrend 2019 Club, one test). Residuals a_y -0.0001 g, stop 0.003 m. Band = range over p_muy -0.05..-0.20, p_mux 0..-0.15, ABS target fraction 0.6..1.0 (road_fit.csv). It is a calibration to the car as modelled (LLTD, aero, brake balance, ABS): a model error elsewhere moves it. RT-4 and the skidpad are calibration checks now, not validation (ADR-037 item 6). Correlates with p_muy (strongest), alpha_m and the LLTD; weakly with mu_x0. Was 1.00143 (ASSUMED placeholder). [ADR-038 refit with air drag in the car (road CdA 0.7 ASSUMED), same method and band: 1.1013 -> 1.0991; residuals a_y -0.0001 g, stop 0.005 m. The first fit had no drag and carried its ~1 % braking share in mu_x0.]",
         "range": [
-          1.058,
-          1.1957
+          1.0563,
+          1.1916
         ],
         "range_ref": "C2 fit band (road_fit.csv): p_mu and ABS-efficiency dependence"
       },

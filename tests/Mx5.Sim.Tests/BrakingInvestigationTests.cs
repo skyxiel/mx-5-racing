@@ -205,7 +205,8 @@ public class BrakingInvestigationTests(ITestOutputHelper output)
         // by ADR-036.2 (EBD, rear hardware torque): 44.80 -> 45.78 m (stage B); road ABS (stage D): 45.78 -> 39.86 m;
         // ADR-037 P-4 (road mu_x0 fitted to 112 ft): 39.86 -> 34.14 m (TEST_RESULTS 2026-12-24).
         // Aero drag in the car (ADR-034 item 3, road CdA 0.7 ASSUMED): 34.14 -> 33.76 m (TEST_RESULTS 2026-12-24, aero).
-        Assert.InRange(runs[0].DistM, 33.71, 33.81);
+        // ADR-038 refit with drag (road mu_x0 1.179): 33.76 -> 34.14 m (TEST_RESULTS 2026-12-24).
+        Assert.InRange(runs[0].DistM, 34.09, 34.19);
     }
 
     // =================================================================================================================
