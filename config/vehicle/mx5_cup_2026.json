@@ -6,7 +6,7 @@
     "decision": "DECISIONS.md ADR-010, ADR-022 (reference build), ADR-023, ADR-024, ADR-027, ADR-029 (definition v1), ADR-032 (definition v1.1)",
     "human_readable_view": "docs/VEHICLE_SPECIFICATION.md",
     "register": "docs/RESEARCH_REGISTER.md",
-    "updated": "2026-12-20",
+    "updated": "2026-12-24",
     "owner": "technical-researcher (edits only with director approval, ADR-019)",
     "definition_version": "v1.2",
     "change_log": [
@@ -30,6 +30,13 @@
         "date": "2026-12-20",
         "decision": "ADR-034 items 3, 5, 7",
         "summary": "Static camber -2.8/-3.0 deg (Cup baseline, PUBLISHED-INCOMPLETE RR-116/RR-073; was -2.5 ASSUMED). New keys: suspension.toe_baseline_cup_front/rear (mm), toe_measurement_diameter (17 in ASSUMED), camber_roll_factor_front/rear (1 ASSUMED), static_ride_height_cup (4-3/8 in), brakes.handbrake_torque_max_per_wheel (0 = not modelled). Aero drag (aero.drag_area_CdA, unchanged value and tag) is now read by the solver (ADR-034 item 3): stock behaviour changes (top speed, acceleration). Not applied: ackermann_fraction 0.54 (lock angles vs mean lock must be reconciled first)."
+      },
+      {
+        "schema_version": "1.3.0",
+        "definition": "v1.2",
+        "date": "2026-12-24",
+        "decision": "ADR-037 P-1",
+        "summary": "Tyre reference load 2750 N (was 2752 N); mu_*_peak_nominal, mu_load_sensitivity_*, cornering_stiffness_y_normalised, load_at_max_cornering_stiffness_factor re-expressed exactly; behaviour unchanged (T-TC-01)."
       }
     ]
   },
@@ -1796,13 +1803,12 @@
         "notes": "Model choice approved in ADR-027; equations per tyres.md §4. RR-027 (Pacejka) cited, not read."
       },
       "load_nominal": {
-        "value": 2752,
+        "value": 2750.0,
         "unit": "N",
         "status": "ASSUMED",
-        "ref": "RR-001",
-        "url": "https://www.imsa.com/wp-content/uploads/sites/32/2026/01/14/TR-MX5-2026-Technical-Regulations-Redline-011426.pdf",
+        "ref": "ADR-037",
         "confidence": "high",
-        "notes": "Definition: 1122.6 kg x 9.80665 / 4, static corner load at minimum weight."
+        "notes": "Tyre reference load F_ref, a property of the tyre model, the same for every tyre in the project (ADR-037 F1, numerical reference, not a measured load). Was 2752 N = this car's static corner load (Definition: 1122.6 kg x 9.80665 / 4, static corner load at minimum weight.); mu0, p and the K references were re-expressed so forces are unchanged."
       },
       "load_max": {
         "value": 3900,
@@ -1859,43 +1865,43 @@
         "notes": "Taken equal to the 30 psi scrutineering pressure."
       },
       "mu_x_peak_nominal": {
-        "value": 1.0,
+        "value": 1.0000726744186046,
         "unit": "none",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2752 N (this car's static corner load). Was 1.0.]",
         "gap": "G-01"
       },
       "mu_y_peak_nominal": {
-        "value": 1.0,
+        "value": 1.0000726744186046,
         "unit": "none",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2752 N (this car's static corner load). Was 1.0.]",
         "gap": "G-01"
       },
       "mu_load_sensitivity_x": {
-        "value": -0.1,
+        "value": -0.09992006394884094,
         "unit": "none",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2752 N (this car's static corner load). Was -0.1.]",
         "gap": "G-01"
       },
       "mu_load_sensitivity_y": {
-        "value": -0.1,
+        "value": -0.09992006394884094,
         "unit": "none",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2752 N (this car's static corner load). Was -0.1.]",
         "gap": "G-01"
       },
       "slip_stiffness_x_normalised": {
@@ -1909,23 +1915,23 @@
         "gap": "G-01"
       },
       "cornering_stiffness_y_normalised": {
-        "value": 20,
+        "value": 20.014545454545456,
         "unit": "1/rad",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2752 N (this car's static corner load). Was 20.]",
         "gap": "G-01"
       },
       "load_at_max_cornering_stiffness_factor": {
-        "value": 2.0,
+        "value": 2.0014545454545454,
         "unit": "none",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2752 N (this car's static corner load). Was 2.0.]",
         "gap": "G-01"
       },
       "slip_stiffness_x_load_factor": {

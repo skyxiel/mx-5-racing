@@ -10,7 +10,7 @@
     "decision": "ADR-032 item 6 (test-only stub), ADR-033 item 4 (proper road base)",
     "register": "docs/RESEARCH_REGISTER.md",
     "created": "2026-12-18",
-    "updated": "2026-12-19",
+    "updated": "2026-12-24",
     "shared_with_cup": "Entries whose notes start 'Shared with the Cup DB' are copied from mx5_cup_2026.json v1.1 with their Cup tags: same Mazda part, same engine, or a model setting with no road-specific source.",
     "not_yet_road_data": "Tyre force targets (dev placeholders, calibration ADR pending), road damping, clutch capacity, front brake torque, inertias and CdA. See KNOWN_LIMITATIONS."
   },
@@ -1127,13 +1127,12 @@
         "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Model choice approved in ADR-027; equations per tyres.md §4. RR-027 (Pacejka) cited, not read."
       },
       "load_nominal": {
-        "value": 2790,
+        "value": 2750.0,
         "unit": "N",
         "status": "ASSUMED",
-        "ref": "RR-005",
-        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
-        "confidence": "medium",
-        "notes": "Definition: 1138.1 kg x 9.80665 / 4, static corner load at the road test mass (sim_total_mass)."
+        "ref": "ADR-037",
+        "confidence": "high",
+        "notes": "Tyre reference load F_ref, a property of the tyre model, the same for every tyre in the project (ADR-037 F1, numerical reference, not a measured load). Was 2790 N = this car's static corner load (Definition: 1138.1 kg x 9.80665 / 4, static corner load at the road test mass (sim_total_mass).); mu0, p and the K references were re-expressed so forces are unchanged."
       },
       "load_max": {
         "value": 4903,
@@ -1190,40 +1189,40 @@
         "notes": "Mazda door-placard pressure not read; 30 psi reused from the Cup base. Used only for contact-patch length -> trail."
       },
       "mu_x_peak_nominal": {
-        "value": 1.0,
+        "value": 1.0014336917562725,
         "unit": "none",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder equal to the Cup base. The OE road summer tyre is to be fitted at vehicle level to 0.95 g avg lateral and 112 ft (34.1 m) 60-0 (RR-059); that calibration needs its own ADR after a validation run (ADR-033 item 4)."
+        "notes": "Dev placeholder equal to the Cup base. The OE road summer tyre is to be fitted at vehicle level to 0.95 g avg lateral and 112 ft (34.1 m) 60-0 (RR-059); that calibration needs its own ADR after a validation run (ADR-033 item 4). [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was 1.0.]"
       },
       "mu_y_peak_nominal": {
-        "value": 1.0,
+        "value": 1.0014336917562725,
         "unit": "none",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder equal to the Cup base. The OE road summer tyre is to be fitted at vehicle level to 0.95 g avg lateral and 112 ft (34.1 m) 60-0 (RR-059); that calibration needs its own ADR after a validation run (ADR-033 item 4)."
+        "notes": "Dev placeholder equal to the Cup base. The OE road summer tyre is to be fitted at vehicle level to 0.95 g avg lateral and 112 ft (34.1 m) 60-0 (RR-059); that calibration needs its own ADR after a validation run (ADR-033 item 4). [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was 1.0.]"
       },
       "mu_load_sensitivity_x": {
-        "value": -0.1,
+        "value": -0.09842519685039368,
         "unit": "none",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was -0.1.]"
       },
       "mu_load_sensitivity_y": {
-        "value": -0.1,
+        "value": -0.09842519685039368,
         "unit": "none",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was -0.1.]"
       },
       "slip_stiffness_x_normalised": {
         "value": 20,
@@ -1235,22 +1234,22 @@
         "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027."
       },
       "cornering_stiffness_y_normalised": {
-        "value": 20,
+        "value": 20.29090909090909,
         "unit": "1/rad",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was 20.]"
       },
       "load_at_max_cornering_stiffness_factor": {
-        "value": 2.0,
+        "value": 2.0290909090909093,
         "unit": "none",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was 2.0.]"
       },
       "slip_stiffness_x_load_factor": {
         "value": 0,

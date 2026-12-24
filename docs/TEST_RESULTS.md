@@ -3,6 +3,15 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-24: tyre calibration stage 1, F1 common reference load (ADR-037 P-1)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` | **200 tests: 197 pass, 3 FAIL** (known: T-NUM-11, T-NUM-9 slow full lock, CT-2); new T-TC-01, T-TC-01b pass |
+
+- **T-TC-01 (new):** forces (F_x, F_y, M_z at 20 m/s and in the 1 m/s low-speed branch, 5 loads × 6 κ × 6 α) of all 36 garage tyres (both bases, every tyre component on each slot) compared with a golden recorded from the pre-F1 DBs (`Fixtures/tyre_f1_golden.json`). 30 tyres: worst relative error below 1e-12 (exact). **6 tyres changed, by design, logged here (ADR-037):** the road-base R-compound and 200TW (front, rear and rear-slot), worst 2.85e-3 / 2.93e-3 (0.14 % at 2750 N, more at the load extremes). Their component scales μ from the **Cup** DB (`reference_base: cup_2026`) while the load law is the road DB's; before F1 the Cup μ0 was defined at 2752 N and the road law about 2790 N, so the pair was inconsistent by the reference-load difference. F1 puts both at 2750 N. The test allows these six ≤ 5e-3 and lists them; stage 4 (P-7) replaces the mechanism.
+- **T-TC-01b (new):** `TyreReference.Reexpress` round trip at 1500/2752/2790/4000 N for every tyre: worst below 1e-12.
+- No other test expectation changed.
+
 ## 2026-12-21: Phase 2 Stage D, road-car ABS (ADR-036.2) + R-047-1 driver change (ADR-036 addendum b)
 | Command | Result |
 |---|---|
