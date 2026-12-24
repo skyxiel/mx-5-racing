@@ -631,24 +631,24 @@ public class LowSpeedStabilityTests(ITestOutputHelper output)
     // ------------------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// R-047-1 (ADR-038 item 3): the asserted run is the OPEN-LOOP launch (road base, feather-launch scenario, K = 0: throttle 1),
-    /// chosen because it detects the defect: with fix F-1 switched off (test-only override, carcass_damping_ratio_long 0) it fails
-    /// (HP rms 1.789 rad/s, 2 backward spins, 2026-12-24) and with F-1 on it passes (0.154). Both halves are asserted every run, so
-    /// the guard also fails if it loses its power to see the defect. Bound 0.25 rad/s (unchanged). The raw wheel-speed and
-    /// lagged-slip driver runs (K = 10) are report-only: their own throttle loop dominates the metric (17c8aad).
+    /// R-047-1 (ADR-038 item 3): the asserted run detects the defect. Fix F-1 off = test-only override carcass_damping_ratio_long 0.
+    /// The open-loop launch (preferred) separated at road mu_x0 1.196 (off 1.789 / on 0.154 rad/s) but NOT after the ADR-038 refit
+    /// at mu_x0 1.179 (off 0.054 / on 0.204): its sensitivity to the defect depends on mu_x, so it is report-only. Fallback per
+    /// ADR-038: the raw wheel-speed driver, K = 10, which separates (off 3.351, 18 backward spins / on 0.211) and whose F-1-on value
+    /// is flat in mu_x (0.20-0.22 over 1.0-1.3, 17c8aad). Both halves asserted every run; bound 0.25 rad/s unchanged.
     /// </summary>
     [Fact]
     public void R047_1_Replication_NoSustainedOscillation()
     {
         var road = Road;
         var f1Off = road with { Tyre = road.Tyre with { CarcassDampingRatioLong = 0 }, TyreRear = road.TyreRear is null ? null : road.TyreRear with { CarcassDampingRatioLong = 0 } };
-        var on = RunFeatherLaunch("R-047-1 road open loop (K=0, throttle 1), F-1 on", road, 0.0, group: "kl047_regression");
-        var off = RunFeatherLaunch("R-047-1 road open loop (K=0, throttle 1), F-1 OFF (test-only override)", f1Off, 0.0, group: "kl047_regression");
+        var on = RunFeatherLaunch("R-047-1 road K=10 raw wheel-speed slip, F-1 on", road, 10.0, group: "kl047_regression");
+        var off = RunFeatherLaunch("R-047-1 road K=10 raw wheel-speed slip, F-1 OFF (test-only override)", f1Off, 10.0, group: "kl047_regression");
         Print(on); Print(off);
-        Print(RunFeatherLaunch("R-047-1 road K=10 raw wheel-speed slip, F-1 on (REPORT ONLY)", road, 10.0, group: "kl047_regression"));
-        Print(RunFeatherLaunch("R-047-1 road K=10 raw wheel-speed slip, F-1 OFF (REPORT ONLY)", f1Off, 10.0, group: "kl047_regression"));
+        Print(RunFeatherLaunch("R-047-1 road open loop (K=0, throttle 1), F-1 on (REPORT ONLY)", road, 0.0, group: "kl047_regression"));
+        Print(RunFeatherLaunch("R-047-1 road open loop (K=0, throttle 1), F-1 OFF (REPORT ONLY)", f1Off, 0.0, group: "kl047_regression"));
         Print(RunFeatherLaunch("R-047-1 road K=10 lagged slip kappa', F-1 on (REPORT ONLY)", road, 10.0, lagSlip: true, group: "kl047_regression"));
-        output.WriteLine("Criterion (ADR-038): open-loop HP rms < 0.25 rad/s and 0 backward spins with F-1 on; >= 0.25 with F-1 off (the run detects the defect).");
+        output.WriteLine("Criterion (ADR-038): raw-driver HP rms < 0.25 rad/s and 0 backward spins with F-1 on; >= 0.25 with F-1 off (the run detects the defect).");
         Assert.True(on.HpRms < 0.25, $"F-1 on: HP rms {on.HpRms:F4} rad/s");
         Assert.Equal(0, on.Reversals);
         Assert.True(off.HpRms >= 0.25, $"F-1 off: HP rms {off.HpRms:F4} rad/s: the asserted run no longer detects the defect");
