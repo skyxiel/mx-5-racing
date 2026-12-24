@@ -115,9 +115,9 @@ def main():
         print(f"skidpad 0.95 g, LLTD {lltd}: mu_y0 >= {need[-1]:.3f} (p=0) ... {need[0]:.3f} (p=-0.25);"
               f" at p=-0.1: {np.interp(-0.1, ps, need):.3f}")
     axes[0].axhline(tyre.mu_y0, color=TEXT2, ls=":", lw=1)
-    axes[0].text(-0.12, tyre.mu_y0 + 0.004, "current placeholder μ_y0 = 1.0", fontsize=7.5, color=TEXT2)
+    axes[0].text(-0.12, tyre.mu_y0 + 0.004, f"DB μ_y0 = {tyre.mu_y0:.3f} (ADR-037 fit, p = {tyre.p_muy:.3f})", fontsize=7.5, color=TEXT2)
     axes[0].set_xlabel("load sensitivity p_μy (–)")
-    axes[0].set_ylabel("minimum μ_y0 at F_z0 = 2790 N")
+    axes[0].set_ylabel(f"minimum μ_y0 at F_z0 = {tyre.fz0:.0f} N")
     axes[0].set_title("Skidpad 0.95 g (RR-059): lower bound on μ_y0", loc="left", color=TEXT)
     axes[0].set_xlim(-0.36, 0.005)
 
@@ -128,9 +128,9 @@ def main():
                          fontsize=8, color=TEXT, va="center", ha="right")
         print(f"60-0 112 ft, eta {eta}: mu_x0 >= {need[-1]:.3f} (p=0) ... {need[0]:.3f} (p=-0.25)")
     axes[1].axhline(tyre.mu_x0, color=TEXT2, ls=":", lw=1)
-    axes[1].text(-0.12, tyre.mu_x0 + 0.004, "current placeholder μ_x0 = 1.0", fontsize=7.5, color=TEXT2)
+    axes[1].text(-0.12, tyre.mu_x0 + 0.004, f"DB μ_x0 = {tyre.mu_x0:.3f} (ADR-037 fit, p = {tyre.p_mux:.3f})", fontsize=7.5, color=TEXT2)
     axes[1].set_xlabel("load sensitivity p_μx (–)")
-    axes[1].set_ylabel("minimum μ_x0 at F_z0 = 2790 N")
+    axes[1].set_ylabel(f"minimum μ_x0 at F_z0 = {tyre.fz0:.0f} N")
     axes[1].set_title(f"60–0 mph in 112 ft ({ax_pub/G:.2f} g mean): bound on μ_x0", loc="left", color=TEXT)
     axes[1].set_xlim(-0.36, 0.005)
     fig.text(0.01, 0.005, "Quasi-static bounds on the road ND2 DB (mass/CG/LLTD tags as in DB; LLTD and ABS efficiency η swept, "

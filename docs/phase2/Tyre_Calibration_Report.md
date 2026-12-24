@@ -5,6 +5,21 @@
 > **Binding:** P2 Part 6 (`docs/PHASE_2_BRIEF.md`), PROJECT_BIBLE §3.2 / §5.2, ADR-018 tags, ADR-019 (DB/register edits by `technical-researcher` with director approval only). Register ids below start at **RR-180** and are proposals.
 > **Companion:** audit §2.1 and §3.3 WP-1 (`Phase_2_Engineering_Audit.md`), `docs/research/tyres.md` (model MX5-T1), `docs/research/garage_tyres_and_mods.md` (class ratios).
 
+## Phase B status (2026-12-24, implementation under ADR-037; commits 776d9b1, afbfa3a, 7d9460b, ec49beb)
+
+| Item | Result |
+|---|---|
+| F1 / P-1 | reference load 2750 N on every tyre; behaviour-neutral, T-TC-01 to 1e-12 (6 cross-referenced tyres ≤ 2.9e-3, logged) |
+| Tests | T-TC-01..15 in `tests/Mx5.Sim.Tests/TyreCalibrationTests.cs`; skidpad and stop drivers in `sim/Headless/TyreManoeuvres.cs`; T-TC-14 sweep `ttc14_sweep.csv` |
+| Report §6 criteria corrected | T-TC-03: r_x is the MF asymptote; the locked force is 0.82–0.83·μ_x·F_z, not r_x·μ_x·F_z. T-TC-10: the q′ update lags 1.3 points at 40 m/s (first-order in dt) |
+| Road fit (P-3/P-4) | **μ_y0 1.1013** (band 1.058–1.196 over p_μy), **μ_x0 1.1960** (band 1.159–1.337 over p_μx and ABS target 0.6–1.0), at p ≈ −0.098; ESTIMATED; residuals −0.0001 g / +0.003 m; nearly decoupled (`road_fit.csv`) |
+| Skidpad method | must be quasi-steady: a 0.15 m/s² ramp reads 0.018 g low; the fit uses 0.025 m/s² |
+| Cup (P-5) | μ_y0 1.2510, μ_x0 1.3586 = road × 1.13595 (M-03 = 1.0 ASSUMED); p equal to road (P-6 not met). **ESTIMATED low, not calibrated** |
+| Garage (P-7) | R-compound and 200TW reference the road root; T-TC-15 ordering Cup > R > 200TW > OE > winter holds on both bases; KL-041 resolved by evidence |
+| Open | R-047-1 feather-launch guard fails at the fitted μ_x (non-monotonic in μ_x); FFB peak rim torque 24.5 N·m (Cup) > 20 N·m full scale; M-03, k_z, c_t, wheel mass still unsourced |
+
+Graphs 01–10 were regenerated from the calibrated DBs. Graph 09 now shows one chain; graph 10 shows the fitted values against the quasi-static bounds.
+
 ---
 
 ## 0. Bottom line

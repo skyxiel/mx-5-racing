@@ -3,7 +3,7 @@
 Run from the repo root:  python -I tools/tyre_fit/plot_current.py
 Writes PNGs to docs/phase2/Tyre_Validation_Graphs/ and a CSV of the numbers behind them.
 
-Every curve here is the model with the DB values as they stand (all force targets ASSUMED dev placeholders,
+Every curve here is the model with the DB values as they stand (road mu fitted, Cup mu chained, ADR-037; shape targets ASSUMED;
 ADR-027). These are NOT validation plots against data: there is no measured data for either tyre.
 Temperature and pressure are not inputs of MX5-T1 v1; those graphs show that honestly (flat lines).
 """
@@ -31,7 +31,8 @@ GARAGE = "config/garage/components/tyres"
 BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
 LOAD_RAMP = ["#9cc3f0", "#5f9fe8", "#257de0", "#164f92"]
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
-STAMP = "MX5-T1 as in the DB on 2026-12-21. All force targets ASSUMED dev placeholders (ADR-027). Not validated."
+STAMP = ("MX5-T1 as in the DB on 2026-12-24 (ADR-037): road mu fitted to RR-059 (ESTIMATED); Cup mu = road x 1.136 chain "
+         "(ESTIMATED low, not calibrated); shape parameters ASSUMED. Not validated.")
 LOADS = [1500.0, 2750.0, 4000.0, 5500.0]  # N; spans inside-wheel to loaded outside-wheel corner loads
 
 plt.rcParams.update({
@@ -229,10 +230,11 @@ def g_ladder():
         rows.append(("garage_ladder", n, "base", b, "mu_y0", mu))
     short = [f"[{'Cup' if d[1] == 'cup_2026' else 'Road'} base] " + d[0].split("(")[0].strip()[:44] for d in data]
     ax.set_yticks(y); ax.set_yticklabels(short, fontsize=7.5)
-    ax.set_xlim(0.85, 1.12); ax.set_ylim(-0.7, len(data) - 0.3); ax.set_xlabel("absolute peak μ_y0 used by the sim")
-    ax.set_title("Garage tyres today: absolute peak μ_y0 by base (orange: road base, blue: Cup base)",
+    mus = [d[2] for d in data]
+    ax.set_xlim(min(mus) - 0.05, max(mus) + 0.12); ax.set_ylim(-0.7, len(data) - 0.3); ax.set_xlabel("absolute peak μ_y0 used by the sim")
+    ax.set_title("Garage tyres: absolute peak μ_y0 by base (orange: road base, blue: Cup base)",
                  loc="left", color=TEXT)
-    fig.text(0.01, 0.035, "On the road base the OE road tyre (1.00) out-grips the R-compound (0.96) and 200TW (0.92): KL-041.",
+    fig.text(0.01, 0.035, "One evidence chain rooted at the fitted OE road tyre (ADR-037 F2/P-7): each tyre has the same mu on both bases (T-TC-15).",
              fontsize=7.5, color=TEXT)
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     save(fig, "09_garage_grip_ladder_today.png")
