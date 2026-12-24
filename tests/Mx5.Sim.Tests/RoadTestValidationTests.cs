@@ -39,7 +39,8 @@ public class RoadTestValidationTests(ITestOutputHelper output)
 
     /// <summary>Hand calculation (M2) with the SAME inputs as the sim, taken from the CarSpec.</summary>
     public static PointMassLaunch HandCalc(CarSpec s, bool rotatingInertia = true, double cda = 0, double? crr = null) =>
-        PointMassLaunch.FromSpec(s, rotatingInertia, cda, crr);
+        WithRho(PointMassLaunch.FromSpec(s, rotatingInertia, cda, crr), s.Aero.AirDensityKgM3);
+    private static PointMassLaunch WithRho(PointMassLaunch h, double rho) { if (rho > 0) h.Rho = rho; return h; } // the car's rho (SimSettings)
 
     private void PrintRun(RoadTestRun r, RoadTestConfig rt)
     {
@@ -75,10 +76,11 @@ public class RoadTestValidationTests(ITestOutputHelper output)
     public void CT1_Cup0To60_WithinFivePercentOfHandCalc()
     {
         var res = RunAndPrint("ct1_cup_0_60.json");
-        var hc = HandCalc(Spec("cup_2026"));
-        var hcRef = HandCalc(Spec("cup_2026"), rotatingInertia: false, cda: 0.70, crr: 0.015); // the reference note's §4.3 variant
+        var spec = Spec("cup_2026");
+        var hc = HandCalc(spec, cda: spec.Aero.DragAreaM2); // the sim has drag since ADR-034 item 3 (PM §7.7)
+        var hcRef = HandCalc(spec, rotatingInertia: false, cda: 0.70, crr: 0.015); // the reference note's §4.3 variant
         var fails = new List<string>();
-        output.WriteLine("CT-1 theory check (NOT a road test): sim 0-60 mph (no rollout) vs M2 hand calc at the same launch rpm, same inputs (rotating inertia on, no aero, DB C_rr)");
+        output.WriteLine($"CT-1 theory check (NOT a road test): sim 0-60 mph (no rollout) vs M2 hand calc at the same launch rpm, same inputs (rotating inertia on, drag CdA {spec.Aero.DragAreaM2} m², DB C_rr)");
         foreach (var r in res.Runs.Where(r => r.LaunchRpm.HasValue))
         {
             double sim = r.TimeToSpeed(V60), m2 = hc.Run(r.LaunchRpm!.Value, 15).TimeToSpeed(V60);
@@ -100,15 +102,14 @@ public class RoadTestValidationTests(ITestOutputHelper output)
         var res = RunAndPrint("ct2_cup_top_speed.json");
         var r = res.Best;
         double v = r.FinalSpeed;
-        var (vEq, limiterBound) = HandCalc(Spec("cup_2026")).TopSpeed();
-        double cda = CupCdA();
-        var (vEqDrag, _) = HandCalc(Spec("cup_2026"), cda: cda).TopSpeed();
-        var withDrag = RunAndPrint("ct2_cup_top_speed.json", RoadTestRunner.DiagnosticDrag(cda));
+        var spec = Spec("cup_2026");
+        double cda = spec.Aero.DragAreaM2;
+        var (vEq, limiterBound) = HandCalc(spec, cda: cda).TopSpeed();
+        var (vEqNoDrag, _) = HandCalc(spec).TopSpeed();
         output.WriteLine($"CT-2: sim solo top speed {v:F2} m/s ({v / Mph:F1} mph) after {r.FinalT:F1} s in gear {r.Samples[^1].Gear}; bound <= 65.3 m/s (146 mph, drafted, RR-064)");
-        output.WriteLine($"      M2 equilibrium, same inputs as the sim (NO aero model in the sim): {vEq:F2} m/s ({(limiterBound ? "rev-limiter bound" : "drag bound")})");
-        output.WriteLine($"      DIAGNOSTIC ONLY (test-only drag load, CdA {cda} m² ASSUMED, not car physics): sim {withDrag.Best.FinalSpeed:F2} m/s ({withDrag.Best.FinalSpeed / Mph:F1} mph), M2 {vEqDrag:F2} m/s");
+        output.WriteLine($"      M2 equilibrium, same inputs as the sim (drag CdA {cda} m² ASSUMED, rho {spec.Aero.AirDensityKgM3} kg/m³, PM §7.7 / ADR-034 item 3): {vEq:F2} m/s ({(limiterBound ? "rev-limiter bound" : "drag bound")}); without drag it would be {vEqNoDrag:F2} m/s");
         Assert.True(Math.Abs(v - vEq) / vEq <= 0.02, $"sim {v:F2} vs M2 {vEq:F2} m/s: outside ±2 %");
-        Assert.True(v <= 65.3, $"CT-2 FAIL: solo top speed {v:F2} m/s > 65.3 m/s bound. The sim has no aerodynamic drag (KNOWN_LIMITATIONS), so it runs to the rev limiter.");
+        Assert.True(v <= 65.3, $"CT-2 FAIL: solo top speed {v:F2} m/s > 65.3 m/s bound.");
     }
 
     public static double CupCdA()
@@ -214,9 +215,9 @@ public class RoadTestValidationTests(ITestOutputHelper output)
             prevSim = t; prevHc = th;
             Assert.True(double.IsFinite(t), $"{st.Name}: did not reach 60 mph");
         }
-        var drag = RoadTestRunner.Run(sc, rt, TestCar.Make(spec0), launch, 7450, RoadTestRunner.DiagnosticDrag(CupCdA()));
-        var noDrag = RoadTestRunner.Run(sc, rt, TestCar.Make(spec0), launch, 7450);
-        output.WriteLine($"Aero (not in the sim): a DIAGNOSTIC drag load, CdA {CupCdA()} m² (Cup ASSUMED), adds {drag.TimeToSpeed(V60) - noDrag.TimeToSpeed(V60):F3} s to 0-60 ({launch:F0} rpm launch).");
+        var drag = RoadTestRunner.Run(sc, rt, TestCar.Make(spec0), launch, 7450);
+        var noDrag = RoadTestRunner.Run(sc, rt, TestCar.Make(spec0 with { Aero = new AeroSpec() }), launch, 7450);
+        output.WriteLine($"Aero (PM §7.7, in the sim since ADR-034): drag CdA {spec0.Aero.DragAreaM2} m² (ASSUMED) adds {drag.TimeToSpeed(V60) - noDrag.TimeToSpeed(V60):F3} s to 0-60 ({launch:F0} rpm launch).");
         hc = HandCalc(spec0);
         output.WriteLine($"Hand calc M2 at {launch:F0} rpm: as the sim {hc.Run(launch, 15).TimeToSpeed(V60):F3} s; reference-note §4.3 variant (no rotating inertia, CdA 0.7, Crr 0.015) {HandCalc(spec0, false, 0.7, 0.015).Run(launch, 15).TimeToSpeed(V60):F3} s");
     }

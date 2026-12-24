@@ -60,7 +60,8 @@ public class RigidBodyTests(ITestOutputHelper output)
     [Fact]
     public void TNum1b_ForceOverMass()
     {
-        var v = S1();
+        // Isolates F/m: aero drag (PM §7.7, tested in AeroDragTests) off, since the body moves within the tick.
+        var v = S1(TestCar.Spec with { Aero = new AeroSpec() });
         v.Reset(0, 0, 0);
         v.GroundHeightM = -1000;
         double m = v.Spec.MassKg;

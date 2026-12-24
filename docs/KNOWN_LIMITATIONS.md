@@ -267,7 +267,8 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 - **Impact:** a fine guide, not telemetry-grade; the reference is replaced only by a faster valid lap.
 - **Plan:** per-setup references if the owner wants them.
 
-### KL-046 No aerodynamic drag or lift in the sim: OPEN
+### KL-046 No aerodynamic drag or lift in the sim: DRAG CLOSED 2026-12-24 (ADR-034 item 3); lift OPEN
+- **2026-12-24:** drag is in the car (PHYSICS_MODEL §7.7), CdA 0.7 ASSUMED on both cars. CT-2 passes on its own: 64.10 m/s, against M2 with drag 64.59 m/s and the bound 65.3. RT-1 is 96.34 mph and RT-3 14.288 s, both inside the A1 ranges. No lift or downforce without a source. CdA is still a placeholder (G-08): calibrate it against a documented coast-down or top speed.
 - **What:** CarSpec does not read `aero.*` (Cup `drag_area_CdA` 0.7 ASSUMED; road CdA UNKNOWN). Straight-line speed is limited only by rolling resistance and the rev limiter.
 - **Impact:** CT-2 **fails** its real-car bound (solo top speed 67.9 m/s, limiter-bound, against ≤ 65.3 m/s). RT-1 trap is 102.5 mph against 94.1–97.0 (fails ±5 %). 0–60 is ≈ 0.15 s too quick. With a diagnostic test-only drag load at CdA 0.7, CT-2 gives 64.1 m/s and RT-1 95.95 mph.
 - **Plan:** P-RT-1 (road_test_results.md §4): drag model reading the DB keys; the road CdA needs a source.
@@ -297,7 +298,8 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 ### KL-049 Toe measurement diameter: OPEN (ADR-034 item 5)
 The Cup guide's toe in mm does not state the diameter it is measured across (RR-073). The DB key `suspension.toe_measurement_diameter` is 17 in, the rim (ASSUMED). At the tyre OD (≈ 0.61 m) the angles would be about ×1.4 smaller. Toe (`toe_v1`) is not built yet (stopped by the Phase 2 brief), so nothing uses the key today.
 
-### KL-050 Road base has no aero CdA: OPEN
+### KL-050 Road base has no aero CdA: CLOSED 2026-12-24 (placeholder)
+- **2026-12-24:** road `drag_area_CdA` 0.7 ASSUMED, range 0.58–0.85, the same as the Cup placeholder. No published ND/ND2 C_D or frontal area was found. Sensitivity over the range (AERO-5): RT-1 97.41–95.04 mph, RT-3 14.229–14.359 s. Not chosen to fit RT-1/RT-3.
 `aero.drag_area_CdA` is UNKNOWN in `nd2_road_club_6mt.json`. When PM §7.7 drag lands (stopped by the Phase 2 brief), the road car would get no drag; proposal to the director: 0.7 m² ASSUMED, the same as the Cup car, until sourced.
 
 ### KL-051 No ice surface for T-MOD-CAT-1: OPEN

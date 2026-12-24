@@ -12,7 +12,7 @@
     "created": "2026-12-18",
     "updated": "2026-12-24",
     "shared_with_cup": "Entries whose notes start 'Shared with the Cup DB' are copied from mx5_cup_2026.json v1.1 with their Cup tags: same Mazda part, same engine, or a model setting with no road-specific source.",
-    "not_yet_road_data": "Tyre force targets (dev placeholders, calibration ADR pending), road damping, clutch capacity, front brake torque, inertias and CdA. See KNOWN_LIMITATIONS."
+    "not_yet_road_data": "Tyre force targets (dev placeholders, calibration ADR pending), road damping, clutch capacity, front brake torque, inertias and CdA (0.7 ASSUMED). See KNOWN_LIMITATIONS."
   },
   "conventions": {
     "dev_placeholder": "ASSUMED values whose notes say 'dev placeholder' exist only to exercise code paths and tests; no handling conclusion may rest on them.",
@@ -1593,13 +1593,13 @@
     },
     "aero": {
       "drag_area_CdA": {
-        "value": null,
+        "value": 0.7,
         "unit": "m^2",
-        "status": "UNKNOWN",
+        "status": "ASSUMED",
         "ref": "RR-054",
         "url": null,
         "confidence": "low",
-        "notes": "Road C_D ~0.39 claims only (not read). An ASSUMED value must be chosen and labelled unvalidated before RT-1/RT-3. Not read by CarSpec (no aero in the stage-1 model)."
+        "notes": "No published ND/ND2 C_D or frontal area found (2026-12-24 search: Mazda spec decks, Mazda Giho 2015 roadster paper index, spec sites; none state either). Same placeholder as the Cup base (unsourced C_D ~0.39 claim x estimated A 1.80 m^2; published overall W 1.735 m x H 1.235 m = 2.14 m^2 box, A/box ~0.84). Range 0.58-0.85 (C_D 0.33-0.40, A 1.75-2.0). Not chosen to fit RT-1/RT-3. Read by the solver (ADR-034 item 3, KL-046)."
       },
       "lift_area_ClA_front": {
         "value": 0,

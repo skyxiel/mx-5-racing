@@ -297,7 +297,7 @@ ADR-024: ABS/EBD hardware VERIFIED, modelled active (ASSUMED), calibration UNKNO
 | `disc_mass_thermal_properties` | — | text | UNKNOWN | — | low | Not used before Phase 4. **G-07** |
 
 ## 9. Aerodynamics
-No downforce is entered (ADR-027). CdA is a dev placeholder.
+No downforce is entered (ADR-027). CdA is a dev placeholder. Since 2026-12-24 the solver applies drag on both cars (PHYSICS_MODEL §7.7). Road base `drag_area_CdA` is 0.7 ASSUMED (RR-054, range 0.58–0.85; was UNKNOWN).
 
 | Parameter (JSON key) | Value | Unit | Status | Ref | Conf. | Notes |
 |---|---|---|---|---|---|---|

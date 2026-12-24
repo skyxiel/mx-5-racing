@@ -140,6 +140,8 @@ public sealed class StepDiagnostics
     public bool[] AbsLimited = new bool[4];            // ABS capped this brake this substep (ADR-036.2, stage D)
     public Vec3 AccelerationE;                          // F_E / m [m/s^2]
     public Vec3 MomentB;                                // [N m]
+    /// <summary>Aero drag along x_B, + forward (PHYSICS_MODEL §7.7). [N]</summary>
+    public double AeroDragN;
     public double EngineTorque;                         // T_e [N m]
     public double ClutchTorque;                         // T_cl engine -> gearbox [N m]
     public double LsdTorque;                            // T_x [N m]

@@ -1,6 +1,16 @@
 # Development log
 
 
+## 2026-12-24: aero drag in the car (session phase2-fixes; director job 2, ADR-034 item 3)
+- `Vehicle` step 6 applies F_D = −½ρCdA|v_x|v_x along x_B at the DB drag height (= CG, ASSUMED), with ρ from `SimSettings`. The force goes into the energy bookkeeping and into `StepDiagnostics.AeroDragN`. No lift.
+- Road `aero.drag_area_CdA`: UNKNOWN → 0.7 ASSUMED (range 0.58–0.85; no published ND C_D or frontal area found).
+- New `AeroDragTests` (AERO-1..5). CT-1/CT-2 hand calcs include drag. Isolation tests run with drag off. Two regression pins moved.
+- `dotnet test` 222/218 pass (4 known or for decision); Godot build OK; `--selftest` PASSED (0 failures).
+- Results: CT-2 now passes (64.10 m/s); RT-1 96.34 mph and RT-3 14.288 s both inside A1.
+- Open: T-TC-13 road fails (60-0 33.76 m vs 34.14 ± 0.30); not refitted, for the director.
+- The parked mod-build draft (`mb_stage3_parked`) was reviewed and its drag part reused (drag only, ρ from settings, not the spec copy). Its lift path and the other parked features were not taken.
+
+
 ## 2026-12-24: R-047-1 diagnosis after the tyre fit (session phase2-fixes; director job 1)
 - Added the report-only test `R047_1_Diagnosis_ReportOnly`. It runs a μ_x sweep, a K sweep including open loop, substeps 8/16/32, and binned HP energy with throttle, clutch and LSD state.
 - Finding: the 0.357 rad/s is a single throttle cut by the lagged-slip K = 10 test driver after a rear spin-up. It is not a car defect and not the clutch-locked mode.

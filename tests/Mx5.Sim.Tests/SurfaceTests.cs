@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Mx5.Sim.Model;
+using Mx5.Sim.Parameters;
 using Mx5.Sim.Road;
 using Mx5.Sim.Surface;
 using Mx5.Sim.Tyres;
@@ -170,11 +171,12 @@ public class SurfaceTests(ITestOutputHelper output)
     public void CoastDownRollingResistanceDifference()
     {
         var table = Smooth();
-        var spec = TestCar.Spec;
+        // Isolates rolling resistance: aero drag (PM §7.7) off, since it does not cancel in the difference (∝ v²).
+        var spec = TestCar.Spec with { Aero = new AeroSpec() };
         double T = 5, v0 = 20;
         double VEnd(string name)
         {
-            var v = TestCar.Make();
+            var v = TestCar.Make(spec);
             v.Surfaces = SurfaceLayer.Uniform(table, name);
             v.Reset(0, 0, 0, v0, 0);
             for (int k = 0; k < 240 * T; k++) v.Tick(default);

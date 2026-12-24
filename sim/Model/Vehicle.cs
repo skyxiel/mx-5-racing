@@ -485,6 +485,19 @@ public sealed class Vehicle
             var fiNc = fi - nG[i] * (delta[i] > 0 ? fSpringCons[i] : 0);
             pNc += fiNc.Dot(vP[i]) + mzE.Dot(R * wB);
         }
+        // Aero drag (PHYSICS_MODEL §7.7, ADR-034 item 3, KL-046): F = -1/2 rho CdA |v_x| v_x along x_B, no wind, no lift.
+        // Applied at DragHeightAboveCgM above the CG (DB aero.drag_application_height); rho from the sim settings.
+        d.AeroDragN = 0;
+        if (sp.Aero.DragAreaM2 > 0)
+        {
+            var vB = Rt * s.VelocityE;
+            var rD = new Vec3(0, 0, sp.Aero.DragHeightAboveCgM);
+            var fD = new Vec3(DragForceN(sp.Aero.DragAreaM2, Settings.AirDensityKgM3, vB.X), 0, 0);
+            fE += R * fD;
+            mB += rD.Cross(fD);
+            pNc += fD.Dot(vB + wB.Cross(rD));
+            d.AeroDragN = fD.X;
+        }
         d.AccelerationE = fE / sp.MassKg;
         d.MomentB = mB;
         d.TestLoadsActive = tl.Active;
@@ -937,4 +950,7 @@ public sealed class Vehicle
         }
         return res;
     }
+
+    /// <summary>Drag force along x_B (PHYSICS_MODEL §7.7): -1/2 rho CdA |v_x| v_x. [N]</summary>
+    public static double DragForceN(double cdaM2, double rhoKgM3, double vxMs) => -0.5 * rhoKgM3 * cdaM2 * Math.Abs(vxMs) * vxMs;
 }

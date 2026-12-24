@@ -3,6 +3,45 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-24: aero drag in the car, both bases (director job 2; ADR-034 item 3, PHYSICS_MODEL §7.7, KL-046/KL-050)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` (`--artifacts-path build/art_phase2fixes`) | **222 tests: 218 pass, 4 FAIL**: T-NUM-11 (KL-020), T-NUM-9 slow full lock (KL-022), R-047-1 (job 1, director decision), **T-TC-13 road (new, see below)**. CT-2 now passes. |
+
+- **New tests (`AeroDragTests`), all pass:**
+  - AERO-1 coast-down at 20 s: v 30.63886 vs analytic 30.63891 m/s; x 698.087 vs 698.090 m.
+  - AERO-2 terminal speed: 152.7205 vs √(F/k) 152.7207 m/s.
+  - AERO-3 energy: ΔKE −413.932 kJ vs drag work −413.929 kJ.
+  - AERO-4: drag at rest 6e-37 N; ρ is taken from SimSettings.
+  - AERO-5 (report only) road CdA sensitivity.
+  - T-NUM-6 full-car energy bookkeeping (Cup, drag on): residual 0.046 %.
+- **Tests changed:**
+  - T-NUM-1b and the coast-down RR difference test now run with aero off, to isolate F/m and rolling resistance.
+  - CT-1 and CT-2 hand calcs (M2) now include the car's CdA and ρ; the CT-2 diagnostic drag load is removed.
+  - Regression pins moved by drag: R-BRK-3 ABS-off 38.92 → 38.41 m; `Brk_60_0_Matrix` base 34.14 → 33.76 m.
+
+| Output (stock) | before (no drag) | after (CdA 0.7) | reference |
+|---|---|---|---|
+| RT-1 trap (road) | 102.94 mph | **96.34 mph** | 94.1–97.0 (A1): PASS |
+| RT-2 0-60 with rollout (road, report) | 5.756 s | 5.915 s | 5.4–5.9 s |
+| RT-3 ET with rollout (road) | 13.943 s | **14.288 s** | 14.2–14.5 (A1): PASS |
+| RT-4 / T-TC-13 60-0 ABS (road) | 34.14 m | 33.76 m (−1.1 %) | 34.14 m calibration target |
+| CT-1 best 0-60 (Cup) | 6.492 s | 6.642 s; vs M2 with drag +1.7 % | theory 6.0–6.3 |
+| CT-2 top speed (Cup) | 67.90 m/s (FAIL) | **64.10 m/s**; M2 with drag 64.59 (−0.8 %) | ≤ 65.3: PASS |
+| Quasi-steady skidpad T-TC-12 road / Cup | 0.9500 / 1.062 g | 0.9511 / 1.0557 g | 0.95 road target |
+| Fast-ramp skidpad T-TC-12 road / Cup | 0.927 / 1.042 g | 0.933 / 1.035 g | report |
+
+- **T-TC-13 road FAILS:** 33.76 m against 34.14 ± 0.30 m.
+  - Drag adds about 1.1 % deceleration to the stop the road μ_x0 was fitted to without drag.
+  - Tyres not refitted (director rule). Director to decide: refit μ_x0 with drag in the car (ADR-037 P-4), or accept.
+- **Road CdA sensitivity (AERO-5), RT-1 trap / RT-3 ET / 0-60:**
+  - CdA 0 (before): 102.94 mph / 13.943 s / 5.756 s.
+  - 0.58: 97.41 / 14.229 / 5.887.
+  - 0.70: 96.34 / 14.288 / 5.915.
+  - 0.85: 95.04 / 14.359 / 5.952.
+  - CdA was not chosen from these numbers: 0.7 is the existing Cup placeholder.
+
+
 ## 2026-12-24: R-047-1 diagnosis after the tyre fit (director job 1; test `R047_1_Diagnosis_ReportOnly`, report only)
 | Run (road feather launch, window prelaunch + 0.1 s to V = 5 m/s) | HP rms rad/s | dominant |
 |---|---|---|
