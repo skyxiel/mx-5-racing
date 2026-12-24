@@ -53,6 +53,7 @@ belong to `docs/PHYSICS_MODEL.md` (simulation-engineer). ADRs below refer to it 
 | 035 | Physics stays in C# (owner decision 2026-12-21); BIB §2.1 "C++" read as "the independent physics library", which is `sim/` in C# | Accepted |
 | 036 | WP-2/3/4 findings: KL-047 fix F-1, EBD before ABS, T-NUM-9 split, T-STR-7 report-only, W-1..4 | Accepted |
 | 037 | Tyre calibration: common reference load, chain rooted at the OE road tyre, free evidence only, Cup tyre stays ESTIMATED-low | Accepted |
+| 038 | Refit road μ_x0 with drag in the car; road CdA 0.7 ASSUMED; R-047-1 must be shown to detect the defect | Accepted |
 
 ---
 
@@ -757,3 +758,14 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 - **Consequences:**
   - The two tyre components' content changed, so their setup ids change and so does the road_track_day preset id (TMig1).
   - Stock ids are unchanged: setup ids hash components plus schema/definition versions, not DB values.
+
+## ADR-038 — Refit after drag, and the R-047-1 guard (2026-12-24)
+
+**Context.** Air drag (326a58c) shortened the road car's fitted 60–0 stop from 34.14 m to 33.76 m. R-047-1 fails because of its test driver, not the car (17c8aad).
+
+**Decision.**
+1. **Road μ_x0 is refitted with drag in the car,** using the ADR-037 method. The first fit left out a real force and put its effect into the tyre. The Cup μ_x0 follows through the chain. μ_y0 is rechecked and refitted only if the skidpad residual exceeds the fit tolerance. RT-1 to RT-3 are never used in the fit.
+2. **Road CdA 0.7 m²** accepted as ASSUMED, range 0.58–0.85. The ¼-mile agreement is encouraging but does not verify it.
+3. **R-047-1** asserts on a run that can be shown to detect the defect: it must fail with fix F-1 switched off and pass with it on. The open-loop launch is preferred; the raw wheel-speed driver is the fallback. The 0.25 rad/s bound stays. All other driver runs are report-only. This replaces the lagged-slip driver chosen in the ADR-036 addendum, which was a director error: that driver's own throttle cut dominates the metric.
+
+**Status.** Accepted.
