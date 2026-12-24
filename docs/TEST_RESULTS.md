@@ -3,6 +3,30 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-24: tyre calibration stage 2, tests T-TC-02..14 (ADR-037)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` | **215 tests: 212 pass, 3 FAIL** (known: T-NUM-11, T-NUM-9 slow full lock, CT-2); 15 new T-TC tests pass |
+| `MX5_TTC14=1 dotnet test --filter TTC14` | sweep run, 1 min 22 s; `docs/phase2/Tyre_Validation_Graphs/ttc14_sweep.csv` |
+
+- **T-TC-02/03/04/05** pass on all 7 distinct garage tyres (28 tyre x load cases; 229 068 combined points). Peak slip, peak value and slope within 0.5 %; F_y odd to 1e-12; μ(F) linear to 1e-9; F_peak monotonic to the clamp; clamp flag set; combined force within max(μ_x, μ_y)·F_z to 1e-9.
+- **Expectation changed (logged per ADR-037), T-TC-03:** the report §6 criterion "F(κ = −1) = −r_x·μ_x·F_z within 1 %" was wrong. r_x is the asymptotic sliding ratio of the MF curve (κ → ∞), not its value at lock. The model gives 0.819–0.830·μ_x·F_z at κ = −1 with r_x = 0.8. The test now requires the locked force to lie between r_x·μ_x·F_z and the peak, with a monotonic fall from peak to lock. Consequence for RT-4 without ABS: the locked-wheel decel is ≈ 0.825·μ_x, not 0.8·μ_x.
+- **Expectation changed (logged per ADR-037), T-TC-10:** the 63 %-after-σ point is asserted within 1 percentage point for V ≤ 20 m/s; first-order convergence (dt/2, dt/4) is asserted at every speed. **Finding:** at 40 m/s with σ = 0.3 m the linearly implicit q′ update (V·dt/σ = 0.069) reaches 61.95 % instead of 63.21 %, 1.26 points low. That is first-order time-discretisation lag, not a wrong relaxation length. Proposal (not applied): an exact exponential update would remove it; simulation-engineer's call. Code change for testability only: the q′ update moved verbatim to `Tyres/TyreLag.StepQ`; all forces unchanged (T-TC-01 still exact).
+- **T-TC-06 (report only):** 65/48/37 % of F_y kept at α 5° with κ 0.10/0.15/0.20 (Cup and road defaults). The winter tyre is FLAGGED at κ 0.20 (30 %, edge of the 30–70 % band).
+- **T-TC-07/08/09:** these document that camber is not modelled (c_γ = p_γ = 0 on every tyre, so forces are identical at 0/−2.8/−3.8°) and that there is no pressure or temperature input.
+- **T-TC-11:** 7 distinct tyres. Equal keys give equal forces, and differing μ keys always give differing forces.
+- **T-TC-12 skidpad (new, `tools/scenarios/ttc12_skidpad.json`), calibration check (ADR-037 item 6), current DB:**
+  - road: 0.842 g, K_us 0.18 °/g, rim torque at 0.4 g −8.76 N·m.
+  - Cup: 0.850 g, K_us 0.23 °/g, −8.64 N·m.
+  - Both end at the front limit ("cannot hold radius").
+- **T-TC-13 stop (new, `ttc13_stop.json`):** road with ABS 39.86 m (equals RT-4); Cup without ABS 45.48 m.
+- **T-TC-14 sweep (road tyre, §3.2 ranges, one at a time):**
+  - a_y is most sensitive to μ_y0 (0.800–1.094 g), α_m (0.732–0.875 g, the largest relative effect after μ_y0), p_μy (0.799–0.879) and κ_m (0.839–0.866).
+  - Stop distance is set by μ_x0 (31.5–37.3 m over 1.08–1.34), then p_μx (38.7–40.4), κ_m (39.7–40.6) and r_x (39.7–40.0).
+  - K_us is most sensitive to α_m (−0.08 to +0.50 °/g) and r_y (0.10–0.25).
+  - σ has no measurable effect on these metrics.
+  - Caveat: the μ_y0 = 1.3 skidpad ended on the time limit (not at the tyre limit), so 1.094 g is a lower bound for that case.
+
 ## 2026-12-24: tyre calibration stage 1, F1 common reference load (ADR-037 P-1)
 | Command | Result |
 |---|---|

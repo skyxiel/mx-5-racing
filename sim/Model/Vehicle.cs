@@ -406,8 +406,7 @@ public sealed class Vehicle
         var qNew = new double[4];
         for (int i = 0; i < 4; i++)
         {
-            double sa = sp.TyreAt(i).RelaxationLengthLatM;
-            qNew[i] = (s.SlipQ[i] - dt * wk[i].Vcy / sa) / (1.0 + dt * Math.Abs(wk[i].Vcx) / sa);
+            qNew[i] = Tyres.TyreLag.StepQ(s.SlipQ[i], dt, wk[i].Vcx, wk[i].Vcy, sp.TyreAt(i).RelaxationLengthLatM);
             blk.DQ[i] = qNew[i] - s.SlipQ[i];
         }
 

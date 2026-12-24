@@ -1,0 +1,12 @@
+{
+  "name": "ttc12_skidpad",
+  "description": "T-TC-12 (Tyre_Calibration_Report §6.2, ADR-037): 200 ft (30.48 m radius) constant-radius skidpad, left circle, flat dry reference surface. Closed-loop test driver in sim/Headless/TyreManoeuvres.Skidpad: start 8 m/s, speed ramp 0.15 m/s^2 (PI throttle), feed-forward L/R plus radius and heading feedback on steer; lowest gear below 80 % of the rev limit at 1.6 g. Result: highest steady a_y = V r held 1 s inside +/-0.5 m radius error, understeer gradient over 0.1-0.5 g, rim torque at 0.4 g. Ends on radius error > 1.5 m, |beta| > 0.25 rad or 150 s. Both bases. CALIBRATION CHECK for the road car (RR-059 0.95 g), not validation (ADR-037 item 6). Not runnable by the open-loop RoadTestRunner; run by TyreCalibrationTests.TTC12_Skidpad.",
+  "driver": "TyreManoeuvres.Skidpad",
+  "radius_m": 30.48,
+  "start_speed_ms": 8,
+  "speed_ramp_ms2": 0.15,
+  "radius_tolerance_m": 0.5,
+  "hold_s": 1.0,
+  "max_s": 150,
+  "bases": ["road_nd2_club", "cup_2026"]
+}

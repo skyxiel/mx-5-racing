@@ -1,0 +1,8 @@
+{
+  "name": "ttc13_stop",
+  "description": "T-TC-13 (Tyre_Calibration_Report §6.2, ADR-037): 60-0 mph straight-line stop, brake pedal step to 1.0 with a 0.05 s ramp, clutch pedal down, ends at v < 0.1 m/s; gear lowest below 80 % rev limit. ABS per base (road on: idealised slip regulator, ADR-036.2 Stage D; Cup off). Same manoeuvre as RT-4 (rt4_road_60_0.json) apart from the gear. CALIBRATION CHECK for the road car (RR-059 112 ft), not validation (ADR-037 item 6). Run by TyreCalibrationTests.TTC13_Stop.",
+  "driver": "TyreManoeuvres.Stop",
+  "initial_speed_ms": 26.8224,
+  "brake_ramp_s": 0.05,
+  "bases": ["road_nd2_club", "cup_2026"]
+}
