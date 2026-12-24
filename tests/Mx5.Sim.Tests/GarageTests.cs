@@ -280,8 +280,9 @@ public class GarageTests(ITestOutputHelper output)
         var ballastOnly = G.Apply(G.DefaultSelection(Cup, GarageMode.Cup).With("ballast", "1"));
         Assert.Equal("MODIFIED · 0 estimates", ballastOnly.HudFlag);
         Assert.Equal("CUP SETUP", ballastOnly.Badge);
-        // Result status: a 0.92 ESTIMATED ratio on the ASSUMED dev-placeholder mu stays ASSUMED.
-        Assert.All(track.Changes.Where(c => c.Key.StartsWith("tyre.mu_")), c => Assert.Equal("ASSUMED", c.ResultStatus));
+        // Result status: the ESTIMATED chain ratio on the ESTIMATED fitted road root (ADR-037 P-3/P-4/P-7) is ESTIMATED.
+        // (Was ASSUMED while the root was the dev placeholder; changed 2026-12-24, TEST_RESULTS, ADR-037.)
+        Assert.All(track.Changes.Where(c => c.Key.StartsWith("tyre.mu_")), c => Assert.Equal("ESTIMATED", c.ResultStatus));
     }
 
     [Fact]

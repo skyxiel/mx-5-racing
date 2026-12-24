@@ -55,10 +55,16 @@
     },
     "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
   },
-  "caveat": "Base tyre. Its mu is a dev placeholder (ASSUMED 1.0) until calibration C1/C2 (ADR-027).",
+  "caveat": "Cup slick; mu = road root x 1.136 by the class chain (ADR-037 P-5): ESTIMATED low, never calibrated.",
   "metadata": {
     "mspn": "58304",
     "ref": "RR-003, RR-116",
-    "status_of_force_targets": "ASSUMED (dev placeholder)"
+    "status_of_force_targets": "ASSUMED (dev placeholder)",
+    "mu_chain": {
+      "ratio_to_root": 1.135951,
+      "root": "tyres.oe_road_summer",
+      "decision": "ADR-037 P-7",
+      "notes": "Cup base value = root x chain, stored in the Cup DB (P-5)"
+    }
   }
 }

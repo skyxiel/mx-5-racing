@@ -544,4 +544,38 @@ public class TyreCalibrationTests(ITestOutputHelper output)
             "Tyre_Validation_Graphs", "road_fit.csv");
         File.WriteAllLines(path, csv);
     }
+
+    // ------------------------------------------------------------------ T-TC-15: grip ordering (F2 chain) ------------
+
+    /// <summary>
+    /// T-TC-15 (ADR-037 F4): peak mu at the reference load must follow the evidence chain on BOTH bases:
+    /// Cup slick > R-compound > 200TW > OE road (winter below OE). A regression on the chain, not a tuning target: if it fails, the
+    /// cause is a chain/DB inconsistency, which is reported, never patched by a factor. Also checks that the Cup DB mu equals
+    /// road root x 1/(0.917 x 0.96) (P-5) and that a tyre gives the same mu on either base (F1/P-7).
+    /// </summary>
+    [Fact]
+    public void TTC15_GripOrdering()
+    {
+        double MuY(string label) => AllTyres().First(t => t.Label == label).Spec.MuY0;
+        double MuX(string label) => AllTyres().First(t => t.Label == label).Spec.MuX0;
+        string oe = "road_nd2_club/Open/default/front", cup = "cup_2026/Cup/default/front";
+        foreach (string b in new[] { "road_nd2_club", "cup_2026" })
+        {
+            string root = b == "cup_2026" ? cup : oe;
+            string r = $"{b}/Open/tyre=tyres.r_compound/front", t = $"{b}/Open/tyre=tyres.tw200/front";
+            output.WriteLine($"T-TC-15 {b}: mu_y Cup {MuY(cup):F4} > R {MuY(r):F4} > 200TW {MuY(t):F4} > OE {MuY(oe):F4}; " +
+                             $"mu_x Cup {MuX(cup):F4} > R {MuX(r):F4} > 200TW {MuX(t):F4} > OE {MuX(oe):F4}");
+            Assert.True(MuY(cup) > MuY(r) && MuY(r) > MuY(t) && MuY(t) > MuY(oe), $"{b}: mu_y order");
+            Assert.True(MuX(cup) > MuX(r) && MuX(r) > MuX(t) && MuX(t) > MuX(oe), $"{b}: mu_x order");
+        }
+        Assert.True(MuY("road_nd2_club/Open/tyre=tyres.winter_dry/front") < MuY(oe));
+        double f = 1 / (0.917 * 0.96);
+        Assert.Equal(MuY(oe) * f, MuY(cup), 9);
+        Assert.Equal(MuX(oe) * f, MuX(cup), 9);
+        foreach (string c in new[] { "r_compound", "tw200" })
+        {
+            Assert.Equal(MuY($"road_nd2_club/Open/tyre=tyres.{c}/front"), MuY($"cup_2026/Open/tyre=tyres.{c}/front"), 12);
+            Assert.Equal(MuX($"road_nd2_club/Open/tyre=tyres.{c}/front"), MuX($"cup_2026/Open/tyre=tyres.{c}/front"), 12);
+        }
+    }
 }

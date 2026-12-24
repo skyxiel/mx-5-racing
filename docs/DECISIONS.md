@@ -743,3 +743,17 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 - **Side effect found, not resolved:** the road feather-launch oscillation guard R-047-1 (HP rms < 0.25 rad/s) fails at the fitted μ_x: 0.357.
   - HP rms is non-monotonic in μ_x: 0.129 at 1.00, 0.095 at 1.10, 0.541 at 1.15, 0.357 at 1.196, 0.177 at 1.26, 0.043 at 1.34.
   - So its pass depended on the placeholder μ. Reported to the director; not tuned.
+
+**Addendum b (2026-12-24, stage 4: P-5, P-7; P-6 not met).**
+- **Cup μ (P-5):** μ_y0 = 1.1013 × 1.13595 = **1.2510** and μ_x0 = 1.1960 × 1.13595 = **1.3586**.
+  - Factor: M-03 1.0 (ASSUMED) × 1/0.917 (RR-110) × 1/0.96 (RR-111/112).
+  - ESTIMATED, confidence low; range root × 1.03–1.36. **Not calibrated.**
+- **Cup load sensitivity:** p_μx = p_μy = the road value (−0.0984), because RR-028 was not read, so P-6 does not apply.
+- **P-7:** `tyres.r_compound` and `tyres.tw200` now take `reference_base` road_nd2_club.
+  - Their μ ratio is the old ratio to the Cup slick × 1.13595, at full precision, so the research-note ratios to the slick still hold exactly (TGar6).
+  - The peak-slip ratios keep their values; both bases have α_m = κ_m = 0.1.
+  - `oe_road_summer` and `cup_slick_h` carry `metadata.mu_chain` (ratio to root 1.0 / 1.13595). An effect would break the "default component has no effects" rule.
+- **Result:** one tyre gives the same μ on both bases, and T-TC-15 holds on both: Cup > R > 200TW > OE > winter. This resolves the KL-041 grip inversion by evidence, not by a gain.
+- **Consequences:**
+  - The two tyre components' content changed, so their setup ids change and so does the road_track_day preset id (TMig1).
+  - Stock ids are unchanged: setup ids hash components plus schema/definition versions, not DB values.

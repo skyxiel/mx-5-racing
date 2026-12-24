@@ -24,35 +24,35 @@
   "excludes": [],
   "provides": [],
   "model_requirements": [],
-  "reference_base": "cup_2026",
+  "reference_base": "road_nd2_club",
   "effects": [
     {
       "key": "tyre.mu_y_peak_nominal",
       "op": "scale",
-      "value": 0.92,
+      "value": 1.0450745183569612,
       "range": [
-        0.78,
-        1.06
+        0.8861,
+        1.2041
       ],
       "unit": "none",
       "status": "ESTIMATED",
-      "ref": "RR-110, RR-111, RR-112, RR-113",
+      "ref": "RR-110, RR-111, RR-112, RR-113; ADR-037 P-7",
       "confidence": "low",
-      "notes": "Lateral peak mu ratio. Ratio to the Cup slick, chained: 4F 200TW/R-comp (1.04/1.09 g, 92.10/95.47 ft) x R-comp/slick (0.96). Uncertainty +/-10-15 %; the wider 15 % is used for the range. garage_tyres_and_mods.md §1.3."
+      "notes": "Lateral peak mu ratio. Ratio to the Cup slick, chained: 4F 200TW/R-comp (1.04/1.09 g, 92.10/95.47 ft) x R-comp/slick (0.96). Uncertainty +/-10-15 %; the wider 15 % is used for the range. garage_tyres_and_mods.md §1.3. [ADR-037 P-7: ratio now to the chain root (road OE tyre) = old ratio to the Cup slick 0.92 x chain factor 1.1360 (M-03 = 1.0 ASSUMED); range keeps the old relative width.]"
     },
     {
       "key": "tyre.mu_x_peak_nominal",
       "op": "scale",
-      "value": 0.93,
+      "value": 1.056434023991276,
       "range": [
-        0.79,
-        1.07
+        0.8974,
+        1.2154
       ],
       "unit": "none",
       "status": "ESTIMATED",
-      "ref": "RR-110, RR-111, RR-112, RR-113",
+      "ref": "RR-110, RR-111, RR-112, RR-113; ADR-037 P-7",
       "confidence": "low",
-      "notes": "Longitudinal peak mu ratio. Ratio to the Cup slick, chained: 4F 200TW/R-comp (1.04/1.09 g, 92.10/95.47 ft) x R-comp/slick (0.96). Uncertainty +/-10-15 %; the wider 15 % is used for the range. garage_tyres_and_mods.md §1.3."
+      "notes": "Longitudinal peak mu ratio. Ratio to the Cup slick, chained: 4F 200TW/R-comp (1.04/1.09 g, 92.10/95.47 ft) x R-comp/slick (0.96). Uncertainty +/-10-15 %; the wider 15 % is used for the range. garage_tyres_and_mods.md §1.3. [ADR-037 P-7: ratio now to the chain root (road OE tyre) = old ratio to the Cup slick 0.93 x chain factor 1.1360 (M-03 = 1.0 ASSUMED); range keeps the old relative width.]"
     },
     {
       "key": "tyre.slip_angle_at_peak",
@@ -66,7 +66,7 @@
       "status": "ESTIMATED",
       "ref": "RR-027",
       "confidence": "low",
-      "notes": "Brush theory: alpha_sl = atan(3 mu F_N / K_y), so peak slip scales with f_mu / f_K; f_K = 1 (stiffness not scaled, ASSUMED). garage_tyres_and_mods.md §1.4."
+      "notes": "Brush theory: alpha_sl = atan(3 mu F_N / K_y), so peak slip scales with f_mu / f_K; f_K = 1 (stiffness not scaled, ASSUMED). garage_tyres_and_mods.md §1.4. [ADR-037 P-7: reference base is now road_nd2_club; value unchanged because both bases have the same peak slip (0.1). Defined as the ratio to the Cup tyre's shape; revisit if F3 gives the Cup tyre its own.]"
     },
     {
       "key": "tyre.slip_ratio_at_peak",
@@ -80,7 +80,7 @@
       "status": "ESTIMATED",
       "ref": "RR-027",
       "confidence": "low",
-      "notes": "As slip_angle_at_peak, longitudinal. garage_tyres_and_mods.md §1.4."
+      "notes": "As slip_angle_at_peak, longitudinal. garage_tyres_and_mods.md §1.4. [ADR-037 P-7: reference base is now road_nd2_club; value unchanged because both bases have the same peak slip (0.1). Defined as the ratio to the Cup tyre's shape; revisit if F3 gives the Cup tyre its own.]"
     }
   ],
   "mass_items": [],
@@ -109,14 +109,15 @@
       "cup_2026": {
         "lateral_grip": "-",
         "longitudinal_grip": "-"
+      },
+      "road_nd2_club": {
+        "lateral_grip": "+",
+        "longitudinal_grip": "+"
       }
     },
-    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs).",
-    "direction_pending": {
-      "road_nd2_club": "Expected + grip vs the OE road tyre, but the road base tyre mu is a dev placeholder equal to the Cup slick until its vehicle-level fit (RR-059, ADR-033 item 4); not checkable until then (KNOWN_LIMITATIONS KL-052)."
-    }
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
   },
-  "caveat": "+/-10-15 % to the Cup tyre; brands inside the class differ by 1-3 % (RR-113), so one entry stands for the class. Road-base caveat as for the R-compound (KL-041).",
+  "caveat": "Absolute grip = road OE tyre (fitted, RR-059) x class chain (ADR-037 F2/P-7); ESTIMATED low. The order OE < 200TW < R-compound < Cup follows from the chain, not from a gain (T-TC-15).",
   "metadata": {
     "wet_ratio_vs_r_compound": "about 1.5-1.7 lateral (RR-110), stored, not used",
     "examples": "RE-71RS, A052, RT660+, Rival S 1.5"

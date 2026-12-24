@@ -50,9 +50,15 @@
     },
     "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
   },
-  "caveat": "Base tyre of the road car. Its mu is a dev placeholder until it is fitted at vehicle level to 0.95 g / 112 ft (RR-059); that fit needs its own ADR (ADR-033 item 4).",
+  "caveat": "Root tyre of the grip chain; mu fitted to RR-059 (0.95 g skidpad, 112 ft with idealised ABS), ADR-037.",
   "metadata": {
     "size": "205/45 R17 84W",
-    "ref": "RR-068, RR-132"
+    "ref": "RR-068, RR-132",
+    "mu_chain": {
+      "ratio_to_root": 1.0,
+      "root": "tyres.oe_road_summer",
+      "decision": "ADR-037 P-7",
+      "notes": "root of the F2 chain (fitted at vehicle level, P-3/P-4)"
+    }
   }
 }

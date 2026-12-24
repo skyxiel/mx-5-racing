@@ -44,6 +44,13 @@
         "date": "2026-12-24",
         "decision": "ADR-037 P-2",
         "summary": "Tyre force targets: `range` [lo, hi] (null = UNKNOWN / not independent) and `range_ref` added per Tyre_Calibration_Report §3 (ESTIMATED ranges, about the 2750 N reference load). No value changed."
+      },
+      {
+        "schema_version": "1.3.0",
+        "definition": "v1.2",
+        "date": "2026-12-24",
+        "decision": "ADR-037 P-5",
+        "summary": "Cup tyre mu_x/mu_y from the F2 chain: road root x 1.1360 (ESTIMATED low, never 'calibrated'); mu_load_sensitivity_x/y equal to the road tyre's (P-6 not met)."
       }
     ]
   },
@@ -1872,43 +1879,43 @@
         "notes": "Taken equal to the 30 psi scrutineering pressure."
       },
       "mu_x_peak_nominal": {
-        "value": 1.0000726744186046,
+        "value": 1.3585968738640495,
         "unit": "none",
-        "status": "ASSUMED",
-        "ref": null,
+        "status": "ESTIMATED",
+        "ref": "RR-059, RR-110, RR-111, RR-112; ADR-037",
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2752 N (this car's static corner load). Was 1.0.]",
+        "notes": "ADR-037 P-5 (F2 chain, ESTIMATED low, NOT calibrated): road OE root 1.196 (P-3/P-4 fit) x M-03 1.0 (ASSUMED, missing same-test link S001 class -> extreme summer) x 1/0.917 (extreme summer -> R-compound, RR-110) x 1/0.96 (R-compound -> slick, range 0.835-1.018, RR-111/112) = x1.1360. Chained range x1.03-1.36. M-03 can only raise it under its assumption. Replaced by option B (Cup logged data) if found. Was 1.00007 (ASSUMED placeholder).",
         "gap": "G-01",
         "range": [
-          1.0,
-          null
+          1.2319,
+          1.6266
         ],
-        "range_ref": "derived as mu_y0; >= mu_y0 likely by analogy with the road tyre (RR-059); upper end open"
+        "range_ref": "chain range (Tyre_Calibration_Report §4 F2): road root x 1.03-1.36"
       },
       "mu_y_peak_nominal": {
-        "value": 1.0000726744186046,
+        "value": 1.2510223555070883,
         "unit": "none",
-        "status": "ASSUMED",
-        "ref": null,
+        "status": "ESTIMATED",
+        "ref": "RR-059, RR-110, RR-111, RR-112; ADR-037",
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2752 N (this car's static corner load). Was 1.0.]",
+        "notes": "ADR-037 P-5 (F2 chain, ESTIMATED low, NOT calibrated): road OE root 1.1013 (P-3/P-4 fit) x M-03 1.0 (ASSUMED, missing same-test link S001 class -> extreme summer) x 1/0.917 (extreme summer -> R-compound, RR-110) x 1/0.96 (R-compound -> slick, range 0.835-1.018, RR-111/112) = x1.1360. Chained range x1.03-1.36. M-03 can only raise it under its assumption. Replaced by option B (Cup logged data) if found. Was 1.00007 (ASSUMED placeholder).",
         "gap": "G-01",
         "range": [
-          1.0,
-          1.4
+          1.1343,
+          1.4978
         ],
-        "range_ref": "derived: lower end ordering >= road OE (RR-059 bound); upper end R-compound 1.09 g (RR-110) / slick ratio 0.83 (RR-111/112)"
+        "range_ref": "chain range (Tyre_Calibration_Report §4 F2): road root x 1.03-1.36"
       },
       "mu_load_sensitivity_x": {
-        "value": -0.09992006394884094,
+        "value": -0.09842519685039368,
         "unit": "none",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2752 N (this car's static corner load). Was -0.1.]",
+        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2752 N (this car's static corner load). Was -0.1.] [ADR-037 item 4 / P-6 not met (RR-028 not read): equal to the road tyre's value (comparable assumptions, F3). Was -0.0999201.]",
         "gap": "G-01",
         "range": [
           -0.15,
@@ -1917,13 +1924,13 @@
         "range_ref": "RR-180 pp.38, 50 (mu 'depends very little' on load); judgement band (Tyre_Calibration_Report §3)"
       },
       "mu_load_sensitivity_y": {
-        "value": -0.09992006394884094,
+        "value": -0.09842519685039368,
         "unit": "none",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2752 N (this car's static corner load). Was -0.1.]",
+        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2752 N (this car's static corner load). Was -0.1.] [ADR-037 item 4 / P-6 not met (RR-028 not read): equal to the road tyre's value (comparable assumptions, F3). Was -0.0999201.]",
         "gap": "G-01",
         "range": [
           -0.25,

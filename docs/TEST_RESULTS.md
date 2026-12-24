@@ -3,6 +3,26 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-24: tyre calibration stage 4, Cup chain and garage re-reference (ADR-037 P-5, P-7, addendum b)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` | **216 tests: 212 pass, 4 FAIL**: known T-NUM-11, T-NUM-9 slow full lock, CT-2; R-047-1 (stage 3 finding, still open) |
+
+- **T-TC-15 (new) PASS:**
+  - μ_y Cup 1.2510 > R 1.2010 > 200TW 1.1509 > OE 1.1013 on both bases; μ_x 1.3586 > 1.3043 > 1.2635 > 1.1960; winter below OE.
+  - The ordering comes from the chain; no factor was adjusted.
+- **Cup outputs (behaviour change):**
+  - Quasi-steady skidpad 1.062 g; fast-ramp run 1.042 g, K_us 0.08 °/g (was 0.23), rim torque at 0.4 g −8.71 N·m (was −8.64).
+  - 60-0 without ABS 33.82 m (was 45.48 m).
+  - CT-1 best 0-60 6.492 s (was 6.500 s); CT-2 67.90 m/s (unchanged, known failure).
+- **Expectations changed (logged per ADR-037):**
+  - **TyreDrivetrainTests.PureSlipPeakSitsAtTarget:** the peak target is now μ0·F_N0 (it was written as F_N0 while μ0 was the 1.0 placeholder). Peak position and r unchanged.
+  - **UpshiftOpensPathForShiftTimeThenEngages:** the clutch must lock within 0.05 s (ASSUMED bound) after the shift path closes, instead of at once. With the Cup μ_x 1.359 it slips 7 ticks (0.029 s) first; at μ_x ≤ 1.2 it still locks at once. A grippier tyre holds wheel speed during engagement.
+  - **TGar8:** the result status of the track-tyre μ is ESTIMATED (was ASSUMED; the root is now fitted).
+  - **TMig1:** setup ids of the R-compound and 200TW builds (both bases) and of preset road_track_day change, because component content changed (P-7). The other 44 ids are unchanged.
+- **T-TC-01 golden re-recorded** after the deliberate Cup μ change (regression lock).
+- **Presets and saved setups:** all four presets load; fixture vs migrated build 0 differ, saved → build → car 0 differ (TGar10/TMig).
+
 ## 2026-12-24: tyre calibration stage 3, road tyre fit (ADR-037 P-2..P-4, addendum a)
 | Command | Result |
 |---|---|

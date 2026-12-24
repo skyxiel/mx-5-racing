@@ -361,7 +361,10 @@ public class ModificationTests(ITestOutputHelper output)
             if (oldId == newId) same++; else changed.Add("preset " + pid);
         }
         output.WriteLine($"{same} ids unchanged; changed: [{string.Join(", ", changed)}]");
-        Assert.Equal(["road_nd2_club roof=rf"], changed);
+        // ADR-037 P-7 (2026-12-24, TEST_RESULTS): the R-compound and 200TW components changed content (reference base and mu
+        // ratios), so their ids and the road_track_day preset id change by design. Every other id is unchanged.
+        Assert.Equal(["cup_2026 tyre=r_compound", "cup_2026 tyre=tw200", "preset road_track_day", "road_nd2_club roof=rf",
+                      "road_nd2_club tyre=r_compound", "road_nd2_club tyre=tw200"], changed.Order(StringComparer.Ordinal).ToArray());
     }
 
     [Fact]

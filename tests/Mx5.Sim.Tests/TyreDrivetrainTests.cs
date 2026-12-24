@@ -29,10 +29,12 @@ public class TyreDrivetrainTests(ITestOutputHelper output)
             if (f > best) { best = f; bestS = s; }
         }
         double fInf = t.PureForce(Fn0, 1e4, lateral);
-        output.WriteLine($"{(lateral ? "lateral" : "longitudinal")} at F_N0 = {Fn0} N: peak {best:F2} N (target mu F_N = {Fn0:F2}) at s = {bestS:F5} (target {sm:F5}); F(large slip)/D = {fInf / Fn0:F4} (target r = 0.8)");
+        // Peak = mu0 F_N0 (was written as F_N0 while mu0 was the 1.0 placeholder; ADR-037 P-5, TEST_RESULTS 2026-12-24).
+        double d = (lateral ? TestCar.Spec.Tyre.MuY0 : TestCar.Spec.Tyre.MuX0) * Fn0;
+        output.WriteLine($"{(lateral ? "lateral" : "longitudinal")} at F_N0 = {Fn0} N: peak {best:F2} N (target mu F_N = {d:F2}) at s = {bestS:F5} (target {sm:F5}); F(large slip)/D = {fInf / d:F4} (target r = 0.8)");
         Assert.Equal(sm, bestS, 3);
-        Assert.Equal(Fn0, best, 0);
-        Assert.Equal(0.8, fInf / Fn0, 2);
+        Assert.Equal(d, best, 0);
+        Assert.Equal(0.8, fInf / d, 2);
     }
 
     [Fact]
@@ -159,7 +161,14 @@ public class TyreDrivetrainTests(ITestOutputHelper output)
         output.WriteLine($"2->3 at {before * Units.RadSToRpm:F0} rpm: gear {v.State.Gear}, path open for about {ticksOpen + 1} ticks ({(ticksOpen + 1) / 240.0:F3} s, spec 0.060 s); after engagement w_e = {v.State.EngineSpeed * Units.RadSToRpm:F0} rpm, N3*Omega_m = {n3 * om * Units.RadSToRpm:F0} rpm, clutch stuck {v.State.ClutchStuck}");
         Assert.Equal(3, v.State.Gear);
         Assert.InRange((ticksOpen + 1) / 240.0, 0.055, 0.067);
+        // The clutch must lock within 0.05 s (ASSUMED bound) of the path closing. With the chained Cup mu_x 1.359 (ADR-037 P-5) the
+        // grippier tyre holds wheel speed and the engagement slips 7 ticks (0.029 s) before locking; at mu_x <= 1.2 it locked at
+        // once. Expectation changed 2026-12-24 (TEST_RESULTS, ADR-037).
+        int lockTicks = 0;
+        while (!v.State.ClutchStuck && lockTicks < 12) { v.Tick(new DriverInputs { Throttle = 1 }); lockTicks++; }
+        output.WriteLine($"clutch locked {lockTicks} ticks ({lockTicks / 240.0:F3} s) after the path closed");
         Assert.True(v.State.ClutchStuck);
+        om = 0.5 * (v.State.WheelSpin[2] + v.State.WheelSpin[3]);
         Assert.Equal(n3 * om, v.State.EngineSpeed, 6);
     }
 
