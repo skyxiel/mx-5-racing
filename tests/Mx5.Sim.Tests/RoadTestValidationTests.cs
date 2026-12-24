@@ -147,7 +147,7 @@ public class RoadTestValidationTests(ITestOutputHelper output)
         var b = res.Best;
         double t = b.TimeToSpeedWithRollout(V60, Rollout);
         var hc = HandCalc(Spec("road_nd2_club"));
-        output.WriteLine($"RT-2 (REPORT ONLY, road tyre mu uncalibrated): best {b.Label}: 0-60 {t:F3} s with rollout ({b.TimeToSpeed(V60):F3} s without) vs 5.4-5.9 s (nominal 5.7, A1, with rollout ASSUMED); " +
+        output.WriteLine($"RT-2 (REPORT ONLY; road tyre mu fitted to RR-059 skidpad/braking, ADR-037): best {b.Label}: 0-60 {t:F3} s with rollout ({b.TimeToSpeed(V60):F3} s without) vs 5.4-5.9 s (nominal 5.7, A1, with rollout ASSUMED); " +
             $"would be stage 1a {(InBand(t, 5.4, 5.9, 0.10) ? "inside" : "outside")} ±10 %; M2 same inputs at {b.LaunchRpm?.ToString("F0") ?? "-"} rpm: {(b.LaunchRpm.HasValue ? hc.Run(b.LaunchRpm.Value, 15).TimeToSpeed(V60).ToString("F3") : "n/a")} s (no rollout)");
         Assert.True(double.IsFinite(t), "RT-2: did not reach 60 mph");
     }
@@ -160,7 +160,7 @@ public class RoadTestValidationTests(ITestOutputHelper output)
         var sc = LoadScenario("rt4_road_60_0.json");
         var r = RoadTestRunner.Run(sc, sc.RoadTest!, TestCar.Make(Spec("road_nd2_club")), null);
         double dist = r.FinalX, ft = dist / 0.3048;
-        output.WriteLine($"RT-4 (REPORT ONLY: road tyre mu ASSUMED, ABS = idealised slip regulator, ADR-036.2 stage D): 60-0 mph {dist:F2} m ({ft:F0} ft) in {r.FinalT:F2} s, final v {r.FinalSpeed:F3} m/s; reference 34.1 m (112 ft, B1); ratio {dist / 34.1:F3}");
+        output.WriteLine($"RT-4 (CALIBRATION CHECK, not validation: road mu_x0 fitted to this target with the idealised ABS, ADR-037; ABS ADR-036.2 stage D): 60-0 mph {dist:F2} m ({ft:F0} ft) in {r.FinalT:F2} s, final v {r.FinalSpeed:F3} m/s; reference 34.1 m (112 ft, B1); ratio {dist / 34.1:F3}");
         Assert.True(r.FinalSpeed < 0.1 && double.IsFinite(dist), "RT-4: did not stop");
     }
     // ------------------------------------------------------------------ standing-start diagnosis

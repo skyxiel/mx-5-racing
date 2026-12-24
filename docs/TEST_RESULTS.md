@@ -3,6 +3,34 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-24: tyre calibration stage 3, road tyre fit (ADR-037 P-2..P-4, addendum a)
+| Command | Result |
+|---|---|
+| `MX5_TTC_FIT=1 dotnet test --filter TTC_FitRoadTyre` | 23 min; `road_fit.csv`; all 8 fit cases converged, none on a bound |
+| `dotnet test tests/Mx5.Sim.Tests` | **215 tests: 211 pass, 4 FAIL**: known T-NUM-11, T-NUM-9 slow full lock, CT-2; **new: R-047-1** (see below) |
+
+- **Behaviour change:** road μ_y0 1.0014 → 1.1013 and μ_x0 1.0014 → 1.1960. The Cup car is unchanged.
+- **Calibration checks (not validation, ADR-037 item 6):**
+  - Quasi-steady skidpad 0.8724 → 0.9500 g (target 0.95).
+  - RT-4 / T-TC-13: 39.86 → 34.14 m (target 34.14 m).
+  - Asserted ±0.01 g and ±0.3 m.
+- **Pins moved (logged):**
+  - R-BRK-3 (ABS off): 45.78 → 38.92 m, new pin 38.87–38.97.
+  - `Brk_60_0_Matrix_ReportOnly` base case: 39.86 → 34.14 m, new pin 34.09–34.19.
+  - R-BRK-2 still holds: ABS 34.14 m vs ideal limiter 33.28 m (+2.6 %, bound +5 %).
+  - R-BRK-4: 32 substeps 34.13 m.
+- **T-TC-01 golden re-recorded** (MX5_WRITE_TYRE_GOLDEN=1) after the deliberate μ change. T-TC-01 is now a regression lock of the calibrated tyre set. The F1 neutrality proof stands at commit 776d9b1; T-TC-01b still proves the algebra.
+- **T-TC-12** fast-ramp run (K_us, rim torque): road 0.927 g, K_us 0.11 °/g (was 0.18), rim torque at 0.4 g −8.79 N·m (was −8.76).
+- **Other road outputs:**
+  - RT-1 trap 102.94 mph; RT-3 ET 13.943 s.
+  - RT-2 0-60 5.756 s with rollout (best hold 3000 rpm).
+  - Not yet compared with the pre-fit run. Comparison in the final report.
+- **NEW FAILURE R-047-1** (`LowSpeedStabilityTests.R047_1_Replication_NoSustainedOscillation`, road feather launch, lagged-slip driver K = 10): HP rms 0.357 rad/s, bound 0.25; 0 backward spins.
+  - μ_x alone causes it; μ_y alone gives 0.088.
+  - HP rms against μ_x0, with μ_y0 = 1.10: 1.00 0.129 · 1.10 0.095 · 1.15 0.541 · 1.18 0.413 · 1.196 0.357 · 1.22 0.299 · 1.26 0.177 · 1.34 0.043.
+  - The guard's earlier pass was not robust to μ. It is a KL-047 low-speed driver/tyre interaction, not a fit error.
+  - Not tuned, not skipped: decision for the director (KL-047 owner).
+
 ## 2026-12-24: tyre calibration stage 2, tests T-TC-02..14 (ADR-037)
 | Command | Result |
 |---|---|

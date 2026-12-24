@@ -723,3 +723,23 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 7. The Cup tyre is ESTIMATED (low) and is never described as calibrated.
 
 **Status.** Accepted.
+
+**Addendum a (2026-12-24, stage 3 calibration record, road OE tyre; P-2..P-4 applied by technical-researcher under this ADR).**
+- P-2: every MX5-T1 force target in both DBs has `range` [lo, hi] (null = UNKNOWN or not independent) and `range_ref`. No value changed.
+- Fit (C2): `TyreCalibrationTests.TTC_FitRoadTyre` (`MX5_TTC_FIT=1`), output `docs/phase2/Tyre_Validation_Graphs/road_fit.csv`.
+  - μ_y0 and μ_x0 are solved jointly in two Gauss-Seidel passes against the quasi-steady 200 ft skidpad (0.95 g) and the 60-0 stop with the idealised ABS (112 ft = 34.14 m), both RR-059.
+  - Stored at the current load sensitivities (p ≈ −0.098; no p change approved): **μ_y0 = 1.1013, μ_x0 = 1.1960** at 2750 N. ESTIMATED, confidence medium.
+  - Residuals: −0.0001 g, +0.003 m.
+- Bands, in the DB `range`:
+  - μ_y0 1.058–1.196 over p_μy −0.05…−0.20.
+  - μ_x0 1.159–1.337: p_μx 0…−0.15 moves it 1.159–1.221; the ABS target fraction 0.6…1.0 moves it 1.164–1.337.
+  - So the μ_x value is conditional on the idealised ABS (target 0.8 κ_m). A less efficient real ABS means a higher true μ_x.
+  - No case ended on a search bound.
+- Correlation (Jacobian at the stored point): d a_y/dμ_y0 0.852 g, d a_y/dμ_x0 −0.045 g, d stop/dμ_y0 0.00 m, d stop/dμ_x0 −22.1 m. The two parameters are nearly decoupled.
+  - μ_y0 is strongly correlated with p_μy (13 % across its range) and with α_m (T-TC-14).
+  - These cannot be separated with one steady skidpad number.
+- Measurement note: the skidpad must be quasi-steady. A 0.15 m/s² speed ramp reads 0.018 g low; 0.025 m/s² is within 0.001 g of 0.006 m/s².
+- RT-4 and the T-TC-12 skidpad are calibration checks from now on (labels changed). They no longer count as validation.
+- **Side effect found, not resolved:** the road feather-launch oscillation guard R-047-1 (HP rms < 0.25 rad/s) fails at the fitted μ_x: 0.357.
+  - HP rms is non-monotonic in μ_x: 0.129 at 1.00, 0.095 at 1.10, 0.541 at 1.15, 0.357 at 1.196, 0.177 at 1.26, 0.043 at 1.34.
+  - So its pass depended on the placeholder μ. Reported to the director; not tuned.

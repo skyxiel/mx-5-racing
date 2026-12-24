@@ -1189,22 +1189,32 @@
         "notes": "Mazda door-placard pressure not read; 30 psi reused from the Cup base. Used only for contact-patch length -> trail."
       },
       "mu_x_peak_nominal": {
-        "value": 1.0014336917562725,
+        "value": 1.196,
         "unit": "none",
-        "status": "ASSUMED",
-        "ref": null,
+        "status": "ESTIMATED",
+        "ref": "RR-059; ADR-037",
         "url": null,
-        "confidence": "low",
-        "notes": "Dev placeholder equal to the Cup base. The OE road summer tyre is to be fitted at vehicle level to 0.95 g avg lateral and 112 ft (34.1 m) 60-0 (RR-059); that calibration needs its own ADR after a validation run (ADR-033 item 4). [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was 1.0.]"
+        "confidence": "medium",
+        "notes": "ADR-037 P-4 (calibrated at vehicle level, ESTIMATED): Fit: quasi-steady 200 ft skidpad (T-TC-12, ramp 0.025 m/s^2) to 0.95 g and 60-0 mph with the IDEALISED ABS (T-TC-13, target slip 0.8 kappa_m) to 112 ft, jointly (RR-059, MotorTrend 2019 Club, one test). Residuals a_y -0.0001 g, stop 0.003 m. Band = range over p_muy -0.05..-0.20, p_mux 0..-0.15, ABS target fraction 0.6..1.0 (road_fit.csv). It is a calibration to the car as modelled (LLTD, aero, brake balance, ABS): a model error elsewhere moves it. RT-4 and the skidpad are calibration checks now, not validation (ADR-037 item 6). Depends on the idealised ABS efficiency: at target fraction 0.6 it rises to the top of the band. Correlates with p_mux and kappa_m; independent of mu_y0. Was 1.00143 (ASSUMED placeholder).",
+        "range": [
+          1.1589,
+          1.3366
+        ],
+        "range_ref": "C2 fit band (road_fit.csv): p_mu and ABS-efficiency dependence"
       },
       "mu_y_peak_nominal": {
-        "value": 1.0014336917562725,
+        "value": 1.1013,
         "unit": "none",
-        "status": "ASSUMED",
-        "ref": null,
+        "status": "ESTIMATED",
+        "ref": "RR-059; ADR-037",
         "url": null,
-        "confidence": "low",
-        "notes": "Dev placeholder equal to the Cup base. The OE road summer tyre is to be fitted at vehicle level to 0.95 g avg lateral and 112 ft (34.1 m) 60-0 (RR-059); that calibration needs its own ADR after a validation run (ADR-033 item 4). [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was 1.0.]"
+        "confidence": "medium",
+        "notes": "ADR-037 P-3 (calibrated at vehicle level, ESTIMATED): Fit: quasi-steady 200 ft skidpad (T-TC-12, ramp 0.025 m/s^2) to 0.95 g and 60-0 mph with the IDEALISED ABS (T-TC-13, target slip 0.8 kappa_m) to 112 ft, jointly (RR-059, MotorTrend 2019 Club, one test). Residuals a_y -0.0001 g, stop 0.003 m. Band = range over p_muy -0.05..-0.20, p_mux 0..-0.15, ABS target fraction 0.6..1.0 (road_fit.csv). It is a calibration to the car as modelled (LLTD, aero, brake balance, ABS): a model error elsewhere moves it. RT-4 and the skidpad are calibration checks now, not validation (ADR-037 item 6). Correlates with p_muy (strongest), alpha_m and the LLTD; weakly with mu_x0. Was 1.00143 (ASSUMED placeholder).",
+        "range": [
+          1.058,
+          1.1957
+        ],
+        "range_ref": "C2 fit band (road_fit.csv): p_mu and ABS-efficiency dependence"
       },
       "mu_load_sensitivity_x": {
         "value": -0.09842519685039368,
@@ -1213,7 +1223,12 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was -0.1.]"
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was -0.1.]",
+        "range": [
+          -0.15,
+          0.0
+        ],
+        "range_ref": "RR-180 pp.38, 50 (mu 'depends very little' on load); judgement band (Tyre_Calibration_Report §3)"
       },
       "mu_load_sensitivity_y": {
         "value": -0.09842519685039368,
@@ -1222,7 +1237,12 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was -0.1.]"
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was -0.1.]",
+        "range": [
+          -0.2,
+          -0.05
+        ],
+        "range_ref": "RR-180 (road tyres load-sensitive too); judgement band (Tyre_Calibration_Report §3)"
       },
       "slip_stiffness_x_normalised": {
         "value": 20,
@@ -1231,7 +1251,9 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "range": null,
+        "range_ref": "not independent: tied to mu_x0 and kappa_m (brush theory); RR-180 p.53"
       },
       "cornering_stiffness_y_normalised": {
         "value": 20.29090909090909,
@@ -1240,7 +1262,9 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was 20.]"
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was 20.]",
+        "range": null,
+        "range_ref": "not independent: tied to mu_y0 and alpha_m (alpha_sl = atan(3 mu F/K_y)); RR-180 p.53"
       },
       "load_at_max_cornering_stiffness_factor": {
         "value": 2.0290909090909093,
@@ -1249,7 +1273,9 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was 2.0.]"
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was 2.0.]",
+        "range": null,
+        "range_ref": "UNKNOWN (MF default form); no evidence"
       },
       "slip_stiffness_x_load_factor": {
         "value": 0,
@@ -1258,7 +1284,9 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "range": null,
+        "range_ref": "UNKNOWN; no evidence"
       },
       "slip_ratio_at_peak": {
         "value": 0.1,
@@ -1267,7 +1295,12 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "range": [
+          0.05,
+          0.15
+        ],
+        "range_ref": "RR-180 p.39 (car tyres 5-15 %)"
       },
       "slip_angle_at_peak": {
         "value": 0.1,
@@ -1276,7 +1309,12 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "range": [
+          0.07,
+          0.17
+        ],
+        "range_ref": "RR-180 p.50; RR-183 (production tyres 6-10 deg)"
       },
       "sliding_ratio_x": {
         "value": 0.8,
@@ -1285,7 +1323,12 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "range": [
+          0.6,
+          0.9
+        ],
+        "range_ref": "RR-180 p.43 (heating lowers sliding mu); judgement band (Tyre_Calibration_Report §3)"
       },
       "sliding_ratio_y": {
         "value": 0.8,
@@ -1294,7 +1337,12 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "range": [
+          0.6,
+          0.9
+        ],
+        "range_ref": "RR-180 p.43; judgement band (Tyre_Calibration_Report §3)"
       },
       "camber_mu_loss": {
         "value": 0,
@@ -1303,7 +1351,9 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. Camber ignored in v1 (true value UNKNOWN)."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. Camber ignored in v1 (true value UNKNOWN).",
+        "range": null,
+        "range_ref": "UNKNOWN (camber known to matter, RR-004 camber table); not modelled (ADR-034 item 5)"
       },
       "camber_stiffness": {
         "value": 0,
@@ -1312,7 +1362,9 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. Camber ignored in v1 (true value UNKNOWN)."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. Camber ignored in v1 (true value UNKNOWN).",
+        "range": null,
+        "range_ref": "UNKNOWN; not modelled (ADR-034 item 5)"
       },
       "relaxation_length_long": {
         "value": 0.3,
@@ -1321,7 +1373,12 @@
         "ref": "RR-027, RR-022",
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Rule of thumb sigma ~ wheel radius (passenger tyres; race tyres likely shorter). Via RR-022 until the RR-027 page is cited."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Rule of thumb sigma ~ wheel radius (passenger tyres; race tyres likely shorter). Via RR-022 until the RR-027 page is cited.",
+        "range": [
+          0.12,
+          0.45
+        ],
+        "range_ref": "RR-022; racing shorter; judgement band (Tyre_Calibration_Report §3)"
       },
       "relaxation_length_lat": {
         "value": 0.3,
@@ -1330,7 +1387,12 @@
         "ref": "RR-027, RR-022",
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. As above."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. As above.",
+        "range": [
+          0.12,
+          0.45
+        ],
+        "range_ref": "RR-022; racing shorter; judgement band (Tyre_Calibration_Report §3)"
       },
       "low_speed_blend_speed": {
         "value": 3,
@@ -1375,7 +1437,12 @@
         "ref": "RR-100, RR-029",
         "url": "https://en.wikipedia.org/wiki/Rolling_resistance",
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. RR-100 'ordinary car tyres on concrete 0.010-0.015' applies directly to a road tyre. f_r 0.012 kept."
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. RR-100 'ordinary car tyres on concrete 0.010-0.015' applies directly to a road tyre. f_r 0.012 kept.",
+        "range": [
+          0.01,
+          0.02
+        ],
+        "range_ref": "RR-100, RR-180 p.43"
       },
       "vertical_stiffness": {
         "value": null,

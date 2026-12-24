@@ -383,10 +383,16 @@ public class TyreCalibrationTests(ITestOutputHelper output)
     [InlineData("cup_2026")]
     public void TTC12_Skidpad(string baseId)
     {
-        var r = TyreManoeuvres.Skidpad(RoadTestSuite.SpecFor(baseId), TestCar.Settings);
-        output.WriteLine("T-TC-12 " + SkidLine(baseId, r));
+        var spec = RoadTestSuite.SpecFor(baseId);
+        var r = TyreManoeuvres.Skidpad(spec, TestCar.Settings);
+        output.WriteLine("T-TC-12 " + SkidLine(baseId, r) + " (0.15 m/s^2 ramp: K_us and rim torque)");
         Assert.InRange(r.MaxSteadyLatAccelG, 0.6, 1.6);
         Assert.False(double.IsNaN(r.UndersteerGradientRadPerG));
+        var q = SlowSkidpad(spec);
+        output.WriteLine($"T-TC-12 {baseId}: quasi-steady a_y max {q.MaxSteadyLatAccelG:F4} g (ramp 0.025 m/s^2), end: {q.EndReason}");
+        // Calibration check (ADR-037 item 6): the road tyre is fitted to RR-059 0.95 g with this manoeuvre; it guards the fit
+        // against later model changes. It is NOT validation. Cup: no target (no Cup vehicle-level data, report only).
+        if (baseId == "road_nd2_club") Assert.InRange(q.MaxSteadyLatAccelG, 0.94, 0.96);
     }
 
     /// <summary>T-TC-13 (tools/scenarios/ttc13_stop.json): 60-0 mph full brake, clutch down; ABS per base (road on, Cup off).</summary>
@@ -398,6 +404,8 @@ public class TyreCalibrationTests(ITestOutputHelper output)
         var r = TyreManoeuvres.Stop(RoadTestSuite.SpecFor(baseId), TestCar.Settings);
         output.WriteLine($"T-TC-13 {baseId}: 60-0 mph {r.DistanceM:F2} m ({r.DistanceM / 0.3048:F1} ft), mean {r.MeanDecelG:F3} g, {r.TimeS:F2} s, ABS {(r.AbsActive ? "on" : "off")}");
         Assert.InRange(r.DistanceM, 25, 60);
+        // Calibration check (ADR-037 item 6): road fitted to RR-059 112 ft (34.14 m) with the idealised ABS. Not validation.
+        if (baseId == "road_nd2_club") Assert.InRange(r.DistanceM, StopTargetM - 0.3, StopTargetM + 0.3);
     }
 
     internal static CarSpec WithTyre(CarSpec s, Func<TyreSpec, TyreSpec> f) =>
@@ -475,65 +483,63 @@ public class TyreCalibrationTests(ITestOutputHelper output)
         return (0.5 * (lo + hi), "");
     }
 
+    /// <summary>Quasi-steady skidpad used by the fit: start 13 m/s, ramp 0.025 m/s^2 (within 0.001 g of a 0.006 m/s^2 ramp; the
+    /// default 0.15 m/s^2 ramp reads about 0.018 g low, TEST_RESULTS 2026-12-24).</summary>
+    internal static TyreManoeuvres.SkidpadResult SlowSkidpad(CarSpec s) => TyreManoeuvres.Skidpad(s, TestCar.Settings, startMs: 13, rampMs2: 0.025, maxS: 400);
+
     /// <summary>
-    /// Stage 3 (ADR-037 C2): road tyre mu_y0 from the 0.95 g skidpad and mu_x0 from the 112 ft stop with ABS, as bands over
-    /// p_muy, p_mux (report §3.2 ranges) and the ABS target slip fraction (idealised ABS efficiency). Both axles share the tyre.
-    /// Slow; runs with MX5_TTC_FIT=1 and writes docs/phase2/Tyre_Validation_Graphs/road_fit.csv.
+    /// Stage 3 (ADR-037 C2): road tyre mu_y0 from the 0.95 g skidpad and mu_x0 from the 112 ft stop with ABS, jointly (Gauss-Seidel,
+    /// 2 passes), as bands over p_muy, p_mux (report §3.2 ranges) and the ABS target slip fraction (idealised ABS efficiency).
+    /// Both axles share the tyre. Slow; runs with MX5_TTC_FIT=1 and writes docs/phase2/Tyre_Validation_Graphs/road_fit.csv.
     /// </summary>
     [Fact]
     public void TTC_FitRoadTyre()
     {
         if (Environment.GetEnvironmentVariable("MX5_TTC_FIT") != "1") { output.WriteLine("road fit skipped (set MX5_TTC_FIT=1)"); return; }
         var b = RoadTestSuite.SpecFor("road_nd2_club");
-        double Ay(CarSpec s)
-        {
-            var r = TyreManoeuvres.Skidpad(s, TestCar.Settings);
-            if (r.EndReason == "time") output.WriteLine($"  note: skidpad ended on time at a_y {r.MaxSteadyLatAccelG:F3} g (limit not reached; power or driver limited)");
-            return r.MaxSteadyLatAccelG;
-        }
+        string lastEnd = "";
+        double Ay(CarSpec s) { var r = SlowSkidpad(s); lastEnd = r.EndReason; return r.MaxSteadyLatAccelG; }
         double Dist(CarSpec s) => TyreManoeuvres.Stop(s, TestCar.Settings).DistanceM;
-        var csv = new List<string> { "case,p_muy,p_mux,abs_fraction,mu_y0,mu_x0,ay_g,stop_m,note" };
-        void Row(string c, double py, double px, double af, double my, double mx, double ay, double d, string note)
+        var csv = new List<string> { "case,p_muy,p_mux,abs_fraction,mu_y0,mu_x0,ay_g,stop_m,res_ay_g,res_stop_m,skid_end,note" };
+        void Row(string c, double py, double px, double af, double my, double mx, double ay, double d, string end, string note)
         {
-            csv.Add(FormattableString.Invariant($"{c},{py},{px},{af},{my:F4},{mx:F4},{ay:F4},{d:F3},\"{note}\""));
+            csv.Add(FormattableString.Invariant($"{c},{py:G6},{px:G6},{af},{my:F4},{mx:F4},{ay:F4},{d:F3},{ay - SkidTargetG:F4},{d - StopTargetM:F3},\"{end}\",\"{note}\""));
             output.WriteLine(csv[^1]);
         }
-        Row("current", b.Tyre.MuLoadSensY, b.Tyre.MuLoadSensX, b.AbsTargetSlipFraction, b.Tyre.MuY0, b.Tyre.MuX0, Ay(b), Dist(b), "before fit");
-        double mx0 = 1.20; // provisional mu_x0 for the mu_y solve (inside the §5 bound); refined below
-        foreach (double py in new[] { -0.05, -0.125, -0.20 })
+        double pCur = b.Tyre.MuLoadSensY, pCurX = b.Tyre.MuLoadSensX;
+        Row("current", pCur, pCurX, b.AbsTargetSlipFraction, b.Tyre.MuY0, b.Tyre.MuX0, Ay(b), Dist(b), lastEnd, "before fit");
+        var cases = new List<(string C, double Py, double Px, double Af)>
         {
-            var sy = WithTyre(b, t => t with { MuLoadSensY = py, MuX0 = mx0 });
-            var (my, ny) = Solve(m => Ay(WithTyre(sy, t => t with { MuY0 = m })), SkidTargetG, 0.85, 1.6, 0.002);
-            double myUse = double.IsNaN(my) ? b.Tyre.MuY0 : my;
-            foreach (double px in new[] { 0.0, -0.075, -0.15 })
-                foreach (double af in new[] { 0.6, 0.8, 1.0 })
-                {
-                    if (py != -0.125 && (px != -0.075 || af != 0.8)) continue; // full ABS/p_mux grid at mid p_muy only
-                    var sx = WithTyre(b, t => t with { MuLoadSensY = py, MuY0 = myUse, MuLoadSensX = px }) with { AbsTargetSlipFraction = af };
-                    var (mx, nx) = Solve(m => Dist(WithTyre(sx, t => t with { MuX0 = m })), StopTargetM, 0.9, 1.8, 0.002);
-                    double ay = double.NaN, d = double.NaN;
-                    if (!double.IsNaN(mx))
-                    {
-                        var fin = WithTyre(sx, t => t with { MuX0 = mx });
-                        ay = Ay(fin); d = Dist(fin);
-                    }
-                    Row("fit", py, px, af, my, mx, ay, d, (ny + " " + nx).Trim());
-                }
-        }
-        // Sensitivity (Jacobian) at the mid case: d(ay, stop)/d(mu_y0, mu_x0), for the parameter-correlation statement.
-        var mid = csv.Select(l => l.Split(',')).FirstOrDefault(c => c[0] == "fit" && c[1] == "-0.125" && c[2] == "-0.075" && c[3] == "0.8");
-        if (mid != null && double.TryParse(mid[4], System.Globalization.CultureInfo.InvariantCulture, out double myM)
-            && double.TryParse(mid[5], System.Globalization.CultureInfo.InvariantCulture, out double mxM) && !double.IsNaN(mxM))
+            ("fit_current_p", pCur, pCurX, 0.8),
+            ("fit", -0.05, -0.075, 0.8), ("fit", -0.125, -0.075, 0.8), ("fit", -0.20, -0.075, 0.8),
+            ("fit", -0.125, 0.0, 0.8), ("fit", -0.125, -0.15, 0.8), ("fit", -0.125, -0.075, 0.6), ("fit", -0.125, -0.075, 1.0),
+        };
+        foreach (var (c, py, px, af) in cases)
         {
-            var c0 = WithTyre(b, t => t with { MuLoadSensY = -0.125, MuLoadSensX = -0.075, MuY0 = myM, MuX0 = mxM });
-            double h = 0.02;
-            var cy = WithTyre(c0, t => t with { MuY0 = myM + h }); var cx = WithTyre(c0, t => t with { MuX0 = mxM + h });
-            double a0 = Ay(c0), d0 = Dist(c0);
-            string j = FormattableString.Invariant($"J: d ay/d mu_y0 {(Ay(cy) - a0) / h:F3} g, d ay/d mu_x0 {(Ay(cx) - a0) / h:F3} g, d stop/d mu_y0 {(Dist(cy) - d0) / h:F2} m, d stop/d mu_x0 {(Dist(cx) - d0) / h:F2} m");
-            Row("jacobian", -0.125, -0.075, 0.8, myM, mxM, a0, d0, j);
-            var slow = TyreManoeuvres.Skidpad(c0, TestCar.Settings, rampMs2: 0.05, maxS: 400);
-            Row("ramp_check", -0.125, -0.075, 0.8, myM, mxM, slow.MaxSteadyLatAccelG, d0, $"skidpad speed ramp 0.05 m/s2 instead of 0.15 (quasi-steady check); end: {slow.EndReason}");
+            double my = 1.10, mx = 1.20; string note = "";
+            CarSpec S(double y, double x) => WithTyre(b, t => t with { MuLoadSensY = py, MuLoadSensX = px, MuY0 = y, MuX0 = x }) with { AbsTargetSlipFraction = af };
+            for (int pass = 0; pass < 2; pass++)
+            {
+                var (y, ny) = Solve(m => Ay(S(m, mx)), SkidTargetG, 0.90, 1.40, 0.001);
+                if (double.IsNaN(y)) { note += "mu_y0 " + ny + " "; break; }
+                my = y;
+                var (x, nx) = Solve(m => Dist(S(my, m)), StopTargetM, 0.95, 1.80, 0.001);
+                if (double.IsNaN(x)) { note += "mu_x0 " + nx + " "; break; }
+                mx = x;
+            }
+            var fin = S(my, mx);
+            Row(c, py, px, af, my, mx, Ay(fin), Dist(fin), lastEnd, note.Trim());
         }
+        // Sensitivity (Jacobian) at the current-p solution: correlation of the two fitted parameters through the two targets.
+        var cp = csv.Select(l => l.Split(',')).First(r => r[0] == "fit_current_p");
+        var ic = System.Globalization.CultureInfo.InvariantCulture;
+        double myC = double.Parse(cp[4], ic), mxC = double.Parse(cp[5], ic), h = 0.02;
+        CarSpec C0(double y, double x) => WithTyre(b, t => t with { MuY0 = y, MuX0 = x });
+        double a0 = Ay(C0(myC, mxC)), d0 = Dist(C0(myC, mxC));
+        double ay_y = (Ay(C0(myC + h, mxC)) - a0) / h, ay_x = (Ay(C0(myC, mxC + h)) - a0) / h;
+        double d_y = (Dist(C0(myC + h, mxC)) - d0) / h, d_x = (Dist(C0(myC, mxC + h)) - d0) / h;
+        Row("jacobian", pCur, pCurX, 0.8, myC, mxC, a0, d0, lastEnd, FormattableString.Invariant(
+            $"d ay/d mu_y0 {ay_y:F3} g; d ay/d mu_x0 {ay_x:F3} g; d stop/d mu_y0 {d_y:F2} m; d stop/d mu_x0 {d_x:F2} m"));
         string path = Path.Combine(Path.GetDirectoryName(ParameterDatabase.FindRepoFile(Path.Combine("docs", "phase2", "Tyre_Calibration_Report.md")))!,
             "Tyre_Validation_Graphs", "road_fit.csv");
         File.WriteAllLines(path, csv);

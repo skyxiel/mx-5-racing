@@ -202,8 +202,9 @@ public class BrakingInvestigationTests(ITestOutputHelper output)
         }
         // Consistency with the recorded RT-4 baseline (Regression_Baseline §5): the matrix base case IS RT-4.
         // Re-pinned by ADR-036.1 (KL-047 carcass damping): RT-4 45.37 -> 44.80 m (TEST_RESULTS 2026-12-21, stage A);
-        // by ADR-036.2 (EBD, rear hardware torque): 44.80 -> 45.78 m (stage B); road ABS (stage D): 45.78 -> 39.86 m.
-        Assert.InRange(runs[0].DistM, 39.81, 39.91);
+        // by ADR-036.2 (EBD, rear hardware torque): 44.80 -> 45.78 m (stage B); road ABS (stage D): 45.78 -> 39.86 m;
+        // ADR-037 P-4 (road mu_x0 fitted to 112 ft): 39.86 -> 34.14 m (TEST_RESULTS 2026-12-24).
+        Assert.InRange(runs[0].DistM, 34.09, 34.19);
     }
 
     // =================================================================================================================
