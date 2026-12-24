@@ -3,6 +3,25 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-24: R-047-1 asserts on a run that detects the defect (ADR-038 item 3)
+| Command | Result |
+|---|---|
+| `dotnet test --filter R047_1_Replication` | PASS |
+
+Road feather-launch scenario, window: prelaunch + 0.1 s to V = 5 m/s. "F-1 off" is a test-only override (`carcass_damping_ratio_long` 0); the sim is unchanged.
+
+| Run | F-1 on: HP rms, backward spins | F-1 off: HP rms, backward spins |
+|---|---|---|
+| **Open loop (K = 0, throttle 1), asserted** | **0.154 rad/s, 0** | **1.789 rad/s, 2** |
+| Raw wheel-speed driver, K = 10 (report only) | 0.210, 0 | 3.157, 18 |
+| Lagged-slip κ′ driver, K = 10 (report only) | 0.357, 0 | — |
+
+- **Expectation changed (ADR-038):**
+  - The asserted run is now the open-loop launch, not the κ′ driver.
+  - Assertions: F-1 on must give HP rms < 0.25 rad/s (bound unchanged) and 0 backward spins; F-1 off must give HP rms ≥ 0.25, so the test fails if the run stops detecting the defect.
+  - The raw-driver backward-spin assertion is dropped: other runs are report-only.
+- Numbers are at road μ_x0 1.1960. They are re-run after the ADR-038 refit (next entry).
+
 ## 2026-12-24: aero drag in the car, both bases (director job 2; ADR-034 item 3, PHYSICS_MODEL §7.7, KL-046/KL-050)
 | Command | Result |
 |---|---|

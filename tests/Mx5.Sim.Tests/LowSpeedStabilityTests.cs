@@ -631,21 +631,27 @@ public class LowSpeedStabilityTests(ITestOutputHelper output)
     // ------------------------------------------------------------------------------------------------------------
 
     /// <summary>
-    /// R-047-1: the replication (road base, throttle-feather launch, K = 10) no longer oscillates. Since the ADR-036 addendum
-    /// the asserted run uses the lagged-slip (kappa') driver, the signal a real driver/controller acts on (F-2); the raw
-    /// wheel-speed driver run is report-only (its residual is the test driver's own 240 Hz loop, not the car).
+    /// R-047-1 (ADR-038 item 3): the asserted run is the OPEN-LOOP launch (road base, feather-launch scenario, K = 0: throttle 1),
+    /// chosen because it detects the defect: with fix F-1 switched off (test-only override, carcass_damping_ratio_long 0) it fails
+    /// (HP rms 1.789 rad/s, 2 backward spins, 2026-12-24) and with F-1 on it passes (0.154). Both halves are asserted every run, so
+    /// the guard also fails if it loses its power to see the defect. Bound 0.25 rad/s (unchanged). The raw wheel-speed and
+    /// lagged-slip driver runs (K = 10) are report-only: their own throttle loop dominates the metric (17c8aad).
     /// </summary>
     [Fact]
     public void R047_1_Replication_NoSustainedOscillation()
     {
-        var raw = RunFeatherLaunch("R-047-1 road K=10 raw wheel-speed slip (REPORT ONLY)", Road, 10.0, group: "kl047_regression");
-        Print(raw);
-        var m = RunFeatherLaunch("R-047-1 road K=10 lagged slip kappa'", Road, 10.0, lagSlip: true, group: "kl047_regression");
-        Print(m);
-        output.WriteLine("Before F-1 (investigation §3.3): HP rms 1.61 rad/s (raw driver); 14 backward spins with zeta_ls 0. Criterion (lagged-slip run): HP rms < 0.25 rad/s, 0 backward spins at V > 0.2 m/s.");
-        Assert.True(m.HpRms < 0.25, $"HP rms {m.HpRms:F4} rad/s");
-        Assert.Equal(0, m.Reversals);
-        Assert.Equal(0, raw.Reversals);
+        var road = Road;
+        var f1Off = road with { Tyre = road.Tyre with { CarcassDampingRatioLong = 0 }, TyreRear = road.TyreRear is null ? null : road.TyreRear with { CarcassDampingRatioLong = 0 } };
+        var on = RunFeatherLaunch("R-047-1 road open loop (K=0, throttle 1), F-1 on", road, 0.0, group: "kl047_regression");
+        var off = RunFeatherLaunch("R-047-1 road open loop (K=0, throttle 1), F-1 OFF (test-only override)", f1Off, 0.0, group: "kl047_regression");
+        Print(on); Print(off);
+        Print(RunFeatherLaunch("R-047-1 road K=10 raw wheel-speed slip, F-1 on (REPORT ONLY)", road, 10.0, group: "kl047_regression"));
+        Print(RunFeatherLaunch("R-047-1 road K=10 raw wheel-speed slip, F-1 OFF (REPORT ONLY)", f1Off, 10.0, group: "kl047_regression"));
+        Print(RunFeatherLaunch("R-047-1 road K=10 lagged slip kappa', F-1 on (REPORT ONLY)", road, 10.0, lagSlip: true, group: "kl047_regression"));
+        output.WriteLine("Criterion (ADR-038): open-loop HP rms < 0.25 rad/s and 0 backward spins with F-1 on; >= 0.25 with F-1 off (the run detects the defect).");
+        Assert.True(on.HpRms < 0.25, $"F-1 on: HP rms {on.HpRms:F4} rad/s");
+        Assert.Equal(0, on.Reversals);
+        Assert.True(off.HpRms >= 0.25, $"F-1 off: HP rms {off.HpRms:F4} rad/s: the asserted run no longer detects the defect");
     }
 
     /// <summary>
