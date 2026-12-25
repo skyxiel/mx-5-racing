@@ -21,3 +21,6 @@ __pycache__/
 
 # Phase 2 raw telemetry (regenerable, ~70 MB)
 /telemetry/phase2/
+
+# Launcher settings for one PC
+launcher/launcher.local.json
