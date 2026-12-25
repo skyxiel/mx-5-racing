@@ -11,6 +11,8 @@ namespace Mx5.Sim.Tests;
 /// <summary>T-UNIT-1 and the CarSpec loader (PHYSICS_MODEL §1.2, §4.3 "Checks").</summary>
 public class CarSpecTests(ITestOutputHelper output)
 {
+    /// <summary>The only stage-1 test value since ADR-032: the reverse ratio (SADEV value UNKNOWN).</summary>
+    private static readonly string[] ReverseOnly = ["transmission.reverse_gear_ratio"];
     private static string DbPath => ParameterDatabase.FindRepoFile(Path.Combine("config", "vehicle", "mx5_cup_2026.json"));
     private static string TvPath => ParameterDatabase.FindRepoFile(Path.Combine("config", "vehicle", "stage1_test_values.json"));
 
@@ -78,7 +80,7 @@ public class CarSpecTests(ITestOutputHelper output)
         Assert.Equal(300 * Units.LbfPerInToNPerM * 0.81, spec.Corners[2].WheelRateNPerM, 6); // MR_r = 0.9
         Assert.Equal(8.2868, spec.Drivetrain.OverallRatio(1), 3);
         Assert.Equal(0.98 * 0.98 * 0.96, spec.Drivetrain.Efficiency, 12);
-        Assert.Empty(spec.TestValuesUsed); // all stage-1 TEST-VALUEs replaced (ADR-032)
+        Assert.Equal(ReverseOnly, spec.TestValuesUsed); // the rest were replaced (ADR-032)
         // Per-axle damping (ADR-032): rebound/bump ratio differs front and rear.
         Assert.Equal(0.85 / 0.80, spec.Corners[0].DampingReboundNsPerM / spec.Corners[0].DampingBumpNsPerM, 9);
         Assert.Equal(1.00 / 1.10, spec.Corners[2].DampingReboundNsPerM / spec.Corners[2].DampingBumpNsPerM, 9);
@@ -121,7 +123,7 @@ public class CarSpecTests(ITestOutputHelper output)
     {
         var spec = CarSpec.FromDatabase(ParameterDatabase.Load(DbPath), TestCar.Settings); // no test-value overlay
         Assert.Empty(spec.TestValuesUsed);
-        Assert.Empty(CarSpec.LoadDefault().TestValuesUsed); // stage1_test_values.json is empty since ADR-032
+        Assert.Equal(ReverseOnly, CarSpec.LoadDefault().TestValuesUsed);
     }
 
     [Fact]

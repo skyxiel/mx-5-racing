@@ -117,7 +117,8 @@ public sealed class Vehicle
 
     /// <summary>
     /// Places the car at the design pose (corner compressions = delta_0) with the CG above ground point
-    /// (x, y), heading yaw (ISO, + = left), moving forward at <paramref name="speedMs"/> in <paramref name="gear"/>.
+    /// (x, y), heading yaw (ISO, + = left), moving forward at <paramref name="speedMs"/>
+    /// (negative = backwards) in <paramref name="gear"/> (-1 = reverse, 0 = neutral).
     /// </summary>
     public void Reset(double xE, double yE, double yawRad, double speedMs = 0, int gear = 0, double heightOffsetM = 0)
     {
@@ -127,7 +128,7 @@ public sealed class Vehicle
         var s = new VehicleState
         {
             OrientationEB = Quat.FromAxisAngle(Vec3.UnitZ, yawRad),
-            Gear = Math.Clamp(gear, 0, Spec.Drivetrain.GearCount),
+            Gear = Math.Clamp(gear, DrivetrainSpec.Reverse, Spec.Drivetrain.GearCount),
         };
         int hint = -1;
         var gs = Ground.Sample(xE, yE, ref hint);
@@ -149,7 +150,8 @@ public sealed class Vehicle
             s.BrakeDir[i] = Math.Sign(s.WheelSpin[i]);
         }
         s.LsdStuck = true;
-        if (s.Gear > 0 && speedMs > 0)
+        // Rolling in the direction the gear drives (forward gears V > 0, reverse V < 0): engine turns with the wheels.
+        if (s.Gear != 0 && s.Gear * speedMs > 0)
         {
             s.EngineSpeed = Spec.Drivetrain.OverallRatio(s.Gear) * speedMs / re;
             s.ClutchStuck = true;
@@ -158,7 +160,7 @@ public sealed class Vehicle
         {
             s.EngineSpeed = Spec.Engine.IdleSpeedRadS;
             s.ClutchStuck = false;
-            s.ClutchDir = s.Gear > 0 ? 1 : 0;
+            s.ClutchDir = s.Gear != 0 ? 1 : 0;
         }
         State = s;
     }
@@ -316,7 +318,10 @@ public sealed class Vehicle
         // 5. Drivetrain and brakes: torques and capacities at step k.
         bool shifting = s.ShiftTimer > 0;
         bool pathOpen = s.Gear == 0 || shifting || s.Stalled;
-        double ratio = s.Gear > 0 ? dts.OverallRatio(s.Gear) : 0.0;
+        // Reverse: negative ratio. Every use below carries the sign: clutch row and relative speed w_e - N Omega_m, carrier
+        // torque eta^s N T_cl (eta^s follows the sign of T_cl, not of N), LSD ramps (reverse drive loads the decel ramp, as
+        // on the real cross-pin, differential.md §3).
+        double ratio = s.Gear != 0 ? dts.OverallRatio(s.Gear) : 0.0;
         double eta = dts.Efficiency;
         double omegaE = s.EngineSpeed;
         double omegaM = 0.5 * (s.WheelSpin[2] + s.WheelSpin[3]);
@@ -331,7 +336,8 @@ public sealed class Vehicle
             double blip = omegaE < ratio * omegaM - dts.BlipBandRadS ? 1.0 : 0.0;
             uCmd = Math.Max(blip, Engine.IdleThrottle(omegaE));
         }
-        bool cut = s.LimiterCut || (shifting && s.ShiftDirection > 0);
+        // No auto-blip into reverse (selected at a standstill): ignition cut while it engages, as for N -> 1.
+        bool cut = s.LimiterCut || (shifting && (s.ShiftDirection > 0 || s.Gear < 0));
         var (te, dTe) = s.Stalled ? (0.0, 0.0) : Engine.Torque(omegaE, s.ThrottleEff, cut);
         d.EngineTorque = te;
 
@@ -595,10 +601,20 @@ public sealed class Vehicle
 
     // ------------------------------------------------------------- gearbox ----
 
+    /// <summary>
+    /// One step of the sequence R(-1) - N(0) - 1 - ... - n. R is taken only from N and only when nearly stopped; otherwise
+    /// the request is ignored (no gearbox damage model).
+    /// </summary>
     private void RequestShift(VehicleState s, int dir)
     {
-        int target = Math.Clamp(s.Gear + dir, 0, Spec.Drivetrain.GearCount);
+        int target = Math.Clamp(s.Gear + dir, DrivetrainSpec.Reverse, Spec.Drivetrain.GearCount);
         if (target == s.Gear) return;
+        if (target == DrivetrainSpec.Reverse)
+        {
+            double forwardSpeedMs = (s.OrientationEB.ToMatrix() * Vec3.UnitX).Dot(s.VelocityE);
+            // Negated so that a NaN speed also refuses.
+            if (!(Math.Abs(forwardSpeedMs) < Spec.Drivetrain.ReverseSelectMaxSpeedMs)) return;
+        }
         s.Gear = target;
         s.ShiftDirection = dir;
         s.ClutchStuck = false;
