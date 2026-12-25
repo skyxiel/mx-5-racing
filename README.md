@@ -1,0 +1,152 @@
+# MX-5 Racing
+
+A Mazda MX-5 driving simulator built in Godot 4.8 with its own physics engine in C#. It is a personal engineering project: every number in the car has a source or is openly marked as an estimate, and every physics change is tested.
+
+**Version:** 0.1.0-alpha, week 1 (in progress). **Updates:** weekly. **Status of this page:** 25 December 2026.
+
+> Picking this project up, person or AI? Read this page, then [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md) for the live state and [docs/NEXT_TASKS.md](docs/NEXT_TASKS.md) for what comes next. This page is the overview; those two change more often.
+
+## What you can do in it
+
+- Drive the MX-5 Cup race car or an ND2 road car with a wheel, controller or keyboard.
+- Feel the front tyres through the steering wheel (force feedback).
+- Explore the **Vale Proving Ground**, an open map with 173 roads: banked bowl, hill routes, town, skid pad, dirt and gravel trails.
+- Run a time trial on a 5.3 km custom circuit, with sector splits, a live time gap, a ghost and saved laps.
+- Change parts in the garage. Estimated parts are flagged, and Cup mode checks the race rules.
+- Switch between driver, bonnet, chase, far chase and replay cameras.
+
+## Where it stands
+
+| Area | State |
+|---|---|
+| Physics | Working. Tyres, suspension, drivetrain, brakes, air drag, dirt and gravel |
+| Road-car tyres | Fitted to published test figures |
+| Cup-car tyres and drag | **Estimates.** No measured data found yet |
+| Force feedback | Working on the wheel. It sometimes cuts out; being looked into |
+| Vale map, menus, garage, time trial | Working |
+| Sound, rain, day and night | Not started |
+| Other cars, real circuits, opponents | Later |
+
+**Last recorded test run** (25 December): 361 of 363 physics tests pass, and the game's own self-test has no failures. The two failures are known and written up: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022).
+
+### Simulated car against the real one
+
+| Road car (ND2) | Simulator | Published tests |
+|---|---|---|
+| 0–60 mph | 5.94 s | 5.4–5.9 s |
+| Quarter mile | 14.31 s at 96.3 mph | 14.2–14.5 s at 94–97 mph |
+| 60–0 mph braking | 34.14 m | 34.14 m, used to fit the tyres |
+| Cornering grip | 0.950 g | 0.95 g, used to fit the tyres |
+
+The last two rows match because the tyres were fitted to them, so they prove nothing on their own. Several of the acceleration figures come from an aggregator site and still need checking at the source: see [road_test_reference.md](docs/research/road_test_reference.md).
+
+The Cup car reaches 0–60 mph in 6.64 s, 64.1 m/s (143 mph) and 1.054 g in the simulator. There is nothing measured to compare those with yet.
+
+## Progress
+
+### Week 1 (v0.1.0-alpha)
+Built and passing the automated tests. Only partly tried on a real wheel so far.
+
+- Graphics: cleaner low-poly look, new sky, ground and grass, about 12 times as many trees
+- Roads: 0.6 m wider and smoother, with two short links so every road can be reached
+- New start point: a car park in the middle of the map
+- Launcher that installs, updates and starts the game
+- Reverse gear
+- Set-up screen for every steering wheel button
+- Better mirrors and cockpit
+- Handling: toe angles, steering geometry, differential types, handbrake (no button for it yet)
+- Parts: ride height, dampers, engine, gearbox, final drive and clutch options
+
+### Before week 1
+- Physics rewritten from C++ to C#, running 240 times a second with 8 smaller steps inside each
+- Vale map built from open height and road data; solid trees, hedges and buildings
+- Car model, cameras, menus, garage, time trials, force feedback
+- Low-speed wheel wobble fixed; brake-force distribution and road-car ABS added; road tyres calibrated; air drag added
+
+### Next
+- Sound, more wheel types, more car parts, a first "wet road" option, a day-night cycle
+- Track: start/finish move, catch fencing, kerbs and barriers
+- Physics: camber, brakes, tyre pressure and temperature, collisions
+- After that: drift and race builds, full-screen map, real circuits once licences are checked
+
+## Run it
+
+**You need:** Windows 11, [Godot 4.8 **.NET**](https://godotengine.org/download/windows/) and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+1. Clone this repository.
+2. Open `project.godot` in the Godot .NET editor.
+3. Press Build, then Play.
+
+**Do not use the Steam version of Godot.** It cannot run C#, and Steam can take over the controller or wheel.
+
+Wheel settings, force-feedback settings and lap times are saved on each PC, not in this repository.
+
+### Keys
+
+| Key | Action | Key | Action |
+|---|---|---|---|
+| Esc / P | Pause menu | T | Test pad / time-trial start |
+| V, 1–5 | Change camera | M | Minimap zoom |
+| R | Reset to nearest road | F2 | Next map |
+| Backspace | Restart lap | F3 | Force-feedback panel |
+| G | Garage | F10 / F12 | Screenshot / debug overlay |
+
+Driving keys, controller and wheel buttons are in Settings > Controls.
+
+**Wheel safety:** if the wheel ever pushes hard or will not stop, press P, Alt-Tab away, or unplug it.
+
+### Test it
+
+```powershell
+dotnet test tests/Mx5.Sim.Tests
+```
+
+For the game's own check, run the Godot .NET program with `--headless --path . -- --selftest`.
+
+## How it is built
+
+| Folder | What is in it |
+|---|---|
+| `sim/` | The physics engine. Plain C#, no Godot, runs without graphics |
+| `godot/` | The game: scenes, cameras, menus, input, car model |
+| `config/vehicle/` | The car's numbers. One database, each value with its source and status |
+| `config/garage/` | Parts and builds |
+| `track/`, `tools/track/` | Map data and the scripts that generate it |
+| `tests/` | Physics and game tests |
+| `docs/`, `research/` | Decisions, research, results |
+| `physics/` | Old C++ version, kept for reference only |
+
+### Rules the project keeps
+
+- **Never invent car or tyre data.** Each value is tagged VERIFIED, PUBLISHED-INCOMPLETE, ESTIMATED, ASSUMED or UNKNOWN. Of the 230 tagged values in the main database, 72 are verified and 29 are still unknown.
+- **Never tune the physics to hit a target.** Fits to published data are recorded and are not counted as proof.
+- **Never hide a failing test.** Results go in the test log as they are.
+- **Big decisions are written down** with their reasons.
+
+### Known gaps
+
+- Cup-car tyre grip, air drag and downforce are estimated or missing.
+- It is unknown whether the Cup car races with ABS, so it is off.
+- The suspension has no separate wheel mass, because the data for it has not been found.
+- The handbrake has no key or button yet, and camber is switched off.
+- The full list is in [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
+
+## Where to look things up
+
+| Question | File |
+|---|---|
+| What is going on right now? | [CURRENT_STATUS.md](docs/CURRENT_STATUS.md) |
+| What is next? | [NEXT_TASKS.md](docs/NEXT_TASKS.md) |
+| What was the original plan? | [PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md), [PROJECT_BIBLE.md](docs/PROJECT_BIBLE.md) |
+| Why was it done this way? | [DECISIONS.md](docs/DECISIONS.md) |
+| How does the physics work? | [PHYSICS_MODEL.md](docs/PHYSICS_MODEL.md) |
+| Where did a number come from? | [RESEARCH_REGISTER.md](docs/RESEARCH_REGISTER.md) |
+| Does it work? | [TEST_RESULTS.md](docs/TEST_RESULTS.md) |
+| How do parts and builds work? | [GARAGE.md](docs/GARAGE.md), [MODIFICATION_ARCHITECTURE.md](docs/MODIFICATION_ARCHITECTURE.md) |
+| What are the working rules? | [CLAUDE.md](CLAUDE.md) |
+
+## Credits
+
+Map data: © OpenStreetMap contributors (ODbL 1.0) and Environment Agency heights (Open Government Licence v3.0). Full wording is in [CREDITS.md](CREDITS.md). No satellite imagery is used.
+
+This is an independent project. It is not connected to or endorsed by Mazda.
