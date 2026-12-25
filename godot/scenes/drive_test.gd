@@ -1526,7 +1526,7 @@ func _selftest_vale() -> void:
 	_check(ok, "Vale: world builds (%d ms) %s" % [Time.get_ticks_msec() - t0, w.LoadError])
 	if not ok:
 		return
-	_check(w.RoadCount >= 168, "Vale: %d road meshes (171 roads; the 3 bowl pieces are one annulus), %d triangles (terrain near LOD %d)" % [w.RoadCount, w.TriangleCount, w.TerrainTriangleCount])
+	_check(w.RoadCount >= 168, "Vale: %d road meshes (173 roads; the 3 bowl pieces are one annulus), %d triangles (terrain near LOD %d)" % [w.RoadCount, w.TriangleCount, w.TerrainTriangleCount])
 	var garage_hits := [0]
 	var box_hits := [0]
 	w.GarageEntered.connect(func() -> void: garage_hits[0] += 1)
@@ -1548,7 +1548,8 @@ func _selftest_vale() -> void:
 	_check(s2.SurfacesActive, "Vale: per-wheel ground surfaces from the surface map are active (dirt-physics hook)")
 	# Menus/QoL on Vale: road data for reset/teleport/minimap; teleport targets on drivable ground; scenery on grass.
 	var rd := ValeRoads.load_world(w.WorldData())
-	_check(rd.ids.size() == 171, "Vale: road centre lines for reset/teleport/minimap (%d roads)" % rd.ids.size())
+	_check((w.WorldData().get("unreachable_road_groups", ["missing"]) as Array).is_empty(), "Vale: every road can be driven to")
+	_check(rd.ids.size() == 173, "Vale: road centre lines for reset/teleport/minimap (%d roads)" % rd.ids.size())
 	var gs: Vector3 = w.SpawnGarage()[0]
 	var nr := rd.nearest(gs + Vector3(25, 0, 0), Vector3.FORWARD, s2)
 	_check(not nr.is_empty() and nr.dist < 60.0 and s2.FieldSurfaceAt(nr.pos) != 1, "Vale: reset finds the nearest road (%s, %.1f m away, surface %d)" % [nr.get("road"), nr.get("dist", -1.0), s2.FieldSurfaceAt(nr.get("pos", gs))])

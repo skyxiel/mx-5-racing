@@ -339,6 +339,17 @@ Road car only. The brake torque is capped at R_e |F_x0(κ_t)| at the wheel's loa
   - Energy: T-NUM-6 residual first order, and still ≤ 0.1 % at 1/1920 s.
   - Stock outputs (RT/CT, W-1…W-4, T-NUM-2/9) reported before/after; nothing tuned to targets.
 
+### KL-058 Camber has no effect on tyre forces; camber_v1 gated: OPEN (ADR-034 item 5, 2026-12-25)
+- **What:** the Mx5T1 camber terms exist with c_gamma = p_gamma = 0 (ASSUMED). Static camber, camber with roll and with steer (SteeringGeometry.CamberWithSteerRad, tested, not wired) are not applied.
+- **Why:** a time-boxed search (2026-12-25) found no measured camber stiffness or camber mu-loss for the Cup or road tyre, nor a citable generic range. The calibrated grip (0.950 g, 34.14 m) already contains the real cars' camber.
+- **Data needed:** TTC (RR-021) proxy trends or Michelin data; then a director decision on refit.
+
+### KL-059 Pneumatic trail sign in reverse: FIXED 2026-12-25
+- **What was wrong:** Mx5T1 used M_z = -t F_y in both directions, so rolling backwards the aligning torque had the wrong sign.
+- **Fix:** M_z = -t F_y sgn(V_cx). The sign blends over 0-0.5 m/s of backward rolling (`reverse_trail_blend`, SIM-SETTING) so the steering force has no step at standstill. Forward driving is bitwise unchanged.
+- **Tests:** ReverseGearTests: backwards equals the forward tyre turned half a turn (exact), no step through standstill, front tyres trail in a slow turn both ways, forward driving independent of the branch.
+- **Still missing:** the contact patch's own roll-out length (the real flip takes about one patch length), and the feel has not been checked on the owner's wheel.
+
 ### KL-060 Ride height moves only the CG and the bump stops
 Roll centres, anti-dive/squat and aero do not change with ride height: no hard points or aero map exist. The handling effect is incomplete.
 

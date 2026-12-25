@@ -13,21 +13,22 @@
 
 ## Week 1 (v0.1.0-alpha, 2026-12-25)
 - **Look:** about 12x the trees (15,150), new ground, grass, sky and road shaders, distant hills. 304 fps in the chase view and 123 fps in the heaviest view tested (1600x900, vsync off).
-- **Map:** roads wider and smoother, clean junction lines, three sheds that blocked Workshop Lane removed.
+- **Map:** roads wider and smoother, clean junction lines, three sheds that blocked Workshop Lane removed, every road joined up.
 - **Car:** mirrors attached, new cockpit with live dash, lights, grille and wheels. Mirror glass shows sky only.
 - **Reverse gear:** shift down past neutral when nearly stopped (under 1 m/s). The ratio is a test value (= 1st gear); the real one is UNKNOWN.
 - **Wheel:** Settings > Controls > "Set up wheel buttons" goes through every control in 27 steps, including menus and looking left, right and back.
-- **Handling (Physics session):** static toe, steering geometry.
+- **Handling (Physics session):** static toe, steering geometry, diff types, handbrake (physics only: no button or key yet).
 - **Launcher:** `launcher/`.
 
 ## Owner decisions
-- No new roads. Tidy what is there. Roads are 0.6 m wider and the finished surface is smoothed (`build_vale_pg.py`).
+- No new roads, except two short links that join the cut-off pieces: Trail Link L001 (27 m dirt, about 14 %, opens the garage lane and 14 trails) and Round Pad Link L002 (80 m tarmac, about 10 %). All 173 roads can be driven to from the car park. Roads are 0.6 m wider and the finished surface is smoothed (`build_vale_pg.py`).
 - Free drive starts in the car park in the middle of the map.
 - Sound waits for week 2.
 - Match agent and effort to the task: small or mechanical = cheaper model or medium effort; physics = high.
 
 ## Open
-- Not connected to the main road network: Workshop Lane (garage, G001), the Round Pad, and Scrubland trails R086-R097, R109, R168. Reach them by teleport. Joining them needs short link roads, so it waits for the owner.
+- **Not uploaded.** Order set by the owner: checks, then the owner drives, then push and release. The unpushed commits carry the owner's real email; Head Engineer replaces it before any push.
+- The two links have not been driven.
 - Time-trial laps from before week 1 were on a narrower, bumpier course: only roughly comparable.
 - Launcher: installs, GitHub sign-in and a second PC are untested.
 - R161 (joins the bowl) has a slightly sharper bump than before.
@@ -38,4 +39,6 @@
 - `docs/research/drivetrain.md` still says reverse is not modelled.
 
 ## Test without disturbing a running game
+After new scripts arrive, run `Godot --headless --path . --import` once (the launcher does this; the editor does it when it rescans). Otherwise Godot reports classes such as `AxisCapture` as not declared.
+
 `dotnet test tests/Mx5.Sim.Tests` for physics; `Godot --headless --path . -- --selftest` for the game. The map is built by `python tools/track/build_vale_pg.py` (under a minute, repeatable byte for byte).

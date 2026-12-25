@@ -91,6 +91,14 @@ RIDE_SHOULDER_M = 5.0      # fades out over this much ground beside the road
 CAR_PARK = {"centre_xy": (26.0, -80.0), "yaw_rad": np.pi / 2, "half_length_m": 36.0, "half_depth_m": 24.0}
 CAR_PARK_ROAD = "R073"     # existing road beside it; the entrance is an opening in the car park's west edge
 CAR_PARK_GATE_Y, CAR_PARK_GATE_HALF_M = -90.0, 6.0
+# Two links (owner, 2026-12-25) that join the cut-off pieces to the network; not in OSM, ASSUMED. Each runs straight from
+# an existing road's sample nearest `from_xy` to another road's sample (or the pad edge) and takes both ends' heights.
+LINKS = [
+    {"id": "L001", "name": "Trail Link", "from": "R098", "from_xy": (-94.7, -645.2), "to": "R086", "to_xy": (-68.1, -650.4),
+     "width_m": 4.6, "surface": "dirt", "class": "offroad", "group": "offroad", "level_m": 0.0},   # garage lane and 14 trails
+    {"id": "L002", "name": "Round Pad Link", "from": "R035", "from_xy": (-162.4, 417.3), "to": "pad", "to_xy": (-122.3, 348.5),
+     "width_m": 7.0, "surface": "asphalt", "class": "service", "group": "service", "level_m": 10.0},  # shortest line under 10 % that misses every building
+]
 GARAGE_SITE_XY = (302.0, -551.0)   # largest OSM building in the south-east technical area (centroid)
 
 
@@ -351,6 +359,33 @@ def reachability(surf, roads, x0, y0):
     islands = [v for k, v in out.items() if k != main_l]
     print(f"reachability: {len(out[main_l])} of {len(roads)} roads on the main network; islands: {islands}")
     return islands
+
+
+def link_roads(by_id, pad_c, pad_r, pad_z):
+    """LINKS as roads. Built after every other road has its final height, so none of them moves."""
+    def sample(rid, xy):
+        q = by_id[rid]
+        k = int(np.argmin(np.hypot(*(q["xy"] - np.array(xy)).T)))
+        return q["xy"][k], float(q["z"][k])
+    out = []
+    for m in LINKS:
+        a, za = sample(m["from"], m["from_xy"])
+        if m["to"] == "pad":
+            u = (np.array(m["to_xy"]) - pad_c) / np.hypot(*(np.array(m["to_xy"]) - pad_c))
+            b, zb = pad_c + u * (pad_r - 1.0), pad_z
+        else:
+            b, zb = sample(m["to"], m["to_xy"])
+        L = float(np.hypot(*(b - a)))
+        t = np.linspace(0.0, 1.0, max(2, int(round(L / SPACING_M))) + 1)
+        lead = m["level_m"] / L                       # level first, so a side road does not lift the road it leaves
+        z = za + (zb - za) * np.clip((t - lead) / (1.0 - lead), 0.0, 1.0)
+        z = gaussian_filter1d(z, 1.5, mode="nearest") if m["level_m"] else z
+        print(f"link {m['id']} {m['from']} -> {m['to']}: {L:.1f} m, {100 * abs(zb - za) / L:.1f} %")
+        meta = {**{k: m[k] for k in ("id", "name", "group", "class", "surface", "width_m")}, "width_status": "ASSUMED",
+                "bank_rad": 0.0, "start_junction": "", "end_junction": "", "oneway": False, "osm_way_ids": []}
+        out.append({"meta": meta, "id": m["id"], "xy": a + (b - a) * t[:, None], "s": t * L, "z": z, "grade_limit": abs(zb - za) / (L - m["level_m"]),
+                    "hw": (m["width_m"] + WIDEN_M) / 2, "surface": m["surface"], "prio": 1.0, "kind": "road"})
+    return out
 
 
 # ------------------------------------------------------------------ custom circuit --
@@ -853,17 +888,20 @@ def main():
     nx = int(np.ceil(bxy[:, 0].max() + MARGIN_M - x0)) + 1
     ny = int(np.ceil(bxy[:, 1].max() + MARGIN_M - y0)) + 1
     G = Grid(x0, y0, nx, ny)
-    for r in roads:
-        if r["prio"] > 0:
-            raster_road(G, r)
-    raster_road(G, tt)
-    raster_bowl(G, D, a_tab, zc_tab, rr, P)
     pad = D["pad"]
     pc = np.array(pad["centre_xy"])
     pad_r = pad["published_diameter_m"] / 2
     flat, qx, qy = G.window(pc[0] - pad_r, pc[1] - pad_r, pc[0] + pad_r, pc[1] + pad_r)
     inside = np.hypot(qx - pc[0], qy - pc[1]) <= pad_r
     pad_z = float(np.mean(dtm.at(qx[inside], qy[inside], e0, n0)) - z0)
+    links = link_roads(by_id, pc, pad_r, pad_z)
+    roads += links
+    assert len(drop_blocking_buildings(buildings, links, [])) == len(buildings), "a link runs into a building"
+    for r in roads:
+        if r["prio"] > 0:
+            raster_road(G, r)
+    raster_road(G, tt)
+    raster_bowl(G, D, a_tab, zc_tab, rr, P)
     disc_footprint(G, pc[0], pc[1], pad_r, pad_z, PRIO["pad"], SURF["concrete"])
     rect_footprint(G, apron_c, gu, 20.0, 15.0, apron_z, PRIO["apron"], SURF["concrete"])
     rect_footprint(G, cp_c, cp_u, cp_l, cp_w, cp_z, PRIO["car_park"], SURF["asphalt"])

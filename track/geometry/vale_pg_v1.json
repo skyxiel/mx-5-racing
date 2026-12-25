@@ -3611,6 +3611,44 @@
    "max_cut_fill_m": 0.5,
    "on_time_trial_course": false,
    "osm_way_ids": []
+  },
+  {
+   "id": "L001",
+   "name": "Trail Link",
+   "group": "offroad",
+   "class": "offroad",
+   "surface": "dirt",
+   "width_m": 5.2,
+   "width_status": "ASSUMED",
+   "start_junction": "",
+   "end_junction": "",
+   "oneway": false,
+   "length_m": 27.07,
+   "samples": 15,
+   "max_grade_pct": 14.3,
+   "grade_limit_pct": 14.3,
+   "max_cut_fill_m": 0.0,
+   "on_time_trial_course": false,
+   "osm_way_ids": []
+  },
+  {
+   "id": "L002",
+   "name": "Round Pad Link",
+   "group": "service",
+   "class": "service",
+   "surface": "asphalt",
+   "width_m": 7.6,
+   "width_status": "ASSUMED",
+   "start_junction": "",
+   "end_junction": "",
+   "oneway": false,
+   "length_m": 79.58,
+   "samples": 41,
+   "max_grade_pct": 10.0,
+   "grade_limit_pct": 10.0,
+   "max_cut_fill_m": 0.0,
+   "on_time_trial_course": false,
+   "osm_way_ids": []
   }
  ],
  "junctions": [
@@ -6626,25 +6664,7 @@
   },
   "road": "R073"
  },
- "unreachable_road_groups": [
-  [
-   "R086",
-   "R087",
-   "R088",
-   "R089",
-   "R090",
-   "R091",
-   "R092",
-   "R093",
-   "R094",
-   "R095",
-   "R096",
-   "R097",
-   "R109",
-   "R168",
-   "G001"
-  ]
- ],
+ "unreachable_road_groups": [],
  "buildings": [
   {
    "centre_xy": [
@@ -7119,6 +7139,20 @@
    "xy": [
     37.98,
     -620.7
+   ]
+  },
+  {
+   "text": "Trail Link",
+   "xy": [
+    -82.45,
+    -653.31
+   ]
+  },
+  {
+   "text": "Round Pad Link",
+   "xy": [
+    -161.25,
+    401.8
    ]
   },
   {

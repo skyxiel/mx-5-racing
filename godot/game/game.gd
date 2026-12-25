@@ -25,7 +25,7 @@ const VALE_WORLD := "res://track/geometry/vale_pg_v1.json"
 ## Map cards for the map select screen. "tt": has a time-trial course.
 const MAPS := [
 	{"id": "vale", "title": "Vale Proving Ground", "tt": true,
-		"desc": "Open proving ground: 171 roads, banked bowl, Long Mile, Beacon Hill route, round pad, town loop, scrubland trails and the time-trial circuit. Loads in about 5 s."},
+		"desc": "Open proving ground: 173 roads, banked bowl, Long Mile, Beacon Hill route, round pad, town loop, scrubland trails and the time-trial circuit. Loads in about 5 s."},
 	{"id": "mini", "title": "Mini test track", "tt": false,
 		"desc": "675 m test loop with a flat test pad. Quick to load; the self-test runs here."},
 	{"id": "custom", "title": "Custom circuit", "tt": false,

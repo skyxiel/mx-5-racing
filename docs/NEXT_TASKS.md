@@ -11,5 +11,4 @@
 5. **Day-night cycle** (owner, 2026-12-25): time-of-day setting (day, sunset, night, sunrise) plus an option for time to pass, through `sky.gdshader` and the sun in `drive_test.tscn`, with working headlights. Display only, separate from physics (PROJECT_BIBLE 12.2).
 
 ## Waiting for the owner
-- Allow short link roads to the garage, the Round Pad and the cut-off trails?
 - Test drive on the real wheel: button setup, reverse, the smoother roads.

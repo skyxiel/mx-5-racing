@@ -188,11 +188,8 @@ function Get-BuildInfo([string]$Repo) {
 # Godot must import new art before the game can load it; running from source does not do that.
 function Test-ImportNeeded([string]$Repo) {
     if (-not (Test-Path -LiteralPath (Join-Path $Repo '.godot\imported'))) { return $true }
-    $time = $null
-    foreach ($n in '.godot\launcher_import.stamp', '.godot\uid_cache.bin') {
-        $t = Get-FileTime (Join-Path $Repo $n)
-        if ($t -and ($null -eq $time -or $t -gt $time)) { $time = $t }
-    }
+    # Only our own stamp counts: Godot rewrites its cache files without having picked up new scripts.
+    $time = Get-FileTime (Join-Path $Repo '.godot\launcher_import.stamp')
     $assets = Get-ChildItem -LiteralPath (Join-Path $Repo 'godot') -Recurse -File |
         Where-Object { $_.Extension -notin '.cs', '.uid', '.import' }
     return (Test-Stale (Get-NewestTime $assets) $time)
