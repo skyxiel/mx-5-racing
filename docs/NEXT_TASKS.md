@@ -10,5 +10,23 @@
 
 5. **Day-night cycle** (owner, 2026-12-25): time-of-day setting (day, sunset, night, sunrise) plus an option for time to pass, through `sky.gdshader` and the sun in `drive_test.tscn`, with working headlights. Display only, separate from physics (PROJECT_BIBLE 12.2).
 
+6. **Racetrack feel on Vale** (owner, 2026-12-25; keep it a test facility, no grandstands or sponsors):
+   - Move the time-trial start/finish to a better straight, with a small gantry, chequered line and grid marks. Show the owner the spot first. Keep old laps, stored apart from new ones.
+   - Catch fencing on fast corners and by the start/finish, red and white kerbs, steel barriers, corner-number boards, marshal posts, cones.
+7. **Finish the parts work:** a key and wheel button for the handbrake, camber, brakes, tyre pressure and temperature, collisions inside the physics, physics on its own thread. Show garage warnings on screen (the turbo slips the stock clutch with no message).
+
+## Future
+- **Optimised AI lap** (owner, 2026-12-25): the computer drives the fastest lap it can in the player's own car and setup.
+  1. Work out the racing line from the track shape and width.
+  2. Work out the highest speed at each point from the car's real grip, power and braking in `sim/`.
+  3. Have an AI driver follow it through the normal controls (no extra grip), then improve braking points and line lap by lap.
+  4. Use it as a ghost to race, a target time and a coaching aid.
+  - Starting point: the self-test's autopilot already completes a valid time-trial lap (362.40 s, slow and safe). Do it after the start/finish move, because that changes the lap.
+- Gravel that slows and traps the car (KL-034), drift and race builds, full-screen map, other cars, real circuits once licences are checked.
+
+## To check
+- **Phantom road near the main bowl** (owner saw it 2026-12-25): not reproduced. The minimap uses the same road file as the world and all 173 roads have a surface. Needs an F10 screenshot with the minimap showing.
+- **Force feedback cut-out:** the force stopped and did not come back. The game now restarts it after a pause and when the wheel drops it, and logs "FFB dropout". Not yet tried on the wheel. If it still stops with no dropout line in the log, suspect the wheel overheating.
+
 ## Waiting for the owner
 - Test drive on the real wheel: button setup, reverse, the smoother roads.
