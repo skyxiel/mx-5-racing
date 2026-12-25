@@ -46,7 +46,7 @@ const DEFAULTS := {
 		"hint": true, "setup": true, "ffb_graph": false, "debug": false},
 	"minimap_rotate": true,
 	"graphics": {"window_mode": "windowed", "resolution": "1600x900", "vsync": "on", "aa": "fxaa",
-		"shadows": "medium", "render_scale": 1.0, "fps_cap": 0, "scenery": true},
+		"shadows": "medium", "render_scale": 1.0, "fps_cap": 0, "scenery": true, "foliage": "high"},
 	"gameplay": {"auto_pause": true, "ghost": true},
 	"controls": {"profile": "auto"},
 	"keys": {},

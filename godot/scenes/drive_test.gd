@@ -230,7 +230,8 @@ func _setup() -> void:
 		var sc := ValeScenery.new()
 		sc.name = "Scenery"
 		add_child(sc)
-		sc.build(roads, sim, vale.WorldData(), vale.Obstacles)
+		sc.foliage = String(Game.settings.get_value("graphics", "foliage"))
+		sc.build(roads, sim, vale.WorldData(), vale.Obstacles, vale)
 	_progress(0.92, "Minimap")
 	_setup_minimap()
 	Game.settings.apply_scene(get_tree())
@@ -511,7 +512,7 @@ static func _button_name(i: int) -> String:
 
 func reset_to_grid() -> void:
 	if vale != null:
-		_spawn_vale("garage")
+		_spawn_vale("carpark")
 		return
 	var i := _index_at_s(track.length - float(_circuit.grid_before))
 	_place(track.points[i], track.tangents[i])
@@ -530,7 +531,7 @@ func reset_to_road() -> void:
 	_place(track.points[i], track.tangents[i])
 
 
-## Restart: time trial -> the start box (re-arms); free drive -> the start (Vale garage / circuit grid).
+## Restart: time trial -> the start box (re-arms); free drive -> the start (Vale car park / circuit grid).
 func restart_lap() -> void:
 	if vale != null and _mode == "time_trial":
 		_spawn_vale("tt")
@@ -547,9 +548,9 @@ func _place(at: Vector3, forward: Vector3) -> void:
 	_place_yaw(at, atan2(-forward.x, -forward.z))
 
 
-## Vale spawn points: "garage" (apron), "tt" (time-trial start box), "bowl" (lane 3), "pad" (round pad).
+## Vale spawn points: "carpark" (central car park, the start of a free drive), "garage" (apron), "tt" (time-trial start box), "bowl" (lane 3), "pad" (round pad).
 func _spawn_vale(where: String) -> void:
-	var sp: Array = vale.SpawnTimeTrial() if where == "tt" else (vale.SpawnBowl() if where == "bowl" else vale.SpawnGarage())
+	var sp: Array = vale.SpawnTimeTrial() if where == "tt" else (vale.SpawnBowl() if where == "bowl" else (vale.SpawnCarPark() if where == "carpark" else vale.SpawnGarage()))
 	if where == "pad":
 		var pd: Dictionary = vale.WorldData().get("pad", {})
 		var c: Array = pd.get("centre_xy", [0, 0])
@@ -582,6 +583,7 @@ func _place_yaw(at: Vector3, yaw: float) -> void:
 func teleport_targets() -> Array:
 	var out: Array = []
 	if vale != null:
+		out.append({"id": "carpark", "title": "Car park (start)"})
 		out.append({"id": "garage", "title": "Garage (workshop apron)"})
 		out.append({"id": "tt", "title": "Time-trial start box"})
 		out.append({"id": "bowl", "title": "Vale Bowl (lane 3)"})
@@ -1508,6 +1510,7 @@ func _selftest_vale() -> void:
 		s2.free()
 		return
 	_check(s2.FieldSurfaceAt(w.SpawnGarage()[0]) == 3, "Vale: garage spawn is on the concrete apron")
+	_check(s2.FieldSurfaceAt(w.SpawnCarPark()[0]) == 0, "Vale: car park spawn is on asphalt")
 	_check(s2.SurfacesActive, "Vale: per-wheel ground surfaces from the surface map are active (dirt-physics hook)")
 	# Menus/QoL on Vale: road data for reset/teleport/minimap; teleport targets on drivable ground; scenery on grass.
 	var rd := ValeRoads.load_world(w.WorldData())
@@ -1526,9 +1529,11 @@ func _selftest_vale() -> void:
 	var t_sc := Time.get_ticks_msec()
 	var sc := ValeScenery.new()
 	add_child(sc)
-	sc.build(rd, s2, w.WorldData(), w.Obstacles)
+	sc.build(rd, s2, w.WorldData(), w.Obstacles, w)
 	var on_road := 0
 	for mi in sc.get_children():
+		if mi.name == &"Grass":
+			continue   # placed in the shader from the grass mask
 		var mm: MultiMesh = (mi as MultiMeshInstance3D).multimesh
 		for k in mm.instance_count:
 			if s2.FieldSurfaceAt(mm.get_instance_transform(k).origin) != 1:
