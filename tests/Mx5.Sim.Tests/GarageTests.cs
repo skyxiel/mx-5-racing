@@ -73,6 +73,11 @@ public class GarageTests(ITestOutputHelper output)
         ["dimensions_mass.front_weight_fraction_cup"] = @"^(CgToFrontAxleM|CgToRearAxleM)$|^Corners\[\d\]\.(PositionB|StaticLoadN|DesignCompressionM|BumpStopStartM)$",
         ["dimensions_mass.cg_height"] = @"^CgHeightM$|^Corners\[\d\]\.PositionB$",
         // Mass items (PHYSICS_MODEL §7.1): the composer writes mass, CG and inertia; corner loads follow; unsprung mass per corner.
+        // Steering geometry (PHYSICS_MODEL §7.5): the lock also sets the rim torque scale through the ratio.
+        ["steering.mean_road_wheel_lock"] = @"^RoadWheelLockRad$",
+        ["steering.max_wheel_angle_inner"] = @"^InnerWheelLockRad$",
+        ["steering.ackermann_fraction"] = @"^AckermannFraction$",
+        ["steering.steering_ratio"] = @"^SteeringRatio$",
         // Model inputs (PHYSICS_MODEL §7.4): toe per axle.
         ["model:toe_front_mm"] = @"^ToeRad\[[01]\]$",
         ["model:toe_rear_mm"] = @"^ToeRad\[[23]\]$",

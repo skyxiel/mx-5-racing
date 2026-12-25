@@ -971,12 +971,16 @@ public sealed class Vehicle
     /// <summary>Drag force along x_B (PHYSICS_MODEL §7.7): -1/2 rho CdA |v_x| v_x. [N]</summary>
     /// <summary>
     /// Road-wheel angle per corner FL, FR, RL, RR (PHYSICS_MODEL §7.4), + = steer left (ISO), from the reference angle δ_ref.
-    /// Static toe: δ_i += s_i·τ_i with τ + = toe-in and s = +1 right, −1 left (a left wheel toed in points right).
-    /// Zero toe adds nothing (skipped), so the result is today's (front δ_ref, rear 0) bitwise.
+    /// Steering geometry (§7.5): the rack stops when the inner wheel reaches its lock, then Ackermann gives the two front
+    /// angles (<see cref="SteeringGeometry"/>). Static toe: δ_i += s_i·τ_i with τ + = toe-in and s = +1 right, −1 left
+    /// (a left wheel toed in points right). With A = 0, the inner stop not reached and zero toe the result is today's
+    /// (front δ_ref, rear 0) bitwise.
     /// </summary>
     public static double[] WheelAngles(CarSpec sp, double deltaRef)
     {
-        var d = new double[] { deltaRef, deltaRef, 0.0, 0.0 };
+        deltaRef = SteeringGeometry.LimitReference(deltaRef, sp.AckermannFraction, sp.WheelbaseM, sp.KingpinTrackM, sp.InnerWheelLockRad);
+        var (fl, fr) = SteeringGeometry.FrontAngles(deltaRef, sp.AckermannFraction, sp.WheelbaseM, sp.KingpinTrackM);
+        var d = new double[] { fl, fr, 0.0, 0.0 };
         var toe = sp.ToeRad;
         for (int i = 0; i < 4; i++)
             if (toe[i] != 0) d[i] += (i % 2 == 1 ? 1.0 : -1.0) * toe[i];

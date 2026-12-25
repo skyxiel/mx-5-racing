@@ -245,5 +245,6 @@ public static class SimCapabilities
         "mass_composition_v1", // T-MOD-MASS-1…4, T-MOD-STOCK-1…3
         "per_axle_tyres_v1",   // T-MOD-TYRE-1/2 (PhysicsExtensionTests)
         "toe_v1",              // T-TOE-1…4 (HandlingTests)
+        "steer_geometry_v1",   // T-STG-1…6 (HandlingTests)
     };
 }
