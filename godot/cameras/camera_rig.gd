@@ -70,6 +70,14 @@ func select(i: int) -> void:
 		save_settings()
 
 
+## Held look buttons: 60 deg to a side, 180 deg back (back wins). Cameras without look_yaw ignore it.
+func look(left: bool, right: bool, back: bool) -> void:
+	var yaw := PI if back else (deg_to_rad(60.0) * (float(left) - float(right)))
+	for c in cameras:
+		if &"look_yaw" in c:
+			c.set(&"look_yaw", yaw)
+
+
 func index_of(camera_name: String) -> int:
 	for i in cameras.size():
 		if cameras[i].name == camera_name:

@@ -11,6 +11,8 @@ var _cam: Dictionary = {}
 var _cam_fov_label: Label
 var _cam_dirty := false
 var _store: ControlsStore
+var _profile_option: OptionButton
+var _wheel_info: Label
 var _edit_profile := ""
 var _controls_box: VBoxContainer
 var _test_mapper: InputMapper
@@ -51,6 +53,7 @@ func back() -> void:
 	if not _bind.is_empty():
 		_cancel_bind()
 		return
+	MenuInput.apply()
 	Game.save_settings()
 	if _cam_dirty:
 		_save_camera()
@@ -83,7 +86,13 @@ func _tab_controls() -> void:
 	var items: Array = [["auto", "Automatic (wheel when connected, else pad)"]]
 	for n: String in names:
 		items.append([n, n.capitalize()])
-	Ui.option_row(v, "Controls profile", items, Game.settings.get_value("controls", "profile"), func(id: Variant) -> void:
+	var wp := Ui.panel(v, Ui.PANEL_LIGHT)
+	var wr := Ui.hbox(wp, 20)
+	Ui.button(wr, "Set up wheel buttons", func() -> void:
+		_cancel_bind()
+		Game.push_screen(WheelSetupScreen.new()), 260)
+	_wheel_info = Ui.label(wr, "", 16, Ui.DIM)
+	_profile_option = Ui.option_row(v, "Controls profile", items, Game.settings.get_value("controls", "profile"), func(id: Variant) -> void:
 		Game.settings.set_value("controls", "profile", id)
 		if id != "auto":
 			_edit_profile = String(id)
@@ -132,10 +141,19 @@ func _tab_controls() -> void:
 
 
 func _wheel_connected() -> bool:
-	for id: int in Input.get_connected_joypads():
-		if Input.get_joy_name(id).contains("B67F"):
-			return true
-	return false
+	return MenuInput.connected_wheel(_store) != ""
+
+
+## Back from the wheel set-up screen, which saved its own copy of the config (or nothing).
+func on_return() -> void:
+	if _store == null:
+		return
+	_store = ControlsStore.open()
+	_test_mapper.config_path = ControlsStore.config_path()
+	for i in _profile_option.item_count:
+		if _profile_option.get_item_metadata(i) == Game.settings.get_value("controls", "profile"):
+			_profile_option.select(i)
+	_rebuild_controls()
 
 
 func _rebuild_controls() -> void:
@@ -183,17 +201,9 @@ func _rebuild_controls() -> void:
 					_save_controls(false))
 				extra.add_child(inv)
 	_section(_controls_box, "Game buttons: %s" % p.capitalize())
-	var g2 := GridContainer.new()
-	g2.columns = 4
-	_controls_box.add_child(g2)
-	for cmd: String in ControlsStore.COMMAND_TITLES:
-		var b := _store.command_binding(p, cmd)
-		Ui.label(g2, ControlsStore.COMMAND_TITLES[cmd], 17).custom_minimum_size.x = 200
-		Ui.label(g2, ControlsStore.describe(b), 15, Ui.DIM).custom_minimum_size.x = 370
-		Ui.button(g2, "Bind button", func() -> void: _start_bind({"kind": "cmd", "command": cmd, "title": ControlsStore.COMMAND_TITLES[cmd]}), 150)
-		Ui.button(g2, "Clear", func() -> void:
-			_store.clear_command_binding(p, cmd)
-			_save_controls(true), 90)
+	_command_grid(p, false)
+	_section(_controls_box, "Menu buttons: %s (only work in the menus)" % p.capitalize())
+	_command_grid(p, true)
 	_section(_controls_box, "Keyboard: driving")
 	var g3 := GridContainer.new()
 	g3.columns = 3
@@ -210,16 +220,35 @@ func _rebuild_controls() -> void:
 		Ui.label(g4, GameSettings.KEY_TITLES.get(cmd, cmd), 17).custom_minimum_size.x = 200
 		Ui.label(g4, OS.get_keycode_string(Game.settings.key(cmd)), 16, Ui.DIM).custom_minimum_size.x = 370
 		Ui.button(g4, "Bind key", func() -> void: _start_bind({"kind": "cmdkey", "command": cmd, "title": GameSettings.KEY_TITLES.get(cmd, cmd)}), 150)
-	Ui.para(_controls_box, "Also fixed: 1-5 pick a camera directly, F1 next profile, F2 next map. Menus: arrows / D-pad, Enter / left paddle, Esc / right paddle.", 14)
+	Ui.para(_controls_box, "Also fixed: 1-5 pick a camera directly, F1 next profile, F2 next map. Menus: arrows, Enter and Esc always work, next to the menu buttons above.", 14)
 	var row := Ui.hbox(_controls_box)
 	Ui.button(row, "Restore default controls", func() -> void:
 		_store.restore_defaults()
 		if FileAccess.file_exists(ControlsStore.KEYBINDS_PATH):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(ControlsStore.KEYBINDS_PATH))
 		InputMap.load_from_project_settings()
+		MenuInput.apply()
 		Game.settings.data["keys"] = {}
 		Game.toast("Controls restored to the defaults")
 		_rebuild_controls(), 280)
+
+
+## Rows for the driving commands, or for the menu commands.
+func _command_grid(p: String, menu: bool) -> void:
+	var grid := GridContainer.new()
+	grid.columns = 4
+	_controls_box.add_child(grid)
+	for c: Array in ControlsConfig.COMMAND_INFO:
+		if (c[2] == ControlsConfig.Use.MENU) != menu:
+			continue
+		var cmd := String(c[0])
+		var b := _store.command_binding(p, cmd)
+		Ui.label(grid, c[1], 17).custom_minimum_size.x = 200
+		Ui.label(grid, ControlsStore.describe(b), 15, Ui.DIM).custom_minimum_size.x = 370
+		Ui.button(grid, "Bind button", func() -> void: _start_bind({"kind": "cmd", "command": cmd, "title": c[1]}), 150)
+		Ui.button(grid, "Clear", func() -> void:
+			_store.clear_command_binding(p, cmd)
+			_save_controls(true), 90)
 
 
 func _save_controls(rebuild: bool) -> void:
@@ -239,7 +268,7 @@ func _save_controls(rebuild: bool) -> void:
 func _start_bind(b: Dictionary) -> void:
 	_bind = b
 	_bind["t0"] = Time.get_ticks_msec()
-	_bind["axes"] = {}
+	_bind["capture"] = AxisCapture.new(_bind.t0)
 	var what := {"axis": "Move the control through its full travel, then let go (5 s).",
 		"button": "Press the button.", "cmd": "Press the wheel or pad button.", "action": "Press a key.", "cmdkey": "Press a key."}
 	_bind_label.text = "Binding %s: %s  (Esc cancels)" % [b.title, what.get(b.kind, "")]
@@ -280,57 +309,38 @@ func _input(event: InputEvent) -> void:
 			_store.set_device_binding(_edit_profile, String(_bind.channel), nb)
 		else:
 			_store.set_command_binding(_edit_profile, String(_bind.command), nb)
-		Game.toast("%s = button %d" % [_bind.title, e.button_index])
+		var used := PackedStringArray()
+		for u: Array in _store.users_of(_edit_profile, nb, String(_bind.get("channel", _bind.get("command", "")))):
+			used.append(u[1])
+		var also := "" if used.is_empty() else "  (also used for %s)" % ", ".join(used)
+		Game.toast("%s = %s%s" % [_bind.title, ControlsStore.describe(nb), also], 2.5 if used.is_empty() else 5.0, Ui.TEXT if used.is_empty() else Ui.WARN)
 		_finish_bind()
 		return
 	if event is InputEventJoypadMotion and kind == "axis":
-		var m := event as InputEventJoypadMotion
 		get_viewport().set_input_as_handled()
-		var key := "%d:%d" % [m.device, m.axis]
-		var axes: Dictionary = _bind.axes
-		if not axes.has(key):
-			axes[key] = {"device": m.device, "axis": int(m.axis), "first": m.axis_value, "lo": m.axis_value, "hi": m.axis_value, "last": m.axis_value}
-		var a: Dictionary = axes[key]
-		a.lo = minf(a.lo, m.axis_value)
-		a.hi = maxf(a.hi, m.axis_value)
-		a.last = m.axis_value
+		(_bind.capture as AxisCapture).feed(event as InputEventJoypadMotion, Time.get_ticks_msec())
 
 
 func _process(_delta: float) -> void:
+	if not _bind.is_empty():
+		InputMapper.hold_commands()   # the drive scene must not act on the button being bound
 	if not _bind.is_empty() and String(_bind.kind) == "axis":
-		var age := (Time.get_ticks_msec() - int(_bind.t0)) / 1000.0
-		var best: Dictionary = {}
-		for a: Dictionary in (_bind.axes as Dictionary).values():
-			if best.is_empty() or (a.hi - a.lo) > (best.hi - best.lo):
-				best = a
-		var done: bool = not best.is_empty() and best.hi - best.lo > 0.6 and absf(best.last - best.first) < 0.15 and age > 0.8
-		if done or age > 5.0:
-			_finish_axis(best)
+		var now := Time.get_ticks_msec()
+		var cap: AxisCapture = _bind.capture
+		if cap.is_done(now, 0.6) or now - int(_bind.t0) > 5000:
+			_finish_axis(cap.best())
 	_update_test()
 	if _ffb_graph != null and Game.ffb != null and _ffb_graph.is_visible_in_tree():
 		_ffb_graph.show_data(Game.ffb.GetHistory(), Game.ffb.GetRequestedHistory(), Game.ffb.MaxOutput, Game.ffb.ClipFraction(), "device: " + String(Game.ffb.DeviceStatus))
 
 
 func _finish_axis(a: Dictionary) -> void:
-	if a.is_empty() or a.hi - a.lo < 0.3:
+	if AxisCapture.travel(a) < 0.3:
 		_bind_label.text = "Nothing moved enough. Try again."
 		_bind = {}
 		return
 	var ch := String(_bind.channel)
-	var nb := {"type": "joy_axis", "device": -1, "index": int(a.axis), "deadzone": 0.02, "curve": 1.0}
-	if ch == "steering":
-		nb["min"] = -1.0
-		nb["max"] = 1.0
-		nb["deadzone"] = 0.0
-	else:
-		# Pedal: rest = where it started, full = the end of travel farthest from rest.
-		var rest: float = a.first
-		var full: float = a.lo if absf(a.lo - rest) > absf(a.hi - rest) else a.hi
-		nb["min"] = snappedf(rest, 0.01)
-		nb["max"] = snappedf(full, 0.01)
-	var old := _store.device_binding(_edit_profile, ch)
-	if old.has("curve"):
-		nb["curve"] = old.curve
+	var nb := AxisCapture.binding(a, ch, _store.device_binding(_edit_profile, ch))
 	if _edit_profile == "wheel":
 		nb["device_name"] = Input.get_joy_name(int(a.device))
 	_store.set_device_binding(_edit_profile, ch, nb)
@@ -347,6 +357,8 @@ func _finish_bind() -> void:
 func _update_test() -> void:
 	if _test_mapper == null or not _test_steer.is_visible_in_tree():
 		return
+	_wheel_info.text = "Wheel connected. Goes through every control one at a time: press the button for each." if _wheel_connected() \
+		else "No wheel found. Plug it in and this line changes."
 	var c := _test_mapper.update(get_process_delta_time())
 	_test_steer.value = c.steering
 	_test_bars["throttle"].value = c.throttle
@@ -474,6 +486,7 @@ func _tab_graphics() -> void:
 	Ui.option_row(v, "Anti-aliasing", [["off", "Off"], ["fxaa", "FXAA (cheap)"], ["msaa2", "MSAA 2x"], ["msaa4", "MSAA 4x"], ["msaa8", "MSAA 8x"], ["taa", "TAA"]], g.call("aa"), func(x: Variant) -> void: set_g.call("aa", x))
 	Ui.option_row(v, "Shadow quality", [["off", "Off"], ["low", "Low"], ["medium", "Medium"], ["high", "High"]], g.call("shadows"), func(x: Variant) -> void: set_g.call("shadows", x))
 	Ui.slider_row(v, "Render scale (3D)", 0.5, 1.0, 0.05, float(g.call("render_scale")), "%.2f x", func(x: float) -> void: set_g.call("render_scale", x))
+	Ui.option_row(v, "Woodland and grass on Vale (next map load)", [["low", "Low (thin woods, no grass)"], ["medium", "Medium"], ["high", "High"]], g.call("foliage"), func(x: Variant) -> void: s.set_value("graphics", "foliage", x))
 	Ui.check_row(v, "Trees and hedges on Vale (next map load)", bool(g.call("scenery")), func(on: bool) -> void: s.set_value("graphics", "scenery", on))
 	Ui.para(v, "Render scale below 1 uses AMD FSR 1 upscaling. The physics always runs at 240 Hz whatever the frame rate.", 15)
 

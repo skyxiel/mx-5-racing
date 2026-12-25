@@ -15,12 +15,26 @@ const KEY_ACTIONS := [["throttle", "Throttle"], ["brake", "Brake"], ["steer_left
 ## Channels shown on the Controls tab: [channel, title, axis?]
 const CHANNELS := [["steering", "Steering", true], ["throttle", "Throttle", true], ["brake", "Brake", true], ["clutch", "Clutch", true],
 	["gear_up", "Shift up", false], ["gear_down", "Shift down", false]]
-const COMMAND_TITLES := {"camera_next": "Next camera", "reset_car": "Reset car", "restart_lap": "Restart lap",
-	"test_pad": "Test pad / TT start", "garage": "Garage", "pause": "Pause menu", "ffb_settings": "FFB panel",
-	"screenshot": "Screenshot"}
+const DEVICE_TYPES := ["joy_axis", "joy_button"]
+## Part of the joypad name of the owner's Thrustmaster TMX (drive_test.gd WHEEL_NAMES).
+const TMX_NAME := "B67F"
+## Godot always reports a D-pad (hat) as buttons 11-14, also on a device it has no mapping for.
+const DPAD_NAMES := {11: "D-pad up", 12: "D-pad down", 13: "D-pad left", 14: "D-pad right"}
+const PADDLE_NAMES := {0: "Left paddle", 1: "Right paddle"}   ## TMX, measured 2026-12-18
+const PAD_NAMES := {0: "A / Cross", 1: "B / Circle", 2: "X / Square", 3: "Y / Triangle", 4: "View / Back", 5: "Guide",
+	6: "Menu / Start", 7: "Left stick click", 8: "Right stick click", 9: "Left shoulder", 10: "Right shoulder"}
+## Command -> title, from ControlsConfig.COMMAND_INFO.
+static var COMMAND_TITLES: Dictionary = _command_titles()
 
 var raw: Dictionary = {}
 var path := USER_PATH
+
+
+static func _command_titles() -> Dictionary:
+	var out := {}
+	for c: Array in ControlsConfig.COMMAND_INFO:
+		out[String(c[0])] = c[1]
+	return out
 
 
 static func config_path(use_user := true) -> String:
@@ -33,7 +47,27 @@ static func open(file_path: String = USER_PATH) -> ControlsStore:
 	var src := file_path if FileAccess.file_exists(file_path) else DEFAULT_PATH
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(src))
 	s.raw = d if d is Dictionary else {}
+	if src != DEFAULT_PATH:
+		s._add_missing_menu_commands()
 	return s
+
+
+## Files saved before the menu commands existed get their defaults (not written until save()).
+func _add_missing_menu_commands() -> void:
+	var defaults: Variant = JSON.parse_string(FileAccess.get_file_as_string(DEFAULT_PATH))
+	if not (defaults is Dictionary):
+		return
+	for p: String in profile_names():
+		var from: Variant = (defaults.get("profiles", {}) as Dictionary).get(p, {}).get("commands", {})
+		if not (from is Dictionary):
+			continue
+		var prof := profile(p)
+		if not (prof.get("commands") is Dictionary):
+			prof["commands"] = {}
+		for c: Array in ControlsConfig.COMMAND_INFO:
+			var cmd := String(c[0])
+			if c[2] == ControlsConfig.Use.MENU and from.has(cmd) and not prof["commands"].has(cmd):
+				prof["commands"][cmd] = from[cmd]
 
 
 func save() -> bool:
@@ -104,8 +138,69 @@ func set_command_binding(p: String, cmd: String, b: Dictionary) -> void:
 
 func clear_command_binding(p: String, cmd: String) -> void:
 	var prof := profile(p)
-	if prof.get("commands") is Dictionary:
-		(prof["commands"] as Dictionary).erase(cmd)
+	if prof.is_empty():
+		return
+	if not (prof.get("commands") is Dictionary):
+		prof["commands"] = {}
+	prof["commands"][cmd] = []   # an empty list: cleared on purpose, so no default comes back
+
+
+## Removes the wheel/pad binding of a car control; its keyboard binding stays.
+func clear_device_binding(p: String, channel: String) -> void:
+	var list: Array = profile(p).get(channel, [])
+	for i in range(list.size() - 1, -1, -1):
+		if list[i] is Dictionary and String(list[i].get("type", "")) in DEVICE_TYPES:
+			list.remove_at(i)
+
+
+## Every button action of a profile: [[name, title, ControlsConfig.Use, is_channel], ...].
+static func button_actions() -> Array:
+	var out: Array = []
+	for ch: Array in CHANNELS:
+		if not ch[2]:
+			out.append([ch[0], ch[1], ControlsConfig.Use.PRESS, true])
+	for c: Array in ControlsConfig.COMMAND_INFO:
+		out.append([String(c[0]), c[1], c[2], false])
+	return out
+
+
+## Actions already on the control of binding b: [[name, title, is_channel], ...].
+## A driving action and a menu action may share a button; "pause" is live in both.
+func users_of(p: String, b: Dictionary, except: String) -> Array:
+	var out: Array = []
+	var in_menu := ControlsConfig.command_use(StringName(except)) == ControlsConfig.Use.MENU
+	for a: Array in button_actions():
+		if a[0] == except:
+			continue
+		if except != "pause" and a[0] != "pause" and in_menu != (a[2] == ControlsConfig.Use.MENU):
+			continue
+		if same_control(device_binding(p, a[0]) if a[3] else command_binding(p, a[0]), b):
+			out.append([a[0], a[1], a[3]])
+	return out
+
+
+## True when two bindings read the same button (or the same half of an axis).
+static func same_control(a: Dictionary, b: Dictionary) -> bool:
+	if a.is_empty() or b.is_empty() or a.get("type") != b.get("type") or not (String(a.type) in DEVICE_TYPES):
+		return false
+	if int(a.get("index", 0)) != int(b.get("index", 0)):
+		return false
+	var na := String(a.get("device_name", "")).to_lower()
+	var nb := String(b.get("device_name", "")).to_lower()
+	if na != "" and nb != "" and not na.contains(nb) and not nb.contains(na):
+		return false
+	return a.type == "joy_button" or signf(float(a.get("max", 1)) - float(a.get("min", 0))) == signf(float(b.get("max", 1)) - float(b.get("min", 0)))
+
+
+## "Left paddle (button 0)", "D-pad up", "Button 7"; device_name "" = a standard gamepad.
+static func button_name(index: int, device_name: String) -> String:
+	if DPAD_NAMES.has(index):
+		return DPAD_NAMES[index]
+	if device_name.contains(TMX_NAME) and PADDLE_NAMES.has(index):
+		return "%s (button %d)" % [PADDLE_NAMES[index], index]
+	if device_name == "" and PAD_NAMES.has(index):
+		return "%s (button %d)" % [PAD_NAMES[index], index]
+	return "Button %d" % index
 
 
 ## Readable text for a binding dictionary.
@@ -116,7 +211,7 @@ static func describe(b: Dictionary) -> String:
 		"joy_axis":
 			return "Axis %d  (%.2f -> %.2f, dead zone %.2f)" % [int(b.get("index", 0)), float(b.get("min", -1)), float(b.get("max", 1)), float(b.get("deadzone", 0))]
 		"joy_button":
-			return "Button %d" % int(b.get("index", 0))
+			return button_name(int(b.get("index", 0)), String(b.get("device_name", "")))
 		"action":
 			return "Key: " + String(b.get("action", ""))
 	return String(b.get("type", "?"))
@@ -124,8 +219,10 @@ static func describe(b: Dictionary) -> String:
 
 # ------------------------------------------------------------ keyboard keys --
 
-## Applies saved keyboard keys to the project input actions (replacing their key events).
+## Applies saved keyboard keys to the project input actions (replacing their key events),
+## and the wheel/pad menu buttons to the ui_* actions. Game calls this once at start.
 static func apply_keybinds(file_path: String = KEYBINDS_PATH) -> void:
+	MenuInput.start()
 	if not FileAccess.file_exists(file_path):
 		return
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(file_path))

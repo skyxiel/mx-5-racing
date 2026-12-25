@@ -105,6 +105,7 @@ var _best_lap_sectors: Array = []
 var _best_sectors := PackedFloat64Array()
 var ghost: Node3D = null
 var _minimap_far := false
+var _menu_was_open := false
 
 
 func _ready() -> void:
@@ -319,12 +320,15 @@ func _process(delta: float) -> void:
 	if not _ready_done or timer == null:
 		return
 	if not _selftest:
+		var menu := Game.menu_open()
 		for cmd: StringName in mapper.poll_commands():
-			if Game.menu_open():
+			if menu:
 				if cmd == &"pause":
 					Game.toggle_pause()
-			else:
+			elif not _menu_was_open:   # the press that closed a menu is not also a driving command
 				run_command(cmd)
+		_menu_was_open = menu
+		rig.look(mapper.command_held(&"look_left"), mapper.command_held(&"look_right"), mapper.command_held(&"look_back"))
 	if ffb != null:
 		hud.apply_ffb(ffb.GetHistory(), ffb.GetRequestedHistory(), ffb.MaxOutput, ffb.ClipFraction(), _ffb_text())
 	if use_sim_physics:
@@ -401,11 +405,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	match cmd:
 		"pause", "pause_alt":
 			run_command(&"pause")
-		"debug_overlay":
-			hud.toggle_debug()
-		"look_minimap_zoom":
-			_minimap_far = not _minimap_far
-			_setup_minimap()
 		"":
 			pass
 		_:
@@ -438,6 +437,16 @@ func run_command(cmd: StringName) -> void:
 				Game.open_garage("drive")
 		&"screenshot":
 			Game.screenshot()
+		&"debug_overlay":
+			hud.toggle_debug()
+		&"look_minimap_zoom":
+			_minimap_far = not _minimap_far
+			_setup_minimap()
+		&"next_profile":
+			mapper.cycle_profile()
+			_show_controls_hint()
+		&"next_map":
+			Game.start_drive(CIRCUIT_ORDER[(CIRCUIT_ORDER.find(circuit) + 1) % CIRCUIT_ORDER.size()], "drive")
 
 
 func set_paused(on: bool) -> void:
@@ -1096,6 +1105,7 @@ func _run_selftest() -> void:
 	_autopilot_laps()
 	if use_sim_physics:
 		_autopilot_custom_lap()
+		_check_reverse()
 		_selftest_vale()
 	_failures.append_array(Game.flow_failures)   # menus/flow checks run before this scene (Game.run_flow_selftest)
 	print("SELFTEST %s (%d failures)" % ["PASSED" if _failures.is_empty() else "FAILED", _failures.size()])
@@ -1222,6 +1232,30 @@ func _check_cameras() -> void:
 	reset_to_grid()
 
 # <<< car model + cameras ---------------------------------------------------
+
+
+## Reverse through the adapter: 1 -> N -> R at a standstill, throttle drives the car backwards, dash and HUD read "R".
+func _check_reverse() -> void:
+	var s2: Node = SimAdapter.new()
+	s2.Setup()
+	s2.ResetCar(Vector3.ZERO, 0.0)
+	var c := VehicleControls.new()
+	var st := VehicleState.new()
+	s2.FillState(st)
+	var from := st.position
+	var ahead := -Basis(st.orientation).z   # car model forward = -Z
+	for k in 480:
+		s2.StepTick(c, -1 if (k == 60 or k == 180) and st.gear > -1 else 0)
+		s2.FillState(st)
+	_check(st.gear == -1, "reverse: two down shifts from 1st at a standstill select R (gear %d)" % st.gear)
+	c.throttle = 0.4
+	for k in 480:
+		s2.StepTick(c, 0)
+	s2.FillState(st)
+	var along := (st.position - from).dot(ahead)
+	_check(along < -1.0, "reverse: throttle drives the car backwards (%.1f m)" % along)
+	_check(Hud.gear_text(st.gear) == "R", "reverse: HUD shows R")
+	s2.free()
 
 
 ## FFB (headless, no device): while turning left at speed the physics torque pulls

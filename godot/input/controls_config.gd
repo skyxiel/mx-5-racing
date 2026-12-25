@@ -10,9 +10,37 @@ extends RefCounted
 const SCHEMA_VERSION := 1
 const ANALOG_CHANNELS: Array[StringName] = [&"steering", &"throttle", &"brake", &"clutch"]
 const BUTTON_CHANNELS: Array[StringName] = [&"gear_up", &"gear_down"]
-## Game commands (not car controls), optional per profile under "commands": fired once per press.
-## restart_lap and screenshot added with the menus (2026-12-19); garage opens the garage screen.
-const COMMANDS: Array[StringName] = [&"camera_next", &"reset_car", &"test_pad", &"garage", &"pause", &"ffb_settings", &"restart_lap", &"screenshot"]
+## Where a command is listened for. The same button may do one thing while driving and another in a menu.
+enum Use { PRESS, HOLD, MENU }
+## Every button command (not car controls), the one list behind the config loader, ControlsStore,
+## the Settings rows and the wheel set-up screen: [name, title, use]. Optional per profile under "commands".
+##   PRESS  fired once per press while driving (InputMapper.poll_commands -> drive scene run_command)
+##   HOLD   active while held (InputMapper.command_held)
+##   MENU   feeds Godot's ui_* actions (MenuInput), only used by the menus
+const COMMAND_INFO := [
+	[&"pause", "Pause menu", Use.PRESS],
+	[&"reset_car", "Reset car", Use.PRESS],
+	[&"camera_next", "Next camera", Use.PRESS],
+	[&"look_left", "Look left (hold)", Use.HOLD],
+	[&"look_right", "Look right (hold)", Use.HOLD],
+	[&"look_back", "Look back (hold)", Use.HOLD],
+	[&"restart_lap", "Restart lap", Use.PRESS],
+	[&"garage", "Garage", Use.PRESS],
+	[&"look_minimap_zoom", "Minimap zoom", Use.PRESS],
+	[&"test_pad", "Test pad / TT start", Use.PRESS],
+	[&"ffb_settings", "Force-feedback panel", Use.PRESS],
+	[&"screenshot", "Screenshot", Use.PRESS],
+	[&"debug_overlay", "Debug overlay", Use.PRESS],
+	[&"next_profile", "Next controls profile", Use.PRESS],
+	[&"next_map", "Next map", Use.PRESS],
+	[&"menu_up", "Menu up", Use.MENU],
+	[&"menu_down", "Menu down", Use.MENU],
+	[&"menu_left", "Menu left", Use.MENU],
+	[&"menu_right", "Menu right", Use.MENU],
+	[&"menu_accept", "Menu select", Use.MENU],
+	[&"menu_back", "Menu back", Use.MENU],
+]
+static var COMMANDS: Array[StringName] = _command_names()
 
 
 ## Channel name -> Array[InputBinding].
@@ -47,6 +75,20 @@ var profiles: Dictionary = {}  # String -> Profile, in file order
 var active_profile: String = ""
 ## Human-readable problems found while loading. Empty = clean load.
 var problems := PackedStringArray()
+
+
+static func _command_names() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for c: Array in COMMAND_INFO:
+		out.append(c[0])
+	return out
+
+
+static func command_use(command: StringName) -> Use:
+	for c: Array in COMMAND_INFO:
+		if c[0] == command:
+			return c[2]
+	return Use.PRESS
 
 
 static func load_file(file_path: String) -> ControlsConfig:
