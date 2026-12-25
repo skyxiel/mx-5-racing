@@ -90,6 +90,8 @@ public sealed record TyreSpec
     public double RelaxationLengthLongM { get; init; }
     public double RelaxationLengthLatM { get; init; }
     public double LowSpeedBlendSpeedMs { get; init; }
+    /// <summary>Backward rolling speed over which the pneumatic trail changes sign (numerical, sim_settings.json); 0 = at once. [m/s]</summary>
+    public double ReverseTrailBlendMs { get; init; }
     public double LowSpeedDampingRatio { get; init; }
     /// <summary>Longitudinal carcass/tread damping ratio zeta_c on sigma dkappa'/dt, non-fading (ADR-036.1; ASSUMED). [-]</summary>
     public double CarcassDampingRatioLong { get; init; }

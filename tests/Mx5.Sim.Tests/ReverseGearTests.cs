@@ -47,6 +47,73 @@ public class ReverseGearTests(ITestOutputHelper output)
 
     private static double LimiterSpeed(CarSpec s) => s.Engine.RevLimitRadS / Math.Abs(s.Drivetrain.OverallRatio(R)) * s.TyreAt(2).RollingRadiusM;
 
+    // --------------------------------------------------------------- steering force (pneumatic trail)
+
+    /// <summary>
+    /// Oracle: a symmetric tyre rolling backwards is the same tyre turned half a turn about the vertical axis. All contact
+    /// velocities and forces change sign and M_z does not. Exact above the 0.5 m/s blend.
+    /// </summary>
+    [Fact]
+    public void AligningMoment_RollingBackwards_IsTheForwardTyreTurnedRound()
+    {
+        var tyre = new Mx5.Sim.Tyres.Mx5T1(TestCar.Spec.Tyre);
+        double re = TestCar.Spec.Tyre.RollingRadiusM, fn = 2900, mc = 290;
+        foreach (double v in new[] { 1.0, 8.0 })
+            foreach (double q in new[] { -0.08, -0.02, 0.02, 0.05 })
+                foreach (double kappa in new[] { 0.0, 0.03 })
+                {
+                    double vy = -q * v, w = v * (1 + kappa) / re, vsx = v - w * re;
+                    var f = tyre.Evaluate(fn, kappa, q, 0, v, vy, vsx, w, mc);
+                    var b = tyre.Evaluate(fn, -kappa, -q, 0, -v, -vy, -vsx, -w, mc);
+                    if (kappa == 0) output.WriteLine($"{v} m/s, tan alpha {q}: forward F_y {f.Fy:F1} N, M_z {f.Mz:F3} N m; backwards F_y {b.Fy:F1} N, M_z {b.Mz:F3} N m");
+                    Assert.Equal(-f.Fx, b.Fx, 9); Assert.Equal(-f.Fy, b.Fy, 9); Assert.Equal(f.Mz, b.Mz, 9);
+                    Assert.True(f.Mz * f.Fy < 0 && b.Mz * b.Fy > 0);
+                }
+    }
+
+    [Fact]
+    public void AligningMoment_HasNoStepThroughStandstill()
+    {
+        var tyre = new Mx5.Sim.Tyres.Mx5T1(TestCar.Spec.Tyre);
+        double dv = 0.001, last = double.NaN, worst = 0, full = 0;
+        for (int k = 2000; k >= -2000; k--)
+        {
+            double v = k * dv, mz = tyre.Evaluate(2900, 0, 0.03, 0, v, 0, 0, v / TestCar.Spec.Tyre.RollingRadiusM, 290).Mz;
+            if (!double.IsNaN(last)) worst = Math.Max(worst, Math.Abs(mz - last));
+            last = mz; full = Math.Max(full, Math.Abs(mz));
+        }
+        output.WriteLine($"+2 to -2 m/s at tan alpha 0.03: |M_z| up to {full:F2} N m, largest change per 1 mm/s {worst:F4} N m");
+        Assert.True(worst < 0.01 * full);
+    }
+
+    /// <summary>The backward-rolling branch must not reach forward driving: two different blends, same bits while rolling forward.</summary>
+    [Fact]
+    public void ForwardDriving_DoesNotDependOnTheReverseTrail()
+    {
+        var spec = TestCar.Spec;
+        Vehicle a = TestCar.Make(spec), b = TestCar.Make(spec with { Tyre = spec.Tyre with { ReverseTrailBlendMs = 0 } });
+        foreach (var v in new[] { a, b }) { v.AutoClutch = true; v.Reset(0, 0, 0, 0, 1); }
+        for (int k = 0; k < 8 * Hz; k++)
+        {
+            var u = new DriverInputs { Throttle = k < 6 * Hz ? 0.8 : 0, Brake = k < 6 * Hz ? 0 : 0.3, SteerCmd = 0.15 * Math.Sin(0.6 * k / Hz), GearUp = k % 720 == 600 };
+            a.Tick(u); b.Tick(u);
+            Assert.Equal(a.State.Hash(), b.State.Hash());
+        }
+        Assert.True(Forward(a) > 1);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void FrontTyres_InASlowTurn_TrailTheDirectionOfTravel(int dir)
+    {
+        var v = TestCar.Make(); v.Reset(0, 0, 0, dir * 5.0, 0);
+        for (int k = 0; k < 2 * Hz; k++) v.Tick(new DriverInputs { SteerCmd = 0.3 * Math.Min(1, k / 120.0) });
+        output.WriteLine($"{Forward(v):F2} m/s, steer 0.3: front F_y {v.Diag.Fy[0]:F0}/{v.Diag.Fy[1]:F0} N, M_z {v.Diag.Mz[0]:F2}/{v.Diag.Mz[1]:F2} N m, rim torque {v.Diag.SteeringWheelTorqueNm:F2} N m");
+        Assert.True(dir * Forward(v) > 2);
+        for (int i = 0; i < 2; i++) Assert.True(dir * v.Diag.Mz[i] * v.Diag.Fy[i] < 0);
+    }
+
     // --------------------------------------------------------------- selection
 
     [Fact]

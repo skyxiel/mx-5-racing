@@ -186,6 +186,9 @@ public sealed class Mx5T1(TyreSpec spec)
         double t0 = a / 3.0;
         double tanAlphaSl = 3.0 * muY * fn / ky;
         double trail = t0 * Math.Max(0.0, 1.0 - Math.Abs(q) / tanAlphaSl);
+        // The side force acts behind the contact centre in the direction of travel, so rolling backwards puts it ahead of the
+        // centre along x_W and the trail changes sign. Blended over a small speed so nothing jumps at standstill; V_cx >= 0 untouched.
+        if (vcx < 0) trail *= s.ReverseTrailBlendMs > 0 ? 1.0 - 2.0 * SmoothStep(0.0, s.ReverseTrailBlendMs, -vcx) : -1.0;
         double mz = -trail * fy;
 
         // Longitudinal carcass/tread damping (ADR-036.1, KL-047 fix F-1): a damper in parallel with the tread spring,

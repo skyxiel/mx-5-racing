@@ -692,7 +692,7 @@ Why this section exists: `docs/MODIFICATION_BRIEF.md` (MB) requires every modifi
 - **Tests (drag, `AeroDragTests`):** AERO-1 coast-down v(t), x(t) vs the analytic 1/(1 + k v₀ t/m) solution; AERO-2 terminal speed √(F/k) and the tanh approach; AERO-3 kinetic energy lost = drag work; AERO-4 zero at rest, sign, ρ from settings; AERO-5 (report) road CdA sensitivity; CT-2 on-ground equilibrium vs M2 with drag. Still to come with components: T-MOD-AERO-1 (∝ v², balance, x_cp); T-AERO-2: coast-down deceleration a = F_D/m_eq against the hand calc; T-AERO-3: the PB 4a wing hand calc; T-AERO-4: the headless top speed matches F_tractive = F_D + F_rr within 1 %.
 
 ### 7.8 Bilinear damper with click map (`damper_bilinear_v1`) — M
-- **Status:** built 2026-12-25 as a setup option; the stock car keeps the linear damper. Three published points per direction give (c₁, c₂, v_k) with nothing tuned. Click force is ESTIMATED for front rebound and ASSUMED for the other three adjusters (ADR-039, KL-059).
+- **Status:** built 2026-12-25 as a setup option; the stock car keeps the linear damper. Three published points per direction give (c₁, c₂, v_k) with nothing tuned. Click force is ESTIMATED for front rebound and ASSUMED for the other three adjusters (ADR-039, KL-061).
 - **Model** (per corner, per direction, wheel-referred, v = δ̇ > 0 in bump):
   F_d(v) = c₁ v for |v| ≤ v_k; F_d(v) = sgn(v)·[c₁ v_k + c₂(|v| − v_k)] beyond. The bump and rebound each have (c₁, c₂, v_k). The function is continuous, and its derivative jumps at the knee. The semi-implicit force is evaluated at step k (§4) with no solver change. Wheel-referred c = c_damper·MR².
 - **Click map:** a table n → (c₁, c₂, v_k) per direction from the damper maker's per-click dyno curves, interpolated linearly between measured clicks. The HS lever selects c₂ from a set.
@@ -718,7 +718,7 @@ The existing friction-pair law is the right core: `differential.md` L1–L5, T_l
 - **Tests:** T-MOD-DIFF-1 (architecture §13). T-DIF-2 (preload breakaway) per type. Spool: |ΔΩ| = 0 through a full-lock turn, with the tyre scrub torque visible in the yaw moment. Open: equal torques, and the inside wheel spins up on a lifted-wheel test.
 
 ### 7.10 Engine torque curve from components (`engine_curve_mods_v1`) — S (curve composition); L (forced induction, later)
-- **Status:** built 2026-12-25 (`sim/Garage/PowertrainParts.cs`): ratio curves and replacement tables. Boost lag is not modelled (KL-060).
+- **Status:** built 2026-12-25 (`sim/Garage/PowertrainParts.cs`): ratio curves and replacement tables. Boost lag is not modelled (KL-062).
 - **Model:** the full-load table after components is
   T_WOT(ω) = T_base(ω) · Π_k g_k(ω),
   where g_k is a component's torque ratio curve on its own ω knots, interpolated linearly onto the union of knots. Ratios multiply; order does not matter, but the knot set is sorted. An **engine swap** replaces T_base, the inertia, the closed-throttle c₀–c₂, idle/stall/rev limit and the mass item (with its own inertia) together. A swap and a ratio-curve component for a different engine exclude each other (compatibility rule).

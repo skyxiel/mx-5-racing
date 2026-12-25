@@ -173,7 +173,7 @@ else:
 t    = t₀ · max(0, 1 − |q| / tan α_sl)            (v1: linear decay of trail to zero at full sliding)
 t₀   = a / 3                                       (brush model, parabolic pressure, small slip)
 a    ≈ F_N / (2 · p_c · w_c)                       (contact half-length from load ÷ (mean contact pressure × contact width))
-M_z  = −t · F_y                                    (F_y after combined slip)
+M_z  = −t · F_y · sgn(V_cx)                        (F_y after combined slip; sgn blended over 0.5 m/s of backward rolling)
 ```
 - Basis: the brush model with parabolic pressure gives a trail of a/3 at small slip that falls to zero when the whole patch slides (Pacejka 2012, ch. 3). The linear decay is a simplification of the brush curve with the same end points; its exact shape is a candidate for refinement (ESTIMATED, §8).
 - Mean contact pressure p_c ≈ inflation pressure is an ASSUMED first approximation (it ignores carcass stiffness). Example: F_N = 2752 N, p_c = 206.8 kPa, w_c = 0.20 m → a ≈ 0.033 m, t₀ ≈ 0.011 m (illustration only).

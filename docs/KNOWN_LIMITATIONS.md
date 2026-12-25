@@ -339,11 +339,11 @@ Road car only. The brake torque is capped at R_e |F_x0(κ_t)| at the wheel's loa
   - Energy: T-NUM-6 residual first order, and still ≤ 0.1 % at 1/1920 s.
   - Stock outputs (RT/CT, W-1…W-4, T-NUM-2/9) reported before/after; nothing tuned to targets.
 
-### KL-058 Ride height moves only the CG and the bump stops
+### KL-060 Ride height moves only the CG and the bump stops
 Roll centres, anti-dive/squat and aero do not change with ride height: no hard points or aero map exist. The handling effect is incomplete.
 
-### KL-059 Damper click forces are mostly borrowed
+### KL-061 Damper click forces are mostly borrowed
 Only front rebound has a published click spread. Front compression and both rear adjusters use the same ratios (ASSUMED). The high-speed lever is not offered: only its rear compression curve was read.
 
-### KL-060 Turbo kit has no lag, heat or mass
+### KL-062 Turbo kit has no lag, heat or mass
 Only two points of its torque curve are published. Throttle response is better than a real turbo car's, and the kit's weight is missing from the front axle.

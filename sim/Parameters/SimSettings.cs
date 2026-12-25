@@ -23,6 +23,8 @@ public sealed record SimSettings
     public bool TyreLowSpeedDeflectionLimit { get; init; }
     /// <summary>Idle controller band (reciprocal gain), controller tuning, not car data (ADR-032). [rad/s]</summary>
     public double IdleControllerBandRadS { get; init; }
+    /// <summary>Backward rolling speed over which the pneumatic trail changes sign. [m/s]</summary>
+    public double ReverseTrailBlendMs { get; init; }
     /// <summary>Largest throttle the idle controller adds (ADR-032). [-]</summary>
     public double IdleThrottleMax { get; init; }
     /// <summary>Air density for the aero model (environment, ISA sea level, ASSUMED; PHYSICS_MODEL §7.7). [kg/m^3]</summary>
@@ -47,6 +49,7 @@ public sealed record SimSettings
             GroundHeightM = Get("ground_height"),
             TyreLowSpeedDeflectionLimit = Get("tyre_low_speed_deflection_limit") != 0.0,
             IdleControllerBandRadS = Get("idle_controller_band"),
+            ReverseTrailBlendMs = Get("reverse_trail_blend"),
             IdleThrottleMax = Get("idle_throttle_max"),
             AirDensityKgM3 = Get("air_density"),
         };

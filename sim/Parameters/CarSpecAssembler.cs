@@ -49,8 +49,8 @@ public static class CarSpecAssembler
         double zetaBumpR = p.Scalar("suspension.damping_ratio_bump_rear");
         double zetaRebR = p.Scalar("suspension.damping_ratio_rebound_rear");
 
-        var tyre = ReadTyre(p);
-        var tyreRear = rearTyre is null ? null : ReadTyre(rearTyre);
+        var tyre = ReadTyre(p, settings);
+        var tyreRear = rearTyre is null ? null : ReadTyre(rearTyre, settings);
 
         var wotHigh = p.Rows("engine.wot_torque_curve_4000_7500");
         var wotLow = p.Rows("engine.wot_torque_curve_below_4000");
@@ -236,7 +236,7 @@ public static class CarSpecAssembler
         return mp;
     }
 
-    private static TyreSpec ReadTyre(ParameterDatabase p) => new()
+    private static TyreSpec ReadTyre(ParameterDatabase p, SimSettings settings) => new()
     {
         NominalLoadN = p.Scalar("tyre.load_nominal"),
         LoadClampN = p.Scalar("tyre.load_clamp_model"),
@@ -261,6 +261,7 @@ public static class CarSpecAssembler
         RelaxationLengthLongM = p.Scalar("tyre.relaxation_length_long"),
         RelaxationLengthLatM = p.Scalar("tyre.relaxation_length_lat"),
         LowSpeedBlendSpeedMs = p.Scalar("tyre.low_speed_blend_speed"),
+        ReverseTrailBlendMs = settings.ReverseTrailBlendMs,
         LowSpeedDampingRatio = p.Scalar("tyre.low_speed_damping_ratio"),
         CarcassDampingRatioLong = p.Scalar("tyre.carcass_damping_ratio_long"),
         RollingResistanceCoeff = p.Scalar("tyre.rolling_resistance_coeff"),
