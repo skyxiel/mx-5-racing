@@ -3,6 +3,23 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-25: MB stage 3 handling models (ADR-034; PM 7.4, 7.5, 7.9, 7.13; 7.3 left gated)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests --artifacts-path build/art_handling` | **267 tests: 265 pass, 2 FAIL** (known: T-NUM-11 KL-020, T-NUM-9 slow full lock KL-022) |
+| `dotnet build Mx5Racing.csproj` (private artifacts path) | builds |
+| Godot `--build-solutions` | builds |
+| Godot `-- --selftest` | **FAILS in files outside this work**: `godot/game/game.gd` (uncommitted in another session) cannot resolve `AxisCapture`; timed out at 400 s |
+
+- **Commits:** 8851c27 (A, toe), 9b1b650 (B, steering geometry), b87dd07 (C, diff types + handbrake). Capabilities now on: `toe_v1`, `steer_geometry_v1`, `diff_types_v1`, `handbrake_v1`. `camber_v1` stays off (no sourced coefficient range, KL-058).
+- **Stock cars:** bitwise unchanged at default settings by construction (toe 0, A = 0, inner stop 37.7 deg above the 31.4 deg mean lock, clutch-pack diff, T_hb,max = 0). RT-1 96.32 mph, RT-2 5.944 s, RT-3 14.312 s, RT-4 34.14 m, CT-1 6.643 s, CT-2 64.10 m/s, skidpad 0.9500 / 1.0540 g: same as before. T-BRK-3a: lever pulled on both stock cars, 0 state fields differ.
+- **New tests (HandlingTests.cs):**
+  - T-TOE-1: 1 deg front toe-in, coast: F_y equal and opposite (+-817 N), yaw 0, extra decel 96.5 % of the hand calc. T-TOE-2: signs per wheel, Cup guide conversion (-0.199 / +0.133 deg at D = 17 in, ASSUMED KL-049, flag "1 estimate"). T-TOE-3: rear toe-in 0.5 deg cuts step-steer yaw 0.1161 -> 0.1087 rad/s, toe-out raises it to 0.1198. T-TOE-4: symmetry 1e-15, energy 0.045 %, dt 0.0008 %, 3 deg extremes stable.
+  - T-STG-1: Ackermann matches the cot oracle (1e-12) for A in {-0.5, 0, 0.5, 0.54, 1}; inner stop exact; A = 0.54 at full command gives 34.49 / 29.07 deg (manual 37.70 / 32.10 +-3). T-STG-2 (report): slow full lock vs kinematic bicycle **-10.7 % at A = 0 (stock), -3.9 % at 0.54, -0.6 % at 1**; outer-front circle 11.08 / 10.48 / 10.22 m (RR-071 kerb-to-kerb 9.39 m). A not changed. T-STG-3: camber-with-steer oracle (helper only, not wired). T-STG-4: trail 43.77 mm and scrub 14.87 mm reproduce the DB values. T-STG-5: symmetry, energy 0.16 %, dt 0.003 %, 65 deg angle kit stable. T-STG-6: **peak rim torque 24.32 N m at A = 0 and 0.54** (was 24.30 in T-STR-7's scenario; different scenario), config/ffb unchanged.
+  - T-MOD-DIFF-1 split-mu launch, 4 s: open 6.25 m/s (|T_x| 0), OEM clutch-pack 10.83 m/s, spool equal wheel speeds; law |T_x| <= cap within 7e-5 relative (solver round-off of a stuck pair). T-MOD-DIFF-2: spool scrub 1901 N m at full lock, more understeer (0.1094 vs 0.1161 rad/s), symmetry, energy 0.046 %, dt.
+  - T-BRK-3b: lever with clutch pressed locks both rears with EBD (Cup) and ABS (road, test value 1200 N m) active, fronts roll, decel follows rear sliding force; in gear without clutch the engine stalls (expected). T-BRK-3c: lever raises peak yaw 0.50 -> 1.94 rad/s, mirrored, dt, energy 0.07 %, 45 m/s extreme finite.
+- T-GAR-3 field maps added for the new keys; its leaf walker now includes enums (DiffType was invisible).
+
 ## 2026-12-24: road tyre refit with air drag (ADR-038 item 1) and the R-047-1 fallback (ADR-038 item 3)
 | Command | Result |
 |---|---|

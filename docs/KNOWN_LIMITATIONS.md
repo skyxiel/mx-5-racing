@@ -338,3 +338,11 @@ Road car only. The brake torque is capped at R_e |F_x0(κ_t)| at the wheel's loa
   - Step bump (e.g. 20 mm at 20 m/s): peak tyre load and contact loss against the 2-DOF linear oracle. F_N ≥ 0 always, contact ⇔ F_N > 0.
   - Energy: T-NUM-6 residual first order, and still ≤ 0.1 % at 1/1920 s.
   - Stock outputs (RT/CT, W-1…W-4, T-NUM-2/9) reported before/after; nothing tuned to targets.
+
+### KL-058 Camber has no effect on tyre forces; camber_v1 gated: OPEN (ADR-034 item 5, 2026-12-25)
+- **What:** the Mx5T1 camber terms exist with c_gamma = p_gamma = 0 (ASSUMED). Static camber, camber with roll and with steer (SteeringGeometry.CamberWithSteerRad, tested, not wired) are not applied.
+- **Why:** a time-boxed search (2026-12-25) found no measured camber stiffness or camber mu-loss for the Cup or road tyre, nor a citable generic range. The calibrated grip (0.950 g, 34.14 m) already contains the real cars' camber.
+- **Data needed:** TTC (RR-021) proxy trends or Michelin data; then a director decision on refit.
+
+### KL-059 Pneumatic trail sign in reverse not checked: OPEN (reported 2026-12-25, code reading only)
+- **What:** reported by the reverse-gear session: Mx5T1 may not flip pneumatic trail when rolling backwards, so M_z and FFB could have the wrong sign in reverse. Not measured; to be checked by tyre-engineer.
