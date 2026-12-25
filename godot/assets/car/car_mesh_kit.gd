@@ -151,6 +151,79 @@ func box(key: StringName, size: Vector3, xf := Transform3D.IDENTITY) -> void:
 		grid(key, [PackedVector3Array([c - hu - hv, c + hu - hv]), PackedVector3Array([c - hu + hv, c + hu + hv])], xf)
 
 
+## Box with bevelled/rounded edges (bevel radius b, `seg` steps per quarter turn; 1 = chamfer).
+func rbox(key: StringName, size: Vector3, b: float, xf := Transform3D.IDENTITY, seg := 2) -> void:
+	var h := size * 0.5
+	b = minf(b, minf(h.x, minf(h.y, h.z)) * 0.98)
+	var core := h - Vector3(b, b, b)
+	var verts := PackedVector3Array()
+	var nrm := PackedVector3Array()
+	var nc := 4 * (seg + 1)
+	for half in 2:
+		var sz := 1.0 if half == 0 else -1.0
+		for r in seg + 1:
+			var phi := PI * 0.5 * r / seg if half == 0 else PI * 0.5 * (1.0 + float(r) / seg)
+			for q in 4:
+				var cx := 1.0 if q == 0 or q == 3 else -1.0
+				var cy := 1.0 if q < 2 else -1.0
+				for s in seg + 1:
+					var th := PI * 0.5 * (q + float(s) / seg)
+					var n := Vector3(sin(phi) * cos(th), sin(phi) * sin(th), cos(phi))
+					nrm.append(n)
+					verts.append(Vector3(cx * core.x, cy * core.y, sz * core.z) + n * b)
+	var tris := PackedInt32Array()
+	var rows := 2 * (seg + 1)
+	for r in rows - 1:
+		for c in nc:
+			var a := r * nc + c
+			var bb := r * nc + (c + 1) % nc
+			tris.append_array([a, bb, bb + nc, a, bb + nc, a + nc])
+	for row in [0, rows - 1]:   # end faces: the ring of a pole row is the flat face's four corners
+		var o: int = row * nc
+		var st := seg + 1
+		tris.append_array([o, o + st, o + 2 * st, o, o + 2 * st, o + 3 * st])
+	# Drop degenerate triangles, wind the rest so the front face is the outside.
+	var idx := PackedInt32Array()
+	for t in range(0, tris.size(), 3):
+		var fn := (verts[tris[t + 2]] - verts[tris[t]]).cross(verts[tris[t + 1]] - verts[tris[t]])
+		if fn.length_squared() < 1e-16:
+			continue
+		if fn.dot(nrm[tris[t]] + nrm[tris[t + 1]] + nrm[tris[t + 2]]) >= 0.0:
+			idx.append_array([tris[t], tris[t + 1], tris[t + 2]])
+		else:
+			idx.append_array([tris[t], tris[t + 2], tris[t + 1]])
+	add_tris(key, verts, nrm, idx, xf)
+
+
+## Rounded-rectangle outline (half sizes hx, hy, corner radius r), closed, for lofts with grid(close_u).
+static func rounded_rect(hx: float, hy: float, r: float, seg := 3) -> PackedVector2Array:
+	r = minf(r, minf(hx, hy))
+	var o := PackedVector2Array()
+	for q in 4:
+		var c := Vector2((hx - r) * (1.0 if q == 0 or q == 3 else -1.0), (hy - r) * (1.0 if q < 2 else -1.0))
+		for s in seg + 1:
+			o.append(c + Vector2.from_angle(PI * 0.5 * (q + float(s) / seg)) * r)
+	return o
+
+
+## Ring of a 2D outline (scaled) placed at height z, for lofts along local Z.
+static func ring_at(o: PackedVector2Array, z: float, scale := 1.0, shift := Vector2.ZERO) -> PackedVector3Array:
+	var r := PackedVector3Array()
+	for p in o:
+		r.append(Vector3(p.x * scale + shift.x, p.y * scale + shift.y, z))
+	return r
+
+
+## Tube of radius r bent round the local Z axis at radius ring_r, angles from +Y towards +X.
+func arc(key: StringName, ring_r: float, r: float, a0: float, a1: float, steps: int, sides := 8,
+		xf := Transform3D.IDENTITY) -> void:
+	var path := PackedVector3Array()
+	for s in steps + 1:
+		var a := lerpf(a0, a1, float(s) / steps)
+		path.append(Vector3(ring_r * sin(a), ring_r * cos(a), 0.0))
+	tube(key, path, r, sides, xf)
+
+
 ## Flat cap: fan from the ring's centroid (degenerate second row).
 ## normal: the cap's flat normal (smoothing a fan over a concave outline would shade badly).
 func cap(key: StringName, ring: PackedVector3Array, normal: Vector3, xf := Transform3D.IDENTITY) -> void:

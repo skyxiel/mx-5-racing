@@ -1,7 +1,7 @@
 extends Node3D
 ## Turnaround of the procedural car (dev tool, needs a window, not headless):
 ##   Godot --path . res://godot/assets/car/car_preview.tscn -- --out=C:/dir
-## Saves 8 views round the car + 2 close-ups into --out, prints the triangle
+## Saves 8 views round the car + close-ups into --out, prints the triangle
 ## count and the mean frame time, then quits.
 
 @onready var car: Mx5Car = $Car
@@ -35,6 +35,9 @@ func _run(out: String) -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var s := VehicleState.new()
 	s.steering_angle = deg_to_rad(15.0)
+	s.gear = 3
+	s.speed = 32.0
+	s.engine_rpm = 6100.0
 	car.apply_state(s)
 	for k in 8:
 		var a := TAU * k / 8.0 + PI * 0.15
@@ -48,9 +51,18 @@ func _run(out: String) -> void:
 	cam.position = Vector3(1.4, 2.0, 2.2)
 	cam.look_at(Vector3(-0.2, 0.6, 0.5))
 	await _shot(out + "/closeup_cockpit.png")
+	for v in [["side", Vector3(-6.0, 0.9, 0.0), Vector3(0, 0.6, 0), 40.0], ["mirror_left", Vector3(-1.7, 1.25, -1.0), Vector3(-0.85, 0.85, -0.17), 30.0],
+			["front", Vector3(-1.2, 0.75, -4.2), Vector3(0, 0.45, -1.6), 40.0], ["rear", Vector3(1.2, 0.95, 4.4), Vector3(0, 0.5, 1.5), 40.0],
+			["mirror_right", Vector3(1.5, 1.15, 0.7), Vector3(0.85, 0.85, -0.17), 30.0], ["cockpit_wide", Vector3(0.1, 1.25, 1.0), Vector3(-0.15, 0.6, 0.0), 75.0]]:
+		cam.fov = v[3]
+		cam.position = v[1]
+		cam.look_at(v[2])
+		await _shot("%s/%s.png" % [out, v[0]])
 	for m in [["driver_eye", 60.0], ["bonnet_eye", 60.0]]:
 		cam.fov = m[1]
 		cam.near = 0.02
+		s.steering_angle = 0.0
+		car.apply_state(s)
 		cam.transform = Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(4.0)), car.get(m[0]))
 		await _shot("%s/view_%s.png" % [out, m[0]])
 	cam.near = 0.05
