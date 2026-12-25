@@ -39,4 +39,6 @@
 - `docs/research/drivetrain.md` still says reverse is not modelled.
 
 ## Test without disturbing a running game
+After new scripts arrive, run `Godot --headless --path . --import` once (the launcher does this; the editor does it when it rescans). Otherwise Godot reports classes such as `AxisCapture` as not declared.
+
 `dotnet test tests/Mx5.Sim.Tests` for physics; `Godot --headless --path . -- --selftest` for the game. The map is built by `python tools/track/build_vale_pg.py` (under a minute, repeatable byte for byte).
