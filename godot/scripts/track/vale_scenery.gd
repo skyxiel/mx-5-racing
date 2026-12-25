@@ -31,6 +31,15 @@ var _keep_out: Array[Vector3] = []   ## x, z, radius: buildings and the garage
 func build(roads: ValeRoads, sim: Node, world: Dictionary, obstacles: RefCounted = null, vale: Node = null) -> void:
 	if roads == null or sim == null:
 		return
+	var props: Dictionary = world.get("furniture", {})   # keep boards, signs and tyre walls clear of trees
+	for list: String in ["boards", "stops"]:
+		for b: Dictionary in props.get(list, []):
+			var at: Variant = b.get("xy", b.get("sign"))
+			if at != null:
+				_keep_out.append(Vector3(-float(at[1]), -float(at[0]), 6.0))
+	for tw: Dictionary in props.get("tyre_walls", []):
+		for i in range(0, tw.stacks.size(), 8):
+			_keep_out.append(Vector3(-float(tw.stacks[i][1]), -float(tw.stacks[i][0]), 5.0))
 	var garage: Dictionary = world.get("garage", {})
 	if not garage.is_empty():
 		_keep_out.append(Vector3(-float(garage.centre_xy[1]), -float(garage.centre_xy[0]), 70.0))
@@ -68,7 +77,7 @@ func _roadside(roads: ValeRoads, sim: Node, obstacles: RefCounted) -> void:
 			var left := Vector3(-t.z, 0.0, t.x)
 			if i % TREE_STEP == 0:
 				for side: float in [-1.0, 1.0]:
-					if rng.randf() < 0.35:
+					if rng.randf() < 0.22:
 						continue
 					var off := w[i] * 0.5 + (rng.randf_range(10.0, 22.0) if rng.randf() < 0.6 else rng.randf_range(24.0, 55.0))
 					var p := a[i] + left * side * off + t * rng.randf_range(-6.0, 6.0)

@@ -82,7 +82,7 @@ public partial class ValeWorld : Node3D
 
     // >>> ui-menus (godot-developer, 2026-12-19): the same build split into steps so the loading screen can show progress.
     private int _step = -1;
-    private static readonly string[] StepNames = ["Terrain", "Roads", "Bowl", "Round pad", "Time-trial course", "Garage", "Buildings", "Signs", "Car park", "Distant hills"];
+    private static readonly string[] StepNames = ["Terrain", "Roads", "Bowl", "Round pad", "Time-trial course", "Garage", "Buildings", "Signs", "Car park", "Distant hills", "Trackside"];
     /// <summary>Number of <see cref="BuildStep"/> calls after <see cref="BuildBegin"/>.</summary>
     public int BuildStepCount => StepNames.Length;
     /// <summary>Name of the step the next <see cref="BuildStep"/> call will run ("" when done).</summary>
@@ -134,6 +134,7 @@ public partial class ValeWorld : Node3D
                 case 7: BuildSigns(); break;
                 case 8: BuildCarPark(); break;
                 case 9: BuildHills(); break;
+                case 10: BuildFurniture(); break;
             }
             _step++;
             return name;
@@ -882,6 +883,101 @@ public partial class ValeWorld : Node3D
                 Modulate = new Color(1, 1, 1), VisibilityRangeEnd = 160f };
             lab.Position = G(p.X, p.Y, h + 3.0f);
             node.AddChild(lab);
+        }
+    }
+
+    // ------------------------------------------------------------------------------- trackside furniture --
+
+    private static StandardMaterial3D Flat(float r, float g, float b) => new() { AlbedoColor = new Color(r, g, b), Roughness = 0.8f };
+
+    /// <summary>Boards, stop signs and lines, SLOW markings, gravel and tyre walls (positions: tools/track/vale_furniture.py).</summary>
+    private void BuildFurniture()
+    {
+        if (!_world.ContainsKey("furniture")) return;
+        var f = (Godot.Collections.Dictionary)_world["furniture"];
+        var node = new Node3D { Name = "Furniture" };
+        AddChild(node);
+        var post = Flat(0.35f, 0.36f, 0.38f); var white = Flat(0.92f, 0.92f, 0.9f); var red = Flat(0.78f, 0.06f, 0.07f);
+        var postMesh = new BoxMesh { Size = new Vector3(0.08f, 2.4f, 0.08f) };
+        var plate = new BoxMesh { Size = new Vector3(1.0f, 0.75f, 0.04f) };
+        var octagon = new CylinderMesh { TopRadius = 0.46f, BottomRadius = 0.46f, Height = 0.04f, RadialSegments = 8, Rings = 0 };
+        var rim = new CylinderMesh { TopRadius = 0.5f, BottomRadius = 0.5f, Height = 0.03f, RadialSegments = 8, Rings = 0 };
+
+        // A post at p whose face looks back at traffic travelling along dir.
+        Node3D Stand(Vector2 p, Vector2 dir)
+        {
+            var d = G(dir.X, dir.Y, 0).Normalized();
+            var n = new Node3D { Position = G(p.X, p.Y, H(p.X, p.Y)), Rotation = new Vector3(0, Mathf.Atan2(-d.X, -d.Z), 0) };
+            n.AddChild(new MeshInstance3D { Mesh = postMesh, MaterialOverride = post, Position = new Vector3(0, 1.2f, -0.06f), VisibilityRangeEnd = 400f });
+            node.AddChild(n);
+            return n;
+        }
+        void Part(Node3D n, Mesh m, Material mat, Vector3 at, Vector3 rot) =>
+            n.AddChild(new MeshInstance3D { Mesh = m, MaterialOverride = mat, Position = at, Rotation = rot, VisibilityRangeEnd = 700f });
+        // Flat text on the road, read by traffic travelling along dir.
+        void RoadText(string text, Vector2 p, Vector2 dir)
+        {
+            Vector3 up = N(p.X, p.Y), along = G(dir.X, dir.Y, 0).Normalized();
+            along = (along - up * along.Dot(up)).Normalized();
+            var lab = new Label3D { Text = text, FontSize = 96, PixelSize = 0.009f, OutlineSize = 0, Modulate = LineWhite, Shaded = true, DoubleSided = false, VisibilityRangeEnd = 180f };
+            lab.Transform = new Transform3D(new Basis(along.Cross(up), along * 2.4f, up), G(p.X, p.Y, H(p.X, p.Y)) + up * 0.06f);
+            node.AddChild(lab);
+        }
+
+        foreach (Godot.Collections.Dictionary b in f["boards"].AsGodotArray())
+        {
+            var n = Stand(V2(b["xy"]), V2(b["dir"]));
+            Part(n, plate, white, new Vector3(0, 2.1f, 0), Vector3.Zero);
+            n.AddChild(new Label3D { Text = (string)b["text"], FontSize = 96, PixelSize = 0.0058f, OutlineSize = 0, Modulate = new Color(0.05f, 0.05f, 0.05f), Position = new Vector3(0, 2.1f, 0.03f), DoubleSided = false, VisibilityRangeEnd = 350f });
+        }
+        foreach (Godot.Collections.Dictionary s in f["slow"].AsGodotArray()) RoadText("SLOW", V2(s["xy"]), V2(s["dir"]));
+
+        var paint = new MeshAcc();
+        foreach (Godot.Collections.Dictionary s in f["stops"].AsGodotArray())
+        {
+            Vector2 a = V2(s["a"]), b = V2(s["b"]), dir = V2(s["dir"]).Normalized();
+            var pts = new List<Vector2>();
+            int m = Math.Max(2, (int)Math.Ceiling(a.DistanceTo(b)) + 1);
+            for (int i = 0; i < m; i++) pts.Add(a.Lerp(b, i / (m - 1f)));
+            Ribbon(paint, pts, Fill(m, 0.2f), Fill(m, 0.2f), LiftPaint, _ => LineWhite, false);
+            RoadText("STOP", (a + b) / 2 - dir * 3.2f, dir);
+            if (s["sign"].VariantType == Variant.Type.Nil) continue;
+            var n = Stand(V2(s["sign"]), dir);
+            var face = new Vector3(Mathf.Pi / 2, 0, 0); 
+            var turn = Basis.FromEuler(face) * new Basis(Vector3.Up, Mathf.Pi / 8);
+            Part(n, rim, white, new Vector3(0, 2.3f, -0.012f), turn.GetEuler());
+            Part(n, octagon, red, new Vector3(0, 2.3f, 0), turn.GetEuler());
+            n.AddChild(new Label3D { Text = "STOP", FontSize = 96, PixelSize = 0.0033f, OutlineSize = 0, Position = new Vector3(0, 2.3f, 0.03f), DoubleSided = false, VisibilityRangeEnd = 250f });
+        }
+        AddMesh(paint, "StopLines", _paintMat, node, false);
+
+        var gravel = new MeshAcc();
+        foreach (Godot.Collections.Dictionary g in f["gravel"].AsGodotArray())
+        {
+            var pts = new List<Vector2>(); var hw = new List<float>();
+            foreach (Variant p in g["pts"].AsGodotArray()) pts.Add(V2(p));
+            foreach (Variant w in g["half_width"].AsGodotArray()) hw.Add((float)(double)w);
+            Ribbon(gravel, pts, hw, hw, LiftDirt, _ => new Color(0.74f, 0.68f, 0.55f), false, maxLat: 1.2f);
+        }
+        AddMesh(gravel, "Gravel", SurfaceMat(0.45f, 0.18f, 1.0f, 0.0006f), node, false);
+
+        var tyre = new CylinderMesh { TopRadius = 0.34f, BottomRadius = 0.34f, Height = 0.9f, RadialSegments = 10, Rings = 0,
+            Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness = 0.95f } };
+        foreach (Godot.Collections.Dictionary w in f["tyre_walls"].AsGodotArray())
+        {
+            var st = w["stacks"].AsGodotArray();
+            var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = tyre, InstanceCount = st.Count * 2 };
+            for (int i = 0; i < st.Count; i++)
+            {
+                Vector2 p = V2(st[i]); float h = H(p.X, p.Y);
+                mm.SetInstanceTransform(2 * i, new Transform3D(Basis.Identity, G(p.X, p.Y, h + 0.4f)));
+                mm.SetInstanceColor(2 * i, new Color(0.06f, 0.06f, 0.065f));
+                // Painted top band: four stacks red, four white.
+                mm.SetInstanceTransform(2 * i + 1, new Transform3D(Basis.FromScale(new Vector3(1.03f, 0.28f, 1.03f)), G(p.X, p.Y, h + 0.85f)));
+                mm.SetInstanceColor(2 * i + 1, i / 4 % 2 == 0 ? new Color(0.75f, 0.07f, 0.07f) : new Color(0.9f, 0.9f, 0.88f));
+                Obstacles.AddCircleIso(p.X, p.Y, 0.36);
+            }
+            node.AddChild(new MultiMeshInstance3D { Multimesh = mm, Name = "TyreWall" });
         }
     }
 

@@ -44,6 +44,7 @@ from pathlib import Path
 import numpy as np
 import tifffile
 from scipy.interpolate import CubicSpline
+from vale_furniture import furniture
 from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, gaussian_filter1d, map_coordinates, label
 from scipy.spatial import cKDTree
 
@@ -934,7 +935,8 @@ def main():
     ride *= smoothstep((np.maximum(b_in - rad, rad - b_out) - 3.0) / 8.0)
     for _ in range(RIDE_PASSES):
         field = field + ride * (gaussian_filter(field, RIDE_SIGMA_M / CELL_M) - field)
-    islands = reachability(surf, roads, x0, y0)
+    islands = reachability(surf, roads, x0, y0)          # before the gravel, which must not count as a way through
+    props = furniture(roads, D["junctions"], tt, surf, x0, y0, buildings)
 
     OUT_TER.mkdir(exist_ok=True)
     field.astype("<f4").tofile(OUT_TER / f"{NAME}_ground.f32")
@@ -1079,6 +1081,7 @@ def main():
         "garage": garage,
         "spawn": spawn,
         "car_park": car_park,
+        "furniture": props,
         "unreachable_road_groups": islands,
         "buildings": buildings,
         "signs": signs,
