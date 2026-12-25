@@ -84,7 +84,8 @@
     "affects": [
       "Drivetrain.GearRatios",
       "Drivetrain.ShiftTimeUpS",
-      "Drivetrain.ShiftTimeDownS"
+      "Drivetrain.ShiftTimeDownS",
+      "Drivetrain.ReverseGearRatio"
     ],
     "direction": {
       "*": {
@@ -94,7 +95,7 @@
     },
     "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
   },
-  "caveat": "Ratios are Mazda's; the 0.35 s shift time is ASSUMED. Mass difference not found. H-pattern shifting is not modelled.",
+  "caveat": "Ratios are Mazda's; the 0.35 s shift time is ASSUMED. Mass difference not found. H-pattern shifting is not modelled. Reverse keeps the Cup car's test ratio.",
   "metadata": {
     "ref": "RR-005, RR-068"
   }

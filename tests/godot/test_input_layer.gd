@@ -16,7 +16,16 @@ func _initialize() -> void:
 	_test_default_config()
 	_test_bad_config()
 	_test_mapper()
-	_true("all 4 test functions ran to the end (no script errors)", _completed == 4)
+	_test_command_list()
+	_test_old_file()
+	_test_store_rules()
+	_test_menu_input()
+	_test_hat_axis()
+	# From here on the tree runs, so fake events travel through Input like real ones.
+	await process_frame
+	await _test_wizard_events()
+	await _test_wizard_screen()
+	_true("all 11 test functions ran to the end (no script errors)", _completed == 11)
 	print("input layer tests: %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -147,4 +156,251 @@ func _test_mapper() -> void:
 	m.cycle_profile()
 	_true("cycle gamepad -> wheel", m.config.active_profile == "wheel")
 	m.free()
+	_completed += 1
+
+
+# ------------------------------------------------- wheel set-up (2026-12-25) --
+
+const TMX := "44F B67F"
+
+
+func _store(name: String) -> ControlsStore:
+	var path := "user://%s.json" % name
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	return ControlsStore.open(path)
+
+
+func _tmx_button(i: int) -> Dictionary:
+	return {"type": "joy_button", "device": -1, "device_name": TMX, "index": i}
+
+
+func _test_command_list() -> void:
+	var names := ControlsConfig.COMMANDS
+	_true("command names are unique", names.all(func(n: StringName) -> bool: return names.count(n) == 1))
+	_true("every command has a title", ControlsStore.COMMAND_TITLES.size() == names.size())
+	_true("every menu command feeds an action", ControlsConfig.COMMAND_INFO.all(func(c: Array) -> bool:
+		return c[2] != ControlsConfig.Use.MENU or MenuInput.ACTIONS.has(String(c[0]))))
+	_true("names: paddle, D-pad, plain, pad", ControlsStore.describe(_tmx_button(0)) == "Left paddle (button 0)"
+		and ControlsStore.describe(_tmx_button(11)) == "D-pad up" and ControlsStore.describe(_tmx_button(7)) == "Button 7"
+		and ControlsStore.describe({"type": "joy_button", "index": 0}) == "A / Cross (button 0)")
+	# A button shared by driving and menu commands fires only the driving one from the mapper.
+	var m := InputMapper.new()
+	m.auto_update = false
+	m.load_config()
+	m.set_profile("wheel")
+	var raw := RawInputState.new()
+	var j := RawInputState.Joypad.new()
+	j.name = TMX
+	j.buttons.resize(JOY_BUTTON_MAX)
+	raw.joypads.append(j)
+	m.commands_from(raw)
+	j.buttons[12] = 1
+	_true("shared D-pad down fires reset_car only", m.commands_from(raw) == [&"reset_car"])
+	# Hold commands.
+	m.config.active().commands[&"look_left"] = [InputBinding.from_dict(_tmx_button(12), false, PackedStringArray())]
+	m._snapshot = raw
+	_true("look_left held", m.command_held(&"look_left"))
+	j.buttons[12] = 0
+	_true("look_left released", not m.command_held(&"look_left"))
+	m.free()
+	_completed += 1
+
+
+## A controls.json saved before the new commands existed.
+func _test_old_file() -> void:
+	var path := "user://test_old_controls.json"
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ControlsStore.DEFAULT_PATH))
+	for p: String in d.profiles:
+		if d.profiles[p].has("commands"):
+			for cmd: String in MenuInput.ACTIONS:
+				d.profiles[p].commands.erase(cmd)
+	d.profiles.wheel.commands.pause[0].index = 6
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(d))
+	f.close()
+	_true("old file loads without problems", ControlsConfig.load_file(path).problems.is_empty())
+	var s := ControlsStore.open(path)
+	_true("old file keeps its own buttons", int(s.command_binding("wheel", "pause").index) == 6)
+	_true("old file gets the menu defaults", int(s.command_binding("wheel", "menu_back").get("index", -1)) == 1)
+	s.clear_command_binding("wheel", "menu_back")
+	s.clear_command_binding("wheel", "garage")
+	s.save()
+	_true("cleared stays cleared after reload", ControlsStore.open(path).command_binding("wheel", "menu_back").is_empty())
+	_true("file with cleared commands loads", ControlsConfig.load_file(path).problems.is_empty())
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	_completed += 1
+
+
+func _test_store_rules() -> void:
+	var s := _store("test_rules")
+	var ids := func(b: Dictionary, except: String) -> Array: return s.users_of("wheel", b, except).map(func(u: Array) -> String: return u[0])
+	_true("paddle is used by gear_down", ids.call(_tmx_button(0), "camera_next") == ["gear_down"])
+	_true("driving button is free for the menus", ids.call(_tmx_button(12), "menu_left") == ["menu_down"])
+	_true("pause clashes with driving and menu buttons", ids.call(_tmx_button(12), "pause") == ["reset_car", "menu_down"])
+	_true("same number on another device is free", ids.call({"type": "joy_button", "device_name": "Shifter", "index": 0}, "camera_next").is_empty())
+	_completed += 1
+
+
+func _button(device: int, i: int, pressed: bool) -> InputEventJoypadButton:
+	var e := InputEventJoypadButton.new()
+	e.device = device
+	e.button_index = i as JoyButton
+	e.pressed = pressed
+	return e
+
+
+func _motion(device: int, axis: int, v: float) -> InputEventJoypadMotion:
+	var e := InputEventJoypadMotion.new()
+	e.device = device
+	e.axis = axis as JoyAxis
+	e.axis_value = v
+	return e
+
+
+func _test_menu_input() -> void:
+	var s := _store("test_menu")
+	MenuInput.apply(s, {0: TMX, 1: "Xbox Controller"})
+	_true("left paddle selects", _button(0, 0, true).is_action_pressed(&"ui_accept"))
+	_true("right paddle goes back", _button(0, 1, true).is_action_pressed(&"ui_cancel"))
+	_true("wheel D-pad moves", _button(0, 11, true).is_action_pressed(&"ui_up") and _button(0, 14, true).is_action_pressed(&"ui_right"))
+	_true("steering does not move the menu", not _motion(0, 0, 1.0).is_action(&"ui_right") and not _motion(0, 0, -1.0).is_action(&"ui_left"))
+	_true("brake does not move the menu", not _motion(0, 1, 1.0).is_action(&"ui_down") and not _motion(0, 1, -1.0).is_action(&"ui_up"))
+	_true("pad stick and A still work", _motion(1, 0, 1.0).is_action(&"ui_right") and _button(1, 0, true).is_action_pressed(&"ui_accept"))
+	s.set_command_binding("wheel", "menu_accept", _tmx_button(5))
+	MenuInput.apply(s, {0: TMX})
+	_true("rebound select replaces the paddle", _button(0, 5, true).is_action_pressed(&"ui_accept") and not _button(0, 0, true).is_action_pressed(&"ui_accept"))
+	var key := InputEventKey.new()
+	key.keycode = KEY_ENTER
+	key.pressed = true
+	_true("keyboard Enter still selects", key.is_action_pressed(&"ui_accept"))
+	_completed += 1
+
+
+## A D-pad that a device mapping reports as an axis.
+func _test_hat_axis() -> void:
+	var w := WheelSetup.new(_store("test_hat"))
+	while w.step().id != "look_left":
+		w.next()
+	w.handle(_motion(0, 6, -1.0), 0)       # first event ever: could also be a resting pedal
+	_true("first end reading waits", w.step().id == "look_left")
+	w.handle(_motion(0, 6, 0.0), 0)
+	_true("hat axis binds its negative half", w.step().id == "look_right" and w.store.command_binding("wheel", "look_left").max == -1.0)
+	w.handle(_motion(0, 6, 1.0), 0)
+	_true("then a press binds at once", w.step().id == "look_back" and w.store.command_binding("wheel", "look_right").max == 1.0)
+	w.handle(_motion(0, 6, 0.0), 0)
+	w.handle(_motion(0, 6, 1.0), 0)
+	_true("same half again is a clash", w.pending_users.size() == 1 and w.pending_users[0][0] == "look_right")
+	_completed += 1
+
+
+class Forwarder:
+	extends Node
+	var setup: WheelSetup
+	var now := 0
+
+	func _input(event: InputEvent) -> void:
+		setup.handle(event, now)
+
+
+func _send(e: InputEvent) -> void:
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+	await process_frame
+
+
+func _press(i: int) -> void:
+	await _send(_button(0, i, true))
+	await _send(_button(0, i, false))
+
+
+func _pedal(f: Forwarder, axis: int) -> void:
+	f.now += 1000
+	for v: float in [0.8, 0.0, -1.0, 0.0, 1.0]:
+		await _send(_motion(0, axis, v))
+	f.now += 1000
+	f.setup.tick(f.now)
+
+
+func _test_wizard_events() -> void:
+	var s := _store("test_wizard")
+	var f := Forwarder.new()
+	f.setup = WheelSetup.new(s)
+	root.add_child(f)
+	var w := f.setup
+	await _press(5)
+	_true("intro does not take buttons", w.index == 0 and w.edited.is_empty())
+	w.next()
+	_true("steering first", w.step().id == "steering")
+	for v: float in [0.02, 0.4, 0.03]:   # told to turn left, reads positive
+		await _send(_motion(0, 0, v))
+	w.tick(300)
+	_true("steering waits until the wheel is still", w.step().id == "steering")
+	f.now = 2000
+	w.tick(f.now)
+	_true("reversed steering detected", w.step().id == "throttle" and s.device_binding("wheel", "steering").get("invert") == true)
+	await _send(_motion(0, 0, -1.0))   # steering again must not become the throttle
+	await _send(_motion(0, 0, 0.0))
+	await _pedal(f, 5)
+	var t := s.device_binding("wheel", "throttle")
+	_true("throttle axis, rest and full", w.step().id == "brake" and int(t.index) == 5 and t.min == 1.0 and t.max == -1.0)
+	await _pedal(f, 6)
+	w.skip()
+	_true("skipped clutch keeps its axis", w.step().id == "gear_up" and int(s.device_binding("wheel", "clutch").index) == 2)
+	await _send(_button(0, 4, true))
+	_true("held button is shown", w.held.size() == 1)
+	await _send(_button(0, 4, false))
+	_true("gear_up bound, held cleared", w.step().id == "gear_down" and int(s.device_binding("wheel", "gear_up").index) == 4 and w.held.is_empty())
+	await _press(4)
+	_true("used button asks first", w.step().id == "gear_down" and w.pending_users.size() == 1 and int(s.device_binding("wheel", "gear_up").index) == 4)
+	await _press(3)
+	_true("another button instead resolves it", w.step().id == "pause" and w.pending.is_empty() and int(s.device_binding("wheel", "gear_down").index) == 3)
+	await _press(3)
+	await _press(3)
+	_true("same button twice replaces", w.step().id == "reset_car" and int(s.command_binding("wheel", "pause").index) == 3 and s.device_binding("wheel", "gear_down").is_empty())
+	w.back()
+	_true("back returns to pause", w.step().id == "pause")
+	w.remove()
+	_true("no button for this", s.command_binding("wheel", "pause").is_empty())
+	_true("nothing written before finish", not FileAccess.file_exists(s.path))
+	w.to_summary()
+	await _press(9)
+	_true("summary does not take buttons", w.step().kind == WheelSetup.Kind.DONE)
+	_true("finish writes", w.finish() and FileAccess.file_exists(s.path))
+	var cfg := ControlsConfig.load_file(s.path)
+	_true("saved file loads clean %s" % [cfg.problems], cfg.problems.is_empty())
+	_true("gear_down keeps its key", cfg.profiles["wheel"].bindings(&"gear_down").size() == 1)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(s.path))
+	f.queue_free()
+	_completed += 1
+
+
+## The real screen, on the running tree. Loaded by path: this script compiles before the autoloads exist.
+func _test_wizard_screen() -> void:
+	var game := root.get_node_or_null("Game")
+	_true("Game autoload is there", game != null)
+	var had_file := FileAccess.file_exists(ControlsStore.USER_PATH)
+	var screen: Control = load("res://godot/ui/menus/wheel_setup_screen.gd").new()
+	game.push_screen(screen)
+	await process_frame
+	await process_frame
+	var w: WheelSetup = screen.setup
+	while w.step().id != "camera_next":
+		w.next()
+	await _press(7)
+	_true("screen: event binds and moves on", w.step().id == "look_left" and int(w.store.command_binding("wheel", "camera_next").index) == 7)
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	await _send(esc)
+	_true("screen: first Esc asks", game.top_screen() == screen)
+	esc = esc.duplicate()
+	esc.pressed = false
+	await _send(esc)
+	esc = esc.duplicate()
+	esc.pressed = true
+	await _send(esc)
+	_true("screen: second Esc cancels", game.top_screen() == null)
+	_true("screen: cancel wrote nothing", FileAccess.file_exists(ControlsStore.USER_PATH) == had_file)
 	_completed += 1

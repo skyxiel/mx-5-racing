@@ -124,6 +124,14 @@ public sealed record DrivetrainSpec
 {
     /// <summary>Gearbox ratios 1st..6th (input to output). [-]</summary>
     public double[] GearRatios { get; init; } = [];
+    /// <summary>Gear number of reverse; 0 = neutral, 1..n forward.</summary>
+    public const int Reverse = -1;
+    /// <summary>Reverse gearbox ratio, magnitude (> 0). The real SADEV value is UNKNOWN: a marked test value (ASSUMED = 1st),
+    /// or the car's own 1st-gear ratio when its data has no reverse entry. [-]</summary>
+    public double ReverseGearRatio { get; init; }
+    /// <summary>Reverse can be selected from neutral only below this |forward speed|. ASSUMED sim rule (walking pace), not car
+    /// data: the real dog-box/ECU interlock is UNKNOWN. [m/s]</summary>
+    public double ReverseSelectMaxSpeedMs { get; init; } = 1.0;
     public double FinalDriveRatio { get; init; }
     /// <summary>Overall efficiency eta_n = mesh^2 * hypoid (drivetrain.md §3.2). [-]</summary>
     public double Efficiency { get; init; }
@@ -138,7 +146,8 @@ public sealed record DrivetrainSpec
     /// as parameter sets) or a spool / welded diff (rear wheels rigidly coupled). Default: the stock clutch-pack LSD.</summary>
     public DiffType DiffType { get; init; } = DiffType.ClutchPack;
 
-    public double OverallRatio(int gear) => GearRatios[gear - 1] * FinalDriveRatio;
+    /// <remarks>Engine speed / carrier speed; negative in reverse (-1). Neutral (0) has no ratio.</remarks>
+    public double OverallRatio(int gear) => gear == Reverse ? -ReverseGearRatio * FinalDriveRatio : GearRatios[gear - 1] * FinalDriveRatio;
     public int GearCount => GearRatios.Length;
 }
 
@@ -261,5 +270,7 @@ public sealed record CarSpec
             throw new FormatException("Engine torque table speeds must be strictly ascending.");
         if (Drivetrain.GearRatios.Zip(Drivetrain.GearRatios.Skip(1)).Any(z => z.Second >= z.First))
             throw new FormatException("Gear ratios must fall strictly from 1st to top gear.");
+        if (!(Drivetrain.ReverseGearRatio > 0) || !double.IsFinite(Drivetrain.ReverseGearRatio))
+            throw new FormatException($"transmission.reverse_gear_ratio = {Drivetrain.ReverseGearRatio} must be a positive magnitude.");
     }
 }

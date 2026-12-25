@@ -53,7 +53,7 @@ public sealed class VehicleState
     public bool LimiterCut;
     public bool Stalled;
 
-    /// <summary>Selected gear 0 = neutral, 1..6. During a shift this is already the target gear.</summary>
+    /// <summary>Selected gear -1 = reverse, 0 = neutral, 1..6. During a shift this is already the target gear.</summary>
     public int Gear;
     /// <summary>Remaining shift time; > 0 means the gear path is open (drivetrain.md §5.1). [s]</summary>
     public double ShiftTimer;

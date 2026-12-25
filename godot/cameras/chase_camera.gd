@@ -20,6 +20,7 @@ extends Camera3D
 @export var yaw_omega: float = 4.0     ## [rad/s] heading spring (higher = stiffer)
 @export var height_omega: float = 6.0  ## [rad/s] height spring
 
+var look_yaw := 0.0   ## [rad] look left (+) / right (-) / back, set by CameraRig.look
 var _initialised := false
 var _yaw := 0.0
 var _yaw_rate := 0.0
@@ -59,7 +60,7 @@ func _process(delta: float) -> void:
 		var h := _crit(_y, _y_rate, t.origin.y, height_omega, delta)
 		_y = h.x
 		_y_rate = h.y
-	var b := Basis(Vector3.UP, _yaw)
+	var b := Basis(Vector3.UP, _yaw + look_yaw)
 	var base := Vector3(t.origin.x, _y, t.origin.z)
 	global_position = base + b * Vector3(0.0, height, distance)
 	var aim := t.origin + Vector3.UP * look_height + b * Vector3(0.0, 0.0, -look_ahead)

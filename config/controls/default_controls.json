@@ -180,6 +180,54 @@
             "index": 12,
             "_note": "D-pad down."
           }
+        ],
+        "menu_up": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 11,
+            "_note": "D-pad up."
+          }
+        ],
+        "menu_down": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 12,
+            "_note": "D-pad down."
+          }
+        ],
+        "menu_left": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 13,
+            "_note": "D-pad left."
+          }
+        ],
+        "menu_right": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 14,
+            "_note": "D-pad right."
+          }
+        ],
+        "menu_accept": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 0,
+            "_note": "A / cross."
+          }
+        ],
+        "menu_back": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 1,
+            "_note": "B / circle."
+          }
         ]
       }
     },
@@ -339,9 +387,63 @@
             "index": 8,
             "_note": "Unknown face/menu button, unverified. Opens the force-feedback panel."
           }
+        ],
+        "menu_up": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "device_name": "B67F",
+            "index": 11,
+            "_note": "D-pad up."
+          }
+        ],
+        "menu_down": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "device_name": "B67F",
+            "index": 12,
+            "_note": "D-pad down."
+          }
+        ],
+        "menu_left": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "device_name": "B67F",
+            "index": 13,
+            "_note": "D-pad left."
+          }
+        ],
+        "menu_right": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "device_name": "B67F",
+            "index": 14,
+            "_note": "D-pad right."
+          }
+        ],
+        "menu_accept": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "device_name": "B67F",
+            "index": 0,
+            "_note": "TMX left paddle (measured)."
+          }
+        ],
+        "menu_back": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "device_name": "B67F",
+            "index": 1,
+            "_note": "TMX right paddle (measured)."
+          }
         ]
       }
     }
   },
-  "_note_commands": "Each profile may have a 'commands' object: camera_next, reset_car, test_pad (mini track only), garage (placeholder: no garage screen yet), pause, ffb_settings. Bindings as for buttons; device_name limits a binding to one device so a wheel's buttons never trigger a pad's commands. Keyboard keys V/R/T/P/F3/Esc are fixed in the scenes and always work."
+  "_note_commands": "Each profile may have a 'commands' object; the names are ControlsConfig.COMMAND_INFO. Bindings as for buttons; device_name limits a binding to one device so a wheel's buttons never trigger a pad's commands. menu_* only work in the menus (MenuInput), so they may share buttons with driving commands. An empty list means cleared. Settings > Controls > Set up wheel buttons records the real button numbers into user://controls.json. Keyboard keys are set on the same tab and always work."
 }

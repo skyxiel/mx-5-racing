@@ -27,6 +27,8 @@ const HEAD_K := 0.0025          ## [m / (m/s^2)] ASSUMED
 const MAX_HEAD_OFFSET := 0.04   ## [m]
 const HEAD_OMEGA := 12.0        ## [rad/s]
 
+const LOOK_BACK_SHIFT := Vector3(0.0, 0.15, 0.75)   ## [m] past the seat back, which fills the view
+var look_yaw := 0.0   ## [rad] look left (+) / right (-) / back, set by CameraRig.look
 var head_offset := Vector3.ZERO
 var _head_vel := Vector3.ZERO
 var _p_prev := Vector3.ZERO
@@ -56,7 +58,7 @@ func _process(delta: float) -> void:
 		_update_head(t, delta)
 	else:
 		head_offset = Vector3.ZERO
-	global_transform = Transform3D(t.basis * Basis(Vector3.RIGHT, -pitch_down), t * (mount_point() + head_offset))
+	global_transform = Transform3D(t.basis * Basis(Vector3.UP, look_yaw) * Basis(Vector3.RIGHT, -pitch_down), t * (mount_point() + head_offset + (LOOK_BACK_SHIFT if absf(look_yaw) > 2.0 else Vector3.ZERO)))
 
 
 func _update_head(t: Transform3D, dt: float) -> void:

@@ -79,7 +79,7 @@ public class GarageTests(ITestOutputHelper output)
         ["model:ride_height_delta_front"] = RideHeightFields, ["model:ride_height_delta_rear"] = RideHeightFields,
         // Powertrain parts (§7.10-7.12).
         ["model:engine_curve"] = @"^Engine\.Wot(SpeedRadS|TorqueNm)",
-        ["transmission.gear_ratios_1st_to_6th"] = @"^Drivetrain\.GearRatios",
+        ["transmission.gear_ratios_1st_to_6th"] = @"^Drivetrain\.(GearRatios|ReverseGearRatio$)",
         ["transmission.ring_and_pinion"] = @"^Drivetrain\.FinalDriveRatio$",
         ["transmission.shift_time_up"] = @"^Drivetrain\.ShiftTimeUpS$",
         ["transmission.shift_time_down"] = @"^Drivetrain\.ShiftTimeDownS$",
@@ -87,6 +87,14 @@ public class GarageTests(ITestOutputHelper output)
         // Damper curves (§7.8): the damper coefficients only.
         ["model:damper_curve"] = DamperFields,
         // Mass items (PHYSICS_MODEL §7.1): the composer writes mass, CG and inertia; corner loads follow; unsprung mass per corner.
+        // Steering geometry (PHYSICS_MODEL §7.5): the lock also sets the rim torque scale through the ratio.
+        ["steering.mean_road_wheel_lock"] = @"^RoadWheelLockRad$",
+        ["steering.max_wheel_angle_inner"] = @"^InnerWheelLockRad$",
+        ["steering.ackermann_fraction"] = @"^AckermannFraction$",
+        ["steering.steering_ratio"] = @"^SteeringRatio$",
+        // Model inputs (PHYSICS_MODEL §7.4): toe per axle.
+        ["model:toe_front_mm"] = @"^ToeRad\[[01]\]$",
+        ["model:toe_rear_mm"] = @"^ToeRad\[[23]\]$",
         ["mass_composition"] = @"^(MassKg|CgToFrontAxleM|CgToRearAxleM|CgHeightM|CgLateralOffsetM)$|^Inertia|^UnsprungMassKg\[\d\]$|^Corners\[\d\]\.(PositionB|StaticLoadN|DesignCompressionM|BumpStopStartM)$",
     };
 

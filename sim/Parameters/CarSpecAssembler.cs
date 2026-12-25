@@ -74,9 +74,12 @@ public static class CarSpecAssembler
 
         double mesh = p.Scalar("transmission.efficiency_per_gear_mesh");
         double hypoid = p.Scalar("transmission.efficiency_hypoid");
+        double[] gears = p.Vector("transmission.gear_ratios_1st_to_6th");
         var drivetrain = new DrivetrainSpec
         {
-            GearRatios = p.Vector("transmission.gear_ratios_1st_to_6th"),
+            GearRatios = gears,
+            // Real reverse ratios are UNKNOWN: the Cup car has a marked test value, a gearbox without one uses its own 1st gear.
+            ReverseGearRatio = Optional(p, "transmission.reverse_gear_ratio", gears.Length > 0 ? gears[0] : double.NaN),
             FinalDriveRatio = p.Scalar("transmission.ring_and_pinion"),
             Efficiency = mesh * mesh * hypoid, // drivetrain.md §3.2: two meshes in every gear (reading A) x hypoid
             ClutchCapacityNm = p.Scalar("transmission.clutch_torque_capacity"),

@@ -117,7 +117,8 @@ public sealed class Vehicle
 
     /// <summary>
     /// Places the car at the design pose (corner compressions = delta_0) with the CG above ground point
-    /// (x, y), heading yaw (ISO, + = left), moving forward at <paramref name="speedMs"/> in <paramref name="gear"/>.
+    /// (x, y), heading yaw (ISO, + = left), moving forward at <paramref name="speedMs"/>
+    /// (negative = backwards) in <paramref name="gear"/> (-1 = reverse, 0 = neutral).
     /// </summary>
     public void Reset(double xE, double yE, double yawRad, double speedMs = 0, int gear = 0, double heightOffsetM = 0)
     {
@@ -127,7 +128,7 @@ public sealed class Vehicle
         var s = new VehicleState
         {
             OrientationEB = Quat.FromAxisAngle(Vec3.UnitZ, yawRad),
-            Gear = Math.Clamp(gear, 0, Spec.Drivetrain.GearCount),
+            Gear = Math.Clamp(gear, DrivetrainSpec.Reverse, Spec.Drivetrain.GearCount),
         };
         int hint = -1;
         var gs = Ground.Sample(xE, yE, ref hint);
@@ -149,7 +150,8 @@ public sealed class Vehicle
             s.BrakeDir[i] = Math.Sign(s.WheelSpin[i]);
         }
         s.LsdStuck = true;
-        if (s.Gear > 0 && speedMs > 0)
+        // Rolling in the direction the gear drives (forward gears V > 0, reverse V < 0): engine turns with the wheels.
+        if (s.Gear != 0 && s.Gear * speedMs > 0)
         {
             s.EngineSpeed = Spec.Drivetrain.OverallRatio(s.Gear) * speedMs / re;
             s.ClutchStuck = true;
@@ -158,7 +160,7 @@ public sealed class Vehicle
         {
             s.EngineSpeed = Spec.Engine.IdleSpeedRadS;
             s.ClutchStuck = false;
-            s.ClutchDir = s.Gear > 0 ? 1 : 0;
+            s.ClutchDir = s.Gear != 0 ? 1 : 0;
         }
         State = s;
     }
@@ -228,6 +230,7 @@ public sealed class Vehicle
         Mat3 Rt = R.Transposed();
         Vec3 wB = s.AngularVelocityB;
         double steer = Math.Clamp(u.SteerCmd, -1, 1) * sp.RoadWheelLockRad;
+        var wheelAngle = WheelAngles(sp, steer); // per-wheel road-wheel angles (PHYSICS_MODEL §7.4)
         var P = new Vec3[4];
         var vP = new Vec3[4];
         var delta = new double[4];
@@ -288,7 +291,7 @@ public sealed class Vehicle
         var yw = new Vec3[4];
         for (int i = 0; i < 4; i++)
         {
-            double st = i < 2 ? steer : 0.0;
+            double st = wheelAngle[i];
             d.SteerAngle[i] = st;
             Vec3 hE = R * new Vec3(Math.Cos(st), Math.Sin(st), 0);
             var hz = hE - nG[i] * hE.Dot(nG[i]); // heading projected on the road tangent plane
@@ -314,7 +317,10 @@ public sealed class Vehicle
         // 5. Drivetrain and brakes: torques and capacities at step k.
         bool shifting = s.ShiftTimer > 0;
         bool pathOpen = s.Gear == 0 || shifting || s.Stalled;
-        double ratio = s.Gear > 0 ? dts.OverallRatio(s.Gear) : 0.0;
+        // Reverse: negative ratio. Every use below carries the sign: clutch row and relative speed w_e - N Omega_m, carrier
+        // torque eta^s N T_cl (eta^s follows the sign of T_cl, not of N), LSD ramps (reverse drive loads the decel ramp, as
+        // on the real cross-pin, differential.md §3).
+        double ratio = s.Gear != 0 ? dts.OverallRatio(s.Gear) : 0.0;
         double eta = dts.Efficiency;
         double omegaE = s.EngineSpeed;
         double omegaM = 0.5 * (s.WheelSpin[2] + s.WheelSpin[3]);
@@ -329,7 +335,8 @@ public sealed class Vehicle
             double blip = omegaE < ratio * omegaM - dts.BlipBandRadS ? 1.0 : 0.0;
             uCmd = Math.Max(blip, Engine.IdleThrottle(omegaE));
         }
-        bool cut = s.LimiterCut || (shifting && s.ShiftDirection > 0);
+        // No auto-blip into reverse (selected at a standstill): ignition cut while it engages, as for N -> 1.
+        bool cut = s.LimiterCut || (shifting && (s.ShiftDirection > 0 || s.Gear < 0));
         var (te, dTe) = s.Stalled ? (0.0, 0.0) : Engine.Torque(omegaE, s.ThrottleEff, cut);
         d.EngineTorque = te;
 
@@ -593,10 +600,20 @@ public sealed class Vehicle
 
     // ------------------------------------------------------------- gearbox ----
 
+    /// <summary>
+    /// One step of the sequence R(-1) - N(0) - 1 - ... - n. R is taken only from N and only when nearly stopped; otherwise
+    /// the request is ignored (no gearbox damage model).
+    /// </summary>
     private void RequestShift(VehicleState s, int dir)
     {
-        int target = Math.Clamp(s.Gear + dir, 0, Spec.Drivetrain.GearCount);
+        int target = Math.Clamp(s.Gear + dir, DrivetrainSpec.Reverse, Spec.Drivetrain.GearCount);
         if (target == s.Gear) return;
+        if (target == DrivetrainSpec.Reverse)
+        {
+            double forwardSpeedMs = (s.OrientationEB.ToMatrix() * Vec3.UnitX).Dot(s.VelocityE);
+            // Negated so that a NaN speed also refuses.
+            if (!(Math.Abs(forwardSpeedMs) < Spec.Drivetrain.ReverseSelectMaxSpeedMs)) return;
+        }
         s.Gear = target;
         s.ShiftDirection = dir;
         s.ClutchStuck = false;
@@ -955,5 +972,23 @@ public sealed class Vehicle
     }
 
     /// <summary>Drag force along x_B (PHYSICS_MODEL §7.7): -1/2 rho CdA |v_x| v_x. [N]</summary>
+    /// <summary>
+    /// Road-wheel angle per corner FL, FR, RL, RR (PHYSICS_MODEL §7.4), + = steer left (ISO), from the reference angle δ_ref.
+    /// Steering geometry (§7.5): the rack stops when the inner wheel reaches its lock, then Ackermann gives the two front
+    /// angles (<see cref="SteeringGeometry"/>). Static toe: δ_i += s_i·τ_i with τ + = toe-in and s = +1 right, −1 left
+    /// (a left wheel toed in points right). With A = 0, the inner stop not reached and zero toe the result is today's
+    /// (front δ_ref, rear 0) bitwise.
+    /// </summary>
+    public static double[] WheelAngles(CarSpec sp, double deltaRef)
+    {
+        deltaRef = SteeringGeometry.LimitReference(deltaRef, sp.AckermannFraction, sp.WheelbaseM, sp.KingpinTrackM, sp.InnerWheelLockRad);
+        var (fl, fr) = SteeringGeometry.FrontAngles(deltaRef, sp.AckermannFraction, sp.WheelbaseM, sp.KingpinTrackM);
+        var d = new double[] { fl, fr, 0.0, 0.0 };
+        var toe = sp.ToeRad;
+        for (int i = 0; i < 4; i++)
+            if (toe[i] != 0) d[i] += (i % 2 == 1 ? 1.0 : -1.0) * toe[i];
+        return d;
+    }
+
     public static double DragForceN(double cdaM2, double rhoKgM3, double vxMs) => -0.5 * rhoKgM3 * cdaM2 * Math.Abs(vxMs) * vxMs;
 }

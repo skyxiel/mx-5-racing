@@ -44,7 +44,7 @@ from pathlib import Path
 import numpy as np
 import tifffile
 from scipy.interpolate import CubicSpline
-from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, gaussian_filter1d, map_coordinates
+from scipy.ndimage import binary_dilation, distance_transform_edt, gaussian_filter, gaussian_filter1d, map_coordinates, label
 from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -74,13 +74,23 @@ TT_NEAR_M = 10.0          # roads within this of the course surface are pulled p
 GRADE_LIMIT = {"hill": 0.27, "offroad": 0.30, "slope": 0.35, "high_speed": 0.02}
 GRADE_LIMIT_DEFAULT = 0.12
 JUNCTION_RELAX_ITERS = 12   # smoothing passes in junction blend zones
-PRIO = {"bowl": 50.0, "tt": 20.0, "pad": 10.0, "apron": 10.0}
+PRIO = {"bowl": 50.0, "tt": 20.0, "pad": 10.0, "apron": 10.0, "car_park": 10.0}
 
 SURF = {"asphalt": 0, "grass": 1, "kerb": 2, "concrete": 3, "dirt": 4, "gravel": 5}
 KERB_W = 0.9               # PLACEHOLDER (as TrackBuilder)
 KERB_CURVATURE = 1.0 / 45  # kerbs where radius < 45 m (cosmetic + surface id)
 
 CUSTOM_ORIGIN_E, CUSTOM_ORIGIN_N, CUSTOM_ORIGIN_OD = 499282.96, 238474.22, 113.01  # custom_circuit_v1.json
+# Our own additions (owner, 2026-12-25; not in OSM). Sizes ASSUMED.
+WIDEN_M = 0.6              # every road and the time-trial course: 0.3 m wider each side than the design width
+# Ride smoothing of the finished drive surface (owner: smoother to drive). Bumps came from blending overlapping roads on
+# the 1 m grid, not from the road profiles. The bowl keeps its exact banked section.
+RIDE_SIGMA_M = 3.0
+RIDE_PASSES = 3
+RIDE_SHOULDER_M = 5.0      # fades out over this much ground beside the road
+CAR_PARK = {"centre_xy": (26.0, -80.0), "yaw_rad": np.pi / 2, "half_length_m": 36.0, "half_depth_m": 24.0}
+CAR_PARK_ROAD = "R073"     # existing road beside it; the entrance is an opening in the car park's west edge
+CAR_PARK_GATE_Y, CAR_PARK_GATE_HALF_M = -90.0, 6.0
 GARAGE_SITE_XY = (302.0, -551.0)   # largest OSM building in the south-east technical area (centroid)
 
 
@@ -178,7 +188,7 @@ def build_roads(D, dtm, e0, n0, z0):
         z = limit_grade_open(zs, ds, g) if len(zs) > 2 else zs
         roads.append({
             "meta": r, "id": r["id"], "xy": xy, "s": s, "z": z, "ground": ground, "grade_limit": g,
-            "hw": r["width_m"] / 2, "surface": r["surface"], "prio": 1.0,
+            "hw": (r["width_m"] + WIDEN_M) / 2, "surface": r["surface"], "prio": 1.0,
             "kind": "bowl" if r["group"] == "bowl" else "road",
         })
     return roads
@@ -302,6 +312,47 @@ def truncate_at_bowl(roads, D, bowl_z):
     return fixed
 
 
+# ------------------------------------------------------------- map clean-up checks --
+
+def drop_blocking_buildings(buildings, roads, rects):
+    """Removes sheds whose footprint (plus 1.5 m) overlaps a road or one of our own rectangles."""
+    keep = []
+    for b in buildings:
+        c, u = np.array(b["centre_xy"]), np.array([np.cos(b["yaw_rad"]), np.sin(b["yaw_rad"])])
+        hl, hw = b["length_m"] / 2 + 1.5, b["width_m"] / 2 + 1.5
+
+        def hits(q, m):
+            e = q - c
+            return bool(((np.abs(e @ u) < hl + m) & (np.abs(e @ np.array([-u[1], u[0]])) < hw + m)).any())
+        hit = [r["id"] for r in roads if hits(r["xy"], r["hw"])]
+        for name, rc, ru, rl, rw in rects:
+            gx, gy = np.meshgrid(np.linspace(-rl, rl, 40), np.linspace(-rw, rw, 40))
+            if hits(rc + gx.reshape(-1, 1) * ru + gy.reshape(-1, 1) * np.array([-ru[1], ru[0]]), 0.0):
+                hit.append(name)
+        if hit:
+            print(f"building at {b['centre_xy']} ({b['length_m']} x {b['width_m']} m) removed: on {hit}")
+        else:
+            keep.append(b)
+    return keep
+
+
+def reachability(surf, roads, x0, y0):
+    """Drivable islands: groups of roads that no paved, dirt or gravel surface joins to the main network."""
+    lab, _ = label(surf != SURF["grass"], np.ones((3, 3)))
+    size = np.bincount(lab.ravel())
+    size[0] = 0
+    out = {}
+    for r in roads:
+        ix = np.round((r["xy"][:, 0] - x0) / CELL_M).astype(int)
+        iy = np.round((r["xy"][:, 1] - y0) / CELL_M).astype(int)
+        v = np.bincount(lab[iy, ix])
+        out.setdefault(int(v.argmax()), []).append(r["id"])
+    main_l = int(size.argmax())
+    islands = [v for k, v in out.items() if k != main_l]
+    print(f"reachability: {len(out[main_l])} of {len(roads)} roads on the main network; islands: {islands}")
+    return islands
+
+
 # ------------------------------------------------------------------ custom circuit --
 
 def load_custom(e0, n0, z0):
@@ -311,7 +362,7 @@ def load_custom(e0, n0, z0):
     dz = CUSTOM_ORIGIN_OD - z0
     xy = np.c_[c["x_m"] + dx, c["y_m"] + dy]
     return {"id": "TT", "meta": meta, "xy": xy, "s": c["s_m"].copy(), "z": c["z_m"] + dz,
-            "hw": float(meta["width_m"]) / 2, "surface": "asphalt", "prio": PRIO["tt"], "kind": "tt",
+            "hw": (float(meta["width_m"]) + WIDEN_M) / 2, "surface": "asphalt", "prio": PRIO["tt"], "kind": "tt",
             "closed": True, "length": float(meta["length_m"]), "csv": c, "offset": (dx, dy, dz)}
 
 
@@ -776,6 +827,25 @@ def main():
              "yaw_rad": round(float(np.arctan2(-door_side[1], -door_side[0]) + np.pi), 4),
              "note": "on the garage apron, facing away from the door (towards Workshop Lane)"}
 
+    # Central car park (after every road has its final height, so none of them moves): level with the road at its entrance.
+    cp_c = np.array(CAR_PARK["centre_xy"])
+    cp_u = np.array([np.cos(CAR_PARK["yaw_rad"]), np.sin(CAR_PARK["yaw_rad"])])
+    cp_l, cp_w = CAR_PARK["half_length_m"], CAR_PARK["half_depth_m"]
+    cp_r = by_id[CAR_PARK_ROAD]
+    gk = int(np.argmin(np.hypot(cp_r["xy"][:, 0] - (cp_c[0] - cp_w), cp_r["xy"][:, 1] - CAR_PARK_GATE_Y)))
+    cp_z = float(cp_r["z"][gk])
+    gate_x0, gate_x1 = float(cp_r["xy"][gk, 0] + cp_r["hw"] - 0.5), float(cp_c[0] - cp_w + 1.0)
+    gate = {"centre_xy": [round((gate_x0 + gate_x1) / 2, 2), CAR_PARK_GATE_Y], "half_length_m": round((gate_x1 - gate_x0) / 2, 2),
+            "half_width_m": CAR_PARK_GATE_HALF_M}
+    buildings = drop_blocking_buildings(buildings, roads, [
+        ("car park", cp_c, cp_u, cp_l + 6.0, cp_w + 6.0), ("garage apron", apron_c, gu, 20.0, 15.0)])
+    car_park = {
+        "name": "Vale Car Park", "centre_xy": [float(v) for v in cp_c], "yaw_rad": round(CAR_PARK["yaw_rad"], 6),
+        "half_length_m": cp_l, "half_depth_m": cp_w, "z_m": round(cp_z, 3), "surface": "asphalt", "status": "ASSUMED (our own design)",
+        "spawn": {"xy": [16.0, CAR_PARK_GATE_Y], "yaw_rad": round(float(np.pi), 6), "note": "in the entrance aisle, facing the exit onto the existing road"},
+        "gate": gate, "road": CAR_PARK_ROAD,
+    }
+
     # --------------------------------------------------------- drive surface
     bxy = np.array(D["boundary_xy"])
     x0 = np.floor(bxy[:, 0].min() - MARGIN_M)
@@ -796,6 +866,8 @@ def main():
     pad_z = float(np.mean(dtm.at(qx[inside], qy[inside], e0, n0)) - z0)
     disc_footprint(G, pc[0], pc[1], pad_r, pad_z, PRIO["pad"], SURF["concrete"])
     rect_footprint(G, apron_c, gu, 20.0, 15.0, apron_z, PRIO["apron"], SURF["concrete"])
+    rect_footprint(G, cp_c, cp_u, cp_l, cp_w, cp_z, PRIO["car_park"], SURF["asphalt"])
+    rect_footprint(G, np.array(gate["centre_xy"]), np.array([1.0, 0.0]), gate["half_length_m"], gate["half_width_m"], cp_z, 1.0, SURF["asphalt"])
     print("roads rasterised")
 
     gx = x0 + CELL_M * np.arange(nx)
@@ -818,6 +890,13 @@ def main():
     for _ in range(JUNCTION_RELAX_ITERS):
         field = np.where(zone, gaussian_filter(field, 1.5), field)
     surf = G.surf.reshape(ny, nx)
+    ride = 1.0 - smoothstep(distance_transform_edt(surf == SURF["grass"]) / RIDE_SHOULDER_M)
+    rad = np.hypot(GX, GY)
+    b_in, b_out = D["bowl"]["inner_radius_m"], D["bowl"]["outer_radius_m"]
+    ride *= smoothstep((np.maximum(b_in - rad, rad - b_out) - 3.0) / 8.0)
+    for _ in range(RIDE_PASSES):
+        field = field + ride * (gaussian_filter(field, RIDE_SIGMA_M / CELL_M) - field)
+    islands = reachability(surf, roads, x0, y0)
 
     OUT_TER.mkdir(exist_ok=True)
     field.astype("<f4").tofile(OUT_TER / f"{NAME}_ground.f32")
@@ -864,13 +943,14 @@ def main():
     for r in roads:
         m = r["meta"]
         bank = -np.arctan(sec_bank) if r["kind"] == "bowl" else 0.0  # anticlockwise: right edge higher
+        z_built = field_at(r["xy"][:, 0], r["xy"][:, 1])   # as built (junction blends, ride smoothing), not the design profile
         for i in range(len(r["s"])):
-            rows.append(f"{r['id']},{r['s'][i]:.3f},{r['xy'][i, 0]:.3f},{r['xy'][i, 1]:.3f},{r['z'][i]:.3f},"
+            rows.append(f"{r['id']},{r['s'][i]:.3f},{r['xy'][i, 0]:.3f},{r['xy'][i, 1]:.3f},{z_built[i]:.3f},"
                         f"{r['hw']:.2f},{r['hw']:.2f},{bank:.5f},{r['surface']}")
         grade = np.abs(np.gradient(r["z"], r["s"])) if len(r["s"]) > 2 else np.array([0.0])
         roads_meta.append({
             "id": r["id"], "name": m["name"], "group": m["group"], "class": m["class"], "surface": r["surface"],
-            "width_m": m["width_m"], "width_status": m["width_status"],
+            "width_m": round(2 * r["hw"], 2) if r["kind"] != "bowl" else m["width_m"], "width_status": m["width_status"],
             "start_junction": m["start_junction"], "end_junction": m["end_junction"], "oneway": m["oneway"],
             "length_m": round(float(r["s"][-1]), 2), "samples": len(r["s"]),
             "max_grade_pct": round(float(grade.max() * 100), 1),
@@ -884,9 +964,10 @@ def main():
     # --------------------------------------------------------- time-trial course file (Vale frame)
     c = tt["csv"]
     tt_rows = ["s_m,x_m,y_m,z_m,width_left_m,width_right_m,bank_rad,kerb"]
+    tt_built = field_at(tt["xy"][:, 0], tt["xy"][:, 1])
     for i in range(len(c)):
-        tt_rows.append(f"{c['s_m'][i]:.3f},{tt['xy'][i, 0]:.3f},{tt['xy'][i, 1]:.3f},{tt['z'][i]:.3f},"
-                       f"{c['width_left_m'][i]:.1f},{c['width_right_m'][i]:.1f},{c['bank_rad'][i]:.4f},{int(tt['kerb_mask'][i])}")
+        tt_rows.append(f"{c['s_m'][i]:.3f},{tt['xy'][i, 0]:.3f},{tt['xy'][i, 1]:.3f},{tt_built[i]:.3f},"
+                       f"{c['width_left_m'][i] + WIDEN_M / 2:.2f},{c['width_right_m'][i] + WIDEN_M / 2:.2f},{c['bank_rad'][i]:.4f},{int(tt['kerb_mask'][i])}")
     (OUT_GEO / "vale_tt_custom_v1.csv").write_text("\n".join(tt_rows) + "\n", encoding="utf-8")
     cm = tt["meta"]
     tt_meta = dict(cm)
@@ -959,6 +1040,8 @@ def main():
         },
         "garage": garage,
         "spawn": spawn,
+        "car_park": car_park,
+        "unreachable_road_groups": islands,
         "buildings": buildings,
         "signs": signs,
         "build_params": {"cell_m": CELL_M, "spacing_m": SPACING_M, "z_sigma_m": Z_SIGMA_M, "dtm_sigma_m": DTM_SIGMA_M,

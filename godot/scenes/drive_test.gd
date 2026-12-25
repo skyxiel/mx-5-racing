@@ -105,6 +105,7 @@ var _best_lap_sectors: Array = []
 var _best_sectors := PackedFloat64Array()
 var ghost: Node3D = null
 var _minimap_far := false
+var _menu_was_open := false
 
 
 func _ready() -> void:
@@ -230,7 +231,8 @@ func _setup() -> void:
 		var sc := ValeScenery.new()
 		sc.name = "Scenery"
 		add_child(sc)
-		sc.build(roads, sim, vale.WorldData(), vale.Obstacles)
+		sc.foliage = String(Game.settings.get_value("graphics", "foliage"))
+		sc.build(roads, sim, vale.WorldData(), vale.Obstacles, vale)
 	_progress(0.92, "Minimap")
 	_setup_minimap()
 	Game.settings.apply_scene(get_tree())
@@ -318,12 +320,15 @@ func _process(delta: float) -> void:
 	if not _ready_done or timer == null:
 		return
 	if not _selftest:
+		var menu := Game.menu_open()
 		for cmd: StringName in mapper.poll_commands():
-			if Game.menu_open():
+			if menu:
 				if cmd == &"pause":
 					Game.toggle_pause()
-			else:
+			elif not _menu_was_open:   # the press that closed a menu is not also a driving command
 				run_command(cmd)
+		_menu_was_open = menu
+		rig.look(mapper.command_held(&"look_left"), mapper.command_held(&"look_right"), mapper.command_held(&"look_back"))
 	if ffb != null:
 		hud.apply_ffb(ffb.GetHistory(), ffb.GetRequestedHistory(), ffb.MaxOutput, ffb.ClipFraction(), _ffb_text())
 	if use_sim_physics:
@@ -400,11 +405,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	match cmd:
 		"pause", "pause_alt":
 			run_command(&"pause")
-		"debug_overlay":
-			hud.toggle_debug()
-		"look_minimap_zoom":
-			_minimap_far = not _minimap_far
-			_setup_minimap()
 		"":
 			pass
 		_:
@@ -437,6 +437,16 @@ func run_command(cmd: StringName) -> void:
 				Game.open_garage("drive")
 		&"screenshot":
 			Game.screenshot()
+		&"debug_overlay":
+			hud.toggle_debug()
+		&"look_minimap_zoom":
+			_minimap_far = not _minimap_far
+			_setup_minimap()
+		&"next_profile":
+			mapper.cycle_profile()
+			_show_controls_hint()
+		&"next_map":
+			Game.start_drive(CIRCUIT_ORDER[(CIRCUIT_ORDER.find(circuit) + 1) % CIRCUIT_ORDER.size()], "drive")
 
 
 func set_paused(on: bool) -> void:
@@ -511,7 +521,7 @@ static func _button_name(i: int) -> String:
 
 func reset_to_grid() -> void:
 	if vale != null:
-		_spawn_vale("garage")
+		_spawn_vale("carpark")
 		return
 	var i := _index_at_s(track.length - float(_circuit.grid_before))
 	_place(track.points[i], track.tangents[i])
@@ -530,7 +540,7 @@ func reset_to_road() -> void:
 	_place(track.points[i], track.tangents[i])
 
 
-## Restart: time trial -> the start box (re-arms); free drive -> the start (Vale garage / circuit grid).
+## Restart: time trial -> the start box (re-arms); free drive -> the start (Vale car park / circuit grid).
 func restart_lap() -> void:
 	if vale != null and _mode == "time_trial":
 		_spawn_vale("tt")
@@ -547,9 +557,9 @@ func _place(at: Vector3, forward: Vector3) -> void:
 	_place_yaw(at, atan2(-forward.x, -forward.z))
 
 
-## Vale spawn points: "garage" (apron), "tt" (time-trial start box), "bowl" (lane 3), "pad" (round pad).
+## Vale spawn points: "carpark" (central car park, the start of a free drive), "garage" (apron), "tt" (time-trial start box), "bowl" (lane 3), "pad" (round pad).
 func _spawn_vale(where: String) -> void:
-	var sp: Array = vale.SpawnTimeTrial() if where == "tt" else (vale.SpawnBowl() if where == "bowl" else vale.SpawnGarage())
+	var sp: Array = vale.SpawnTimeTrial() if where == "tt" else (vale.SpawnBowl() if where == "bowl" else (vale.SpawnCarPark() if where == "carpark" else vale.SpawnGarage()))
 	if where == "pad":
 		var pd: Dictionary = vale.WorldData().get("pad", {})
 		var c: Array = pd.get("centre_xy", [0, 0])
@@ -582,6 +592,7 @@ func _place_yaw(at: Vector3, yaw: float) -> void:
 func teleport_targets() -> Array:
 	var out: Array = []
 	if vale != null:
+		out.append({"id": "carpark", "title": "Car park (start)"})
 		out.append({"id": "garage", "title": "Garage (workshop apron)"})
 		out.append({"id": "tt", "title": "Time-trial start box"})
 		out.append({"id": "bowl", "title": "Vale Bowl (lane 3)"})
@@ -1094,6 +1105,7 @@ func _run_selftest() -> void:
 	_autopilot_laps()
 	if use_sim_physics:
 		_autopilot_custom_lap()
+		_check_reverse()
 		_selftest_vale()
 	_failures.append_array(Game.flow_failures)   # menus/flow checks run before this scene (Game.run_flow_selftest)
 	print("SELFTEST %s (%d failures)" % ["PASSED" if _failures.is_empty() else "FAILED", _failures.size()])
@@ -1220,6 +1232,30 @@ func _check_cameras() -> void:
 	reset_to_grid()
 
 # <<< car model + cameras ---------------------------------------------------
+
+
+## Reverse through the adapter: 1 -> N -> R at a standstill, throttle drives the car backwards, dash and HUD read "R".
+func _check_reverse() -> void:
+	var s2: Node = SimAdapter.new()
+	s2.Setup()
+	s2.ResetCar(Vector3.ZERO, 0.0)
+	var c := VehicleControls.new()
+	var st := VehicleState.new()
+	s2.FillState(st)
+	var from := st.position
+	var ahead := -Basis(st.orientation).z   # car model forward = -Z
+	for k in 480:
+		s2.StepTick(c, -1 if (k == 60 or k == 180) and st.gear > -1 else 0)
+		s2.FillState(st)
+	_check(st.gear == -1, "reverse: two down shifts from 1st at a standstill select R (gear %d)" % st.gear)
+	c.throttle = 0.4
+	for k in 480:
+		s2.StepTick(c, 0)
+	s2.FillState(st)
+	var along := (st.position - from).dot(ahead)
+	_check(along < -1.0, "reverse: throttle drives the car backwards (%.1f m)" % along)
+	_check(Hud.gear_text(st.gear) == "R", "reverse: HUD shows R")
+	s2.free()
 
 
 ## FFB (headless, no device): while turning left at speed the physics torque pulls
@@ -1508,6 +1544,7 @@ func _selftest_vale() -> void:
 		s2.free()
 		return
 	_check(s2.FieldSurfaceAt(w.SpawnGarage()[0]) == 3, "Vale: garage spawn is on the concrete apron")
+	_check(s2.FieldSurfaceAt(w.SpawnCarPark()[0]) == 0, "Vale: car park spawn is on asphalt")
 	_check(s2.SurfacesActive, "Vale: per-wheel ground surfaces from the surface map are active (dirt-physics hook)")
 	# Menus/QoL on Vale: road data for reset/teleport/minimap; teleport targets on drivable ground; scenery on grass.
 	var rd := ValeRoads.load_world(w.WorldData())
@@ -1526,9 +1563,11 @@ func _selftest_vale() -> void:
 	var t_sc := Time.get_ticks_msec()
 	var sc := ValeScenery.new()
 	add_child(sc)
-	sc.build(rd, s2, w.WorldData(), w.Obstacles)
+	sc.build(rd, s2, w.WorldData(), w.Obstacles, w)
 	var on_road := 0
 	for mi in sc.get_children():
+		if mi.name == &"Grass":
+			continue   # placed in the shader from the grass mask
 		var mm: MultiMesh = (mi as MultiMeshInstance3D).multimesh
 		for k in mm.instance_count:
 			if s2.FieldSurfaceAt(mm.get_instance_transform(k).origin) != 1:

@@ -260,5 +260,7 @@ public static class SimCapabilities
         "engine_curve_mods_v1", // T-MOD-ENG-1, T-ENG-2 (PowertrainPartsTests)
         "gearsets_v1",         // T-GEAR-1/2 (PowertrainPartsTests)
         "clutch_v1",           // T-CLU-1/2 (PowertrainPartsTests)
+        "toe_v1",              // T-TOE-1…4 (HandlingTests)
+        "steer_geometry_v1",   // T-STG-1…6 (HandlingTests)
     };
 }
