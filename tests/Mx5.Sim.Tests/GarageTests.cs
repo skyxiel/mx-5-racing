@@ -32,7 +32,7 @@ public class GarageTests(ITestOutputHelper output)
         {
             switch (v)
             {
-                case null or double or int or bool or string or Vec3 or Mat3: d[path] = v; return;
+                case null or double or int or bool or string or Vec3 or Mat3 or Enum: d[path] = v; return;
                 case IEnumerable list:
                     int i = 0;
                     foreach (var x in list) Walk(x, $"{path}[{i++}]");
@@ -78,6 +78,11 @@ public class GarageTests(ITestOutputHelper output)
         ["steering.max_wheel_angle_inner"] = @"^InnerWheelLockRad$",
         ["steering.ackermann_fraction"] = @"^AckermannFraction$",
         ["steering.steering_ratio"] = @"^SteeringRatio$",
+        // Diff types and handbrake (PHYSICS_MODEL §7.9, §7.13).
+        ["transmission.lsd_locking_coefficient_accel"] = @"^Drivetrain\.LsdLockingAccel$",
+        ["transmission.lsd_locking_coefficient_decel"] = @"^Drivetrain\.LsdLockingDecel$",
+        ["brakes.handbrake_torque_max_per_wheel"] = @"^HandbrakeTorqueMaxNm$",
+        ["model:diff_type"] = @"^Drivetrain\.DiffType$",
         // Model inputs (PHYSICS_MODEL §7.4): toe per axle.
         ["model:toe_front_mm"] = @"^ToeRad\[[01]\]$",
         ["model:toe_rear_mm"] = @"^ToeRad\[[23]\]$",

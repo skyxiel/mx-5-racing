@@ -246,5 +246,7 @@ public static class SimCapabilities
         "per_axle_tyres_v1",   // T-MOD-TYRE-1/2 (PhysicsExtensionTests)
         "toe_v1",              // T-TOE-1…4 (HandlingTests)
         "steer_geometry_v1",   // T-STG-1…6 (HandlingTests)
+        "diff_types_v1",       // T-MOD-DIFF-1/2 (HandlingTests)
+        "handbrake_v1",        // T-BRK-3a…c (HandlingTests)
     };
 }

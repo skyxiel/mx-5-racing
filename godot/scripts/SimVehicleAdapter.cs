@@ -391,6 +391,9 @@ public partial class SimVehicleAdapter : Node
             Throttle = (double)controls.Get("throttle"),
             Brake = (double)controls.Get("brake"),
             Clutch = (double)controls.Get("clutch"),
+            // Handbrake lever [0, 1] (PHYSICS_MODEL §7.13). Read only if VehicleControls has the field: until the input
+            // layer binds it, nil means 0, and a car without a handbrake ignores it in the sim anyway.
+            Handbrake = controls.Get("handbrake") is { VariantType: Variant.Type.Float or Variant.Type.Int } hb ? Math.Clamp((double)hb, 0, 1) : 0,
             GearUp = shift > 0,
             GearDown = shift < 0,
         };

@@ -342,7 +342,9 @@ public sealed class Vehicle
         d.EngineTorque = te;
 
         if (pathOpen) s.ClutchStuck = false;
-        double tLock = dts.LsdPreloadNm + dts.LsdLockingAccel * Math.Max(s.CarrierTorque, 0) + dts.LsdLockingDecel * Math.Max(-s.CarrierTorque, 0);
+        // Diff types (PHYSICS_MODEL §7.9): a spool is the locked limit, T_lock = +inf, so the pair never releases
+        // (|lambda| / inf = 0 in the release check); open and 1-/2-way plate diffs are parameter sets of the same law.
+        double tLock = dts.DiffType == DiffType.Spool ? double.PositiveInfinity : dts.LsdPreloadNm + dts.LsdLockingAccel * Math.Max(s.CarrierTorque, 0) + dts.LsdLockingDecel * Math.Max(-s.CarrierTorque, 0);
 
         // Friction pairs (fixed order).
         var brakes = new Pair[4];
@@ -373,6 +375,10 @@ public sealed class Vehicle
                 double tAbs = reW[i] * Math.Abs(ty.PureForce(fn[i], kt, false, sfc[i]));
                 if (tAbs < cap) { cap = tAbs; d.AbsLimited[i] = true; }
             }
+            // Handbrake (PHYSICS_MODEL §7.13): its own hydraulic line on the rear calipers, added after the EBD and ABS
+            // limits because it bypasses both valves. Skipped at zero so a car without one is unchanged bitwise.
+            if (i >= 2 && sp.HandbrakeTorqueMaxNm != 0 && u.Handbrake != 0)
+                cap += Math.Clamp(u.Handbrake, 0, 1) * sp.HandbrakeTorqueMaxNm;
             brakes[i] = new Pair { Name = "brake" + i, Cap = cap, Stuck = s.BrakeStuck[i], Dir = s.BrakeDir[i] };
             brakes[i].Row[i] = 1;
             if (!brakes[i].Stuck && s.WheelSpin[i] != 0) brakes[i].Dir = Math.Sign(s.WheelSpin[i]);

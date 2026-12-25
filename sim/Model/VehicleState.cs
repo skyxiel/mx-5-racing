@@ -11,6 +11,8 @@ public struct DriverInputs
     public double Throttle, Brake, Clutch;
     /// <summary>Edge events, consumed on the first substep of the tick (§2.3).</summary>
     public bool GearUp, GearDown;
+    /// <summary>Handbrake lever [0, 1] (PHYSICS_MODEL §7.13): rear wheels only; 0 on a car without one (HandbrakeTorqueMaxNm = 0).</summary>
+    public double Handbrake;
 }
 
 /// <summary>Headless-only test inputs (ADR-028, §4.3). Never set by the game; flagged in telemetry when active.</summary>
