@@ -22,7 +22,7 @@ A Mazda MX-5 driving simulator built in Godot 4.8 with its own physics engine in
 | Physics | Working. Tyres, suspension, drivetrain, brakes, air drag, dirt and gravel |
 | Road-car tyres | Fitted to published test figures |
 | Cup-car tyres and drag | **Estimates.** No measured data found yet |
-| Force feedback | Working on the wheel. It sometimes cuts out; being looked into |
+| Force feedback | Working on the wheel. It sometimes cut out; a fix is in, not yet tried on the wheel |
 | Vale map, menus, garage, time trial | Working |
 | Sound, rain, day and night | Not started |
 | Other cars, real circuits, opponents | Later |
@@ -50,6 +50,7 @@ Built and passing the automated tests. Only partly tried on a real wheel so far.
 - Graphics: cleaner low-poly look, new sky, ground and grass, about 12 times as many trees
 - Roads: 0.6 m wider and smoother, with two short links so every road can be reached
 - New start point: a car park in the middle of the map
+- Trackside: 100 m and 50 m boards, stop signs and lines, tyre walls, gravel run-off
 - Launcher that installs, updates and starts the game
 - Reverse gear
 - Set-up screen for every steering wheel button
