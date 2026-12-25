@@ -943,8 +943,9 @@ def main():
     for r in roads:
         m = r["meta"]
         bank = -np.arctan(sec_bank) if r["kind"] == "bowl" else 0.0  # anticlockwise: right edge higher
+        z_built = field_at(r["xy"][:, 0], r["xy"][:, 1])   # as built (junction blends, ride smoothing), not the design profile
         for i in range(len(r["s"])):
-            rows.append(f"{r['id']},{r['s'][i]:.3f},{r['xy'][i, 0]:.3f},{r['xy'][i, 1]:.3f},{r['z'][i]:.3f},"
+            rows.append(f"{r['id']},{r['s'][i]:.3f},{r['xy'][i, 0]:.3f},{r['xy'][i, 1]:.3f},{z_built[i]:.3f},"
                         f"{r['hw']:.2f},{r['hw']:.2f},{bank:.5f},{r['surface']}")
         grade = np.abs(np.gradient(r["z"], r["s"])) if len(r["s"]) > 2 else np.array([0.0])
         roads_meta.append({
@@ -963,8 +964,9 @@ def main():
     # --------------------------------------------------------- time-trial course file (Vale frame)
     c = tt["csv"]
     tt_rows = ["s_m,x_m,y_m,z_m,width_left_m,width_right_m,bank_rad,kerb"]
+    tt_built = field_at(tt["xy"][:, 0], tt["xy"][:, 1])
     for i in range(len(c)):
-        tt_rows.append(f"{c['s_m'][i]:.3f},{tt['xy'][i, 0]:.3f},{tt['xy'][i, 1]:.3f},{tt['z'][i]:.3f},"
+        tt_rows.append(f"{c['s_m'][i]:.3f},{tt['xy'][i, 0]:.3f},{tt['xy'][i, 1]:.3f},{tt_built[i]:.3f},"
                        f"{c['width_left_m'][i] + WIDEN_M / 2:.2f},{c['width_right_m'][i] + WIDEN_M / 2:.2f},{c['bank_rad'][i]:.4f},{int(tt['kerb_mask'][i])}")
     (OUT_GEO / "vale_tt_custom_v1.csv").write_text("\n".join(tt_rows) + "\n", encoding="utf-8")
     cm = tt["meta"]
