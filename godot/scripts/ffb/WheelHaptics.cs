@@ -34,6 +34,7 @@ public sealed unsafe class WheelHaptics : IDisposable
     private short _lastLevel;
     private ushort _lastDamper;
     private int _failures;
+    private bool _hasStatus;
     private Thread? _watchdog;
     private volatile bool _stopWatchdog;
 
@@ -109,6 +110,7 @@ public sealed unsafe class WheelHaptics : IDisposable
                 fixed (SDL_HapticEffect* p = &_damper) _damperId = SDL_CreateHapticEffect(_hap, p);
                 HasDamper = (int)_damperId >= 0 && SDL_RunHapticEffect(_hap, _damperId, 1);
             }
+            _hasStatus = (f & SDL_HAPTIC_STATUS) != 0;
             _lastLevel = 0; _lastDamper = 0; _failures = 0;
             _lastSend = Stopwatch.GetTimestamp();
             Status = $"open: {DeviceName}" + (HasDamper ? "" : " (no damper effect)");
@@ -175,6 +177,15 @@ public sealed unsafe class WheelHaptics : IDisposable
             fixed (SDL_HapticEffect* p = &_damper) SDL_UpdateHapticEffect(_hap, _damperId, p);
             _lastDamper = 0;
         }
+    }
+
+    /// <summary>
+    /// Is the constant-force effect still playing on the wheel? null = not open or the driver cannot say.
+    /// Updates to a stopped effect still succeed, so <see cref="Send"/> alone cannot notice that the wheel dropped it.
+    /// </summary>
+    public bool? EffectRunning()
+    {
+        lock (_lock) return _hap == null || !_hasStatus ? null : (bool)SDL_GetHapticEffectStatus(_hap, _constId);
     }
 
     private void WatchdogLoop()

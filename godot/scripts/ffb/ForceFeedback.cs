@@ -22,6 +22,7 @@ public partial class ForceFeedback : Node
     public const ushort WheelVendor = 0x044F, WheelProduct = 0xB67F;
     public const int HistoryTicks = 960; // 4 s at 240 Hz
     private const double ReopenIntervalS = 2.0;
+    private const double CheckIntervalS = 0.5, MinRestartGapS = 5.0;
     private const double ResetHoldS = 0.4;
     private const double TestPushS = 0.6, TestPushLevel = 0.08;
 
@@ -35,6 +36,9 @@ public partial class ForceFeedback : Node
     private long _lastSendTs;
     private bool _deviceAllowed;
     private bool _focused = true;
+    private bool _paused, _resumed, _sawRunning;
+    private double _checkTimer, _sinceRestart;
+    private int _dropouts;
     private double _reopenTimer;
     private ulong _simTicks, _seenTicks;
     private double _lastTorque, _lastAngle, _lastLock;
@@ -45,7 +49,11 @@ public partial class ForceFeedback : Node
 
     public string SettingsSource { get; private set; } = "";
     /// <summary>Set by the scene when the game is paused (the sim does not tick then).</summary>
-    public bool Paused { get; set; }
+    public bool Paused
+    {
+        get => _paused;
+        set { if (_paused && !value) _resumed = true; _paused = value; }
+    }
     public double Command { get; private set; }
     public double Requested { get; private set; }
     public double Gain => _proc.Gain;
@@ -108,12 +116,45 @@ public partial class ForceFeedback : Node
             _reopenTimer -= delta;
             if (_reopenTimer <= 0) { _reopenTimer = ReopenIntervalS; TryOpen(); }
         }
+        KeepEffectAlive(delta);
         _logTimer += delta;
         if (_logTimer >= 10 && _latency.Count > 0)
         {
             _logTimer = 0;
             GD.Print("FFB latency " + LatencyText());
+            GD.Print($"FFB state: command {Command:0.00}, wheel effect running: {_wheel.EffectRunning()?.ToString() ?? "unknown"}, dropouts {_dropouts}");
         }
+    }
+
+    /// <summary>
+    /// The wheel or Windows can stop the effect without any send failing; the force then stayed off until the game was
+    /// restarted. Reopen the wheel (which resets it) after every pause or focus loss, and when the effect is found
+    /// stopped while driving. Opening always starts from zero and ramps in.
+    /// </summary>
+    private void KeepEffectAlive(double delta)
+    {
+        _sinceRestart += delta;
+        if (!_wheel.IsOpen || _paused || !_focused) return;
+        if (_resumed) { _resumed = false; RestartWheel(); return; }
+        _checkTimer += delta;
+        if (_checkTimer < CheckIntervalS) return;
+        _checkTimer = 0;
+        bool? running = _wheel.EffectRunning();
+        if (running == true) _sawRunning = true;
+        // Only trust "stopped" from a driver that has said "running" since the last open.
+        else if (running == false && _sawRunning && _sinceRestart >= MinRestartGapS)
+        {
+            _dropouts++;
+            GD.Print($"FFB dropout {_dropouts} at {Time.GetTimeStringFromSystem()}: the wheel stopped the force (command {Command:0.00}); restarting it");
+            RestartWheel();
+        }
+    }
+
+    private void RestartWheel()
+    {
+        _sinceRestart = 0; _checkTimer = 0; _sawRunning = false;
+        _wheel.Close();
+        TryOpen();
     }
 
     private void StepAndSend(double dt, bool simTicked, long tickEndTs)
@@ -153,7 +194,7 @@ public partial class ForceFeedback : Node
     public override void _Notification(int what)
     {
         if (what == NotificationApplicationFocusOut) _focused = false;
-        else if (what == NotificationApplicationFocusIn) _focused = true;
+        else if (what == NotificationApplicationFocusIn) { _focused = true; _resumed = true; }
         else if (what == NotificationWMCloseRequest || what == NotificationPredelete) Shutdown();
     }
 
