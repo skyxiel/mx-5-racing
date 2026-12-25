@@ -73,6 +73,9 @@ public class GarageTests(ITestOutputHelper output)
         ["dimensions_mass.front_weight_fraction_cup"] = @"^(CgToFrontAxleM|CgToRearAxleM)$|^Corners\[\d\]\.(PositionB|StaticLoadN|DesignCompressionM|BumpStopStartM)$",
         ["dimensions_mass.cg_height"] = @"^CgHeightM$|^Corners\[\d\]\.PositionB$",
         // Mass items (PHYSICS_MODEL §7.1): the composer writes mass, CG and inertia; corner loads follow; unsprung mass per corner.
+        // Model inputs (PHYSICS_MODEL §7.4): toe per axle.
+        ["model:toe_front_mm"] = @"^ToeRad\[[01]\]$",
+        ["model:toe_rear_mm"] = @"^ToeRad\[[23]\]$",
         ["mass_composition"] = @"^(MassKg|CgToFrontAxleM|CgToRearAxleM|CgHeightM|CgLateralOffsetM)$|^Inertia|^UnsprungMassKg\[\d\]$|^Corners\[\d\]\.(PositionB|StaticLoadN|DesignCompressionM|BumpStopStartM)$",
     };
 

@@ -228,6 +228,7 @@ public sealed class Vehicle
         Mat3 Rt = R.Transposed();
         Vec3 wB = s.AngularVelocityB;
         double steer = Math.Clamp(u.SteerCmd, -1, 1) * sp.RoadWheelLockRad;
+        var wheelAngle = WheelAngles(sp, steer); // per-wheel road-wheel angles (PHYSICS_MODEL §7.4)
         var P = new Vec3[4];
         var vP = new Vec3[4];
         var delta = new double[4];
@@ -289,7 +290,7 @@ public sealed class Vehicle
         var yw = new Vec3[4];
         for (int i = 0; i < 4; i++)
         {
-            double st = i < 2 ? steer : 0.0;
+            double st = wheelAngle[i];
             d.SteerAngle[i] = st;
             Vec3 hE = R * new Vec3(Math.Cos(st), Math.Sin(st), 0);
             var hz = hE - nG[i] * hE.Dot(nG[i]); // heading projected on the road tangent plane
@@ -952,5 +953,19 @@ public sealed class Vehicle
     }
 
     /// <summary>Drag force along x_B (PHYSICS_MODEL §7.7): -1/2 rho CdA |v_x| v_x. [N]</summary>
+    /// <summary>
+    /// Road-wheel angle per corner FL, FR, RL, RR (PHYSICS_MODEL §7.4), + = steer left (ISO), from the reference angle δ_ref.
+    /// Static toe: δ_i += s_i·τ_i with τ + = toe-in and s = +1 right, −1 left (a left wheel toed in points right).
+    /// Zero toe adds nothing (skipped), so the result is today's (front δ_ref, rear 0) bitwise.
+    /// </summary>
+    public static double[] WheelAngles(CarSpec sp, double deltaRef)
+    {
+        var d = new double[] { deltaRef, deltaRef, 0.0, 0.0 };
+        var toe = sp.ToeRad;
+        for (int i = 0; i < 4; i++)
+            if (toe[i] != 0) d[i] += (i % 2 == 1 ? 1.0 : -1.0) * toe[i];
+        return d;
+    }
+
     public static double DragForceN(double cdaM2, double rhoKgM3, double vxMs) => -0.5 * rhoKgM3 * cdaM2 * Math.Abs(vxMs) * vxMs;
 }

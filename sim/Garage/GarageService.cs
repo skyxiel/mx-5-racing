@@ -514,9 +514,13 @@ public sealed class GarageService
 
         string setupId = ComputeSetupId(b, nonDefault, cont);
         if (modified) spec = spec with { Source = spec.Source + $" + garage {setupId}" };
-        var estimates = nonDefault.Where(o => o.HasEstimates || o.MassItems.Any(m => StatusTag.IsEstimate(m.Status)) || o.ModelInputs.Any(m => StatusTag.IsEstimate(m.Status)))
+        string ChangeStatus(GarageOption o) => changes.Where(c => c.OptionId == o.Id && c.CategoryId == o.CategoryId)
+            .Aggregate("VERIFIED", (s, c) => StatusTag.Weakest(s, c.ResultStatus));
+        var estimates = nonDefault.Where(o => o.HasEstimates || o.MassItems.Any(m => StatusTag.IsEstimate(m.Status)) || o.ModelInputs.Any(m => StatusTag.IsEstimate(m.Status))
+                                              || changes.Any(c => c.OptionId == o.Id && c.CategoryId == o.CategoryId && c.Key.StartsWith("model:", StringComparison.Ordinal) && StatusTag.IsEstimate(c.ResultStatus)))
             .Select(o => new EstimateItem(o.CategoryId, o.Id, o.Title,
-                o.MassItems.Aggregate(o.ModelInputs.Aggregate(o.WeakestStatus, (s, m) => StatusTag.Weakest(s, m.Status)), (s, m) => StatusTag.Weakest(s, m.Status)),
+                StatusTag.Weakest(o.MassItems.Aggregate(o.ModelInputs.Aggregate(o.WeakestStatus, (s, m) => StatusTag.Weakest(s, m.Status)), (s, m) => StatusTag.Weakest(s, m.Status)),
+                    o.ModelInputs.Count > 0 ? ChangeStatus(o) : "VERIFIED"),
                 o.Caveat, o.Entries.Where(e => StatusTag.IsEstimate(e.Status)).ToArray()))
             .ToArray();
         var activeIds = new SortedDictionary<string, string>(active.ToDictionary(kv => kv.Key, kv => kv.Value.Id), StringComparer.Ordinal);
@@ -545,6 +549,7 @@ public sealed class GarageService
         foreach (var opt in nonDefault)
             foreach (var mi in opt.ModelInputs)
             {
+                string result = mi.Status; // the converted value's tag: weakest of the input and what the conversion used
                 switch (mi.Name)
                 {
                     case "diff_type":
@@ -557,6 +562,7 @@ public sealed class GarageService
                         double d = db.Scalar("suspension.toe_measurement_diameter");
                         db.ThrowIfMissing();
                         double tau = Math.Asin(Units.ToSi(mi.Value, mi.Unit, mi.Name) / d);
+                        result = StatusTag.Weakest(result, db.Entry("suspension.toe_measurement_diameter").Status); // D is ASSUMED (KL-049)
                         var toe = (double[])spec.ToeRad.Clone();
                         if (mi.Name == "toe_front_mm") toe[0] = toe[1] = tau; else toe[2] = toe[3] = tau;
                         spec = spec with { ToeRad = toe };
@@ -566,7 +572,7 @@ public sealed class GarageService
                         throw new FormatException($"Unknown model input '{mi.Name}'.");
                 }
                 changes.Add(new AppliedChange("model:" + mi.Name, "set", mi.Value, mi.Unit, mi.Unit, null, mi.Text is null ? mi.Value : null, opt.Id, opt.CategoryId,
-                    mi.Status, mi.Status, mi.Ref, mi.Range, opt.SourceFile, opt.ContentHash));
+                    mi.Status, result, mi.Ref, mi.Range, opt.SourceFile, opt.ContentHash));
             }
         return spec;
     }
