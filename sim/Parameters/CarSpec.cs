@@ -18,6 +18,12 @@ public sealed record CornerSpec
     /// <summary>Compression and extension damping, wheel-referred. [N s/m]</summary>
     public double DampingBumpNsPerM { get; init; }
     public double DampingReboundNsPerM { get; init; }
+    /// <summary>Bilinear damper (PHYSICS_MODEL §7.8): slope beyond the knee, wheel-referred. Not used while the knee is infinite. [N s/m]</summary>
+    public double DampingBumpHighNsPerM { get; init; }
+    public double DampingReboundHighNsPerM { get; init; }
+    /// <summary>Knee speeds, wheel-referred. Infinite (default) = the linear damper, bitwise. [m/s]</summary>
+    public double DamperKneeBumpMs { get; init; } = double.PositiveInfinity;
+    public double DamperKneeReboundMs { get; init; } = double.PositiveInfinity;
     /// <summary>Compression at the design pose, delta_0 (derived so that f_k(delta_0) = static load). [m]</summary>
     public double DesignCompressionM { get; init; }
     /// <summary>Static corner load from m, a, b and lateral CG offset. [N]</summary>
@@ -30,6 +36,18 @@ public sealed record CornerSpec
         double f = WheelRateNPerM * compressionM;
         if (compressionM > BumpStopStartM) f += BumpStopRateNPerM * (compressionM - BumpStopStartM);
         return f;
+    }
+
+    /// <summary>Damper force at compression rate v (> 0 in bump): c1 v up to the knee, then slope c2, continuous. [N]</summary>
+    public double DamperForce(double v)
+    {
+        bool bump = v > 0;
+        double c1 = bump ? DampingBumpNsPerM : DampingReboundNsPerM;
+        double knee = bump ? DamperKneeBumpMs : DamperKneeReboundMs;
+        double s = Math.Abs(v);
+        if (s <= knee) return c1 * v;
+        double c2 = bump ? DampingBumpHighNsPerM : DampingReboundHighNsPerM;
+        return Math.Sign(v) * (c1 * knee + c2 * (s - knee));
     }
 
     /// <summary>Stored energy of f_k from 0 to delta (for energy tests). [J]</summary>

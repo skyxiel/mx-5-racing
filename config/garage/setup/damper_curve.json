@@ -1,0 +1,64 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "damper_curve",
+  "label": "Damper curve",
+  "category": "setup",
+  "layer": 77,
+  "exposed_by": [
+    "suspension.cup_penske_eibach"
+  ],
+  "requires_capability": "damper_bilinear_v1",
+  "kind": "discrete",
+  "options": [
+    {
+      "id": "linear",
+      "title": "Straight-line damper (stock car default)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [
+        "cup_2026"
+      ],
+      "entries": []
+    },
+    {
+      "id": "typical",
+      "title": "Published Penske curve, 6 clicks from hard",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "damper_curve": "typical",
+        "damper_ratio_low_bump_front": {
+          "value": 1.0,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097",
+          "range": [
+            0.9,
+            1.1
+          ]
+        }
+      },
+      "caveat": "Two-slope fit to Penske's 'typical' force-speed curve, read off a plot (about 10 lbf). Firm for slow body movement, much softer over kerbs than the straight-line damper."
+    }
+  ],
+  "unit_si": "N s/m",
+  "unit_display": "curve",
+  "maps_to": [
+    {
+      "model_input": "damper_curve"
+    }
+  ],
+  "range_basis": "One published curve per axle (RR-097), high-speed lever on Soft."
+}

@@ -244,5 +244,7 @@ public static class SimCapabilities
     {
         "mass_composition_v1", // T-MOD-MASS-1…4, T-MOD-STOCK-1…3
         "per_axle_tyres_v1",   // T-MOD-TYRE-1/2 (PhysicsExtensionTests)
+        "ride_height_v1",      // T-MOD-SUSP-2 (SuspensionSetupTests)
+        "damper_bilinear_v1",  // T-DMP-1…3 (SuspensionSetupTests)
     };
 }

@@ -24,7 +24,14 @@
   "setup_parameters": [
     "alignment_toe",
     "alignment_camber_front",
-    "alignment_camber_rear"
+    "alignment_camber_rear",
+    "ride_height_front",
+    "ride_height_rear",
+    "damper_curve",
+    "damper_compression_front",
+    "damper_rebound_front",
+    "damper_compression_rear",
+    "damper_rebound_rear"
   ],
   "constraints": [],
   "cost": {

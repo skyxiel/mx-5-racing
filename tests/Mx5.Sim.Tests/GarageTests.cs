@@ -55,6 +55,9 @@ public class GarageTests(ITestOutputHelper output)
         return la.Keys.Union(lb.Keys).Where(k => !la.TryGetValue(k, out var x) || !lb.TryGetValue(k, out var y) || !Equals(x, y)).ToList();
     }
 
+    private const string RideHeightFields = @"^CgHeightM$|^Corners\[\d\]\.(PositionB|BumpStopStartM)$";
+    private const string DamperFields = @"^Corners\[\d\]\.(Damping|DamperKnee)";
+
     /// <summary>CarSpec fields each DB key is allowed to move (through CarSpec.FromDatabase), with damper c held.</summary>
     private static readonly Dictionary<string, string> Allowed = new()
     {
@@ -72,6 +75,10 @@ public class GarageTests(ITestOutputHelper output)
         ["engine.wot_torque_curve_below_4000"] = @"^Engine\.WotTorqueNm\[\d+\]$",
         ["dimensions_mass.front_weight_fraction_cup"] = @"^(CgToFrontAxleM|CgToRearAxleM)$|^Corners\[\d\]\.(PositionB|StaticLoadN|DesignCompressionM|BumpStopStartM)$",
         ["dimensions_mass.cg_height"] = @"^CgHeightM$|^Corners\[\d\]\.PositionB$",
+        // Ride height (§7.6): CG height, the corner points that follow it, and the bump-stop start.
+        ["model:ride_height_delta_front"] = RideHeightFields, ["model:ride_height_delta_rear"] = RideHeightFields,
+        // Damper curves (§7.8): the damper coefficients only.
+        ["model:damper_curve"] = DamperFields,
         // Mass items (PHYSICS_MODEL §7.1): the composer writes mass, CG and inertia; corner loads follow; unsprung mass per corner.
         ["mass_composition"] = @"^(MassKg|CgToFrontAxleM|CgToRearAxleM|CgHeightM|CgLateralOffsetM)$|^Inertia|^UnsprungMassKg\[\d\]$|^Corners\[\d\]\.(PositionB|StaticLoadN|DesignCompressionM|BumpStopStartM)$",
     };
@@ -134,7 +141,7 @@ public class GarageTests(ITestOutputHelper output)
         static CarSpec Eff(CarSpec s) => s with { TyreRear = s.TyreRear ?? s.Tyre };
         var diff = Diff(Eff(baseSpec), Eff(r.Spec)).Where(k => k != "Source").ToList();
         var keys = r.Changes.Select(c => c.Key).Distinct().ToList();
-        var patterns = keys.Select(k => Allowed.TryGetValue(k, out var p) ? p : throw new Xunit.Sdk.XunitException($"No field map for '{k}'"))
+        var patterns = keys.Select(k => k.StartsWith("model:damper_ratio_", StringComparison.Ordinal) ? DamperFields : Allowed.TryGetValue(k, out var p) ? p : throw new Xunit.Sdk.XunitException($"No field map for '{k}'"))
             // PM §7.2: a rear-axle slot changes TyreRear only; any other tyre key changes both axles' tyres.
             .Select(p => category == "tyre_rear" ? p.Replace(@"^Tyre\.", @"^TyreRear\.") : p.Replace(@"^Tyre\.", @"^Tyre(Rear)?\.")).ToList();
         var unexpected = diff.Where(f => !patterns.Any(p => Regex.IsMatch(f, p))).ToList();
@@ -149,7 +156,7 @@ public class GarageTests(ITestOutputHelper output)
         // A rear tyre equal to the base's own tyre is a legal no-change choice.
         bool sameAsFront = category == "tyre_rear" && G.ActiveOption(G.DefaultSelection(baseId, GarageMode.Open), "tyre")?.Id == option;
         if (!sameAsFront) Assert.NotEmpty(diff);
-        Assert.DoesNotContain(diff, f => f.Contains("Damping"));
+        if (!category.StartsWith("damper_", StringComparison.Ordinal)) Assert.DoesNotContain(diff, f => f.Contains("Damping"));
     }
 
     [Fact]

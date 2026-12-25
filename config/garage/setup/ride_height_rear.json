@@ -1,0 +1,217 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "ride_height_rear",
+  "label": "Ride height, rear",
+  "category": "setup",
+  "layer": 76,
+  "exposed_by": [
+    "suspension.cup_penske_eibach"
+  ],
+  "requires_capability": "ride_height_v1",
+  "kind": "discrete",
+  "options": [
+    {
+      "id": "-0.875",
+      "title": "3-1/2 in",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_rear": {
+          "value": -0.875,
+          "unit": "in",
+          "status": "ASSUMED",
+          "ref": "RR-116, RR-001",
+          "range": [
+            -0.875,
+            -0.875
+          ]
+        }
+      },
+      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+    },
+    {
+      "id": "-0.625",
+      "title": "3-3/4 in",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_rear": {
+          "value": -0.625,
+          "unit": "in",
+          "status": "ASSUMED",
+          "ref": "RR-116, RR-001",
+          "range": [
+            -0.625,
+            -0.625
+          ]
+        }
+      },
+      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+    },
+    {
+      "id": "-0.375",
+      "title": "4 in (Cup dry minimum)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_rear": {
+          "value": -0.375,
+          "unit": "in",
+          "status": "ASSUMED",
+          "ref": "RR-116, RR-001",
+          "range": [
+            -0.375,
+            -0.375
+          ]
+        }
+      },
+      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+    },
+    {
+      "id": "-0.250",
+      "title": "4-1/8 in",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_rear": {
+          "value": -0.25,
+          "unit": "in",
+          "status": "ASSUMED",
+          "ref": "RR-116, RR-001",
+          "range": [
+            -0.25,
+            -0.25
+          ]
+        }
+      },
+      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+    },
+    {
+      "id": "-0.125",
+      "title": "4-1/4 in",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_rear": {
+          "value": -0.125,
+          "unit": "in",
+          "status": "ASSUMED",
+          "ref": "RR-116, RR-001",
+          "range": [
+            -0.125,
+            -0.125
+          ]
+        }
+      },
+      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+    },
+    {
+      "id": "baseline",
+      "title": "4-3/8 in (Cup guide baseline)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [
+        "cup_2026"
+      ],
+      "entries": []
+    },
+    {
+      "id": "+0.125",
+      "title": "4-1/2 in",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_rear": {
+          "value": 0.125,
+          "unit": "in",
+          "status": "ASSUMED",
+          "ref": "RR-116, RR-001",
+          "range": [
+            0.125,
+            0.125
+          ]
+        }
+      },
+      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+    },
+    {
+      "id": "+0.250",
+      "title": "4-5/8 in",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_rear": {
+          "value": 0.25,
+          "unit": "in",
+          "status": "ASSUMED",
+          "ref": "RR-116, RR-001",
+          "range": [
+            0.25,
+            0.25
+          ]
+        }
+      },
+      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+    }
+  ],
+  "unit_si": "m",
+  "unit_display": "in, at the lowest point",
+  "maps_to": [
+    {
+      "model_input": "ride_height_delta_rear"
+    }
+  ],
+  "range_basis": "Baseline 4-3/8 in (RR-116) and Cup dry minimum 4 in (RR-001) are published. The upper end and the open-class lower end are ASSUMED: no perch range is published."
+}

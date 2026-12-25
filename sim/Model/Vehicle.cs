@@ -276,8 +276,7 @@ public sealed class Vehicle
             if (delta[i] <= 0) { fn[i] = 0; d.Contact[i] = false; }
             else
             {
-                double cd = deltaDot[i] > 0 ? c.DampingBumpNsPerM : c.DampingReboundNsPerM;
-                fn[i] = Math.Max(0, fk + cd * deltaDot[i] + arb[i]);
+                fn[i] = Math.Max(0, fk + c.DamperForce(deltaDot[i]) + arb[i]);
                 d.Contact[i] = fn[i] > 0;
             }
             d.Compression[i] = delta[i]; d.CompressionRate[i] = deltaDot[i]; d.NormalLoad[i] = fn[i];

@@ -474,10 +474,17 @@ public sealed class GarageService
                         opt.MassItems.Aggregate("VERIFIED", (s, m) => StatusTag.Weakest(s, StatusTag.Weakest(m.Status, m.PositionV.HasValue ? m.PositionStatus : "VERIFIED"))),
                         "ESTIMATED", string.Join(", ", opt.MassItems.Select(m => m.Ref).Where(r => r != null).Distinct()), [0, 0], opt.SourceFile, opt.ContentHash));
             }
+            var rideHeight = SuspensionSetup.RideHeightDelta(nonDefault);
+            if (rideHeight != (0, 0))
+            {
+                SuspensionSetup.CheckRideHeight(effectiveDb, rideHeight, sel.Mode);
+                mass = SuspensionSetup.RaiseSprungMass(mass ?? CarSpecAssembler.BaseMassProperties(effectiveDb), effectiveDb, rideHeight);
+            }
             var rearDb = rearSlot ? baseDb.WithOverrides(currentRear.Values) : null;
             spec = CarSpecAssembler.Assemble(effectiveDb, _settings, mass, rearDb);
+            spec = SuspensionSetup.ShiftBumpStops(spec, rideHeight);
             spec = ApplyModelInputs(spec, nonDefault, effectiveDb, changes);
-            if (mass != null && spec.UnsprungMassKg.Length == 4)
+            if (positioned.Count > 0 && spec.UnsprungMassKg.Length == 4)
                 spec = spec with { UnsprungMassKg = AddUnsprung(spec.UnsprungMassKg, positioned.Concat(nonDefault.SelectMany(o => o.MassItems.Where(m => !m.PositionV.HasValue)))) };
             spec.Validate();
         }
@@ -487,7 +494,8 @@ public sealed class GarageService
         }
 
         bool modified = nonDefault.Count > 0 || cont.Count > 0;
-        bool damperHeld = !nonDefault.Any(o => o.Entries.Any(e => e.Key.StartsWith("suspension.damping_ratio_", StringComparison.Ordinal)));
+        bool damperHeld = !SuspensionSetup.HasDamperCurve(nonDefault)
+            && !nonDefault.Any(o => o.Entries.Any(e => e.Key.StartsWith("suspension.damping_ratio_", StringComparison.Ordinal)));
         if (modified && damperHeld)
         {
             var baseCorners = BaseSpec(b.Id).Corners;
@@ -562,13 +570,15 @@ public sealed class GarageService
                         spec = spec with { ToeRad = toe };
                         break;
                     }
+                    case var n when SuspensionSetup.Handles(n):
+                        break; // ride height is in the mass/bump-stop steps; damper curves are fitted below from all inputs together
                     default:
                         throw new FormatException($"Unknown model input '{mi.Name}'.");
                 }
                 changes.Add(new AppliedChange("model:" + mi.Name, "set", mi.Value, mi.Unit, mi.Unit, null, mi.Text is null ? mi.Value : null, opt.Id, opt.CategoryId,
                     mi.Status, mi.Status, mi.Ref, mi.Range, opt.SourceFile, opt.ContentHash));
             }
-        return spec;
+        return SuspensionSetup.ApplyDamperCurves(spec, nonDefault, db);
     }
 
     private ParameterEntry ApplyEntry(ParameterEntry before, OverlayEntry e, GarageOption opt)

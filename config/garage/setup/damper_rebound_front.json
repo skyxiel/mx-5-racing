@@ -1,0 +1,472 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "damper_rebound_front",
+  "label": "Damper rebound, front",
+  "category": "setup",
+  "layer": 79,
+  "exposed_by": [
+    "suspension.cup_penske_eibach"
+  ],
+  "requires_capability": "damper_bilinear_v1",
+  "kind": "discrete",
+  "options": [
+    {
+      "id": "-12",
+      "title": "12 clicks from hard (softest)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "damper_ratio_low_rebound_front": {
+          "value": 0.77273,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.77273,
+            1.09091
+          ]
+        },
+        "damper_ratio_high_rebound_front": {
+          "value": 0.95385,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.95385,
+            1.04615
+          ]
+        }
+      },
+      "caveat": "Force at each click is interpolated between the softest, middle and hardest published front-rebound curves. Also switches the car to the published Penske curve."
+    },
+    {
+      "id": "-11",
+      "title": "11 clicks from hard",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "damper_ratio_low_rebound_front": {
+          "value": 0.81061,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.77273,
+            1.09091
+          ]
+        },
+        "damper_ratio_high_rebound_front": {
+          "value": 0.96154,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.95385,
+            1.04615
+          ]
+        }
+      },
+      "caveat": "Force at each click is interpolated between the softest, middle and hardest published front-rebound curves. Also switches the car to the published Penske curve."
+    },
+    {
+      "id": "-10",
+      "title": "10 clicks from hard",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "damper_ratio_low_rebound_front": {
+          "value": 0.84848,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.77273,
+            1.09091
+          ]
+        },
+        "damper_ratio_high_rebound_front": {
+          "value": 0.96923,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.95385,
+            1.04615
+          ]
+        }
+      },
+      "caveat": "Force at each click is interpolated between the softest, middle and hardest published front-rebound curves. Also switches the car to the published Penske curve."
+    },
+    {
+      "id": "-9",
+      "title": "9 clicks from hard",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "damper_ratio_low_rebound_front": {
+          "value": 0.88636,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.77273,
+            1.09091
+          ]
+        },
+        "damper_ratio_high_rebound_front": {
+          "value": 0.97692,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.95385,
+            1.04615
+          ]
+        }
+      },
+      "caveat": "Force at each click is interpolated between the softest, middle and hardest published front-rebound curves. Also switches the car to the published Penske curve."
+    },
+    {
+      "id": "-8",
+      "title": "8 clicks from hard",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "damper_ratio_low_rebound_front": {
+          "value": 0.92424,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.77273,
+            1.09091
+          ]
+        },
+        "damper_ratio_high_rebound_front": {
+          "value": 0.98462,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.95385,
+            1.04615
+          ]
+        }
+      },
+      "caveat": "Force at each click is interpolated between the softest, middle and hardest published front-rebound curves. Also switches the car to the published Penske curve."
+    },
+    {
+      "id": "-7",
+      "title": "7 clicks from hard",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "damper_ratio_low_rebound_front": {
+          "value": 0.96212,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.77273,
+            1.09091
+          ]
+        },
+        "damper_ratio_high_rebound_front": {
+          "value": 0.99231,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.95385,
+            1.04615
+          ]
+        }
+      },
+      "caveat": "Force at each click is interpolated between the softest, middle and hardest published front-rebound curves. Also switches the car to the published Penske curve."
+    },
+    {
+      "id": "-6",
+      "title": "6 clicks from hard (Penske start setting)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [
+        "cup_2026"
+      ],
+      "entries": []
+    },
+    {
+      "id": "-5",
+      "title": "5 clicks from hard",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "damper_ratio_low_rebound_front": {
+          "value": 1.01515,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.77273,
+            1.09091
+          ]
+        },
+        "damper_ratio_high_rebound_front": {
+          "value": 1.00769,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.95385,
+            1.04615
+          ]
+        }
+      },
+      "caveat": "Force at each click is interpolated between the softest, middle and hardest published front-rebound curves. Also switches the car to the published Penske curve."
+    },
+    {
+      "id": "-4",
+      "title": "4 clicks from hard",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "damper_ratio_low_rebound_front": {
+          "value": 1.0303,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.77273,
+            1.09091
+          ]
+        },
+        "damper_ratio_high_rebound_front": {
+          "value": 1.01538,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.95385,
+            1.04615
+          ]
+        }
+      },
+      "caveat": "Force at each click is interpolated between the softest, middle and hardest published front-rebound curves. Also switches the car to the published Penske curve."
+    },
+    {
+      "id": "-3",
+      "title": "3 clicks from hard",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "damper_ratio_low_rebound_front": {
+          "value": 1.04545,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.77273,
+            1.09091
+          ]
+        },
+        "damper_ratio_high_rebound_front": {
+          "value": 1.02308,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.95385,
+            1.04615
+          ]
+        }
+      },
+      "caveat": "Force at each click is interpolated between the softest, middle and hardest published front-rebound curves. Also switches the car to the published Penske curve."
+    },
+    {
+      "id": "-2",
+      "title": "2 clicks from hard",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "damper_ratio_low_rebound_front": {
+          "value": 1.06061,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.77273,
+            1.09091
+          ]
+        },
+        "damper_ratio_high_rebound_front": {
+          "value": 1.03077,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.95385,
+            1.04615
+          ]
+        }
+      },
+      "caveat": "Force at each click is interpolated between the softest, middle and hardest published front-rebound curves. Also switches the car to the published Penske curve."
+    },
+    {
+      "id": "-1",
+      "title": "1 click from hard",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "damper_ratio_low_rebound_front": {
+          "value": 1.07576,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.77273,
+            1.09091
+          ]
+        },
+        "damper_ratio_high_rebound_front": {
+          "value": 1.03846,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.95385,
+            1.04615
+          ]
+        }
+      },
+      "caveat": "Force at each click is interpolated between the softest, middle and hardest published front-rebound curves. Also switches the car to the published Penske curve."
+    },
+    {
+      "id": "0",
+      "title": "Full hard",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "damper_ratio_low_rebound_front": {
+          "value": 1.09091,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.77273,
+            1.09091
+          ]
+        },
+        "damper_ratio_high_rebound_front": {
+          "value": 1.04615,
+          "unit": "none",
+          "status": "ESTIMATED",
+          "ref": "RR-097, RR-098",
+          "range": [
+            0.95385,
+            1.04615
+          ]
+        }
+      },
+      "caveat": "Force at each click is interpolated between the softest, middle and hardest published front-rebound curves. Also switches the car to the published Penske curve."
+    }
+  ],
+  "unit_si": "none",
+  "unit_display": "clicks from full hard",
+  "maps_to": [
+    {
+      "model_input": "damper_ratio_low_rebound_front"
+    },
+    {
+      "model_input": "damper_ratio_high_rebound_front"
+    }
+  ],
+  "range_basis": "12 clicks and the 6-click start setting are VERIFIED (RR-098). Force per click is ESTIMATED from the published spread."
+}
