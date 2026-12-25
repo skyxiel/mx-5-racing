@@ -679,6 +679,9 @@ public sealed class Vehicle
     {
         var all = new List<Pair>(pairs);
         if (cc != null) all.Add(cc.Clutch);
+        // The locked block puts the gearbox loss on the engine torque (eta^s T_e), so its clutch multiplier is the torque
+        // after losses. The plates carry the torque before them: that is what the rating is compared with (PM §7.12).
+        double Held(Pair p, double lambda) => cc != null && ReferenceEquals(p, cc.Clutch) ? lambda - cc.EngineTorque * (1 - cc.EtaS) : lambda;
 
         // Release checks (stuck pairs, step-k torques), worst first, repeated until consistent.
         while (true)
@@ -692,6 +695,7 @@ public sealed class Vehicle
             double worstRatio = 1.0;
             for (int k = 0; k < stuck.Count; k++)
             {
+                lam[k] = Held(stuck[k], lam[k]);
                 double ratio = stuck[k].Cap > 0 ? Math.Abs(lam[k]) / stuck[k].Cap : (lam[k] != 0 ? double.PositiveInfinity : 0);
                 if (ratio > worstRatio) { worstRatio = ratio; worst = k; }
             }
@@ -714,7 +718,7 @@ public sealed class Vehicle
             p.Stuck = true;
             long g2 = guard;
             var trial = SolveOnce(b, wheels, all, cc, ref g2);
-            if (Math.Abs(p.Lambda) <= p.Cap)
+            if (Math.Abs(Held(p, p.Lambda)) <= p.Cap)
             {
                 result = trial;
                 guard = g2;

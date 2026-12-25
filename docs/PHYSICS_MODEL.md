@@ -667,6 +667,7 @@ Why this section exists: `docs/MODIFICATION_BRIEF.md` (MB) requires every modifi
 - **Tests:** T-STG-1: the Ackermann angles against the geometric oracle (A = 0, 0.5, 1, −0.5). T-STG-2: the full-lock turning circle against RR-076 10.4 m (report, ±tolerance) and KL-022 re-check. T-STG-3: the camber-with-steer oracle. T-STG-4: trail and scrub from ν and ET against hand calcs. T-STR-* (FFB) re-run with per-wheel angles.
 
 ### 7.6 Ride height (`ride_height_v1`) — S
+- **Status:** built 2026-12-25 (`sim/Garage/SuspensionSetup.cs`). The CG moves with the sprung share only; the Cup minimum is checked on the lower axle (ADR-039).
 - **Model:** the setup gives the per-axle ride-height change Δz_f and Δz_r (perch). The composer raises the sprung items (architecture §4.5). In the corner element the bump-stop start moves with the gap: BumpStopStart_i = δ₀,i + gap₀ + Δz_axle. This assumes the gap key is wheel-referred, as `CarSpec` uses it, and simulation-engineer confirms that against the DB note. The static compression δ₀ is unchanged for an unchanged load, because only the spring's seat moves. The corner points follow from the new CG height automatically (they stay "ground at design pose").
 - **What it cannot do, to be stated in the KL:** roll-centre and anti-geometry changes with ride height (**hard points UNKNOWN**; S4 keeps an effective roll centre at ground level), and aero ride-height sensitivity (no data).
 - **Rules:** Cup minimum 4.0 in dry / 3.875 in wet (VERIFIED, RR-001), checked on the composed static ride height. The **base static ride height is needed**: the Cup recommendation is 4-3/8 in at the lowest point (RR-116, PUBLISHED-INCOMPLETE). It must enter the DB (proposed) so that Δz can be shown as an absolute height.
@@ -691,6 +692,7 @@ Why this section exists: `docs/MODIFICATION_BRIEF.md` (MB) requires every modifi
 - **Tests (drag, `AeroDragTests`):** AERO-1 coast-down v(t), x(t) vs the analytic 1/(1 + k v₀ t/m) solution; AERO-2 terminal speed √(F/k) and the tanh approach; AERO-3 kinetic energy lost = drag work; AERO-4 zero at rest, sign, ρ from settings; AERO-5 (report) road CdA sensitivity; CT-2 on-ground equilibrium vs M2 with drag. Still to come with components: T-MOD-AERO-1 (∝ v², balance, x_cp); T-AERO-2: coast-down deceleration a = F_D/m_eq against the hand calc; T-AERO-3: the PB 4a wing hand calc; T-AERO-4: the headless top speed matches F_tractive = F_D + F_rr within 1 %.
 
 ### 7.8 Bilinear damper with click map (`damper_bilinear_v1`) — M
+- **Status:** built 2026-12-25 as a setup option; the stock car keeps the linear damper. Three published points per direction give (c₁, c₂, v_k) with nothing tuned. Click force is ESTIMATED for front rebound and ASSUMED for the other three adjusters (ADR-039, KL-059).
 - **Model** (per corner, per direction, wheel-referred, v = δ̇ > 0 in bump):
   F_d(v) = c₁ v for |v| ≤ v_k; F_d(v) = sgn(v)·[c₁ v_k + c₂(|v| − v_k)] beyond. The bump and rebound each have (c₁, c₂, v_k). The function is continuous, and its derivative jumps at the knee. The semi-implicit force is evaluated at step k (§4) with no solver change. Wheel-referred c = c_damper·MR².
 - **Click map:** a table n → (c₁, c₂, v_k) per direction from the damper maker's per-click dyno curves, interpolated linearly between measured clicks. The HS lever selects c₂ from a set.
@@ -716,6 +718,7 @@ The existing friction-pair law is the right core: `differential.md` L1–L5, T_l
 - **Tests:** T-MOD-DIFF-1 (architecture §13). T-DIF-2 (preload breakaway) per type. Spool: |ΔΩ| = 0 through a full-lock turn, with the tyre scrub torque visible in the yaw moment. Open: equal torques, and the inside wheel spins up on a lifted-wheel test.
 
 ### 7.10 Engine torque curve from components (`engine_curve_mods_v1`) — S (curve composition); L (forced induction, later)
+- **Status:** built 2026-12-25 (`sim/Garage/PowertrainParts.cs`): ratio curves and replacement tables. Boost lag is not modelled (KL-060).
 - **Model:** the full-load table after components is
   T_WOT(ω) = T_base(ω) · Π_k g_k(ω),
   where g_k is a component's torque ratio curve on its own ω knots, interpolated linearly onto the union of knots. Ratios multiply; order does not matter, but the knot set is sorted. An **engine swap** replaces T_base, the inertia, the closed-throttle c₀–c₂, idle/stall/rev limit and the mass item (with its own inertia) together. A swap and a ratio-curve component for a different engine exclude each other (compatibility rule).
@@ -729,11 +732,13 @@ The existing friction-pair law is the right core: `differential.md` L1–L5, T_l
 - **Tests:** T-MOD-ENG-1. T-ENG-2: a headless 4th-gear WOT pull logs T_e(ω) equal to the composed table at the knots (engine dyno test). T-ENG-3: a swap changes M and the front fraction according to 7.1.
 
 ### 7.11 Gear ratio sets and final drive (`gearsets_v1`) — S
+- **Status:** built 2026-12-25: ratios, shift times and final drive are copied from the other base car, never retyped.
 - **Model:** a component replaces `GearRatios[]`, `FinalDriveRatio` and the shift times. No new physics is needed.
 - **Checks:** ratios strictly decreasing; overall ratio × rev limit gives a top-speed-in-gear that is reported, not refused.
 - **Tests:** T-GEAR-1: v_max,gear = ω_lim R_e/(i_g i_f) in a headless pull; T-GEAR-2: the 0–100 time changes in the direction of the tractive-envelope hand calc.
 
 ### 7.12 Clutch and flywheel (`clutch_v1`) — S
+- **Status:** built 2026-12-25: capacity parts and the shortfall check (refused in Cup, a warning in open class). No flywheel is offered: the stock mass is UNKNOWN. The locked clutch is now compared with its rating before gearbox losses (ADR-039 item 4).
 - **Model:** a component sets `ClutchCapacityNm` and adds ΔI to the engine-side inertia (`Engine.InertiaKgM2` + ΔI_flywheel). Its mass item composes as in 7.1.
 - **Derived check:** capacity vs the engine's peak torque (architecture §6.5).
 - **Data:** the Cup values are ASSUMED (engine inertia 0.15). Products are UNKNOWN until researched.

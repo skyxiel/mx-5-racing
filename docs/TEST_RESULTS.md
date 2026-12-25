@@ -3,6 +3,16 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-25: ride height, dampers, engine, gear and clutch parts (ADR-039), branch `physics-extensions`
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` (three parallel groups) | **313 tests: 311 pass, 2 FAIL** (known: T-NUM-11 KL-020, T-NUM-9 slow full lock KL-022) |
+
+- Bump 30 mm x 0.6 m at 20 m/s, peak wheel load: linear damper 18.1 kN front / 21.7 kN rear, Penske curve 6.5 / 6.2 kN (T-DMP-2).
+- 0-100 km/h, simple full-throttle driver, Cup car: stock 7.70 s; final drive 2.866 9.02 s; turbo 5.70 s. Hand calculation moves the same way (6.91 / 8.13 / 4.74 s).
+- Clutch at 307 N m with the 320 N m turbo: slips 199 rpm in 5th; the uprated clutch holds.
+- **Not run:** the Godot self-test and the garage screen with the new options.
+
 ## 2026-12-24: road tyre refit with air drag (ADR-038 item 1) and the R-047-1 fallback (ADR-038 item 3)
 | Command | Result |
 |---|---|

@@ -769,3 +769,10 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 3. **R-047-1** asserts on a run that can be shown to detect the defect: it must fail with fix F-1 switched off and pass with it on. The open-loop launch is preferred; the raw wheel-speed driver is the fallback. The 0.25 rad/s bound stays. All other driver runs are report-only. This replaces the lagged-slip driver chosen in the ADR-036 addendum, which was a director error: that driver's own throttle cut dominates the metric.
 
 **Status.** Accepted.
+
+## ADR-039 — Ride height, damper clicks and powertrain parts (2026-12-25, Physics session; for Head Engineer review)
+1. **Ride height** is a per-axle setup choice from the published 4-3/8 in baseline. The upper end and the open-class lower end are ASSUMED (no perch range is published).
+2. **Damper clicks are offered with an ASSUMED force map** (PM §7.8 left this to the director). Penske publishes a click spread for front rebound only (85/110/120 lbf at 1 in/s, 310/325/340 at 9.8 in/s, RR-097); the other three adjusters borrow it and are flagged. Any damper choice puts the published Penske curve on all four corners. The stock car keeps the linear damper until a definition-version bump.
+3. **Turbo kit (open class):** the two published peaks joined by straight lines, taken as crank values, no boost lag. ASSUMED throughout. The cat-back is a uniform vendor ratio (rule b of PM §7.10).
+4. **Defect fixed, stock car affected:** a locked clutch was compared with its rating after gearbox losses, so it held about 6 % more than rated. This changes only when the clutch locks during a launch or shift; the stock drive hash moves from 6101462B003C43FA to E1F1BE1DEFFBCA80 (TModTyre1). All road-test checks still pass, with no expectation changed.
+5. Rejected: a lighter flywheel (no stock mass, so no inertia change can be computed) and the automatic's 3.583/3.586 final drive (two conflicting listings).

@@ -16,7 +16,9 @@
   },
   "requires": [],
   "requires_any": [],
-  "excludes": [],
+  "excludes": [
+    "ecu.tune_n1_class"
+  ],
   "provides": [],
   "model_requirements": [
     "engine_curve_mods_v1"
@@ -37,9 +39,10 @@
     "notes": ""
   },
   "performance_implications": {
-    "text": "Torque delta near 6500 rpm.",
+    "text": "Slightly more torque at every engine speed.",
     "affects": [
-      "Engine.WotTorqueNm"
+      "Engine.WotTorqueNm",
+      "Engine.WotSpeedRadS"
     ],
     "direction": {
       "*": {
@@ -48,7 +51,7 @@
     },
     "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
   },
-  "caveat": "Hidden until PM §7.10; masses not found.",
+  "caveat": "Vendor claim, no dyno sheet; the gain is applied evenly over the rev range. Mass change not found.",
   "data": {
     "delta": {
       "value": "+8 whp / +6 lb-ft @ 6500 rpm",
@@ -56,5 +59,22 @@
       "ref": "RR-122"
     }
   },
-  "metadata": {}
+  "metadata": {},
+  "engine_curve": {
+    "kind": "ratio",
+    "points": [
+      [
+        6500,
+        1.048
+      ]
+    ],
+    "unit": "rpm, none",
+    "range": [
+      1.0,
+      1.06
+    ],
+    "status": "ASSUMED",
+    "ref": "RR-122, RR-121",
+    "notes": "Vendor claim +8 whp at 6500 rpm on the stock 168 whp (RR-121, excerpt) = +4.8 %, applied at every speed (shape UNKNOWN)."
+  }
 }

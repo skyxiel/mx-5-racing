@@ -130,6 +130,9 @@ public class CatalogueTests(ITestOutputHelper output)
             "handbrake" => s.HandbrakeTorqueMaxNm,
             "steer_lock" => s.RoadWheelLockRad,
             "clutch_capacity" => s.Drivetrain.ClutchCapacityNm,
+            "first_gear" => s.Drivetrain.GearRatios[0],
+            "final_drive" => s.Drivetrain.FinalDriveRatio,
+            "shift_time" => s.Drivetrain.ShiftTimeUpS,
             _ => throw new Xunit.Sdk.XunitException($"Unknown direction metric '{name}'."),
         };
     }

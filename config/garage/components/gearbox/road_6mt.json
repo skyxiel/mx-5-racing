@@ -1,0 +1,101 @@
+{
+  "schema": "mx5-component/2",
+  "id": "gearbox.road_6mt",
+  "name": "Road 6-speed manual (ND2)",
+  "description": "The road car's H-pattern gearbox ratios and shift time. The final drive is a separate part.",
+  "category": "gearbox",
+  "slot": "gearbox",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "gearsets_v1"
+  ],
+  "reference_base": "road_nd2_club",
+  "effects": [
+    {
+      "key": "transmission.gear_ratios_1st_to_6th",
+      "op": "scale",
+      "value": 1.0,
+      "range": [
+        1.0,
+        1.0
+      ],
+      "unit": "none",
+      "status": "VERIFIED",
+      "ref": "RR-005, RR-068",
+      "confidence": "high",
+      "notes": "Taken from the reference car's own value; its tag carries over."
+    },
+    {
+      "key": "transmission.shift_time_up",
+      "op": "scale",
+      "value": 1.0,
+      "range": [
+        1.0,
+        1.0
+      ],
+      "unit": "none",
+      "status": "VERIFIED",
+      "ref": "RR-005, RR-068",
+      "confidence": "high",
+      "notes": "Taken from the reference car's own value; its tag carries over."
+    },
+    {
+      "key": "transmission.shift_time_down",
+      "op": "scale",
+      "value": 1.0,
+      "range": [
+        1.0,
+        1.0
+      ],
+      "unit": "none",
+      "status": "VERIFIED",
+      "ref": "RR-005, RR-068",
+      "confidence": "high",
+      "notes": "Taken from the reference car's own value; its tag carries over."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Far shorter 1st and 2nd gears and slower shifts than the Cup sequential.",
+    "affects": [
+      "Drivetrain.GearRatios",
+      "Drivetrain.ShiftTimeUpS",
+      "Drivetrain.ShiftTimeDownS"
+    ],
+    "direction": {
+      "*": {
+        "first_gear": "+",
+        "shift_time": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Ratios are Mazda's; the 0.35 s shift time is ASSUMED. Mass difference not found. H-pattern shifting is not modelled.",
+  "metadata": {
+    "ref": "RR-005, RR-068"
+  }
+}

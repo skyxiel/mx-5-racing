@@ -7,7 +7,8 @@
   "slot": "engine",
   "compatible": {
     "bases": [
-      "cup_2026"
+      "cup_2026",
+      "road_nd2_club"
     ],
     "classes": [
       "open"
@@ -17,7 +18,10 @@
     "ecu.*"
   ],
   "requires_any": [],
-  "excludes": [],
+  "excludes": [
+    "ecu.tune_n1_class",
+    "intake_exhaust.catback_tune_class"
+  ],
   "provides": [],
   "model_requirements": [
     "engine_curve_mods_v1"
@@ -38,8 +42,9 @@
     "notes": "Needs an open calibration (ECU-02) and an uprated clutch (320 N*m > OE ~290 N*m). Not Cup-legal."
   },
   "performance_implications": {
-    "text": "New full-load torque curve with a higher and earlier peak; boost lag; more heat.",
+    "text": "Much more torque from 2500 rpm up. The stock clutch slips at full torque.",
     "affects": [
+      "Engine.WotSpeedRadS",
       "Engine.WotTorqueNm"
     ],
     "direction": {
@@ -49,7 +54,7 @@
     },
     "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
   },
-  "caveat": "Hidden until the engine-curve model (PM §7.10) exists; kit mass UNKNOWN.",
+  "caveat": "Two published points joined by straight lines. Boost lag, heat and the kit's mass are not modelled (no data), so throttle response is better than a real turbo's.",
   "data": {
     "peak_power": {
       "value": 248,
@@ -67,5 +72,38 @@
     },
     "basis": "crank or wheel not stated; curve to be built by the engine.md §3.2 two-point method when engine_curve_mods_v1 exists"
   },
-  "metadata": {}
+  "metadata": {},
+  "engine_curve": {
+    "kind": "table",
+    "points": [
+      [
+        900,
+        163.78
+      ],
+      [
+        1500,
+        163.78
+      ],
+      [
+        3250,
+        320.0
+      ],
+      [
+        7150,
+        246.99
+      ],
+      [
+        7325,
+        241.09
+      ],
+      [
+        7500,
+        235.46
+      ]
+    ],
+    "unit": "rpm, N*m",
+    "status": "ASSUMED",
+    "ref": "RR-122",
+    "notes": "Published: 236 lb-ft (320 N*m) at 3250 rpm and 248 bhp at 7150 rpm; taken as crank values (not stated). ASSUMED: stock torque up to 1500 rpm, straight lines between the points, constant power from 7150 to 7500 rpm."
+  }
 }

@@ -77,6 +77,13 @@ public class GarageTests(ITestOutputHelper output)
         ["dimensions_mass.cg_height"] = @"^CgHeightM$|^Corners\[\d\]\.PositionB$",
         // Ride height (§7.6): CG height, the corner points that follow it, and the bump-stop start.
         ["model:ride_height_delta_front"] = RideHeightFields, ["model:ride_height_delta_rear"] = RideHeightFields,
+        // Powertrain parts (§7.10-7.12).
+        ["model:engine_curve"] = @"^Engine\.Wot(SpeedRadS|TorqueNm)",
+        ["transmission.gear_ratios_1st_to_6th"] = @"^Drivetrain\.GearRatios",
+        ["transmission.ring_and_pinion"] = @"^Drivetrain\.FinalDriveRatio$",
+        ["transmission.shift_time_up"] = @"^Drivetrain\.ShiftTimeUpS$",
+        ["transmission.shift_time_down"] = @"^Drivetrain\.ShiftTimeDownS$",
+        ["transmission.clutch_torque_capacity"] = @"^Drivetrain\.ClutchCapacityNm$",
         // Damper curves (§7.8): the damper coefficients only.
         ["model:damper_curve"] = DamperFields,
         // Mass items (PHYSICS_MODEL §7.1): the composer writes mass, CG and inertia; corner loads follow; unsprung mass per corner.

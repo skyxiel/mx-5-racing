@@ -7,7 +7,8 @@
   "slot": "clutch",
   "compatible": {
     "bases": [
-      "cup_2026"
+      "cup_2026",
+      "road_nd2_club"
     ],
     "classes": [
       "open"
@@ -62,6 +63,6 @@
     },
     "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
   },
-  "caveat": "Hidden until the clutch model checks (PM §7.12) exist.",
+  "caveat": "Vendor torque capacity, not measured. Harsher engagement is not modelled; mass UNKNOWN.",
   "metadata": {}
 }

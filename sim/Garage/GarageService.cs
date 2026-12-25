@@ -520,6 +520,13 @@ public sealed class GarageService
             }
         }
 
+        var warnings = new List<string>();
+        if (PowertrainParts.ClutchShortfall(spec) is { } slip)
+        {
+            if (sel.Mode == GarageMode.Cup) { errors.Add(slip); return (null, errors); }
+            warnings.Add(slip);
+        }
+
         string setupId = ComputeSetupId(b, nonDefault, cont);
         if (modified) spec = spec with { Source = spec.Source + $" + garage {setupId}" };
         var estimates = nonDefault.Where(o => o.HasEstimates || o.MassItems.Any(m => StatusTag.IsEstimate(m.Status)) || o.ModelInputs.Any(m => StatusTag.IsEstimate(m.Status)))
@@ -529,7 +536,7 @@ public sealed class GarageService
             .ToArray();
         var activeIds = new SortedDictionary<string, string>(active.ToDictionary(kv => kv.Key, kv => kv.Value.Id), StringComparer.Ordinal);
         foreach (var (id, v) in cont) activeIds[id] = v.ToString("R", CultureInfo.InvariantCulture);
-        return (new GarageResult(sel, spec, setupId, modified, activeIds, changes, estimates, damperHeld) { Mass = mass }, errors);
+        return (new GarageResult(sel, spec, setupId, modified, activeIds, changes, estimates, damperHeld) { Mass = mass, Warnings = warnings }, errors);
     }
 
     /// <summary>A mass-only item as the equivalent ADR-033 entry: add its mass to dimensions_mass.sim_total_mass.</summary>
@@ -570,6 +577,9 @@ public sealed class GarageService
                         spec = spec with { ToeRad = toe };
                         break;
                     }
+                    case "engine_curve":
+                        spec = spec with { Engine = PowertrainParts.Compose(spec.Engine, opt.EngineCurve!) };
+                        break;
                     case var n when SuspensionSetup.Handles(n):
                         break; // ride height is in the mass/bump-stop steps; damper curves are fitted below from all inputs together
                     default:
@@ -617,6 +627,14 @@ public sealed class GarageService
                     if (!refDb.Contains(e.Key) || refDb.Entry(e.Key).IsNull)
                         throw new FormatException($"'{e.Key}' is missing or UNKNOWN in reference base '{opt.ReferenceBase}'.");
                     source = refDb.Entry(e.Key);
+                }
+                if (source.Value.ValueKind == JsonValueKind.Array)
+                {
+                    // A list (the gear ratios), from the reference base or scaled in place.
+                    if (source.Unit != unit) throw new FormatException($"'{e.Key}': reference unit '{source.Unit}' differs from '{unit}'.");
+                    value = JsonSerializer.SerializeToElement(source.Value.EnumerateArray().Select(x => x.GetDouble() * e.Value).ToArray());
+                    status = StatusTag.Weakest(source.Status, e.Status);
+                    break;
                 }
                 double si = Units.ToSi(Number(source, e.Key), source.Unit, e.Key) * e.Value;
                 value = JsonSerializer.SerializeToElement(Units.FromSi(si, unit));
@@ -813,11 +831,20 @@ public sealed class GarageService
                 else inputs.Add(new ModelInput(p.Name, null, p.Value.GetProperty("value").GetDouble(), Req(p.Value, "unit", file), Req(p.Value, "status", file),
                     Str(p.Value, "ref"), p.Value.TryGetProperty("range", out var rg) ? rg.EnumerateArray().Select(y => y.GetDouble()).ToArray() : []));
             }
+        EngineCurve? curve = null;
+        string curveHash = "";
+        if (o.TryGetProperty("engine_curve", out var ec) && ec.ValueKind == JsonValueKind.Object)
+        {
+            curve = PowertrainParts.ParseCurve(ec, file);
+            inputs.Add(new ModelInput("engine_curve", curve.Kind, double.NaN, "table", Req(ec, "status", file), Req(ec, "ref", file), []));
+            curveHash = string.Concat(curve.SpeedRadS.Zip(curve.Value, (w, y) => string.Create(CultureInfo.InvariantCulture, $"{w:R},{y:R};")));
+        }
         var modelReq = StrList(o, "model_requirements");
         return new GarageOption(id, categoryId, title ?? Str(o, "title") ?? id, kind, Int(o, "layer", layer),
             bases ?? StrList(o, "bases"), modes ?? StrList(o, "modes").Select(ParseMode).ToArray(), defaultOn ?? StrList(o, "default_on"),
-            refBase, entries, Str(o, "caveat"), meta, file, ContentHash(categoryId, id, refBase, entries, massItems, inputs))
+            refBase, entries, Str(o, "caveat"), meta, file, ContentHash(categoryId, id + curveHash, refBase, entries, massItems, inputs))
         {
+            EngineCurve = curve,
             MassItems = massItems,
             ModelRequirements = modelReq,
             ModelInputs = inputs,

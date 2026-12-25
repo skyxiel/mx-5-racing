@@ -55,6 +55,11 @@
         "cup_2026": "gearbox.sadev_6_cup"
       }
     },
+    "final_drive": {
+      "category": "gearbox",
+      "title": "Final drive",
+      "layer": 23
+    },
     "clutch": {
       "category": "clutch",
       "title": "Clutch and flywheel",

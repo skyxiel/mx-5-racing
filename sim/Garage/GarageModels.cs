@@ -59,9 +59,17 @@ public sealed record GarageOption(
     public IReadOnlyList<string> ModelRequirements { get; init; } = [];
     /// <summary>Model inputs that are not DB keys (diff type, toe), each tagged.</summary>
     public IReadOnlyList<ModelInput> ModelInputs { get; init; } = [];
+    /// <summary>Full-load torque ratio or replacement curve (PHYSICS_MODEL §7.10), or null.</summary>
+    public EngineCurve? EngineCurve { get; init; }
     /// <summary>"rear" when the option's tyre.* effects build only the rear-axle tyre (PHYSICS_MODEL §7.2).</summary>
     public string? Axle { get; init; }
 }
+
+/// <summary>
+/// A component's full-load curve (PHYSICS_MODEL §7.10). Kind "ratio": torque multiplier over engine speed, held constant
+/// outside its points. Kind "table": replaces the full-load torque table. [rad/s, – or N m]
+/// </summary>
+public sealed record EngineCurve(string Kind, double[] SpeedRadS, double[] Value);
 
 /// <summary>A non-DB model input of a component or setup option (MODIFICATION_ARCHITECTURE §7.2): a switch (Text) or a number in Unit.</summary>
 public sealed record ModelInput(string Name, string? Text, double Value, string Unit, string Status, string? Ref, double[] Range);
@@ -173,6 +181,8 @@ public sealed record GarageResult(
     /// <summary>CUP-SPEC (Cup mode, base), CUP SETUP (Cup mode, legal changes), OPEN (open mode). garage note §3.4.</summary>
     /// <summary>Composed mass properties (PHYSICS_MODEL §7.1) when positioned mass items were installed; null otherwise.</summary>
     public Mx5.Sim.Parameters.MassProperties? Mass { get; init; }
+    /// <summary>Things that are allowed in open class but that the driver will notice (e.g. a clutch that slips at full torque).</summary>
+    public IReadOnlyList<string> Warnings { get; init; } = [];
     public string Badge => Selection.Mode == GarageMode.Open ? "OPEN" : IsModified ? "CUP SETUP" : "CUP-SPEC";
 
     /// <summary>"MODIFIED · n estimates" when any non-base item is active, else "" (ADR-033 item 3).</summary>
@@ -186,6 +196,7 @@ public sealed record GarageResult(
         yield return $"garage_badge={Badge}; {HudFlag}";
         foreach (var c in Changes)
             yield return $"garage_change={c.Key} {c.Op} {c.OverlayValue:R} {c.OverlayUnit} (range {string.Join("..", c.Range)}) -> {(c.NewValue is double v ? v.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + " " + c.Unit : "table")} [{c.ResultStatus}; overlay {c.OverlayStatus}; {c.Ref}] from {c.CategoryId}={c.OptionId} ({c.SourceFile} #{c.ContentHash[..8]})";
+        foreach (string w in Warnings) yield return $"garage_warning={w}";
         if (DamperCoefficientsHeld && IsModified)
             yield return "garage_note=damper coefficients c held at the base car's values (ADR-033 item 3)";
     }
@@ -246,5 +257,8 @@ public static class SimCapabilities
         "per_axle_tyres_v1",   // T-MOD-TYRE-1/2 (PhysicsExtensionTests)
         "ride_height_v1",      // T-MOD-SUSP-2 (SuspensionSetupTests)
         "damper_bilinear_v1",  // T-DMP-1…3 (SuspensionSetupTests)
+        "engine_curve_mods_v1", // T-MOD-ENG-1, T-ENG-2 (PowertrainPartsTests)
+        "gearsets_v1",         // T-GEAR-1/2 (PowertrainPartsTests)
+        "clutch_v1",           // T-CLU-1/2 (PowertrainPartsTests)
     };
 }

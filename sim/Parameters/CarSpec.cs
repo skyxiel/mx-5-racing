@@ -259,5 +259,7 @@ public sealed record CarSpec
         }
         if (Engine.WotSpeedRadS.Zip(Engine.WotSpeedRadS.Skip(1)).Any(z => z.Second <= z.First))
             throw new FormatException("Engine torque table speeds must be strictly ascending.");
+        if (Drivetrain.GearRatios.Zip(Drivetrain.GearRatios.Skip(1)).Any(z => z.Second >= z.First))
+            throw new FormatException("Gear ratios must fall strictly from 1st to top gear.");
     }
 }
