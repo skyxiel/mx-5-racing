@@ -1,6 +1,13 @@
 # Development log
 
 
+## 2026-12-25: week 1 alpha (v0.1.0-alpha)
+- World, car, reverse, wheel set-up and launcher: see `CURRENT_STATUS.md`.
+- Ride smoothing first broke `ValeSurfaceMatchesRoadDataOnRoadCentreLines` (median 0.033 m): the road files still listed the design heights. They now list the built surface.
+- Smoothing the road profiles did not remove the bumps; they came from blending overlapping roads on the 1 m grid, so the finished grid is smoothed instead.
+- Tested at cb1eae6 in a clean clone: physics 256/258 (known failures T-NUM-11 and T-NUM-9 slow full lock), game self-test 0 failures, input layer 107/107.
+
+
 ## 2026-12-24: aero drag in the car (session phase2-fixes; director job 2, ADR-034 item 3)
 - `Vehicle` step 6 applies F_D = −½ρCdA|v_x|v_x along x_B at the DB drag height (= CG, ASSUMED), with ρ from `SimSettings`. The force goes into the energy bookkeeping and into `StepDiagnostics.AeroDragN`. No lift.
 - Road `aero.drag_area_CdA`: UNKNOWN → 0.7 ASSUMED (range 0.58–0.85; no published ND C_D or frontal area found).

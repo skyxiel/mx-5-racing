@@ -1,25 +1,15 @@
 # Next tasks
 
-In order. Each task is small enough to finish, test and understand in one sitting. Owner = agent from CLAUDE.md.
+## Week 2
+1. **Sound:** engine, tyres, wind, kerbs.
+2. **Wheels:** dial in all the wheel types already in the garage.
+3. **Car modding:** start from what the garage already has (`GARAGE.md`, `MODIFICATION_ARCHITECTURE.md`).
+4. **Rain, first step:** a "damp/wet road" option with uniform wet grip, darker road, rain and grey sky, labelled an approximation.
+   - Medium effort. Published wet asphalt peak is 0.50-0.70 (RR-140, PUBLISHED-INCOMPLETE); wet tyre data is missing.
+   - Lap records need a wet/dry tag. Standing water, aquaplaning and a drying line are hard: later.
 
-## Owner actions (unblock everything else)
-1. **Install Visual Studio 2022 Build Tools** with the "Desktop development with C++" workload (MSVC, CMake, Ninja). Check with `cl`, `cmake --version` and `ninja --version` in a Developer PowerShell.
-2. **Decide on git**: `git init` + first commit of the current state, so parallel work has history.
-3. **Turn off Steam auto-update for Godot** (DECISIONS ADR-005).
-4. **Review the Phase 0 docs**: VEHICLE_SPECIFICATION, PHYSICS_MODEL, DECISIONS. Questions now are cheaper than rework later.
+5. **Day-night cycle** (owner, 2026-12-25): time-of-day setting (day, sunset, night, sunrise) plus an option for time to pass, through `sky.gdshader` and the sun in `drive_test.tscn`, with working headlights. Display only, separate from physics (PROJECT_BIBLE 12.2).
 
-## Finish Phase 0
-5. **Model selection**: `vehicle-dynamics-researcher`. Pick the tyre model (likely Pacejka MF + a low-speed fix for KL-001), suspension, drivetrain/LSD and brake models. For each: equations, assumptions, validity range, parameters needed, which G-gap feeds it. Done = a model-selection doc that the simulation-engineer can turn into a spec.
-6. **Track and telemetry data architecture**: `software-architect`. Track: centreline samples, width, elevation, banking, surface (ADR-006 format). Telemetry: channel list, rates, units (SI, ISO axes). Done = schemas written, with one tiny example file each.
-7. **Apply the 120 Hz physics tick** in `project.godot` once ADR-014 is approved (it is Proposed): `godot-developer`.
-
-## Phase 1, first milestone: "the build works and one physics test passes"
-8. **CMake skeleton**: `cpp-developer`. `physics/` library target (no Godot headers), `tests/` GoogleTest target (pinned via FetchContent), `mx5_headless` executable. Done = clean configure + build + `ctest` passes on this machine; build steps in the README.
-9. **First physics test**: `cpp-developer` + `testing-engineer`. Point mass under constant force with semi-implicit Euler: compare against x = x0 + v0·t + ½·a·t². Check the error shrinks as dt shrinks (first-order convergence). Done = test passes, and TEST_RESULTS records the numbers.
-10. **Convention tests** from PHYSICS_MODEL §5: `testing-engineer`. Unit conversions, ISO→Godot axis transform, steering sign flip. Done = tests pass.
-11. **Confirm the godot-cpp version** that builds against Godot 4.8: `cpp-developer`. Done = an empty GDExtension loads in this Godot build and prints a version.
-
-## What to learn (owner)
-- Before task 9: semi-implicit vs explicit Euler, and what "first-order convergence" means (halve dt → error halves).
-- Before task 8: CMake basics (targets, `add_library`, `target_link_libraries`), what a test runner does.
-- During Phase 0 review: ISO 8855 vehicle axes and why slip angle/slip ratio need a sign convention.
+## Waiting for the owner
+- Allow short link roads to the garage, the Round Pad and the cut-off trails?
+- Test drive on the real wheel: button setup, reverse, the smoother roads.
