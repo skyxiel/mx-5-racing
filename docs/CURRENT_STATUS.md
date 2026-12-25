@@ -1,27 +1,41 @@
-# Current status (2026-12-15)
+# Current status and handover
 
-**Phase 0 (research and specification): most deliverables are written, two are still missing, and nothing has been reviewed by the owner yet.**
+**Read this first in a new session or on another PC.** It replaces chat history. Older detail: `PROGRESS.md`, `DEVELOPMENT_LOG.md`, `DECISIONS.md` (open only the part you need; several are over 50 KB).
 
-## What exists
-| Area | Files | State |
-|---|---|---|
-| Vehicle spec | `docs/VEHICLE_SPECIFICATION.md`, `docs/RESEARCH_REGISTER.md` (RR-001…RR-009) | ND2 Mazda MX-5 Cup (Whelen series), 2026 IMSA rules. Every value tagged. Gaps G-01…G-11 listed |
-| Physics conventions | `docs/PHYSICS_MODEL.md`, `docs/KNOWN_LIMITATIONS.md` (KL-001…KL-015) | SI, ISO 8855 axes, sign conventions, ISO→Godot transform, dt = 1/960 s (unvalidated), semi-implicit Euler, update order |
-| Architecture | `docs/DECISIONS.md` (ADR-001…ADR-016) | Module boundaries, binding in `godot_ext/`, controls-in/state-out interface, fixed-step loop, toolchain, data formats, input decisions, vehicle choice |
-| Folder layout | repo root | `godot/{scenes,scripts,assets,ui,cameras,input}`; non-Godot folders with `.gdignore` |
-| Input layer | `godot/input/`, `config/controls/default_controls.json`, `godot/scenes/input_debug.tscn` | Built and tested headless with keyboard only (see TEST_RESULTS) |
-| Cameras / HUD | `godot/cameras/`, `godot/ui/`, `godot/scenes/hud_camera_test.tscn` | Being built by another session on mock state |
-| C++ physics | none | Not started (Phase 1) |
+- **Repo:** https://github.com/skyxiel/mx-5-racing (private). **Releases:** weekly alphas, version in `VERSION`.
+- **Look:** clean low poly, "something like base game Assetto Corsa, but low poly".
+- **Owner's PC:** RX 6600, Ryzen 5 PRO 5650GE, 1080p at 75 Hz, Thrustmaster TMX.
 
-## Blockers and risks
-1. **No C++ toolchain**: no MSVC, CMake or Ninja on this machine. Installing Visual Studio 2022 Build Tools ("Desktop development with C++") covers all three. Owner action.
-2. **Not a git repository.** Several sessions edit this folder in parallel with no history. Owner decision: `git init` + first commit.
-3. **godot-cpp for Godot 4.8 is not confirmed** (DECISIONS ADR-005). Has to be checked before any binding code.
-4. **Steam auto-updates Godot**, which could silently change the engine version under the binding. Recommendation: turn off auto-update for Godot in Steam.
-5. **Proposed 120 Hz Godot physics tick** (DECISIONS ADR-014, PHYSICS_MODEL §2) is not applied in `project.godot` yet.
-6. **Biggest data gap: tyre force data** (G-01), then CG/inertias (G-02), engine torque curve (G-03), suspension (G-04), LSD (G-05).
+## Set up on another PC
+1. Get the `launcher` folder (USB, or download from GitHub while signed in) and run `launcher/MX-5 Racing.cmd`.
+2. "Set up on this PC" installs Git, the .NET 10 SDK and Godot 4.8 .NET, then clones the game. Sign-ins happen in the browser.
+3. Press Play. Wheel bindings, FFB settings and lap records live in `user://` on each PC and are **not** in the repo: run the wheel setup again there.
 
-## Phase 0 still to do
-- Model selection (vehicle-dynamics-researcher): which tyre, suspension, drivetrain and brake models, with equations and parameter needs (KL-014).
-- Track data architecture and telemetry architecture (§28 items 10–11); ADR-006 fixes only the file formats.
-- Owner review of all Phase 0 docs.
+## Week 1 (v0.1.0-alpha, 2026-12-25)
+- **Look:** about 12x the trees (15,150), new ground, grass, sky and road shaders, distant hills. 304 fps in the chase view and 123 fps in the heaviest view tested (1600x900, vsync off).
+- **Map:** roads wider and smoother, clean junction lines, three sheds that blocked Workshop Lane removed.
+- **Car:** mirrors attached, new cockpit with live dash, lights, grille and wheels. Mirror glass shows sky only.
+- **Reverse gear:** shift down past neutral when nearly stopped (under 1 m/s). The ratio is a test value (= 1st gear); the real one is UNKNOWN.
+- **Wheel:** Settings > Controls > "Set up wheel buttons" goes through every control in 27 steps, including menus and looking left, right and back.
+- **Handling (Physics session):** static toe, steering geometry.
+- **Launcher:** `launcher/`.
+
+## Owner decisions
+- No new roads. Tidy what is there. Roads are 0.6 m wider and the finished surface is smoothed (`build_vale_pg.py`).
+- Free drive starts in the car park in the middle of the map.
+- Sound waits for week 2.
+- Match agent and effort to the task: small or mechanical = cheaper model or medium effort; physics = high.
+
+## Open
+- Not connected to the main road network: Workshop Lane (garage, G001), the Round Pad, and Scrubland trails R086-R097, R109, R168. Reach them by teleport. Joining them needs short link roads, so it waits for the owner.
+- Time-trial laps from before week 1 were on a narrower, bumpier course: only roughly comparable.
+- Launcher: installs, GitHub sign-in and a second PC are untested.
+- R161 (joins the bowl) has a slightly sharper bump than before.
+- **Wheel buttons are untested on the real TMX.** Run the set-up screen once. The D-pad arrives as buttons 11-14, so a physical button with one of those numbers would clash.
+- Start the game from the launcher or the .NET editor, never Steam's Godot (no C#, and Steam Input can grab the wheel).
+- In reverse, part of the self-aligning torque (pneumatic trail) has the wrong sign, so force feedback is not right going backwards. Found by reading the code, not measured.
+- Real reverse ratios for the Cup and road gearboxes still need a source.
+- `docs/research/drivetrain.md` still says reverse is not modelled.
+
+## Test without disturbing a running game
+`dotnet test tests/Mx5.Sim.Tests` for physics; `Godot --headless --path . -- --selftest` for the game. The map is built by `python tools/track/build_vale_pg.py` (under a minute, repeatable byte for byte).

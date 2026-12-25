@@ -5,6 +5,8 @@ using Mx5.Sim;
 using Mx5.Sim.Garage;
 using Mx5.Sim.Model;
 using Mx5.Sim.Parameters;
+using Mx5.Sim.Surface;
+using Mx5.Sim.Road;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -17,7 +19,7 @@ namespace Mx5.Sim.Tests;
 public class HandlingTests(ITestOutputHelper output)
 {
     private const string Cup = "cup_2026";
-    private static readonly HashSet<string> All = new(SimCapabilities.Implemented) { "toe_v1", "steer_geometry_v1" };
+    private static readonly HashSet<string> All = new(SimCapabilities.Implemented) { "toe_v1", "steer_geometry_v1", "diff_types_v1", "handbrake_v1" };
     private static GarageService? _garage;
     /// <summary>The garage with the stage-3 models treated as built, so these tests do not depend on the flags.</summary>
     private static GarageService G => _garage ??= GarageService.Load(GarageService.LoadDefault().GarageDirectory, SimSettings.LoadDefault(), All);
@@ -300,5 +302,163 @@ public class HandlingTests(ITestOutputHelper output)
             output.WriteLine($"A = {A}: steer ramp to 0.35 at 20 m/s held, peak |rim torque| {peak:F2} N m (FFB full scale 20 N m; config/ffb unchanged)");
             Assert.True(double.IsFinite(peak));
         }
+    }
+
+    // ================================================================ §7.9 diff types (diff_types_v1)
+
+    private sealed class SplitMu(int left, int right) : ISurfaceProvider
+    {
+        public SurfaceMix Sample(double x, double y, in GroundSample ground) => SurfaceMix.Pair(left, right, Blend.Edge(-y, 0.1));
+    }
+
+    private CarSpec OpenBuild(string slot, string id) => G.Apply(G.ToBuild(G.DefaultSelection(Cup, GarageMode.Open)).WithComponent(slot, id)).Spec;
+
+    [Fact]
+    public void TModDiff1_SplitMuLaunch_TorqueLawPerType_AndSpoolLocked()
+    {
+        var table = SurfaceTable.LoadDefault();
+        var open = Stock with { Drivetrain = Stock.Drivetrain with { LsdPreloadNm = 0, LsdLockingAccel = 0, LsdLockingDecel = 0 } };
+        var spool = OpenBuild("differential", "differential.spool");
+        var oneWay = OpenBuild("differential", "differential.plate_lsd_1way");
+        var twoWay = OpenBuild("differential", "differential.plate_lsd_2way");
+        Assert.Equal(DiffType.Spool, spool.Drivetrain.DiffType);
+        var ends = new Dictionary<string, double>();
+        foreach (var (label, spec) in new[] { ("open (parameter set)", open), ("OEM Cup clutch-pack", Stock), ("1-way plate", oneWay), ("2-way plate", twoWay), ("spool", spool) })
+        {
+            var v = TestCar.Make(spec); v.AutoClutch = true; v.Reset(0, 0, 0, 0, 1);
+            v.Surfaces = new SurfaceLayer(table, new SplitMu(table.IndexOf("asphalt"), table.IndexOf("grass_wet")));
+            double maxLambda = 0, maxExcess = double.NegativeInfinity, maxDw = 0, maxW = 0;
+            var dts = spec.Drivetrain;
+            for (int k = 0; k < 4 * 240; k++)
+                for (int n = 0; n < v.SubstepsPerTick; n++)
+                {
+                    double tc = v.State.CarrierTorque;
+                    v.StepSubstep(new DriverInputs { Throttle = 1 }, default, n == 0);
+                    double lam = Math.Abs(v.Diag.LsdTorque);
+                    double cap = dts.LsdPreloadNm + dts.LsdLockingAccel * Math.Max(tc, 0) + dts.LsdLockingDecel * Math.Max(-tc, 0);
+                    maxLambda = Math.Max(maxLambda, lam);
+                    if (dts.DiffType != DiffType.Spool) maxExcess = Math.Max(maxExcess, (lam - cap) / Math.Max(cap, 1));
+                    maxDw = Math.Max(maxDw, Math.Abs(v.State.WheelSpin[3] - v.State.WheelSpin[2]));
+                    maxW = Math.Max(maxW, Math.Max(Math.Abs(v.State.WheelSpin[2]), Math.Abs(v.State.WheelSpin[3])));
+                }
+            ends[label] = Speed(v);
+            output.WriteLine($"{label}: split-mu (left asphalt, right wet grass) full-throttle launch 4 s: max |T_x| {maxLambda:F1} N m, max (|T_x| - cap)/cap {maxExcess:E2}, max |Omega_RR - Omega_RL| {maxDw:F4} rad/s; end speed {Speed(v):F2} m/s; yaw {v.State.AngularVelocityB.Z:F4} rad/s");
+            if (dts.DiffType == DiffType.Spool)
+            {
+                Assert.True(maxDw <= 1e-9 * Math.Max(1, maxW), "spool: equal wheel speeds");
+                Assert.True(maxLambda > Stock.Drivetrain.LsdPreloadNm, "spool: transfers more than the preload");
+            }
+            else Assert.True(maxExcess <= 1e-4, "|T_R - T_L| <= T_p + k|T_c| (relative; a stuck pair's final lambda may exceed the explicit release estimate by solver round-off)");
+            if (ReferenceEquals(spec, open)) Assert.True(maxLambda <= 1e-9, "open: T_L = T_R");
+        }
+        Assert.True(ends["spool"] >= ends["OEM Cup clutch-pack"] && ends["OEM Cup clutch-pack"] > ends["open (parameter set)"], "more locking, more split-mu traction");
+    }
+
+    [Fact]
+    public void TModDiff2_Spool_FullLockScrub_Symmetry_Energy_Dt_Stock()
+    {
+        var spool = OpenBuild("differential", "differential.spool");
+        var sv = TestCar.Make(spool); sv.AutoClutch = true; sv.Reset(0, 0, 0, 3, 1);
+        double dwTurn = 0, lamTurn = 0;
+        for (int k = 0; k < 6 * 240; k++) { sv.Tick(Hold(sv, 3, 1)); dwTurn = Math.Max(dwTurn, Math.Abs(sv.State.WheelSpin[3] - sv.State.WheelSpin[2])); lamTurn = Math.Max(lamTurn, Math.Abs(sv.Diag.LsdTorque)); }
+        double yawSpool = StepSteerYaw(spool, 0.03), yawStock = StepSteerYaw(Stock, 0.03);
+        output.WriteLine($"spool, full lock at 3 m/s: max |dOmega| {dwTurn:E2} rad/s; max locking torque {lamTurn:F1} N m (axle scrub); step-steer yaw spool {yawSpool:F5} vs stock {yawStock:F5} rad/s");
+        Assert.True(dwTurn < 1e-6 && lamTurn > 1);
+        Assert.True(yawSpool < yawStock, "spool pushes (more understeer) on a part-throttle step steer");
+        double l = StepSteerYaw(spool, 0.03), r = StepSteerYaw(spool, -0.03);
+        Assert.True(Math.Abs(l + r) < 1e-6 * Math.Abs(l));
+        var e = EnergyResidual(spool, t => t < 3 ? new DriverInputs { Throttle = 1, SteerCmd = 0.15 } : new DriverInputs { Brake = 0.4, SteerCmd = 0.05 });
+        double y8 = StepSteerYaw(spool, 0.03, substeps: 8), y16 = StepSteerYaw(spool, 0.03, substeps: 16);
+        output.WriteLine($"spool: yaw L {l:F6} R {r:F6}; energy residual {e.Residual:F2} J of {e.Through:F0} J ({e.Residual / e.Through:P4}); dt {y8:F6} vs {y16:F6}");
+        Assert.True(Math.Abs(e.Residual) / e.Through <= 0.005);
+        Assert.True(Math.Abs(y8 - y16) < 1e-3 * Math.Abs(y16));
+        Assert.Equal(DiffType.ClutchPack, G.Apply(G.DefaultSelection(Cup, GarageMode.Cup)).Spec.Drivetrain.DiffType);
+    }
+
+    // ================================================================ §7.13 handbrake (handbrake_v1)
+
+    private static CarSpec Road => G.Apply(new Build("road_nd2_club", GarageMode.Open)).Spec;
+
+    [Fact]
+    public void TBrk3a_StockCars_LeverIgnored_Bitwise()
+    {
+        foreach (var (label, spec) in new[] { ("Cup", Stock), ("road", Road) })
+        {
+            Assert.Equal(0.0, spec.HandbrakeTorqueMaxNm);
+            var a = TestCar.Make(spec); var b = TestCar.Make(spec);
+            a.Reset(0, 0, 0, 20, 3); b.Reset(0, 0, 0, 20, 3);
+            for (int k = 0; k < 3 * 240; k++)
+            {
+                var u = new DriverInputs { Throttle = k < 240 ? 0.5 : 0, Brake = k > 480 ? 0.5 : 0, SteerCmd = 0.1 };
+                a.Tick(u); u.Handbrake = 1; b.Tick(u);
+            }
+            var diff = ModificationTests.BitDiff(a.State, b.State);
+            output.WriteLine($"{label}: lever pulled vs not, 3 s drive: {diff.Count} state fields differ");
+            Assert.Empty(diff);
+        }
+    }
+
+    private CarSpec WithHandbrake => OpenBuild("handbrake", "brakes.hydraulic_handbrake");
+
+    [Fact]
+    public void TBrk3b_LockRears_BypassesEbdAndAbs_ClutchAndLsd()
+    {
+        var hb = WithHandbrake;
+        output.WriteLine($"hydraulic handbrake: {hb.HandbrakeTorqueMaxNm} N m per rear wheel (ESTIMATED, RR-099); EBD {hb.EbdEnabled}, ABS {hb.AbsEnabled}");
+        Assert.Equal(1200, hb.HandbrakeTorqueMaxNm);
+        // Lever with the clutch pressed (drift technique): rears lock, fronts roll; the LSD sees no speed difference.
+        foreach (var (label, spec) in new[] { ("Cup + lever (EBD on)", hb), ("road ABS + lever (test value 1200 N m)", Road with { HandbrakeTorqueMaxNm = 1200 }) })
+        {
+            var v = TestCar.Make(spec); v.Reset(0, 0, 0, 20, 3);
+            double ax = 0, fxR = 0; int n = 0; bool anyAbsRear = false, anyEbd = false;
+            for (int k = 0; k < 240; k++)
+            {
+                v.Tick(new DriverInputs { Handbrake = 1, Clutch = 1, Brake = k > 120 ? 0.3 : 0 });
+                anyAbsRear |= v.Diag.AbsLimited[2] || v.Diag.AbsLimited[3]; anyEbd |= v.Diag.EbdLimited[2] || v.Diag.EbdLimited[3];
+                if (k > 60 && k <= 120) { ax += BodyAccel(v).X; fxR += v.Diag.Fx[2] + v.Diag.Fx[3]; n++; }
+            }
+            double wR = Math.Max(Math.Abs(v.State.WheelSpin[2]), Math.Abs(v.State.WheelSpin[3])), wF = Math.Abs(v.State.WheelSpin[0]);
+            output.WriteLine($"{label}: after 1 s rear |Omega| {wR:E2} rad/s, front {wF:F1} rad/s, speed {Speed(v):F2} m/s; lever only 0.25-0.5 s: decel {-ax / n:F3} m/s^2, rear F_x {fxR / n:F0} N -> {-fxR / n / spec.MassKg:F3} m/s^2 (+drag/rolling); ABS/EBD flags with pedal on rear: ABS {anyAbsRear} EBD {anyEbd}; engine {v.State.EngineSpeed * 30 / Math.PI:F0} rpm, stalled {v.State.Stalled}");
+            Assert.True(wR < 0.05, "rears locked by the lever despite EBD/ABS");
+            Assert.True(wF > 30, "fronts still roll");
+            Assert.True(-ax / n > 0.95 * (-fxR / n / spec.MassKg) && -ax / n < 1.3 * (-fxR / n / spec.MassKg), "decel follows the rear sliding force");
+            Assert.False(v.State.Stalled, "clutch pressed: engine runs");
+        }
+        // Lever in gear without the clutch: the locked rears stall the engine (driver's job to clutch), no NaN.
+        var g = TestCar.Make(hb); g.Reset(0, 0, 0, 10, 2);
+        for (int k = 0; k < 2 * 240; k++) g.Tick(new DriverInputs { Handbrake = 1 });
+        output.WriteLine($"lever in 2nd, no clutch: stalled {g.State.Stalled}, speed {Speed(g):F2}, finite {double.IsFinite(Speed(g))}");
+        Assert.True(double.IsFinite(Speed(g)));
+    }
+
+    [Fact]
+    public void TBrk3c_LeverRotatesTheCar_Symmetry_Energy_Dt_Extremes()
+    {
+        var hb = WithHandbrake;
+        double Yaw(double steer, double lever, int sub = SimInfo.SubstepsPerTick)
+        {
+            var v = TestCar.Make(hb, substeps: sub); v.Reset(0, 0, 0, 15, 2);
+            double peak = 0;
+            for (int k = 0; k < 2 * 240; k++)
+            {
+                v.Tick(new DriverInputs { SteerCmd = steer, Clutch = 1, Handbrake = k is > 60 and < 180 ? lever : 0 });
+                if (Math.Abs(v.State.AngularVelocityB.Z) > Math.Abs(peak)) peak = v.State.AngularVelocityB.Z;
+            }
+            return peak;
+        }
+        double no = Yaw(0.15, 0), yes = Yaw(0.15, 1), right = Yaw(-0.15, 1);
+        double y8 = Yaw(0.15, 0.5, 8), y16 = Yaw(0.15, 0.5, 16);
+        output.WriteLine($"15 m/s, steer 0.15, clutch in: peak yaw rate no lever {no:F4}, lever 0.5 s {yes:F4}, mirrored {right:F4} rad/s; dt half lever {y8:F5} vs {y16:F5}");
+        Assert.True(yes > no * 1.1, "lever rotates the car");
+        Assert.True(Math.Abs(yes + right) < 1e-6 * yes);
+        Assert.True(Math.Abs(y8 - y16) < 2e-3 * Math.Abs(y16));
+        var e = EnergyResidual(hb, t => new DriverInputs { SteerCmd = 0.1, Clutch = 1, Handbrake = (int)(t * 2) % 2 == 1 ? 1 : 0, Brake = t > 3 ? 0.3 : 0 }, speed: 20, gear: 3);
+        output.WriteLine($"lever pulses: energy residual {e.Residual:F2} J of {e.Through:F0} J ({e.Residual / e.Through:P4})");
+        Assert.True(Math.Abs(e.Residual) / e.Through <= 0.005);
+        var x = TestCar.Make(hb); x.Reset(0, 0, 0, 45, 0);
+        double maxW = 0;
+        for (int k = 0; k < 6 * 240; k++) { x.Tick(new DriverInputs { Handbrake = 1, SteerCmd = k > 240 ? 0.3 : 0 }); maxW = Math.Max(maxW, x.State.AngularVelocityB.Length); }
+        output.WriteLine($"extreme: full lever at 45 m/s then steer 0.3: end speed {Speed(x):F2} m/s, max |omega| {maxW:F3} rad/s, finite {double.IsFinite(Speed(x))}");
+        Assert.True(double.IsFinite(Speed(x)) && maxW < 10);
     }
 }

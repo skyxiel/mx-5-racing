@@ -1,5 +1,7 @@
 # MX-5 Cup Motorsport Simulator — project rules
 
+**Start here: `docs/CURRENT_STATUS.md`** (handover: state, owner decisions, open points) and `docs/NEXT_TASKS.md`. Open the long docs only for the section you need.
+
 **Main brief: `docs/PROJECT_BRIEF.md`** (the owner's staged plan; cite as PB). Progress: `docs/PROGRESS.md`. Earlier briefs `docs/project_overview/MASTER_PROMPT.md` (MP §n) and `DIRECTOR_BRIEF.md` (DB §n) still apply where PB is silent (ADR-030).
 
 **Chain of command:** the main session is the Project Director / Chief Engineer. It assigns work, reviews it and approves parameter changes. Sub-sessions report back to it and **do not start further sessions**.
