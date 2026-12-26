@@ -1,0 +1,3371 @@
+{
+ "_note": "Stock specifications (deliverable 1 and 2). Engine codes here are our own labels; Mazda's engine code is a sourced value.",
+ "generations": {
+  "NA": {
+   "title": "NA, 1989-1997",
+   "engines": [
+    {
+     "code": "NA-1.6",
+     "title": "1.6 (early cars)",
+     "values": [
+      {
+       "parameter": "mazda_engine_code",
+       "as_published": "B6",
+       "value": "B6",
+       "unit": "text",
+       "evidence": "published_estimate",
+       "source": "S-Z-058",
+       "note": "B6 family; the exact suffix (B6ZE) was not found in readable text."
+      },
+      {
+       "parameter": "displacement",
+       "as_published": null,
+       "value": 0.0015979,
+       "unit": "m^3",
+       "evidence": "engineering_assumption",
+       "derived_from": "4 x pi/4 x (78 mm)^2 x 83.6 mm; Mazda's 1990 brochure and UK sheets print 1597 cc",
+       "source": "S-Z-001",
+       "note": ""
+      },
+      {
+       "parameter": "bore",
+       "as_published": "78 mm",
+       "value": 0.078,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-001",
+       "note": ""
+      },
+      {
+       "parameter": "stroke",
+       "as_published": "83.6 mm",
+       "value": 0.0836,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-001",
+       "note": ""
+      },
+      {
+       "parameter": "compression_ratio",
+       "as_published": "9.4:1",
+       "value": 9.4,
+       "unit": "none",
+       "evidence": "published_estimate",
+       "source": "S-Z-001",
+       "note": ""
+      },
+      {
+       "parameter": "peak_power",
+       "as_published": "115 PS",
+       "value": 84582.35625,
+       "unit": "W",
+       "evidence": "published_estimate",
+       "source": "S-Z-051",
+       "note": "European rating. US rating 116 hp SAE net (Mazda brochure). A 90 PS version was sold in Europe later, see differences."
+      },
+      {
+       "parameter": "peak_power_rpm",
+       "as_published": "6500 rpm",
+       "value": 6500.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-029",
+       "note": ""
+      },
+      {
+       "parameter": "peak_torque",
+       "as_published": "100 lb ft",
+       "value": 135.5818,
+       "unit": "N*m",
+       "evidence": "published_estimate",
+       "source": "S-Z-001",
+       "note": "US SAE net, 135.6 N*m; European listings print 135 Nm."
+      },
+      {
+       "parameter": "peak_torque_rpm",
+       "as_published": "5,500 rpm",
+       "value": 5500.0,
+       "unit": "rpm",
+       "evidence": "published_estimate",
+       "source": "S-Z-001",
+       "note": ""
+      },
+      {
+       "parameter": "flywheel_mass",
+       "as_published": "17.5 lbs",
+       "value": 7.93786648,
+       "unit": "kg",
+       "evidence": "published_estimate",
+       "source": "S-Z-061",
+       "note": "Seller of a lighter flywheel. CONFLICT: owner posts give about 18 lb and one 11.2 lb."
+      },
+      {
+       "parameter": "clutch_diameter",
+       "as_published": "200mm",
+       "value": 0.2,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-047",
+       "note": "15/16 in x 22-spline input shaft, same as the 1.8."
+      },
+      {
+       "parameter": "gear_ratios_5mt",
+       "as_published": "1st - 3.136:1 2nd - 1.888:1 3rd - 1.330:1 4th - 1.000:1 5th - 0.814:1",
+       "value": [
+        3.136,
+        1.888,
+        1.33,
+        1.0,
+        0.814
+       ],
+       "unit": "table",
+       "evidence": "published_estimate",
+       "source": "S-Z-001",
+       "note": "5-speed only."
+      },
+      {
+       "parameter": "final_drive",
+       "as_published": "4.300",
+       "value": 4.3,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-029",
+       "note": "5-speed, US brochure; the interchange guide says 4.30 was the only 1.6 ratio for 1990-93. UK not separately confirmed."
+      },
+      {
+       "parameter": "engine_mass",
+       "as_published": "230 lbs",
+       "value": 104.3262451,
+       "unit": "kg",
+       "evidence": "owner_report",
+       "source": "S-Z-076",
+       "note": "Wet, without exhaust manifold. WEAK: other posts give 300-400 lb dressed."
+      },
+      {
+       "parameter": "throttle_diameter",
+       "as_published": "55mm",
+       "value": 0.055,
+       "unit": "m",
+       "evidence": "owner_report",
+       "source": "S-Z-071",
+       "note": "Stated for 'NA/NB' as a whole; no separate 1.6 figure found."
+      },
+      {
+       "parameter": "injector_flow",
+       "as_published": "212cc -",
+       "value": 3.5333333333333335e-06,
+       "unit": "m^3/s",
+       "evidence": "owner_report",
+       "source": "S-Z-074",
+       "note": "cc/min; pressure not stated; another post measured about 228 cc/min at 43.5 psi. Converted by hand from cc/min.",
+       "hand_checked": "212 cc/min = 212e-6/60 m^3/s = 3.533e-6"
+      },
+      {
+       "parameter": "valve_lift",
+       "as_published": "7.87mm",
+       "value": 0.00787,
+       "unit": "m",
+       "evidence": "owner_report",
+       "source": "S-Z-075",
+       "note": "Intake and exhaust. Another post: 7.86 / 7.9 mm."
+      },
+      {
+       "parameter": "valve_duration",
+       "as_published": "236/248 duration",
+       "value": [
+        236,
+        248
+       ],
+       "unit": "deg",
+       "evidence": "owner_report",
+       "source": "S-Z-075",
+       "note": "Crank degrees, intake/exhaust, advertised duration (lift point not stated). Another post: 236/250."
+      },
+      {
+       "parameter": "oil_capacity",
+       "as_published": "(3.4 L",
+       "value": 0.0034,
+       "unit": "m^3",
+       "evidence": "published_estimate",
+       "source": "S-Z-001",
+       "note": "With filter."
+      },
+      {
+       "parameter": "coolant_capacity",
+       "as_published": "(6.0 L",
+       "value": 0.006,
+       "unit": "m^3",
+       "evidence": "published_estimate",
+       "source": "S-Z-001",
+       "note": ""
+      }
+     ],
+     "note": ""
+    },
+    {
+     "code": "NA-1.8",
+     "title": "1.8 (later cars)",
+     "values": [
+      {
+       "parameter": "mazda_engine_code",
+       "as_published": "BP",
+       "value": "BP",
+       "unit": "text",
+       "evidence": "owner_report",
+       "source": "S-Z-057",
+       "note": ""
+      },
+      {
+       "parameter": "displacement",
+       "as_published": null,
+       "value": 0.0018396,
+       "unit": "m^3",
+       "evidence": "engineering_assumption",
+       "derived_from": "4 x pi/4 x (83 mm)^2 x 85 mm = 1839-1840 cc; UK sheets print 1839 cc for the same bore and stroke in the NB",
+       "source": "S-Z-002",
+       "note": ""
+      },
+      {
+       "parameter": "bore",
+       "as_published": "(83 mm",
+       "value": 0.083,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-002",
+       "note": ""
+      },
+      {
+       "parameter": "stroke",
+       "as_published": "(85 mm",
+       "value": 0.085,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-002",
+       "note": ""
+      },
+      {
+       "parameter": "compression_ratio",
+       "as_published": "9.0:1",
+       "value": 9.0,
+       "unit": "none",
+       "evidence": "published_estimate",
+       "source": "S-Z-002",
+       "note": ""
+      },
+      {
+       "parameter": "peak_power",
+       "as_published": "131 PS",
+       "value": 96350.33625,
+       "unit": "W",
+       "evidence": "published_estimate",
+       "source": "S-Z-053",
+       "note": "European listing. US rating 128 hp (1994-95), 133 hp (1996-97)."
+      },
+      {
+       "parameter": "peak_power_rpm",
+       "as_published": "6,500 rpm",
+       "value": 6500.0,
+       "unit": "rpm",
+       "evidence": "published_estimate",
+       "source": "S-Z-053",
+       "note": ""
+      },
+      {
+       "parameter": "peak_torque",
+       "as_published": "152 Nm",
+       "value": 152.0,
+       "unit": "N*m",
+       "evidence": "published_estimate",
+       "source": "S-Z-053",
+       "note": "European listing. US: 110 lb-ft at 5500 rpm in the 1995 brochure."
+      },
+      {
+       "parameter": "peak_torque_rpm",
+       "as_published": "5,000 rpm",
+       "value": 5000.0,
+       "unit": "rpm",
+       "evidence": "published_estimate",
+       "source": "S-Z-053",
+       "note": ""
+      },
+      {
+       "parameter": "flywheel_mass",
+       "as_published": "18 lbs",
+       "value": 8.16466266,
+       "unit": "kg",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-017",
+       "note": "Seller of a lighter flywheel, 'stock' for 94-05 1.8 (page read). CONFLICT: Racing Beat 19 lb; an owner's scale 19.3 lb for the NA."
+      },
+      {
+       "parameter": "clutch_diameter",
+       "as_published": "215mm",
+       "value": 0.215,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-047",
+       "note": "Same 22-spline shaft as the 1.6."
+      },
+      {
+       "parameter": "gear_ratios_5mt",
+       "as_published": "1st - 3.136:1 2nd - 1.888:1 3rd - 1.330:1 4th - 1.000:1 5th - 0.814:1",
+       "value": [
+        3.136,
+        1.888,
+        1.33,
+        1.0,
+        0.814
+       ],
+       "unit": "table",
+       "evidence": "published_estimate",
+       "source": "S-Z-002",
+       "note": "5-speed only."
+      },
+      {
+       "parameter": "final_drive",
+       "as_published": "4.10:1",
+       "value": 4.1,
+       "unit": "none",
+       "evidence": "published_estimate",
+       "source": "S-Z-047",
+       "note": "5-speed, 1994-97."
+      },
+      {
+       "parameter": "throttle_diameter",
+       "as_published": "55mm",
+       "value": 0.055,
+       "unit": "m",
+       "evidence": "owner_report",
+       "source": "S-Z-071",
+       "note": "Stated for 'NA/NB' as a whole."
+      },
+      {
+       "parameter": "injector_flow",
+       "as_published": "266 cc/min",
+       "value": 4.433333333333334e-06,
+       "unit": "m^3/s",
+       "evidence": "owner_report",
+       "source": "S-Z-073",
+       "note": "Owner bench test, 94-97 'tan top', 43.5 psi. Converted by hand."
+      },
+      {
+       "parameter": "oil_capacity",
+       "as_published": "(3.75 L",
+       "value": 0.00375,
+       "unit": "m^3",
+       "evidence": "published_estimate",
+       "source": "S-Z-002",
+       "note": "With filter."
+      },
+      {
+       "parameter": "coolant_capacity",
+       "as_published": "(6.0 L",
+       "value": 0.006,
+       "unit": "m^3",
+       "evidence": "published_estimate",
+       "source": "S-Z-002",
+       "note": ""
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "values": [
+    {
+     "parameter": "kerb_mass",
+     "as_published": "955kg",
+     "value": 955.0,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-029",
+     "note": "1.6, Mazda's 1990 US brochure; European listings give the same 955 kg (auto-data, zeperfs). Moss prints 940 kg for every NA year, too coarse to use."
+    },
+    {
+     "parameter": "kerb_mass_1_8",
+     "as_published": "990 kg",
+     "value": 990.0,
+     "unit": "kg",
+     "evidence": "published_estimate",
+     "source": "S-Z-054",
+     "note": "1.8, European listing. Other listings range 960-1000 kg; Mazda's 1995 US brochure says 2293 lb (1040 kg) for the US 1.8 manual."
+    },
+    {
+     "parameter": "kerb_mass_1_8_us",
+     "as_published": "2293 pounds",
+     "value": 1040.08730441,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-030",
+     "note": "US 1995 1.8 manual."
+    },
+    {
+     "parameter": "wheelbase",
+     "as_published": "2265 mm",
+     "value": 2.265,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-049",
+     "note": "Same figure as the UK NB sheet."
+    },
+    {
+     "parameter": "track_front",
+     "as_published": "1410 mm",
+     "value": 1.41,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-049",
+     "note": "Mazda's 1990 brochure prints 1409 mm."
+    },
+    {
+     "parameter": "track_rear",
+     "as_published": "1430 mm",
+     "value": 1.43,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-050",
+     "note": "Listing for the 90 PS 1.6 (1995-98); Mazda's 1990 brochure prints 1427 mm for the early car."
+    },
+    {
+     "parameter": "spring_rate_front",
+     "as_published": null,
+     "value": 26269.0,
+     "unit": "N/m",
+     "evidence": "engineering_assumption",
+     "derived_from": "'150F/100R +/- 10%' read as lb/in, x 175.127",
+     "source": "S-Z-037",
+     "note": "General NA figure from an owner thread. WEAK. No Mazda figure found. Use the _r_package value or the _1_6/_1_8 derivations with care: sources spread 121-161 lb/in front."
+    },
+    {
+     "parameter": "spring_rate_rear",
+     "as_published": null,
+     "value": 17513.0,
+     "unit": "N/m",
+     "evidence": "engineering_assumption",
+     "derived_from": "'150F/100R +/- 10%' read as lb/in, x 175.127",
+     "source": "S-Z-037",
+     "note": "As front. WEAK."
+    },
+    {
+     "parameter": "spring_rate_front_1_6",
+     "as_published": null,
+     "value": 21150.0,
+     "unit": "N/m",
+     "evidence": "engineering_assumption",
+     "derived_from": "Racing Beat 90-93 spring 157 lb/in is 'approximately 30%' above stock: 157/1.30 = 121 lb/in",
+     "source": "S-Z-038",
+     "note": "Percentage is rounded by the vendor and may be ride-rate based; +/-10% at best."
+    },
+    {
+     "parameter": "spring_rate_rear_1_6",
+     "as_published": null,
+     "value": 15470.0,
+     "unit": "N/m",
+     "evidence": "engineering_assumption",
+     "derived_from": "Racing Beat 106 lb/in is 'approximately' 20% above stock: 106/1.20 = 88 lb/in",
+     "source": "S-Z-038",
+     "note": ""
+    },
+    {
+     "parameter": "spring_rate_front_1_8",
+     "as_published": null,
+     "value": 28223.0,
+     "unit": "N/m",
+     "evidence": "engineering_assumption",
+     "derived_from": "Racing Beat 94-97 spring 195 lb/in is 'approximately 21%' above stock: 195/1.21 = 161 lb/in",
+     "source": "S-Z-038",
+     "note": "Close to the 154 lb/in given for the 1994 R package."
+    },
+    {
+     "parameter": "spring_rate_rear_1_8",
+     "as_published": null,
+     "value": 16075.0,
+     "unit": "N/m",
+     "evidence": "engineering_assumption",
+     "derived_from": "Racing Beat 123 lb/in is 'approximately' 34% above stock: 123/1.34 = 92 lb/in",
+     "source": "S-Z-038",
+     "note": ""
+    },
+    {
+     "parameter": "spring_rate_front_r_package",
+     "as_published": "154 lb/in",
+     "value": 26969.53259,
+     "unit": "N/m",
+     "evidence": "owner_report",
+     "source": "S-Z-037",
+     "note": "1994 R package, forum quoting the FatCat calculator. Another post: 156/94 for a 1995 believed to be an R; a third suspects 190/110."
+    },
+    {
+     "parameter": "spring_rate_rear_r_package",
+     "as_published": "94 lb/in",
+     "value": 16461.92249,
+     "unit": "N/m",
+     "evidence": "owner_report",
+     "source": "S-Z-037",
+     "note": "As front."
+    },
+    {
+     "parameter": "arb_diameter_front",
+     "as_published": "19mm",
+     "value": 0.019,
+     "unit": "m",
+     "evidence": "owner_report",
+     "source": "S-Z-045",
+     "note": "Solid. A forum thread agrees for 1990-97 and gives 20 mm for the 94-97 R package only."
+    },
+    {
+     "parameter": "arb_diameter_rear",
+     "as_published": "12mm",
+     "value": 0.012,
+     "unit": "m",
+     "evidence": "owner_report",
+     "source": "S-Z-045",
+     "note": "Solid. CONFLICT for 1994-97: forum posts say 11 mm on cars without the R package or LSD. Track Dog/Racing Beat page (read): '11 or 12 mm'."
+    },
+    {
+     "parameter": "front_disc_diameter_1_6",
+     "as_published": "235mm",
+     "value": 0.235,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-009",
+     "note": "Vented. Rimmer Bros (UK, read) agrees."
+    },
+    {
+     "parameter": "rear_disc_diameter_1_6",
+     "as_published": "231mm",
+     "value": 0.231,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-009",
+     "note": "Solid. Rimmer Bros agrees."
+    },
+    {
+     "parameter": "front_disc_diameter_1_8",
+     "as_published": "255mm",
+     "value": 0.255,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-009",
+     "note": "Vented. Rimmer Bros agrees."
+    },
+    {
+     "parameter": "rear_disc_diameter_1_8",
+     "as_published": "251mm",
+     "value": 0.251,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-009",
+     "note": "Solid. Rimmer Bros agrees."
+    },
+    {
+     "parameter": "front_disc_thickness_1_8",
+     "as_published": "20mm",
+     "value": 0.02,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-067",
+     "note": "255 mm disc, new; minimum 18 mm. Listing is headed NB; the 255 mm disc is shared with the NA 1.8."
+    },
+    {
+     "parameter": "wheel_size",
+     "as_published": "14x5.5",
+     "value": "14 x 5.5",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-031",
+     "note": "Steel or alloy; 94-97 alloy 14x6 (7-spoke)."
+    },
+    {
+     "parameter": "wheel_mass",
+     "as_published": "12.3 lb",
+     "value": 5.57918615,
+     "unit": "kg",
+     "evidence": "published_estimate",
+     "source": "S-Z-031",
+     "note": "90-93 alloy 14x5.5, bare."
+    },
+    {
+     "parameter": "wheel_mass_steel",
+     "as_published": "18 lb",
+     "value": 8.16466266,
+     "unit": "kg",
+     "evidence": "published_estimate",
+     "source": "S-Z-031",
+     "note": "90-97 steel 14x5.5."
+    },
+    {
+     "parameter": "wheel_mass_1_8",
+     "as_published": "10.8 lb",
+     "value": 4.8987976,
+     "unit": "kg",
+     "evidence": "published_estimate",
+     "source": "S-Z-031",
+     "note": "94-97 7-spoke 14x6, hollow spokes; semi-hollow 11.2 lb, solid 11.5 lb."
+    },
+    {
+     "parameter": "wheel_bolt_pattern",
+     "as_published": "4x100 bolt pattern",
+     "value": "4x100",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-013",
+     "note": "M12 x 1.5 studs not confirmed for this generation."
+    },
+    {
+     "parameter": "wheel_centre_bore",
+     "as_published": "54.1mm",
+     "value": 0.0541,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-014",
+     "note": "Hub spigot diameter; many aftermarket wheels are 67.1 mm and then centre on the nuts."
+    },
+    {
+     "parameter": "wheel_offset",
+     "as_published": "45mm",
+     "value": 0.045,
+     "unit": "m",
+     "evidence": "owner_report",
+     "source": "S-Z-032",
+     "note": "14-inch factory wheels. CONFLICT: ultimatespecs prints 5.5J x 14 ET 40."
+    },
+    {
+     "parameter": "tyre_size",
+     "as_published": "185/60 R14 82 H",
+     "value": "185/60 R14 82 H",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-052",
+     "note": "Moss (read) prints P185/60R14, 82H; 195/50R15 with 15-inch wheels from 1994."
+    },
+    {
+     "parameter": "fuel_capacity",
+     "as_published": "11.9 US gallon",
+     "value": 0.04505,
+     "unit": "m^3",
+     "evidence": "published_estimate",
+     "source": "S-Z-001",
+     "note": "1.6 car (45 L). Unit not in the checker's table; converted by hand."
+    },
+    {
+     "parameter": "fuel_capacity_1_8",
+     "as_published": "12.7 gal",
+     "value": 0.04807,
+     "unit": "m^3",
+     "evidence": "published_estimate",
+     "source": "S-Z-002",
+     "note": "1.8 car (48 L), US gallons, converted by hand."
+    },
+    {
+     "parameter": "drag_coefficient",
+     "as_published": "0.38",
+     "value": 0.38,
+     "unit": "none",
+     "evidence": "published_estimate",
+     "source": "S-Z-060",
+     "note": "Trim and roof position not stated. A forum quotes 0.39 from Car and Driver."
+    },
+    {
+     "parameter": "camber_rear",
+     "as_published": "-1°42′ and -0°49′",
+     "value": [
+      -1.7,
+      -0.8167
+     ],
+     "unit": "deg",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-080",
+     "note": "Depends on ride height; adjustable. Converted by hand.",
+     "hand_checked": "-(1+42/60) = -1.700 deg, -(0+49/60) = -0.817 deg"
+    },
+    {
+     "parameter": "toe_front",
+     "as_published": "3mm",
+     "value": 0.003,
+     "unit": "m",
+     "evidence": "owner_report",
+     "source": "S-Z-079",
+     "note": "Total toe-in, +/- 3 mm, factory-style sheet copied by an owner; year not stated. Kingpin angle 11°20', lock 37°23' inner, 32°32' outer. Front camber and caster depend on ride height; table not seen."
+    },
+    {
+     "parameter": "toe_rear",
+     "as_published": "3 mm",
+     "value": 0.003,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-080",
+     "note": "Total toe-in 3 mm, tolerance +/- 4 mm. Converted by hand."
+    },
+    {
+     "parameter": "suspension_front",
+     "as_published": "adjustable double-wishbone",
+     "value": "adjustable double-wishbone",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-001",
+     "note": ""
+    },
+    {
+     "parameter": "suspension_rear",
+     "as_published": "adjustable double-wishbone",
+     "value": "adjustable double-wishbone",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-001",
+     "note": "Front and rear stabiliser bars standard."
+    },
+    {
+     "parameter": "diff_type",
+     "as_published": "6\" ring gear",
+     "value": "6-inch ring gear; open or optional viscous LSD",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-047",
+     "note": "1.6: 6-inch ring gear; open, or viscous LSD as an option (Moss, read)."
+    },
+    {
+     "parameter": "diff_type_1_8",
+     "as_published": "7\" ring gear",
+     "value": "7-inch ring gear; open or optional Torsen LSD",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-047",
+     "note": "1.8 (1994 on): 7-inch ring gear; open or Torsen LSD (Moss 1994 page, read)."
+    }
+   ],
+   "differences": [
+    "The 1.6 cars (1989-93) and the 1.8 cars (1994 on) differ in engine, clutch and flywheel size (200 against 215 mm disc), differential (6-inch against 7-inch ring gear), half shafts, propshaft and brake discs (235/231 against 255/251 mm). [S-Z-047, S-Z-009, S-Z-010]",
+    "The final drive went from 4.300 with the 1.6 to 4.10 with the 1.8; the 5-speed ratios stayed the same. [S-Z-029, S-Z-047, S-Z-001, S-Z-002]",
+    "A detuned 1.6 with 90 PS at 6000 rpm and 129 Nm at 4000 rpm is listed for 1995-98 in Europe. [S-Z-050]",
+    "The optional limited-slip differential changed from a viscous unit (1.6) to a Torsen (1.8). [S-Z-001, S-Z-002]",
+    "US power rose from 128 hp (1994-95) to 133 hp (1996-97) within the 1.8. [S-Z-057]",
+    "The 1994-97 R package had its own springs (154/94 lb/in as quoted by owners), Bilstein dampers and a Torsen. [S-Z-037, S-Z-002]"
+   ],
+   "gaps": [
+    "No Mazda figure for spring rates; the values are vendor percentages and owner posts",
+    "front_weight_fraction, steering_ratio, frontal_area, lift_coefficient, caliper pistons, 1.6 disc thickness not found",
+    "front camber and caster depend on ride height; the table was not seen",
+    "rev limit: owners log 7200-7300 rpm fuel cut (1.6) and 6800-7200 (1.8); no Mazda figure",
+    "torsional stiffness: only an unverified fan page (about 4900-5150 N*m/deg)",
+    "1.8 engine mass and valve lift, 1.6 UK kerb mass from a UK sheet not found"
+   ]
+  },
+  "NB": {
+   "title": "NB, 1998-2005",
+   "engines": [
+    {
+     "code": "NB-1.6",
+     "title": "1.6",
+     "values": [
+      {
+       "parameter": "mazda_engine_code",
+       "as_published": "B6",
+       "value": "B6",
+       "unit": "text",
+       "evidence": "published_estimate",
+       "source": "S-Z-058",
+       "note": "Guide covers 'B6, BP, LF and Skyactiv by Gen'; exact NB suffix not found."
+      },
+      {
+       "parameter": "displacement",
+       "as_published": "1,597 cc",
+       "value": 0.001597,
+       "unit": "m^3",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-026",
+       "note": ""
+      },
+      {
+       "parameter": "bore",
+       "as_published": "78.0 x",
+       "value": 0.078,
+       "unit": "m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-025",
+       "note": "First of the pair printed as bore x stroke."
+      },
+      {
+       "parameter": "stroke",
+       "as_published": "x 83.6 mm",
+       "value": 0.0836,
+       "unit": "m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-025",
+       "note": "Second of the pair."
+      },
+      {
+       "parameter": "compression_ratio",
+       "as_published": "9.4:1",
+       "value": 9.4,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-025",
+       "note": ""
+      },
+      {
+       "parameter": "peak_power",
+       "as_published": "110 PS",
+       "value": 80904.8625,
+       "unit": "W",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-026",
+       "note": "UK. A 90 PS version is listed for some markets."
+      },
+      {
+       "parameter": "peak_power_rpm",
+       "as_published": "6500 rpm",
+       "value": 6500.0,
+       "unit": "rpm",
+       "evidence": "published_estimate",
+       "source": "S-Z-055",
+       "note": "UK 2004 sheet agrees."
+      },
+      {
+       "parameter": "peak_torque",
+       "as_published": "134 Nm",
+       "value": 134.0,
+       "unit": "N*m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-026",
+       "note": "UK."
+      },
+      {
+       "parameter": "peak_torque_rpm",
+       "as_published": "5,000 rpm",
+       "value": 5000.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-026",
+       "note": ""
+      },
+      {
+       "parameter": "gear_ratios_5mt",
+       "as_published": "3.136, 2nd 1.888, 3rd 1.330, 4th 1.000, 5th 0.814",
+       "value": [
+        3.136,
+        1.888,
+        1.33,
+        1.0,
+        0.814
+       ],
+       "unit": "table",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-025",
+       "note": "UK 1.6i. Same ratios as the NA 5-speed."
+      },
+      {
+       "parameter": "final_drive",
+       "as_published": "final 4.100",
+       "value": 4.1,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-025",
+       "note": "UK 1.6i 5-speed, reported by two of three searches of the sheet (the third did not find the row). Other markets: 4.300. Converted by hand."
+      },
+      {
+       "parameter": "throttle_diameter",
+       "as_published": "55mm",
+       "value": 0.055,
+       "unit": "m",
+       "evidence": "owner_report",
+       "source": "S-Z-071",
+       "note": "Stated for 'NA/NB' as a whole."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "code": "NB-1.8",
+     "title": "1.8, before variable valve timing",
+     "values": [
+      {
+       "parameter": "mazda_engine_code",
+       "as_published": "BP-4W",
+       "value": "BP-4W",
+       "unit": "text",
+       "evidence": "owner_report",
+       "source": "S-Z-057",
+       "note": "1999-2000 US; the MAZDASPEED engine is also BP-4W based."
+      },
+      {
+       "parameter": "displacement",
+       "as_published": "1,839 cc",
+       "value": 0.001839,
+       "unit": "m^3",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-026",
+       "note": "Printed for the later UK 1.8; same bore and stroke."
+      },
+      {
+       "parameter": "bore",
+       "as_published": "(83 mm",
+       "value": 0.083,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-003",
+       "note": ""
+      },
+      {
+       "parameter": "stroke",
+       "as_published": "(85 mm",
+       "value": 0.085,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-003",
+       "note": ""
+      },
+      {
+       "parameter": "compression_ratio",
+       "as_published": "9.5:1",
+       "value": 9.5,
+       "unit": "none",
+       "evidence": "published_estimate",
+       "source": "S-Z-003",
+       "note": ""
+      },
+      {
+       "parameter": "peak_power",
+       "as_published": "104.4 kW",
+       "value": 104400.0,
+       "unit": "W",
+       "evidence": "owner_report",
+       "source": "S-Z-057",
+       "note": "US 140 hp. European listings: 140 PS (103 kW)."
+      },
+      {
+       "parameter": "peak_torque",
+       "as_published": "162 Nm",
+       "value": 162.0,
+       "unit": "N*m",
+       "evidence": "published_estimate",
+       "source": "S-Z-056",
+       "note": "European listing. US figure 116 lb-ft (157 N*m), same forum text and Moss (read)."
+      },
+      {
+       "parameter": "peak_torque_rpm",
+       "as_published": "4500 rpm",
+       "value": 4500.0,
+       "unit": "rpm",
+       "evidence": "published_estimate",
+       "source": "S-Z-056",
+       "note": ""
+      },
+      {
+       "parameter": "flywheel_mass",
+       "as_published": "17.15 lbs",
+       "value": 7.77910915,
+       "unit": "kg",
+       "evidence": "owner_report",
+       "source": "S-Z-063",
+       "note": "'Stock NB flywheel', year not stated. CONFLICT: Track Dog 18 lb and Racing Beat 19 lb for 94-05; a mirror guide says 16.5 lb from 2001."
+      },
+      {
+       "parameter": "clutch_diameter",
+       "as_published": "215mm",
+       "value": 0.215,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-047",
+       "note": "1.8 size."
+      },
+      {
+       "parameter": "gear_ratios_5mt",
+       "as_published": "1st - 3.136:1 2nd - 1.888:1 3rd - 1.330:1 4th - 1.000:1 5th - 0.814:1",
+       "value": [
+        3.136,
+        1.888,
+        1.33,
+        1.0,
+        0.814
+       ],
+       "unit": "table",
+       "evidence": "published_estimate",
+       "source": "S-Z-003",
+       "note": ""
+      },
+      {
+       "parameter": "gear_ratios_6mt",
+       "as_published": "1st - 3.76:1 2nd - 2.27:1 3rd - 1.65:1 4th - 1.26:1 5th - 1.00:1 6th - 0.84:1",
+       "value": [
+        3.76,
+        2.27,
+        1.65,
+        1.26,
+        1.0,
+        0.84
+       ],
+       "unit": "table",
+       "evidence": "published_estimate",
+       "source": "S-Z-003",
+       "note": "6-speed first seen on the 10th Anniversary car. Three-decimal values: see NB-1.8-VVT."
+      },
+      {
+       "parameter": "final_drive",
+       "as_published": "4.10:1",
+       "value": 4.1,
+       "unit": "none",
+       "evidence": "published_estimate",
+       "source": "S-Z-047",
+       "note": "5-speed, Europe and Australia; 4.30 in most other markets. 6-speed: 3.909 in most markets."
+      },
+      {
+       "parameter": "throttle_diameter",
+       "as_published": "55mm",
+       "value": 0.055,
+       "unit": "m",
+       "evidence": "owner_report",
+       "source": "S-Z-071",
+       "note": "Stated for 'NA/NB' as a whole."
+      },
+      {
+       "parameter": "valve_lift_intake",
+       "as_published": ".326 lift",
+       "value": 0.00828,
+       "unit": "m",
+       "evidence": "owner_report",
+       "source": "S-Z-075",
+       "note": "Inches, 1999 intake cam. Converted by hand."
+      },
+      {
+       "parameter": "valve_duration_intake",
+       "as_published": "237 duration",
+       "value": 237,
+       "unit": "deg",
+       "evidence": "owner_report",
+       "source": "S-Z-075",
+       "note": "Crank degrees; lift point not stated."
+      },
+      {
+       "parameter": "oil_capacity",
+       "as_published": "(3.75 L",
+       "value": 0.00375,
+       "unit": "m^3",
+       "evidence": "published_estimate",
+       "source": "S-Z-003",
+       "note": "With filter."
+      },
+      {
+       "parameter": "coolant_capacity",
+       "as_published": "(6.0 L",
+       "value": 0.006,
+       "unit": "m^3",
+       "evidence": "published_estimate",
+       "source": "S-Z-003",
+       "note": ""
+      }
+     ],
+     "note": ""
+    },
+    {
+     "code": "NB-1.8-VVT",
+     "title": "1.8 with variable valve timing",
+     "values": [
+      {
+       "parameter": "mazda_engine_code",
+       "as_published": "BP-4W/Z3",
+       "value": "BP-Z3",
+       "unit": "text",
+       "evidence": "published_estimate",
+       "source": "S-Z-059",
+       "note": "BP-Z3 is the 2001-05 VVT engine; BP-4W the earlier one."
+      },
+      {
+       "parameter": "displacement",
+       "as_published": "1,839 cc",
+       "value": 0.001839,
+       "unit": "m^3",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-026",
+       "note": ""
+      },
+      {
+       "parameter": "bore",
+       "as_published": "83.0 x",
+       "value": 0.083,
+       "unit": "m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-025",
+       "note": "First of the pair."
+      },
+      {
+       "parameter": "stroke",
+       "as_published": "x 85.0 mm",
+       "value": 0.085,
+       "unit": "m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-025",
+       "note": "Second of the pair."
+      },
+      {
+       "parameter": "compression_ratio",
+       "as_published": "10.0:1",
+       "value": 10.0,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-025",
+       "note": "Mazda US 2004 sheet: 10:1. Moss prints 9.5:1 for 2001-05, which repeats its 1999 page; Mazda's figure kept."
+      },
+      {
+       "parameter": "peak_power",
+       "as_published": "146 PS",
+       "value": 107382.8175,
+       "unit": "W",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-026",
+       "note": "UK. US rating 142 hp."
+      },
+      {
+       "parameter": "peak_power_rpm",
+       "as_published": "7,000 rpm",
+       "value": 7000.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-023",
+       "note": "UK 2004 sheet agrees (Wikipedia prints 6500)."
+      },
+      {
+       "parameter": "peak_torque",
+       "as_published": "168 Nm",
+       "value": 168.0,
+       "unit": "N*m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-026",
+       "note": "UK. Mazda US 2004: 125 lb-ft. Moss prints 116 lb-ft for 2001-05, repeating its 1999 page."
+      },
+      {
+       "parameter": "peak_torque_rpm",
+       "as_published": "5,000 rpm",
+       "value": 5000.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-026",
+       "note": "Mazda's US 2004 release prints 5500 rpm."
+      },
+      {
+       "parameter": "flywheel_mass",
+       "as_published": "18 lbs",
+       "value": 8.16466266,
+       "unit": "kg",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-017",
+       "note": "'Stock' for 94-05 1.8 (page read). See NB-1.8 for the conflict."
+      },
+      {
+       "parameter": "clutch_diameter",
+       "as_published": "215mm",
+       "value": 0.215,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-047",
+       "note": "1.8 size."
+      },
+      {
+       "parameter": "gear_ratios_5mt",
+       "as_published": "1st - 3.136:1 2nd - 1.888:1 3rd - 1.330:1 4th - 1.000:1 5th - 0.814:1",
+       "value": [
+        3.136,
+        1.888,
+        1.33,
+        1.0,
+        0.814
+       ],
+       "unit": "table",
+       "evidence": "published_estimate",
+       "source": "S-Z-004",
+       "note": "UK 1.8i the same."
+      },
+      {
+       "parameter": "gear_ratios_6mt",
+       "as_published": "1st - 3.760:1 2nd - 2.269:1 3rd - 1.645:1 4th - 1.257:1 5th - 1.000:1 6th - 0.843",
+       "value": [
+        3.76,
+        2.269,
+        1.645,
+        1.257,
+        1.0,
+        0.843
+       ],
+       "unit": "table",
+       "evidence": "published_estimate",
+       "source": "S-Z-004",
+       "note": "UK 1.8i Sport sheet agrees for 1st to 5th."
+      },
+      {
+       "parameter": "final_drive",
+       "as_published": "final 4.100",
+       "value": 4.1,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-025",
+       "note": "UK 1.8i 5-speed, reported by two of three searches of the sheet. US 2004 5-speed: 4.300. Converted by hand."
+      },
+      {
+       "parameter": "final_drive_6mt",
+       "as_published": "final 3.636",
+       "value": 3.636,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-025",
+       "note": "UK 1.8i Sport 6-speed; the interchange guide also gives 3.636 for Europe and Australia. US: 3.909 to 2003, 4.10 from 2004. Converted by hand."
+      },
+      {
+       "parameter": "throttle_diameter",
+       "as_published": "55mm",
+       "value": 0.055,
+       "unit": "m",
+       "evidence": "owner_report",
+       "source": "S-Z-071",
+       "note": "Stated for 'NA/NB' as a whole."
+      },
+      {
+       "parameter": "oil_capacity",
+       "as_published": "(3.75 L",
+       "value": 0.00375,
+       "unit": "m^3",
+       "evidence": "published_estimate",
+       "source": "S-Z-003",
+       "note": "With filter; Mazda US 2004 prints 4.0 qt."
+      },
+      {
+       "parameter": "coolant_capacity",
+       "as_published": "(6.0 L",
+       "value": 0.006,
+       "unit": "m^3",
+       "evidence": "published_estimate",
+       "source": "S-Z-003",
+       "note": "Mazda US 2004 prints 6.0 qt."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "code": "NB-1.8-T",
+     "title": "1.8 factory turbo (Mazdaspeed)",
+     "values": [
+      {
+       "parameter": "mazda_engine_code",
+       "as_published": "BP-4W",
+       "value": "BP-4W",
+       "unit": "text",
+       "evidence": "owner_report",
+       "source": "S-Z-057",
+       "note": "Forum thread titles describe the MSM engine as BP-4W based; not VVT."
+      },
+      {
+       "parameter": "bore",
+       "as_published": "(83 mm",
+       "value": 0.083,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-004",
+       "note": "Bore of the 1.8 family (page covers the non-turbo 2005 car)."
+      },
+      {
+       "parameter": "stroke",
+       "as_published": "(85 mm",
+       "value": 0.085,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-004",
+       "note": "As bore."
+      },
+      {
+       "parameter": "compression_ratio",
+       "as_published": "9.5:1",
+       "value": 9.5,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-022",
+       "note": ""
+      },
+      {
+       "parameter": "peak_power",
+       "as_published": "178 horsepower",
+       "value": 132734.6,
+       "unit": "W",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-022",
+       "note": "US SAE net. Converted by hand."
+      },
+      {
+       "parameter": "peak_power_rpm",
+       "as_published": "6000 rpm",
+       "value": 6000.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-022",
+       "note": ""
+      },
+      {
+       "parameter": "peak_torque",
+       "as_published": "166 lb-ft",
+       "value": 225.065788,
+       "unit": "N*m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-022",
+       "note": ""
+      },
+      {
+       "parameter": "peak_torque_rpm",
+       "as_published": "4500 rpm",
+       "value": 4500.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-022",
+       "note": ""
+      },
+      {
+       "parameter": "rev_limit",
+       "as_published": "6500 rpm",
+       "value": 6500.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-022",
+       "note": "Redline. Boost 8.5 psi, IHI single-scroll turbo (same maker's papers)."
+      },
+      {
+       "parameter": "gear_ratios_6mt",
+       "as_published": "First 3.76, second 2.27, third 1.65, fourth 1.26, fifth 1.00, sixth 0.84",
+       "value": [
+        3.76,
+        2.27,
+        1.65,
+        1.26,
+        1.0,
+        0.84
+       ],
+       "unit": "table",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-022",
+       "note": "6-speed only."
+      },
+      {
+       "parameter": "final_drive",
+       "as_published": "4.10",
+       "value": 4.1,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-022",
+       "note": ""
+      }
+     ],
+     "note": "Not sold in every market"
+    }
+   ],
+   "values": [
+    {
+     "parameter": "kerb_mass",
+     "as_published": "1035 kg",
+     "value": 1035.0,
+     "unit": "kg",
+     "evidence": "published_estimate",
+     "source": "S-Z-055",
+     "note": "1.6, European listing, 1998. Basis not printed; it lies below Mazda UK's 1086 kg \"max kerb weight (without driver)\", so it is taken as without driver."
+    },
+    {
+     "parameter": "kerb_mass_1_6_uk",
+     "as_published": "(kg) · 1086 ·",
+     "value": 1086,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-025",
+     "note": "Copied from a table row; the unit is in the row heading, so the checker cannot convert it (converted by hand). UK 2004 1.6i, 'max kerb weight (without driver)'."
+    },
+    {
+     "parameter": "kerb_mass_1_8_uk",
+     "as_published": "· 1149 ·",
+     "value": 1149,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-025",
+     "note": "Copied from a table row; the unit is in the row heading, so the checker cannot convert it (converted by hand). UK 2004 1.8i and 1.8i Sport, 'max kerb weight (without driver)'."
+    },
+    {
+     "parameter": "kerb_mass_1_8_us",
+     "as_published": "2447 / 2440.5 / 2473.6 lb",
+     "value": [
+      1109.94052939,
+      1106.99217899,
+      1122.00608643
+     ],
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-021",
+     "note": "US 2004-05: 5-speed / 6-speed / automatic."
+    },
+    {
+     "parameter": "wheelbase",
+     "as_published": "2265 mm",
+     "value": 2.265,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-025",
+     "note": ""
+    },
+    {
+     "parameter": "track_front",
+     "as_published": "1415 mm",
+     "value": 1.415,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-025",
+     "note": "With alloy wheels; 1405 mm with steel wheels."
+    },
+    {
+     "parameter": "track_rear",
+     "as_published": "1440 mm",
+     "value": 1.44,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-025",
+     "note": "With alloy wheels; 1430 mm with steel wheels."
+    },
+    {
+     "parameter": "spring_rate_front",
+     "as_published": null,
+     "value": 28371.0,
+     "unit": "N/m",
+     "evidence": "engineering_assumption",
+     "derived_from": "'162 lbs (front)' per inch x 175.127",
+     "source": "S-Z-039",
+     "note": "Base NB, forum quoting the FatCat calculator."
+    },
+    {
+     "parameter": "spring_rate_rear",
+     "as_published": null,
+     "value": 20665.0,
+     "unit": "N/m",
+     "evidence": "engineering_assumption",
+     "derived_from": "'118 lbs (rear)' per inch x 175.127",
+     "source": "S-Z-039",
+     "note": "As front."
+    },
+    {
+     "parameter": "spring_rate_front_sport",
+     "as_published": "29.4 N/mm",
+     "value": 29400.0,
+     "unit": "N/m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-021",
+     "note": "US 2004-05 Miata and LS (NB2). Equals the 168 lb/in owners give for the Sport / Hard S spring."
+    },
+    {
+     "parameter": "spring_rate_rear_sport",
+     "as_published": "21.7 N/mm",
+     "value": 21700.0,
+     "unit": "N/m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-021",
+     "note": "= 124 lb/in. CONFLICT: forum lists give 130 lb/in for the Sport rear spring."
+    },
+    {
+     "parameter": "spring_rate_front_msm",
+     "as_published": "37.7 N/mm",
+     "value": 37700.0,
+     "unit": "N/m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-022",
+     "note": "MAZDASPEED turbo, US 2004-05. = 215 lb/in, as owners quote."
+    },
+    {
+     "parameter": "spring_rate_rear_msm",
+     "as_published": "27.6 N/mm",
+     "value": 27600.0,
+     "unit": "N/m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-022",
+     "note": "MAZDASPEED turbo, US 2004-05. = 158 lb/in."
+    },
+    {
+     "parameter": "arb_diameter_front",
+     "as_published": "22mm",
+     "value": 0.022,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-021",
+     "note": "Solid according to Racing Beat's guide heading; 1999-2005 (.87 in in Racing Beat's guide)."
+    },
+    {
+     "parameter": "arb_diameter_rear",
+     "as_published": "12mm",
+     "value": 0.012,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-021",
+     "note": "US 2004-05 Miata and LS. Owner posts: 11 mm standard, 12 mm Sport for 1999-2003."
+    },
+    {
+     "parameter": "arb_diameter_front_msm",
+     "as_published": "23mm",
+     "value": 0.023,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-022",
+     "note": "MAZDASPEED turbo, US 2004-05."
+    },
+    {
+     "parameter": "arb_diameter_rear_msm",
+     "as_published": "14mm",
+     "value": 0.014,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-022",
+     "note": "MAZDASPEED turbo, US 2004-05."
+    },
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "255mm",
+     "value": 0.255,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-009",
+     "note": "Non-Sport, vented. Same disc as the NA 1.8."
+    },
+    {
+     "parameter": "rear_disc_diameter",
+     "as_published": "251mm",
+     "value": 0.251,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-009",
+     "note": "Non-Sport, solid."
+    },
+    {
+     "parameter": "front_disc_diameter_sport",
+     "as_published": "270mm",
+     "value": 0.27,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-009",
+     "note": "Factory 'big brakes', vented. From 2001 depending on market and trim; US 2004-05 sheets print 10.6 in for all."
+    },
+    {
+     "parameter": "rear_disc_diameter_sport",
+     "as_published": "276mm",
+     "value": 0.276,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-009",
+     "note": "Solid."
+    },
+    {
+     "parameter": "front_disc_thickness",
+     "as_published": "20mm",
+     "value": 0.02,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-067",
+     "note": "255 mm disc, new; minimum 18 mm."
+    },
+    {
+     "parameter": "front_disc_thickness_sport",
+     "as_published": "x22.0mm",
+     "value": 0.022,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-011",
+     "note": "270 mm disc, 22 mm new, 20 mm minimum (TAROX replacement to original specification; DriveIt NZ agrees). Converted by hand."
+    },
+    {
+     "parameter": "rear_disc_thickness",
+     "as_published": "9mm",
+     "value": 0.009,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-067",
+     "note": "Listed for a 250 mm rear disc, new; minimum 8 mm."
+    },
+    {
+     "parameter": "rear_disc_thickness_sport",
+     "as_published": "10mm",
+     "value": 0.01,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-067",
+     "note": "276 mm disc, new; minimum 8 mm."
+    },
+    {
+     "parameter": "wheel_size",
+     "as_published": "14 x 5.5JJ",
+     "value": "14 x 5.5",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-025",
+     "note": "UK 1.6i and 1.8i."
+    },
+    {
+     "parameter": "wheel_size_sport",
+     "as_published": "16 x 6.5JJ",
+     "value": "16 x 6.5",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-025",
+     "note": "UK 1.8i Sport; US cars used 15x6 (1999-2002 Sport) and 16x6.5."
+    },
+    {
+     "parameter": "wheel_size_msm",
+     "as_published": "17 x 7",
+     "value": "17 x 7",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-022",
+     "note": "MAZDASPEED turbo, US 2004-05."
+    },
+    {
+     "parameter": "wheel_mass",
+     "as_published": "13.1 lb",
+     "value": 5.94206005,
+     "unit": "kg",
+     "evidence": "published_estimate",
+     "source": "S-Z-031",
+     "note": "15x6 1999-2002 Sport 5-spoke. No figure found for the UK 14-inch wheel."
+    },
+    {
+     "parameter": "wheel_mass_sport",
+     "as_published": "15.5 lb",
+     "value": 7.03068173,
+     "unit": "kg",
+     "evidence": "published_estimate",
+     "source": "S-Z-031",
+     "note": "16x6.5, 2001-03 5-spoke; 2004-05 wheel listed at 14 lb."
+    },
+    {
+     "parameter": "wheel_bolt_pattern",
+     "as_published": "4x100 bolt pattern",
+     "value": "4x100",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-013",
+     "note": ""
+    },
+    {
+     "parameter": "wheel_centre_bore",
+     "as_published": "54.1mm",
+     "value": 0.0541,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-014",
+     "note": ""
+    },
+    {
+     "parameter": "wheel_offset",
+     "as_published": "40mm",
+     "value": 0.04,
+     "unit": "m",
+     "evidence": "owner_report",
+     "source": "S-Z-032",
+     "note": "15, 16 and 17-inch factory wheels; 45 mm for 14-inch. The wheel table prints 40 for the 15x6 and 16x6.5. Converted by hand."
+    },
+    {
+     "parameter": "tyre_size",
+     "as_published": "185 / 60 R14 82V",
+     "value": "185/60 R14 82V",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-025",
+     "note": "UK 1.6i and 1.8i."
+    },
+    {
+     "parameter": "tyre_size_sport",
+     "as_published": "205 / 45 R16 83W",
+     "value": "205/45 R16 83W",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-025",
+     "note": "UK 1.8i Sport."
+    },
+    {
+     "parameter": "tyre_size_msm",
+     "as_published": "P205/40R-17 80W",
+     "value": "P205/40R-17 80W",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-022",
+     "note": "MAZDASPEED turbo, US 2004-05."
+    },
+    {
+     "parameter": "fuel_capacity",
+     "as_published": "12.7 gal",
+     "value": 0.04807,
+     "unit": "m^3",
+     "evidence": "published_estimate",
+     "source": "S-Z-003",
+     "note": "US gallons (48 L), converted by hand; the 2004 UK sheet was relayed as 50 litres."
+    },
+    {
+     "parameter": "drag_coefficient",
+     "as_published": "| 0.38 Miata & LS",
+     "value": 0.38,
+     "unit": "none",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-021",
+     "note": "Mazda US 2004-05. CONFLICT: Wikipedia prints 0.36 for the NB. MAZDASPEED 0.375. Converted by hand."
+    },
+    {
+     "parameter": "drag_coefficient_msm",
+     "as_published": "0.375 MAZDASPEED",
+     "value": 0.375,
+     "unit": "none",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-021",
+     "note": "MAZDASPEED turbo, US 2004-05."
+    },
+    {
+     "parameter": "suspension_front",
+     "as_published": "Independent Double Wishbone",
+     "value": "Independent Double Wishbone",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-021",
+     "note": ""
+    },
+    {
+     "parameter": "suspension_rear",
+     "as_published": "Independent Double Wishbone",
+     "value": "Independent Double Wishbone",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-021",
+     "note": ""
+    },
+    {
+     "parameter": "diff_type",
+     "as_published": "7\" ring gear",
+     "value": "7-inch ring gear; open or torque-sensing LSD",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-047",
+     "note": "1.8 cars. Torsen, later Tochigi-Fuji torque-sensing LSD, optional or by trim (Moss pages, read). Whether every NB 1.6 has the 7-inch unit was not found stated."
+    }
+   ],
+   "differences": [
+    "The NB keeps the NA platform: same 2265 mm wheelbase, double wishbones all round, 4x100 hubs with 54.1 mm spigot and, on standard cars, the 1.8 NA's 255/251 mm discs. [S-Z-025, S-Z-021, S-Z-014, S-Z-009]",
+    "From the 2001 facelift the 1.8 has variable intake valve timing and 10.0:1 compression (9.5:1 before); UK output is 146 PS against 140 listed for the first cars. [S-Z-025, S-Z-003, S-Z-056]",
+    "Sport cars have 270/276 mm discs instead of 255/251 mm. [S-Z-009]",
+    "A 6-speed gearbox joined the 5-speed; UK 5-speed cars have a 4.100 final drive and the UK 1.8i Sport 3.636, while the US used 4.300 with the 5-speed and 3.909, then 4.10, with the 6-speed. [S-Z-025, S-Z-047, S-Z-023]",
+    "The MAZDASPEED turbo (US 2004-05) has 37.7/27.6 N/mm springs and 23/14 mm bars against 29.4/21.7 N/mm and 22/12 mm on the ordinary 2004 car, 17-inch wheels and 9.5:1 compression. [S-Z-022, S-Z-021]"
+   ],
+   "gaps": [
+    "1.6 and first 1.8: rev limit, flywheel (1.6) and clutch (1.6) not found",
+    "front_weight_fraction, steering_ratio, frontal_area, lift_coefficient, caliper pistons, factory alignment not found",
+    "torsional stiffness: only an unverified fan page (about 5200-6400 N*m/deg); Wikipedia says +22 % over the NA",
+    "NB 1.6 differential size not stated by any source found",
+    "MAZDASPEED: discs not separately stated, flywheel mass not found",
+    "injector flow: only forum averages without quoted text"
+   ]
+  },
+  "NC": {
+   "title": "NC, 2005-2015",
+   "engines": [
+    {
+     "code": "NC-1.8",
+     "title": "1.8",
+     "values": [
+      {
+       "parameter": "displacement",
+       "as_published": "1,798cc",
+       "value": 0.001798,
+       "unit": "m^3",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": ""
+      },
+      {
+       "parameter": "bore",
+       "as_published": "83.0mm",
+       "value": 0.083,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-068",
+       "note": ""
+      },
+      {
+       "parameter": "stroke",
+       "as_published": "83.1mm",
+       "value": 0.0831,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-068",
+       "note": ""
+      },
+      {
+       "parameter": "compression_ratio",
+       "as_published": "10.8:1",
+       "value": 10.8,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": ""
+      },
+      {
+       "parameter": "peak_power",
+       "as_published": "126PS",
+       "value": 92672.8425,
+       "unit": "W",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": "UK."
+      },
+      {
+       "parameter": "peak_torque",
+       "as_published": "167Nm",
+       "value": 167.0,
+       "unit": "N*m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": ""
+      },
+      {
+       "parameter": "peak_torque_rpm",
+       "as_published": "4500 rpm",
+       "value": 4500.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": ""
+      },
+      {
+       "parameter": "gear_ratios_5mt",
+       "as_published": "3.136, 1.888, 1.330, 1.000 and 0.814",
+       "value": [
+        3.136,
+        1.888,
+        1.33,
+        1.0,
+        0.814
+       ],
+       "unit": "table",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": "UK 1.8i, 5-speed. Same ratios as the NA/NB 5-speed, but on a different engine and bellhousing."
+      },
+      {
+       "parameter": "final_drive",
+       "as_published": "4.100",
+       "value": 4.1,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": "UK 1.8i, 2005-09. The facelift 1.8 SE went to 3.9 (Roadster.Blog table 3.909)."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "code": "NC-2.0",
+     "title": "2.0",
+     "values": [
+      {
+       "parameter": "mazda_engine_code",
+       "as_published": "MZR-LFX",
+       "value": "MZR-LFX",
+       "unit": "text",
+       "evidence": "published_estimate",
+       "source": "S-Z-006",
+       "note": "US 2010 page."
+      },
+      {
+       "parameter": "displacement",
+       "as_published": "1,999cc",
+       "value": 0.001999,
+       "unit": "m^3",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": ""
+      },
+      {
+       "parameter": "bore",
+       "as_published": "87.5mm",
+       "value": 0.0875,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-068",
+       "note": "Moss 2010 (read) agrees."
+      },
+      {
+       "parameter": "stroke",
+       "as_published": "83.1mm",
+       "value": 0.0831,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-068",
+       "note": "Moss 2010 (read) agrees."
+      },
+      {
+       "parameter": "compression_ratio",
+       "as_published": "10.8:1",
+       "value": 10.8,
+       "unit": "none",
+       "evidence": "published_estimate",
+       "source": "S-Z-006",
+       "note": "UK sheet agrees."
+      },
+      {
+       "parameter": "peak_power",
+       "as_published": "160PS",
+       "value": 117679.8,
+       "unit": "W",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": "UK. US ratings: 170 hp (2006-08, Mazda) and 167 hp at 7000 rpm (2009 on)."
+      },
+      {
+       "parameter": "peak_power_rpm_us",
+       "as_published": "7000 rpm",
+       "value": 7000.0,
+       "unit": "rpm",
+       "evidence": "published_estimate",
+       "source": "S-Z-006",
+       "note": "US facelift engine, 167 hp. The 2006 US engine peaks at 6700 rpm (Mazda). UK rpm not found."
+      },
+      {
+       "parameter": "peak_torque",
+       "as_published": "188Nm",
+       "value": 188.0,
+       "unit": "N*m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": "UK. US 140 lb-ft at 5000 rpm."
+      },
+      {
+       "parameter": "peak_torque_rpm",
+       "as_published": "5000 rpm",
+       "value": 5000.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": ""
+      },
+      {
+       "parameter": "rev_limit",
+       "as_published": "7200 rpm",
+       "value": 7200.0,
+       "unit": "rpm",
+       "evidence": "published_estimate",
+       "source": "S-Z-006",
+       "note": "Redline of the manual facelift car (2009 on), US."
+      },
+      {
+       "parameter": "rev_limit_nc1",
+       "as_published": "6700 rpm",
+       "value": 6700.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-024",
+       "note": "Redline of the 2006 car, US; fuel cut 7000 rpm."
+      },
+      {
+       "parameter": "flywheel_mass",
+       "as_published": "16.2 lbs",
+       "value": 7.34819639,
+       "unit": "kg",
+       "evidence": "owner_report",
+       "source": "S-Z-064",
+       "note": "Owner's scale; disc 2.4 lb, pressure plate 9.8 lb."
+      },
+      {
+       "parameter": "clutch_diameter",
+       "as_published": "225mm",
+       "value": 0.225,
+       "unit": "m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-065",
+       "note": "CONFLICT: an Exedy OEM kit listing for the 5-speed car prints 215 mm. May depend on 5- or 6-speed; not settled."
+      },
+      {
+       "parameter": "gear_ratios_5mt",
+       "as_published": "3.136, 1.888, 1.330, 1.000 and 0.814",
+       "value": [
+        3.136,
+        1.888,
+        1.33,
+        1.0,
+        0.814
+       ],
+       "unit": "table",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": "UK 2.0i; US 5-speed the same (Moss, read)."
+      },
+      {
+       "parameter": "gear_ratios_6mt",
+       "as_published": "3.709, 2.190, 1.536, 1.177, 1.000 and 0.832",
+       "value": [
+        3.709,
+        2.19,
+        1.536,
+        1.177,
+        1.0,
+        0.832
+       ],
+       "unit": "table",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": "UK 2.0i Sport. The US/Japan 6-speed is different, see gear_ratios_6mt_us."
+      },
+      {
+       "parameter": "gear_ratios_6mt_us",
+       "as_published": "1st - 3.815:1 2nd - 2.260:1 3rd - 1.640:1 4th - 1.177:1 5th - 1.000:1 6th - 0.832",
+       "value": [
+        3.815,
+        2.26,
+        1.64,
+        1.177,
+        1.0,
+        0.832
+       ],
+       "unit": "table",
+       "evidence": "published_estimate",
+       "source": "S-Z-005",
+       "note": "US 2006-08. The 2010 US page prints the same first five and 0.787 for 6th; not explained."
+      },
+      {
+       "parameter": "final_drive",
+       "as_published": "4.100",
+       "value": 4.1,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": "UK 2.0i 5-speed; US cars 4.1 with every gearbox (Moss, read)."
+      },
+      {
+       "parameter": "final_drive_6mt",
+       "as_published": "3.727",
+       "value": 3.727,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-027",
+       "note": "UK 2.0i Sport 6-speed."
+      },
+      {
+       "parameter": "engine_mass",
+       "as_published": "74.2 kg",
+       "value": 74.2,
+       "unit": "kg",
+       "evidence": "owner_report",
+       "source": "S-Z-093",
+       "note": "Bare: 'does not include alternator, ps pump and ac compressor'. WEAK and low; do not use as a dressed mass."
+      },
+      {
+       "parameter": "throttle_diameter",
+       "as_published": "65mm",
+       "value": 0.065,
+       "unit": "m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-072",
+       "note": "Seller of a larger body; a forum gives 60-65 mm."
+      },
+      {
+       "parameter": "injector_flow",
+       "as_published": "260cc/min",
+       "value": 4.333333333333333e-06,
+       "unit": "m^3/s",
+       "evidence": "owner_report",
+       "source": "S-Z-073",
+       "note": "At 43.5 psi; 300 at 58 psi. Converted by hand."
+      },
+      {
+       "parameter": "oil_capacity",
+       "as_published": "4.5 US quart w/filter",
+       "value": 0.004259,
+       "unit": "m^3",
+       "evidence": "published_estimate",
+       "source": "S-Z-005",
+       "note": "With filter. The 2010 page prints 4.9 qt. Converted by hand."
+      },
+      {
+       "parameter": "coolant_capacity",
+       "as_published": "7.9 US quarts",
+       "value": 0.007476,
+       "unit": "m^3",
+       "evidence": "published_estimate",
+       "source": "S-Z-005",
+       "note": "Converted by hand."
+      },
+      {
+       "parameter": "wot_torque_curve",
+       "as_published": "1000 rpm: ND 105, NC 95; 1500: 122 vs 118; 2000: 138 vs 122; 2500: 139 vs 130; 3000: 141 vs 132",
+       "value": [
+        [
+         1000,
+         128.8
+        ],
+        [
+         1500,
+         160.0
+        ],
+        [
+         2000,
+         165.4
+        ],
+        [
+         2500,
+         176.3
+        ],
+        [
+         3000,
+         179.0
+        ],
+        [
+         3500,
+         183.0
+        ],
+        [
+         4000,
+         189.8
+        ],
+        [
+         4500,
+         189.8
+        ],
+        [
+         5000,
+         189.8
+        ],
+        [
+         5500,
+         189.8
+        ],
+        [
+         6000,
+         187.1
+        ],
+        [
+         6500,
+         183.0
+        ],
+        [
+         7000,
+         170.8
+        ]
+       ],
+       "unit": "table",
+       "evidence": "published_estimate",
+       "source": "S-Z-078",
+       "note": "[rpm, N*m], lb-ft x 1.3558. Owners' reading of Mazda's printed US chart, crank. Points from 3500 rpm are in the source's second quote. A second reading differs by up to 3 lb-ft."
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "values": [
+    {
+     "parameter": "kerb_mass",
+     "as_published": null,
+     "value": 1080.0,
+     "unit": "kg",
+     "evidence": "engineering_assumption",
+     "derived_from": "1155 kg printed including a 75 kg driver, minus 75 kg",
+     "source": "S-Z-028",
+     "note": "UK 1.8i and 2.0i, WITHOUT driver, the basis used for every generation. Auto listings print 1055-1150 kg."
+    },
+    {
+     "parameter": "kerb_mass_with_driver",
+     "as_published": "1155kg",
+     "value": 1155.0,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-028",
+     "note": "UK 1.8i and 2.0i, INCLUDING a 75 kg driver. The folding hardtop adds 37 kg per the brochure footnote."
+    },
+    {
+     "parameter": "kerb_mass_sport",
+     "as_published": null,
+     "value": 1095.0,
+     "unit": "kg",
+     "evidence": "engineering_assumption",
+     "derived_from": "1170 kg printed including a 75 kg driver, minus 75 kg",
+     "source": "S-Z-028",
+     "note": "UK 2.0i Sport, WITHOUT driver."
+    },
+    {
+     "parameter": "kerb_mass_sport_with_driver",
+     "as_published": "1170kg",
+     "value": 1170.0,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-028",
+     "note": "UK 2.0i Sport, including a 75 kg driver."
+    },
+    {
+     "parameter": "kerb_mass_without_driver",
+     "as_published": null,
+     "value": 1080,
+     "unit": "kg",
+     "evidence": "engineering_assumption",
+     "derived_from": "1155 kg minus the 75 kg driver",
+     "source": "S-Z-028",
+     "note": "Same value as kerb_mass; the name is kept because other files may refer to it. Auto listings print 1055-1150 kg."
+    },
+    {
+     "parameter": "kerb_mass_us",
+     "as_published": "2498 lb",
+     "value": 1133.1,
+     "unit": "kg",
+     "evidence": "published_estimate",
+     "source": "S-Z-005",
+     "note": "US 2006, 6-speed manual, without driver (5-speed 2441-2474 lb)."
+    },
+    {
+     "parameter": "front_weight_fraction",
+     "as_published": "52/48 (PRHT 51/49)",
+     "value": 0.52,
+     "unit": "none",
+     "evidence": "published_estimate",
+     "source": "S-Z-006",
+     "note": "US 2010 soft top; folding hardtop 0.51. Converted by hand.",
+     "hand_checked": "52 % front, soft top"
+    },
+    {
+     "parameter": "wheelbase",
+     "as_published": "2330mm",
+     "value": 2.33,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-028",
+     "note": ""
+    },
+    {
+     "parameter": "track_front",
+     "as_published": "· 1490 /",
+     "value": 1.49,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-027",
+     "note": "Copied from a table row; the unit is in the row heading, so the checker cannot convert it (converted by hand). "
+    },
+    {
+     "parameter": "track_rear",
+     "as_published": "/ 1495 ·",
+     "value": 1.495,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-027",
+     "note": "Copied from a table row; the unit is in the row heading, so the checker cannot convert it (converted by hand). "
+    },
+    {
+     "parameter": "spring_rate_front",
+     "as_published": "110.8516 lbf/in",
+     "value": 19413.08986269,
+     "unit": "N/m",
+     "evidence": "owner_report",
+     "source": "S-Z-040",
+     "note": "= 19.4 N/mm, part NF47-34-011A (normal) and N123-34-011 (sport): a Mazda reply copied by an owner. Springs are said to be progressive, so this may be a working rate near static height. Aftermarket estimates run higher (26-28 N/mm from a calculator)."
+    },
+    {
+     "parameter": "spring_rate_rear",
+     "as_published": "89.7098 lbf/in",
+     "value": 15710.59334248,
+     "unit": "N/m",
+     "evidence": "owner_report",
+     "source": "S-Z-040",
+     "note": "= 15.7 N/mm, part N133-28-011, manual without hardtop; hardtop rear spring differs, rate not found. Another list: 95 lb/in."
+    },
+    {
+     "parameter": "arb_diameter_front",
+     "as_published": "21.1mm",
+     "value": 0.0211,
+     "unit": "m",
+     "evidence": "owner_report",
+     "source": "S-Z-042",
+     "note": "Hollow, 2.5 mm wall. Soft top. Another post: 22.1 mm, 2.55 mm wall for a 2010 folding hardtop."
+    },
+    {
+     "parameter": "arb_diameter_front_prht",
+     "as_published": "22mm",
+     "value": 0.022,
+     "unit": "m",
+     "evidence": "owner_report",
+     "source": "S-Z-042",
+     "note": "Folding hardtop, outer diameter; hollow."
+    },
+    {
+     "parameter": "arb_diameter_rear",
+     "as_published": "(11mm",
+     "value": 0.011,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-018",
+     "note": "Solid, standard suspension; owner measured 11.2 mm. Converted by hand."
+    },
+    {
+     "parameter": "arb_diameter_rear_sport",
+     "as_published": "12mm",
+     "value": 0.012,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-018",
+     "note": "Solid, Sport suspension; owner measured 12.1 mm."
+    },
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "290mm",
+     "value": 0.29,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-028",
+     "note": "Vented. Moss 2010 (read): 11.4 in."
+    },
+    {
+     "parameter": "front_disc_thickness",
+     "as_published": "22mm",
+     "value": 0.022,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-069",
+     "note": ""
+    },
+    {
+     "parameter": "rear_disc_diameter",
+     "as_published": "280mm",
+     "value": 0.28,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-028",
+     "note": "Solid. Moss 2010 (read): 11.0 in."
+    },
+    {
+     "parameter": "rear_disc_thickness",
+     "as_published": "10 mm thickness",
+     "value": 0.01,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-096",
+     "note": "Brembo catalogue for the NC 2.0, 280 mm disc, minimum 8 mm. The 1.8 is not stated."
+    },
+    {
+     "parameter": "front_caliper_pistons",
+     "as_published": "single-piston calipers",
+     "value": 1,
+     "unit": "none",
+     "evidence": "published_estimate",
+     "source": "S-Z-006",
+     "note": "Sliding caliper."
+    },
+    {
+     "parameter": "wheel_size",
+     "as_published": "16 x 6.5-in",
+     "value": "16 x 6.5",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-006",
+     "note": "US Sport; UK 1.8i/2.0i wear 205/50 R16."
+    },
+    {
+     "parameter": "wheel_size_sport",
+     "as_published": "17X7J",
+     "value": "17 x 7",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-031",
+     "note": "UK 2.0i Sport tyre size matches (205/45 R17)."
+    },
+    {
+     "parameter": "wheel_mass",
+     "as_published": "15.2lbs",
+     "value": 6.89460402,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-Z-035",
+     "note": "16x6.5, owner's scale."
+    },
+    {
+     "parameter": "wheel_mass_sport",
+     "as_published": "17.4 lbs",
+     "value": 7.89250724,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-Z-035",
+     "note": "17x7, postal scale; other posts 17 to 20 lb."
+    },
+    {
+     "parameter": "wheel_bolt_pattern",
+     "as_published": "5×114.3",
+     "value": "5x114.3",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-033",
+     "note": "drifted.com agrees."
+    },
+    {
+     "parameter": "wheel_offset",
+     "as_published": "+55mm",
+     "value": 0.055,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-033",
+     "note": "CONFLICT: miata.net's wheel table prints 45 mm offset for the NC. Not settled; check before computing track changes."
+    },
+    {
+     "parameter": "tyre_size",
+     "as_published": "205/50 R16",
+     "value": "205/50 R16",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-027",
+     "note": "UK 1.8i and 2.0i."
+    },
+    {
+     "parameter": "tyre_size_sport",
+     "as_published": "205/45 R17",
+     "value": "205/45 R17",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-027",
+     "note": "UK 2.0i Sport."
+    },
+    {
+     "parameter": "steering_ratio",
+     "as_published": "15.0:1",
+     "value": 15.0,
+     "unit": "none",
+     "evidence": "published_estimate",
+     "source": "S-Z-006",
+     "note": "US 2010, hydraulic assistance, 2.7 turns."
+    },
+    {
+     "parameter": "fuel_capacity",
+     "as_published": "(litres) · 50 ·",
+     "value": 0.05,
+     "unit": "m^3",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-027",
+     "note": "Copied from a table row; the unit is in the row heading, so the checker cannot convert it (converted by hand). "
+    },
+    {
+     "parameter": "drag_coefficient",
+     "as_published": "0.34 (PRHT: 0.32)",
+     "value": 0.34,
+     "unit": "none",
+     "evidence": "published_estimate",
+     "source": "S-Z-006",
+     "note": "Soft top; folding hardtop 0.32. Converted by hand.",
+     "hand_checked": "soft top figure; the folding hardtop is 0.32"
+    },
+    {
+     "parameter": "suspension_front",
+     "as_published": "Double wishbone with forged aluminum control arms",
+     "value": "Double wishbone with forged aluminum control arms",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-006",
+     "note": ""
+    },
+    {
+     "parameter": "suspension_rear",
+     "as_published": "Multi-link with tubular control arms and aluminum knuckle",
+     "value": "Multi-link with tubular control arms and aluminum knuckle",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-006",
+     "note": "Moss's 2006 page still says double wishbone all round; Mazda's own 2006 material says multi-link rear."
+    },
+    {
+     "parameter": "torsional_stiffness",
+     "as_published": "8800Nm/deg",
+     "value": 8800,
+     "unit": "N*m/deg",
+     "evidence": "owner_report",
+     "source": "S-Z-077",
+     "note": "One forum post for a road NC. WEAK: other posts give 8132 (no unit) and 12780. Converted by hand."
+    },
+    {
+     "parameter": "diff_type",
+     "as_published": "Torque-sensing conical clutch type",
+     "value": "open, or torque-sensing conical-clutch LSD",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-006",
+     "note": "LSD with the suspension package (US) or on 2.0 models (UK, Roadster.Blog table); open otherwise. Diff ring gear size not found."
+    },
+    {
+     "parameter": "ride_height",
+     "as_published": "136 mm",
+     "value": 0.136,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-028",
+     "note": "Minimum ground clearance, UK 2007 brochure; load state not stated. Not a wheel-arch height."
+    }
+   ],
+   "differences": [
+    "The UK 6-speed (3.709 first gear, 3.727 final drive) is not the US 6-speed (3.815 first gear, 4.1 final drive). [S-Z-027, S-Z-005, S-Z-006]",
+    "The facelift (2009 on) raised the 2.0's redline from 6700 to 7200 rpm in US trim, about 500 rpm in all markets. [S-Z-024, S-Z-006, S-Z-068]",
+    "The facelift 1.8 SE changed from a 4.1 to a 3.9 final drive. [S-Z-070]",
+    "The folding hardtop (PRHT) adds 37 kg in the UK brochure, has a 22 mm front bar and a lower drag coefficient (0.32 against 0.34). [S-Z-028, S-Z-042, S-Z-006]",
+    "Sport suspension changes the rear bar from 11 to 12 mm; a Mazda reply copied by an owner gives the same front spring rate for both. [S-Z-018, S-Z-040]"
+   ],
+   "gaps": [
+    "wheel centre bore not found for the NC itself (67.1 mm appears only for aftermarket wheels)",
+    "wheel offset conflict 45 / 55 mm open",
+    "factory alignment, frontal area, lift coefficient, differential ring gear size not found",
+    "2.0: UK power-peak rpm not found (peak_power_rpm_us is the US facelift engine)",
+    "1.8: engine code, power and rev-limit rpm, flywheel, clutch and masses not found",
+    "rear disc thickness of the 1.8 not confirmed (the figure is for the 2.0)"
+   ]
+  },
+  "ND": {
+   "title": "ND, 2015 onwards",
+   "engines": [
+    {
+     "code": "ND-1.5",
+     "title": "1.5",
+     "values": [
+      {
+       "parameter": "mazda_engine_code",
+       "as_published": "P5-VP",
+       "value": "P5-VP",
+       "unit": "text",
+       "evidence": "published_estimate",
+       "source": "S-Z-085",
+       "note": ""
+      },
+      {
+       "parameter": "displacement",
+       "as_published": null,
+       "value": 0.0014961,
+       "unit": "m^3",
+       "evidence": "engineering_assumption",
+       "derived_from": "4 x pi/4 x (74.5 mm)^2 x 85.8 mm = 1496 cc, as Roadster.Blog prints",
+       "source": "S-Z-085",
+       "note": ""
+      },
+      {
+       "parameter": "bore",
+       "as_published": "74.5 x",
+       "value": 0.0745,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-085",
+       "note": "First of the pair, mm."
+      },
+      {
+       "parameter": "stroke",
+       "as_published": "x 85.8 for the",
+       "value": 0.0858,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-085",
+       "note": "Second of the pair, mm."
+      },
+      {
+       "parameter": "compression_ratio",
+       "as_published": "13:1",
+       "value": 13.0,
+       "unit": "none",
+       "evidence": "published_estimate",
+       "source": "S-Z-085",
+       "note": ""
+      },
+      {
+       "parameter": "peak_power",
+       "as_published": "131 PS",
+       "value": 96350.33625,
+       "unit": "W",
+       "evidence": "published_estimate",
+       "source": "S-Z-085",
+       "note": "2015-18. 132 PS from 2018 (Mazda UK)."
+      },
+      {
+       "parameter": "peak_power_rpm",
+       "as_published": "7000 RPM",
+       "value": 7000.0,
+       "unit": "rpm",
+       "evidence": "published_estimate",
+       "source": "S-Z-085",
+       "note": ""
+      },
+      {
+       "parameter": "peak_torque",
+       "as_published": "150 Nm",
+       "value": 150.0,
+       "unit": "N*m",
+       "evidence": "published_estimate",
+       "source": "S-Z-084",
+       "note": "2015-18. 152 Nm from 2018 (Mazda UK)."
+      },
+      {
+       "parameter": "peak_torque_rpm",
+       "as_published": "4800 RPM",
+       "value": 4800.0,
+       "unit": "rpm",
+       "evidence": "published_estimate",
+       "source": "S-Z-084",
+       "note": "The 152 Nm version peaks at 4500 rpm in one Mazda table and 4000 in another."
+      },
+      {
+       "parameter": "rev_limit",
+       "as_published": "7,500rpm",
+       "value": 7500.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-087",
+       "note": "Redline. Another Mazda UK page prints 7,000; Roadster.Blog 7500."
+      },
+      {
+       "parameter": "gear_ratios_6mt",
+       "as_published": "5.087 / 2.991 / 2.035 / 1.594 / 1.286 / 1.000",
+       "value": [
+        5.087,
+        2.991,
+        2.035,
+        1.594,
+        1.286,
+        1.0
+       ],
+       "unit": "table",
+       "evidence": "published_estimate",
+       "source": "S-Z-089",
+       "note": "Same 6-speed manual ratios as the 2.0; the UK press table prints one manual set."
+      },
+      {
+       "parameter": "final_drive",
+       "as_published": "2.866",
+       "value": 2.866,
+       "unit": "none",
+       "evidence": "published_estimate",
+       "source": "S-Z-089",
+       "note": "6-speed manual, all markets listed."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "code": "ND-2.0-160",
+     "title": "2.0, 160 PS (to 2018)",
+     "values": [
+      {
+       "parameter": "mazda_engine_code",
+       "as_published": "PE-VP",
+       "value": "PE-VP",
+       "unit": "text",
+       "evidence": "published_estimate",
+       "source": "S-Z-085",
+       "note": ""
+      },
+      {
+       "parameter": "displacement",
+       "as_published": null,
+       "value": 0.001998,
+       "unit": "m^3",
+       "evidence": "engineering_assumption",
+       "derived_from": "Moss 2016 prints '122 / 1,998' (cu in / cc); Roadster.Blog prints 1997 cc",
+       "source": "S-Z-007",
+       "note": ""
+      },
+      {
+       "parameter": "bore",
+       "as_published": "83.5 x",
+       "value": 0.0835,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-007",
+       "note": "First of the pair, mm."
+      },
+      {
+       "parameter": "stroke",
+       "as_published": "x 91.2 | Compression",
+       "value": 0.0912,
+       "unit": "m",
+       "evidence": "published_estimate",
+       "source": "S-Z-007",
+       "note": "Second of the pair, mm."
+      },
+      {
+       "parameter": "compression_ratio",
+       "as_published": "13:1",
+       "value": 13.0,
+       "unit": "none",
+       "evidence": "published_estimate",
+       "source": "S-Z-084",
+       "note": "Moss (read) prints '13:01'."
+      },
+      {
+       "parameter": "peak_power",
+       "as_published": "160 PS",
+       "value": 117679.8,
+       "unit": "W",
+       "evidence": "published_estimate",
+       "source": "S-Z-085",
+       "note": "Europe. US 155 hp at 6000 rpm. BBR's dyno (read): 160 bhp at 6300 rpm."
+      },
+      {
+       "parameter": "peak_power_rpm",
+       "as_published": "6000 RPM",
+       "value": 6000.0,
+       "unit": "rpm",
+       "evidence": "published_estimate",
+       "source": "S-Z-085",
+       "note": ""
+      },
+      {
+       "parameter": "peak_torque",
+       "as_published": "200 Nm",
+       "value": 200.0,
+       "unit": "N*m",
+       "evidence": "published_estimate",
+       "source": "S-Z-084",
+       "note": "Europe. US 148 lb-ft (201 N*m) (Moss, read)."
+      },
+      {
+       "parameter": "peak_torque_rpm",
+       "as_published": "4600 RPM",
+       "value": 4600.0,
+       "unit": "rpm",
+       "evidence": "published_estimate",
+       "source": "S-Z-084",
+       "note": ""
+      },
+      {
+       "parameter": "peak_torque_dyno",
+       "as_published": "153 lb.ft",
+       "value": 207.440154,
+       "unit": "N*m",
+       "evidence": "measured",
+       "source": "S-Z-019",
+       "note": "BBR's own dyno, standard car, at 4950 rpm; crank figure as BBR states it."
+      },
+      {
+       "parameter": "peak_power_dyno",
+       "as_published": "160bhp",
+       "value": 119311.97952,
+       "unit": "W",
+       "evidence": "measured",
+       "source": "S-Z-019",
+       "note": "BBR's own dyno, standard car, at 6300 rpm."
+      },
+      {
+       "parameter": "rev_limit",
+       "as_published": "6800 rpm",
+       "value": 6800.0,
+       "unit": "rpm",
+       "evidence": "published_estimate",
+       "source": "S-Z-007",
+       "note": "Redline. RR-006 agrees."
+      },
+      {
+       "parameter": "flywheel_mass",
+       "as_published": "15.4 lbs",
+       "value": 6.9853225,
+       "unit": "kg",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-012",
+       "note": "ND1, single-mass (page read)."
+      },
+      {
+       "parameter": "gear_ratios_6mt",
+       "as_published": "1st | 5.087 | 3.538 | 2nd | 2.991 | 2.06 | 3rd | 2.035 | 1.404 | 4th | 1.594 | 1 | 5th | 1.286 | 0.713 | 6th | 1 | 0.582",
+       "value": [
+        5.087,
+        2.991,
+        2.035,
+        1.594,
+        1.286,
+        1.0
+       ],
+       "unit": "table",
+       "evidence": "published_estimate",
+       "source": "S-Z-007",
+       "note": "6-speed manual (first of the two columns; the second is the automatic). RR-068 agrees."
+      },
+      {
+       "parameter": "final_drive",
+       "as_published": "2.866",
+       "value": 2.866,
+       "unit": "none",
+       "evidence": "published_estimate",
+       "source": "S-Z-089",
+       "note": "6-speed manual."
+      },
+      {
+       "parameter": "oil_capacity",
+       "as_published": "4.5 US qt",
+       "value": 0.004259,
+       "unit": "m^3",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-097",
+       "note": "Mazda's 2016 owner's manual (4.3 L). The text seen does not print the filter basis; the 2022 Moss page prints 4.5 qt with and 4.3 qt without filter (S-Z-008). Moss's 2016 page prints 4.3 qt without saying which (S-Z-007)."
+      },
+      {
+       "parameter": "coolant_capacity",
+       "as_published": "6.3 L",
+       "value": 0.0063,
+       "unit": "m^3",
+       "evidence": "published_estimate",
+       "source": "S-Z-007",
+       "note": "Manual."
+      },
+      {
+       "parameter": "wot_torque_curve",
+       "as_published": "1000 rpm: ND 105, NC 95; 1500: 122 vs 118; 2000: 138 vs 122; 2500: 139 vs 130; 3000: 141 vs 132",
+       "value": [
+        [
+         1000,
+         142.4
+        ],
+        [
+         1500,
+         165.4
+        ],
+        [
+         2000,
+         187.1
+        ],
+        [
+         2500,
+         188.5
+        ],
+        [
+         3000,
+         191.2
+        ],
+        [
+         3500,
+         200.7
+        ],
+        [
+         4000,
+         199.3
+        ],
+        [
+         4500,
+         200.7
+        ],
+        [
+         5000,
+         196.6
+        ],
+        [
+         5500,
+         191.2
+        ],
+        [
+         6000,
+         184.4
+        ],
+        [
+         6500,
+         160.0
+        ]
+       ],
+       "unit": "table",
+       "evidence": "published_estimate",
+       "source": "S-Z-078",
+       "note": "[rpm, N*m], lb-ft x 1.3558. Owners' reading of Mazda's printed US chart (155 hp engine), crank. Points from 3500 rpm are in the source's second quote. A second reading gives 135 at 2000, 149 at 3500, 150 at 4500, 146 at 5000, 139 at 5500 lb-ft. No 7000 rpm point (redline 6800)."
+      }
+     ],
+     "note": ""
+    },
+    {
+     "code": "ND-2.0-184",
+     "title": "2.0, 184 PS (from 2018)",
+     "values": [
+      {
+       "parameter": "mazda_engine_code",
+       "as_published": "PE-VP",
+       "value": "PE-VP",
+       "unit": "text",
+       "evidence": "published_estimate",
+       "source": "S-Z-085",
+       "note": "The repo's vehicle file (RR-005 row in nd2_road_club_6mt.json) calls the 2019 engine PE-VPS."
+      },
+      {
+       "parameter": "displacement",
+       "as_published": "1998 cc",
+       "value": 0.001998,
+       "unit": "m^3",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-088",
+       "note": ""
+      },
+      {
+       "parameter": "bore",
+       "as_published": "83.5 ×",
+       "value": 0.0835,
+       "unit": "m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-088",
+       "note": "First of the pair."
+      },
+      {
+       "parameter": "stroke",
+       "as_published": "× 91.2 mm",
+       "value": 0.0912,
+       "unit": "m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-088",
+       "note": "Second of the pair."
+      },
+      {
+       "parameter": "compression_ratio",
+       "as_published": "13:1",
+       "value": 13.0,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-088",
+       "note": ""
+      },
+      {
+       "parameter": "peak_power",
+       "as_published": "184PS",
+       "value": 135331.77,
+       "unit": "W",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-087",
+       "note": "UK. US 181 hp (RR-005)."
+      },
+      {
+       "parameter": "peak_power_rpm",
+       "as_published": "7000 rpm",
+       "value": 7000.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-088",
+       "note": ""
+      },
+      {
+       "parameter": "peak_torque",
+       "as_published": "205Nm",
+       "value": 205.0,
+       "unit": "N*m",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-087",
+       "note": "UK. US 151 lb-ft (RR-005)."
+      },
+      {
+       "parameter": "peak_torque_rpm",
+       "as_published": "4000 rpm",
+       "value": 4000.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-088",
+       "note": ""
+      },
+      {
+       "parameter": "rev_limit",
+       "as_published": "7500 rpm",
+       "value": 7500.0,
+       "unit": "rpm",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-088",
+       "note": "Redline. RR-006: raised from 6800."
+      },
+      {
+       "parameter": "flywheel_mass",
+       "as_published": "19.0 lbs",
+       "value": 8.61825503,
+       "unit": "kg",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-012",
+       "note": "ND2, DUAL-MASS (page read)."
+      },
+      {
+       "parameter": "gear_ratios_6mt",
+       "as_published": "1st | 5.087 | 3.538 | 2nd | 2.991 | 2.06 | 3rd | 2.035 | 1.404 | 4th | 1.594 | 1 | 5th | 1.286 | 0.713 | 6th | 1 | 0.582",
+       "value": [
+        5.087,
+        2.991,
+        2.035,
+        1.594,
+        1.286,
+        1.0
+       ],
+       "unit": "table",
+       "evidence": "published_estimate",
+       "source": "S-Z-008",
+       "note": "6-speed manual (first of the two columns). Same as RR-005/RR-068."
+      },
+      {
+       "parameter": "final_drive",
+       "as_published": "2.866",
+       "value": 2.866,
+       "unit": "none",
+       "evidence": "manufacturer_claim",
+       "source": "S-Z-088",
+       "note": "6-speed manual. Automatic 3.454, 3.583 from the 2022 page. ND3 (2024) diff details not checked."
+      },
+      {
+       "parameter": "oil_capacity",
+       "as_published": "4.5 quarts with filter replacement",
+       "value": 0.004259,
+       "unit": "m^3",
+       "evidence": "published_estimate",
+       "source": "S-Z-008",
+       "note": "With filter. Converted by hand."
+      },
+      {
+       "parameter": "coolant_capacity",
+       "as_published": "6.3 L",
+       "value": 0.0063,
+       "unit": "m^3",
+       "evidence": "published_estimate",
+       "source": "S-Z-008",
+       "note": "Manual."
+      }
+     ],
+     "note": ""
+    }
+   ],
+   "values": [
+    {
+     "parameter": "kerb_mass",
+     "as_published": "975 kg",
+     "value": 975.0,
+     "unit": "kg",
+     "evidence": "published_estimate",
+     "source": "S-Z-082",
+     "note": "1.5, Europe, WITHOUT driver; Roadster.Blog prints 1050 kg including a 75 kg driver, which agrees."
+    },
+    {
+     "parameter": "kerb_mass_2_0",
+     "as_published": "1000 kg",
+     "value": 1000.0,
+     "unit": "kg",
+     "evidence": "published_estimate",
+     "source": "S-Z-083",
+     "note": "2.0 160 PS, Europe, without driver; 1075 kg with a 75 kg driver."
+    },
+    {
+     "parameter": "kerb_mass_2_0_us",
+     "as_published": "2,348 | | Curb Weight",
+     "value": 1065.0,
+     "unit": "kg",
+     "evidence": "published_estimate",
+     "source": "S-Z-008",
+     "note": "US 2022 2.0 manual soft top, lb. RR-005: 2339 lb for the 2019 Club. ND1 2016: 2332 lb. Converted by hand."
+    },
+    {
+     "parameter": "front_weight_fraction",
+     "as_published": "52/48 MT",
+     "value": 0.52,
+     "unit": "none",
+     "evidence": "published_estimate",
+     "source": "S-Z-008",
+     "note": "US 2022 2.0 manual, as in RR-005; automatic 53/47. The 2016 page prints 53/47 without naming the gearbox (S-Z-007). Converted by hand."
+    },
+    {
+     "parameter": "wheelbase",
+     "as_published": "90.9 in",
+     "value": 2.30886,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-090",
+     "note": "= 2309 mm; Roadster.Blog prints 2310 mm."
+    },
+    {
+     "parameter": "track_front",
+     "as_published": "58.9 in",
+     "value": 1.49606,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-090",
+     "note": "= 1496 mm; RR-076 prints 1495 mm."
+    },
+    {
+     "parameter": "track_rear",
+     "as_published": "58.9/59.17 | Length",
+     "value": 1.5029,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-007",
+     "note": "Second figure, inches, = 1503 mm; RR-076 prints 1505 mm. Converted by hand."
+    },
+    {
+     "parameter": "spring_rate_front",
+     "as_published": "27 N/mm",
+     "value": 27000.0,
+     "unit": "N/m",
+     "evidence": "owner_report",
+     "source": "S-Z-043",
+     "note": "Owner citing Eibach's stock figures; Good-Win Racing gives 156 lb/in (27.3 N/mm) for all models. CONFLICT: CorkSport lists OEM 2.40 kg/mm = 23.5 N/mm (RR-123)."
+    },
+    {
+     "parameter": "spring_rate_rear",
+     "as_published": "14 N/mm",
+     "value": 14000.0,
+     "unit": "N/m",
+     "evidence": "owner_report",
+     "source": "S-Z-043",
+     "note": "Most models. CONFLICT: CorkSport 1.20 kg/mm = 11.8 N/mm (RR-123)."
+    },
+    {
+     "parameter": "spring_rate_rear_sport",
+     "as_published": null,
+     "value": 17513.0,
+     "unit": "N/m",
+     "evidence": "engineering_assumption",
+     "derived_from": "'Club model gets 100 rear', lb/in x 175.127",
+     "source": "S-Z-043",
+     "note": "US Club (Bilstein) cars. Not confirmed for UK Sport trims."
+    },
+    {
+     "parameter": "arb_diameter_front",
+     "as_published": "0.90×",
+     "value": 0.02286,
+     "unit": "m",
+     "evidence": "owner_report",
+     "source": "S-Z-094",
+     "note": "Hollow, 0.09 in wall (22.9 mm, 2.3 mm wall), vendor's measurement of a stock ND bar. Converted by hand."
+    },
+    {
+     "parameter": "arb_diameter_rear",
+     "as_published": "rear solid 0.44 in",
+     "value": 0.011176,
+     "unit": "m",
+     "evidence": "owner_report",
+     "source": "S-Z-094",
+     "note": "Solid, 11.2 mm, vendor's measurement; an owner also says 11 mm (the Fiat 124 has 14 mm)."
+    },
+    {
+     "parameter": "front_disc_thickness",
+     "as_published": "× 22 mm",
+     "value": 0.022,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-095",
+     "note": "2.0 cars, 280 mm disc, minimum 20 mm. 1.5 thickness not found."
+    },
+    {
+     "parameter": "rear_disc_thickness",
+     "as_published": "× 9.5 mm",
+     "value": 0.0095,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-095",
+     "note": "2.0 cars, minimum 7.5 mm."
+    },
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "280mm",
+     "value": 0.28,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-086",
+     "note": "2.0 cars, vented. RR-005 and Moss (read): 11 in. Converted by hand."
+    },
+    {
+     "parameter": "rear_disc_diameter",
+     "as_published": "280mm",
+     "value": 0.28,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-086",
+     "note": "2.0 cars, solid. RR-005: 11 in. Converted by hand."
+    },
+    {
+     "parameter": "front_disc_diameter_1_5",
+     "as_published": "258mm",
+     "value": 0.258,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-086",
+     "note": "1.5 cars, vented."
+    },
+    {
+     "parameter": "rear_disc_diameter_1_5",
+     "as_published": "255mm",
+     "value": 0.255,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-086",
+     "note": "1.5 cars, solid. Japanese RS and NR-A 1.5 have the larger set."
+    },
+    {
+     "parameter": "front_caliper_pistons",
+     "as_published": "single-piston calipers",
+     "value": 1,
+     "unit": "none",
+     "evidence": "published_estimate",
+     "source": "S-Z-007",
+     "note": "Sliding caliper; the Brembo option has four."
+    },
+    {
+     "parameter": "wheel_size",
+     "as_published": "16 x 6.5-in",
+     "value": "16 x 6.5",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-007",
+     "note": "1.5 and US Sport."
+    },
+    {
+     "parameter": "wheel_size_sport",
+     "as_published": "17 x 7 ET +45",
+     "value": "17 x 7",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-036",
+     "note": "UK 2.0 and Sport trims."
+    },
+    {
+     "parameter": "wheel_mass_sport",
+     "as_published": "17.8 lb.",
+     "value": 8.07394419,
+     "unit": "kg",
+     "evidence": "published_estimate",
+     "source": "S-Z-031",
+     "note": "2016 GT 17x7. Owner posts: 17.9 lb; BBS 17x7 16.1 lb (recollection); 16x6.5 14.3-14.5 lb."
+    },
+    {
+     "parameter": "wheel_bolt_pattern",
+     "as_published": "4x100 bolt pattern",
+     "value": "4x100",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-013",
+     "note": ""
+    },
+    {
+     "parameter": "wheel_centre_bore",
+     "as_published": "54.1mm",
+     "value": 0.0541,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-014",
+     "note": "Roadster.Blog agrees."
+    },
+    {
+     "parameter": "wheel_offset",
+     "as_published": "45mm",
+     "value": 0.045,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-031",
+     "note": "16 and 17-inch factory wheels; Roadster.Blog prints ET +45."
+    },
+    {
+     "parameter": "tyre_size",
+     "as_published": "P195/50 R16",
+     "value": "195/50 R16",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-007",
+     "note": "16-inch cars."
+    },
+    {
+     "parameter": "tyre_size_sport",
+     "as_published": "P205/45 R17",
+     "value": "205/45 R17",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-007",
+     "note": "17-inch cars."
+    },
+    {
+     "parameter": "steering_ratio",
+     "as_published": "15.5:1",
+     "value": 15.5,
+     "unit": "none",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-090",
+     "note": "Dual-pinion electric assistance. A search relayed 14.5 from a Mazda UK page; not used."
+    },
+    {
+     "parameter": "fuel_capacity",
+     "as_published": "45 litres",
+     "value": 0.045,
+     "unit": "m^3",
+     "evidence": "published_estimate",
+     "source": "S-Z-084",
+     "note": "RR-005: 11.89 US gal."
+    },
+    {
+     "parameter": "suspension_front",
+     "as_published": "double wishbone F",
+     "value": "double wishbone, aluminium",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-090",
+     "note": ""
+    },
+    {
+     "parameter": "suspension_rear",
+     "as_published": "Multi-link",
+     "value": "Multi-link",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-007",
+     "note": ""
+    },
+    {
+     "parameter": "camber_front",
+     "as_published": "front camber -0.12°",
+     "value": -0.12,
+     "unit": "deg",
+     "evidence": "owner_report",
+     "source": "S-Z-081",
+     "note": "Centre of a wide factory tolerance; depends on ride height (RR-072)."
+    },
+    {
+     "parameter": "camber_rear",
+     "as_published": "-0.95° and -1.15°",
+     "value": [
+      -0.95,
+      -1.15
+     ],
+     "unit": "deg",
+     "evidence": "owner_report",
+     "source": "S-Z-081",
+     "note": "Centre values; depends on ride height."
+    },
+    {
+     "parameter": "caster",
+     "as_published": "7°24′–8°18′",
+     "value": [
+      7.4,
+      8.3
+     ],
+     "unit": "deg",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-091",
+     "note": "Tolerance +/- 1 deg, by ride height. Converted by hand.",
+     "hand_checked": "7+24/60 = 7.40 deg, 8+18/60 = 8.30 deg"
+    },
+    {
+     "parameter": "toe_front",
+     "as_published": "total toe 1.6 ±",
+     "value": 0.0016,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-Z-091",
+     "note": "Total toe-in, mm, tolerance +/- 4 mm. Converted by hand."
+    },
+    {
+     "parameter": "diff_type",
+     "as_published": "Torque-sensing limited-slip differential (MT only)",
+     "value": "open, or torque-sensing LSD",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-Z-007",
+     "note": "UK 2.0 cars standard; UK 1.5 depends on trim (Sport has it). Open otherwise."
+    },
+    {
+     "parameter": "ride_height",
+     "as_published": "4.92/5.32 | Interior Dimensions",
+     "value": [
+      0.12497,
+      0.13513
+     ],
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-Z-007",
+     "note": "Minimum ground clearance laden, inches, 16-inch / 17-inch wheels. Not a wheel-arch height. Converted by hand."
+    }
+   ],
+   "differences": [
+    "The 1.5 has 258/255 mm discs, the 2.0 280/280 mm. [S-Z-086]",
+    "In 2018 the 2.0 went from 160 to 184 PS and from a 6800 to a 7500 rpm redline; the 1.5 went from 131 PS and 150 Nm to 132 PS and 152 Nm. [S-Z-087, S-Z-085, S-Z-007, S-Z-088]",
+    "The 2016-18 2.0 has a single-mass flywheel of 15.4 lb, the 2019-on car a dual-mass one of 19.0 lb; the parts are not interchangeable. [S-Z-012]",
+    "The manual gearbox ratios and the 2.866 final drive did not change; the automatic's final drive went from 3.454 to 3.583. [S-Z-007, S-Z-008]",
+    "UK 2.0 cars have a front strut brace, limited-slip differential and Bilstein dampers as standard. [S-Z-087]"
+   ],
+   "gaps": [
+    "drag coefficient: forum values 0.28 and 0.35 conflict, no Mazda figure; frontal area and lift not found",
+    "disc thickness of the 1.5's 258/255 mm discs not found",
+    "1.5: flywheel, clutch, spring rates and capacities not found separately",
+    "torsional stiffness: no figure",
+    "clutch diameter not found"
+   ]
+  }
+ }
+}

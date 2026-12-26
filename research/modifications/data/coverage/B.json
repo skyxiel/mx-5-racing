@@ -1,0 +1,244 @@
+{
+ "coverage": [
+  {
+   "topic": "clutches",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "clutches",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "clutches",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "clutches",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_flywheels",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_flywheels",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_flywheels",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_flywheels",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "short_shift_kits",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "short_shift_kits",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "short_shift_kits",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "short_shift_kits",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "gearbox_upgrades",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "gearbox_upgrades",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "gearbox_upgrades",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "gearbox_upgrades",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "close_ratio_gearboxes",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "close_ratio_gearboxes",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "close_ratio_gearboxes",
+   "generation": "NC",
+   "status": "none_found",
+   "note": "Searched Quaife, SPS, Mazda Motorsports, PPG, Tranzilla and general terms. SPS mentions NC dogboxes (445 and 485 Nm) but no ratios or product page were found."
+  },
+  {
+   "topic": "close_ratio_gearboxes",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "sequential_transmissions",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "sequential_transmissions",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "sequential_transmissions",
+   "generation": "NC",
+   "status": "none_found",
+   "note": "Searched Quaife, SADEV and SPS. Quaife has an MX-5 NC (L-series) engine package category, but no NC product, ratio or price could be seen."
+  },
+  {
+   "topic": "sequential_transmissions",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "individual_gear_ratios",
+   "generation": "NA",
+   "status": "none_found",
+   "note": "Searched for single gear pairs. The only ratio change found is the full Quaife set (filed under close_ratio_gearboxes); Mazda Motorsports gear pairs have no published ratios."
+  },
+  {
+   "topic": "individual_gear_ratios",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "individual_gear_ratios",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "individual_gear_ratios",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "final_drive_ratios",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "final_drive_ratios",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "final_drive_ratios",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "final_drive_ratios",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "limited_slip_differentials",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "limited_slip_differentials",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "limited_slip_differentials",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "limited_slip_differentials",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "driveshafts",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "driveshafts",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "driveshafts",
+   "generation": "NC",
+   "status": "none_found",
+   "note": "Searched Driveshaft Shop, Insane Shafts and general terms for NC half-shafts and propshafts. Nothing NC-specific with a rating or mass."
+  },
+  {
+   "topic": "driveshafts",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  }
+ ]
+}

@@ -1,0 +1,1811 @@
+{
+ "sources": [
+  {
+   "id": "S-F-001",
+   "title": "Flyin' Miata frame rails v2.0",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/fm-frame-rail-reinforcement-kit-v2-0",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 259.00",
+    "When we tested these on a 2002 - the stiffest Miata that Mazda ever made without additional bracing - we saw chassis stiffness improve by 17.5%.",
+    "Ground clearance is unaffected and the total added weight to the car is 13.5 lbs.",
+    "The rails and the fasteners are 14 gauge stainless steel to prevent corrosion.",
+    "No welding is required for installation although 24 holes need to be drilled in the car.",
+    "Fits all 1990-2000 cars as well as the 2001-02 cars without the Sport bracing.",
+    "Sport cars and 2003-05 Miatas can use the braces although one of the factory cross bars has to be removed.",
+    "the FM rails are the only ones compatible with the acclaimed butterfly brace upgrade"
+   ]
+  },
+  {
+   "id": "S-F-002",
+   "title": "Flyin' Miata butterfly brace v2.1 upgrade",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-butterfly-brace-v2-0-upgrade",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 449.00",
+    "The butterfly upgrade adds 19.5 lbs to the car, low and in the center of the car.",
+    "It is not compatible with the older frame rails.",
+    "It cannot be mounted to a car without a set of frame rails.",
+    "have to remove two cross braces in the center",
+    "Miatas with stock headers will likely need to cut the heat shielding off to prevent interference."
+   ]
+  },
+  {
+   "id": "S-F-003",
+   "title": "Flyin' Miata complete butterfly brace v2.1",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-butterfly-brace-v2-0",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 658.44",
+    "Total weight is 33 lbs, low and in the center of the car.",
+    "We tested Miatas in a variety of configurations, from a high mileage 1990 to a late NB with the full Sport bracing."
+   ]
+  },
+  {
+   "id": "S-F-004",
+   "title": "Flyin' Miata shock tower brace for 1990-05",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/fm-nanb-shock-tower-brace",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 259.00",
+    "While it's true that the shock towers don't see any cornering loads, they do carry all the vertical loads in the car",
+    "Mazda started adding shock tower braces to the sportiest Miatas in 1999 and still uses them today.",
+    "Not compatible with Honda K engines",
+    "while this will physically fit a Mazdaspeed Miata, it doesn't have provisions for the catch can (air/oil separator) or its plumbing",
+    "makes the whole front end more rigid"
+   ]
+  },
+  {
+   "id": "S-F-005",
+   "title": "Flyin' Miata Cannon rear subframe brace",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-cannon-rear-subframe-brace",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 159.00",
+    "It ties together both lower rear control arm mounting points, and triangulates them to the subframe to prevent any possibility of shifting under side loads.",
+    "Fits 1990-91 and 1999-05 Miatas, including the 2004-05 Mazdaspeed.",
+    "You can mount it on a 1992-97, but you'll have to cut off a bracket for the stock brace.",
+    "to prevent any possibility of shifting under side loads"
+   ]
+  },
+  {
+   "id": "S-F-006",
+   "title": "IL Motorsports rear lower performance bar for NC",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/rear-lower-brace-for-nc",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 279.00",
+    "the rear subframes on high-power NCs want to move around and crack",
+    "Aluminum construction with red powdercoat.",
+    "Fits all NCs."
+   ]
+  },
+  {
+   "id": "S-F-007",
+   "title": "IL Motorsports center X brace for NC",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/x-brace-for-nc",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 159.00",
+    "[meta description] IL Motorsports center X brace for NC",
+    "as a replacement for the weedy little factory one",
+    "Fits all manual and automatic transmission NCs."
+   ]
+  },
+  {
+   "id": "S-F-008",
+   "title": "IL Motorsports front lower performance bar for NC",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/front-lower-brace-for-nc",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 199.00",
+    "Fits all manual transmission NCs but not the automatics.",
+    "as a replacement for the factory one, to stiffen up the front end"
+   ]
+  },
+  {
+   "id": "S-F-009",
+   "title": "Stage 2 front sway bar mount reinforcement kit for ND",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/stage-2-front-sway-bar-mount-reinforcement-kit-for-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 319.00",
+    "ND Miatas can actually rip their sway bar mounts off the subframe under hard cornering with uprated sway bars.",
+    "The reinforcements weigh less than a pound and are an easy install.",
+    "Bolt-on installation with no welding.",
+    "Works with FM sway bars and bushings only."
+   ]
+  },
+  {
+   "id": "S-F-010",
+   "title": "Paco Motorsports Strong Arms",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/strong-arms",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 449.00",
+    "Clever design keeps the weight to a minimum - only 6 lbs per side.",
+    "Made of High Strength Low Alloy steel.",
+    "Fits NA and NB Miatas.",
+    "it should not adversely affect crumple zone performance"
+   ]
+  },
+  {
+   "id": "S-F-011",
+   "title": "Hard Dog Roll Bars Buyers Guide",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/miata-roll-bars",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Hard Core - 55 pounds (the M2 is a little lighter because of the harness tabs instead of harness bar).",
+    "Hard Bar Sport - 35-45 pounds depending on options (diagonal, harness bar)",
+    "The Sport is made of 1½ inch tubing while the Hard Core is made from 1¾ inch tubing.",
+    "The M1 is designed to work with a plastic rear window and has a standard harness bar.",
+    "the first two generations of the car 90-05 didn’t have any roll over protection from the factory"
+   ]
+  },
+  {
+   "id": "S-F-012",
+   "title": "Hard Dog Roll Bar FAQ",
+   "publisher": "Track Dog Racing",
+   "type": 2,
+   "url": "https://trackdogracing.com/rollbarfaq.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Hard Core 55 pounds (the M2 is a little lighter because of the harness tabs instead of harness bar)",
+    "Hard Bar Sport 35-45 pounds depending on options",
+    "The bar stiffens the chassis quite a bit."
+   ]
+  },
+  {
+   "id": "S-F-013",
+   "title": "M1 Hard Dog Hard Core roll bar",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/m1-hard-dog-hard-core",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 1,035.00",
+    "SCCA Solo I compliant",
+    "No clearance problems for the soft top.",
+    "Intended for NA models, although it will work for NB models IF",
+    "the latter is not SCCO Solo I compliant",
+    "\"price\" : 1035.0",
+    "\"price\" : 1255.0"
+   ]
+  },
+  {
+   "id": "S-F-014",
+   "title": "NC Hard Dog Sport roll bar, soft top cars",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/nc-hard-dog-sport-double-diagonal",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 1,210.00",
+    "two braces run backwards from the bar to the rear of the car",
+    "For 2006-15 Miatas with a soft top only.",
+    "Given the position of the rear braces, this bar may not be accepted by all track organizations.",
+    "cut apart your stock",
+    "For added strength and chassis rigidity"
+   ]
+  },
+  {
+   "id": "S-F-015",
+   "title": "ND Hard Dog Sport",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/20-19020",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 1,205.00",
+    "This bar meets NASA HPDE and SCCA Solo and Time Trials requirements when equipped with double diagonals.",
+    "backing plates that require six holes to be drilled in the chassis",
+    "Not compatible with the Retractable Fastback (RF).",
+    "\"price\" : 1345.0"
+   ]
+  },
+  {
+   "id": "S-F-016",
+   "title": "Sport M4 Roll Bars by Hard Dog",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/910-880-mcc-cp-sport-m4-roll-bars-by-hard-dog",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The aluminum factory cross brace and hoops are removed and replaced.",
+    "$810.00"
+   ]
+  },
+  {
+   "id": "S-F-017",
+   "title": "ND Hard Dog RF roll bar",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/rf-roll-bar",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 1,345.00",
+    "its retractable top isn't structural",
+    "with this bar installed, you can no longer drop the top",
+    "backing plates that require six holes to be drilled in the chassis"
+   ]
+  },
+  {
+   "id": "S-F-018",
+   "title": "Antigravity U1R lithium battery for NA/NB",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/antigravity-battery-u1r-lithium-na-nb-4",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 619.99",
+    "Save almost 17 lbs over the stock battery (stock is 24 lbs, this one is 7.4 lbs)",
+    "these are only drop-ins for NAs and NBs",
+    "a generic charger will damage the battery",
+    "These will technically fit NCs and NDs, but it's a physically smaller battery. The right size is a 51R, which we don't currently carry."
+   ]
+  },
+  {
+   "id": "S-F-019",
+   "title": "ND lithium battery and mount kit",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/25-020x0",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 589.00",
+    "Save about 22 lbs with the ATX20-RS battery over the stock setup - 22 lbs that's mounted relatively high and far forward (21 lbs for the ATX20-HD battery)",
+    "a generic charger will damage the battery"
+   ]
+  },
+  {
+   "id": "S-F-020",
+   "title": "Ultra Shield TDR Rally Sport Seat",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/TDR-RallySport.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "An NA cloth seat weighs over 29lbs.",
+    "| 15.8 lbs",
+    "| 5.4 lbs",
+    "*hardware was included in all measurements",
+    "From $629.00 to $659.00",
+    "Driver Side (90-05) (+ $99.00)"
+   ]
+  },
+  {
+   "id": "S-F-021",
+   "title": "Whiteline Strut Brace Mazda Mx-5 NA 89-05 / NB 90-05 (KSB602)",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/whiteline-strut-brace-mazda-mx-5-na-89-05",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "WhitelineSKU: KSB602",
+    "Sale price£137.85",
+    "Regular price£153.17",
+    "Inc VAT",
+    "Mazda Roadster I NA RWD Convertible 1989 - 1998",
+    "Mazda Roadster II 16V NB 1.6 16V RWD Convertible 1998 - 2005"
+   ]
+  },
+  {
+   "id": "S-F-022",
+   "title": "Ultra Racing Mazda MX5 (NC) Front Strut Brace",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/ultra-racing-mazda-mx5-nc-front-strut-brace-urtw4-786",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Ultra RacingSKU: TW4-786-1",
+    "Sale price£178.52",
+    "Inc VAT",
+    "Regular price£198.35"
+   ]
+  },
+  {
+   "id": "S-F-023",
+   "title": "Hardrace Rear Strut Brace, MX-5 NB",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/hardrace-rear-strut-brace-mazda-miata-mx-5-98-05-1pcs",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "HardraceSKU: HR-Q1250",
+    "Sale price£163.46",
+    "Inc VAT",
+    "It bolts to existing mounting points with no cutting or drilling.",
+    "MX-5 1.6 1998-2001",
+    "MX-5 1.8 1998-2005",
+    "Regular price£181.62"
+   ]
+  },
+  {
+   "id": "S-F-024",
+   "title": "Ultra Racing Mazda MX5 (NA/NB) Front Lower Brace",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/ultra-racing-mazda-mx5-na-nb-front-lower-brace",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Ultra RacingSKU: LA4-299-1",
+    "Sale price£125.77",
+    "Inc VAT",
+    "Regular price£139.74"
+   ]
+  },
+  {
+   "id": "S-F-025",
+   "title": "Ultra Racing Mazda MX5 (NC) Mid Lower Brace",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/ultra-racing-mazda-mx5-nc-mid-lower-brace",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Ultra RacingSKU: ML4-788-1",
+    "Sale price£125.77",
+    "Inc VAT",
+    "Regular price£139.74"
+   ]
+  },
+  {
+   "id": "S-F-026",
+   "title": "Hardrace Front Strut Brace, MX-5 ND right-hand drive",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/hardrace-front-strut-brace-1pcs-mazda-mx-5-nd-15-rhd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "HardraceSKU: HR-Q0682",
+    "Sale price£217.76",
+    "Inc VAT",
+    "It bolts to existing mounting points with no cutting or drilling.",
+    "Genuine part \"air cowl panel (N244-56-35X)\" is required for models without factory strut bar",
+    "MX-5 1.5 2015-Present",
+    "MX-5 2.0 2015-Present",
+    "Regular price£241.96"
+   ]
+  },
+  {
+   "id": "S-F-027",
+   "title": "Hardrace Front Subframe Brace, MX-5 ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/hardrace-front-subframe-brace-3pcs-mazda-miata-15-mx-5-nd-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "HardraceSKU: HR-Q0713",
+    "Sale price£199.76",
+    "Inc VAT",
+    "It bolts to existing mounting points with no cutting or drilling.",
+    "MX-5 1.5 2015-Present",
+    "MX-5 2.0 2015-Present",
+    "the suspension stays where it should",
+    "Regular price£221.95"
+   ]
+  },
+  {
+   "id": "S-F-028",
+   "title": "Hardrace Middle Lower Brace, MX-5 ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/hardrace-middle-lower-brace-2pcs-mazda-miata-15-mx-5-nd-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "HardraceSKU: HR-Q0715",
+    "Sale price£217.76",
+    "Inc VAT",
+    "It bolts to existing mounting points with no cutting or drilling.",
+    "MX-5 1.5 2015-Present",
+    "MX-5 2.0 2015-Present",
+    "Regular price£241.96"
+   ]
+  },
+  {
+   "id": "S-F-029",
+   "title": "PCI Racing Adjustable Seat Mount Mazda MX5 NC 06-15",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/pci-racing-adjustable-seat-mount-mazda-mx5-nc-06-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Pro Car InnovationsSKU: PCI-SM-06MX5-L-A1",
+    "Sale price£241.24",
+    "Inc VAT"
+   ]
+  },
+  {
+   "id": "S-F-030",
+   "title": "Tillett B6 Screamer Car Racing Seat",
+   "publisher": "ML Performance",
+   "type": 6,
+   "url": "https://www.mlperformance.co.uk/products/tillett-b6-screamer-car-racing-seat",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 1,312.79",
+    "Tax included. Shipping calculated at checkout.",
+    "Both cut and uncut models are FIA homologated to 8855-1999."
+   ]
+  },
+  {
+   "id": "S-F-031",
+   "title": "Whiteline Front Brace Strut Tower Alloy Adjustable - Roadster 89-97, Miata & MX5 89-05",
+   "publisher": "Kami Speed",
+   "type": 6,
+   "url": "https://www.kamispeed.com/products/whiteline-front-brace-strut-tower-alloy-adjustable-roadster-89-97-miata-mx5-89-05",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "6.6 lbs"
+   ],
+   "quote_note": "described as the packaged weight"
+  },
+  {
+   "id": "S-F-032",
+   "title": "MX-5 Aluminium Strut Brace With Brake Reducer",
+   "publisher": "I.L.Motorsport",
+   "type": 2,
+   "url": "https://www.ilmotorsport.de/en/mx-5-aluminium-strut-brace-with-brake-reducer-368",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Item weight: 1,4kg"
+   ]
+  },
+  {
+   "id": "S-F-033",
+   "title": "Aluminum Strut Brace Rear",
+   "publisher": "I.L.Motorsport",
+   "type": 2,
+   "url": "https://www.ilmotorsport.de/en/aluminum-strut-brace-rear-2819",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Mazda MX-5 MK1, MK2 & MK2.5 1989 - 2005 · Item weight: 1,7kg"
+   ]
+  },
+  {
+   "id": "S-F-034",
+   "title": "MX-5 Front Upper Strut Performance Bar",
+   "publisher": "I.L.Motorsport",
+   "type": 2,
+   "url": "https://www.ilmotorsport.de/en/mx-5-front-upper-strut-performance-bar-2856/1570",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Mazda MX-5 MK3 & MK3.5 2005 - 2015 · Item weight: 2,6kg"
+   ]
+  },
+  {
+   "id": "S-F-035",
+   "title": "MX-5 Bracket NC strut brace",
+   "publisher": "I.L.Motorsport",
+   "type": 2,
+   "url": "https://www.ilmotorsport.de/en/mx-5-bracket-nc-strut-brace-2718",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Mazda MX-5 MK3 and MK3,5 and 3,75 · Item weight: 2,5kg",
+    "For all cars that do not come with an upper strut bar in the engine bay, you will need this bracket / panel to get an aftermarket strut bar installed."
+   ]
+  },
+  {
+   "id": "S-F-036",
+   "title": "MX-5 Aluminium Front Upper Performance Strut Bar (MK4)",
+   "publisher": "I.L.Motorsport",
+   "type": 2,
+   "url": "https://www.ilmotorsport.de/en/shop/article/detail/6357",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Mazda MX5 MK4 2015 - & MK4 RF 2016 - · Item weight: 4kg"
+   ]
+  },
+  {
+   "id": "S-F-037",
+   "title": "MX-5 Aluminium Rear Performance Strut Bar (MK4)",
+   "publisher": "I.L.Motorsport",
+   "type": 2,
+   "url": "https://www.ilmotorsport.de/en/mx-5-aluminium-rear-performance-strut-bar-ilmotorsport-6122/2201",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Mazda MX5 MK4 2015 - · Item weight: 2kg"
+   ]
+  },
+  {
+   "id": "S-F-038",
+   "title": "MX-5 Rear Upper Strut Bar Red (MK3)",
+   "publisher": "I.L.Motorsport",
+   "type": 2,
+   "url": "https://www.ilmotorsport.de/en/mx-5-rear-upper-strut-bar-red-ilmotorsport-3865/1570",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "1,2kg"
+   ]
+  },
+  {
+   "id": "S-F-039",
+   "title": "MX-5 Rear Strut Bar Cusco (MK4)",
+   "publisher": "I.L.Motorsport",
+   "type": 6,
+   "url": "https://www.ilmotorsport.de/en/mx-5-rear-strut-bar-cusco-5938",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "2,3kg"
+   ]
+  },
+  {
+   "id": "S-F-040",
+   "title": "MX-5 Rear lower Performance Bar (MK3)",
+   "publisher": "I.L.Motorsport",
+   "type": 2,
+   "url": "https://www.ilmotorsport.de/en/mx-5-rear-lower-performance-bar-2853/1570",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Item weight: 3,5kg"
+   ]
+  },
+  {
+   "id": "S-F-041",
+   "title": "MX-5 Aluminium Lower Centre Performance X Brace (MK4)",
+   "publisher": "I.L.Motorsport",
+   "type": 2,
+   "url": "https://www.ilmotorsport.de/en/mx-5-aluminium-lower-centre-performance-x-brace-ilmotorsport-6356",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Item weight: 1,75kg"
+   ]
+  },
+  {
+   "id": "S-F-042",
+   "title": "MX-5 NC Chassis Braces (NC0-0962A)",
+   "publisher": "I.L.Motorsport",
+   "type": 2,
+   "url": "https://www.ilmotorsport.de/en/nc/tuningaccessory-suspension-steering-chassis-braces/l/1570",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "NC0-0962A",
+    "102,90 €"
+   ]
+  },
+  {
+   "id": "S-F-043",
+   "title": "ND Miata Strut Brace V2 Front Shock Tower 'X' Brace MX-5 2016-2023",
+   "publisher": "Fab9Tuning",
+   "type": 6,
+   "url": "https://fab9tuning.com/nd-miata-strut-brace-v2-front-shock-tower-x-brace-mx-5-2016-2023/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Just 4.3 pounds!",
+    "RoadsterSport V2 honeycomb aluminum shock tower brace: 4.3 lbs"
+   ]
+  },
+  {
+   "id": "S-F-044",
+   "title": "IL Motorsport Rear Superlight Brace Bar, MX5 Mk1/2/2.5",
+   "publisher": "MX5parts",
+   "type": 6,
+   "url": "https://www.mx5parts.co.uk/motorsport-rear-superlight-brace-mk1-25",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "From £162.96 (inc £27.16 VAT)"
+   ]
+  },
+  {
+   "id": "S-F-045",
+   "title": "Superlight Rear Upper Strut Brace - MX5 Mk4 (ND)",
+   "publisher": "MX5parts",
+   "type": 6,
+   "url": "https://www.mx5parts.co.uk/superlight-rear-upper-strut-brace-mk4",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "From £155.28 (inc £25.88 VAT)"
+   ]
+  },
+  {
+   "id": "S-F-046",
+   "title": "FM butterfly brace ver 2.0 (thread with the vendor's test description)",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=697193",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "29% in torsional rigidity on a late NB without factory bracing",
+    "11% improvement in torsional rigidity",
+    "1902.8 for the 2002 without factory bracing and 2090.4 with the full Sport bracing, a 9.9% improvement",
+    "particularly accurate, repeatable, and quantifiable"
+   ],
+   "quote_note": "Search excerpt; the split between this thread and other butterfly-brace threads (t=560621, t=729034) is not certain."
+  },
+  {
+   "id": "S-F-047",
+   "title": "Analysis and Validation of Miata Frame Rail Design",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=729034",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "by no means scientific",
+    "torsional stiffness by about 2% and longitudinal stiffness by about 5%",
+    "25.6% increase in chassis rigidity over an unbraced NB2"
+   ],
+   "quote_note": "Hobby finite element model, not a test. Which model gave which figure is not certain from the excerpt."
+  },
+  {
+   "id": "S-F-048",
+   "title": "The NA & NB Mazda Miata MX-5 and chassis rigidity",
+   "publisher": "Think the Thunk (enthusiast site)",
+   "type": 7,
+   "url": "https://sites.google.com/view/think-the-thunk/the-mazda-miata-mx-5-and-chassis-rigidity",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Mazda MX-5 (NA, 1990 – 1997) 4,881 nm/deg - 5,152 nm/deg (Unverified)",
+    "5,219 nm/deg - 6,367 nm/deg (Unverified)",
+    "a 13% boost in torsional rigidity and a 17% in bending rigidity with Flyin' Miata's frame rails"
+   ]
+  },
+  {
+   "id": "S-F-049",
+   "title": "Rigidity (Stiffness?) Compared to Other Verts.",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=135483",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The 1989/1990 Miata was 3600 ftlb per degree or 4880 Nm per degree."
+   ],
+   "quote_note": "Thread attribution not certain (t=135483, t=189795 or t=210628). No official source named."
+  },
+  {
+   "id": "S-F-050",
+   "title": "V8R Gen 2 frame rails install notes",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=772247",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "15 lb 10 oz for the rails, 18 lb 1 oz w/ hardware"
+   ]
+  },
+  {
+   "id": "S-F-051",
+   "title": "Cusco Front Power Brace for the Mazda Miata ND",
+   "publisher": "Kami Speed",
+   "type": 6,
+   "url": "https://www.kamispeed.com/products/cusco-front-power-brace-mazda-miata-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "2.8 kg / 6.15 lbs"
+   ]
+  },
+  {
+   "id": "S-F-052",
+   "title": "Cusco Center Floor Power Brace for the Mazda Miata ND",
+   "publisher": "Kami Speed",
+   "type": 6,
+   "url": "https://www.kamispeed.com/products/cusco-center-floor-power-brace-mazda-miata-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Weight: 4.8 kg / 10.6 lbs"
+   ]
+  },
+  {
+   "id": "S-F-053",
+   "title": "Cusco Rear Floor Power Brace for the Mazda Miata ND",
+   "publisher": "Kami Speed",
+   "type": 6,
+   "url": "https://www.kamispeed.com/products/cusco-rear-floor-power-brace-mazda-miata-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "3.2 kg / 7.05 lbs"
+   ]
+  },
+  {
+   "id": "S-F-054",
+   "title": "NA/NB front subframe brace 0000-04-5989",
+   "publisher": "Mazda Motorsports",
+   "type": 1,
+   "url": "https://www.mazdamotorsports.com/?p=12269",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "quantity two (2) subframe braces to brace one (1) front NA or NB subframe",
+    "0000-04-5989",
+    "$35.00",
+    "the only approved SCCA and NASA subframe brace for your NA/NB Spec Miata"
+   ]
+  },
+  {
+   "id": "S-F-055",
+   "title": "Mazda Motorsports Front Subframe Gussets NA/NB",
+   "publisher": "949 Racing",
+   "type": 6,
+   "url": "https://949racing.com/product/mazda-motorsports-front-subframe-gussets-na-nb/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "price is for a pair; one left, one right",
+    "$49.00"
+   ]
+  },
+  {
+   "id": "S-F-056",
+   "title": "Miata front subframe reinforcement",
+   "publisher": "COM Sports Car Club forum",
+   "type": 7,
+   "url": "https://forums.comscc.org/viewtopic.php?p=45661",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "12-gauge laser-cut steel reinforcements"
+   ]
+  },
+  {
+   "id": "S-F-057",
+   "title": "Karcepts ND Front Subframe Reinforcement Kit",
+   "publisher": "Karcepts (via reach.dog)",
+   "type": 2,
+   "url": "https://reach.dog/shop/karcepts/products/karcepts-nd-front-subframe-reinforcement-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "constructed of thin sheet metal (only 2mm thick)",
+    "$300"
+   ]
+  },
+  {
+   "id": "S-F-058",
+   "title": "Cybul MX5 NA/NB V Rollbar And Door Mounts",
+   "publisher": "GSM SportSeats4u",
+   "type": 6,
+   "url": "https://www.sportseats4u.co.uk/product/cybul-mx5-na-nb-v-rollbar-and-door-mounts/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "seamless E355 45x2.5 and 40x2 diameter tubes",
+    "£634.80 Incl. VAT",
+    "55 kg"
+   ]
+  },
+  {
+   "id": "S-F-059",
+   "title": "TR Lane X Shaped Roll Bar With Harness Bar, MX5 Mk1/2/2.5",
+   "publisher": "MX5parts",
+   "type": 6,
+   "url": "https://mx5parts.co.uk/lane-shaped-roll-with-harness-mk1-25-p-4740.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "From £359.95 (inc £59.99 VAT)"
+   ]
+  },
+  {
+   "id": "S-F-060",
+   "title": "Mazda MX5 TR Lane Standard GP Roll Bar",
+   "publisher": "MX5parts",
+   "type": 6,
+   "url": "https://www.mx5parts.co.uk/lane-standard-roll-mk1-25-15074",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Made from 45mm cold formed high grade carbon steel"
+   ]
+  },
+  {
+   "id": "S-F-061",
+   "title": "[NC] blackbird 6-point bar for NC",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=466395",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "59 Lbs",
+    "without the door bars it was 48 Lbs"
+   ],
+   "quote_note": "Search excerpt merges this thread with t=602629 and t=771629."
+  },
+  {
+   "id": "S-F-062",
+   "title": "NC roll bar weight questions",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=771629",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "21.1lbs"
+   ]
+  },
+  {
+   "id": "S-F-063",
+   "title": "Cybul MX5 NC Rollbar - PRHT Version",
+   "publisher": "GSM SportSeats4u",
+   "type": 6,
+   "url": "https://www.sportseats4u.co.uk/product/cybul-mx5-nc-rollbar-prht-version/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£790.80 Incl. VAT",
+    "55 kg"
+   ]
+  },
+  {
+   "id": "S-F-064",
+   "title": "Blackbird Fabworx - ND RZ Roll Bar Now Available!",
+   "publisher": "Blackbird Fabworx (on miata.net)",
+   "type": 2,
+   "url": "https://forum.miata.net/vb/showthread.php?t=589510",
+   "published": "about 2015",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "bar weighed in right under 39 Lbs. With powder coating and the backing plates which I did not weigh, it will probably come to ~41 Lbs.",
+    "the factory Aluminum hoops weigh in at just under 15 Lbs., meaning the actual weight gained by switching to the RZ is going to be about 26 Lbs."
+   ]
+  },
+  {
+   "id": "S-F-065",
+   "title": "Blackbird Fabworx - ND Roll Bars",
+   "publisher": "Blackbird Fabworx (on miata.net)",
+   "type": 2,
+   "url": "https://forum.miata.net/vb/archive/index.php/t-586025.html",
+   "published": "about 2015",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Weighed it with backing plates before I dropped it off at the powder coaters, came in at exactly 48 Lbs."
+   ]
+  },
+  {
+   "id": "S-F-066",
+   "title": "Can the ND work for me?",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=604556",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Above is basically what's removed if you install the 48 lb ND GT3 bar from Blackbird Fabworx. Add in the 41lb soft top and you have a net loss of about 13.3 lbs with the conversion.",
+    "20.3 lb"
+   ],
+   "quote_note": "Thread attribution not certain from the excerpt."
+  },
+  {
+   "id": "S-F-067",
+   "title": "Cybul MX5 ND Soft Top Rollbar - Track Version",
+   "publisher": "GSM SportSeats4u",
+   "type": 6,
+   "url": "https://www.sportseats4u.co.uk/product/cybul-mx5-nd-soft-top-rollbar-track-version/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "18.85KG",
+    "45×2.5 seamless E355 tubes, approved by FIA and NHRA for roll cage manufacturing",
+    "£922.80 Incl. VAT £769.00 Excl. VAT",
+    "over 45mm higher than the stock roll bar",
+    "requires cutting the side mounts in the car for installation",
+    "55 kg"
+   ]
+  },
+  {
+   "id": "S-F-068",
+   "title": "Safety Devices Mazda MX5 Mk1 Bolt-In Rear Roll Cage",
+   "publisher": "GSM SportSeats4u",
+   "type": 6,
+   "url": "https://www.sportseats4u.co.uk/product/safety-devices-mazda-mx5-roll-cage-2/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£376.26",
+    "60 kg"
+   ]
+  },
+  {
+   "id": "S-F-069",
+   "title": "Z030 6-point bolt-in roll cage, MX5 Mk1/Mk2",
+   "publisher": "Safety Devices",
+   "type": 2,
+   "url": "https://safetydevices.com/product/z030/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "NOT suitable for road use and the hood does NOT fit",
+    "for vehicles without interior trim"
+   ]
+  },
+  {
+   "id": "S-F-070",
+   "title": "Z029 6-point roll cage, MX5 Mk4 / ND",
+   "publisher": "Safety Devices",
+   "type": 2,
+   "url": "https://safetydevices.com/product/z029/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Motorsport UK Nationally Homologated when installation has been approved by Safety Devices",
+    "trim modification may be required for roll cage installation",
+    "Will not fit with a metal folding roof"
+   ]
+  },
+  {
+   "id": "S-F-071",
+   "title": "Custom Cages Mazda Roll Cages (2026)",
+   "publisher": "GSM SportSeats4u",
+   "type": 6,
+   "url": "https://www.sportseats4u.co.uk/custom-cages-mazda-roll-cages-2026/",
+   "published": "2026",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£1,818.30",
+    "£1,311",
+    "all are weld-in"
+   ]
+  },
+  {
+   "id": "S-F-072",
+   "title": "Mazda MX5 NC MK3 Multipoint T45 Roll Cage Kit",
+   "publisher": "Custom Cages",
+   "type": 2,
+   "url": "https://customcages.co.uk/products/mazda-mx5-mk-3-multipoint-t45-roll-cage-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "minimum tensile strength of 700 MPa",
+    "£1,595",
+    "MS UK and FIA compliance"
+   ]
+  },
+  {
+   "id": "S-F-073",
+   "title": "Total cage weight?",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=602629",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "starting at 100lbs and maxing out at almost 160lbs",
+    "70 linear feet"
+   ]
+  },
+  {
+   "id": "S-F-074",
+   "title": "How much does a roll cage weigh?",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=138772",
+   "published": "2005",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "1# per foot for 1.5\" x .120\" tubing",
+    "80-90lbs"
+   ]
+  },
+  {
+   "id": "S-F-075",
+   "title": "Dry Carbon OEM hood For Miata NA",
+   "publisher": "CarbonMiata",
+   "type": 2,
+   "url": "https://www.carbonmiata.com/shop/cm-hd3-na-dc-dry-carbon-oem-hood-for-miata-na-1315",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "around 2.5 KG (5.5 Pounds) against 9 Kg (19.5 Pounds) for the OEM one"
+   ]
+  },
+  {
+   "id": "S-F-076",
+   "title": "[NA] carbonfiber hood.. ANY weight savings at all?",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=411722",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "stock 17.5 lbs, fibreglass 16.5 lbs, carbon 14 lbs"
+   ]
+  },
+  {
+   "id": "S-F-077",
+   "title": "Dry Carbon OEM Hood For Miata NB",
+   "publisher": "CarbonMiata",
+   "type": 2,
+   "url": "https://www.carbonmiata.com/shop/cm-hd2-nb-dc-dry-carbon-oem-hood-for-miata-nb-2450",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "3.5 KG without the latch (7.5 Pounds)"
+   ]
+  },
+  {
+   "id": "S-F-078",
+   "title": "Vented Hood (AD9 Style) For Miata NC",
+   "publisher": "CarbonMiata",
+   "type": 2,
+   "url": "https://www.carbonmiata.com/shop/vented-hood-ad9-style-for-miata-nc-1560",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "CFRP version weighs around 7 KG (14 Pounds)",
+    "only 5 kg"
+   ]
+  },
+  {
+   "id": "S-F-079",
+   "title": "Carbon Fiber Styling Parts for Mazda Miata NA, NB, NC & ND",
+   "publisher": "TopMiata",
+   "type": 6,
+   "url": "https://www.topmiata.com/carbon-fiber-styling-parts-for-mazda-miata/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "weighing around 5 kg versus the 9 kg aluminum original"
+   ]
+  },
+  {
+   "id": "S-F-080",
+   "title": "Vented Hood For Miata ND",
+   "publisher": "CarbonMiata",
+   "type": 2,
+   "url": "https://www.carbonmiata.com/shop/vented-hood-for-miata-nd-1564",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "weighs around 9 KG (19.5 Pounds) which is around the same weight as the OEM one",
+    "only 6 kg"
+   ]
+  },
+  {
+   "id": "S-F-081",
+   "title": "Mazda MX5 Miata NB Mk2 vented bonnet",
+   "publisher": "Destroy or Die",
+   "type": 2,
+   "url": "https://destroyordie.com/products/mazda-mx5-miata-nb-mk2-vented-bonnet",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£530",
+    "made out of lightweight fibreglass"
+   ]
+  },
+  {
+   "id": "S-F-082",
+   "title": "Trunk with high ducktail for NA",
+   "publisher": "TopMiata",
+   "type": 6,
+   "url": "https://www.topmiata.com/product/carbonmiata-boot-lid-with-high-ducktail-for-na/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "it only weighs 4 kg KG (7.8 Pounds) against 7.2 Kg (15 Pounds) for the OEM one"
+   ]
+  },
+  {
+   "id": "S-F-083",
+   "title": "OEM Trunk For Miata NB",
+   "publisher": "CarbonMiata",
+   "type": 2,
+   "url": "https://www.carbonmiata.com/shop/oem-trunk-for-miata-nb-1314",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "3.3 KG (7 Pounds) against 7.5 Kg (16 Pounds) for the OEM one"
+   ]
+  },
+  {
+   "id": "S-F-084",
+   "title": "Trunk with ducktail (Soft top) For Miata NC",
+   "publisher": "CarbonMiata",
+   "type": 2,
+   "url": "https://www.carbonmiata.com/shop/trunk-with-ducktail-soft-top-for-miata-nc-1549",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "it only weighs 4.2 KG (9.5 Pounds)",
+    "7.2 kg"
+   ]
+  },
+  {
+   "id": "S-F-085",
+   "title": "Recessed Trunk (Soft Top Only) For Miata ND",
+   "publisher": "CarbonMiata",
+   "type": 2,
+   "url": "https://www.carbonmiata.com/shop/recessed-trunk-soft-top-only-for-miata-nd-1452",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "3.3 KG (7 Pounds)",
+    "$350.00 USD",
+    "OEM aluminum trunk"
+   ]
+  },
+  {
+   "id": "S-F-086",
+   "title": "ND component weights",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=587669",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "8.1 lbs Trunk (without hinges)",
+    "ND OEM battery 25 lbs",
+    "11.4kg (25.1lbs)"
+   ],
+   "quote_note": "The battery lines come from other ND threads in the same search result."
+  },
+  {
+   "id": "S-F-087",
+   "title": "2005 announcement of the all-new MX-5 (copy of the Mazda release)",
+   "publisher": "Mazda (seen through a search excerpt)",
+   "type": 1,
+   "url": "https://newsroom.mazda.com/en/publicity/release/2005/200502/050228.html",
+   "published": "2005-02",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "22 percent for flexural stiffness and 47 percent for torsional rigidity compared to the previous car"
+   ],
+   "quote_note": "Wording from an excerpt of a second copy; the same 22 % and 47 % are reported for this release."
+  },
+  {
+   "id": "S-F-088",
+   "title": "Mazda MX-5 (NB)",
+   "publisher": "Wikipedia",
+   "type": 7,
+   "url": "https://en.wikipedia.org/wiki/Mazda_MX-5_(NB)",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The body was strengthened, gaining 16% in bending rigidity and 22% in torsional rigidity."
+   ]
+  },
+  {
+   "id": "S-F-089",
+   "title": "Carbon fiber doors for Miata Mk1/NA",
+   "publisher": "CarbonMiata (on ClubRoadster.net)",
+   "type": 2,
+   "url": "https://www.clubroadster.net/vb_forum/115-carbonmiata/67800-carbonmiata-carbon-fiber-doors-miata-mk1-na.html",
+   "published": "2012",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "3 kg per door - 6.6 pounds",
+    "the stripped OEM metal door weighs around 24 kg - 50 pounds."
+   ]
+  },
+  {
+   "id": "S-F-090",
+   "title": "Complete Doors For Miata NB",
+   "publisher": "CarbonMiata",
+   "type": 2,
+   "url": "https://www.carbonmiata.com/shop/complete-doors-for-miata-nb-973",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "full carbon fiber outer skin and carbon fiber structure (around 3 kg per door - 6.6 pounds)",
+    "the OEM door weighs 22 kg/50 lbs and if stripped 15 kg/32 pounds",
+    "the aluminium bars are around 1 kg/piece"
+   ]
+  },
+  {
+   "id": "S-F-091",
+   "title": "CF Miata doors?",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=572525",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "fully stripped '91 door weighs 32+ lbs",
+    "zero side impact protection"
+   ],
+   "quote_note": "Second quote may be from a neighbouring thread (t=598496)."
+  },
+  {
+   "id": "S-F-092",
+   "title": "[NA] How much does a bare shell weigh? (roughly)",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=693004",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "bare door shells on the early NA weighed 32lbs",
+    "trimmed down to 11lbs"
+   ],
+   "quote_note": "Thread attribution not certain (t=598496 or t=572525)."
+  },
+  {
+   "id": "S-F-093",
+   "title": "Sitting in the Cheap Seats - STS2 (1992 Miata project)",
+   "publisher": "Grassroots Motorsports",
+   "type": 5,
+   "url": "https://grassrootsmotorsports.com/project-cars/1992-mazda-sts2-miata/sitting-in-the-cheap-seats-sts2/",
+   "published": "2006-05-31",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "the original Miata seats weighed 25 lbs each, plus 5 lbs each for the rails",
+    "saved 10 lbs on the driver's side and 15 on the passenger side"
+   ]
+  },
+  {
+   "id": "S-F-094",
+   "title": "Losing weight for the New Year (1992 STS2 Miata project)",
+   "publisher": "Grassroots Motorsports",
+   "type": 5,
+   "url": "https://grassrootsmotorsports.com/project-cars/1992-mazda-sts2-miata/losing-weight-for-the-new-year/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The original vented Miata batteries weigh 20 lbs. The maintance-free Mazda replacements like ours are 21 lbs., while our tiny Yuasa battery weighs in at only 4.5 lbs",
+    "net loss was 17 lbs"
+   ],
+   "quote_note": "Which instalment of the project carries the text is not certain."
+  },
+  {
+   "id": "S-F-095",
+   "title": "NB STR weight reduction?",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=485985",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "28.5 lbs"
+   ]
+  },
+  {
+   "id": "S-F-096",
+   "title": "B6 Screamer",
+   "publisher": "Tillett",
+   "type": 2,
+   "url": "https://www.tillett.co.uk/shop/exd-B6-screamer-grp.asp?id=839",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "5.8kg to 6.1kg",
+    "weight of seats can vary by 10%"
+   ]
+  },
+  {
+   "id": "S-F-097",
+   "title": "STR Weight Loss - NC MX-5",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=414645",
+   "published": "about 2011",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "58.29 lbs",
+    "stock battery at about 26 lbs",
+    "Braille battery with its mount at about 8 lbs",
+    "about 18 lbs"
+   ]
+  },
+  {
+   "id": "S-F-098",
+   "title": "What racing seats fit in a NC?",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=566486",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "28 pounds on the driver's side and 29 pounds on the passenger side",
+    "33 lbs"
+   ],
+   "quote_note": "The 33 lb stock seat (airbag removed, rails on) may be from t=330955."
+  },
+  {
+   "id": "S-F-099",
+   "title": "Recaro weight vs Leather seat",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=656289",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "41.0 lbs",
+    "Leather GT seat (specifically driver's seat): 36.4 lbs.",
+    "Cloth Club seat: 29.6 lbs.",
+    "37.8 lbs for ND2 heated Recaro passenger"
+   ]
+  },
+  {
+   "id": "S-F-100",
+   "title": "Odyssey Extreme Racing 25 battery PC680",
+   "publisher": "Merlin Motorsport",
+   "type": 6,
+   "url": "https://merlinmotorsport.co.uk/p/odyssey-extreme-racing-25-batteri-pc680-pc680",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£ 147.43 Inc. VAT @ 20%"
+   ]
+  },
+  {
+   "id": "S-F-101",
+   "title": "How do I lighten a Miata by 150lbs?",
+   "publisher": "Grassroots Motorsports forum",
+   "type": 7,
+   "url": "https://grassrootsmotorsports.com/forum/grm/how-do-i-lighten-a-miata-by-150lbs/164587/page2",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Miata battery is 26 lbs. Going to an Odyssey PC680 will save you 10 lbs."
+   ]
+  },
+  {
+   "id": "S-F-102",
+   "title": "Odyssey PC680 (ODS-AGM16L)",
+   "publisher": "Tayna",
+   "type": 6,
+   "url": "https://www.tayna.co.uk/jetski-batteries/odyssey/pc680/reviews/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "7 kg (15.4 lbs)"
+   ],
+   "quote_note": "Quoted from \"a UK retailer\" in the search result; Tayna or C Bradley Motorsport."
+  },
+  {
+   "id": "S-F-103",
+   "title": "ND ALL - LiPo4 Advanced Battery System",
+   "publisher": "Fab9Tuning",
+   "type": 2,
+   "url": "https://fab9tuning.com/nd1-nd2-lipo4-advanced-battery-system/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "3.73 lb"
+   ]
+  },
+  {
+   "id": "S-F-104",
+   "title": "Kill-off-gram Strategy: ND weight reduction mods",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=589321",
+   "published": "about 2015",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Battery: 10.55kg / 23.22lbs",
+    "0.85 kg (1.88lbs)"
+   ]
+  },
+  {
+   "id": "S-F-105",
+   "title": "NA parts weights",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=474753",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "32-33lbs",
+    "about 20 lbs",
+    "about 5.4 lbs",
+    "3.52lbs combined",
+    "4.9lbs"
+   ]
+  },
+  {
+   "id": "S-F-106",
+   "title": "Weight list of interior and power steering parts",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=455103",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "All carpets including sound dampening mats: 7,5 kg",
+    "door panels (together): 2,4 kg",
+    "3,6 kg",
+    "9.3 kg",
+    "39 kg"
+   ]
+  },
+  {
+   "id": "S-F-107",
+   "title": "NB manual steering rack p/n",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=448021",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "weighs 14.77 lbs",
+    "12.65 lbs without tie rod ends"
+   ],
+   "quote_note": "Two NB posts in one search result; thread attribution not certain."
+  },
+  {
+   "id": "S-F-108",
+   "title": "Stock sound deadening - how much it weights?",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?p=10901169",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "the entire carpet (with backing material) was 12.5 lbs, floor mats were 2.0 lbs"
+   ]
+  },
+  {
+   "id": "S-F-109",
+   "title": "[ND] glamcem's Track Build '17 Miata Club ST 6MT",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=659691",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "5.7 lb",
+    "about 30 lb"
+   ]
+  },
+  {
+   "id": "S-F-110",
+   "title": "Weight of AC system?",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/archive/index.php/t-144786.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "a hefty 31lbs!",
+    "AC: 35 - 40 lbs."
+   ],
+   "quote_note": "Two different owners; generation not stated in the excerpt."
+  },
+  {
+   "id": "S-F-111",
+   "title": "Hardtop FAQ",
+   "publisher": "Miata.net",
+   "type": 7,
+   "url": "https://miata.net/garage/hardtop",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "the top weighs between 40lbs and 50lbs, depending on model year",
+    "weighs 50.5lbs"
+   ]
+  },
+  {
+   "id": "S-F-112",
+   "title": "How much does a soft top weigh?",
+   "publisher": "MX-5 Miata Forum (miata.net)",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=185095",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "39 lbs",
+    "right at 58 pounds"
+   ],
+   "quote_note": "Two owners, possibly two threads (t=225750)."
+  },
+  {
+   "id": "S-F-113",
+   "title": "Common Regulations for Competitors: Safety (K), Yearbook 2021",
+   "publisher": "Motorsport UK",
+   "type": 5,
+   "url": "https://www.motorsportuk.org/wp-content/uploads/2020/12/2021-03-08-motorsport-uk-yearbook-2021-p165-208-common-regulations-competitors-safety-k.pdf",
+   "published": "2021",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Vehicles 470kg and over 45 x 2.5( 1.75in x 0.095in) or 50 x 2.0( 2.0in x 0.083in)",
+    "They must make an angle of at least 30° with the vertical",
+    "this modification does not permit the removal of the complete parts of upholstery or trim"
+   ],
+   "quote_note": "The tube sizes were seen in a later rules edition; check the current one."
+  },
+  {
+   "id": "S-F-114",
+   "title": "MX-5 Roadster ND Skyactiv Body",
+   "publisher": "Roadster.Blog",
+   "type": 7,
+   "url": "https://www.roadster.blog/2015/06/mx-5-nd-skyactiv-body.html",
+   "published": "2015-06",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Aluminum is used for the bonnet, front wings, front bumper reinforcement, chassis tunnel braces, differential casing, roll bar, rear bulkhead panel, bootlid, among others."
+   ]
+  }
+ ]
+}

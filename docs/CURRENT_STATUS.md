@@ -20,6 +20,13 @@
 - **Handling (Physics session):** static toe, steering geometry, diff types, handbrake (physics only: no button or key yet).
 - **Launcher:** `launcher/`.
 
+## Modification research (2026-12-26)
+- **Owner's order: research first, document second, validate third, implement last.** No modification code or parts are added until the owner approves the research. Game code is unchanged since week 1.
+- **Where:** `research/modifications/` (start with `README.md`, then `VALIDATION_REPORT.md`). All four generations, eight categories, every figure with a quoted source. Research only: the game does not read it.
+- **Build and check:** `python tools/research/build_mod_database.py`; `verify_quotes.py` compares quotes with the live pages.
+- **Waiting for the owner:** the findings about the current game in `VALIDATION_REPORT.md` section 5 (the garage turbo has the 160 PS engine's figures; road springs may be too soft), and which parts to build first.
+- A Mods screen was started and stopped before any code: plan in `research/modifications/notes/MODS_SCREEN_PLAN_PAUSED.md`.
+
 ## Owner decisions
 - No new roads, except two short links that join the cut-off pieces: Trail Link L001 (27 m dirt, about 14 %, opens the garage lane and 14 trails) and Round Pad Link L002 (80 m tarmac, about 10 %). All 173 roads can be driven to from the car park. Roads are 0.6 m wider and the finished surface is smoothed (`build_vale_pg.py`).
 - Free drive starts in the car park in the middle of the map.

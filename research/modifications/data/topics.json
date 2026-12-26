@@ -1,0 +1,164 @@
+{
+ "_note": "Topics from the owner's specification \u00a73. Overlaps are filed once: flywheels in B, brake ducts in D, exhaust mass in A, diff and gearbox coolers in H.",
+ "generations": {
+  "NA": "1989-1997",
+  "NB": "1998-2005",
+  "NC": "2005-2015",
+  "ND": "2015 onwards"
+ },
+ "categories": {
+  "A": {
+   "prefix": "ENG",
+   "title": "Engine",
+   "topics": [
+    "intake_systems",
+    "air_filters",
+    "intake_manifolds",
+    "throttle_bodies",
+    "individual_throttle_bodies",
+    "camshafts",
+    "valve_springs",
+    "cylinder_head_porting",
+    "compression_ratio",
+    "pistons",
+    "connecting_rods",
+    "crankshafts",
+    "engine_balancing",
+    "ecu_tuning",
+    "engine_management",
+    "rpm_limit",
+    "displacement_increase",
+    "turbochargers",
+    "superchargers",
+    "intercoolers",
+    "exhaust_manifolds",
+    "catalytic_converters",
+    "exhaust_systems"
+   ]
+  },
+  "B": {
+   "prefix": "DRV",
+   "title": "Transmission and drivetrain",
+   "topics": [
+    "clutches",
+    "lightweight_flywheels",
+    "short_shift_kits",
+    "gearbox_upgrades",
+    "close_ratio_gearboxes",
+    "sequential_transmissions",
+    "individual_gear_ratios",
+    "final_drive_ratios",
+    "limited_slip_differentials",
+    "driveshafts"
+   ]
+  },
+  "C": {
+   "prefix": "SUS",
+   "title": "Suspension and handling",
+   "topics": [
+    "lowering_springs",
+    "performance_dampers",
+    "coilovers",
+    "anti_roll_bars",
+    "adjustable_drop_links",
+    "polyurethane_bushes",
+    "solid_bushes",
+    "adjustable_control_arms",
+    "adjustable_top_mounts",
+    "camber_adjustment",
+    "caster_adjustment",
+    "toe_adjustment",
+    "roll_centre_correction",
+    "bump_steer_correction",
+    "ball_joints",
+    "geometry_packages"
+   ]
+  },
+  "D": {
+   "prefix": "BRK",
+   "title": "Braking",
+   "topics": [
+    "brake_pads",
+    "brake_discs",
+    "larger_brake_discs",
+    "big_brake_kits",
+    "brake_calipers",
+    "braided_lines",
+    "brake_fluid",
+    "master_cylinders",
+    "brake_ducts",
+    "brake_bias",
+    "abs_modifications"
+   ]
+  },
+  "E": {
+   "prefix": "WHT",
+   "title": "Wheels and tyres",
+   "topics": [
+    "lightweight_alloy_wheels",
+    "forged_wheels",
+    "wheel_width",
+    "wheel_diameter",
+    "wheel_offset",
+    "road_tyres",
+    "track_tyres",
+    "semi_slick_tyres",
+    "racing_slicks",
+    "wet_tyres",
+    "tyre_construction",
+    "tyre_sizing"
+   ]
+  },
+  "F": {
+   "prefix": "CHS",
+   "title": "Chassis and weight reduction",
+   "topics": [
+    "front_strut_braces",
+    "rear_strut_braces",
+    "frame_rail_braces",
+    "underbody_bracing",
+    "subframe_reinforcement",
+    "roll_bars",
+    "roll_cages",
+    "lightweight_bonnets",
+    "lightweight_boot_lids",
+    "lightweight_doors",
+    "lightweight_seats",
+    "lightweight_batteries",
+    "interior_removal"
+   ]
+  },
+  "G": {
+   "prefix": "AER",
+   "title": "Aerodynamics",
+   "topics": [
+    "front_splitters",
+    "front_lips",
+    "rear_spoilers",
+    "rear_wings",
+    "rear_diffusers",
+    "side_skirts",
+    "flat_underbody",
+    "bonnet_vents",
+    "complete_aero_kits"
+   ]
+  },
+  "H": {
+   "prefix": "COO",
+   "title": "Cooling and reliability",
+   "topics": [
+    "aluminium_radiators",
+    "cooling_fans",
+    "thermostats",
+    "oil_coolers",
+    "baffled_sumps",
+    "larger_sumps",
+    "oil_catch_cans",
+    "coolant_hoses",
+    "transmission_coolers",
+    "differential_coolers",
+    "coolant_reroute"
+   ]
+  }
+ }
+}

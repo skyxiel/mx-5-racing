@@ -1,6 +1,15 @@
 # Development log
 
 
+## 2026-12-26: modification research (no game code changed)
+- The owner's specification: research, document, validate, implement last. A Mods screen had been started that day; it was stopped before any code was written (plan kept in `research/modifications/notes/`).
+- `research/modifications/`: 622 modifications for the NA, NB, NC and ND from 982 sources, stock specifications of all four generations, and the six deliverables. `tools/research/` checks and builds them.
+- Checks: every published figure must be in a quote of its source; 2,364 quotes compared with the live pages, no mismatch; three independent reviews, 112 findings, all dealt with.
+- Learned: copying was reliable (1 wrong in 221 sampled figures), the text around the figures was not. Shared sentences pasted over a group of parts were the main source of errors.
+- Found in the current game: the garage turbo carries the figures of the 160 PS engine's kit. Not changed; see `VALIDATION_REPORT.md` section 5.
+- Not run: `dotnet test` and the game self-test after this work, because no game file changed (both matched the known results before it).
+
+
 ## 2026-12-25: week 1 alpha (v0.1.0-alpha)
 - World, car, reverse, wheel set-up and launcher: see `CURRENT_STATUS.md`.
 - Ride smoothing first broke `ValeSurfaceMatchesRoadDataOnRoadCentreLines` (median 0.033 m): the road files still listed the design heights. They now list the built surface.

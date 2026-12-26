@@ -1,0 +1,7052 @@
+{
+ "entries": [
+  {
+   "id": "CHS-001",
+   "name": "Whiteline KSB602 front strut brace (NA/NB)",
+   "category": "F",
+   "topic": "front_strut_braces",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "NA-1.6",
+    "NA-1.8",
+    "NB-1.6"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NA 1989-98 and NB 1.6 1998-2005 are listed. unconfirmed: NB 1.8 (not listed on the page)",
+    "source": "S-F-021"
+   },
+   "manufacturer": "Whiteline",
+   "product": "front strut tower brace, alloy, adjustable",
+   "part_number": "KSB602",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "packaged_mass",
+     "as_published": "6.6 lbs",
+     "value": 2.994,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-031",
+     "note": "shipping mass, so an upper bound for the part"
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£137.85",
+    "value": 137.85,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-F-021",
+    "note": "sale price; regular price £153.17. One brace"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolts to the damper towers (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, front, engine bay between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-021",
+    "S-F-031"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: packaged mass (Kami Speed). The pages read (Tegiwa) give fitment, size or price only.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "mass of the bare part not published"
+   ]
+  },
+  {
+   "id": "CHS-002",
+   "name": "Flyin' Miata shock tower brace (NA/NB)",
+   "category": "F",
+   "topic": "front_strut_braces",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "1990-2005. It physically fits the Mazdaspeed (NB-1.8-T), but has no provision for the catch can (air/oil separator) or its plumbing",
+    "source": "S-F-004"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "shock tower brace for 1990-05, stainless steel",
+   "part_number": "13-26050",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 259.00",
+     "value": "259 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-004",
+     "note": "US price from the page metadata, currency USD"
+    }
+   ],
+   "performance_effect": {
+    "text": "The maker says the towers see no cornering loads (double wishbones) but carry the vertical loads, and that the brace closes the open engine bay and makes the front end more rigid. No figure is given.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolts to the damper towers (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Does not fit with Honda K engines."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, front, engine bay between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-004"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "mass not published",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-003",
+   "name": "I.L.Motorsport aluminium strut brace with brake reducer (NA/NB)",
+   "category": "F",
+   "topic": "front_strut_braces",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-032"
+   },
+   "manufacturer": "I.L.Motorsport",
+   "product": "aluminium strut brace with brake reducer",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "1,4kg",
+     "value": "1,4kg",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-032",
+     "note": "catalogue item weight; decimal comma"
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 1.4,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "published item weight 1,4kg (decimal comma), taken as added mass with nothing removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolts to the damper towers (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "The master cylinder support would only change pedal feel (not modelled)."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, front, engine bay between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-032"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-004",
+   "name": "I.L.Motorsport front upper strut bar (NC)",
+   "category": "F",
+   "topic": "front_strut_braces",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-034"
+   },
+   "manufacturer": "I.L.Motorsport",
+   "product": "front upper strut performance bar",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "2,6kg",
+     "value": "2,6kg",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-034",
+     "note": "catalogue item weight; decimal comma"
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 2.6,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "published item weight 2,6kg (decimal comma), taken as added mass with nothing removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "Cars without a factory upper strut bar need the firewall bracket.",
+    "source": "S-F-035"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Firewall bracket (2,5kg) on cars without a factory strut bar",
+      "why": "the bar has no mounting point otherwise",
+      "basis": "source",
+      "source": "S-F-035"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, front, engine bay between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-034",
+    "S-F-035"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "UK price not found",
+    "adds a further 2.5 kg if the bracket is needed"
+   ]
+  },
+  {
+   "id": "CHS-005",
+   "name": "Ultra Racing front strut brace (NC)",
+   "category": "F",
+   "topic": "front_strut_braces",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-022"
+   },
+   "manufacturer": "Ultra Racing",
+   "product": "front strut brace URTW4-786",
+   "part_number": "TW4-786-1",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£178.52",
+    "value": 178.52,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-F-022",
+    "note": "sale price; regular price £198.35. One brace"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolts to the damper towers (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, front, engine bay between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-022"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "CHS-006",
+   "name": "Hardrace front strut brace, right-hand drive (ND)",
+   "category": "F",
+   "topic": "front_strut_braces",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "ND 1.5 and 2.0, soft top and RF, 2015 on, right-hand drive",
+    "source": "S-F-026"
+   },
+   "manufacturer": "Hardrace",
+   "product": "front strut brace, RHD",
+   "part_number": "HR-Q0682",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£217.76",
+    "value": 217.76,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-F-026",
+    "note": "sale price; regular price £241.96. Brace only, without the cowl panel some cars need"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "no cutting or drilling",
+    "source": "S-F-026"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Mazda air cowl panel N244-56-35X on cars without the factory strut brace",
+      "why": "the maker requires it for right-hand drive cars without the factory brace; it is not in the price",
+      "basis": "source",
+      "source": "S-F-026"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, front, engine bay between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-026"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "mass not published",
+    "price of the cowl panel N244-56-35X"
+   ]
+  },
+  {
+   "id": "CHS-007",
+   "name": "I.L.Motorsport front upper strut bar (ND)",
+   "category": "F",
+   "topic": "front_strut_braces",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-036"
+   },
+   "manufacturer": "I.L.Motorsport",
+   "product": "aluminium front upper performance strut bar",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "4kg",
+     "value": 4.0,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-036",
+     "note": "catalogue item weight"
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 4.0,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "published item weight 4kg, taken as added mass with nothing removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolts to the damper towers (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, front, engine bay between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-036"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass (I.L.Motorsport).",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-008",
+   "name": "RoadsterSport V2 front 'X' brace (ND)",
+   "category": "F",
+   "topic": "front_strut_braces",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-043"
+   },
+   "manufacturer": "Good-Win Racing (RoadsterSport)",
+   "product": "V2 honeycomb aluminium shock tower brace",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "4.3 lbs",
+     "value": 1.95,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-043",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "4.3 lbs",
+    "value": 1.95,
+    "unit": "kg",
+    "evidence": "manufacturer_claim",
+    "source": "S-F-043",
+    "note": "assumes no factory brace is removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolts to the damper towers (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, front, engine bay between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-043"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass, mass change (Fab9Tuning).",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "UK price not found",
+    "mass of the ND factory brace it may replace not found"
+   ]
+  },
+  {
+   "id": "CHS-009",
+   "name": "I.L.Motorsport rear strut brace (NA/NB)",
+   "category": "F",
+   "topic": "rear_strut_braces",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-033"
+   },
+   "manufacturer": "I.L.Motorsport",
+   "product": "aluminium strut brace, rear",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "1,7kg",
+     "value": "1,7kg",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-033",
+     "note": "catalogue item weight; decimal comma"
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 1.7,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "published item weight 1,7kg (decimal comma), taken as added mass with nothing removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolts to the damper towers (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, rear, between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-033"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "UK price not found for this part number"
+   ]
+  },
+  {
+   "id": "CHS-010",
+   "name": "I.L.Motorsport Superlight rear brace bar (NA/NB)",
+   "category": "F",
+   "topic": "rear_strut_braces",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-044"
+   },
+   "manufacturer": "I.L.Motorsport",
+   "product": "rear Superlight brace bar",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£162.96",
+    "value": 162.96,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12 (search excerpt, page date not known)",
+    "source": "S-F-044",
+    "note": "\"From\" price: the cheapest version, VAT included"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolts to the damper towers (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, rear, between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-044"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "CHS-011",
+   "name": "Hardrace rear strut brace (NB)",
+   "category": "F",
+   "topic": "rear_strut_braces",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.6",
+    "NB-1.8",
+    "NB-1.8-VVT"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NB 1.6 and 1.8, 1998-2005. unconfirmed: NB-1.8-T (not named)",
+    "source": "S-F-023"
+   },
+   "manufacturer": "Hardrace",
+   "product": "rear strut brace",
+   "part_number": "HR-Q1250",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£163.46",
+    "value": 163.46,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-F-023",
+    "note": "sale price; regular price £181.62. One brace"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "no cutting or drilling",
+    "source": "S-F-023"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, rear, between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-023"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "CHS-012",
+   "name": "I.L.Motorsport rear upper strut bar (NC)",
+   "category": "F",
+   "topic": "rear_strut_braces",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-038"
+   },
+   "manufacturer": "I.L.Motorsport",
+   "product": "rear upper strut bar",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "1,2kg",
+     "value": "1,2kg",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-038",
+     "note": "catalogue item weight; decimal comma"
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 1.2,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "published item weight 1,2kg (decimal comma), taken as added mass with nothing removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolts to the damper towers (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, rear, between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-038"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "current UK price not found (only 2015-2018 brochures)"
+   ]
+  },
+  {
+   "id": "CHS-013",
+   "name": "I.L.Motorsport rear strut bar (ND)",
+   "category": "F",
+   "topic": "rear_strut_braces",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-037"
+   },
+   "manufacturer": "I.L.Motorsport",
+   "product": "aluminium three-part rear performance strut bar",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "2kg",
+     "value": 2.0,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-037",
+     "note": "catalogue item weight"
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 2.0,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "published item weight 2kg, taken as added mass with nothing removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolts to the damper towers (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, rear, between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-037"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass (I.L.Motorsport).",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-014",
+   "name": "Cusco rear strut bar (ND)",
+   "category": "F",
+   "topic": "rear_strut_braces",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-039"
+   },
+   "manufacturer": "Cusco",
+   "product": "rear strut bar",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "2,3kg",
+     "value": "2,3kg",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-039",
+     "note": "catalogue item weight; decimal comma"
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 2.3,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "published item weight 2,3kg (decimal comma), taken as added mass with nothing removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolts to the damper towers (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, rear, between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-039"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-015",
+   "name": "I.L.Motorsport Superlight rear upper strut brace (ND)",
+   "category": "F",
+   "topic": "rear_strut_braces",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-045"
+   },
+   "manufacturer": "I.L.Motorsport",
+   "product": "Superlight rear upper strut brace",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£155.28",
+    "value": 155.28,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12 (search excerpt, page date not known)",
+    "source": "S-F-045",
+    "note": "\"From\" price: the cheapest version, VAT included"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolts to the damper towers (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, rear, between the damper towers (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-045"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "CHS-016",
+   "name": "Flyin' Miata frame rails v2.0 (NA/NB)",
+   "category": "F",
+   "topic": "frame_rail_braces",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-001"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "frame rails v2.0",
+   "part_number": "13-69011",
+   "stock_spec": [
+    {
+     "parameter": "chassis_torsional_stiffness",
+     "as_published": "4880 Nm per degree",
+     "value": 4880,
+     "unit": "N*m/deg",
+     "evidence": "owner_report",
+     "source": "S-F-049",
+     "note": "1989/1990 car; origin unknown. An enthusiast list gives 4,881-5,152 (NA) and 5,219-6,367 (NB), marked unverified by its author"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "added_mass",
+     "as_published": "13.5 lbs",
+     "value": 6.123,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-001",
+     "note": ""
+    },
+    {
+     "parameter": "material",
+     "as_published": "14 gauge stainless steel",
+     "value": "14 gauge stainless steel",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-001",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 259.00",
+     "value": "259 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-001",
+     "note": "US price from the page metadata, currency USD"
+    }
+   ],
+   "performance_effect": {
+    "text": "Stiffer floor rails and a little mass low in the car. How the vendor tested (forum excerpt): car on a lift, one corner bolted down, a loaded beam at the front, deflection turned into lb-ft per degree. It compares states of one car and gives no absolute stiffness; a forum member who advised on the brace doubted its accuracy and repeatability.",
+    "values": [
+     {
+      "parameter": "torsional_rigidity_gain_vendor_test",
+      "as_published": "17.5%",
+      "value": 17.5,
+      "unit": "%",
+      "evidence": "manufacturer_claim",
+      "source": "S-F-001",
+      "note": "2002 car without additional bracing; the page says \"chassis stiffness\", measured by the vendor"
+     },
+     {
+      "parameter": "torsional_rigidity_gain_simulated",
+      "as_published": "13%",
+      "value": 13,
+      "unit": "%",
+      "evidence": "published_estimate",
+      "source": "S-F-048",
+      "note": "third-party finite element model as reported by an enthusiast site; +17 % bending"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "13.5 lbs",
+    "value": 6.123,
+    "unit": "kg",
+    "evidence": "manufacturer_claim",
+    "source": "S-F-001",
+    "note": ""
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "24 holes to drill, no welding; 2001-02 Sport and 2003-05 cars lose one factory cross bar",
+    "source": "S-F-001"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Sound original frame rails",
+      "why": "the part slides over the rail and cannot replace a rusted one",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": [
+     {
+      "what": "Flyin' Miata butterfly brace upgrade",
+      "why": "the v2.0 rails are its mounting base",
+      "basis": "source",
+      "source": "S-F-001"
+     }
+    ]
+   },
+   "interactions": [
+    "Conflict: 17.5 % (vendor test), 13 % (simulation, enthusiast site), about 2 % (hobby simulation in a forum, possibly of the original rails only). Not averaged."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, near mid-car, under the floor (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-001",
+    "S-F-002",
+    "S-F-046",
+    "S-F-047",
+    "S-F-048",
+    "S-F-049"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: added mass, torsional rigidity gain vendor test, mass change (Flyin' Miata). Seen only in search results: torsional rigidity gain simulated (Think the Thunk (enthusiast site)). The stiffness gain is disputed between sources.",
+   "gaps": [
+    "no independent rig test",
+    "no absolute stiffness before and after published by the maker",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-017",
+   "name": "V8 Roadsters Gen 2 frame rails (NA/NB)",
+   "category": "F",
+   "topic": "frame_rail_braces",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "unknown",
+    "notes": "The text seen does not state the fitment; the thread is in an NA/NB context. unconfirmed: every NA and NB",
+    "source": null
+   },
+   "manufacturer": "V8 Roadsters",
+   "product": "Gen 2 frame rails",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "mass",
+     "as_published": "15 lb 10 oz for the rails, 18 lb 1 oz w/ hardware",
+     "value": "15 lb 10 oz for the rails, 18 lb 1 oz w/ hardware",
+     "unit": "text",
+     "evidence": "owner_report",
+     "source": "S-F-050",
+     "note": "one owner, postal scale"
+    }
+   ],
+   "performance_effect": {
+    "text": "Heavier than the Flyin' Miata rails; stiffness gain not published.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 8.19,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "owner-weighed 18 lb 1 oz with hardware = 18.0625 lb x 0.45359 kg"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Sound original frame rails",
+      "why": "the part sleeves the rail",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, near mid-car, under the floor (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-050"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "sheet thickness, price and stiffness gain not found",
+    "fitment not read"
+   ]
+  },
+  {
+   "id": "CHS-018",
+   "name": "Flyin' Miata butterfly brace upgrade (NA/NB)",
+   "category": "F",
+   "topic": "underbody_bracing",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-002"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "butterfly brace v2.1 upgrade (cross braces for the v2.0 rails)",
+   "part_number": "13-69016",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "added_mass",
+     "as_published": "19.5 lbs",
+     "value": 8.845,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-002",
+     "note": "upgrade only, without the rails"
+    },
+    {
+     "parameter": "complete_brace_mass",
+     "as_published": "33 lbs",
+     "value": 14.969,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-003",
+     "note": "with rails; agrees with 13.5 + 19.5"
+    },
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 449.00",
+     "value": "449 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-002",
+     "note": "US price from the page metadata, currency USD"
+    }
+   ],
+   "performance_effect": {
+    "text": "Cross braces join the two rails into a closed frame under the tunnel. How the vendor tested (forum excerpt): car on a lift, one corner bolted down, a loaded beam at the front, deflection turned into lb-ft per degree. It compares states of one car and gives no absolute stiffness; a forum member who advised on the brace doubted its accuracy and repeatability.",
+    "values": [
+     {
+      "parameter": "torsional_rigidity_gain_vendor_test",
+      "as_published": "29%",
+      "value": 29,
+      "unit": "%",
+      "evidence": "manufacturer_claim",
+      "source": "S-F-046",
+      "note": "rails plus butterfly, late NB without factory bracing; forum excerpt, not on the current product page"
+     },
+     {
+      "parameter": "torsional_rigidity_gain_vendor_test_braced",
+      "as_published": "11%",
+      "value": 11,
+      "unit": "%",
+      "evidence": "manufacturer_claim",
+      "source": "S-F-046",
+      "note": "in place of some factory bracing; forum excerpt"
+     },
+     {
+      "parameter": "torsional_rigidity_gain_simulated",
+      "as_published": "25.6%",
+      "value": 25.6,
+      "unit": "%",
+      "evidence": "published_estimate",
+      "source": "S-F-047",
+      "note": "hobby finite element model against an unbraced NB2"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "19.5 lbs",
+    "value": 8.845,
+    "unit": "kg",
+    "evidence": "manufacturer_claim",
+    "source": "S-F-002",
+    "note": ""
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "cars with the factory Sport bracing lose two centre cross braces; heat shield trimming with the stock exhaust header",
+    "source": "S-F-002"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Flyin' Miata v2.0 frame rails (13.5 lb)",
+      "why": "cannot be mounted without them; older rails do not fit",
+      "basis": "source",
+      "source": "S-F-002"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "On a car with the factory Sport bracing the gain is much smaller (11 %).",
+    "A search excerpt of an older version of the page gave 13 lb for the upgrade; the page read today says 19.5 lb, which is used."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, near mid-car, under the floor (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-002",
+    "S-F-003",
+    "S-F-001",
+    "S-F-046",
+    "S-F-047"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: added mass, complete brace mass, mass change (Flyin' Miata). Seen only in search results: torsional rigidity gain vendor test, torsional rigidity gain vendor test braced, torsional rigidity gain simulated (MX-5 Miata Forum (miata.net)). All stiffness gains come from forum posts.",
+   "gaps": [
+    "no independent rig test",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-019",
+   "name": "Paco Motorsports Strong Arms (NA/NB)",
+   "category": "F",
+   "topic": "underbody_bracing",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-010"
+   },
+   "manufacturer": "Paco Motorsports",
+   "product": "Strong Arms",
+   "part_number": "13-71011",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "mass_per_side",
+     "as_published": "6 lbs",
+     "value": 2.722,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-010",
+     "note": ""
+    },
+    {
+     "parameter": "material",
+     "as_published": "High Strength Low Alloy steel",
+     "value": "High Strength Low Alloy steel",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-010",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 449.00",
+     "value": "449 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-010",
+     "note": "US price from the page metadata, currency USD"
+    }
+   ],
+   "performance_effect": {
+    "text": "Braces the front frame horns that carry the engine and front suspension loads. No stiffness figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 5.44,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "6 lb per side x 2"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolt-on, sold in pairs",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low to mid height, front, along the frame horns (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-010"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: mass per side (Flyin' Miata).",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-020",
+   "name": "Ultra Racing front lower brace (NA/NB)",
+   "category": "F",
+   "topic": "underbody_bracing",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-024"
+   },
+   "manufacturer": "Ultra Racing",
+   "product": "front lower brace",
+   "part_number": "LA4-299-1",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£125.77",
+    "value": 125.77,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-F-024",
+    "note": "sale price; regular price £139.74. One brace"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, front, under the front subframe (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-024"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "CHS-021",
+   "name": "I.L.Motorsport lower centre X brace (NC)",
+   "category": "F",
+   "topic": "underbody_bracing",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "all NCs, manual and automatic gearbox",
+    "source": "S-F-007"
+   },
+   "manufacturer": "I.L.Motorsport",
+   "product": "aluminium lower centre performance X brace",
+   "part_number": "NC0-0962A",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_eur",
+     "as_published": "102,90 €",
+     "value": "102,90 €",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-042",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 159.00",
+     "value": "159 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-007",
+     "note": "US price from the page metadata, currency USD"
+    }
+   ],
+   "performance_effect": {
+    "text": "Replaces the factory centre brace, so the net mass change is unknown. The seller claims a big difference to the rigidity of the chassis and gives no figure; no measurement was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, near mid-car, under the floor (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-007",
+    "S-F-042"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "mass not published for the NC part",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-022",
+   "name": "I.L.Motorsport front lower bar (NC)",
+   "category": "F",
+   "topic": "underbody_bracing",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-008"
+   },
+   "manufacturer": "I.L.Motorsport",
+   "product": "front lower performance bar",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 199.00",
+     "value": "199 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-008",
+     "note": "US price from the page metadata, currency USD"
+    }
+   ],
+   "performance_effect": {
+    "text": "Replaces the factory front cross brace. No stiffness figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "manual gearbox cars only",
+    "source": "S-F-008"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, front, under the front subframe (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-008"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "mass not published",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-023",
+   "name": "Ultra Racing mid lower brace (NC)",
+   "category": "F",
+   "topic": "underbody_bracing",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-025"
+   },
+   "manufacturer": "Ultra Racing",
+   "product": "mid lower brace",
+   "part_number": "ML4-788-1",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£125.77",
+    "value": 125.77,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-F-025",
+    "note": "sale price; regular price £139.74. One brace"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, near mid-car, under the floor (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-025"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "CHS-024",
+   "name": "Hardrace middle lower brace (ND)",
+   "category": "F",
+   "topic": "underbody_bracing",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "ND 1.5 and 2.0, soft top and RF, 2015 on",
+    "source": "S-F-028"
+   },
+   "manufacturer": "Hardrace",
+   "product": "middle lower brace, 2 pieces",
+   "part_number": "HR-Q0715",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£217.76",
+    "value": 217.76,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-F-028",
+    "note": "sale price; regular price £241.96. Two-piece set"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "no cutting or drilling",
+    "source": "S-F-028"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, near mid-car, under the floor (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-028"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "CHS-025",
+   "name": "I.L.Motorsport lower centre X brace (ND)",
+   "category": "F",
+   "topic": "underbody_bracing",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-041"
+   },
+   "manufacturer": "I.L.Motorsport",
+   "product": "aluminium lower centre performance X brace",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "1,75kg",
+     "value": "1,75kg",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-041",
+     "note": "catalogue item weight; decimal comma"
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 1.75,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "published item weight 1,75kg (decimal comma), taken as added mass with nothing removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, near mid-car, under the floor (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-041"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-026",
+   "name": "Cusco front (lower arm) power brace (ND)",
+   "category": "F",
+   "topic": "underbody_bracing",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-1.5"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "Listed for the ND5RC, the 1.5 Japanese car. unconfirmed: the 2.0",
+    "source": "S-F-051"
+   },
+   "manufacturer": "Cusco",
+   "product": "front (lower arm) power brace",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "2.8 kg",
+     "value": 2.8,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-051",
+     "note": "catalogue item weight"
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 2.8,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "published item weight 2.8 kg, taken as added mass with nothing removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, front, under the front subframe (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-051"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass (Kami Speed).",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "UK price not found",
+    "fit on 2.0 and UK cars not confirmed"
+   ]
+  },
+  {
+   "id": "CHS-027",
+   "name": "Cusco centre floor power brace (ND)",
+   "category": "F",
+   "topic": "underbody_bracing",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-1.5"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "Listed for the ND5RC, the 1.5 Japanese car. unconfirmed: the 2.0",
+    "source": "S-F-052"
+   },
+   "manufacturer": "Cusco",
+   "product": "centre floor power brace",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "4.8 kg",
+     "value": 4.8,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-052",
+     "note": "catalogue item weight"
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 4.8,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "published item weight 4.8 kg, taken as added mass with nothing removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, near mid-car, under the floor (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-052"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass (Kami Speed).",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "UK price not found",
+    "fit on 2.0 and UK cars not confirmed"
+   ]
+  },
+  {
+   "id": "CHS-028",
+   "name": "Cusco rear floor power brace (ND)",
+   "category": "F",
+   "topic": "underbody_bracing",
+   "generations": [
+    "ND"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "The title says ND only. unconfirmed: which engines",
+    "source": "S-F-053"
+   },
+   "manufacturer": "Cusco",
+   "product": "rear floor power brace",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "3.2 kg",
+     "value": 3.2,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-053",
+     "note": "catalogue item weight"
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds mass and joins the body parts it bolts to. No measured body or handling gain was found for this part.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 3.2,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "published item weight 3.2 kg, taken as added mass with nothing removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, rear, under the rear floor (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-053"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass (Kami Speed).",
+   "gaps": [
+    "no measured stiffness gain found",
+    "no measured lap time or handling effect found",
+    "UK price not found",
+    "fit on 2.0 and UK cars not confirmed"
+   ]
+  },
+  {
+   "id": "CHS-029",
+   "name": "Mazda Motorsports front subframe gussets (NA/NB)",
+   "category": "F",
+   "topic": "subframe_reinforcement",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-054"
+   },
+   "manufacturer": "Mazda Motorsports",
+   "product": "front subframe brace, pair",
+   "part_number": "0000-04-5989",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "$35.00",
+     "value": 35,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-054",
+     "note": ""
+    },
+    {
+     "parameter": "material",
+     "as_published": "12-gauge laser-cut steel reinforcements",
+     "value": "12-gauge laser-cut steel reinforcements",
+     "unit": "text",
+     "evidence": "owner_report",
+     "source": "S-F-056",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Reinforces the front subframe. What it gains under load was not stated in the text seen, and no figure was found. The simulator has fixed mounts, so nothing changes in it.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "specialist",
+    "requirements": "weld-in",
+    "source": "S-F-056"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Welding to the subframe",
+      "why": "the plates are welded",
+      "basis": "source",
+      "source": "S-F-056"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Stated to be the only subframe brace approved for SCCA and NASA Spec Miata (US rules)."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:suspension.bush_compliance",
+     "change": "subframe flex would add compliance at the arm mounts; not modelled, no value available"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-054",
+    "S-F-055",
+    "S-F-056"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "mass not published",
+    "no stiffness figure",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-030",
+   "name": "Flyin' Miata Cannon rear subframe brace (NA/NB)",
+   "category": "F",
+   "topic": "subframe_reinforcement",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "1990-91 and 1999-05 directly; 1992-97 only after cutting off a bracket.",
+    "source": "S-F-005"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "Cannon rear subframe brace",
+   "part_number": "13-69000",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 159.00",
+     "value": "159 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-005",
+     "note": "US price from the page metadata, currency USD"
+    }
+   ],
+   "performance_effect": {
+    "text": "Ties both lower rear control arm mounts together and to the subframe; the maker says this prevents any shifting under side loads. No figure is given. The simulator has fixed mounts, so nothing changes in it.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "1992-97: cut off the bracket of the stock brace",
+    "source": "S-F-005"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:suspension.bush_compliance",
+     "change": "subframe flex would add compliance at the arm mounts; not modelled, no value available"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, rear, on the subframe (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-005"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "mass not published",
+    "no stiffness figure",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-031",
+   "name": "I.L.Motorsport rear lower brace (NC)",
+   "category": "F",
+   "topic": "subframe_reinforcement",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-006"
+   },
+   "manufacturer": "I.L.Motorsport",
+   "product": "rear lower performance bar",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "3,5kg",
+     "value": "3,5kg",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-040",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 279.00",
+     "value": "279 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-006",
+     "note": "US price from the page metadata, currency USD"
+    }
+   ],
+   "performance_effect": {
+    "text": "Offered against rear subframes that \"want to move around and crack\" on high-power NCs. No figure is given. The simulator has fixed mounts, so nothing changes in it.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 3.5,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "published item weight 3,5kg (decimal comma), taken as added mass"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:suspension.bush_compliance",
+     "change": "subframe flex would add compliance at the arm mounts; not modelled, no value available"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, rear, on the subframe (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-006",
+    "S-F-040"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Seller's page read; the mass is an excerpt from the maker's shop. That both listings are one part is likely but not confirmed.",
+   "gaps": [
+    "no stiffness figure",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-032",
+   "name": "Flyin' Miata Stage 2 front anti-roll bar mount reinforcement (ND)",
+   "category": "F",
+   "topic": "subframe_reinforcement",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-009"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "Stage 2 front sway bar mount reinforcement kit",
+   "part_number": "13-39021",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "mass",
+     "as_published": "less than a pound",
+     "value": "less than a pound",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-009",
+     "note": "the reinforcements, without the brackets"
+    },
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 319.00",
+     "value": "319 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-009",
+     "note": "US price from the page metadata, currency USD"
+    }
+   ],
+   "performance_effect": {
+    "text": "Stops the anti-roll bar mounts tearing off the thin subframe with stiffer bars.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-on, no welding",
+    "source": "S-F-009"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Matters when the front anti-roll bar is upgraded (category C).",
+    "Works only with Flyin' Miata bars and bushes."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:suspension.bush_compliance",
+     "change": "subframe flex would add compliance at the arm mounts; not modelled, no value available"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-009",
+    "S-F-057"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "exact mass not published",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-033",
+   "name": "Hardrace front subframe brace (ND)",
+   "category": "F",
+   "topic": "subframe_reinforcement",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "ND 1.5 and 2.0, soft top and RF, 2015 on",
+    "source": "S-F-027"
+   },
+   "manufacturer": "Hardrace",
+   "product": "front subframe brace, 3 pieces",
+   "part_number": "HR-Q0713",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Ties the front subframe to the chassis; the seller says the suspension then \"stays where it should\". No figure is given. The simulator has fixed mounts, so nothing changes in it.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£199.76",
+    "value": 199.76,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-F-027",
+    "note": "sale price; regular price £221.95. Three-piece set"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "no cutting or drilling",
+    "source": "S-F-027"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:suspension.bush_compliance",
+     "change": "subframe flex would add compliance at the arm mounts; not modelled, no value available"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, front, under the front subframe (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-027"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "mass not published",
+    "no stiffness figure"
+   ]
+  },
+  {
+   "id": "CHS-034",
+   "name": "Karcepts ND front subframe reinforcement",
+   "category": "F",
+   "topic": "subframe_reinforcement",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-057"
+   },
+   "manufacturer": "Karcepts",
+   "product": "ND front subframe reinforcement kit, billet inserts",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "subframe_sheet_thickness",
+     "as_published": "2mm",
+     "value": 0.002,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-057",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "$300",
+     "value": 300,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-057",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Spreads the anti-roll bar load into the thin subframe.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:suspension.bush_compliance",
+     "change": "subframe flex would add compliance at the arm mounts; not modelled, no value available"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-057"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "mass not published",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-035",
+   "name": "Hard Dog M1 Hard Core roll bar (NA/NB)",
+   "category": "F",
+   "topic": "roll_bars",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "Made for the NA; on the NB only with a plastic window or without a soft top.",
+    "source": "S-F-013"
+   },
+   "manufacturer": "Hard Dog Fabrication",
+   "product": "M1 Hard Core",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "55 pounds",
+     "value": 24.948,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-012",
+     "note": "approximate"
+    },
+    {
+     "parameter": "tube_diameter",
+     "as_published": "1¾ inch tubing",
+     "value": "1¾ inch tubing",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-011",
+     "note": "wall 0.120 in on the Flyin' Miata page"
+    },
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 1,035.00",
+     "value": "1035 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-013",
+     "note": "cheapest version, without diagonals, which the page calls \"not\" Solo I compliant; other versions cost $1,105 to $1,255. US price from the page metadata"
+    }
+   ],
+   "performance_effect": {
+    "text": "Occupant protection first. Adds mass high and behind the centre of gravity: raises the CG a little and moves weight rearwards. A seller says it stiffens the chassis \"quite a bit\"; no measurement was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "55 pounds",
+    "value": 24.948,
+    "unit": "kg",
+    "evidence": "manufacturer_claim",
+    "source": "S-F-012",
+    "note": "approximate; removed trim not counted"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-in with backing plates (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Padding where a helmet can touch the bar",
+      "why": "bare tube injures an occupant without it",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, just behind the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-012",
+    "S-F-011",
+    "S-F-013"
+   ],
+   "confidence": "high",
+   "confidence_reason": "Maker's page and a second seller read, same mass.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-036",
+   "name": "Hard Dog Sport roll bar (NA/NB)",
+   "category": "F",
+   "topic": "roll_bars",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-011"
+   },
+   "manufacturer": "Hard Dog Fabrication",
+   "product": "Sport (M1, M2)",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "35-45 pounds",
+     "value": [
+      15.876,
+      20.412
+     ],
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-012",
+     "note": "depends on diagonal and harness bar"
+    },
+    {
+     "parameter": "tube_diameter",
+     "as_published": "1½ inch tubing",
+     "value": "1½ inch tubing",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-011",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Occupant protection first. Adds mass high and behind the centre of gravity: raises the CG a little and moves weight rearwards. A seller says it stiffens the chassis \"quite a bit\"; no measurement was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "35-45 pounds",
+    "value": [
+     15.876,
+     20.412
+    ],
+    "unit": "kg",
+    "evidence": "manufacturer_claim",
+    "source": "S-F-012",
+    "note": "approximate; removed trim not counted"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-in with backing plates (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Padding where a helmet can touch the bar",
+      "why": "bare tube injures an occupant without it",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, just behind the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-012",
+    "S-F-011"
+   ],
+   "confidence": "high",
+   "confidence_reason": "Maker's page and a second seller read, same mass range.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-037",
+   "name": "TR Lane X-shaped roll bar with harness bar (NA/NB)",
+   "category": "F",
+   "topic": "roll_bars",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-059"
+   },
+   "manufacturer": "TR Lane",
+   "product": "X-shaped roll bar with harness bar",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "tube_standard_GP_bar",
+     "as_published": "45mm cold formed high grade carbon steel",
+     "value": "45mm cold formed high grade carbon steel",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-060",
+     "note": "stated for the standard GP bar of the same range"
+    }
+   ],
+   "performance_effect": {
+    "text": "Occupant protection first. Adds mass high and behind the centre of gravity: raises the CG a little and moves weight rearwards. No measured stiffness gain was found. The mass is not published.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£359.95",
+    "value": 359.95,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12 (search excerpt, page date not known)",
+    "source": "S-F-059",
+    "note": "\"From\" price: the cheapest version, VAT included"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-in with backing plates (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Padding where a helmet can touch the bar",
+      "why": "bare tube injures an occupant without it",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "A forum thread questions the back-stay angle of this maker's bars for strict scrutineering; Motorsport UK asks at least 30° from the vertical. Not confirmed either way."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, just behind the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-059",
+    "S-F-060"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "mass not published",
+    "approval for competition not confirmed"
+   ]
+  },
+  {
+   "id": "CHS-038",
+   "name": "Cybul V roll bar with door mounts (NA/NB)",
+   "category": "F",
+   "topic": "roll_bars",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-058"
+   },
+   "manufacturer": "Cybul",
+   "product": "V rollbar and door mounts",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "tube",
+     "as_published": "seamless E355 45x2.5 and 40x2 diameter tubes",
+     "value": "seamless E355 45x2.5 and 40x2 diameter tubes",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-058",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Occupant protection first. Adds mass high and behind the centre of gravity: raises the CG a little and moves weight rearwards. No measured stiffness gain was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£634.80",
+    "value": 634.8,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12 (search excerpt, page date not known)",
+    "source": "S-F-058",
+    "note": "bar with door mounts, VAT included"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-in with backing plates (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Padding where a helmet can touch the bar",
+      "why": "bare tube injures an occupant without it",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, just behind the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-058"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "the listing says 55 kg, the same for every Cybul bar, so it looks like a shipping or template value and is not used"
+   ]
+  },
+  {
+   "id": "CHS-039",
+   "name": "Hard Dog Sport roll bar, soft top (NC)",
+   "category": "F",
+   "topic": "roll_bars",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-014"
+   },
+   "manufacturer": "Hard Dog Fabrication",
+   "product": "NC Sport",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 1,210.00",
+     "value": "1210 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-014",
+     "note": "US price from the page metadata, currency USD"
+    }
+   ],
+   "performance_effect": {
+    "text": "Occupant protection first. Adds mass high and behind the centre of gravity: raises the CG a little and moves weight rearwards. The seller says its rear braces add chassis rigidity; no measurement was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "the factory hoops are cut apart and partly reused unless the harness bar is ordered",
+    "source": "S-F-014"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Padding where a helmet can touch the bar",
+      "why": "bare tube injures an occupant without it",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "The rear braces mean that not every track organiser accepts it."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, just behind the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-014"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "mass not published",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-040",
+   "name": "Blackbird Fabworx 6-point bar (NC)",
+   "category": "F",
+   "topic": "roll_bars",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "",
+    "source": "S-F-061"
+   },
+   "manufacturer": "Blackbird Fabworx",
+   "product": "6-point bar",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "factory_roll_hoop_mass",
+     "as_published": "21.1lbs",
+     "value": 9.571,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-062",
+     "note": "without plastics"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "59 Lbs",
+     "value": 26.762,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-061",
+     "note": "with door bars"
+    },
+    {
+     "parameter": "part_mass_without_door_bars",
+     "as_published": "48 Lbs",
+     "value": 21.772,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-061",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Occupant protection first. Adds mass high and behind the centre of gravity: raises the CG a little and moves weight rearwards. No measured stiffness gain was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 17.19,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "59 lb bar (owner) minus 21.1 lb factory hoop (another owner); assumes the hoop is removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-in with backing plates (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Padding where a helmet can touch the bar",
+      "why": "bare tube injures an occupant without it",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, just behind the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-061",
+    "S-F-062"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Owner figures from one forum.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "UK price not found",
+    "that the factory hoop comes out is assumed"
+   ]
+  },
+  {
+   "id": "CHS-041",
+   "name": "Cybul roll bar, folding hardtop version (NC)",
+   "category": "F",
+   "topic": "roll_bars",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-063"
+   },
+   "manufacturer": "Cybul",
+   "product": "NC rollbar, PRHT version",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Occupant protection first. Adds mass high and behind the centre of gravity: raises the CG a little and moves weight rearwards. No measured stiffness gain was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£790.80",
+    "value": 790.8,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12 (search excerpt, page date not known)",
+    "source": "S-F-063",
+    "note": "one bar, VAT included"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-in with backing plates (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Padding where a helmet can touch the bar",
+      "why": "bare tube injures an occupant without it",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, just behind the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-063"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "mass: the 55 kg in the listing is a shared value for all Cybul bars and is not used"
+   ]
+  },
+  {
+   "id": "CHS-042",
+   "name": "Hard Dog M4 Sport roll bar (ND soft top)",
+   "category": "F",
+   "topic": "roll_bars",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "Not for the RF.",
+    "source": "S-F-015"
+   },
+   "manufacturer": "Hard Dog Fabrication",
+   "product": "M4 Sport",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 1,205.00",
+     "value": "1205 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-015",
+     "note": "version without double diagonals. US price from the page metadata"
+    },
+    {
+     "parameter": "price_usd_double_diagonals",
+     "as_published": "1345.0",
+     "value": 1345.0,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-015",
+     "note": "version with double diagonals, which the seller names as the condition for NASA HPDE and SCCA events; from the product data of the page"
+    }
+   ],
+   "performance_effect": {
+    "text": "Occupant protection first. Adds mass high and behind the centre of gravity: raises the CG a little and moves weight rearwards. No measured stiffness gain was found. The aluminium factory hoops and cross brace come out.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "six holes in the body; factory hoops and cross brace removed",
+    "source": "S-F-015"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Removal of the factory hoops and cross brace",
+      "why": "the bar uses their mounting points",
+      "basis": "source",
+      "source": "S-F-016"
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Padding where a helmet can touch the bar",
+      "why": "bare tube injures an occupant without it",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "Double diagonals",
+      "why": "needed for NASA HPDE and SCCA time trial rules (US)",
+      "basis": "source",
+      "source": "S-F-015"
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, just behind the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-015",
+    "S-F-016"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata, Moss Miata.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "mass not published",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-043",
+   "name": "Hard Dog RF roll bar (ND RF)",
+   "category": "F",
+   "topic": "roll_bars",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "RF only.",
+    "source": "S-F-017"
+   },
+   "manufacturer": "Hard Dog Fabrication",
+   "product": "RF roll bar",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 1,345.00",
+     "value": "1345 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-017",
+     "note": "US price from the page metadata, currency USD"
+    }
+   ],
+   "performance_effect": {
+    "text": "Occupant protection first. Adds mass high and behind the centre of gravity: raises the CG a little and moves weight rearwards. No measured stiffness gain was found. The folding roof can no longer be opened.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "six holes in the body",
+    "source": "S-F-017"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Padding where a helmet can touch the bar",
+      "why": "bare tube injures an occupant without it",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "The seller states that the RF roof is not structural."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, just behind the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-017"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "mass not published",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-044",
+   "name": "Blackbird Fabworx RZ roll bar (ND)",
+   "category": "F",
+   "topic": "roll_bars",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-064"
+   },
+   "manufacturer": "Blackbird Fabworx",
+   "product": "RZ",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "factory_roll_hoop_mass",
+     "as_published": "15 Lbs",
+     "value": 6.804,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-064",
+     "note": "\"just under\"; aluminium hoops"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "39 Lbs",
+     "value": 17.69,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-064",
+     "note": "bare, weighed by the maker, \"right under\""
+    }
+   ],
+   "performance_effect": {
+    "text": "Occupant protection first. Adds mass high and behind the centre of gravity: raises the CG a little and moves weight rearwards. No measured stiffness gain was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "26 Lbs",
+    "value": 11.793,
+    "unit": "kg",
+    "evidence": "manufacturer_claim",
+    "source": "S-F-064",
+    "note": "net gain with coating and plates, after removing the factory hoops"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-in with backing plates (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Padding where a helmet can touch the bar",
+      "why": "bare tube injures an occupant without it",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, just behind the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-064"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Maker weighed the part, but only an excerpt was seen.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-045",
+   "name": "Blackbird Fabworx GT3 roll bar (ND)",
+   "category": "F",
+   "topic": "roll_bars",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-065"
+   },
+   "manufacturer": "Blackbird Fabworx",
+   "product": "GT3",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "removed_parts_mass",
+     "as_published": "20.3 lb",
+     "value": 9.208,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-066",
+     "note": "one owner's sum of removed parts"
+    },
+    {
+     "parameter": "soft_top_mass",
+     "as_published": "41lb",
+     "value": 18.597,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-066",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "48 Lbs",
+     "value": 21.772,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-065",
+     "note": "with backing plates, before coating"
+    }
+   ],
+   "performance_effect": {
+    "text": "Occupant protection first. Adds mass high and behind the centre of gravity: raises the CG a little and moves weight rearwards. No measured stiffness gain was found. If the 41 lb soft top also comes off, the owner calculates a net loss of about 13.3 lb.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 12.56,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "48 lb bar minus 20.3 lb removed parts; soft top kept"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-in with backing plates (engineering judgement)",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Padding where a helmet can touch the bar",
+      "why": "bare tube injures an occupant without it",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, just behind the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-065",
+    "S-F-066"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass (Blackbird Fabworx (on miata.net)).",
+   "gaps": [
+    "no measured stiffness gain found",
+    "UK price not found",
+    "whether the soft top can stay was not read"
+   ]
+  },
+  {
+   "id": "CHS-046",
+   "name": "Cybul soft top roll bar, track version (ND)",
+   "category": "F",
+   "topic": "roll_bars",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-067"
+   },
+   "manufacturer": "Cybul",
+   "product": "ND soft top rollbar, track version",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "factory_roll_hoop_mass",
+     "as_published": "15 Lbs",
+     "value": 6.804,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-064",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "18.85KG",
+     "value": 18.85,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-067",
+     "note": ""
+    },
+    {
+     "parameter": "tube",
+     "as_published": "45×2.5 seamless E355 tubes, approved by FIA and NHRA for roll cage manufacturing",
+     "value": "45×2.5 seamless E355 tubes, approved by FIA and NHRA for roll cage manufacturing",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-067",
+     "note": "approval of the tube, not of the bar"
+    },
+    {
+     "parameter": "height_above_stock_bar",
+     "as_published": "45mm",
+     "value": 0.045,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-067",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Occupant protection first. Adds mass high and behind the centre of gravity: raises the CG a little and moves weight rearwards. No measured stiffness gain was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 12.05,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "18.85 kg bar minus about 15 lb factory hoops (Blackbird figure); assumes the hoops come out"
+   },
+   "cost_gbp": {
+    "as_published": "£922.80",
+    "value": 922.8,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12 (search excerpt, page date not known)",
+    "source": "S-F-067",
+    "note": "one bar, VAT included (£769.00 without VAT)"
+   },
+   "installation": {
+    "complexity": "high",
+    "requirements": "cutting of the side mounts and of the factory roof-pillar connection",
+    "source": "S-F-067"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Cutting the side mounts in the body",
+      "why": "the one-piece main hoop does not fit otherwise",
+      "basis": "source",
+      "source": "S-F-067"
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Padding where a helmet can touch the bar",
+      "why": "bare tube injures an occupant without it",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, just behind the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-067",
+    "S-F-064"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Two publishers, but for different numbers.",
+   "gaps": [
+    "no measured stiffness gain found",
+    "the same page also shows 55 kg; the specific figure is used"
+   ]
+  },
+  {
+   "id": "CHS-047",
+   "name": "Safety Devices bolt-in rear cage (NA)",
+   "category": "F",
+   "topic": "roll_cages",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-068"
+   },
+   "manufacturer": "Safety Devices",
+   "product": "Mk1 bolt-in rear roll cage",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "listed_weight",
+     "as_published": "60 kg",
+     "value": "60 kg",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-068",
+     "note": "may be a shipping value; implausibly high for a rear cage, so not used"
+    }
+   ],
+   "performance_effect": {
+    "text": "Competition protection; adds mass around the cabin, high on average. Theory: a cage tied to the suspension towers stiffens the body. Whether this one is tied to them was not found, and no MX-5 measurement was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£376.26",
+    "value": 376.26,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12 (search excerpt, page date not known)",
+    "source": "S-F-068",
+    "note": "one rear cage"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-in",
+    "source": "S-F-068"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Harness, race seat, helmet and padding",
+      "why": "bare tube near an unprotected head is dangerous, above all on the road",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: high, just behind the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-068"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "real mass not known",
+    "no measured stiffness gain found"
+   ]
+  },
+  {
+   "id": "CHS-048",
+   "name": "Safety Devices Z030 6-point bolt-in cage (NA/NB)",
+   "category": "F",
+   "topic": "roll_cages",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-069"
+   },
+   "manufacturer": "Safety Devices",
+   "product": "Z030",
+   "part_number": "Z030",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "limits",
+     "as_published": "NOT suitable for road use and the hood does NOT fit",
+     "value": "NOT suitable for road use and the hood does NOT fit",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-069",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Competition protection; adds mass around the cabin, high on average. Theory: a cage tied to the suspension towers stiffens the body. Whether this one is tied to them was not found, and no MX-5 measurement was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "bolt-in, for vehicles without interior trim",
+    "source": "S-F-069"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Interior trim removed",
+      "why": "for vehicles without interior trim",
+      "basis": "source",
+      "source": "S-F-069"
+     },
+     {
+      "what": "Soft top removed",
+      "why": "the hood does not fit",
+      "basis": "source",
+      "source": "S-F-069"
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Harness, race seat, helmet and padding",
+      "why": "bare tube near an unprotected head is dangerous, above all on the road",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: around the cabin, from sills to roof height, centre near the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-069"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "mass not published",
+    "no measured stiffness gain found",
+    "price not published (sold through dealers)"
+   ]
+  },
+  {
+   "id": "CHS-049",
+   "name": "Custom Cages multipoint T45 weld-in cage (NA/NB)",
+   "category": "F",
+   "topic": "roll_cages",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-071"
+   },
+   "manufacturer": "Custom Cages",
+   "product": "Multipoint T45 kit",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "tube_strength",
+     "as_published": "minimum tensile strength of 700 MPa",
+     "value": "minimum tensile strength of 700 MPa",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-072",
+     "note": "stated on the NC page"
+    }
+   ],
+   "performance_effect": {
+    "text": "Competition protection; adds mass around the cabin, high on average. Theory: a cage tied to the suspension towers stiffens the body. Whether this one is tied to them was not found, and no MX-5 measurement was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£1,818.30",
+    "value": 1818.3,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12 (search excerpt, page date not known)",
+    "source": "S-F-071",
+    "note": "T45 kit, not welded in"
+   },
+   "installation": {
+    "complexity": "specialist",
+    "requirements": "weld-in",
+    "source": "S-F-071"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Stripped shell and welding by a qualified fabricator",
+      "why": "the kit is weld-in",
+      "basis": "source",
+      "source": "S-F-071"
+     },
+     {
+      "what": "Interior trim cut or removed around the tubes",
+      "why": "the tubes run through the trim",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Harness, race seat, helmet and padding",
+      "why": "bare tube near an unprotected head is dangerous, above all on the road",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "The dealer asks £1,818.30 including VAT; the maker lists £1,595 for its NC kit, and its price for the NA/NB kit was not seen.",
+    "The cold-drawn steel version is £1,311 at the dealer."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: around the cabin, from sills to roof height, centre near the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-071",
+    "S-F-072"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "mass not published",
+    "no measured stiffness gain found"
+   ]
+  },
+  {
+   "id": "CHS-050",
+   "name": "Custom Cages multipoint T45 weld-in cage (NC)",
+   "category": "F",
+   "topic": "roll_cages",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-071"
+   },
+   "manufacturer": "Custom Cages",
+   "product": "Multipoint T45 kit",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "tube_strength",
+     "as_published": "minimum tensile strength of 700 MPa",
+     "value": "minimum tensile strength of 700 MPa",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-072",
+     "note": "stated on the NC page"
+    }
+   ],
+   "performance_effect": {
+    "text": "Competition protection; adds mass around the cabin, high on average. Theory: a cage tied to the suspension towers stiffens the body. Whether this one is tied to them was not found, and no MX-5 measurement was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£1,818.30",
+    "value": 1818.3,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12 (search excerpt, page date not known)",
+    "source": "S-F-071",
+    "note": "T45 kit, not welded in"
+   },
+   "installation": {
+    "complexity": "specialist",
+    "requirements": "weld-in",
+    "source": "S-F-071"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Stripped shell and welding by a qualified fabricator",
+      "why": "the kit is weld-in",
+      "basis": "source",
+      "source": "S-F-071"
+     },
+     {
+      "what": "Interior trim cut or removed around the tubes",
+      "why": "the tubes run through the trim",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Harness, race seat, helmet and padding",
+      "why": "bare tube near an unprotected head is dangerous, above all on the road",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "The maker lists £1,595, the dealer £1,818.30 including VAT.",
+    "The maker claims Motorsport UK and FIA compliance."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: around the cabin, from sills to roof height, centre near the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-071",
+    "S-F-072"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "mass not published",
+    "no measured stiffness gain found"
+   ]
+  },
+  {
+   "id": "CHS-051",
+   "name": "Safety Devices Z029 6-point cage (ND)",
+   "category": "F",
+   "topic": "roll_cages",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-070"
+   },
+   "manufacturer": "Safety Devices",
+   "product": "Z029",
+   "part_number": "Z029",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "approval",
+     "as_published": "Motorsport UK Nationally Homologated when installation has been approved by Safety Devices",
+     "value": "Motorsport UK Nationally Homologated when installation has been approved by Safety Devices",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-070",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Competition protection; adds mass around the cabin, high on average. Theory: a cage tied to the suspension towers stiffens the body. Whether this one is tied to them was not found, and no MX-5 measurement was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "trim modification may be required",
+    "source": "S-F-070"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Harness, race seat, helmet and padding",
+      "why": "bare tube near an unprotected head is dangerous, above all on the road",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Not for the folding metal roof (RF)."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: around the cabin, from sills to roof height, centre near the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-070"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "mass not published",
+    "no measured stiffness gain found",
+    "price not published"
+   ]
+  },
+  {
+   "id": "CHS-052",
+   "name": "Weld-in club racing cage, product class (NA)",
+   "category": "F",
+   "topic": "roll_cages",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "",
+    "source": "S-F-073"
+   },
+   "manufacturer": null,
+   "product": "custom weld-in cage",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass_low",
+     "as_published": "100lbs",
+     "value": 45.359,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-073",
+     "note": ""
+    },
+    {
+     "parameter": "part_mass_high",
+     "as_published": "160lbs",
+     "value": 72.575,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-073",
+     "note": "\"almost\""
+    },
+    {
+     "parameter": "tube_length",
+     "as_published": "70 linear feet",
+     "value": "70 linear feet",
+     "unit": "text",
+     "evidence": "owner_report",
+     "source": "S-F-073",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Competition protection; adds mass around the cabin, high on average. Theory: a cage tied to the suspension towers stiffens the body. Whether this one is tied to them was not found, and no MX-5 measurement was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "100lbs",
+    "value": 45.359,
+    "unit": "kg",
+    "evidence": "owner_report",
+    "source": "S-F-073",
+    "note": "low end of the range; the high end is almost 160 lb"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "specialist",
+    "requirements": "weld-in",
+    "source": "S-F-073"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Interior trim cut or removed around the tubes",
+      "why": "the tubes run through the trim",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Harness, race seat, helmet and padding",
+      "why": "bare tube near an unprotected head is dangerous, above all on the road",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Check by theory: steel tube 1.5 x 0.120 in weighs 1.77 lb/ft, so 70 ft is 124 lb. The forum rule of \"1# per foot\" is therefore too low."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: around the cabin, from sills to roof height, centre near the seats (coordinates unknown)"
+    },
+    {
+     "parameter": "NEW:chassis.torsional_stiffness",
+     "change": "would raise body stiffness; no effect in the rigid-body model, so no handling gain is applied"
+    }
+   ],
+   "sources": [
+    "S-F-073",
+    "S-F-074"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass low, part mass high, mass change (MX-5 Miata Forum (miata.net)).",
+   "gaps": [
+    "no scale weight of a named cage",
+    "no measured stiffness gain found"
+   ]
+  },
+  {
+   "id": "CHS-053",
+   "name": "CarbonMiata dry carbon bonnet (NA)",
+   "category": "F",
+   "topic": "lightweight_bonnets",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-075"
+   },
+   "manufacturer": "CarbonMiata",
+   "product": "dry carbon OEM-style hood",
+   "part_number": "CM-HD3-NA-DC",
+   "stock_spec": [
+    {
+     "parameter": "stock_mass",
+     "as_published": "9 Kg",
+     "value": 9,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-075",
+     "note": "seller's figure for the aluminium original"
+    },
+    {
+     "parameter": "stock_mass_owner",
+     "as_published": "17.5 lbs",
+     "value": 7.938,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-076",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "2.5 KG",
+     "value": 2.5,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-075",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass high and at the front: lower CG, less nose weight, less pitch and yaw inertia.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -6.5,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "2.5 kg minus 9 kg, both the seller's figures"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bonnet pins",
+      "why": "light panels without the factory frame can lift at speed",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "An owner list gives stock 17.5, fibreglass 16.5 and carbon 14 lb: ordinary wet carbon saves little because the original is aluminium."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: front, high, ahead of the scuttle (coordinates unknown); remove the stock panel mass, add the new one"
+    }
+   ],
+   "sources": [
+    "S-F-075",
+    "S-F-076"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seller's figure; the owner figure for the stock bonnet (7.9 kg) is lower than the seller's 9 kg.",
+   "gaps": [
+    "no independent weighing of this part",
+    "UK price not found",
+    "figure seen only in a search summary; page not opened (owner figures for the stock bonnet)"
+   ]
+  },
+  {
+   "id": "CHS-054",
+   "name": "CarbonMiata dry carbon bonnet (NB)",
+   "category": "F",
+   "topic": "lightweight_bonnets",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-077"
+   },
+   "manufacturer": "CarbonMiata",
+   "product": "dry carbon OEM-style hood",
+   "part_number": "CM-HD2-NB-DC",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "3.5 KG",
+     "value": 3.5,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-077",
+     "note": "without the latch"
+    }
+   ],
+   "performance_effect": {
+    "text": "If it is lighter than the stock bonnet: less mass high and at the front, so a lower CG and less nose weight. The stock mass was not confirmed, so the saving is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bonnet pins",
+      "why": "light panels without the factory frame can lift at speed",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: front, high, ahead of the scuttle (coordinates unknown); remove the stock panel mass, add the new one"
+    }
+   ],
+   "sources": [
+    "S-F-077"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass (CarbonMiata).",
+   "gaps": [
+    "stock NB bonnet mass not confirmed in the excerpt, so no mass change",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-055",
+   "name": "Destroy or Die vented fibreglass bonnet (NB)",
+   "category": "F",
+   "topic": "lightweight_bonnets",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-081"
+   },
+   "manufacturer": "Destroy or Die",
+   "product": "vented bonnet, fibreglass",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "material",
+     "as_published": "made out of lightweight fibreglass",
+     "value": "made out of lightweight fibreglass",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-081",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "The mass is not published. The original is aluminium, so whether this bonnet saves any weight is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£530",
+    "value": 530.0,
+    "vat": "unknown",
+    "converted": false,
+    "date": "2026-12 (search excerpt, page date not known)",
+    "source": "S-F-081",
+    "note": "one bonnet; VAT not stated"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "vent holes have to be cut out",
+    "source": "S-F-081"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bonnet pins",
+      "why": "light panels without the factory frame can lift at speed",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Vents may change cooling flow and front lift; no figures."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: front, high, ahead of the scuttle (coordinates unknown); remove the stock panel mass, add the new one"
+    }
+   ],
+   "sources": [
+    "S-F-081"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "mass not published; may not be lighter than the aluminium original"
+   ]
+  },
+  {
+   "id": "CHS-056",
+   "name": "CarbonMiata AD9 vented bonnet, full carbon (NC)",
+   "category": "F",
+   "topic": "lightweight_bonnets",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-078"
+   },
+   "manufacturer": "CarbonMiata",
+   "product": "vented hood, AD9 style",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_mass",
+     "as_published": "9 kg",
+     "value": 9,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-079",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "5 kg",
+     "value": 5,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-078",
+     "note": "full carbon version"
+    },
+    {
+     "parameter": "part_mass_cfrp",
+     "as_published": "7 KG",
+     "value": 7,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-078",
+     "note": "heavier \"CFRP\" version"
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass high and at the front: lower CG, less nose weight, less pitch and yaw inertia.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -4.0,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "5 kg (full carbon) minus 9 kg original, sellers' figures"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bonnet pins",
+      "why": "light panels without the factory frame can lift at speed",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: front, high, ahead of the scuttle (coordinates unknown); remove the stock panel mass, add the new one"
+    }
+   ],
+   "sources": [
+    "S-F-078",
+    "S-F-079"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Two sellers of the same product; not independent.",
+   "gaps": [
+    "no independent weighing",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-057",
+   "name": "CarbonMiata vented bonnet, full carbon (ND)",
+   "category": "F",
+   "topic": "lightweight_bonnets",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-080"
+   },
+   "manufacturer": "CarbonMiata",
+   "product": "vented hood",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_mass",
+     "as_published": "9 KG",
+     "value": 9,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-080",
+     "note": "\"around the same weight as the OEM one\""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "6 kg",
+     "value": 6,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-080",
+     "note": "full carbon version"
+    },
+    {
+     "parameter": "part_mass_cfrp",
+     "as_published": "9 KG",
+     "value": 9,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-080",
+     "note": "heavier \"CFRP\" version, no saving"
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass high and at the front: lower CG, less nose weight, less pitch and yaw inertia.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -3.0,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "6 kg (full carbon) minus about 9 kg original, seller's figures"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bonnet pins",
+      "why": "light panels without the factory frame can lift at speed",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: front, high, ahead of the scuttle (coordinates unknown); remove the stock panel mass, add the new one"
+    }
+   ],
+   "sources": [
+    "S-F-080"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass, part mass cfrp (CarbonMiata).",
+   "gaps": [
+    "no independent weighing",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-058",
+   "name": "CarbonMiata carbon boot lid, high ducktail (NA)",
+   "category": "F",
+   "topic": "lightweight_boot_lids",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-082"
+   },
+   "manufacturer": "CarbonMiata",
+   "product": "trunk with high ducktail",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_mass",
+     "as_published": "7.2 Kg",
+     "value": 7.2,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-082",
+     "note": "steel lid"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "4 kg",
+     "value": 4,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-082",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass high and far back: lower CG, less rear weight, less yaw inertia.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -3.2,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "4 kg minus 7.2 kg, seller's figures"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "The listing gives 4 kg and 7.8 pounds, which do not agree (7.8 lb is 3.5 kg).",
+    "A ducktail also changes rear lift; no figures."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: rear, high, behind the rear axle (coordinates unknown); remove the stock panel mass, add the new one"
+    }
+   ],
+   "sources": [
+    "S-F-082"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass (TopMiata).",
+   "gaps": [
+    "no independent weighing",
+    "UK price not confirmed (the UK dealer page was served in dollars)"
+   ]
+  },
+  {
+   "id": "CHS-059",
+   "name": "CarbonMiata carbon boot lid, OEM shape (NB)",
+   "category": "F",
+   "topic": "lightweight_boot_lids",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-083"
+   },
+   "manufacturer": "CarbonMiata",
+   "product": "OEM trunk",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_mass",
+     "as_published": "7.5 Kg",
+     "value": 7.5,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-083",
+     "note": "steel lid"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "3.3 KG",
+     "value": 3.3,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-083",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass high and far back: lower CG, less rear weight, less yaw inertia.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -4.2,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "3.3 kg minus 7.5 kg, seller's figures"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: rear, high, behind the rear axle (coordinates unknown); remove the stock panel mass, add the new one"
+    }
+   ],
+   "sources": [
+    "S-F-083"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass (CarbonMiata).",
+   "gaps": [
+    "no independent weighing",
+    "UK price not confirmed"
+   ]
+  },
+  {
+   "id": "CHS-060",
+   "name": "CarbonMiata carbon boot lid with ducktail, soft top (NC)",
+   "category": "F",
+   "topic": "lightweight_boot_lids",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-084"
+   },
+   "manufacturer": "CarbonMiata",
+   "product": "trunk with ducktail (soft top)",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_mass_claimed",
+     "as_published": "7.2 kg",
+     "value": 7.2,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-084",
+     "note": "same figure as for the steel NA lid; the NC lid is aluminium, so doubtful"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "4.2 KG",
+     "value": 4.2,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-084",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "If it is lighter than the stock lid: less mass high and far back. The NC lid is aluminium and the stock mass in the listing is doubtful, so the saving is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: rear, high, behind the rear axle (coordinates unknown); remove the stock panel mass, add the new one"
+    }
+   ],
+   "sources": [
+    "S-F-084"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass (CarbonMiata).",
+   "gaps": [
+    "mass change left out: the stock mass in the listing is doubtful",
+    "UK price not confirmed"
+   ]
+  },
+  {
+   "id": "CHS-061",
+   "name": "CarbonMiata recessed carbon boot lid, soft top (ND)",
+   "category": "F",
+   "topic": "lightweight_boot_lids",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-085"
+   },
+   "manufacturer": "CarbonMiata",
+   "product": "recessed trunk (soft top only)",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_mass",
+     "as_published": "8.1 lbs",
+     "value": 3.674,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-086",
+     "note": "aluminium, without hinges"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "3.3 KG",
+     "value": 3.3,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-085",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$350.00",
+     "value": 350,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-085",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass high and far back: lower CG, less rear weight, less yaw inertia. Almost no saving here, because the original is aluminium.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -0.37,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "3.3 kg (seller) minus 8.1 lb stock lid (owner)"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: rear, high, behind the rear axle (coordinates unknown); remove the stock panel mass, add the new one"
+    }
+   ],
+   "sources": [
+    "S-F-085",
+    "S-F-086",
+    "S-F-114"
+   ],
+   "confidence": "low",
+   "confidence_reason": "One seller and one owner, each for a different number.",
+   "gaps": [
+    "whether the seller's mass includes hinges is not stated",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-062",
+   "name": "CarbonMiata full carbon doors (NA)",
+   "category": "F",
+   "topic": "lightweight_doors",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "2012 listing.",
+    "source": "S-F-089"
+   },
+   "manufacturer": "CarbonMiata",
+   "product": "carbon doors",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_mass_stripped_claimed",
+     "as_published": "24 kg",
+     "value": 24,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-089",
+     "note": "disputed: an owner says a stripped 1991 door weighs 32+ lb (14.5 kg)"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass_per_door",
+     "as_published": "3 kg",
+     "value": 3,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-089",
+     "note": "without bars"
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass at both sides: less roll and yaw inertia, lower total mass. Per door; apply twice. How much is saved is disputed: the seller and an owner give very different masses for the stripped steel door.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "race use",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Roll cage with door bars",
+      "why": "composite or gutted doors have no side impact protection",
+      "basis": "source",
+      "source": "S-F-091"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: both sides, mid height, beside the seats (coordinates unknown); remove the stock panel mass, add the new one"
+    }
+   ],
+   "sources": [
+    "S-F-089",
+    "S-F-091"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass per door (CarbonMiata (on ClubRoadster.net)).",
+   "gaps": [
+    "mass change left out: seller and owners disagree on the stripped steel door",
+    "windows and locks not included",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-063",
+   "name": "Gutted steel doors, owner work (NA)",
+   "category": "F",
+   "topic": "lightweight_doors",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "NA-1.6"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "The post speaks of the early NA. unconfirmed: NA-1.8",
+    "source": "S-F-092"
+   },
+   "manufacturer": null,
+   "product": "original door cut down",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "mass_per_door_bare",
+     "as_published": "32lbs",
+     "value": 14.515,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-092",
+     "note": "bare shell, early NA"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "mass_per_door_after",
+     "as_published": "11lbs",
+     "value": 4.99,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-092",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass at both sides: less roll and yaw inertia, lower total mass. Per door; apply twice.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -9.53,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "11 lb minus 32 lb, one owner, per door; impact bar removed"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "cutting out the impact bar and inner frame",
+    "source": "S-F-092"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Roll cage with door bars",
+      "why": "composite or gutted doors have no side impact protection",
+      "basis": "source",
+      "source": "S-F-091"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: both sides, mid height, beside the seats (coordinates unknown); remove the stock panel mass, add the new one"
+    }
+   ],
+   "sources": [
+    "S-F-092",
+    "S-F-091"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: mass per door after (MX-5 Miata Forum (miata.net)).",
+   "gaps": [
+    "glass, regulator and trim are extra and were not weighed",
+    "whether 32 lb is one door or a pair is read as one door"
+   ]
+  },
+  {
+   "id": "CHS-064",
+   "name": "CarbonMiata complete carbon doors (NB)",
+   "category": "F",
+   "topic": "lightweight_doors",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-090"
+   },
+   "manufacturer": "CarbonMiata",
+   "product": "complete doors",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_mass",
+     "as_published": "22 kg",
+     "value": 22,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-090",
+     "note": "complete door"
+    },
+    {
+     "parameter": "stock_mass_stripped",
+     "as_published": "15 kg",
+     "value": 15,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-090",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass_per_door",
+     "as_published": "3 kg",
+     "value": 3,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-090",
+     "note": "without bars; aluminium bars about 1 kg each"
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass at both sides: less roll and yaw inertia, lower total mass. Per door; apply twice.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -12.0,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "3 kg minus 15 kg stripped, per door, seller's figures, no door bar"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "race use",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Roll cage with door bars",
+      "why": "composite or gutted doors have no side impact protection",
+      "basis": "source",
+      "source": "S-F-091"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: both sides, mid height, beside the seats (coordinates unknown); remove the stock panel mass, add the new one"
+    }
+   ],
+   "sources": [
+    "S-F-090",
+    "S-F-091"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass per door (CarbonMiata).",
+   "gaps": [
+    "no independent weighing",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-065",
+   "name": "Ultra Shield TDR Rally Sport seat on TDR rail (NA)",
+   "category": "F",
+   "topic": "lightweight_seats",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-020"
+   },
+   "manufacturer": "Ultra Shield / Track Dog Racing",
+   "product": "TDR Rally Sport, 16 in, with driver rail",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_seat_mass",
+     "as_published": "29lbs",
+     "value": 13.154,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-020",
+     "note": "\"over 29lbs\", NA cloth seat"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "seat_mass",
+     "as_published": "15.8 lbs",
+     "value": 7.167,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-020",
+     "note": "16 in size, with hardware; weighed by the seller"
+    },
+    {
+     "parameter": "rail_mass",
+     "as_published": "5.4 lbs",
+     "value": 2.449,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-020",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "From $629.00 to $659.00",
+     "value": [
+      629.0,
+      659.0
+     ],
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-020",
+     "note": "one seat, by size"
+    },
+    {
+     "parameter": "price_usd_rail",
+     "as_published": "$99.00",
+     "value": 99.0,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-020",
+     "note": "TDR seat rail for 1990-2005, per side"
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass near the CG: total mass falls, inertia hardly changes. One seat alone also moves the CG sideways.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -3.54,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "15.8 lb seat + 5.4 lb rail - 29 lb stock cloth seat; per seat"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Generation-specific seat mount",
+      "why": "the shell does not bolt to the factory floor points",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Harness and roll bar",
+      "why": "an aluminium race seat is made for a harness",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low to mid height, mid-car, left or right of the centre line (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-020"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "The seller's own weights, read on the page; one source. A magazine project car gave 25 lb plus 5 lb of rails for the stock seat.",
+   "gaps": [
+    "UK price not found",
+    "harness mass not included"
+   ]
+  },
+  {
+   "id": "CHS-066",
+   "name": "Kirkey aluminium seats (NA)",
+   "category": "F",
+   "topic": "lightweight_seats",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "NA-1.6"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "The magazine's project car is a 1992 Miata (1.6). unconfirmed: NA-1.8",
+    "source": "S-F-093"
+   },
+   "manufacturer": "Kirkey",
+   "product": "aluminium racing seat, model not stated",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_seat_mass",
+     "as_published": "25 lbs",
+     "value": 11.34,
+     "unit": "kg",
+     "evidence": "measured",
+     "source": "S-F-093",
+     "note": "without rails"
+    },
+    {
+     "parameter": "stock_rail_mass",
+     "as_published": "5 lbs",
+     "value": 2.268,
+     "unit": "kg",
+     "evidence": "measured",
+     "source": "S-F-093",
+     "note": ""
+    }
+   ],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Less mass near the CG: total mass falls, inertia hardly changes. One seat alone also moves the CG sideways.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "10 lbs",
+    "value": -4.536,
+    "unit": "kg",
+    "evidence": "measured",
+    "source": "S-F-093",
+    "note": "driver seat; 15 lb on the passenger side"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Generation-specific seat mount",
+      "why": "the shell does not bolt to the factory floor points",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low to mid height, mid-car, left or right of the centre line (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-093"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Magazine project car, one excerpt. How it was weighed is not stated.",
+   "gaps": [
+    "seat model and seat mass not given",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-067",
+   "name": "Tillett B6 Screamer seat (all generations, with mount)",
+   "category": "F",
+   "topic": "lightweight_seats",
+   "generations": [
+    "NA",
+    "NB",
+    "NC",
+    "ND"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "unknown",
+    "notes": "Universal FIA shell; MX-5 fit depends on the mount and the driver. unconfirmed: every generation",
+    "source": null
+   },
+   "manufacturer": "Tillett",
+   "product": "B6 Screamer GRP",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_seat_mass_NB1",
+     "as_published": "28.5 lbs",
+     "value": 12.927,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-095",
+     "note": "NB1 cloth seat with rail and bracket only; do not use for other generations"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "shell_mass",
+     "as_published": "5.8kg to 6.1kg",
+     "value": [
+      5.8,
+      6.1
+     ],
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-096",
+     "note": "shell only; can vary by 10 %"
+    },
+    {
+     "parameter": "approval",
+     "as_published": "FIA homologated to 8855-1999",
+     "value": "FIA homologated to 8855-1999",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-030",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "A light shell, but the mass of the mount and rails is not known, so the saving is unknown. A lighter seat lowers the total mass near the CG; one seat alone also moves the CG sideways.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Generation-specific seat mount",
+      "why": "the shell does not bolt to the factory floor points",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Factory seats may carry side airbags or occupant sensors; removing them needs an approved solution on a road car.",
+    "Price: the page shows 1,312.79 (metadata, tax included) and £1,432.79 for another option, so no single price is recorded.",
+    "A mount for the NC is sold at £241.24 (PCI, per side); similar mounts exist for the other generations."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low to mid height, mid-car, left or right of the centre line (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-030",
+    "S-F-096",
+    "S-F-095",
+    "S-F-029"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: shell mass (Tillett). The pages read (ML Performance, Tegiwa) give fitment, size or price only.",
+   "gaps": [
+    "mount and rail mass not known, so no mass change",
+    "MX-5 fit not confirmed",
+    "price depends on the option"
+   ]
+  },
+  {
+   "id": "CHS-068",
+   "name": "Sparco QRT-R on PCI fixed mounts (NC)",
+   "category": "F",
+   "topic": "lightweight_seats",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "",
+    "source": "S-F-098"
+   },
+   "manufacturer": "Sparco",
+   "product": "QRT-R with PCI mounts",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_seat_mass",
+     "as_published": "33 lbs",
+     "value": 14.969,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-098",
+     "note": "passenger seat, airbag removed, rails on"
+    },
+    {
+     "parameter": "stock_seat_pair_mass",
+     "as_published": "58.29 lbs",
+     "value": 26.44,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-097",
+     "note": "two seats with side airbags, another owner"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "installed_mass_driver",
+     "as_published": "28 pounds",
+     "value": 12.701,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-098",
+     "note": "with mounts and the kept factory electronics"
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass near the CG: total mass falls, inertia hardly changes. One seat alone also moves the CG sideways. Mounts eat much of the saving.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Generation-specific seat mount",
+      "why": "the shell does not bolt to the factory floor points",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Factory seats may carry side airbags or occupant sensors; removing them needs an approved solution on a road car."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low to mid height, mid-car, left or right of the centre line (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-098",
+    "S-F-097"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Owners' figures; the two stock figures disagree (33 lb each against 29 lb each).",
+   "gaps": [
+    "no before and after weighing of one car, so no mass change",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-069",
+   "name": "Factory Recaro seat option (ND)",
+   "category": "F",
+   "topic": "lightweight_seats",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "US Club and GT cars. unconfirmed: ND-1.5",
+    "source": "S-F-099"
+   },
+   "manufacturer": "Recaro",
+   "product": "factory option seat",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "cloth_seat_mass",
+     "as_published": "29.6 lbs",
+     "value": 13.426,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-099",
+     "note": "Club cloth"
+    },
+    {
+     "parameter": "leather_seat_mass",
+     "as_published": "36.4 lbs",
+     "value": 16.511,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-099",
+     "note": "GT driver seat"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "seat_mass",
+     "as_published": "41.0 lbs",
+     "value": 18.597,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-099",
+     "note": "driver seat with rail, bathroom scale, checked twice"
+    }
+   ],
+   "performance_effect": {
+    "text": "Heavier than the cloth seat: more lateral support, not a weight saving.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": 5.17,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "41.0 lb minus 29.6 lb cloth seat; per seat, different owners"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low to mid height, mid-car, left or right of the centre line (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-099"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Owners' figures from one thread.",
+   "gaps": [
+    "cost not found",
+    "another post gives 37.8 lb for a passenger Recaro"
+   ]
+  },
+  {
+   "id": "CHS-070",
+   "name": "Antigravity U1R lithium battery (NA/NB)",
+   "category": "F",
+   "topic": "lightweight_batteries",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "Drop-in for NA and NB; the seller says it will technically fit NC and ND but is smaller than their size (51R)",
+    "source": "S-F-018"
+   },
+   "manufacturer": "Antigravity",
+   "product": "U1R",
+   "part_number": "U1R",
+   "stock_spec": [
+    {
+     "parameter": "stock_mass",
+     "as_published": "24 lbs",
+     "value": 10.886,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-018",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "7.4 lbs",
+     "value": 3.357,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-018",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 619.99",
+     "value": "619.99 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-018",
+     "note": "US price from the page metadata, currency USD"
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass away from the CG: total mass, yaw inertia and weight split change a little.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "17 lbs",
+    "value": -7.711,
+    "unit": "kg",
+    "evidence": "manufacturer_claim",
+    "source": "S-F-018",
+    "note": "\"almost 17 lbs\"; 24 minus 7.4 is 16.6"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "drop-in",
+    "source": "S-F-018"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Charger made for lithium iron phosphate cells",
+      "why": "a generic charger will damage the battery",
+      "basis": "source",
+      "source": "S-F-018"
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: rear, in the boot (general knowledge, not from a source read) (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-018"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Seller's page read, one source; a magazine project weighed the stock battery at 20-21 lb.",
+   "gaps": [
+    "UK price not found",
+    "weaker in freezing weather (seller)"
+   ]
+  },
+  {
+   "id": "CHS-071",
+   "name": "Odyssey PC680 battery (NA)",
+   "category": "F",
+   "topic": "lightweight_batteries",
+   "generations": [
+    "NA"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "The forum post says only \"Miata\". unconfirmed: generation and engine",
+    "source": "S-F-101"
+   },
+   "manufacturer": "Odyssey",
+   "product": "PC680",
+   "part_number": "PC680",
+   "stock_spec": [
+    {
+     "parameter": "stock_mass",
+     "as_published": "26 lbs",
+     "value": 11.793,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-101",
+     "note": "other sources: 20-21 lb and 24 lb"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "7 kg",
+     "value": 7,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-102",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass away from the CG: total mass, yaw inertia and weight split change a little.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "10 lbs",
+    "value": -4.536,
+    "unit": "kg",
+    "evidence": "owner_report",
+    "source": "S-F-101",
+    "note": ""
+   },
+   "cost_gbp": {
+    "as_published": "£ 147.43",
+    "value": 147.43,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12 (search excerpt, page date not known)",
+    "source": "S-F-100",
+    "note": "one battery, VAT included, without tray"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Adapter tray and terminals",
+      "why": "the case is much smaller than the original",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: rear, in the boot (general knowledge, not from a source read) (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-101",
+    "S-F-102",
+    "S-F-100"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass (Tayna); mass change (Grassroots Motorsports forum).",
+   "gaps": [
+    "mount mass not known",
+    "small capacity: cold start and standing time are worse"
+   ]
+  },
+  {
+   "id": "CHS-072",
+   "name": "Small Yuasa battery (NA)",
+   "category": "F",
+   "topic": "lightweight_batteries",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "NA-1.6"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "The magazine's project car is a 1992 Miata (1.6). unconfirmed: NA-1.8",
+    "source": "S-F-094"
+   },
+   "manufacturer": "Yuasa",
+   "product": "model not stated",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_mass",
+     "as_published": "21 lbs",
+     "value": 9.525,
+     "unit": "kg",
+     "evidence": "measured",
+     "source": "S-F-094",
+     "note": "maintenance-free replacement; the vented original weighs 20 lb"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "4.5 lbs",
+     "value": 2.041,
+     "unit": "kg",
+     "evidence": "measured",
+     "source": "S-F-094",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass away from the CG: total mass, yaw inertia and weight split change a little.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "17 lbs",
+    "value": -7.711,
+    "unit": "kg",
+    "evidence": "measured",
+    "source": "S-F-094",
+    "note": "as stated; 21 minus 4.5 is 16.5"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Adapter tray",
+      "why": "the case is smaller",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: rear, in the boot (general knowledge, not from a source read) (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-094"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Magazine project car, one excerpt.",
+   "gaps": [
+    "model not named",
+    "cost not found"
+   ]
+  },
+  {
+   "id": "CHS-073",
+   "name": "Braille lightweight battery with mount (NC)",
+   "category": "F",
+   "topic": "lightweight_batteries",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "",
+    "source": "S-F-097"
+   },
+   "manufacturer": "Braille",
+   "product": "model not stated",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_mass",
+     "as_published": "26 lbs",
+     "value": 11.793,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-097",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "8 lbs",
+     "value": 3.629,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-097",
+     "note": "with mount"
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass away from the CG: total mass, yaw inertia and weight split change a little.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "18 lbs",
+    "value": -8.165,
+    "unit": "kg",
+    "evidence": "owner_report",
+    "source": "S-F-097",
+    "note": ""
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Adapter mount",
+      "why": "the case is smaller",
+      "basis": "source",
+      "source": "S-F-097"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: front, engine bay (general knowledge) (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-097"
+   ],
+   "confidence": "low",
+   "confidence_reason": "One owner's chart, about 2011.",
+   "gaps": [
+    "model not named",
+    "UK price not found"
+   ]
+  },
+  {
+   "id": "CHS-074",
+   "name": "Antigravity ATX20 lithium battery and mount kit (ND)",
+   "category": "F",
+   "topic": "lightweight_batteries",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-F-019"
+   },
+   "manufacturer": "Antigravity / MeLe Design Firm",
+   "product": "ATX20-RS or ATX20-HD with aluminium mount",
+   "part_number": "25-020x0",
+   "stock_spec": [
+    {
+     "parameter": "stock_mass",
+     "as_published": "25 lbs",
+     "value": 11.34,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-086",
+     "note": "a second owner: 11.4 kg with its surround"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "price_usd_page_metadata",
+     "as_published": "[meta og:price:amount] 589.00",
+     "value": "589 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-019",
+     "note": "US price from the page metadata, currency USD"
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass away from the CG: total mass, yaw inertia and weight split change a little. The seller stresses that the mass is high and far forward.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "22 lbs",
+    "value": -9.979,
+    "unit": "kg",
+    "evidence": "manufacturer_claim",
+    "source": "S-F-019",
+    "note": "ATX20-RS; 21 lb with the ATX20-HD"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "own mount and longer cable",
+    "source": "S-F-019"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Charger made for lithium iron phosphate cells",
+      "why": "a generic charger will damage the battery",
+      "basis": "source",
+      "source": "S-F-019"
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: front, engine bay, \"relatively high and far forward\" (seller) (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-019",
+    "S-F-086",
+    "S-F-104"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Seller's page read; owner figures for the stock battery fit the claimed saving.",
+   "gaps": [
+    "UK price not found",
+    "battery and mount masses not given separately"
+   ]
+  },
+  {
+   "id": "CHS-075",
+   "name": "Fab9 lithium battery system (ND)",
+   "category": "F",
+   "topic": "lightweight_batteries",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-F-103"
+   },
+   "manufacturer": "Fab9Tuning",
+   "product": "LiFePO4 advanced battery system",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "stock_mass",
+     "as_published": "25 lbs",
+     "value": 11.34,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-086",
+     "note": "a second owner: 11.4 kg with its surround"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "part_mass",
+     "as_published": "3.73 lb",
+     "value": 1.692,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-F-103",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Less mass away from the CG: total mass, yaw inertia and weight split change a little.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -9.65,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "3.73 lb (maker) minus 25 lb (owner)"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Check of the i-ELOOP or i-stop charging system",
+      "why": "the charge voltage varies",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Another owner reports 10.55 kg saved with a 0.85 kg lithium battery, which implies the same stock mass (11.4 kg)."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: front, engine bay, \"relatively high and far forward\" (seller) (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-103",
+    "S-F-086",
+    "S-F-104"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: part mass (Fab9Tuning).",
+   "gaps": [
+    "UK price not found",
+    "cold start limits not read"
+   ]
+  },
+  {
+   "id": "CHS-076",
+   "name": "Interior and spare strip, owner list (NA/NB)",
+   "category": "F",
+   "topic": "interior_removal",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "unknown",
+    "notes": "The text seen does not say which generation was stripped. unconfirmed: every NA and NB",
+    "source": null
+   },
+   "manufacturer": null,
+   "product": "removal of original parts",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "carpets_and_mats",
+     "as_published": "All carpets including sound dampening mats: 7,5 kg",
+     "value": "All carpets including sound dampening mats: 7,5 kg",
+     "unit": "text",
+     "evidence": "owner_report",
+     "source": "S-F-106",
+     "note": ""
+    },
+    {
+     "parameter": "door_panels_pair",
+     "as_published": "door panels (together): 2,4 kg",
+     "value": "door panels (together): 2,4 kg",
+     "unit": "text",
+     "evidence": "owner_report",
+     "source": "S-F-106",
+     "note": ""
+    },
+    {
+     "parameter": "spare_wheel_mass",
+     "as_published": "9.3 kg",
+     "value": 9.3,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-106",
+     "note": ""
+    },
+    {
+     "parameter": "steering_pump_and_reservoir",
+     "as_published": "3,6 kg",
+     "value": "3,6 kg",
+     "unit": "text",
+     "evidence": "owner_report",
+     "source": "S-F-106",
+     "note": "without hoses and fluid"
+    },
+    {
+     "parameter": "air_conditioning_mass",
+     "as_published": "31lbs",
+     "value": 14.061,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-110",
+     "note": "weighed; another owner estimates 35-40 lb; generation not stated"
+    }
+   ],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Lower total mass. Each item needs its own position; removing low items raises the CG slightly.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "39 kg",
+    "value": -39,
+    "unit": "kg",
+    "evidence": "owner_report",
+    "source": "S-F-106",
+    "note": "poster's total for the whole list, air conditioning not included"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Heat and noise rise without carpet and mats.",
+    "Motorsport UK safety rules (2021 text) let trim be cut around a cage but not removed as complete pieces; class rules decide the rest.",
+    "Without the pump the steering is unassisted: heavier, and the wheel torque changes."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: several: floor (carpet), boot (spare), doors (panels), front (steering pump) (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-106",
+    "S-F-110",
+    "S-F-113"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: mass change (MX-5 Miata Forum (miata.net)).",
+   "gaps": [
+    "generation of the car not read",
+    "positions not given"
+   ]
+  },
+  {
+   "id": "CHS-077",
+   "name": "Weighed small parts (NA)",
+   "category": "F",
+   "topic": "interior_removal",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "",
+    "source": "S-F-105"
+   },
+   "manufacturer": null,
+   "product": "removal of original parts",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "passenger_seat_with_rail",
+     "as_published": "32-33lbs",
+     "value": [
+      14.515,
+      14.969
+     ],
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-105",
+     "note": ""
+    },
+    {
+     "parameter": "spare_wheel",
+     "as_published": "20 lbs",
+     "value": 9.072,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-105",
+     "note": "\"about\"; possibly an NB owner"
+    },
+    {
+     "parameter": "jack",
+     "as_published": "5.4 lbs",
+     "value": 2.449,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-105",
+     "note": ""
+    },
+    {
+     "parameter": "door_speakers_pair",
+     "as_published": "3.52lbs",
+     "value": 1.597,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-105",
+     "note": ""
+    },
+    {
+     "parameter": "front_bumper_support",
+     "as_published": "4.9lbs",
+     "value": 2.223,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-105",
+     "note": ""
+    }
+   ],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Lower total mass. Each item needs its own position; removing low items raises the CG slightly.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -11.52,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "spare 20 lb plus jack 5.4 lb only; the other items are separate choices"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Removing the bumper support removes low-speed crash protection."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: spare and jack: rear, boot; passenger seat: mid-car; bumper support: far front (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-105"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Owners' figures in one forum thread.",
+   "gaps": [
+    "different owners and scales",
+    "positions not given"
+   ]
+  },
+  {
+   "id": "CHS-078",
+   "name": "Power steering removal and roof choice (NB)",
+   "category": "F",
+   "topic": "interior_removal",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "",
+    "source": "S-F-107"
+   },
+   "manufacturer": null,
+   "product": "removal of original parts",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "steering_pump_bracket_hoses_belt",
+     "as_published": "14.77 lbs",
+     "value": 6.7,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-107",
+     "note": ""
+    },
+    {
+     "parameter": "power_rack_mass",
+     "as_published": "12.65 lbs",
+     "value": 5.738,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-107",
+     "note": "without tie rod ends"
+    },
+    {
+     "parameter": "factory_hardtop_2003",
+     "as_published": "50.5lbs",
+     "value": 22.906,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-111",
+     "note": ""
+    },
+    {
+     "parameter": "soft_top_with_frame",
+     "as_published": "39 lbs",
+     "value": 17.69,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-112",
+     "note": "generation not stated; another owner: 58 lb"
+    }
+   ],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Lower total mass. Each item needs its own position; removing low items raises the CG slightly. A hardtop adds mass at the highest point of the car.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "14.77 lbs",
+    "value": -6.7,
+    "unit": "kg",
+    "evidence": "owner_report",
+    "source": "S-F-107",
+    "note": "pump set only; the rack stays or is swapped"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Manual rack or a depowered rack",
+      "why": "a power rack without a pump has high drag",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Steering effort and wheel torque change (steering, category C)."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: steering pump: front, engine bay; roof: high, above the cabin (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-107",
+    "S-F-111",
+    "S-F-112"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Owners' figures.",
+   "gaps": [
+    "manual rack mass not found",
+    "positions not given"
+   ]
+  },
+  {
+   "id": "CHS-079",
+   "name": "Carpet and floor mats (NC)",
+   "category": "F",
+   "topic": "interior_removal",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "",
+    "source": "S-F-108"
+   },
+   "manufacturer": null,
+   "product": "removal of original parts",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "carpet_with_backing",
+     "as_published": "12.5 lbs",
+     "value": 5.67,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-108",
+     "note": "NC2"
+    },
+    {
+     "parameter": "floor_mats",
+     "as_published": "2.0 lbs",
+     "value": 0.907,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-108",
+     "note": ""
+    }
+   ],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Lower total mass, but the carpet is low in the car, so the CG rises very slightly.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -6.58,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "12.5 lb carpet plus 2.0 lb mats, owner figures"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "seats and console come out first",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Heat and noise rise without carpet and mats.",
+    "Motorsport UK safety rules (2021 text) let trim be cut around a cage but not removed as complete pieces; class rules decide the rest."
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: low, cabin floor (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-108",
+    "S-F-113"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no weighed list of other NC interior parts"
+   ]
+  },
+  {
+   "id": "CHS-080",
+   "name": "Passenger seat and air-conditioning condenser (ND)",
+   "category": "F",
+   "topic": "interior_removal",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "A 2017 US Club. unconfirmed: other ND engines",
+    "source": "S-F-109"
+   },
+   "manufacturer": null,
+   "product": "removal of original parts",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "condenser_mass",
+     "as_published": "5.7 lb",
+     "value": 2.585,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-109",
+     "note": ""
+    },
+    {
+     "parameter": "passenger_seat_mass",
+     "as_published": "30 lb",
+     "value": 13.608,
+     "unit": "kg",
+     "evidence": "owner_report",
+     "source": "S-F-109",
+     "note": "\"about\"; agrees with the 29.6 lb cloth seat"
+    }
+   ],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Lower total mass. Each item needs its own position; removing low items raises the CG slightly. The builder expected about 30 lb from the whole air conditioning but did not reach it.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -16.19,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "30 lb seat plus 5.7 lb condenser, one owner"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "refrigerant must be recovered by a qualified workshop",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "add or replace a mass item; position class: seat: mid-car, off centre; condenser: far front (coordinates unknown)"
+    }
+   ],
+   "sources": [
+    "S-F-109"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "ND carpet, trim and sound system not weighed in any source found"
+   ]
+  }
+ ]
+}

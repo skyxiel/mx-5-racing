@@ -1,0 +1,292 @@
+{
+ "coverage": [
+  {
+   "topic": "lightweight_alloy_wheels",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-001, WHT-002, WHT-008."
+  },
+  {
+   "topic": "lightweight_alloy_wheels",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-001, WHT-002, WHT-008."
+  },
+  {
+   "topic": "lightweight_alloy_wheels",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-003, WHT-005, WHT-007."
+  },
+  {
+   "topic": "lightweight_alloy_wheels",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-002, WHT-004, WHT-006."
+  },
+  {
+   "topic": "forged_wheels",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-009, WHT-010."
+  },
+  {
+   "topic": "forged_wheels",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-009, WHT-010."
+  },
+  {
+   "topic": "forged_wheels",
+   "generation": "NC",
+   "status": "entries",
+   "note": "no confirmed MX-5 product: WHT-013 matches the bolt pattern, but this size is not confirmed for the NC. Searched makers, MX-5 shops, UK shops and tests; entries WHT-013."
+  },
+  {
+   "topic": "forged_wheels",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-011, WHT-012, WHT-014."
+  },
+  {
+   "topic": "wheel_width",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-015, WHT-016, WHT-017."
+  },
+  {
+   "topic": "wheel_width",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-015, WHT-016, WHT-017."
+  },
+  {
+   "topic": "wheel_width",
+   "generation": "NC",
+   "status": "entries",
+   "note": "no confirmed MX-5 product: WHT-019 matches the bolt pattern, but this size is not confirmed for the NC. Searched makers, MX-5 shops, UK shops and tests; entries WHT-019."
+  },
+  {
+   "topic": "wheel_width",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-018."
+  },
+  {
+   "topic": "wheel_diameter",
+   "generation": "NA",
+   "status": "entries",
+   "note": "14in and 15in stock; 17in entry only, no NA test of rim size found. Searched makers, MX-5 shops, UK shops and tests; entries WHT-020."
+  },
+  {
+   "topic": "wheel_diameter",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-020."
+  },
+  {
+   "topic": "wheel_diameter",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-023."
+  },
+  {
+   "topic": "wheel_diameter",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-021, WHT-022."
+  },
+  {
+   "topic": "wheel_offset",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-024, WHT-025."
+  },
+  {
+   "topic": "wheel_offset",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-024, WHT-025."
+  },
+  {
+   "topic": "wheel_offset",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-026."
+  },
+  {
+   "topic": "wheel_offset",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-025."
+  },
+  {
+   "topic": "road_tyres",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-027."
+  },
+  {
+   "topic": "road_tyres",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-028."
+  },
+  {
+   "topic": "road_tyres",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-029, WHT-030."
+  },
+  {
+   "topic": "road_tyres",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-030, WHT-031."
+  },
+  {
+   "topic": "track_tyres",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-032, WHT-034, WHT-036, WHT-037, WHT-039."
+  },
+  {
+   "topic": "track_tyres",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-032, WHT-034, WHT-036, WHT-037, WHT-039."
+  },
+  {
+   "topic": "track_tyres",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-033, WHT-035, WHT-038."
+  },
+  {
+   "topic": "track_tyres",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-033, WHT-035, WHT-038."
+  },
+  {
+   "topic": "semi_slick_tyres",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-040, WHT-041, WHT-043, WHT-044, WHT-046."
+  },
+  {
+   "topic": "semi_slick_tyres",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-040, WHT-041, WHT-043, WHT-044, WHT-046."
+  },
+  {
+   "topic": "semi_slick_tyres",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-042, WHT-045."
+  },
+  {
+   "topic": "semi_slick_tyres",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-042, WHT-045, WHT-047."
+  },
+  {
+   "topic": "racing_slicks",
+   "generation": "NA",
+   "status": "entries",
+   "note": "no confirmed MX-5 product: WHT-048 and WHT-050 are 15 in race sizes; their pages name no car. Searched makers, MX-5 shops, UK shops and tests; entries WHT-048, WHT-050."
+  },
+  {
+   "topic": "racing_slicks",
+   "generation": "NB",
+   "status": "entries",
+   "note": "no confirmed MX-5 product: WHT-048 and WHT-050 are 15 in race sizes; their pages name no car. Searched makers, MX-5 shops, UK shops and tests; entries WHT-048, WHT-050."
+  },
+  {
+   "topic": "racing_slicks",
+   "generation": "NC",
+   "status": "entries",
+   "note": "no confirmed MX-5 product: WHT-049 is a 17 in race size; its page names no car. Searched makers, MX-5 shops, UK shops and tests; entries WHT-049."
+  },
+  {
+   "topic": "racing_slicks",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Cup slick from the register, one tested slick, one 17in size. Searched makers, MX-5 shops, UK shops and tests; entries WHT-049, WHT-051, WHT-052."
+  },
+  {
+   "topic": "wet_tyres",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-053, WHT-054."
+  },
+  {
+   "topic": "wet_tyres",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-053, WHT-054."
+  },
+  {
+   "topic": "wet_tyres",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-055."
+  },
+  {
+   "topic": "wet_tyres",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-055, WHT-056."
+  },
+  {
+   "topic": "tyre_construction",
+   "generation": "NA",
+   "status": "entries",
+   "note": "no confirmed MX-5 product: WHT-057 fits a 15 in rim; its pages name no car. Searched makers, MX-5 shops, UK shops and tests; entries WHT-057."
+  },
+  {
+   "topic": "tyre_construction",
+   "generation": "NB",
+   "status": "entries",
+   "note": "no confirmed MX-5 product: WHT-057 fits a 15 in rim; its pages name no car. Searched makers, MX-5 shops, UK shops and tests; entries WHT-057."
+  },
+  {
+   "topic": "tyre_construction",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-058, WHT-059."
+  },
+  {
+   "topic": "tyre_construction",
+   "generation": "ND",
+   "status": "entries",
+   "note": "no confirmed MX-5 product: WHT-059 is a 17 in size; its page names no car. Only a seller's words on construction; no stiffness data for any tyre. Searched makers, MX-5 shops, UK shops and tests; entries WHT-059."
+  },
+  {
+   "topic": "tyre_sizing",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-060, WHT-061."
+  },
+  {
+   "topic": "tyre_sizing",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-060, WHT-061."
+  },
+  {
+   "topic": "tyre_sizing",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-062."
+  },
+  {
+   "topic": "tyre_sizing",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched makers, MX-5 shops, UK shops and tests; entries WHT-063, WHT-064."
+  }
+ ]
+}

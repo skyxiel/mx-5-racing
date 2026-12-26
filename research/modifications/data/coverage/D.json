@@ -1,0 +1,268 @@
+{
+ "coverage": [
+  {
+   "topic": "brake_pads",
+   "generation": "NA",
+   "status": "entries",
+   "note": "6 entries"
+  },
+  {
+   "topic": "brake_pads",
+   "generation": "NB",
+   "status": "entries",
+   "note": "5 entries"
+  },
+  {
+   "topic": "brake_pads",
+   "generation": "NC",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "brake_pads",
+   "generation": "ND",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "brake_discs",
+   "generation": "NA",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "brake_discs",
+   "generation": "NB",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "brake_discs",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "brake_discs",
+   "generation": "ND",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "larger_brake_discs",
+   "generation": "NA",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "larger_brake_discs",
+   "generation": "NB",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "larger_brake_discs",
+   "generation": "NC",
+   "status": "none_found",
+   "note": "Searched for larger discs on stock calipers and RX-8 parts: only complete kits (330 mm, 12.88 in, 14 in) were found."
+  },
+  {
+   "topic": "larger_brake_discs",
+   "generation": "ND",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "big_brake_kits",
+   "generation": "NA",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "big_brake_kits",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "big_brake_kits",
+   "generation": "NC",
+   "status": "entries",
+   "note": "4 entries"
+  },
+  {
+   "topic": "big_brake_kits",
+   "generation": "ND",
+   "status": "entries",
+   "note": "4 entries"
+  },
+  {
+   "topic": "brake_calipers",
+   "generation": "NA",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "brake_calipers",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "brake_calipers",
+   "generation": "NC",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "brake_calipers",
+   "generation": "ND",
+   "status": "entries",
+   "note": "3 entries"
+  },
+  {
+   "topic": "braided_lines",
+   "generation": "NA",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "braided_lines",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "braided_lines",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "braided_lines",
+   "generation": "ND",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "brake_fluid",
+   "generation": "NA",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "brake_fluid",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "brake_fluid",
+   "generation": "NC",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "brake_fluid",
+   "generation": "ND",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "master_cylinders",
+   "generation": "NA",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "master_cylinders",
+   "generation": "NB",
+   "status": "entries",
+   "note": "3 entries"
+  },
+  {
+   "topic": "master_cylinders",
+   "generation": "NC",
+   "status": "none_found",
+   "note": "Searched for bore sizes and upgrades: no bore and no upgrade found. Kit makers size pistons for the stock cylinder."
+  },
+  {
+   "topic": "master_cylinders",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "Searched for bore sizes and upgrades: no bore found; only an aftermarket brace. Kit makers size pistons for the stock cylinder."
+  },
+  {
+   "topic": "brake_ducts",
+   "generation": "NA",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "brake_ducts",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "brake_ducts",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "brake_ducts",
+   "generation": "ND",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "brake_bias",
+   "generation": "NA",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "brake_bias",
+   "generation": "NB",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "brake_bias",
+   "generation": "NC",
+   "status": "none_found",
+   "note": "No kit found. Flyin' Miata states that NC cars with ABS use electronic proportioning and does not recommend its valve on a non-ABS NC."
+  },
+  {
+   "topic": "brake_bias",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "No kit found. Flyin' Miata states that ND cars with ABS use electronic proportioning."
+  },
+  {
+   "topic": "abs_modifications",
+   "generation": "NA",
+   "status": "entries",
+   "note": "2 entries: the factory ABS retrofit (BRK-053, owner report) and no confirmed MX-5 product: BRK-052 is a universal kit, no MX-5 installation found"
+  },
+  {
+   "topic": "abs_modifications",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries: the ABS removal (BRK-054, owner report) and no confirmed MX-5 product: BRK-052 is a universal kit, no MX-5 installation found"
+  },
+  {
+   "topic": "abs_modifications",
+   "generation": "NC",
+   "status": "entries",
+   "note": "no confirmed MX-5 product: BRK-052 is a universal kit, no MX-5 installation found. Only the universal Bosch kit, without a confirmed MX-5 installation. No MX-5 specific retrofit, module or calibration found."
+  },
+  {
+   "topic": "abs_modifications",
+   "generation": "ND",
+   "status": "entries",
+   "note": "no confirmed MX-5 product: BRK-052 is a universal kit, no MX-5 installation found. Only the universal Bosch kit, without a confirmed MX-5 installation. No MX-5 specific retrofit, module or calibration found."
+  }
+ ]
+}

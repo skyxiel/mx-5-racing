@@ -1,0 +1,5083 @@
+{
+ "entries": [
+  {
+   "id": "COO-001",
+   "name": "Flyin' Miata crossflow radiator (NA/NB)",
+   "category": "H",
+   "topic": "aluminium_radiators",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "\"all 1990-05 Miatas\"; NB needs new upper mounts",
+    "source": "S-H-001"
+   },
+   "manufacturer": "Flyin' Miata (made by Koyo)",
+   "product": "Crossflow radiator",
+   "part_number": "09-10000",
+   "stock_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "12mm",
+     "value": 0.012,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-041",
+     "note": "stock manual-gearbox NA/NB radiator; automatic cars 16 mm"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "36mm",
+     "value": 0.036,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-001",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "og:price:amount] 499.00",
+     "value": "USD 499.00",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-001",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "More heat rejection at the same air and coolant flow. No change of power, grip or lap time until the stock system would let the coolant overheat. The maker also states that generic upright aluminium radiators were little better than stock in its tests, and that a core can be too thick.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "stock fans need shroud changes; NB needs the upper bracket kit",
+    "source": "S-H-001"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "NB: upper bracket kit",
+      "why": "new upper mounts are required on an NB",
+      "basis": "source",
+      "source": "S-H-001"
+     },
+     {
+      "what": "modified shroud or airflow kit",
+      "why": "stock fan shrouds do not fit unmodified",
+      "basis": "source",
+      "source": "S-H-001"
+     }
+    ],
+    "recommended": [
+     {
+      "what": "coolant reroute",
+      "why": "the maker recommends the combination; the radiator does not fix the front-to-front flow path",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "does not fit with the Track Dog intercooler on a supercharger (maker page)"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the radiator conductance UA in the coolant heat balance; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "radiator dry mass plus coolant, in the nose ahead of the front axle; difference to stock not published"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "high",
+   "confidence_reason": "maker page read for the core thickness and fitment; the stock core thickness is from a search result",
+   "gaps": [
+    "heat rejection (kW or UA) not published",
+    "mass against stock not published",
+    "air-side pressure drop not published",
+    "no temperature figures printed for the \"extensive testing\"",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-001",
+    "S-H-041"
+   ]
+  },
+  {
+   "id": "COO-002",
+   "name": "SuperMiata crossflow radiator, CSF 8027 (NA/NB)",
+   "category": "H",
+   "topic": "aluminium_radiators",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "listed for 90-05 NA/NB",
+    "source": "S-H-042"
+   },
+   "manufacturer": "CSF / SuperMiata",
+   "product": "Crossflow radiator",
+   "part_number": "8027",
+   "stock_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "12mm",
+     "value": 0.012,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-041",
+     "note": "stock manual-gearbox NA/NB radiator; automatic cars 16 mm"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "31mm",
+     "value": 0.031,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-042",
+     "note": ""
+    },
+    {
+     "parameter": "fin_density",
+     "as_published": "19.5 fins per inch",
+     "value": "19.5 fins per inch",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-042",
+     "note": ""
+    },
+    {
+     "parameter": "radiator_mass_dry",
+     "as_published": "7.8 lbs",
+     "value": 3.538,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-042",
+     "note": "absolute mass, dry"
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to raise the heat rejection of the radiator; no figure is published, so the gain is unknown. No change of power, grip or lap time until the stock system would let the coolant overheat.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "minor changes to shroud, fan mounts or brackets are common with a crossflow in a Miata",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "949 Racing: filled mass of a 55+ mm core is about 6 lb (2.7 kg) more than an efficient 32 mm core"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the radiator conductance UA in the coolant heat balance; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "3.54 kg dry radiator in the nose; stock mass not published"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: radiator core thickness, radiator mass dry (CSF).",
+   "gaps": [
+    "stock radiator mass not published, so mass change unknown",
+    "heat rejection not published",
+    "coolant volume not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-041",
+    "S-H-042"
+   ]
+  },
+  {
+   "id": "COO-003",
+   "name": "Koyo Racing aluminium radiator 36 mm or 53 mm (NA)",
+   "category": "H",
+   "topic": "aluminium_radiators",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "MX-5 NA Roadster 89+",
+    "source": "S-H-022"
+   },
+   "manufacturer": "Koyo",
+   "product": "KV060245 (36 mm option) and 53 mm option",
+   "part_number": "KV060245",
+   "stock_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "12mm",
+     "value": 0.012,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-041",
+     "note": "stock manual-gearbox NA/NB radiator; automatic cars 16 mm"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "36mm",
+     "value": 0.036,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-022",
+     "note": ""
+    },
+    {
+     "parameter": "radiator_core_thickness_option",
+     "as_published": "53mm",
+     "value": 0.053,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-022",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Koyo claims \"up to 50% better cooling efficiency than stock\" without test conditions; heat rejection in kW is not published. Flyin' Miata found generic upright aluminium radiators little better than stock in its own NA/NB tests. No change of power, grip or lap time until the stock system would let the coolant overheat.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£335.08",
+    "value": 335.08,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-022",
+    "note": "sale price; regular price £372.31. 36 mm version; the 53 mm costs £398.57"
+   },
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the radiator conductance UA in the coolant heat balance; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "radiator dry mass plus coolant, in the nose ahead of the front axle; difference to stock not published"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: radiator core thickness, radiator core thickness option (Tegiwa).",
+   "gaps": [
+    "heat rejection (kW or UA) not published",
+    "mass against stock not published",
+    "air-side pressure drop not published"
+   ],
+   "sources": [
+    "S-H-022",
+    "S-H-041",
+    "S-H-001"
+   ]
+  },
+  {
+   "id": "COO-004",
+   "name": "Track Dog Racing aluminium race radiator 40 mm (NA/NB)",
+   "category": "H",
+   "topic": "aluminium_radiators",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "1990-2005 Miata",
+    "source": "S-H-036"
+   },
+   "manufacturer": "Track Dog Racing",
+   "product": "Aluminum Race Radiator",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "12mm",
+     "value": 0.012,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-041",
+     "note": "stock manual-gearbox NA/NB radiator; automatic cars 16 mm"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "40mm",
+     "value": 0.04,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-036",
+     "note": ""
+    },
+    {
+     "parameter": "fin_density",
+     "as_published": "14 cooling fins per sq. in.",
+     "value": "14 fins (page says \"per sq. in.\")",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-036",
+     "note": "the maker's comparison page prints 9 fins and 1.588 in depth: pages disagree on fins"
+    }
+   ],
+   "performance_effect": {
+    "text": "The maker claims a greatly increased cooling capacity, without a figure. Flyin' Miata found generic upright aluminium radiators little better than stock in its own NA/NB tests. No change of power, grip or lap time until the stock system would let the coolant overheat.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolts in place of stock, works with factory fans",
+    "source": "S-H-036"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the radiator conductance UA in the coolant heat balance; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "radiator dry mass plus coolant, in the nose ahead of the front axle; difference to stock not published"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "high",
+   "confidence_reason": "Read on the page: radiator core thickness (Track Dog Racing).",
+   "gaps": [
+    "heat rejection (kW or UA) not published",
+    "mass against stock not published",
+    "air-side pressure drop not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-036",
+    "S-H-041",
+    "S-H-001"
+   ]
+  },
+  {
+   "id": "COO-005",
+   "name": "Mishimoto performance aluminium radiator (NB manual)",
+   "category": "H",
+   "topic": "aluminium_radiators",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.8",
+    "NB-1.8-VVT",
+    "NB-1.8-T"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "manual 99-05, chassis NB8C; 1.6 not stated",
+    "source": "S-H-025"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Performance Aluminum Radiator",
+   "part_number": "MMRAD-MIA-99",
+   "stock_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "12mm",
+     "value": 0.012,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-041",
+     "note": "stock manual-gearbox NA/NB radiator; automatic cars 16 mm"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "2.05-in",
+     "value": 0.05207,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-025",
+     "note": ""
+    },
+    {
+     "parameter": "radiator_core_face",
+     "as_published": "TechSpec Core Height (in): 22.17",
+     "value": "22.17 x 12.8 in (563 x 325 mm)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-025",
+     "note": ""
+    },
+    {
+     "parameter": "radiator_fluid_capacity",
+     "as_published": "TechSpec Fluid Capacity (gal): 1.79",
+     "value": "1.79 gal as printed; IMPLAUSIBLE (6.8 L is more than the whole 6 L system): do not use",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-025",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Mishimoto claims \"up to 30-percent greater cooling efficiency\" without test conditions. Flyin' Miata found generic upright aluminium radiators little better than stock in its own NA/NB tests. No change of power, grip or lap time until the stock system would let the coolant overheat.",
+    "values": [
+     {
+      "parameter": "cooling_efficiency_claim",
+      "as_published": "up to 30-percent greater cooling efficiency",
+      "value": "\"up to 30-percent greater cooling efficiency\", no test conditions",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-H-025",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£244.08",
+    "value": 244.08,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-025",
+    "note": "sale price; regular price £271.20. One radiator"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "direct fit claimed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the radiator conductance UA in the coolant heat balance; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "radiator dry mass plus coolant, in the nose ahead of the front axle; difference to stock not published"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "retailer page read; printed fluid capacity is not credible",
+   "gaps": [
+    "heat rejection (kW or UA) not published",
+    "mass against stock not published",
+    "air-side pressure drop not published",
+    "true coolant volume unknown"
+   ],
+   "sources": [
+    "S-H-025",
+    "S-H-041",
+    "S-H-001"
+   ]
+  },
+  {
+   "id": "COO-006",
+   "name": "Mishimoto performance aluminium radiator (NC manual)",
+   "category": "H",
+   "topic": "aluminium_radiators",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "NC-2.0"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NC 2006-2015 with manual gearbox. The page speaks of the 2.0 engine. unconfirmed: NC-1.8",
+    "source": "S-H-026"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Performance Aluminum Radiator",
+   "part_number": "MMRAD-MIA-06",
+   "stock_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "16mm",
+     "value": 0.016,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-043",
+     "note": "measured by Mishimoto on a stock NC radiator"
+    },
+    {
+     "parameter": "radiator_fluid_capacity",
+     "as_published": null,
+     "value": 0.00169,
+     "unit": "m^3",
+     "evidence": "engineering_assumption",
+     "derived_from": "0.675 US gal (2.555 L) / 1.51, from the maker's printed 51% increase",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "34mm",
+     "value": 0.034,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-026",
+     "note": ""
+    },
+    {
+     "parameter": "radiator_core_face",
+     "as_published": "TechSpec Core Length (in): 21.73",
+     "value": "21.73 x 16.76 in (552 x 426 mm)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-026",
+     "note": ""
+    },
+    {
+     "parameter": "radiator_fluid_capacity",
+     "as_published": "TechSpec Fluid Capacity (gal): 0.675",
+     "value": "0.675 US gal (2.56 L)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-026",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Thicker core and more coolant than stock; heat rejection is not published, so the gain is unknown. No change of power, grip or lap time until the stock system would let the coolant overheat.",
+    "values": [
+     {
+      "parameter": "radiator_fluid_capacity_increase",
+      "as_published": "51%",
+      "value": 51,
+      "unit": "%",
+      "evidence": "manufacturer_claim",
+      "source": "S-H-044",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£325.08",
+    "value": 325.08,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-026",
+    "note": "sale price; regular price £361.20. One radiator"
+   },
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the radiator conductance UA in the coolant heat balance; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "about +0.86 L coolant (derived) plus core mass (not published), in the nose"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "retailer page with maker data read; stock core from the maker's blog (excerpt), agrees with Flyin' Miata \"approximately twice as thick as stock\"",
+   "gaps": [
+    "heat rejection (kW or UA) not published",
+    "mass against stock not published",
+    "air-side pressure drop not published",
+    "no on-car temperature test published"
+   ],
+   "sources": [
+    "S-H-003",
+    "S-H-026",
+    "S-H-043",
+    "S-H-044"
+   ]
+  },
+  {
+   "id": "COO-007",
+   "name": "Flyin' Miata NC race radiator 32 mm",
+   "category": "H",
+   "topic": "aluminium_radiators",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "NC-2.0"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "NC; no automatic gearbox fluid cooler. unconfirmed: NC-1.8 (US page, not mentioned)",
+    "source": "S-H-003"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "NC race radiator",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "16mm",
+     "value": 0.016,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-043",
+     "note": "measured by Mishimoto on a stock NC radiator"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "32mm",
+     "value": 0.032,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-003",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "og:price:amount] 539.00",
+     "value": "USD 539.00",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-003",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "The maker claims more cooling capacity than stock, without a figure. No change of power, grip or lap time until the stock system would let the coolant overheat.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "\"Installation is relatively difficult\", the radiator is deep in the nose",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "separate fluid cooler on automatic cars",
+      "why": "no provision for automatic gearbox fluid",
+      "basis": "source",
+      "source": "S-H-003"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the radiator conductance UA in the coolant heat balance; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "radiator dry mass plus coolant, in the nose ahead of the front axle; difference to stock not published"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "high",
+   "confidence_reason": "Read on the page: radiator core thickness (Flyin' Miata).",
+   "gaps": [
+    "heat rejection (kW or UA) not published",
+    "mass against stock not published",
+    "air-side pressure drop not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-003",
+    "S-H-043"
+   ]
+  },
+  {
+   "id": "COO-008",
+   "name": "Koyo Racing aluminium radiator 36 mm (NC)",
+   "category": "H",
+   "topic": "aluminium_radiators",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "MX-5 NC Roadster 05+",
+    "source": "S-H-023"
+   },
+   "manufacturer": "Koyo",
+   "product": "KV061885",
+   "part_number": "KV061885",
+   "stock_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "16mm",
+     "value": 0.016,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-043",
+     "note": "measured by Mishimoto on a stock NC radiator"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "36mm",
+     "value": 0.036,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-023",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Koyo claims \"up to 50% better cooling efficiency than stock\" without test conditions; heat rejection in kW is not published. No change of power, grip or lap time until the stock system would let the coolant overheat.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£365.13",
+    "value": 365.13,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-023",
+    "note": "sale price; regular price £405.70. 36 mm, normal version; with the 8 mm overflow pipe £358.94"
+   },
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the radiator conductance UA in the coolant heat balance; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "radiator dry mass plus coolant, in the nose ahead of the front axle; difference to stock not published"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: radiator core thickness (Tegiwa).",
+   "gaps": [
+    "heat rejection (kW or UA) not published",
+    "mass against stock not published",
+    "air-side pressure drop not published"
+   ],
+   "sources": [
+    "S-H-023",
+    "S-H-043"
+   ]
+  },
+  {
+   "id": "COO-009",
+   "name": "Koyo Racing aluminium radiator 25, 36 or 48 mm (ND)",
+   "category": "H",
+   "topic": "aluminium_radiators",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "MX-5 ND Roadster 15+; variants with and without provision for the oil cooler",
+    "source": "S-H-024"
+   },
+   "manufacturer": "Koyo",
+   "product": "KS063152 (25 mm) and 36/48 mm options",
+   "part_number": "KS063152",
+   "stock_spec": [
+    {
+     "baseline": "ND.ND-2.0-160.coolant_capacity",
+     "note": "manual gearbox. CONFLICT: Mazda's 2016 owner's manual prints 6.3 US qt, which is 5.96 L (S-H-059)"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "radiator_core_thickness_1row",
+     "as_published": "25mm",
+     "value": 0.025,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-024",
+     "note": ""
+    },
+    {
+     "parameter": "radiator_core_thickness_2row",
+     "as_published": "36mm",
+     "value": 0.036,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-024",
+     "note": ""
+    },
+    {
+     "parameter": "radiator_core_thickness_thick",
+     "as_published": "48mm",
+     "value": 0.048,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-024",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Koyo claims \"up to 50% better cooling efficiency than stock\" without test conditions; heat rejection in kW is not published. No change of power, grip or lap time until the stock system would let the coolant overheat.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£390.49",
+    "value": 390.49,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-024",
+    "note": "sale price; regular price £433.88. 25 mm version; 36 mm £421.11 (car with oil cooler), 48 mm £450.87"
+   },
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "variant that matches the car (with or without oil cooler)",
+      "why": "the page lists different OEM references for cars with an oil cooler",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the radiator conductance UA in the coolant heat balance; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "radiator dry mass plus coolant, in the nose ahead of the front axle; difference to stock not published"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: radiator core thickness 1row, radiator core thickness 2row, radiator core thickness thick (Tegiwa).",
+   "gaps": [
+    "heat rejection (kW or UA) not published",
+    "mass against stock not published",
+    "air-side pressure drop not published",
+    "stock ND core thickness not found"
+   ],
+   "sources": [
+    "S-H-024",
+    "S-H-059"
+   ]
+  },
+  {
+   "id": "COO-010",
+   "name": "CSF 7074 aluminium radiator (ND)",
+   "category": "H",
+   "topic": "aluminium_radiators",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "2015+ Mazda Miata (ND)",
+    "source": "S-H-027"
+   },
+   "manufacturer": "CSF",
+   "product": "7074",
+   "part_number": "7074",
+   "stock_spec": [
+    {
+     "baseline": "ND.ND-2.0-160.coolant_capacity",
+     "note": "manual gearbox. CONFLICT: Mazda's 2016 owner's manual prints 6.3 US qt, which is 5.96 L (S-H-059)"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "radiator_core_thickness",
+     "as_published": "31mm",
+     "value": 0.031,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-048",
+     "note": "1 row"
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to raise the heat rejection of the radiator; no figure and no comparison with the stock radiator was found. No change of power, grip or lap time until the stock system would let the coolant overheat.",
+    "values": [
+     {
+      "parameter": "coolant_temperature_track",
+      "as_published": "peak temps were 218 degrees with the vented hood and open grill",
+      "value": "218, then 212, then 208 F peak coolant (376, 373, 371 K): supercharged ND, bonnet vents blocked (212) and opened (208)",
+      "unit": "text",
+      "evidence": "owner_report",
+      "source": "S-H-047",
+      "note": "one car, no stock-radiator run, ambient differed; which CSF part number is not confirmed"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£507.60",
+    "value": 507.6,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-027",
+    "note": "sale price; regular price £564.00. One radiator"
+   },
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "bonnet vents changed the peak coolant temperature by 4 F (2 K) in that log"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the radiator conductance UA in the coolant heat balance; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "radiator dry mass plus coolant, in the nose ahead of the front axle; difference to stock not published"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: radiator core thickness (Prospeed Racing). The pages read (Tegiwa) give fitment, size or price only.",
+   "gaps": [
+    "heat rejection (kW or UA) not published",
+    "mass against stock not published",
+    "air-side pressure drop not published",
+    "stock ND core thickness not found",
+    "no before/after with the stock radiator"
+   ],
+   "sources": [
+    "S-H-027",
+    "S-H-047",
+    "S-H-048",
+    "S-H-059"
+   ]
+  },
+  {
+   "id": "COO-011",
+   "name": "Flyin' Miata single pass race radiator (ND)",
+   "category": "H",
+   "topic": "aluminium_radiators",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "ND. unconfirmed: ND-1.5 (US page, not mentioned)",
+    "source": "S-H-004"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "Single pass aluminum race radiator for ND",
+   "part_number": "09-19010",
+   "stock_spec": [
+    {
+     "baseline": "ND.ND-2.0-160.coolant_capacity",
+     "note": "manual gearbox. CONFLICT: Mazda's 2016 owner's manual prints 6.3 US qt, which is 5.96 L (S-H-059)"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "coolant_passes",
+     "as_published": "single pass design",
+     "value": "single pass",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-004",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "og:price:amount] 549.00",
+     "value": "USD 549.00",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-004",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "The maker says its single pass design beat the usual triple pass design in its track tests; no figure and no comparison with the stock radiator is printed. No change of power, grip or lap time until the stock system would let the coolant overheat.",
+    "values": [
+     {
+      "parameter": "track_test_claim",
+      "as_published": "our turbo ND car ran cool despite running every session of a two-day weekend",
+      "value": "turbo ND with a very similar radiator ran cool over a two-day event; no temperatures printed",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-H-004",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the radiator conductance UA in the coolant heat balance; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "radiator dry mass plus coolant, in the nose ahead of the front axle; difference to stock not published"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "heat rejection (kW or UA) not published",
+    "mass against stock not published",
+    "air-side pressure drop not published",
+    "core thickness not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-004",
+    "S-H-059"
+   ]
+  },
+  {
+   "id": "COO-012",
+   "name": "Flyin' Miata Stage 1 airflow kit, two Spal fans (NA 1.6)",
+   "category": "H",
+   "topic": "cooling_fans",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "NA-1.6"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "1990-93; a separate kit exists for 1994-97; not for crossflow radiators",
+    "source": "S-H-009"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "Stage 1 airflow kit (upright radiator)",
+   "part_number": "09-56200",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "fan_airflow_at_0.5_inH2O",
+     "as_published": "1200 CFM",
+     "value": 0.5663,
+     "unit": "m^3/s",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-009",
+     "note": "both fans, at 0.5 inH2O (125 Pa)"
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "og:price:amount] 439.00",
+     "value": "USD 439.00",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-009",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "More airflow at standstill and low speed: 1200 CFM at 0.5 inH2O; the stock figure is not published. The maker adds bypass flaps so that the shroud does not restrict the air at speed. No lap-time effect by itself.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "plug-in shroud and wiring",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "upright (not crossflow) radiator",
+      "why": "a special kit exists for crossflow radiators",
+      "basis": "source",
+      "source": "S-H-009"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "higher electrical load on the alternator than stock (amount not published)"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the airflow floor of UA at low road speed"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "fans and shroud behind the radiator; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "high",
+   "confidence_reason": "maker page read, flow given with its pressure",
+   "gaps": [
+    "stock fan airflow not published",
+    "current draw and mass not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-009"
+   ]
+  },
+  {
+   "id": "COO-013",
+   "name": "Flyin' Miata Stage 1 airflow kit, two Spal fans (NB)",
+   "category": "H",
+   "topic": "cooling_fans",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.8",
+    "NB-1.8-VVT",
+    "NB-1.8-T"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "1999-05; not for crossflow radiators. Fits the Mazdaspeed too. unconfirmed: NB-1.6 (US page, not mentioned)",
+    "source": "S-H-010"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "Stage 1 airflow kit (upright radiator)",
+   "part_number": "09-56200",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "fan_airflow_at_0.5_inH2O",
+     "as_published": "1200 CFM",
+     "value": 0.5663,
+     "unit": "m^3/s",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-010",
+     "note": "both fans, at 0.5 inH2O (125 Pa)"
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "og:price:amount] 419.00",
+     "value": "USD 419.00",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-010",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "More airflow at standstill and low speed: 1200 CFM at 0.5 inH2O; the stock figure is not published. The maker adds bypass flaps so that the shroud does not restrict the air at speed. No lap-time effect by itself.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "plug-in shroud and wiring",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "upright (not crossflow) radiator",
+      "why": "a special kit exists for crossflow radiators",
+      "basis": "source",
+      "source": "S-H-010"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "higher electrical load on the alternator than stock (amount not published)"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the airflow floor of UA at low road speed"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "fans and shroud behind the radiator; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "high",
+   "confidence_reason": "maker page read, flow given with its pressure",
+   "gaps": [
+    "stock fan airflow not published",
+    "current draw and mass not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-010"
+   ]
+  },
+  {
+   "id": "COO-014",
+   "name": "Mishimoto aluminium fan shroud kit (NA)",
+   "category": "H",
+   "topic": "cooling_fans",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "chassis NA6(8)C",
+    "source": "S-H-028"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Performance Aluminum Fan Shroud Kit",
+   "part_number": "MMFS-MIA-90",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "fan_airflow_rated",
+     "as_published": "TechSpec CFM (Each Fan): 1150",
+     "value": "1150 CFM (0.543 m^3/s) per fan, two fans, test pressure not stated",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-028",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to move more air at standstill and low speed. The flow is given without a pressure and the stock figure is not published, so the gain is unknown. Theory: at track speed ram air dominates and a shroud can restrict it. No lap-time effect by itself.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£191.16",
+    "value": 191.16,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-028",
+    "note": "sale price; regular price £212.40. Polished shroud with two fans; black £293.27, gold £289.51"
+   },
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the airflow floor of UA at low road speed"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "fans and shroud behind the radiator; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "flow quoted without static pressure, so not comparable with the 1200 CFM at 0.5 inH2O of the FM kit",
+    "mass not published"
+   ],
+   "sources": [
+    "S-H-028"
+   ]
+  },
+  {
+   "id": "COO-015",
+   "name": "Mishimoto aluminium fan shroud kit (NB)",
+   "category": "H",
+   "topic": "cooling_fans",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.8",
+    "NB-1.8-VVT",
+    "NB-1.8-T"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "chassis NB8c; page states fit with the Mishimoto radiator only",
+    "source": "S-H-029"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Performance Aluminum Fan Shroud Kit",
+   "part_number": "MMFS-MIA-99",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "fan_airflow_rated",
+     "as_published": "TechSpec CFM (Each Fan): 1150",
+     "value": "1150 CFM (0.543 m^3/s) per fan, two fans, test pressure not stated",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-029",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to move more air at standstill and low speed. The flow is given without a pressure and the stock figure is not published, so the gain is unknown. Theory: at track speed ram air dominates and a shroud can restrict it. No lap-time effect by itself.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£191.16",
+    "value": 191.16,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-029",
+    "note": "sale price; regular price £212.40. Polished shroud with two fans; black £289.29, gold £290.42"
+   },
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Mishimoto 1999-2005 radiator",
+      "why": "the page lists fit with that radiator only",
+      "basis": "source",
+      "source": "S-H-029"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the airflow floor of UA at low road speed"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "fans and shroud behind the radiator; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "flow quoted without static pressure, so not comparable with the 1200 CFM at 0.5 inH2O of the FM kit",
+    "mass not published"
+   ],
+   "sources": [
+    "S-H-029"
+   ]
+  },
+  {
+   "id": "COO-016",
+   "name": "Flyin' Miata Stage 1 airflow kit (NC)",
+   "category": "H",
+   "topic": "cooling_fans",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "NC-2.0"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "NC 2006-15, factory or FM radiator. unconfirmed: NC-1.8 (US page, not mentioned)",
+    "source": "S-H-011"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "Stage 1 airflow kit (NC)",
+   "part_number": "09-56205",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "fan_airflow_increase",
+     "as_published": "45%",
+     "value": 45,
+     "unit": "%",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-011",
+     "note": "over the stock fan, maker's own test"
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "og:price:amount] 439.00",
+     "value": "USD 439.00",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-011",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "More airflow at standstill and low speed: 45 % over the stock fan in the maker's own test. The maker adds bypass flaps so that the shroud does not restrict the air at speed. No lap-time effect by itself.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "plug and play harness",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "very thick radiators may force the battery or PCM shield to move (maker page)"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the airflow floor of UA at low road speed"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "fans and shroud behind the radiator; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "high",
+   "confidence_reason": "Read on the page: fan airflow increase (Flyin' Miata).",
+   "gaps": [
+    "absolute airflow of stock and kit not published",
+    "mass not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-011"
+   ]
+  },
+  {
+   "id": "COO-017",
+   "name": "Flyin' Miata Stage 2 airflow kit (NC)",
+   "category": "H",
+   "topic": "cooling_fans",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "NC-2.0"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "NC 2006-15, factory or FM radiator. unconfirmed: NC-1.8 (US page, not mentioned)",
+    "source": "S-H-012"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "Stage 2 airflow kit (NC)",
+   "part_number": "09-56226",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "fan_airflow_increase",
+     "as_published": "82%",
+     "value": 82,
+     "unit": "%",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-012",
+     "note": "over the stock fan, maker's own test"
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "og:price:amount] 979.00",
+     "value": "USD 979.00",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-012",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "More airflow at standstill and low speed: 82 % over the stock fan in the maker's own test. The maker adds bypass flaps so that the shroud does not restrict the air at speed. No lap-time effect by itself.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "plug and play harness",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "very thick radiators may force the battery or PCM shield to move (maker page)",
+    "the maker says the brushless fan loads the alternator less than the Stage 1 fan"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "raises the airflow floor of UA at low road speed"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "fans and shroud behind the radiator; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "high",
+   "confidence_reason": "Read on the page: fan airflow increase (Flyin' Miata).",
+   "gaps": [
+    "absolute airflow of stock and kit not published",
+    "mass not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-012"
+   ]
+  },
+  {
+   "id": "COO-018",
+   "name": "Flyin' Miata 180 F thermostat (NA/NB)",
+   "category": "H",
+   "topic": "thermostats",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "\"Fits all NA and NB engines.\"",
+    "source": "S-H-014"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "Thermostat with gasket, 180 degree",
+   "part_number": "09-46109",
+   "stock_spec": [
+    {
+     "parameter": "thermostat_opening_temperature",
+     "as_published": "standard 195° thermostat",
+     "value": "195 F (363.7 K), \"stock Mazda temp\"",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-015",
+     "note": "CONFLICT for the NA: Mishimoto and miata.net print 188 °F (S-H-054, S-H-055, search results only; see COO-019)"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "thermostat_opening_temperature",
+     "as_published": "opens at 180 degrees F",
+     "value": "180 F (355.4 K)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-014",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "og:price:amount] 14.99",
+     "value": "USD 14.99",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-014",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Sets the lowest regulated coolant temperature. It does not add cooling capacity: once the thermostat is fully open the temperature is set by the radiator.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "gasket included",
+    "source": "S-H-014"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "stock ECU may set a check-engine light or stay in warm-up enrichment with colder thermostats",
+    "lower coolant temperature allows slightly more ignition margin only if the ECU map uses it"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "replace the regulation (opening) temperature"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "full-open temperature and lift not published"
+   ],
+   "sources": [
+    "S-H-014",
+    "S-H-015"
+   ]
+  },
+  {
+   "id": "COO-019",
+   "name": "Mishimoto low-temperature thermostat (NA)",
+   "category": "H",
+   "topic": "thermostats",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "1990-1997",
+    "source": "S-H-030"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Racing Thermostat, Low-Temp",
+   "part_number": "MMTS-MIA-90L",
+   "stock_spec": [
+    {
+     "parameter": "thermostat_opening_temperature",
+     "as_published": "188°F",
+     "value": 359.82,
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-054",
+     "note": "CONFLICT: Flyin' Miata calls 195 °F the stock Mazda temperature (S-H-015; see COO-018)"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "thermostat_opening_temperature",
+     "as_published": "TechSpec Mishimoto Activation Temperature (F): 154.4",
+     "value": 341.15,
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-030",
+     "note": "the maker's own page prints the same figure (S-H-054, search result only)",
+     "hand_checked": "154.4 °F = 341.15 K; the unit is printed before the number"
+    }
+   ],
+   "performance_effect": {
+    "text": "Sets the lowest regulated coolant temperature. It does not add cooling capacity: once the thermostat is fully open the temperature is set by the radiator.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£51.84",
+    "value": 51.84,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-030",
+    "note": "sale price; regular price £57.60. One thermostat"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "stock ECU may set a check-engine light or stay in warm-up enrichment with colder thermostats",
+    "lower coolant temperature allows slightly more ignition margin only if the ECU map uses it",
+    "68 C coolant is cold for a road car: more cylinder-wall fuel and slower oil warm-up (theory)"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "replace the regulation (opening) temperature"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "opening temperature read at a retailer; the maker's page agrees but was only seen in a search result",
+   "gaps": [
+    "full-open temperature not published"
+   ],
+   "sources": [
+    "S-H-030",
+    "S-H-054",
+    "S-H-055"
+   ]
+  },
+  {
+   "id": "COO-020",
+   "name": "Mishimoto racing thermostat (NB)",
+   "category": "H",
+   "topic": "thermostats",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.8",
+    "NB-1.8-VVT",
+    "NB-1.8-T"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "BP-4W and BP-Z3, 1999-2005",
+    "source": "S-H-031"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Racing Thermostat",
+   "part_number": "MMTS-MIA-99",
+   "stock_spec": [
+    {
+     "parameter": "thermostat_opening_temperature",
+     "as_published": "TechSpec OEM Activation Temperature (F): 195",
+     "value": "195 F (363.7 K)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-031",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "thermostat_opening_temperature",
+     "as_published": "TechSpec Mishimoto Activation Temperature (F): 177",
+     "value": "177 F (353.7 K)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-031",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Sets the lowest regulated coolant temperature. It does not add cooling capacity: once the thermostat is fully open the temperature is set by the radiator.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£51.84",
+    "value": 51.84,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-031",
+    "note": "sale price; regular price £57.60. One thermostat"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "stock ECU may set a check-engine light or stay in warm-up enrichment with colder thermostats",
+    "lower coolant temperature allows slightly more ignition margin only if the ECU map uses it"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "replace the regulation (opening) temperature"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "full-open temperature not published"
+   ],
+   "sources": [
+    "S-H-031"
+   ]
+  },
+  {
+   "id": "COO-021",
+   "name": "Mishimoto racing thermostat and housing (NC)",
+   "category": "H",
+   "topic": "thermostats",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "NC-2.0"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "MX-5 2006-2015. unconfirmed: NC-1.8 (US part, not mentioned)",
+    "source": "S-H-056"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Racing Thermostat and Housing",
+   "part_number": "MMTS-MAZ-04",
+   "stock_spec": [
+    {
+     "parameter": "thermostat_opening_temperature",
+     "as_published": "80—84 °C",
+     "value": [
+      353.15,
+      357.15
+     ],
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-058",
+     "note": "initial opening, 2008 workshop manual mirror, LF engine"
+    },
+    {
+     "parameter": "thermostat_opening_temperature_maker",
+     "as_published": "179.6°F",
+     "value": 355.15,
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-056",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "thermostat_opening_temperature",
+     "as_published": "154.4°F",
+     "value": 341.15,
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-056",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Sets the lowest regulated coolant temperature. It does not add cooling capacity: once the thermostat is fully open the temperature is set by the radiator.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "sold with its housing",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "stock ECU may set a check-engine light or stay in warm-up enrichment with colder thermostats",
+    "lower coolant temperature allows slightly more ignition margin only if the ECU map uses it"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "replace the regulation (opening) temperature"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: thermostat opening temperature (Mishimoto).",
+   "gaps": [
+    "no UK price found",
+    "full-open temperature of the racing part not published"
+   ],
+   "sources": [
+    "S-H-056",
+    "S-H-057",
+    "S-H-058"
+   ]
+  },
+  {
+   "id": "COO-022",
+   "name": "Mishimoto thermostatic oil cooler kit (ND1)",
+   "category": "H",
+   "topic": "oil_coolers",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "2016-2018 Mazda Miata; UK 1.5 not stated",
+    "source": "S-H-016"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Oil Cooler Kit 2016-2018",
+   "part_number": "MMOC-MIA-16T",
+   "stock_spec": [
+    {
+     "parameter": "stock_oil_cooler",
+     "as_published": "was not equipped with a stock oil cooler",
+     "value": "none on the 2016 car",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-016",
+     "note": ""
+    },
+    {
+     "baseline": "ND.ND-2.0-160.oil_capacity"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "oil_cooler_rows",
+     "as_published": "TechSpec Rows: 19",
+     "value": "19 rows",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-016",
+     "note": ""
+    },
+    {
+     "parameter": "oil_cooler_core",
+     "as_published": "TechSpec Core Length (in): 11",
+     "value": "11 x 5.43 x 1.97 in (279 x 138 x 50 mm)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-016",
+     "note": ""
+    },
+    {
+     "parameter": "oil_capacity_increase",
+     "as_published": "0.75 quart",
+     "value": 0.00070976,
+     "unit": "m^3",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-040",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Lowers the steady oil temperature under sustained load, which keeps the hot oil pressure up. The maker's figures (up to 57 °F on an unstated test, 30 °F on a highway cruise) were measured without the thermostatic plate that this kit has. No power gain is published.",
+    "values": [
+     {
+      "parameter": "oil_temperature_change_max",
+      "as_published": "57 F",
+      "value": 31.67,
+      "unit": "K_diff",
+      "evidence": "manufacturer_claim",
+      "source": "S-H-016",
+      "note": "decrease, \"up to\", without thermostat; the page also prints 29.5 C, which does not match 57 F = 31.7 K"
+     },
+     {
+      "parameter": "oil_temperature_change_highway",
+      "as_published": "30°F",
+      "value": 16.67,
+      "unit": "K_diff",
+      "evidence": "manufacturer_claim",
+      "source": "S-H-046",
+      "note": "average decrease, highway cruise, no thermostat"
+     },
+     {
+      "parameter": "stock_oil_temperature_track",
+      "as_published": "temps up to around 285F at times",
+      "value": "stock ND1 on track: typically 240-260 F (389-400 K), up to 285 F (414 K)",
+      "unit": "text",
+      "evidence": "owner_report",
+      "source": "S-H-050",
+      "note": ""
+     },
+     {
+      "parameter": "oil_temperature_track_before_after",
+      "as_published": "from 275/300 range down to 230F and less",
+      "value": "275-300 F (408-422 K) to 230 F (383 K) or less on track, seller's car",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-H-049",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£617.76",
+    "value": 617.76,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-016",
+    "note": "sale price of the thermostatic kit; its regular price is not printed. The kit without thermostat costs £573.48 (regular £637.20)"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "sandwich plate, brackets and lines in front of the radiator",
+    "source": "S-H-016"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "thermostatic plate for road use",
+      "why": "over-cooled oil: the highway test without a thermostat stayed near 180-186 F",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "sits in front of the radiator, so it warms and slows the radiator air",
+    "warms up slowly without the thermostat plate"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.oil_temperature",
+     "change": "adds an oil-to-air conductance UA_oil, opened by its thermostat; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "cooler, lines and 0.67 kg of oil (0.75 qt, density assumed) ahead of the front axle; hardware mass not published"
+    },
+    {
+     "parameter": "NEW:engine.oil_pressure",
+     "change": "small added pressure drop; hotter-oil pressure loss avoided"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "retailer page with maker data read, Moss page read; temperature figures are the maker's and sellers'",
+   "gaps": [
+    "mass not published",
+    "heat rejection not published",
+    "thermostat opening temperature not published",
+    "test conditions of the 57 F claim not published"
+   ],
+   "sources": [
+    "S-H-016",
+    "S-H-040",
+    "S-H-046",
+    "S-H-049",
+    "S-H-050",
+    "S-H-059"
+   ]
+  },
+  {
+   "id": "COO-023",
+   "name": "Mishimoto oil cooler kit (ND2)",
+   "category": "H",
+   "topic": "oil_coolers",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "2019+ Mazda Miata ND2",
+    "source": "S-H-017"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Oil Cooler Kit 2019+ ND2",
+   "part_number": "MMOC-MIA-19T",
+   "stock_spec": [
+    {
+     "parameter": "stock_oil_cooler",
+     "as_published": "Another addition to the ND2 was a liquid-to-liquid oil cooler/warmer",
+     "value": "factory coolant-to-oil heat exchanger",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-017",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "oil_cooler_rows",
+     "as_published": "19-row stacked-plate oil cooler",
+     "value": "19 rows",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-017",
+     "note": ""
+    },
+    {
+     "parameter": "oil_cooler_core",
+     "as_published": "TechSpec Core Height (in): 5.43",
+     "value": "11 x 5.43 x 1.97 in (279 x 138 x 50 mm)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-017",
+     "note": ""
+    },
+    {
+     "parameter": "oil_capacity_increase",
+     "as_published": "0.75 qt",
+     "value": 0.00070976,
+     "unit": "m^3",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-017",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Lowers the steady oil temperature under sustained load, which keeps the hot oil pressure up. The maker's \"up to 57 °F\" was measured without the thermostatic plate, and probably on the ND1. No power gain is published.",
+    "values": [
+     {
+      "parameter": "oil_temperature_change_max",
+      "as_published": "57F",
+      "value": 31.67,
+      "unit": "K_diff",
+      "evidence": "manufacturer_claim",
+      "source": "S-H-017",
+      "note": "decrease, \"up to\"; same number as the ND1 kit, so probably not a separate ND2 test"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£763.37",
+    "value": 763.37,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-017",
+    "note": "sale price; regular price £848.19. Thermostatic kit, silver cooler; without thermostat £710.88"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "factory heat exchanger removed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "remove the factory liquid-to-liquid cooler",
+      "why": "the kit replaces it",
+      "basis": "source",
+      "source": "S-H-017"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "losing the factory heat exchanger slows oil warm-up and takes oil heat off the coolant circuit"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.oil_temperature",
+     "change": "adds an oil-to-air conductance UA_oil, opened by its thermostat; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "cooler, lines and oil ahead of the front axle, minus the factory exchanger; masses not published"
+    },
+    {
+     "parameter": "NEW:engine.oil_pressure",
+     "change": "small added pressure drop; hotter-oil pressure loss avoided"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "retailer page with maker data read",
+   "gaps": [
+    "mass not published",
+    "heat rejection not published",
+    "thermostat opening temperature not published",
+    "no ND2 track temperatures published"
+   ],
+   "sources": [
+    "S-H-006",
+    "S-H-017"
+   ]
+  },
+  {
+   "id": "COO-024",
+   "name": "Flyin' Miata oil cooler kit (ND)",
+   "category": "H",
+   "topic": "oil_coolers",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "2016+; 2019+ needs kit 04-37249. unconfirmed: ND-1.5 (not mentioned)",
+    "source": "S-H-005"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "ND FM oil cooler kit",
+   "part_number": "04-37240",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "og:price:amount] 679.00",
+     "value": "USD 679.00",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-005",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to lower the steady oil temperature under sustained load and so keep the hot oil pressure up. The maker says it was used in a 15-hour track test; no temperatures are printed.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "kit 04-37249 on 2019+ cars",
+      "why": "the stock cooler must be removed",
+      "basis": "source",
+      "source": "S-H-005"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Edelbrock supercharger needs a heat exchanger relocation kit",
+    "ND has no factory oil temperature sensor, so the driver gets no warning"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.oil_temperature",
+     "change": "adds an oil-to-air conductance UA_oil, opened by its thermostat; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass not published"
+    },
+    {
+     "parameter": "NEW:engine.oil_pressure",
+     "change": "small added pressure drop; hotter-oil pressure loss avoided"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "mass not published",
+    "heat rejection not published",
+    "thermostat opening temperature not published",
+    "rows and core size not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-005"
+   ]
+  },
+  {
+   "id": "COO-025",
+   "name": "Flyin' Miata oil cooler kit (NA 1.8)",
+   "category": "H",
+   "topic": "oil_coolers",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "NA-1.8"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "1994-97",
+    "source": "S-H-007"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "NA FM complete oil cooler kit",
+   "part_number": "04-37240",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "oil_cooler_mounting",
+     "as_published": "The cooler is mounted to the steering rack.",
+     "value": "on the steering rack, not in front of the radiator",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-007",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "og:price:amount] 529.00",
+     "value": "USD 529.00",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-007",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to lower the steady oil temperature under sustained load and so keep the hot oil pressure up. The maker prints no temperatures, so the size of the effect is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "not compatible with old FM turbo kits with a steel compressor outlet tube",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.oil_temperature",
+     "change": "adds an oil-to-air conductance UA_oil, opened by its thermostat; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "cooler and lines at the steering rack, low, near the front axle; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.oil_pressure",
+     "change": "small added pressure drop; hotter-oil pressure loss avoided"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "mass not published",
+    "heat rejection not published",
+    "thermostat opening temperature not published",
+    "rows not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-007"
+   ]
+  },
+  {
+   "id": "COO-026",
+   "name": "Flyin' Miata oil cooler kit (NB)",
+   "category": "H",
+   "topic": "oil_coolers",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.8",
+    "NB-1.8-VVT"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "1999-05. unconfirmed: NB-1.6 and NB-1.8-T (not mentioned)",
+    "source": "S-H-008"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "NB FM complete oil cooler kit",
+   "part_number": "04-37240",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "oil_cooler_mounting",
+     "as_published": "The cooler is mounted to the steering rack.",
+     "value": "on the steering rack, not in front of the radiator",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-008",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "og:price:amount] 529.00",
+     "value": "USD 529.00",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-008",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to lower the steady oil temperature under sustained load and so keep the hot oil pressure up. The maker prints no temperatures, so the size of the effect is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "not compatible with old FM turbo kits with a steel compressor outlet tube",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.oil_temperature",
+     "change": "adds an oil-to-air conductance UA_oil, opened by its thermostat; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "cooler and lines at the steering rack, low, near the front axle; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.oil_pressure",
+     "change": "small added pressure drop; hotter-oil pressure loss avoided"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "mass not published",
+    "heat rejection not published",
+    "thermostat opening temperature not published",
+    "rows not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-008"
+   ]
+  },
+  {
+   "id": "COO-027",
+   "name": "Track Dog Racing engine oil cooler kit (NA/NB 1.8)",
+   "category": "H",
+   "topic": "oil_coolers",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "NA-1.8",
+    "NB-1.8",
+    "NB-1.8-VVT",
+    "NB-1.8-T"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "1994-2005 1.8; a separate kit exists for the 1.6",
+    "source": "S-H-037"
+   },
+   "manufacturer": "Track Dog Racing",
+   "product": "Engine Oil Cooler Kit 94-05",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "$399.00",
+     "value": 399.0,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-037",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Lowers the steady oil temperature under sustained load: \"common to see around 25 °F\", without test conditions. No power gain is published.",
+    "values": [
+     {
+      "parameter": "oil_temperature_change_typical",
+      "as_published": "25°F",
+      "value": 13.89,
+      "unit": "K_diff",
+      "evidence": "manufacturer_claim",
+      "source": "S-H-037",
+      "note": "decrease, no test conditions"
+     },
+     {
+      "parameter": "oil_temperature_owner",
+      "as_published": "only getting up to 225 degrees max",
+      "value": "one 1990 turbo 1.6 (15 psi): up to 280 F (411 K) before, 225 F (380 K) maximum after, mountain road",
+      "unit": "text",
+      "evidence": "owner_report",
+      "source": "S-H-037",
+      "note": "the owner also fitted a used 1.8 oil cooler/warmer at the same time"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bumper/fender area; undertray and shroud need holes",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "remove fog lights",
+      "why": "not compatible with fog lights",
+      "basis": "source",
+      "source": "S-H-037"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "mounted beside, not in front of, the radiator: no preheated radiator air"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.oil_temperature",
+     "change": "adds an oil-to-air conductance UA_oil, always open unless a thermostat is added; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "cooler and lines in the right front corner; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.oil_pressure",
+     "change": "small added pressure drop; hotter-oil pressure loss avoided"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "high",
+   "confidence_reason": "Read on the page: oil temperature change typical (Track Dog Racing).",
+   "gaps": [
+    "mass not published",
+    "heat rejection not published",
+    "rows not published",
+    "no UK price found",
+    "the kit has no thermostat as standard; the maker recommends an inline one for winter use"
+   ],
+   "sources": [
+    "S-H-037"
+   ]
+  },
+  {
+   "id": "COO-028",
+   "name": "Mishimoto thermostatic oil cooler kit (NB)",
+   "category": "H",
+   "topic": "oil_coolers",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.8",
+    "NB-1.8-VVT",
+    "NB-1.8-T"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "1.8L BP, chassis NB; 1.6 not stated",
+    "source": "S-H-018"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Thermostatic Oil Cooler Kit 1999-2005",
+   "part_number": "MMOC-MIA-99T",
+   "stock_spec": [
+    {
+     "parameter": "stock_oil_cooler",
+     "as_published": "NB Miatas come with a stock liquid-to-liquid oil cooler",
+     "value": "factory coolant-to-oil cooler",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-018",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "oil_cooler_rows",
+     "as_published": "TechSpec Rows: 10",
+     "value": "10 rows",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-018",
+     "note": ""
+    },
+    {
+     "parameter": "oil_cooler_core",
+     "as_published": "TechSpec Core Height (in): 2.76",
+     "value": "11 x 2.76 x 1.97 in (279 x 70 x 50 mm)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-018",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Lowers the oil temperature by 10 °F (5.6 K) at a 65 mph cruise in the maker's test. The effect at track load was not tested. No power gain is published.",
+    "values": [
+     {
+      "parameter": "oil_temperature_change_highway",
+      "as_published": "10 F",
+      "value": 5.556,
+      "unit": "K_diff",
+      "evidence": "manufacturer_claim",
+      "source": "S-H-018",
+      "note": "decrease at a 65 mph cruise, 180 s run; not a track load"
+     },
+     {
+      "parameter": "oil_pressure_drop",
+      "as_published": "1-2 psi",
+      "value": [
+       6894.76,
+       13789.5
+      ],
+      "unit": "Pa",
+      "evidence": "manufacturer_claim",
+      "source": "S-H-045",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£413.64",
+    "value": 413.64,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-018",
+    "note": "sale price; regular price £459.60. Thermostatic kit"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "requires cutting the plastic undertray",
+    "source": "S-H-018"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "keep the factory exchanger: the maker found no benefit or harm from it in the test"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.oil_temperature",
+     "change": "adds an oil-to-air conductance UA_oil, opened by its thermostat; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "10-row cooler, lines and oil in the nose; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.oil_pressure",
+     "change": "small added pressure drop; hotter-oil pressure loss avoided"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "retailer page with maker data read; test described on the maker's blog (excerpt)",
+   "gaps": [
+    "mass not published",
+    "heat rejection not published",
+    "thermostat opening temperature not published",
+    "no test at track load"
+   ],
+   "sources": [
+    "S-H-018",
+    "S-H-045"
+   ]
+  },
+  {
+   "id": "COO-029",
+   "name": "Goodwin Racing oil cooler and thermostat kit (NC)",
+   "category": "H",
+   "topic": "oil_coolers",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "NC-2.0"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "2006-2015 MX-5. unconfirmed: NC-1.8 (US part, not mentioned)",
+    "source": "S-H-051"
+   },
+   "manufacturer": "Good-Win Racing (Mishimoto core)",
+   "product": "Oil Cooler and Thermostat Kit",
+   "part_number": "61-1951",
+   "stock_spec": [
+    {
+     "baseline": "NC.NC-2.0.oil_capacity",
+     "note": "CONFLICT: a mirror of the 2008 workshop manual prints 4.55 L with filter for the 6-speed (S-H-058)"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "oil_cooler_rows",
+     "as_published": "19-row stacked-plate",
+     "value": "19 rows",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-051",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$519.00",
+     "value": 519.0,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-051",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to lower the steady oil temperature under sustained load. No temperature with the kit was found; the logged temperatures below are from cars with stock cooling.",
+    "values": [
+     {
+      "parameter": "stock_oil_temperature_track_max",
+      "as_published": "115°C",
+      "value": 388.15,
+      "unit": "K",
+      "evidence": "owner_report",
+      "source": "S-H-052",
+      "note": "STOCK cooling, one logged track day"
+     },
+     {
+      "parameter": "stock_oil_temperature_track_max_2",
+      "as_published": "105C",
+      "value": 378.15,
+      "unit": "K",
+      "evidence": "owner_report",
+      "source": "S-H-053",
+      "note": "STOCK cooling, another NC 2.0, 10-15 min stints"
+     },
+     {
+      "parameter": "stock_oil_pressure_track",
+      "as_published": "54 to 84 psi",
+      "value": [
+       372317,
+       579160
+      ],
+      "unit": "Pa",
+      "evidence": "owner_report",
+      "source": "S-H-052",
+      "note": "STOCK, steady in cornering and braking"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.oil_temperature",
+     "change": "adds an oil-to-air conductance UA_oil, opened by its thermostat; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass not published"
+    },
+    {
+     "parameter": "NEW:engine.oil_pressure",
+     "change": "small added pressure drop; hotter-oil pressure loss avoided"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: stock oil temperature track max, stock oil pressure track (MX-5 Miata Forum); stock oil temperature track max 2 (MX-5 Owners Club forum).",
+   "gaps": [
+    "mass not published",
+    "heat rejection not published",
+    "thermostat opening temperature not published",
+    "no before/after temperature for the kit on an NC",
+    "core size not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-051",
+    "S-H-052",
+    "S-H-053",
+    "S-H-058"
+   ]
+  },
+  {
+   "id": "COO-030",
+   "name": "Tegiwa Setrab/Mocal universal oil cooler kit",
+   "category": "H",
+   "topic": "oil_coolers",
+   "generations": [
+    "NA",
+    "NB",
+    "NC",
+    "ND"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "universal kit in the seller's Mazda range; MX-5 thread, brackets and space not stated. unconfirmed: every generation and engine",
+    "source": "S-H-019"
+   },
+   "manufacturer": "Tegiwa (Setrab or Mocal core, Mocal plate)",
+   "product": "Setrab/Mocal Oil Cooler Kit Mazda",
+   "part_number": "T-1410002",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "oil_cooler_rows",
+     "as_published": "Choose from 13, 16, 19 and a 25 row kit",
+     "value": "13, 16, 19 or 25 rows",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-019",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to lower the steady oil temperature under sustained load. No temperature and no MX-5 fitment is published.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£261.95",
+    "value": 261.95,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-019",
+    "note": "sale price of the 19 row kit with thermostatic plate; the regular price of this version is not printed"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "universal: brackets and hose routing are up to the fitter",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "confirm the oil filter thread and bracket position",
+      "why": "the page is a universal fitment and does not state either",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.oil_temperature",
+     "change": "adds an oil-to-air conductance UA_oil, opened by its thermostat; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass not published"
+    },
+    {
+     "parameter": "NEW:engine.oil_pressure",
+     "change": "small added pressure drop; hotter-oil pressure loss avoided"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "retailer page read; fitment is only \"universal\"",
+   "gaps": [
+    "mass not published",
+    "heat rejection not published",
+    "thermostat opening temperature not published",
+    "core size not stated",
+    "which brand is supplied depends on stock"
+   ],
+   "sources": [
+    "S-H-019"
+   ]
+  },
+  {
+   "id": "COO-031",
+   "name": "JPM sump baffle (NA/NB)",
+   "category": "H",
+   "topic": "baffled_sumps",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "designed for the 1.6, fits the 1.8 with slight trimming",
+    "source": "S-H-060"
+   },
+   "manufacturer": "Jesse Prather Motorsports (sold by Mazda Motorsports)",
+   "product": "Oil Pan Baffle",
+   "part_number": "0000-01-5311",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "$44.00",
+     "value": 44.0,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-060",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to keep oil at the pickup under sustained cornering. No pressure log with the part was found. No effect on power or handling as long as the pickup stays covered.",
+    "values": [
+     {
+      "parameter": "oil_pressure_owner",
+      "as_published": "scary pressure drops during sustained cornering",
+      "value": "one builder: unbaffled engine lost pressure in long corners and spun a rod bearing; the baffled one did not",
+      "unit": "text",
+      "evidence": "owner_report",
+      "source": "S-H-061",
+      "note": ""
+     },
+     {
+      "parameter": "oil_pressure_under_braking_owner",
+      "as_published": "20psi",
+      "value": 137895,
+      "unit": "Pa",
+      "evidence": "owner_report",
+      "source": "S-H-062",
+      "note": "braking, stock sump; a baffle is reported not to cure it"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "sump off; trimming on 1.8",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "oil level near the full mark",
+      "why": "low level is the usual first cause of surge",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": [
+     {
+      "what": "oil accumulator",
+      "why": "owners report pressure loss under braking that a baffle does not cure",
+      "basis": "engineering",
+      "source": null
+     }
+    ]
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.oil_pressure",
+     "change": "removes or delays pickup starvation under sustained lateral or longitudinal acceleration; no threshold published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "bearing damage risk only; no model"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "steel or aluminium plate in the sump, mass not published"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "maker page seen as excerpt; pressure evidence is forum only",
+   "gaps": [
+    "no published pressure log against g for this part",
+    "mass not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-060",
+    "S-H-061",
+    "S-H-062"
+   ]
+  },
+  {
+   "id": "COO-032",
+   "name": "Maruha sump baffle (NA/NB)",
+   "category": "H",
+   "topic": "baffled_sumps",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "MK1, MK2, MK2.5 1989-2005",
+    "source": "S-H-063"
+   },
+   "manufacturer": "Maruha Racing",
+   "product": "Oil Pan Baffle",
+   "part_number": "NAB-5169",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_eur",
+     "as_published": "138,77 €",
+     "value": "EUR 138.77",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-063",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to keep oil at the pickup under sustained cornering. No pressure log with the part was found. No effect on power or handling as long as the pickup stays covered.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "sump off",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.oil_pressure",
+     "change": "removes or delays pickup starvation under sustained lateral or longitudinal acceleration; no threshold published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "bearing damage risk only; no model"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "steel or aluminium plate in the sump, mass not published"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no pressure data",
+    "mass not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-063"
+   ]
+  },
+  {
+   "id": "COO-033",
+   "name": "Chikara Motorsports sump baffle (NC)",
+   "category": "H",
+   "topic": "baffled_sumps",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NC 1.8, 2.0 and 2.5 swap",
+    "source": "S-H-064"
+   },
+   "manufacturer": "Chikara Motorsports",
+   "product": "Oil Sump Pan Baffle",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Meant to keep oil at the pickup under sustained cornering. No pressure log with the part was found, and one owner logged a steady pressure with the stock NC sump. No effect on power or handling as long as the pickup stays covered.",
+    "values": [
+     {
+      "parameter": "stock_oil_pressure_track",
+      "as_published": "54 to 84 psi",
+      "value": [
+       372317,
+       579160
+      ],
+      "unit": "Pa",
+      "evidence": "owner_report",
+      "source": "S-H-052",
+      "note": "STOCK NC sump, steady under cornering and braking: argues the baffle is not needed on that car"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£318.00",
+    "value": 318.0,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-064",
+    "note": "one baffle, VAT included"
+   },
+   "installation": {
+    "complexity": "high",
+    "requirements": "sump off",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.oil_pressure",
+     "change": "removes or delays pickup starvation under sustained lateral or longitudinal acceleration; no threshold published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "bearing damage risk only; no model"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "steel or aluminium plate in the sump, mass not published"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: stock oil pressure track (MX-5 Miata Forum).",
+   "gaps": [
+    "no pressure data with the part",
+    "mass not published"
+   ],
+   "sources": [
+    "S-H-052",
+    "S-H-064"
+   ]
+  },
+  {
+   "id": "COO-034",
+   "name": "Moroso 20946 road race sump (NC)",
+   "category": "H",
+   "topic": "larger_sumps",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "NC-2.0"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "2006-15 NC. unconfirmed: NC-1.8 (US part, not mentioned)",
+    "source": "S-H-066"
+   },
+   "manufacturer": "Moroso",
+   "product": "Road race baffled aluminium oil pan",
+   "part_number": "20946",
+   "stock_spec": [
+    {
+     "baseline": "NC.NC-2.0.oil_capacity",
+     "note": "CONFLICT: a mirror of the 2008 workshop manual prints 4.45 L with filter, 4.55 L for the 6-speed (S-H-058)"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "sump_capacity",
+     "as_published": "6 Quart",
+     "value": 0.0056781,
+     "unit": "m^3",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-065",
+     "note": "the text seen says only \"6 Quart Capacity\"; whether that includes the filter is unknown"
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$811.97",
+     "value": 811.97,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-066",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to keep oil at the pickup under sustained cornering; no pressure log was found. Theory: more oil also slows the rise of the oil temperature. No effect on power or handling as long as the pickup stays covered.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "sump off; retains the OEM pickup according to retailers",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "deeper pans reduce ground clearance on a lowered car"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.oil_pressure",
+     "change": "removes or delays pickup starvation under sustained lateral or longitudinal acceleration; no threshold published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "bearing damage risk only; no model"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "steel or aluminium plate in the sump, mass not published"
+    },
+    {
+     "parameter": "NEW:engine.oil_temperature",
+     "change": "larger oil heat capacity: slower rise, same steady value"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "retailer excerpts; two agree on the part, one on the price",
+   "gaps": [
+    "mass not published",
+    "ground clearance not published",
+    "no pressure data",
+    "no UK price found",
+    "figure seen only in a search summary; page not opened"
+   ],
+   "sources": [
+    "S-H-058",
+    "S-H-065",
+    "S-H-066"
+   ]
+  },
+  {
+   "id": "COO-035",
+   "name": "Radium Engineering catch can kit (NA/NB)",
+   "category": "H",
+   "topic": "oil_catch_cans",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "1990-2005, 1.6 and 1.8",
+    "source": "S-H-021"
+   },
+   "manufacturer": "Radium Engineering",
+   "product": "Catch Can Kit Fluid Lock",
+   "part_number": "20-0336-FL",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "catch_can_capacity",
+     "as_published": "7 fluid ounces",
+     "value": 0.000207,
+     "unit": "m^3",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-067",
+     "note": "from the maker's 98-05 kit page"
+    }
+   ],
+   "performance_effect": {
+    "text": "Separates oil mist from the crankcase vent flow. No power figure is published.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£261.65",
+    "value": 261.65,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-021",
+    "note": "sale price; regular price £290.72. One kit"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "OEM holes, no drilling",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "aftermarket intake",
+      "why": "the factory air box cannot be used",
+      "basis": "source",
+      "source": "S-H-021"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "must be emptied regularly"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "less oil in the intake; no model, no figures"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "can, bracket, hoses and collected oil in the engine bay; mass not published"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: catch can capacity (Radium Engineering). The pages read (Tegiwa) give fitment, size or price only.",
+   "gaps": [
+    "mass not published",
+    "capture efficiency not published"
+   ],
+   "sources": [
+    "S-H-021",
+    "S-H-067"
+   ]
+  },
+  {
+   "id": "COO-036",
+   "name": "DaveFab recirculating catch can (NC)",
+   "category": "H",
+   "topic": "oil_catch_cans",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "NC-2.0"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NC. unconfirmed: NC-1.8 (US part, not mentioned)",
+    "source": "S-H-069"
+   },
+   "manufacturer": "DaveFab",
+   "product": "Recirculating Oil Catch Can",
+   "part_number": "D137-A001",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "catch_can_capacity",
+     "as_published": "one-liter capacity",
+     "value": "1 L",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-069",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Separates oil mist from the crankcase vent flow and returns it. No figure is published.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolt-on",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "must be emptied regularly"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "less oil in the intake; no model, no figures"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "can, bracket, hoses and collected oil in the engine bay; mass not published"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "mass not published",
+    "no UK price found",
+    "capture efficiency not published"
+   ],
+   "sources": [
+    "S-H-069"
+   ]
+  },
+  {
+   "id": "COO-037",
+   "name": "Mishimoto baffled catch can (ND)",
+   "category": "H",
+   "topic": "oil_catch_cans",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "ND 16+. The page speaks of the US 2016 car. unconfirmed: ND-1.5",
+    "source": "S-H-020"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Baffled Oil Catch Can",
+   "part_number": "MMBCC-MIA-16PBE",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "catch_can_capacity",
+     "as_published": "88 ml",
+     "value": 8.8e-05,
+     "unit": "m^3",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-068",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Separates oil mist from the crankcase vent flow. No power figure is published. On the direct-injected ND the claim is less intake-valve carbon.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£224.64",
+    "value": 224.64,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-020",
+    "note": "sale price; regular price £249.60. One kit"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "in line with the PCV hose",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "88 ml fills quickly: must be emptied regularly"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "less oil in the intake; no model, no figures"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "can, bracket, hoses and collected oil in the engine bay; mass not published"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: catch can capacity (JEGS). The pages read (Tegiwa) give fitment, size or price only.",
+   "gaps": [
+    "mass not published",
+    "no measured carbon or octane effect"
+   ],
+   "sources": [
+    "S-H-020",
+    "S-H-068"
+   ]
+  },
+  {
+   "id": "COO-038",
+   "name": "Mishimoto silicone radiator hose kit (NA)",
+   "category": "H",
+   "topic": "coolant_hoses",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "NA-1.6"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "1990-93 kit (1.6); a separate 1994-97 kit exists",
+    "source": "S-H-032"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Silicone Radiator Hose Kit",
+   "part_number": "MMHOSE-MIA-90BK",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "hose_temperature_rating",
+     "as_published": "330 F",
+     "value": 438.706,
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-032",
+     "note": "maximum temperature stated by the maker"
+    }
+   ],
+   "performance_effect": {
+    "text": "Heat and age resistance only. No effect on temperature, power or lap time.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£95.04",
+    "value": 95.04,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-032",
+    "note": "sale price; regular price £105.60. Black set"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "drain, replace, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:none",
+     "change": "no physical effect until hose failure is modelled"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: hose temperature rating (Tegiwa).",
+   "gaps": [
+    "burst pressure not published",
+    "mass not published",
+    "stock hose life not published"
+   ],
+   "sources": [
+    "S-H-032"
+   ]
+  },
+  {
+   "id": "COO-039",
+   "name": "Mishimoto silicone radiator hose kit (NB)",
+   "category": "H",
+   "topic": "coolant_hoses",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.8",
+    "NB-1.8-VVT"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "99-05. Not for the MAZDASPEED turbo (NB-1.8-T), says the page. unconfirmed: NB-1.6 (not mentioned)",
+    "source": "S-H-033"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Silicone Radiator Hose Kit",
+   "part_number": "MMHOSE-MIA-99BK",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "hose_temperature_rating",
+     "as_published": "330 F",
+     "value": 438.706,
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-033",
+     "note": "maximum temperature stated by the maker"
+    }
+   ],
+   "performance_effect": {
+    "text": "Heat and age resistance only. No effect on temperature, power or lap time.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£110.16",
+    "value": 110.16,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-033",
+    "note": "sale price; regular price £122.40. Any colour, one set"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "drain, replace, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:none",
+     "change": "no physical effect until hose failure is modelled"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: hose temperature rating (Tegiwa).",
+   "gaps": [
+    "burst pressure not published",
+    "mass not published",
+    "stock hose life not published"
+   ],
+   "sources": [
+    "S-H-033"
+   ]
+  },
+  {
+   "id": "COO-040",
+   "name": "Mishimoto silicone radiator hose kit (NC)",
+   "category": "H",
+   "topic": "coolant_hoses",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "NC-2.0"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "06-15. unconfirmed: NC-1.8 (US part, not mentioned)",
+    "source": "S-H-034"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Silicone Radiator Hose Kit",
+   "part_number": "MMHOSE-MIA-06BK",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "hose_temperature_rating",
+     "as_published": "TechSpec Maximum Temperature Rating: 330",
+     "value": "330 as printed (F assumed, 439 K)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-034",
+     "note": "the page prints no unit; degrees Fahrenheit assumed, as on the NA and NB hose pages"
+    }
+   ],
+   "performance_effect": {
+    "text": "Heat and age resistance only. No effect on temperature, power or lap time.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£224.06",
+    "value": 224.06,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-034",
+    "note": "sale price; regular price £248.96. Black set; blue £194.00, red £196.55"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "drain, replace, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:none",
+     "change": "no physical effect until hose failure is modelled"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "burst pressure not published",
+    "mass not published",
+    "stock hose life not published"
+   ],
+   "sources": [
+    "S-H-034"
+   ]
+  },
+  {
+   "id": "COO-041",
+   "name": "Mishimoto silicone radiator hose kit (ND)",
+   "category": "H",
+   "topic": "coolant_hoses",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "2016 on. unconfirmed: ND-1.5 (engine not stated)",
+    "source": "S-H-035"
+   },
+   "manufacturer": "Mishimoto",
+   "product": "Silicone Radiator Hose Kit",
+   "part_number": "MMHOSE-MIA-16BK",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "hose_temperature_rating",
+     "as_published": "TechSpec Maximum Temperature Rating: 330",
+     "value": "330 as printed (F assumed, 439 K)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-035",
+     "note": "the page prints no unit; degrees Fahrenheit assumed, as on the NA and NB hose pages"
+    }
+   ],
+   "performance_effect": {
+    "text": "Heat and age resistance only. No effect on temperature, power or lap time.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£204.08",
+    "value": 204.08,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-035",
+    "note": "sale price; regular price £226.75. Black set; blue £162.00"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "drain, replace, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:none",
+     "change": "no physical effect until hose failure is modelled"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "burst pressure not published",
+    "mass not published",
+    "stock hose life not published"
+   ],
+   "sources": [
+    "S-H-035"
+   ]
+  },
+  {
+   "id": "COO-042",
+   "name": "SPS Motorsport gearbox oil cooling set (NA/NB)",
+   "category": "H",
+   "topic": "transmission_coolers",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "NA / NB / NBFL",
+    "source": "S-H-070"
+   },
+   "manufacturer": "SPS Motorsport",
+   "product": "Transmission Oil Cooling Set",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_eur",
+     "as_published": "€999.98",
+     "value": 999.98,
+     "unit": "EUR",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-070",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to lower the gearbox oil temperature in long stints. No temperatures are published.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "pump, cooler and lines",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "cooler, pump, lines and fluid; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "heat rejection not published",
+    "mass not published",
+    "the simulator has no gearbox temperature parameter",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-070"
+   ]
+  },
+  {
+   "id": "COO-043",
+   "name": "Flyin' Miata transmission cooler (ND, reported discontinued)",
+   "category": "H",
+   "topic": "transmission_coolers",
+   "generations": [
+    "ND"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "ND; year split not stated. unconfirmed: which engines",
+    "source": "S-H-072"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "ND transmission cooler",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "gearbox_oil_temperature_track",
+     "as_published": "solid 300-305 during our baseline testing",
+     "value": "300-305 F (422-425 K), no cooler, turbo ND",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-073",
+     "note": ""
+    },
+    {
+     "parameter": "gearbox_oil_capacity",
+     "as_published": "2.1 US qt",
+     "value": 0.0019873,
+     "unit": "m^3",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-059",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "cooler_pump",
+     "as_published": "temperature-controlled pumps",
+     "value": "temperature-controlled pump",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-072",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$899",
+     "value": 899.0,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-072",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Keeps gearbox oil about 100 F cooler in the maker's long track test. It protects the oil; no source shows that it prevents ND1 gear breakage.",
+    "values": [
+     {
+      "parameter": "gearbox_oil_temperature_with_cooler",
+      "as_published": "205-210",
+      "value": "205-210 F (369-372 K) with cooler, 15 h at Laguna Seca, turbo ND",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-H-073",
+      "note": ""
+     },
+     {
+      "parameter": "gearbox_oil_temperature_change",
+      "as_published": "100F",
+      "value": 55.56,
+      "unit": "K_diff",
+      "evidence": "manufacturer_claim",
+      "source": "S-H-073",
+      "note": "\"nearly\" 100 F lower; general trend, heat-soaked, not back-to-back"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "pump, cooler, lines, sensor",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "the factory CAN bus carries no gearbox temperature, so the pump needs its own switch"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "cooler, pump, lines and fluid; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "maker statements on a forum, excerpts; 300 F repeated by an independent forum poster",
+   "gaps": [
+    "heat rejection not published",
+    "mass not published",
+    "the simulator has no gearbox temperature parameter",
+    "no longer sold, according to a 2024 forum post",
+    "no failure-rate data with or without cooler"
+   ],
+   "sources": [
+    "S-H-059",
+    "S-H-072",
+    "S-H-073",
+    "S-H-074",
+    "S-H-075"
+   ]
+  },
+  {
+   "id": "COO-044",
+   "name": "RoadsterSport gearbox air scoop (ND manual)",
+   "category": "H",
+   "topic": "transmission_coolers",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "ND, manual gearbox only. unconfirmed: ND-1.5 (US page, not mentioned)",
+    "source": "S-H-076"
+   },
+   "manufacturer": "Good-Win Racing",
+   "product": "Transmission Cooling Air Scoop",
+   "part_number": "61-2406",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "$149",
+     "value": 149.0,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-076",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Directs underbody air at the aluminium gearbox case. No temperatures published.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item",
+     "change": "small scoop under the gearbox, mass not published"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "core pressure drop changes the cooling-air momentum loss; not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no temperature data",
+    "drag not published",
+    "the simulator has no gearbox temperature parameter",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-076"
+   ]
+  },
+  {
+   "id": "COO-045",
+   "name": "SPS Motorsport differential oil cooling set (NA/NB)",
+   "category": "H",
+   "topic": "differential_coolers",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "NA / NB / NBFL",
+    "source": "S-H-071"
+   },
+   "manufacturer": "SPS Motorsport",
+   "product": "Differential Oil Cooling Set",
+   "part_number": "DIFFOELKUEHL-NEW-DASH",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_eur",
+     "as_published": "€899.99",
+     "value": 899.99,
+     "unit": "EUR",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-071",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Meant to lower the axle oil temperature in long stints. No temperatures are published.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "pump in the boot, cooler behind the rear bumper, uses the fill and drain openings",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:transmission.differential_temperature",
+     "change": "adds heat rejection from the axle oil; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass near the rear axle, not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no temperature data",
+    "mass not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-071"
+   ]
+  },
+  {
+   "id": "COO-046",
+   "name": "Mazda Motorsports finned differential cooling plate (NC)",
+   "category": "H",
+   "topic": "differential_coolers",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "NC-2.0"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "NC, legal in Spec MX-5. Spec MX-5 cars. unconfirmed: NC-1.8",
+    "source": "S-H-077"
+   },
+   "manufacturer": "Mazda Motorsports",
+   "product": "NC Differential Cooling Plate",
+   "part_number": "0000-02-5580",
+   "stock_spec": [
+    {
+     "parameter": "differential_oil_temperature_track",
+     "as_published": "We have seen over 325 degrees on multiple occasions",
+     "value": "over 325 F (436 K), stock NC differential",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-077",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "cooling_plate",
+     "as_published": "No drilling or tapping is required",
+     "value": "finned plate, bolt-on, passive",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-077",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Passive fins on the axle housing. The maker says it brings the oil to its working range; no after-temperature is printed.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "no drilling or tapping",
+    "source": "S-H-077"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:transmission.differential_temperature",
+     "change": "adds heat rejection from the axle oil; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass near the rear axle, not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "temperature with the plate not published",
+    "price not found",
+    "mass not published"
+   ],
+   "sources": [
+    "S-H-077",
+    "S-H-078"
+   ]
+  },
+  {
+   "id": "COO-047",
+   "name": "Flyin' Miata differential cooler (ND, reported discontinued)",
+   "category": "H",
+   "topic": "differential_coolers",
+   "generations": [
+    "ND"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "ND; year split not stated. unconfirmed: which engines",
+    "source": "S-H-072"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "ND differential cooler",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "differential_oil_capacity",
+     "as_published": "0.6 US qt",
+     "value": 0.00056781,
+     "unit": "m^3",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-059",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "cooler_pump",
+     "as_published": "temperature-controlled pumps",
+     "value": "temperature-controlled pump",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-072",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$999",
+     "value": 999.0,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-072",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Lowers the axle oil temperature in long stints: the maker reports nearly 100 °F for gearbox and differential together.",
+    "values": [
+     {
+      "parameter": "axle_oil_temperature_change",
+      "as_published": "100F",
+      "value": 55.56,
+      "unit": "K_diff",
+      "evidence": "manufacturer_claim",
+      "source": "S-H-073",
+      "note": "\"nearly\" 100 F lower, stated for gearbox and differential together; heat-soaked trend"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "pump, cooler, lines, sensor",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "the 2026 Cup car has its own differential cooler (vehicle specification): do not add it twice"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:transmission.differential_temperature",
+     "change": "adds heat rejection from the axle oil; value not published"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass near the rear axle, not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "maker statements on a forum, excerpts",
+   "gaps": [
+    "no separate differential temperatures",
+    "mass not published",
+    "no longer sold, according to a 2024 forum post",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-059",
+    "S-H-072",
+    "S-H-073",
+    "S-H-074"
+   ]
+  },
+  {
+   "id": "COO-048",
+   "name": "Flyin' Miata coolant reroute (NA/NB)",
+   "category": "H",
+   "topic": "coolant_reroute",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "NA and NB versions; RHD not stated",
+    "source": "S-H-013"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "FM coolant reroute kit",
+   "part_number": "09-6002x",
+   "stock_spec": [
+    {
+     "parameter": "thermostat_opening_temperature",
+     "as_published": "standard 195° thermostat",
+     "value": "195 F (363.7 K), at the front of the head",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-015",
+     "note": "CONFLICT for the NA: 188 °F in other sources, see COO-019"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "coolant_flow_area_increase",
+     "as_published": "8%",
+     "value": 8,
+     "unit": "%",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-013",
+     "note": "flow area, not flow"
+    },
+    {
+     "parameter": "thermostat_opening_temperature",
+     "as_published": "195°F",
+     "value": 363.71,
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-013",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "og:price:amount] 379.00",
+     "value": "USD 379.00",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-013",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Moves the coolant outlet to the back of the head so all coolant passes every cylinder. The aim is an even head temperature; no source publishes a measured cylinder 4 temperature before and after.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "back of the head, against the bulkhead",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "radiator in good condition",
+      "why": "a reroute evens the head temperature but does not add heat rejection",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "01-05 (NB VVT) head gasket already restricts flow to the front cylinders: a forum rule says no reroute with it, the Qmax seller saw no harm",
+    "a water-cooled turbo heats its coolant as much as the rest of the engine (maker): return it to the radiator, not the block"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "changes the flow path; a one-node coolant model cannot show it, a front/rear head split would be needed"
+    },
+    {
+     "parameter": "NEW:engine.knock_or_afr_limit",
+     "change": "possible extra knock margin on cylinder 4; not measured"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "small housing and hose; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "high",
+   "confidence_reason": "maker page read for the mechanism, thermostat and fitment",
+   "gaps": [
+    "no measured cylinder 4 temperature found",
+    "mass not published",
+    "no UK price found",
+    "availability: the maker is changing the kit and says it will be out of stock for a while; the version read here is being replaced"
+   ],
+   "sources": [
+    "S-H-013",
+    "S-H-015"
+   ]
+  },
+  {
+   "id": "COO-049",
+   "name": "SuperMiata Qmax coolant reroute (NA/NB)",
+   "category": "H",
+   "topic": "coolant_reroute",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "1990-2005; RHD not stated",
+    "source": "S-H-038"
+   },
+   "manufacturer": "SuperMiata (949 Racing)",
+   "product": "Qmax Coolant Reroute",
+   "part_number": "SPMQMX",
+   "stock_spec": [
+    {
+     "parameter": "thermostat_distance_from_head",
+     "as_published": "about 98mm from the head",
+     "value": "98 mm",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-H-081",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "thermostat_distance_from_head",
+     "as_published": "roughly 35mm away from the head",
+     "value": "35 mm",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-H-081",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$325.00",
+     "value": 325.0,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-038",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Moves the coolant outlet to the back of the head so all coolant passes every cylinder. The aim is an even head temperature; no source publishes a measured cylinder 4 temperature before and after.",
+    "values": [
+     {
+      "parameter": "coolant_temperature_owner",
+      "as_published": "a direct before/after temp comparison would not appear to be valid",
+      "value": "one owner logged temperatures but says the comparison is not valid (sensor position, 85 F and 95 F ambient)",
+      "unit": "text",
+      "evidence": "owner_report",
+      "source": "S-H-083",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "back of the head; EGR pipe may need adjusting",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "01-05 (NB VVT) head gasket already restricts flow to the front cylinders: a forum rule says no reroute with it, the Qmax seller saw no harm"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "changes the flow path; a one-node coolant model cannot show it, a front/rear head split would be needed"
+    },
+    {
+     "parameter": "NEW:engine.knock_or_afr_limit",
+     "change": "possible extra knock margin on cylinder 4; not measured"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "small housing and hose; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Track Dog Racing.",
+   "gaps": [
+    "no measured cylinder 4 temperature found",
+    "mass not published",
+    "no UK price found"
+   ],
+   "sources": [
+    "S-H-038",
+    "S-H-081",
+    "S-H-082",
+    "S-H-083"
+   ]
+  },
+  {
+   "id": "COO-050",
+   "name": "SkidNation coolant reroute (NA 1.8 / NB)",
+   "category": "H",
+   "topic": "coolant_reroute",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "NA-1.8",
+    "NB-1.6",
+    "NB-1.8",
+    "NB-1.8-VVT",
+    "NB-1.8-T"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NA 1.8 and all NB; RHD not confirmed",
+    "source": "S-H-079"
+   },
+   "manufacturer": "SkidNation",
+   "product": "Coolant Reroute Kit",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Moves the coolant outlet to the back of the head so all coolant passes every cylinder. The aim is an even head temperature; no source publishes a measured cylinder 4 temperature before and after.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£199.00",
+    "value": 199.0,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-079",
+    "note": "one kit, VAT included"
+   },
+   "installation": {
+    "complexity": "high",
+    "requirements": "back of the head",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "01-05 (NB VVT) head gasket already restricts flow to the front cylinders: a forum rule says no reroute with it, the Qmax seller saw no harm"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "changes the flow path; a one-node coolant model cannot show it, a front/rear head split would be needed"
+    },
+    {
+     "parameter": "NEW:engine.knock_or_afr_limit",
+     "change": "possible extra knock margin on cylinder 4; not measured"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "small housing and hose; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "low",
+   "confidence_reason": "UK retailer excerpt",
+   "gaps": [
+    "no measured cylinder 4 temperature found",
+    "mass not published",
+    "contents and thermostat not seen",
+    "RHD fit not confirmed"
+   ],
+   "sources": [
+    "S-H-079"
+   ]
+  },
+  {
+   "id": "COO-051",
+   "name": "I.L. Motorsport coolant reroute (NA 1.6, LHD)",
+   "category": "H",
+   "topic": "coolant_reroute",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "NA-1.6"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "1.6 (Moss: 1990-1993 1.6L); the UK seller lists it for left-hand-drive cars",
+    "source": "S-H-039"
+   },
+   "manufacturer": "I.L. Motorsport",
+   "product": "Coolant Reroute Kit",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "[meta product:price:amount] 278",
+     "value": "USD 278",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-H-039",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Moves the coolant outlet to the back of the head so all coolant passes every cylinder. The aim is an even head temperature; no source publishes a measured cylinder 4 temperature before and after.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£192.97",
+    "value": 192.97,
+    "vat": "unknown",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-H-080",
+    "note": "one kit for left-hand drive; VAT not stated"
+   },
+   "installation": {
+    "complexity": "high",
+    "requirements": "back of the head",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "left-hand-drive car",
+      "why": "the UK listing is headed LHD",
+      "basis": "source",
+      "source": "S-H-080"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "changes the flow path; a one-node coolant model cannot show it, a front/rear head split would be needed"
+    },
+    {
+     "parameter": "NEW:engine.knock_or_afr_limit",
+     "change": "possible extra knock margin on cylinder 4; not measured"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "small housing and hose; mass not published"
+    },
+    {
+     "parameter": "NEW:engine.reliability",
+     "change": "only through temperature; no failure model exists"
+    }
+   ],
+   "confidence": "medium",
+   "confidence_reason": "fitment page read; UK price from an excerpt",
+   "gaps": [
+    "no measured cylinder 4 temperature found",
+    "mass not published",
+    "no RHD version found"
+   ],
+   "sources": [
+    "S-H-039",
+    "S-H-080"
+   ]
+  }
+ ]
+}
