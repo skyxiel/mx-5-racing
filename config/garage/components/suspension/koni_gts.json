@@ -1,0 +1,81 @@
+{
+  "schema": "mx5-component/2",
+  "id": "suspension.koni_gts",
+  "name": "Koni GTS coilovers 350 / 175 lb/in",
+  "description": "Height-adjustable springs and dampers from Koni, stiffer than the standard car.",
+  "category": "suspension",
+  "slot": "springs",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "suspension.spring_rate_front",
+      "op": "set",
+      "value": 350,
+      "range": [
+        350,
+        350
+      ],
+      "unit": "lbf/in",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-194",
+      "confidence": "medium",
+      "notes": "Seller's page, opened. Stock damper coefficient c kept (ADR-033 item 3)."
+    },
+    {
+      "key": "suspension.spring_rate_rear",
+      "op": "set",
+      "value": 175,
+      "range": [
+        175,
+        175
+      ],
+      "unit": "lbf/in",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-194",
+      "confidence": "medium",
+      "notes": "As front."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 1674.0,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-194"
+  },
+  "installation": {
+    "requires_alignment": true,
+    "labour_hours": null,
+    "notes": "Four-wheel alignment after fitting."
+  },
+  "performance_implications": {
+    "text": "Stiffer springs: less roll and pitch, quicker response, a firmer ride.",
+    "affects": [
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "roll_stiffness": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Only the springs change. The kit's damper curve is not published, so the standard damping is kept and a stiff kit feels less controlled than the real one. Lowering is not applied.",
+  "metadata": {
+    "research_id": "SUS-028"
+  }
+}

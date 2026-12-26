@@ -1,0 +1,150 @@
+{
+  "schema": "mx5-component/2",
+  "id": "wheels.kogeki_17x9",
+  "name": "Kogeki 17 x 9 flow-formed (7.62 kg)",
+  "description": "Lighter flow-formed wheel made for the ND.",
+  "category": "wheels",
+  "slot": "wheels",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "mass_composition_v1"
+  ],
+  "effects": [
+    {
+      "key": "tyre.wheel_spin_inertia",
+      "op": "add",
+      "value": -0.0156,
+      "range": [
+        -0.0195,
+        -0.0125
+      ],
+      "unit": "kg*m^2",
+      "status": "ASSUMED",
+      "ref": "RR-200, RR-127",
+      "confidence": "medium",
+      "notes": "0.0348 m^2 x -0.450 kg: same method as the TE37 part (70 % of the mass in the barrel, ASSUMED; stage1_test_values_research.md §5). Range -20 / +25 % for that split (ASSUMED)."
+    }
+  ],
+  "mass_items": [
+    {
+      "name": "wheel FL, net of stock",
+      "mass": -0.45,
+      "mass_unit": "kg",
+      "mass_class": "unsprung",
+      "corner": "FL",
+      "position": [
+        0.0,
+        0.748,
+        0.308
+      ],
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "ESTIMATED",
+      "ref": "RR-200, RR-127",
+      "notes": "16.8 lb (seller's page) minus the 8.07 kg OEM 17x7 (enthusiast table, RR-127). At the wheel centre: half the road track, wheelbase 90.9 in."
+    },
+    {
+      "name": "wheel FR, net of stock",
+      "mass": -0.45,
+      "mass_unit": "kg",
+      "mass_class": "unsprung",
+      "corner": "FR",
+      "position": [
+        0.0,
+        -0.748,
+        0.308
+      ],
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "ESTIMATED",
+      "ref": "RR-200, RR-127",
+      "notes": "16.8 lb (seller's page) minus the 8.07 kg OEM 17x7 (enthusiast table, RR-127). At the wheel centre: half the road track, wheelbase 90.9 in."
+    },
+    {
+      "name": "wheel RL, net of stock",
+      "mass": -0.45,
+      "mass_unit": "kg",
+      "mass_class": "unsprung",
+      "corner": "RL",
+      "position": [
+        -2.3089,
+        0.751,
+        0.308
+      ],
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "ESTIMATED",
+      "ref": "RR-200, RR-127",
+      "notes": "16.8 lb (seller's page) minus the 8.07 kg OEM 17x7 (enthusiast table, RR-127). At the wheel centre: half the road track, wheelbase 90.9 in."
+    },
+    {
+      "name": "wheel RR, net of stock",
+      "mass": -0.45,
+      "mass_unit": "kg",
+      "mass_class": "unsprung",
+      "corner": "RR",
+      "position": [
+        -2.3089,
+        -0.751,
+        0.308
+      ],
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "ESTIMATED",
+      "ref": "RR-200, RR-127",
+      "notes": "16.8 lb (seller's page) minus the 8.07 kg OEM 17x7 (enthusiast table, RR-127). At the wheel centre: half the road track, wheelbase 90.9 in."
+    }
+  ],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Less rotating and total mass: slightly quicker to accelerate and stop.",
+    "affects": [
+      "Tyre.WheelSpinInertiaKgM2",
+      "MassKg",
+      "CgToFrontAxleM",
+      "CgToRearAxleM",
+      "CgHeightM",
+      "InertiaB",
+      "UnsprungMassKg",
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "wheel_inertia": "-",
+        "mass": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "The tyre stays the same: the extra width has no effect in the model, and neither does the ride benefit of less unsprung mass. A 17 x 9 carries more of its mass in the barrel than the method assumes, so the inertia saving may be smaller.",
+  "metadata": {
+    "research_id": "WHT-018"
+  }
+}

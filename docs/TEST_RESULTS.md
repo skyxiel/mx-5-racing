@@ -3,6 +3,16 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-26: first ND parts from the research, turbo corrected (ADR-040)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` | **389 tests: 387 pass, 2 FAIL** (known: T-NUM-11 KL-020, T-NUM-9 slow full lock KL-022) |
+| Godot `-- --selftest` | 119 PASS, 0 failures |
+
+- Turbo, Cup car, 0-100 km/h with the simple driver: 6.38 s (stock 7.70 s; 5.70 s with the wrong figures before).
+- **Not tested:** the new parts driven by a person, and the garage screen looked at with the new entries.
+
+
 ## 2026-12-25: everything combined (stage 3 handling + ADR-039 parts + reverse trail fix KL-059)
 | Command | Result |
 |---|---|

@@ -1,7 +1,7 @@
 # MX-5 modification research
 
 Research database for the modification system (owner's specification, 2026-12-26). Order of work: **research, document, validate, implement last.**
-Nothing here is wired into the game. A part reaches `config/garage/` only after the owner approves it and the ADR-019 / architecture §13.3 checks pass.
+The game does not read these files. A part reaches `config/garage/` only after the owner approves it and the ADR-019 / architecture §13.3 checks pass.
 
 ## Files
 | File | What | Made by |

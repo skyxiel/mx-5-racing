@@ -47,15 +47,16 @@ public class PowertrainPartsTests(ITestOutputHelper output)
         {
             var r = Fit(b, "engine.bbr_turbo_stage1_class");
             var e = new EngineModel(r.Spec.Engine);
-            var sweep = Enumerable.Range(900, 6601).Select(n => (Rpm: (double)n, T: e.Wot(n * Rpm).T)).ToArray();
+            var sweep = Enumerable.Range(900, 6101).Select(n => (Rpm: (double)n, T: e.Wot(n * Rpm).T)).ToArray();
             var pt = sweep.MaxBy(x => x.T); var pp = sweep.MaxBy(x => x.T * x.Rpm);
-            output.WriteLine($"{b}: peak torque {pt.T:F1} N m at {pt.Rpm} rpm (published 320 at 3250); peak power {pp.T * pp.Rpm * Rpm / 745.699872:F1} bhp at {pp.Rpm} rpm (published 248 at 7150)");
-            Assert.Equal(320, pt.T, 6); Assert.Equal(3250, pt.Rpm);
-            Assert.InRange(pp.T * pp.Rpm * Rpm / 745.699872, 247.9, 248.1);
-            Assert.InRange(pp.Rpm, 7140, 7500);
-            output.WriteLine($"  warnings: {string.Join(" | ", r.Warnings)}");
-            Assert.Contains(r.Warnings, w => w.Contains("clutch slips"));
-            Assert.Empty(Fit(b, "engine.bbr_turbo_stage1_class", "clutch.act_hd_street_class").Warnings);
+            output.WriteLine($"{b}: peak torque {pt.T:F1} N m at {pt.Rpm} rpm (published 301 at 4900); peak power {pp.T * pp.Rpm * Rpm / 745.699872:F1} bhp at {pp.Rpm} rpm (published 254 at 7000)");
+            Assert.Equal(222 * 1.3558179483, pt.T, 2); Assert.Equal(4900, pt.Rpm);
+            Assert.InRange(pp.T * pp.Rpm * Rpm / 745.699872, 253.9, 254.1);
+            Assert.Equal(7000, pp.Rpm);
+            Assert.Equal(7000 * Rpm, r.Spec.Engine.RevLimitRadS, 9);
+            // BBR: the standard clutch takes up to 240 lb-ft; 222 is inside that and inside our ASSUMED 307 N m.
+            Assert.Empty(r.Warnings);
+            Assert.Contains("clutch slips", PowertrainParts.ClutchShortfall(r.Spec with { Drivetrain = r.Spec.Drivetrain with { ClutchCapacityNm = 250 } }));
         }
         Assert.Empty(G.Apply(G.DefaultSelection(Cup, GarageMode.Cup)).Warnings);
     }
@@ -70,7 +71,7 @@ public class PowertrainPartsTests(ITestOutputHelper output)
             double i = s.Drivetrain.OverallRatio(4);
             var v = TestCar.Make(s); v.Reset(0, 0, 0, 2500 * Rpm / i * s.Tyre.RollingRadiusM, 4);
             double worst = 0; int n = 0; double next = 3000;
-            for (int k = 0; k < 40 * 240 && v.State.EngineSpeed < 7300 * Rpm; k++)
+            for (int k = 0; k < 40 * 240 && v.State.EngineSpeed < Math.Min(7300 * Rpm, s.Engine.RevLimitRadS - 100 * Rpm); k++)
             {
                 double w0 = v.State.EngineSpeed;
                 v.Tick(new DriverInputs { Throttle = 1 });
@@ -80,7 +81,7 @@ public class PowertrainPartsTests(ITestOutputHelper output)
                 if (v.State.EngineSpeed / Rpm >= next) { output.WriteLine($"  {part} {v.State.EngineSpeed / Rpm:F0} rpm: logged {v.Diag.EngineTorque:F2}, table {table.Wot(v.State.EngineSpeed).T:F2} N m"); next += 1000; }
             }
             output.WriteLine($"{part}: {n} ticks, worst difference {worst:F3} N m, end {v.State.EngineSpeed / Rpm:F0} rpm");
-            Assert.True(n > 200 && v.State.EngineSpeed >= 7300 * Rpm);
+            Assert.True(n > 200 && v.State.EngineSpeed >= Math.Min(7300 * Rpm, s.Engine.RevLimitRadS - 100 * Rpm));
             Assert.InRange(worst, 0, 0.5);
         }
     }
@@ -185,12 +186,14 @@ public class PowertrainPartsTests(ITestOutputHelper output)
             }
             return (slip, tc);
         }
-        var weak = Pull(Fit(Cup, "engine.bbr_turbo_stage1_class").Spec);
+        const double WeakNm = 250; // test value below the turbo's 301 N m, not a part
+        var turbo = Fit(Cup, "engine.bbr_turbo_stage1_class").Spec;
+        var weak = Pull(turbo with { Drivetrain = turbo.Drivetrain with { ClutchCapacityNm = WeakNm } });
         var strong = Pull(Fit(Cup, "engine.bbr_turbo_stage1_class", "clutch.act_hd_street_class").Spec);
-        output.WriteLine($"turbo, stock clutch: slip {weak.Slip / Rpm:F0} rpm, clutch torque {weak.Tmax:F1} N m (capacity {Stock.Drivetrain.ClutchCapacityNm:F0})");
+        output.WriteLine($"turbo, weak clutch: slip {weak.Slip / Rpm:F0} rpm, clutch torque {weak.Tmax:F1} N m (capacity {WeakNm:F0})");
         output.WriteLine($"turbo, uprated clutch: slip {strong.Slip / Rpm:F3} rpm, clutch torque {strong.Tmax:F1} N m");
         Assert.True(weak.Slip / Rpm > 20);
-        Assert.InRange(weak.Tmax, 0, Stock.Drivetrain.ClutchCapacityNm + 1e-6);
+        Assert.InRange(weak.Tmax, 0, WeakNm + 1e-6);
         Assert.True(strong.Slip / Rpm < 0.1);
     }
 }

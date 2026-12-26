@@ -21,10 +21,10 @@
 - **Launcher:** `launcher/`.
 
 ## Modification research (2026-12-26)
-- **Owner's order: research first, document second, validate third, implement last.** No modification code or parts are added until the owner approves the research. Game code is unchanged since week 1.
+- **Owner's order: research first, document second, validate third, implement last.** Approved 2026-12-26 for the ND parts: 13 parts added and the garage turbo corrected (ADR-040). The Mods screen is next.
 - **Where:** `research/modifications/` (start with `README.md`, then `VALIDATION_REPORT.md`). All four generations, eight categories, every figure with a quoted source. Research only: the game does not read it.
 - **Build and check:** `python tools/research/build_mod_database.py`; `verify_quotes.py` compares quotes with the live pages.
-- **Waiting for the owner:** the findings about the current game in `VALIDATION_REPORT.md` section 5 (the garage turbo has the 160 PS engine's figures; road springs may be too soft), and which parts to build first.
+- **Waiting for the owner:** the findings about the current game in `VALIDATION_REPORT.md` section 5 (road springs may be too soft).
 - A Mods screen was started and stopped before any code: plan in `research/modifications/notes/MODS_SCREEN_PLAN_PAUSED.md`.
 
 ## Owner decisions

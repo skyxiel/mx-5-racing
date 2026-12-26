@@ -46,7 +46,7 @@ How the research was checked, what the checks found, and what is still weak. Dat
 7. **"None found" means that a search found nothing.** It does not prove that no such part exists.
 
 ## 5. What the research says about the current game
-Nothing has been changed. These need a decision.
+State when the research was finished. The turbo was corrected afterwards (ADR-040); the others still need a decision.
 
 | Finding | Where | Evidence |
 |---|---|---|

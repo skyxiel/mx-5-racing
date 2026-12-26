@@ -83,6 +83,7 @@ public class GarageTests(ITestOutputHelper output)
         ["transmission.ring_and_pinion"] = @"^Drivetrain\.FinalDriveRatio$",
         ["transmission.shift_time_up"] = @"^Drivetrain\.ShiftTimeUpS$",
         ["transmission.shift_time_down"] = @"^Drivetrain\.ShiftTimeDownS$",
+        ["engine.rev_limit"] = @"^Engine\.RevLimitRadS$",
         ["transmission.clutch_torque_capacity"] = @"^Drivetrain\.ClutchCapacityNm$",
         // Damper curves (§7.8): the damper coefficients only.
         ["model:damper_curve"] = DamperFields,

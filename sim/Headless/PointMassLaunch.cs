@@ -41,6 +41,7 @@ public sealed class PointMassLaunch
             TorqueRpm = s.Engine.WotSpeedRadS.Select(w => w * Units.RadSToRpm).ToArray(),
             TorqueNm = s.Engine.WotTorqueNm.ToArray(),
             RevLimitRpm = s.Engine.RevLimitRadS * Units.RadSToRpm,
+            ShiftRpm = Math.Min(7450, s.Engine.RevLimitRadS * Units.RadSToRpm - 50), // a part may lower the limit
             OverallRatios = Enumerable.Range(1, dt.GearCount).Select(dt.OverallRatio).ToArray(),
             Efficiency = dt.Efficiency,
             RollingRadiusM = s.Tyre.RollingRadiusM,
