@@ -69,6 +69,7 @@ public partial class SimVehicleAdapter : Node
             _vehicle = new Vehicle(spec, settings);
             _vehicle.AutoClutch = AutoClutch;
             _table = null; // re-check the surface table against the new tyre
+            MakeConditions();
             return _groundKind switch
             {
                 "field" => UseHeightfield(_groundPath),
@@ -220,6 +221,54 @@ public partial class SimVehicleAdapter : Node
         }
     }
 
+    // >>> weather and tyre condition (ADR-053, PHYSICS_MODEL §7.17)
+    double _wetness, _airC = 20;
+    string _tyreTemp = "off", _tyreFront = "", _tyreRear = "";
+    bool _conditions;
+    Mx5.Sim.Tyres.TyreConditionData? _conditionData;
+    Mx5.Sim.Tyres.TyreConditionData ConditionData => _conditionData ??= Mx5.Sim.Tyres.TyreConditionData.LoadDefault(DataPaths.Root);
+
+    /// <summary>Weather and tyre temperatures ("warm", "cold" or "off") for this drive. Call before the ground is loaded.</summary>
+    public void SetWeather(double wetness, double airC, string tyreTemp)
+    {
+        _wetness = Math.Clamp(wetness, 0, 1); _airC = airC; _tyreTemp = tyreTemp; _conditions = true;
+        _table = null;
+        MakeConditions();
+    }
+
+    /// <summary>Garage ids of the fitted tyres ("" = not known: the general entry); rear "" = same as front.</summary>
+    public void SetTyres(string front, string rear)
+    {
+        _tyreFront = front; _tyreRear = rear;
+        MakeConditions();
+    }
+
+    void MakeConditions()
+    {
+        if (_vehicle == null || !_conditions) return;
+        var s = _vehicle.Spec;
+        _vehicle.Conditions = new Mx5.Sim.Tyres.TyreConditions(ConditionData, _tyreFront, _tyreRear == "" ? null : _tyreRear,
+            s.TyrePressureDeltaFrontPa, s.TyrePressureDeltaRearPa, _wetness, _airC, _tyreTemp != "off", _tyreTemp == "cold");
+    }
+
+    /// <summary>Which entry of tyre_conditions.json the front tyres use ("" = none).</summary>
+    public string TyreName() => _vehicle?.Conditions?.Compound(0).Id ?? "";
+
+    /// <summary>For the HUD, per wheel (FL FR RL RR): [tread °C, pressure psi, -1 too cold .. +1 too hot]. Empty without the model.</summary>
+    public Godot.Collections.Array TyreRows()
+    {
+        var rows = new Godot.Collections.Array();
+        if (_vehicle?.Conditions is not { Thermal: true } c) return rows;
+        for (int i = 0; i < 4; i++)
+        {
+            var k = c.Compound(i); double t = c.SurfaceC[i];
+            double off = t < k.LowC ? (t - k.LowC) / 30 : t > k.HighC ? (t - k.HighC) / 30 : 0;
+            rows.Add(new Godot.Collections.Array { t, c.PressurePa[i] / 6894.757293168, Math.Clamp(off, -1, 1) });
+        }
+        return rows;
+    }
+    // <<< weather and tyre condition
+
     static Mx5.Sim.Surface.SurfaceTable? _table;
 
     /// <summary>config/sim/surfaces.json, loaded once and checked against the tyre (throws on a bad table).</summary>
@@ -227,6 +276,7 @@ public partial class SimVehicleAdapter : Node
     {
         if (_table != null) return _table;
         var t = Mx5.Sim.Surface.SurfaceTable.LoadDefault(DataPaths.Root);
+        if (_wetness > 0) t = t.Wet(_wetness, ConditionData.WetGravelMu);
         t.ValidateAgainst(Vehicle.Tyre);
         return _table = t;
     }

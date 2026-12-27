@@ -777,6 +777,15 @@ The existing friction-pair law is the right core: `differential.md` L1–L5, T_l
 - **Until this exists:** **cooling components are not offered** (architecture §5, row 4), and brake kits show "thermal effect not modelled". The data for the disc mass and specific heat is UNKNOWN (DB `disc_mass_thermal_properties`).
 - **Tests:** T-THM-1: an energy balance (∫P_brake dt = ΔU + ∫losses); T-THM-2: repeated stops give rising temperature and, with μ(T), falling deceleration (direction).
 
+### 7.17 Tyre condition and wet road (`TyreConditions`, ADR-053)
+Optional. `Vehicle.Conditions = null` gives the model without it. It changes `TyreSurface` after the surface lookup (§4.6) and before the tyre, by factors f (grip) and k (stiffness):
+MuScale·f, StiffnessScale·k, PeakSlipScale·f/k, RollingResistanceExtra + c_rr(r − 1).
+- **Two temperatures per tyre.** Surface: C_s dT_s/dt = share·(|F_x v_sx| + |F_y v_sy|) − h_road(T_s − T_air) − h_air(T_s − T_air) − h_sc(T_s − T_c). Core: C_c dT_c/dt = 0.9·c_rr F_N v + h_sc(T_s − T_c) − 0.15 h_air(T_c − T_air). Stepped once per tick (240 Hz) from the last substep.
+- **Grip by temperature:** 1 inside the tyre's range, 1 − loss·(ΔT/30)² outside, at least 0.6. Not applied on loose ground.
+- **Pressure:** p_abs ∝ T_core; the setting is the pressure at the tyre's warm temperature. Within 6 % of 30 psi nothing changes. Beyond that grip falls with the square of the distance, stiffness ∝ p^0.25, rolling resistance ∝ p^−0.4. On loose ground lower pressure grips slightly better.
+- **Wet sealed road:** f = max(0.45, 0.706 − 0.004(v − 14))·(tyre's wet factor), blended by wetness. Dirt → mud, dry grass → wet grass, gravel × 0.92 (`SurfaceTable.Wet`).
+Tyre lift: an "add" on the unloaded radius raises the body by the same amount (§7.6, ADR-052).
+
 ### 7.16 Unsprung degrees of freedom (`unsprung_dof_v1`) — L (PHYSICS_MODEL §4 block 3, "stage 4")
 - **Model:** spring, damper and ARB act between the body and an unsprung mass per corner. The tyre is a vertical spring–damper k_t, c_t to the road (≥ 0). m_u,i comes from the composer (7.1).
 - **Why:** only with this does unsprung mass (wheels, brakes) affect wheel hop, kerb response and the tyre's load variation (MB §A "suspension characteristics").

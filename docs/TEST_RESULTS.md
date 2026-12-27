@@ -2,6 +2,15 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-27: rally car, sound, tyre condition, weather (ADR-052, ADR-053)
+Cloud container, Linux, software rendering, no sound device.
+- Physics tests: 517 run in three parts, 515 pass, the same 2 known failures (KL-020, KL-022). Four garage tests had to learn about parts that need a certain tyre; the rally car commit had been made without running them.
+- Packaged Linux build, self-test in three parts: 179 checks pass, 0 failures. Input layer: 140 checks, 0 failed.
+- Tyre condition: warm tyres at 30 psi in the dry are bit-identical to no model, both cars. 80 to 0 km/h: road tyre 23.4 m dry, 26.2 damp, 32.6 wet; slick 23.2 dry, 51.1 wet. Slicks from 60 km/h: 13.1 m warm, 16.3 cold. Dirt from 60 km/h: 15.7 m dry, 19.2 after rain.
+- Sound, measured: firing frequency right at 850, 3000 and 6800 rpm, never clips, silent when paused, 0.25 ms per frame. The self-test found that a standing car gave a bad number that would have silenced the sound for good; fixed.
+- Pictures seen: rain in the chase and driver views, damp road, both map screens, Sound settings, Setup and Paint tabs.
+- **Not tested:** how it sounds, on speakers, to a person; any of it driven on a pad or wheel; frame rate of the rain on a real graphics card.
+
 ## 2026-12-27: rally stage, ABS on loose ground (ADR-051)
 Cloud container, Linux, software rendering.
 - Physics tests: 463 run, 461 pass, the same 2 known failures (KL-020, KL-022).

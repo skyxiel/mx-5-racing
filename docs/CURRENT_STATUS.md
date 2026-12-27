@@ -3,7 +3,7 @@
 **Read this first in a new session or on another PC.** It replaces chat history. Older detail: `PROGRESS.md`, `DEVELOPMENT_LOG.md`, `DECISIONS.md` (open only the part you need; several are over 50 KB).
 
 - **Repo:** https://github.com/skyxiel/mx-5-racing (public). **Releases:** weekly alphas, version in `VERSION`.
-- **Now:** the owner's overhaul brief, in 15 stages (ADR-043, `NEXT_TASKS.md`). Stage 1 is on `main`. Stages 2, 4, 5 and 6 are done on branch `unfinished2`, with eleven more visible parts (ADR-048), four tyres (ADR-049) and the rally stage (ADR-051). Stage 3 waits for the owner to run the speed test on their PC.
+- **Now:** the owner's overhaul brief, in 15 stages (ADR-043, `NEXT_TASKS.md`). Stage 1 is on `main`. Stages 2, 4, 5 and 6 are done on branch `unfinished2`, with eleven more visible parts (ADR-048), four tyres (ADR-049) and the rally stage (ADR-051). Not pushed yet, waiting for the owner's controller test: rally car (ADR-052), sound, tyre temperature and pressure, weather (ADR-053). Next: damage. Stage 3 waits for the owner to run the speed test on their PC.
 - **Look:** clean low poly, "something like base game Assetto Corsa, but low poly".
 - **Owner's PC:** RX 6600, Ryzen 5 PRO 5650GE, 1080p at 75 Hz, Thrustmaster TMX.
 
@@ -30,7 +30,6 @@
 ## Owner decisions
 - No new roads, except two short links that join the cut-off pieces: Trail Link L001 (27 m dirt, about 14 %, opens the garage lane and 14 trails) and Round Pad Link L002 (80 m tarmac, about 10 %). All 173 roads can be driven to from the car park. Roads are 0.6 m wider and the finished surface is smoothed (`build_vale_pg.py`).
 - Free drive starts in the car park in the middle of the map.
-- Sound waits for week 2.
 - Match agent and effort to the task: small or mechanical = cheaper model or medium effort; physics = high.
 
 ## Open

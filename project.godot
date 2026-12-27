@@ -326,3 +326,10 @@ common/physics_ticks_per_second=240
 
 rendering_device/driver.windows="d3d12"
 lights_and_shadows/multi_bounce_occlusion/enabled=true
+
+[shader_globals]
+
+wetness={
+"type": "float",
+"value": 0.0
+}

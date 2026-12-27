@@ -285,3 +285,52 @@ func _check_handbrake(base: Dictionary) -> void:
 			ok = ok and rear > 0.2 and hud_text.begins_with("NO HANDBRAKE")
 		_check(ok, "handbrake key, part %s: from %.1f m/s, wheels turn %.2f rad front, %.2f rear; HUD '%s'; rolls again after %s"
 			% ["fitted" if fitted else "not fitted", v0, front, rear, hud_text, err])
+
+
+## Weather, tyre temperature and sound (ADR-053): each choice reaches the car, and switching it off gives the old car back.
+func _check_conditions() -> void:
+	_check(drive.sim.TyreRows().is_empty(), "conditions: off in the self-test, so the other checks run on the plain car")
+	drive.spawner.reset_to_pad()
+	await _frames(3)
+	var idle: float = drive.sound.LevelNow()
+	Input.action_press(&"throttle")
+	await _wait(1.5)
+	var pulling: float = drive.sound.LevelNow()
+	Input.action_release(&"throttle")
+	_check(idle > 0.005 and pulling > idle * 1.5, "sound: made from the car, louder under power (%.3f idle, %.3f pulling)" % [idle, pulling])
+	var stop := {}
+	for w: String in ["dry", "rain"]:
+		var c := Conditions.row(w)
+		drive.sim.SetWeather(c.wetness, c.air_c, "warm")
+		drive.weather_tyres()
+		_check(drive.sim.UseRoad(drive._circuit.csv), "conditions: ground loads for %s" % c.title)
+		drive.spawner.reset_to_grid()   # on the road: the pad drives like grass (KL-068)
+		await _frames(3)
+		Input.action_press(&"throttle")
+		var tries := 0
+		while drive.current.speed < 10.0 and tries < 900:
+			await _frames(1)
+			tries += 1
+		_check(drive.current.speed >= 10.0, "conditions: reaches 36 km/h (%.1f m/s, gear %d, at %s)" % [drive.current.speed, drive.current.gear, drive.current.position])
+		Input.action_release(&"throttle")
+		var from := drive.current.position
+		var v0 := drive.current.speed
+		Input.action_press(&"brake")
+		tries = 0
+		while drive.current.speed > 0.5 and tries < 900:
+			await _frames(1)
+			tries += 1
+		Input.action_release(&"brake")
+		stop[w] = drive.current.position.distance_to(from) * 100.0 / (v0 * v0)   # scaled to 10 m/s
+	_check(stop.rain > stop.dry * 1.4, "conditions: slicks stop in %.1f m dry and %.1f m in the rain from 36 km/h" % [stop.dry, stop.rain])
+	var rows: Array = drive.sim.TyreRows()
+	_check(drive.sim.TyreName() == "tyres.cup_slick_h", "conditions: the race car's own tyre is used (%s)" % drive.sim.TyreName())
+	_check(rows.size() == 4 and float(rows[0][1]) > 20.0, "conditions: tyre readout (%.0f °C, %.1f psi)" % [rows[0][0], rows[0][1]])
+	drive.hud.apply_tyres(rows)
+	_check(drive.hud.tyre_panel.visible, "conditions: tyre panel shown")
+	drive.sim.SetWeather(0.0, 20.0, "off")
+	_check(drive.sim.UseRoad(drive._circuit.csv) and drive.sim.TyreRows().is_empty(), "conditions: off again")
+	drive.hud.apply_tyres([])
+	drive.spawner.reset_to_grid()
+	_check(Conditions.course_key("c", "dry") == "c" and Courses.title(Conditions.course_key(Courses.RALLY.id, "rain")) == "Vale rally stage, rain",
+		"conditions: wet times are kept apart from dry ones")

@@ -13,6 +13,7 @@ uniform sampler2D forest_map : hint_default_black, filter_linear, repeat_disable
 uniform vec4 forest_rect = vec4(-1000.0, -1000.0, 2000.0, 2000.0);   // world x, z origin and size [m]
 uniform float facet = 0.55;           // 0 smooth normals, 1 fully faceted
 uniform float facet_tint = 0.03;
+global uniform float wetness;         // 0 dry .. 1 wet (DriveWeather)
 
 varying vec3 wp;
 varying flat vec3 seed;
@@ -45,7 +46,7 @@ void fragment() {
 	float inside = step(0.0, min(min(fuv.x, fuv.y), min(1.0 - fuv.x, 1.0 - fuv.y)));   // no smear onto the hills
 	c = mix(c, forest_floor, 0.75 * texture(forest_map, fuv).r * inside);
 	c *= 1.0 + facet_tint * (2.0 * hash(floor(seed.xz * 0.5 + 0.25)) - 1.0);
-	ALBEDO = c;
+	ALBEDO = c * (1.0 - 0.22 * wetness);
 	vec3 fn = cross(dFdy(VERTEX), dFdx(VERTEX));
 	float fl = length(fn);
 	fn = fl > 1e-12 ? fn / fl : NORMAL;     // a zero-area pixel footprint would give NaN and a glowing dot

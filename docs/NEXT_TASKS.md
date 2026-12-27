@@ -14,10 +14,10 @@ Each stage ends with a report and waits for the owner's approval.
 **Extra, asked for by the owner:** rally stage on the dirt trails, done (ADR-051). Waiting for the owner to drive it. About 1.1 km of western trails are still free for a second stage.
 
 ## Week 2
-1. **Sound:** engine, tyres, wind, kerbs.
+1. **Sound:** done 2026-12-27 (ADR-053), except kerbs, wall hits and menus.
 2. **Wheels:** dial in all the wheel types already in the garage.
 3. **Car modding:** start from what the garage already has (`GARAGE.md`, `MODIFICATION_ARCHITECTURE.md`). Research is written (`research/modifications/`); the first ND parts are in the garage (ADR-040); the Mods screen is built (ADR-041). Still open: uncertainty bands, checking the drift build, ABS on gravel (KL-063), older semi-slicks on gravel (KL-064). Suggested order: `PHYSICS_INTEGRATION.md` section 6.
-4. **Rain, first step:** a "damp/wet road" option with uniform wet grip, darker road, rain and grey sky, labelled an approximation.
+4. **Rain, first step:** done 2026-12-27 (ADR-053).
    - Medium effort. Published wet asphalt peak is 0.50-0.70 (RR-140, PUBLISHED-INCOMPLETE); wet tyre data is missing.
    - Lap records need a wet/dry tag. Standing water, aquaplaning and a drying line are hard: later.
 
@@ -26,7 +26,7 @@ Each stage ends with a report and waits for the owner's approval.
 6. **Racetrack feel on Vale** (owner, 2026-12-25; keep it a test facility, no grandstands or sponsors):
    - Move the time-trial start/finish to a better straight, with a small gantry, chequered line and grid marks. Show the owner the spot first. Keep old laps, stored apart from new ones.
    - Catch fencing on fast corners and by the start/finish, red and white kerbs, steel barriers, corner-number boards, marshal posts, cones.
-7. **Finish the parts work:** camber, brakes, tyre pressure and temperature, collisions inside the physics, physics on its own thread. Show garage warnings on screen (the turbo slips the stock clutch with no message).
+7. **Finish the parts work:** camber, brakes, collisions inside the physics, physics on its own thread. Show garage warnings on screen (the turbo slips the stock clutch with no message).
 
 ## Future
 - **Optimised AI lap** (owner, 2026-12-25): the computer drives the fastest lap it can in the player's own car and setup.

@@ -236,6 +236,9 @@ public sealed record CarSpec
     public double CamberRollFactorRear { get; init; } = 1;
     /// <summary>Handbrake capacity per rear wheel at full lever (PHYSICS_MODEL §7.13); 0 = not modelled. [N m]</summary>
     public double HandbrakeTorqueMaxNm { get; init; }
+    /// <summary>Tyre pressure setting against the standard, front and rear (PHYSICS_MODEL §7.17). Acts only with <c>Vehicle.Conditions</c>. [Pa]</summary>
+    public double TyrePressureDeltaFrontPa { get; init; }
+    public double TyrePressureDeltaRearPa { get; init; }
     /// <summary>Per-corner unsprung mass FL FR RL RR, recorded only: no separate dynamics until the unsprung DOF (PM §7.16). [kg]</summary>
     public double[] UnsprungMassKg { get; init; } = [];
     public AeroSpec Aero { get; init; } = new();

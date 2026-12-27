@@ -49,6 +49,11 @@ public sealed class Vehicle
     /// surface everywhere, which runs the pre-surface code path unchanged.
     /// </summary>
     public Surface.SurfaceLayer? Surfaces { get; set; }
+    /// <summary>Tyre temperature, pressure and wet road (PHYSICS_MODEL §7.17). Null: none of it, bit-identical to before.</summary>
+    public TyreConditions? Conditions { get; set; }
+    /// <summary>Speed of each contact point along and across its wheel, last substep. [m/s]</summary>
+    public double[] ContactVx { get; } = new double[4];
+    public double[] ContactVy { get; } = new double[4];
     /// <summary>
     /// False = the PHYSICS_MODEL §4.3 rigid-body configuration (no tyre horizontal forces, wheels free). Test-only;
     /// the game never clears it.
@@ -163,6 +168,7 @@ public sealed class Vehicle
             s.ClutchDir = s.Gear != 0 ? 1 : 0;
         }
         State = s;
+        Conditions?.Reset();
     }
 
     // ------------------------------------------------------------------- tick --
@@ -178,6 +184,7 @@ public sealed class Vehicle
         }
         // Force feedback reads one value per tick: the substep mean, not the last substep (steering.md §4.3, anti-alias).
         SteeringWheelTorqueTickMeanNm = sum / SubstepsPerTick;
+        Conditions?.Step(this, TickDtS);
     }
 
     /// <summary>Mean over the last tick's substeps of <see cref="StepDiagnostics.SteeringWheelTorqueNm"/> (ISO, + = CCW). [N m]</summary>
@@ -258,6 +265,7 @@ public sealed class Vehicle
                     gs = gs with { Height = gs.Height + sc.HeightOffsetM, Normal = new Vec3(-gx / nn, -gy / nn, 1 / nn) };
                 }
             }
+            if (Conditions != null) sfc[i] = Conditions.Apply(i, sfc[i], vP[i].Length, sp.TyreAt(i).RollingResistanceCoeff);
             d.SurfaceMuScale[i] = sfc[i].MuScale;
             nG[i] = gs.Normal;
             d.GroundHeight[i] = gs.Height; d.GroundNormal[i] = gs.Normal; d.Surface[i] = gs.Surface;
@@ -301,6 +309,7 @@ public sealed class Vehicle
             wk[i].Vcx = vP[i].Dot(xw[i]);
             wk[i].Vcy = vP[i].Dot(yw[i]);
             wk[i].Vsx = wk[i].Vcx - s.WheelSpin[i] * reW[i];
+            ContactVx[i] = wk[i].Vcx; ContactVy[i] = wk[i].Vcy;
             wk[i].F = HorizontalTyreForces
                 ? TyreAt(i).Evaluate(fn[i], s.SlipKappa[i], s.SlipQ[i], 0.0, wk[i].Vcx, wk[i].Vcy, wk[i].Vsx, s.WheelSpin[i], _cornerMassKg[i], sfc[i])
                 : default;

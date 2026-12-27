@@ -12,6 +12,7 @@ uniform float patch_strength = 0.08;
 uniform float roughness_base = 0.88;
 uniform float specular_level = 0.2;
 uniform float depth_pull = 0.0;
+global uniform float wetness;           // 0 dry .. 1 wet (DriveWeather)
 
 varying vec3 wp;
 
@@ -41,7 +42,9 @@ void fragment() {
 	float patches = smoothstep(0.35, 0.75, 0.7 * vnoise(q * patch_scale) + 0.3 * vnoise(q * patch_scale * 3.7 + 9.0));
 	vec3 base = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2))   /* MSAA can extrapolate below 0: NaN */;
 	base *= (1.0 + grain_strength * grain) * (1.0 - patch_strength * patches);
-	ALBEDO = base;
-	ROUGHNESS = clamp(roughness_base - 0.06 * patches, 0.0, 1.0);
-	SPECULAR = specular_level;
+	// Wet: darker, and glossy where the water stands (the same patches).
+	float film = wetness * (0.65 + 0.35 * patches);
+	ALBEDO = base * (1.0 - 0.45 * film);
+	ROUGHNESS = clamp(mix(roughness_base - 0.06 * patches, 0.22, film * film), 0.0, 1.0);
+	SPECULAR = mix(specular_level, 0.5, film);
 }

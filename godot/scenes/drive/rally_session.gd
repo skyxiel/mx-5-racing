@@ -74,9 +74,13 @@ func count_down(dt: float) -> void:
 		_hold = 0.0
 		timer.go()
 		drive.hud.show_message("GO", 1.2, 110)
+		if drive.sound != null:
+			drive.sound.Beep(1320.0, 0.6)
 	elif n != _shown:
 		_shown = n
 		drive.hud.show_message(str(n) if n <= 3 else "Wait for GO", 1.5, 110 if n <= 3 else Hud.MESSAGE_SIZE)
+		if n <= 3 and drive.sound != null:
+			drive.sound.Beep(660.0, 0.18)
 
 
 ## R during a run: back on the stage where the car left it, for a time penalty. False: not on a run.

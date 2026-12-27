@@ -58,6 +58,7 @@ var _lap_box: VBoxContainer
 var _message_time := 0.0
 var _hint_time := 0.0
 const MESSAGE_SIZE := 38
+var tyre_panel: TyrePanel
 var run_word := ""                    ## shown for "Lap 1" on a rally stage
 var _root: Control
 var _lap_time_left := 0.0
@@ -190,6 +191,15 @@ func _ready() -> void:
 	_in_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_in_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_in_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+
+	# Right, above the inputs: the tyres.
+	tyre_panel = TyrePanel.new()
+	root.add_child(tyre_panel)
+	tyre_panel.visible = false
+	tyre_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	tyre_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	tyre_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	tyre_panel.position.y -= 132
 
 	# Bottom left: controls hint.
 	hint_label = _label(root, 19)
@@ -337,6 +347,13 @@ func apply_controls(c: VehicleControls) -> void:
 
 
 ## Free text in the debug overlay (controller, surface, lap validity...).
+## Empty when the tyre model is off: nothing to show then.
+func apply_tyres(rows: Array) -> void:
+	tyre_panel.visible = _hud("tyres") and not rows.is_empty()
+	if tyre_panel.visible:
+		tyre_panel.show_tyres(rows)
+
+
 func set_status(text: String) -> void:
 	if status_label and _debug:
 		status_label.text = text

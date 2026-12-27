@@ -863,3 +863,13 @@ Owner: "focus on making a rally car then and doing everything for that". Two rea
 4. The Rally stage screen can put either build in use. An unsaved car is first saved as "My build", so nothing is lost.
 5. Paint has a design choice (standard, plain, stripes, rally). Our own artwork.
 6. Not done: slick tyres still grip dirt about as well as gravel tyres (KL-064). Correcting that changes saved builds, so it waits for the owner.
+
+## ADR-053 Sound, tyre temperature and pressure, weather (2026-12-27)
+Owner: "sound and focus on weather and tire pressures and stuff like that".
+1. **Sound** is generated while driving from the car's state (`godot/scripts/audio/CarSoundSynth.cs`, no Godot types, measured by `CarSoundTests`). No recordings and no new dependency. The pitch is exact (two firings per crank turn); tone and balance are our judgement, not a recording of an MX-5. It reads the physics and never writes to it.
+2. **Tyre condition** (`sim/Tyres/TyreConditions.cs`, PHYSICS_MODEL §7.17) only changes the ground factors a tyre is given, so MX5-T1 is untouched. A car without it, or with warm tyres at 30 psi on a dry road, is **bit-identical** to before (tested for both cars).
+3. Numbers are in `config/sim/tyre_conditions.json`, tagged; nearly all ASSUMED. They are simulation data like `surfaces.json`, so the vehicle database is unchanged.
+4. **Pressure** is a garage setup per axle, 22 to 36 psi warm, open class only. Its default leaves every saved build and setup id as it was. The Compare figures do not include it.
+5. **Weather**: dry, damp road, rain, chosen before a drive. Sealed roads lose grip per tyre, dirt goes to the existing mud values, grass to wet grass.
+6. **Times** in damp and rain are saved under their own course name (`<course>@rain`), so older dry times stay valid. Tyre temperature choices share one table.
+7. The self-test and the speed test's driving route keep the plain dry car; one self-test block switches the new parts on.

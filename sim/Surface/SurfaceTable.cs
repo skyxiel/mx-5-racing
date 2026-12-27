@@ -124,6 +124,37 @@ public sealed class SurfaceTable
         return (h, dx, dy);
     }
 
+    /// <summary>The same table after rain (PHYSICS_MODEL §7.17): dirt goes towards mud, dry grass towards wet grass, gravel loses a
+    /// little. Same names and indices, so surface maps still fit. Asphalt stays the reference: its wet grip depends on the tyre.</summary>
+    public SurfaceTable Wet(double wetness, double gravelMu)
+    {
+        double w = Math.Clamp(wetness, 0, 1);
+        if (w == 0) return this;
+        SurfaceParams Towards(SurfaceParams a, string name)
+        {
+            var b = _p[IndexOf(name)];
+            double L(double x, double y) => x + w * (y - x);
+            // A missing sliding ratio means "the tyre's own"; the wetter ground's takes over from half way.
+            double S(double x, double y) => double.IsNaN(x) || double.IsNaN(y) ? (w < 0.5 ? x : y) : L(x, y);
+            TyreSurface s = a.Tyre, t = b.Tyre;
+            return a with
+            {
+                Tyre = new TyreSurface(L(s.MuScale, t.MuScale), L(s.StiffnessScale, t.StiffnessScale), L(s.PeakSlipScale, t.PeakSlipScale),
+                    S(s.SlidingRatioX, t.SlidingRatioX), S(s.SlidingRatioY, t.SlidingRatioY), L(s.RollingResistanceExtra, t.RollingResistanceExtra), L(s.Looseness, t.Looseness)),
+            };
+        }
+        var list = new List<SurfaceParams>();
+        foreach (var p in _p)
+            list.Add(p.Name switch
+            {
+                "dirt" => Towards(p, "mud"),
+                "grass" => Towards(p, "grass_wet"),
+                "gravel" => p with { Tyre = p.Tyre with { MuScale = p.Tyre.MuScale * (1 + w * (gravelMu - 1)) } },
+                _ => p,
+            });
+        return new SurfaceTable(list, TransitionWidthM, SourcePath);
+    }
+
     // ------------------------------------------------------------------ load --
 
     public static SurfaceTable LoadDefault(string? start = null) =>

@@ -15,7 +15,7 @@ func build() -> void:
 	_tabs.custom_minimum_size.y = 600
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(_tabs)
-	_pages = [ControlsPage.new(), FfbPage.new(), CameraPage.new(), GraphicsPage.new(), HudPage.new(), GameplayPage.new()]
+	_pages = [ControlsPage.new(), FfbPage.new(), CameraPage.new(), GraphicsPage.new(), HudPage.new(), SoundPage.new(), GameplayPage.new()]
 	for p: SettingsPage in _pages:
 		p.open(_tabs, self)
 	var row := Ui.hbox(col)

@@ -73,6 +73,12 @@ public class GarageTests(ITestOutputHelper output)
         ["tyre.rolling_resistance_coeff"] = @"^Tyre\.RollingResistanceCoeff$",
         ["tyre.loose_grip_scale"] = @"^Tyre\.LooseGripScale$",
         ["tyre.loose_peak_slip_scale"] = @"^Tyre\.LoosePeakSlipScale$",
+        ["tyre.radius_unloaded"] = @"^Tyre\.UnloadedRadiusM$|" + RideHeightFields, // a taller tyre lifts the body (§7.6)
+        ["tyre.radius_effective_rolling"] = @"^Tyre\.RollingRadiusM$",
+        ["suspension.damping_ratio_bump_front"] = DamperFields, ["suspension.damping_ratio_rebound_front"] = DamperFields,
+        ["suspension.damping_ratio_bump_rear"] = DamperFields, ["suspension.damping_ratio_rebound_rear"] = DamperFields,
+        // Tyre pressure (§7.17): only the setting itself; the tyre numbers stay.
+        ["model:tyre_pressure_delta_front"] = @"^TyrePressureDeltaFrontPa$", ["model:tyre_pressure_delta_rear"] = @"^TyrePressureDeltaRearPa$",
         ["suspension.arb_front_stiffness"] = @"^ArbFrontNPerM$",
         ["suspension.arb_rear_stiffness"] = @"^ArbRearNPerM$",
         ["dimensions_mass.sim_total_mass"] = @"^MassKg$|^Corners\[\d\]\.(StaticLoadN|DesignCompressionM|BumpStopStartM)$",
@@ -120,6 +126,15 @@ public class GarageTests(ITestOutputHelper output)
                     yield return [b.Id, c.Id, o.Id];
     }
 
+    /// <summary>The base in Open mode, with whatever tyre the option cannot be fitted without.</summary>
+    private static GarageSelection StartFor(string baseId, string category, string option)
+    {
+        var sel = G.DefaultSelection(baseId, GarageMode.Open);
+        var needs = G.Categories.Single(c => c.Id == category).Options.Single(o => o.Id == option).Component?.Requires ?? [];
+        return needs.Where(n => n.StartsWith("tyres.", StringComparison.Ordinal)).Aggregate(sel, (s, n) =>
+            s.With("tyre", G.Categories.Single(c => c.Id == "tyre").Options.Single(o => o.Component?.Id == n).Id));
+    }
+
     // ---------------------------------------------------------------- tests
 
     [Fact]
@@ -163,12 +178,15 @@ public class GarageTests(ITestOutputHelper output)
     [MemberData(nameof(AllNonDefaultOptions))]
     public void TGar3_EachOption_ChangesOnlyItsIntendedFields(string baseId, string category, string option)
     {
-        var baseSpec = G.Apply(G.DefaultSelection(baseId, GarageMode.Open)).Spec;
-        var r = G.Apply(G.DefaultSelection(baseId, GarageMode.Open).With(category, option));
+        var start = StartFor(baseId, category, option);
+        var before = G.Apply(start);
+        var baseSpec = before.Spec;
+        var r = G.Apply(start.With(category, option));
         // The rear tyre as driven: TyreRear null means "same as Tyre" (PM §7.2).
         static CarSpec Eff(CarSpec s) => s with { TyreRear = s.TyreRear ?? s.Tyre };
         var diff = Diff(Eff(baseSpec), Eff(r.Spec)).Where(k => k != "Source").ToList();
-        var keys = r.Changes.Select(c => c.Key).Distinct().ToList();
+        var startOwners = before.Changes.Select(c => c.OptionId).ToHashSet();
+        var keys = r.Changes.Where(c => !startOwners.Contains(c.OptionId)).Select(c => c.Key).Distinct().ToList();
         var patterns = keys.Select(k => k.StartsWith("model:damper_ratio_", StringComparison.Ordinal) ? DamperFields : Allowed.TryGetValue(k, out var p) ? p : throw new Xunit.Sdk.XunitException($"No field map for '{k}'"))
             // PM §7.2: a rear-axle slot changes TyreRear only; any other tyre key changes both axles' tyres.
             .Select(p => category == "tyre_rear" ? p.Replace(@"^Tyre\.", @"^TyreRear\.") : p.Replace(@"^Tyre\.", @"^Tyre(Rear)?\.")).ToList();
@@ -185,7 +203,7 @@ public class GarageTests(ITestOutputHelper output)
         bool sameAsFront = category == "tyre_rear" && G.ActiveOption(G.DefaultSelection(baseId, GarageMode.Open), "tyre")?.Id == option;
         bool looksOnly = keys.Count == 0 && G.Categories.Single(c => c.Id == category).Options.Single(o => o.Id == option).Caveat?.StartsWith("Looks only", StringComparison.Ordinal) == true;
         if (!sameAsFront && !looksOnly) Assert.NotEmpty(diff);
-        if (!category.StartsWith("damper_", StringComparison.Ordinal)) Assert.DoesNotContain(diff, f => f.Contains("Damping"));
+        if (!category.StartsWith("damper_", StringComparison.Ordinal) && !keys.Any(k => k.StartsWith("suspension.damping_ratio_", StringComparison.Ordinal))) Assert.DoesNotContain(diff, f => f.Contains("Damping"));
     }
 
     [Fact]
@@ -241,7 +259,7 @@ public class GarageTests(ITestOutputHelper output)
             foreach (var c in G.CategoriesFor(b.Id, GarageMode.Open))
                 foreach (var o in c.Options.Where(o => !o.IsDefaultOn(b.Id)))
                 {
-                    var sel = G.DefaultSelection(b.Id, GarageMode.Open).With(c.Id, o.Id);
+                    var sel = StartFor(b.Id, c.Id, o.Id).With(c.Id, o.Id);
                     string id = G.Apply(sel).SetupId;
                     Assert.Equal(id, G.Apply(sel).SetupId);
                     Assert.Equal(id, other.Apply(sel).SetupId);
@@ -368,7 +386,7 @@ public class GarageTests(ITestOutputHelper output)
         string Hash(string f) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(f)));
         var before = (Hash(cupDb), Hash(roadDb), File.GetLastWriteTimeUtc(cupDb), File.GetLastWriteTimeUtc(roadDb));
         foreach (var row in AllNonDefaultOptions())
-            G.Apply(G.DefaultSelection((string)row[0], GarageMode.Open).With((string)row[1], (string)row[2]));
+            G.Apply(StartFor((string)row[0], (string)row[1], (string)row[2]).With((string)row[1], (string)row[2]));
         var after = (Hash(cupDb), Hash(roadDb), File.GetLastWriteTimeUtc(cupDb), File.GetLastWriteTimeUtc(roadDb));
         output.WriteLine($"cup {before.Item1[..12]} -> {after.Item1[..12]}; road {before.Item2[..12]} -> {after.Item2[..12]}");
         Assert.Equal(before, after);

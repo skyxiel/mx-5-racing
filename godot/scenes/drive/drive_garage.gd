@@ -27,6 +27,9 @@ func apply_garage() -> String:
 	var err: String = Game.garage.ApplyTo(drive.sim, Game.garage_selection)
 	if err != "":
 		return err
+	if drive.weather != null:
+		drive.weather_tyres()
+	drive.apply_sound()
 	(drive.car_visual as Mx5Car).set_look(Game.car_look())
 	(drive.car_visual as Mx5Car).configure_from_sim(drive.sim)
 	drive.hud.set_rev_limit(drive.sim.RevLimitRpm)
@@ -48,6 +51,8 @@ func _apply_garage_at_load() -> void:
 		if err != "":
 			push_error("Garage setup not applied: " + err)
 			Game.toast("Garage setup not applied: " + err, 5.0, Ui.BAD)
+	if drive.weather != null:
+		drive.weather_tyres()
 
 
 func _update_tt_setup() -> void:

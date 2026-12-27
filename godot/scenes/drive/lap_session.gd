@@ -46,7 +46,7 @@ func _load_reference() -> void:
 	_ref = {}
 	if not drive._selftest:
 		var d := SaveStore.read(drive.TT_REFERENCE)
-		_ref = d.get(drive.course.id, {})
+		_ref = d.get(drive.tt.course_id, {})
 	# Stale (its lap was deleted from the log): drop it.
 	if not _ref.is_empty() and (drive.tt.best_lap_time < 0.0 or float(_ref.get("lap_time", 0.0)) < drive.tt.best_lap_time - 0.002):
 		_ref = {}
@@ -55,9 +55,9 @@ func _load_reference() -> void:
 
 
 func _refresh_best_sectors() -> void:
-	var b := TimeTrial.best_lap(drive.course.id, drive.tt.path)
+	var b := TimeTrial.best_lap(drive.tt.course_id, drive.tt.path)
 	_best_lap_sectors = b.get("sector_times_s", []) if not b.is_empty() else []
-	_best_sectors = TimeTrial.best_sectors(drive.course.id, drive.tt.path)
+	_best_sectors = TimeTrial.best_sectors(drive.tt.course_id, drive.tt.path)
 
 
 ## Per physics tick: time-at-distance trace (every 5 m) and ghost samples (10 Hz) of an armed lap.
@@ -111,6 +111,8 @@ func _on_lap_recorded() -> void:
 	if not _ref.is_empty() and valid and not new_best:
 		lines.append(["%+.3f to best" % (lap_time - float(_ref.lap_time)), 18, Ui.BAD])
 	lines.append(["Setup: " + drive.tt.setup_name, 15, Ui.DIM])
+	if drive.weather != null and drive.weather.id != "dry":
+		lines.append(["Weather: %s (times are kept apart from dry ones)" % Conditions.row(drive.weather.id).title, 15, Ui.DIM])
 	if drive.rally != null:
 		lines.append_array(drive.rally.finish_lines())
 	drive.hud.show_lap_panel(lines, 6.0 if drive.rally == null else 12.0)
@@ -119,7 +121,7 @@ func _on_lap_recorded() -> void:
 		_ref = {"lap_time": lap_time, "setup_id": drive.tt.setup_id, "s": Array(_rec_s), "t": Array(_rec_t), "ghost": _rec_ghost.duplicate()}
 		if not drive._selftest:
 			var all := SaveStore.read(drive.TT_REFERENCE)
-			all[drive.course.id] = _ref
+			all[drive.tt.course_id] = _ref
 			SaveStore.write(drive.TT_REFERENCE, all, "")
 	_refresh_best_sectors()
 

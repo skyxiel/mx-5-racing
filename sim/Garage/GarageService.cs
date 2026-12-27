@@ -589,6 +589,12 @@ public sealed partial class GarageService
                         spec = spec with { ToeRad = toe };
                         break;
                     }
+                    case "tyre_pressure_delta_front":
+                        spec = spec with { TyrePressureDeltaFrontPa = Units.ToSi(mi.Value, mi.Unit, mi.Name) };
+                        break;
+                    case "tyre_pressure_delta_rear":
+                        spec = spec with { TyrePressureDeltaRearPa = Units.ToSi(mi.Value, mi.Unit, mi.Name) };
+                        break;
                     case "engine_curve":
                         spec = spec with { Engine = PowertrainParts.Compose(spec.Engine, opt.EngineCurve!) };
                         break;

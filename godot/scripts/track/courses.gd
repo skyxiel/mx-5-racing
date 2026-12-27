@@ -14,9 +14,10 @@ static func for_mode(mode: String) -> Dictionary:
 
 
 static func title(id: String) -> String:
+	var part := id.split("@")   # "<course>@<weather>": see Conditions.course_key
 	for c: Dictionary in [TIME_TRIAL, RALLY]:
-		if c.id == id:
-			return c.title
+		if c.id == part[0]:
+			return c.title if part.size() < 2 else "%s, %s" % [c.title, String(Conditions.row(part[1]).title).to_lower()]
 	return id
 
 

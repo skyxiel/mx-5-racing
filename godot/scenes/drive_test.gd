@@ -46,6 +46,7 @@ const ObstacleFieldScript := preload("res://godot/scripts/track/ObstacleField.cs
 const PAD_KEY := KEY_T                               ## self-test: the default test-pad key
 const TerrainBuilderScript := preload("res://godot/scripts/track/TerrainBuilder.cs")
 const SimAdapter := preload("res://godot/scripts/SimVehicleAdapter.cs")
+const CarAudioScript := preload("res://godot/scripts/audio/CarAudio.cs")
 const CarScene := preload("res://godot/assets/car/mx5_car.tscn")
 const SIM_BANNER := "SIM PHYSICS stage 1 - road height from the track file, one grip level, %d TEST VALUES in use (not validated)"
 const STANDIN_BANNER := "STAND-IN DRIVING MODEL - not the physics, for trying controls only"
@@ -79,6 +80,8 @@ var accumulator := 0.0
 var alpha := 0.0
 var _pending_shift := 0
 var _selftest := false
+var weather: DriveWeather = null     ## null in the self-test: dry, no temperature effects
+var sound: Node = null                ## CarAudio when use_sim_physics
 var sim: Node = null                  ## SimVehicleAdapter when use_sim_physics
 var _controls := VehicleControls.new()
 var _circuit: Dictionary
@@ -156,6 +159,13 @@ func _setup() -> void:
 		mapper.config_path = ControlsStore.config_path()
 		mapper.load_config()
 		start_profile = String(Game.settings.get_value("controls", "profile"))
+	if not _selftest:
+		var pick := Conditions.weather()
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--weather="):
+				pick = a.trim_prefix("--weather=")
+		weather = DriveWeather.new(self, pick)
+		add_child(weather)
 	if use_sim_physics:
 		builder.add_sim()
 	if sim != null and vale != null:
@@ -169,7 +179,7 @@ func _setup() -> void:
 		rally = RallySession.new(self)
 		add_child(rally)
 	if vale != null:
-		tt = TimeTrial.new(timer, course.id)
+		tt = TimeTrial.new(timer, Conditions.course_key(course.id, weather.id if weather != null else "dry"))
 		garage._update_tt_setup()
 		laps._load_reference()
 	ffb_panel = FfbPanel.new()
@@ -186,10 +196,17 @@ func _setup() -> void:
 	if _selftest:
 		rig.persist = false   # the self-test never changes the saved camera
 	# <<< car model + cameras
+	if sim != null:
+		sound = CarAudioScript.new()
+		sound.Sim = sim
+		add_child(sound)
+		apply_sound()
 	display._apply_profile()
 	Input.joy_connection_changed.connect(func(_id: int, _connected: bool) -> void: display._apply_profile())
 	rig.camera_changed.connect(hud.set_camera_name)
 	hud.set_camera_name(rig.active_camera_name())
+	if weather != null:
+		weather.show_it($WorldEnvironment as WorldEnvironment, $Sun as DirectionalLight3D)
 	await builder.add_scenery()
 	_progress(0.92, "Minimap")
 	display._setup_minimap()
@@ -238,7 +255,33 @@ func _physics_process(delta: float) -> void:
 		garage._garage_stop_check(delta)
 
 
+## The tyres' names are garage data; the sim's own car description does not carry them.
+func weather_tyres() -> void:
+	var parts: Dictionary = Game.car_look().get("parts", {})
+	sim.SetTyres(String(parts.get("tyre", "")), String(parts.get("tyre_rear", "")))
+
+
+## Volumes, and which parts on the car can be heard.
+func apply_sound() -> void:
+	if sound == null:
+		return
+	var s := Game.settings
+	SoundPage.apply_master()
+	sound.SetVolumes(float(s.get_value("sound", "engine")), float(s.get_value("sound", "tyres")), float(s.get_value("sound", "wind")))
+	var l: Dictionary = Game.car_look()
+	var parts: Dictionary = l.get("parts", {})
+	var exhaust := String(parts.get("intake_exhaust", ""))
+	sound.Turbo = String(parts.get("engine", "")).contains("turbo")
+	sound.StraightCut = String(parts.get("gearbox", "")).contains("sadev")
+	sound.Rain = float(Conditions.row(weather.id).rain) if weather != null else 0.0
+	sound.Wet = float(Conditions.row(weather.id).wetness) if weather != null else 0.0
+	sound.OpenExhaust = not bool(l.get("road", false)) or exhaust.contains("roadstersport") or exhaust.contains("catback")
+
+
 func _process(delta: float) -> void:
+	if sound != null:
+		sound.Active = _ready_done and not paused and not _selftest and not speed_test_running()
+		sound.InCar = rig.inside_car()
 	if not _ready_done or timer == null or speed_test_running():   # SpeedTest draws its own frames
 		return
 	if not _selftest:
@@ -260,6 +303,7 @@ func _process(delta: float) -> void:
 		(car_visual as Mx5Car).set_brake(_controls.brake)   # car model: brake lights
 		hud.apply_state(display_state)
 		hud.apply_controls(_controls)
+		hud.apply_tyres(sim.TyreRows())
 		if hud.debug_box.visible:
 			hud.set_status(display._status_text())
 		laps._update_timing_hud()
@@ -359,6 +403,7 @@ func reload_controls() -> void:
 
 
 func _on_settings_changed() -> void:
+	apply_sound()
 	hud.settings_changed()
 	display._setup_minimap()
 	start_profile = String(Game.settings.get_value("controls", "profile"))

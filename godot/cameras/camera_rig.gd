@@ -56,6 +56,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## True in the driver's view, where the car sounds duller.
+func inside_car() -> bool:
+	return active_index < cameras.size() and cameras[active_index].name in [&"Driver"]
+
+
 func cycle() -> void:
 	if cameras.is_empty():
 		return

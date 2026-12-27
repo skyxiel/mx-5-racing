@@ -22,6 +22,10 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - Control presets, tuning for every axis, and a question when a control is already used
 - **Speed test** in the graphics settings
 - **Rally stage:** 3.1 km against the clock on the dirt trails, with a countdown, corner notes, splits, saved runs and a ghost
+- **Rally car**, normal and turbo: long suspension, 15-inch gravel wheels, sump guard, light pod, mud flaps, roof and a rally paint design. One button on the Rally stage screen puts it in use
+- **Sound:** engine, gearbox, turbo, tyres, stones, wind, rain and the stage countdown, with four volume sliders
+- **Weather:** dry, damp road or rain. Wet times are kept apart from dry ones
+- **Tyre temperature and pressure:** each tyre has its own working range, shown while driving. Pressures are set in the garage
 - Research database of MX-5 modifications, with sources
 
 ### Improved

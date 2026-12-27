@@ -5,6 +5,7 @@ extends MenuScreen
 const LINES := {"vale": "res://track/geometry/vale_pg_v1_roads.csv", "mini": "res://track/geometry/mini_test_track.csv", "custom": "res://track/geometry/custom_circuit_v1.csv"}
 
 var _mode := "drive"
+var _weather: OptionButton
 
 
 func _init(drive_mode := "drive") -> void:
@@ -21,6 +22,8 @@ func build() -> void:
 	else:
 		for m: Dictionary in Game.MAPS:
 			_card(row, String(LINES[m.id]), "", String(m.title), String(m.desc), "Drive here", String(m.id))
+	var cond := Ui.hbox(col, 40)
+	_weather = Conditions.rows(cond, _on_conditions)
 	Ui.spring(col)
 	var foot := Ui.hbox(col, 16)
 	foot.alignment = BoxContainer.ALIGNMENT_BEGIN
@@ -55,7 +58,7 @@ func _course_card(row: Node) -> void:
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var facts := Ui.hbox(side, 36)
 	Ui.stat(facts, "Length", "%.1f km" % (t.finish_s / 1000.0))
-	var best := TimeTrial.best_lap(c.id)
+	var best := TimeTrial.best_lap(Conditions.course_key(c.id, Conditions.weather()))
 	Ui.stat(facts, "Best run" if rally else "Best lap", Ui.time(float(best.lap_time_s)) if not best.is_empty() else "None yet", Ui.BEST if not best.is_empty() else Ui.DIM)
 	if rally:
 		Ui.section(side, "How it works")
@@ -82,6 +85,13 @@ func _take(id: String) -> void:
 	on_return()
 	if _first != null:
 		_first.grab_focus.call_deferred()
+
+
+## The best time shown belongs to the weather chosen.
+func _on_conditions() -> void:
+	if Courses.is_timed(_mode):
+		on_return()
+		_weather.grab_focus.call_deferred()   # a controller stays on the row it was on
 
 
 func on_return() -> void:

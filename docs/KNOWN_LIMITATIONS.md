@@ -373,3 +373,12 @@ The trails have one dirt surface: no ruts, loose stones or change in grip during
 
 ### KL-067 Rally car: estimates and missing effects
 Spring rates come from a search excerpt and damping is ASSUMED. The simulator has no floor contact, wheel droop limit, stone damage or dust, so the sump guard only adds weight. Whether the Cup front brakes fit inside a 15-inch wheel is not known. The scripted driver takes the stage gently (at most 17 m/s), so its times do not rank the cars.
+
+### KL-068 Test pad on the mini track drives like grass
+It is drawn as tarmac, but the physics has grass there (only the road strip is tarmac), so braking or skid-pad figures taken on it are wrong. Found 2026-12-27, older than that day's work, not fixed yet. Tests of grip use the road.
+
+### KL-069 Sound: nobody has judged it against the real car
+Tone and balance were set by measurement and judgement, without listening. No sound for collisions with walls, no menu sounds, no echo from buildings. Other cars (the ghost) are silent.
+
+### KL-070 Tyre condition and weather are approximations
+Heat capacities, working ranges, wet factors per tyre and pressure effects are ASSUMED; only the wet asphalt ratio has a source (RR-140). One temperature across the tread, no wear, no blistering. One wetness for the whole map: no puddles, no aquaplaning, no drying line, no change during a drive, no spray. Rain does not touch the windscreen.

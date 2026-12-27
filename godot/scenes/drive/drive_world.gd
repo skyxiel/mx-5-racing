@@ -60,7 +60,10 @@ func add_sim() -> void:
 		drive.sim.queue_free()
 		drive.sim = null
 		drive.use_sim_physics = false
-	elif drive.vale != null and not drive.sim.UseHeightfield(drive.vale.GroundJson):
+		return
+	if drive.weather != null:
+		drive.weather.to_sim()
+	if drive.vale != null and not drive.sim.UseHeightfield(drive.vale.GroundJson):
 		push_error("Sim drive surface failed to load (%s)" % drive.sim.LoadError)
 	elif drive.vale == null and not drive.sim.UseRoad(drive._circuit.csv):
 		push_error("Sim road failed to load (%s)" % drive.sim.LoadError)
