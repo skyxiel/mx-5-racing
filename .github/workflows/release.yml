@@ -80,7 +80,7 @@ jobs:
           [ -f "$zip" ] || curl -fsSL --retry 3 -o "$zip" "$RELEASES/$EDITOR_ZIP"
           echo "$EDITOR_SHA512 *$zip" | sha512sum -c -
           dir="$(cygpath -u "$RUNNER_TEMP")/godot"
-          unzip -q "$zip" -d "$dir"
+          7z x -y -bso0 -bsp0 -tzip "-o$(cygpath -m "$dir")" "$(cygpath -m "$zip")"
           echo "GODOT=$(cygpath -m "$dir/${EDITOR_ZIP%.zip}/Godot_v4.8-stable_mono_win64_console.exe")" >> "$GITHUB_ENV"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: templates
@@ -95,7 +95,7 @@ jobs:
           echo "$TEMPLATES_SHA512 *$tpz" | sha512sum -c -
           dest="$(cygpath -u "$APPDATA")/Godot/export_templates/4.8.stable.mono"
           mkdir -p "$dest"
-          unzip -q -j "$tpz" templates/version.txt 'templates/windows_*_x86_64.exe' 'templates/windows_*_x86_64_console.exe' -d "$dest"
+          7z e -y -bso0 -bsp0 -tzip "-o$(cygpath -m "$dest")" "$(cygpath -m "$tpz")" templates/version.txt 'templates/windows_*_x86_64.exe' 'templates/windows_*_x86_64_console.exe'
           rm "$tpz"
           grep -qx "4.8.stable.mono" <(tr -d '\r' < "$dest/version.txt")
       - name: Build C#
