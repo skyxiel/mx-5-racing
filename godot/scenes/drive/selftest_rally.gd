@@ -45,6 +45,8 @@ func _selftest_rally(s2: Node, w: Node3D) -> void:
 		var err := String(Game.garage.ApplyTo(s2, Game.garage.Preset(id)))
 		_check(err == "", "rally car: %s goes on the car %s" % [id, err])
 		_rally_run(s2, w, t, id)
+	# The bowl and time-trial checks that follow in a full run are for the standard car.
+	_check(String(Game.garage.ApplyTo(s2, Game.garage.DefaultSelection("cup_2026", "cup"))) == "", "rally: the standard car is back for the next checks")
 
 
 func _at(t: TrackGeometry, s: float, side := 0.0) -> Vector3:
