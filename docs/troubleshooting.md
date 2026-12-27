@@ -4,6 +4,7 @@
 
 | Problem | What to do |
 |---|---|
+| "The game's data folder is missing" | Unzip the whole download, and keep the program and the `data` folder together |
 | The game will not run in Steam's Godot | Use Godot 4.8 **.NET**. The Steam version cannot run C# |
 | The launcher says the code did not compile | Look in the log box for the first line with `error CS` |
 | "A file is in use" | Close the game and the Godot editor, then try again |

@@ -4,7 +4,7 @@ A Mazda MX-5 driving simulator for Windows, built in Godot 4.8 with its own phys
 
 ![The Mods screen, trying a rear wing on the road car](docs/screenshots/readme/mods.png)
 
-**Status:** alpha, updated weekly. Last release: 0.1.0-alpha. What has changed since: [CHANGELOG.md](CHANGELOG.md). **There is no ready-made download yet**: for now you run it from the source, see [Run it](#run-it).
+**Status:** alpha, updated weekly. Last release: 0.1.0-alpha. What has changed since: [CHANGELOG.md](CHANGELOG.md). Version 0.2.0-alpha is the first with a normal Windows download: look on the [Releases page](https://github.com/skyxiel/mx-5-racing/releases). Until it is there, [run it from the source](#run-it).
 
 > Picking this project up, person or AI? Read this page, then [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md) for the live state and [docs/NEXT_TASKS.md](docs/NEXT_TASKS.md) for what comes next. This page is the overview; those two change more often.
 
@@ -84,7 +84,7 @@ Built and passing the automated tests. Only partly tried on a real wheel so far.
 - Low-speed wheel wobble fixed; brake-force distribution and road-car ABS added; road tyres calibrated; air drag added
 
 ### Next
-1. A normal Windows download, with automatic checks behind it
+1. Speed measured on an older graphics card
 2. Handbrake control, controller calibration and saved control presets
 3. Fuller graphics settings, with presets for older graphics cards
 4. New main menu, garage pages, and setup with number boxes

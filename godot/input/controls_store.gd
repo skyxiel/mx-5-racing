@@ -44,7 +44,7 @@ static func config_path(use_user := true) -> String:
 static func open(file_path: String = USER_PATH) -> ControlsStore:
 	var s := ControlsStore.new()
 	s.path = file_path
-	var src := file_path if FileAccess.file_exists(file_path) else DEFAULT_PATH
+	var src := file_path if FileAccess.file_exists(file_path) else DataPath.at(DEFAULT_PATH)
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(src))
 	s.raw = d if d is Dictionary else {}
 	if src != DEFAULT_PATH:
@@ -54,7 +54,7 @@ static func open(file_path: String = USER_PATH) -> ControlsStore:
 
 ## Files saved before the menu commands existed get their defaults (not written until save()).
 func _add_missing_menu_commands() -> void:
-	var defaults: Variant = JSON.parse_string(FileAccess.get_file_as_string(DEFAULT_PATH))
+	var defaults: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(DEFAULT_PATH)))
 	if not (defaults is Dictionary):
 		return
 	for p: String in profile_names():
@@ -81,7 +81,7 @@ func save() -> bool:
 func restore_defaults() -> void:
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DEFAULT_PATH))
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(DEFAULT_PATH)))
 	raw = d if d is Dictionary else {}
 
 

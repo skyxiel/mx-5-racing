@@ -1,0 +1,12 @@
+# Files a packaged game needs beside the program, in its data/ folder (ADR-044).
+# Globs from the project folder; ** goes into sub-folders. Source map data (track/source, track/design) stays out.
+VERSION
+CREDITS.md
+config/**/*.json
+track/geometry/*.csv
+track/geometry/*.json
+track/terrain/*_ground.f32
+track/terrain/*_ground.json
+track/terrain/vale_pg_v1_surface.u8
+track/terrain/vale_pg_v1_surface_map.json
+track/terrain/vale_pg_v1_surface_map.pgm

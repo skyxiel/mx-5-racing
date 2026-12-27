@@ -27,7 +27,7 @@ static func iso_to_godot(v: Vector3) -> Vector3:
 
 static func load_files(csv_path: String, json_path: String) -> TrackGeometry:
 	var t := TrackGeometry.new()
-	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path))
+	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(json_path)))
 	if meta is Dictionary:
 		t.name = String(meta.get("name", ""))
 		t.length = float(meta.get("length_m", 0.0))
@@ -35,7 +35,7 @@ static func load_files(csv_path: String, json_path: String) -> TrackGeometry:
 			t.sector_starts.append(float(s))
 	else:
 		t.problems.append("cannot read " + json_path)
-	var f := FileAccess.open(csv_path, FileAccess.READ)
+	var f := FileAccess.open(DataPath.at(csv_path), FileAccess.READ)
 	if f == null:
 		t.problems.append("cannot open " + csv_path)
 		return t

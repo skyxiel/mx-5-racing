@@ -783,6 +783,14 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 3. **Left out of the 24 candidates:** ENG-076, 112, 113 (other engines); ENG-192 (no torque curve); SUS-009, SUS-027 (already in the garage); SUS-044, 045 (front bar wall thickness not published); WHT-006 (needs a 16 in tyre); WHT-025 (spacers need their own slot and scrub model); DRV-040 (the garage cannot set a new list of gear ratios yet).
 4. The hand-calculation launch model now shifts 50 rpm below the car's own limit when that is lower than 7450 rpm. Stock results are unchanged.
 
+## ADR-044 — Packaged builds: data beside the program (2026-12-27)
+1. `config/` and `track/` stay hidden from Godot (`.gdignore`) and are read as ordinary files. A packaged game has them in `data/` beside the program. `DataPaths.cs` and `data_path.gd` are the only places that know where; the self-test checks that they agree. New code must use them for any `res://config` or `res://track` file.
+2. `tools/release/data_files.txt` lists what ships. Map source material (`track/source`, 52 MB) does not.
+3. `tools/release/package.py` exports, adds data and licence texts, and zips. The Windows package is unzipped on a Windows machine on GitHub and must pass the full self-test there.
+4. A new `VERSION` on `main` makes a **draft** pre-release. The owner publishes it, and only then does GitHub create the tag. An existing release is never overwritten.
+5. The two known failing tests are in `tests/known_failures.txt`. The check fails if any other test fails, if one is skipped, or if a listed one starts passing.
+6. Saves are not affected: `user://` is the same folder for the packaged and the project version.
+
 ## ADR-043 — Staged overhaul; agents by cost (2026-12-27)
 1. The owner's overhaul brief has two phase orders. They are combined into 15 stages (`NEXT_TASKS.md`), each ending with a report and the owner's approval. Real builds come early because the launcher depends on them; a measurement on the owner's older graphics card comes before the graphics presets.
 2. Controls for things that do not exist (sound, temperatures, tyre pressure, damage, weather, traction control) are left out until they do.

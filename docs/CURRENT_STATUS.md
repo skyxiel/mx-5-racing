@@ -3,7 +3,7 @@
 **Read this first in a new session or on another PC.** It replaces chat history. Older detail: `PROGRESS.md`, `DEVELOPMENT_LOG.md`, `DECISIONS.md` (open only the part you need; several are over 50 KB).
 
 - **Repo:** https://github.com/skyxiel/mx-5-racing (public). **Releases:** weekly alphas, version in `VERSION`.
-- **Now:** the owner's overhaul brief, in 15 stages (ADR-043, `NEXT_TASKS.md`). Stage 1 (tidy, guides, pull request to `main`) is done; stage 2 is real Windows builds.
+- **Now:** the owner's overhaul brief, in 15 stages (ADR-043, `NEXT_TASKS.md`). Stages 1 (tidy, guides) and 2 (packaged Windows builds, ADR-044) are done and waiting in the pull request to `main`; stage 3 is measuring speed on the owner's PC.
 - **Look:** clean low poly, "something like base game Assetto Corsa, but low poly".
 - **Owner's PC:** RX 6600, Ryzen 5 PRO 5650GE, 1080p at 75 Hz, Thrustmaster TMX.
 

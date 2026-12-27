@@ -20,6 +20,8 @@ public partial class GarageBridge : Node
 {
     private static GarageService? _service;
     public string LoadError { get; private set; } = "";
+    /// <summary>The C# side's data folder, for the self-test (data_path.gd must agree).</summary>
+    public string DataRoot => DataPaths.Root;
     public string SetupsPath => ProjectSettings.GlobalizePath(OS.GetCmdlineUserArgs().Any(a => a == "--selftest" || a.StartsWith("--mods-shots") || a.StartsWith("--ui-shots")) ? "user://garage_setups_selftest.json" : "user://garage_setups.json");
 
     private GarageService Svc => _service ?? throw new InvalidOperationException("GarageBridge.Load() not called or failed");
@@ -28,7 +30,7 @@ public partial class GarageBridge : Node
     public bool Load()
     {
         if (_service != null) return true;
-        try { _service = GarageService.LoadDefault(ProjectSettings.GlobalizePath("res://")); return true; }
+        try { _service = GarageService.LoadDefault(DataPaths.Root); return true; }
         catch (Exception e) { LoadError = e.Message; GD.PushError("GarageBridge: " + e.Message); return false; }
     }
 

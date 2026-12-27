@@ -3,7 +3,7 @@
 ## Overhaul (owner's brief, 2026-12-27; ADR-043)
 Each stage ends with a report and waits for the owner's approval.
 1. **Protect and tidy:** personal details, README, changelog, guides, pull request to `main`. Done, waiting for the owner to merge.
-2. **Real builds:** one function that finds the game data, export settings, automatic checks, first draft release.
+2. **Real builds:** done (ADR-044). Waiting for the owner to try the Windows download and publish the draft release.
 3. **Baseline on the owner's PC:** speed and video memory, before any graphics work.
 4. **Foundations:** safe saves with backups and migration; split `drive_test.gd` and `settings_screen.gd`. No visible change.
 5. **Reference board and design system**, with one sample screen to approve.

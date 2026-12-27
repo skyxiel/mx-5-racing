@@ -65,7 +65,7 @@ public partial class SimVehicleAdapter : Node
     {
         try
         {
-            var settings = _vehicle?.Settings ?? SimSettings.LoadDefault(ProjectSettings.GlobalizePath("res://"));
+            var settings = _vehicle?.Settings ?? SimSettings.LoadDefault(DataPaths.Root);
             _vehicle = new Vehicle(spec, settings);
             _vehicle.AutoClutch = AutoClutch;
             _table = null; // re-check the surface table against the new tyre
@@ -91,7 +91,7 @@ public partial class SimVehicleAdapter : Node
         if (_vehicle != null) return true;
         try
         {
-            string root = ProjectSettings.GlobalizePath("res://");
+            string root = DataPaths.Root;
             var settings = SimSettings.LoadDefault(root);
             _vehicle = new Vehicle(CarSpec.LoadDefault(root), settings);
             AutoClutch = settings.AutoClutchEnabledDefault;
@@ -128,7 +128,7 @@ public partial class SimVehicleAdapter : Node
     /// (<c>track/terrain/*_ground.json</c>, written by tools/track/build_vale_pg.py from the road data file).</summary>
     public static HeightfieldGround LoadHeightfield(string jsonPath)
     {
-        string abs = ProjectSettings.GlobalizePath(jsonPath);
+        string abs = DataPaths.At(jsonPath);
         lock (FieldCache)
         {
             if (!FieldCache.TryGetValue(abs, out var g)) FieldCache[abs] = g = HeightfieldGround.Load(abs);
@@ -170,11 +170,11 @@ public partial class SimVehicleAdapter : Node
     {
         try
         {
-            _road = RoadSurface.Load(ProjectSettings.GlobalizePath(csvPath));
+            _road = RoadSurface.Load(DataPaths.At(csvPath));
             _field = null;
             _groundKind = "road"; _groundPath = csvPath;     // ui-menus: for UseSpec
             Vehicle.Ground = _road;
-            Vehicle.Surfaces = RoadSurfaces(_road, ProjectSettings.GlobalizePath(csvPath));
+            Vehicle.Surfaces = RoadSurfaces(_road, DataPaths.At(csvPath));
             _surfacesOff = null;
             return true;
         }
@@ -202,7 +202,7 @@ public partial class SimVehicleAdapter : Node
     /// GridSurfaceProvider. Null (every surface drives like asphalt, as before) when the map or table is missing.</summary>
     Mx5.Sim.Surface.SurfaceLayer? LoadSurfaceMap(string groundJson)
     {
-        string g = ProjectSettings.GlobalizePath(groundJson);
+        string g = DataPaths.At(groundJson);
         string map = g.EndsWith("_ground.json") ? g[..^"_ground.json".Length] + "_surface_map.json" : "";
         if (map == "" || !System.IO.File.Exists(map)) return null;
         try
@@ -226,7 +226,7 @@ public partial class SimVehicleAdapter : Node
     Mx5.Sim.Surface.SurfaceTable SurfaceTable()
     {
         if (_table != null) return _table;
-        var t = Mx5.Sim.Surface.SurfaceTable.LoadDefault(ProjectSettings.GlobalizePath("res://"));
+        var t = Mx5.Sim.Surface.SurfaceTable.LoadDefault(DataPaths.Root);
         t.ValidateAgainst(Vehicle.Tyre);
         return _table = t;
     }
@@ -416,7 +416,7 @@ public partial class SimVehicleAdapter : Node
     /// <summary>Contact parameters and the body rectangle (parameter DB length_max/width_max_outer_rim, RR-001).</summary>
     public static (double hl, double hw, double e, double mu, double trunkR, double hedgeHw) ObstacleParams()
     {
-        string root = ProjectSettings.GlobalizePath("res://");
+        string root = DataPaths.Root;
         using var db = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "config/vehicle/mx5_cup_2026.json")));
         var dm = db.RootElement.GetProperty("parameters").GetProperty("dimensions_mass");
         using var oc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "config/world/obstacle_contact.json")));

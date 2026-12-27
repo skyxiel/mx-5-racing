@@ -23,7 +23,7 @@ static func load_world(world: Dictionary) -> ValeRoads:
 	r.world = world
 	for m: Dictionary in world.get("roads", []):
 		r.meta[String(m.id)] = m
-	var f := FileAccess.open("res://" + String(world.get("roads_csv", "")), FileAccess.READ)
+	var f := FileAccess.open(DataPath.at("res://" + String(world.get("roads_csv", ""))), FileAccess.READ)
 	if f == null:
 		return r
 	var head := f.get_csv_line()

@@ -93,7 +93,7 @@ public partial class ValeWorld : Node3D
     {
         try
         {
-            _world = Json.ParseString(Godot.FileAccess.GetFileAsString(worldJsonPath)).AsGodotDictionary();
+            _world = Json.ParseString(Godot.FileAccess.GetFileAsString(DataPaths.At(worldJsonPath))).AsGodotDictionary();
             string root = "res://";
             GroundJson = root + (string)_world["ground"];
             Field = SimVehicleAdapter.LoadHeightfield(GroundJson);
@@ -455,7 +455,7 @@ public partial class ValeWorld : Node3D
     {
         var node = new Node3D { Name = "Roads" };
         AddChild(node);
-        var lines = Godot.FileAccess.GetFileAsString(csvPath).Split('\n');
+        var lines = Godot.FileAccess.GetFileAsString(DataPaths.At(csvPath)).Split('\n');
         var byId = new Dictionary<string, (List<Vector2> P, List<float> W, string Surf)>();
         var sById = new Dictionary<string, List<float>>();
         var order = new List<string>();
@@ -647,7 +647,7 @@ public partial class ValeWorld : Node3D
     {
         var node = new Node3D { Name = "TimeTrialCourse" };
         AddChild(node);
-        var lines = Godot.FileAccess.GetFileAsString(CourseCsv).Split('\n');
+        var lines = Godot.FileAccess.GetFileAsString(DataPaths.At(CourseCsv)).Split('\n');
         var pts = new List<Vector2>(); var wl = new List<float>(); var wr = new List<float>(); var kerb = new List<bool>(); var s = new List<float>();
         for (int k = 1; k < lines.Length; k++)
         {

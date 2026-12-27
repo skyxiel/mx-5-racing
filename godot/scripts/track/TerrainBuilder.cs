@@ -21,6 +21,7 @@ public partial class TerrainBuilder : Node3D
     {
         try
         {
+            jsonPath = DataPaths.At(jsonPath);
             var header = Json.ParseString(FileAccess.GetFileAsString(jsonPath)).AsGodotDictionary();
             string dir = jsonPath.GetBaseDir();
             byte[] bytes = FileAccess.GetFileAsBytes(dir.PathJoin((string)header["heights_file"]));

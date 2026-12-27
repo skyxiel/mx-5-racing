@@ -1,0 +1,5 @@
+# Tests that are known to fail. tools/ci/check_tests.py reads this list.
+# A check fails if any other test fails, or if a listed one passes or does not run.
+# One full xUnit name per line. Remove a line when its limitation is fixed.
+Mx5.Sim.Tests.NumericsTests.TNum9_SlowFullLock                      # KL-022
+Mx5.Sim.Tests.TyreDrivetrainTests.TNum11_WheelAndLaggedSlipStepResponse  # KL-020

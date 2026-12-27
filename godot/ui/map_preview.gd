@@ -17,7 +17,7 @@ func _init(csv: String, course := "") -> void:
 ## One line per road_id (or one line for a file without that column); every fourth point is plenty at this size.
 static func _load(path: String) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
-	var f := FileAccess.open(path, FileAccess.READ)
+	var f := FileAccess.open(DataPath.at(path), FileAccess.READ)
 	if f == null:
 		return out
 	var head := f.get_csv_line()

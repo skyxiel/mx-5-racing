@@ -94,7 +94,7 @@ static func command_use(command: StringName) -> Use:
 static func load_file(file_path: String) -> ControlsConfig:
 	var cfg := ControlsConfig.new()
 	cfg.path = file_path
-	var text := FileAccess.get_file_as_string(file_path)
+	var text := FileAccess.get_file_as_string(DataPath.at(file_path))
 	if text.is_empty():
 		cfg.problems.append("cannot read %s (%s)" % [file_path, error_string(FileAccess.get_open_error())])
 		return cfg

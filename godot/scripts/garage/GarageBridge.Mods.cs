@@ -231,7 +231,7 @@ public partial class GarageBridge
         try { r = Svc.Apply(ToSelection(sel)); } catch (GarageRuleException) { return ""; }
         if (Runs.TryGetValue(r.SetupId, out var old) && old.Error == "" && !old.Cancel.IsCancellationRequested) return r.SetupId;
         var run = Runs[r.SetupId] = new Run();
-        var settings = SimSettings.LoadDefault(ProjectSettings.GlobalizePath("res://"));
+        var settings = SimSettings.LoadDefault(DataPaths.Root);
         Task.Run(() =>
         {
             try { run.Result = BuildAnalyzer.TestDrive(r.Spec, settings, (p, s) => { run.Progress = p; run.Stage = s; }, run.Cancel.Token); }

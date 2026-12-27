@@ -57,6 +57,12 @@ var _shot_seq := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	selftest = "--selftest" in OS.get_cmdline_user_args()
+	if not FileAccess.file_exists(DataPath.at("res://VERSION")):
+		# Usually the program was started from inside the zip, or moved out of its folder.
+		push_error("Game data not found in " + DataPath.root())
+		OS.alert("The game's data folder is missing.\n\nUnzip the whole download first, then start the game from that folder. Keep the program and the 'data' folder together.\n\nLooked in: " + DataPath.root(), "MX-5 Racing")
+		OS.kill(OS.get_process_id())
+		return
 	settings = GameSettings.load_from("user://settings_selftest.json" if selftest else GameSettings.PATH, not selftest)
 	if not selftest:
 		ControlsStore.apply_keybinds()
@@ -234,7 +240,7 @@ func _load_and_go(map: String) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	if map == "vale":
-		var world: Variant = JSON.parse_string(FileAccess.get_file_as_string(VALE_WORLD))
+		var world: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(VALE_WORLD)))
 		var ground := "res://" + String((world as Dictionary).get("ground", "")) if world is Dictionary else ""
 		var t0 := Time.get_ticks_msec()
 		var th := Thread.new()
@@ -420,6 +426,8 @@ func flow_check(ok: bool, what: String) -> void:
 ## Headless flow checks, then the drive scene's self-test through the loading screen.
 func run_flow_selftest() -> void:
 	flow_check(Ui.theme() != null, "flow: UI theme builds")
+	flow_check(garage.DataRoot == DataPath.root() and FileAccess.file_exists(DataPath.at("res://CREDITS.md")),
+		"flow: both data-path helpers agree (%s)" % DataPath.root())
 	# Settings round trip on a self-test file.
 	var p := "user://settings_selftest.json"
 	var s := GameSettings.load_from(p, false)

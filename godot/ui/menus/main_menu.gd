@@ -19,7 +19,7 @@ func build() -> void:
 	Ui.menu_button(col, "Quit", Game.quit_game)
 	Ui.spring(col)
 	car_card(col)
-	Ui.para(col, "Mouse, keyboard, pad or wheel.  Version %s" % FileAccess.get_file_as_string("res://VERSION").strip_edges(), 15)
+	Ui.para(col, "Mouse, keyboard, pad or wheel.  Version %s" % FileAccess.get_file_as_string(DataPath.at("res://VERSION")).strip_edges(), 15)
 
 
 ## The car in use, on the main and pause menus and the map screen.
