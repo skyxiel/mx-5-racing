@@ -1,0 +1,214 @@
+{
+  "schema": "mx5-component/2",
+  "id": "tyres.drift_street",
+  "name": "Drift-friendly street tyre 205/45 R17 (300-treadwear class)",
+  "description": "Budget summer tyre of the kind used on the rear axle for drifting. A little less grip than the standard tyre, and it keeps most of that grip while it slides.",
+  "category": "tyres",
+  "slot": "tyre",
+  "slots": [
+    "tyre",
+    "tyre_rear"
+  ],
+  "legacy_option_id": "drift_street",
+  "compatible": {
+    "bases": [
+      "cup_2026",
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "reference_base": "road_nd2_club",
+  "effects": [
+    {
+      "key": "tyre.mu_y_peak_nominal",
+      "op": "scale",
+      "value": 0.93,
+      "range": [
+        0.85,
+        1.0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-236",
+      "confidence": "low",
+      "notes": "No measured value found for this class. Set between the all-season (0.98/0.92, RR-114) and the winter tyre (0.94/0.77)."
+    },
+    {
+      "key": "tyre.mu_x_peak_nominal",
+      "op": "scale",
+      "value": 0.93,
+      "range": [
+        0.85,
+        1.0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-236",
+      "confidence": "low",
+      "notes": "No measured value found for this class. Set between the all-season (0.98/0.92, RR-114) and the winter tyre (0.94/0.77)."
+    },
+    {
+      "key": "tyre.cornering_stiffness_y_normalised",
+      "op": "scale",
+      "value": 0.9,
+      "range": [
+        0.8,
+        1.0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-232",
+      "confidence": "low",
+      "notes": "Not sourced for this class; a little softer than the standard tyre so the peak comes later."
+    },
+    {
+      "key": "tyre.slip_stiffness_x_normalised",
+      "op": "scale",
+      "value": 0.9,
+      "range": [
+        0.8,
+        1.0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-232",
+      "confidence": "low",
+      "notes": "Not sourced for this class; a little softer than the standard tyre so the peak comes later."
+    },
+    {
+      "key": "tyre.slip_angle_at_peak",
+      "op": "scale",
+      "value": 1.0333,
+      "range": [
+        0.878,
+        1.188
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-027",
+      "confidence": "low",
+      "notes": "Brush theory: slip at the peak scales with f_mu / f_K (garage_tyres_and_mods.md §1.4), here 0.93/0.9."
+    },
+    {
+      "key": "tyre.slip_ratio_at_peak",
+      "op": "scale",
+      "value": 1.0333,
+      "range": [
+        0.878,
+        1.188
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-027",
+      "confidence": "low",
+      "notes": "Brush theory: slip at the peak scales with f_mu / f_K (garage_tyres_and_mods.md §1.4), here 0.93/0.9."
+    },
+    {
+      "key": "tyre.sliding_ratio_y",
+      "op": "scale",
+      "value": 1.15,
+      "range": [
+        1.0625,
+        1.175
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-236, RR-140",
+      "confidence": "low",
+      "notes": "Force left when fully sliding / peak = 0.92 (road tyre here 0.80). Near the top of the Wong dry-asphalt spread (0.83-0.94). This is what makes the slide easy to hold; it is a choice, not a measurement."
+    },
+    {
+      "key": "tyre.sliding_ratio_x",
+      "op": "scale",
+      "value": 1.15,
+      "range": [
+        1.0625,
+        1.175
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-236, RR-140",
+      "confidence": "low",
+      "notes": "Force left when fully sliding / peak = 0.92 (road tyre here 0.80). Near the top of the Wong dry-asphalt spread (0.83-0.94). This is what makes the slide easy to hold; it is a choice, not a measurement."
+    },
+    {
+      "key": "tyre.loose_grip_scale",
+      "op": "scale",
+      "value": 1.0753,
+      "range": [
+        0.9677,
+        1.1828
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-235",
+      "confidence": "low",
+      "notes": "Grip on loose ground = 1.0 x the road tyre (range 0.9-1.1), divided by the asphalt factor 0.93. No data for this class on loose ground, so no difference is claimed. This holds at the peak; past it on grass the tyre still keeps its own fall-off."
+    },
+    {
+      "key": "tyre.loose_peak_slip_scale",
+      "op": "scale",
+      "value": 0.9677,
+      "range": [
+        0.823,
+        1.113
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-235",
+      "confidence": "low",
+      "notes": "Cancels this tyre's own asphalt peak-slip factor (0.93/0.9): on loose ground the ground, not the tread rubber, sets how much slip is needed."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Lower peak friction with little fall-off past the peak: long slides are easier to hold. Meant for the rear axle, with a grippier tyre in front.",
+    "affects": [
+      "Tyre.MuY0",
+      "Tyre.MuX0",
+      "Tyre.CorneringStiffnessYNorm",
+      "Tyre.SlipStiffnessXNorm",
+      "Tyre.SlipAngleAtPeakRad",
+      "Tyre.SlipRatioAtPeak",
+      "Tyre.SlidingRatioY",
+      "Tyre.SlidingRatioX",
+      "Tyre.LooseGripScale",
+      "Tyre.LoosePeakSlipScale"
+    ],
+    "direction": {
+      "road_nd2_club": {
+        "lateral_grip": "-",
+        "longitudinal_grip": "-"
+      },
+      "cup_2026": {
+        "lateral_grip": "-",
+        "longitudinal_grip": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation on asphalt relative to the base car with this slot at its default (checked by T-MOD-CAT-2; loose ground and breakaway: TyreCompoundTests)."
+  },
+  "caveat": "The whole tyre is ASSUMED: drivers describe such tyres this way, but no force data was found. Smoke and wear are not modelled. All factors are ratios to the standard road tyre; its own stiffness and fall-off are ASSUMED placeholders, so only differences between tyres mean anything. Not modelled: wear, temperature and warm-up, wet grip, pressure, tyre mass, size, and any difference in load sensitivity or response lag (no data).",
+  "metadata": {
+    "suggested_use": "tyre_rear, with tyres.tw200 or tyres.r_compound in front"
+  }
+}

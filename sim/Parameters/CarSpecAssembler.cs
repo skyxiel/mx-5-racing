@@ -267,6 +267,8 @@ public static class CarSpecAssembler
         RollingResistanceCoeff = p.Scalar("tyre.rolling_resistance_coeff"),
         RollingResistanceSmoothingSpeedMs = p.Scalar("tyre.rolling_resistance_smoothing_speed"),
         WheelSpinInertiaKgM2 = p.Scalar("tyre.wheel_spin_inertia"),
+        LooseGripScale = p.Scalar(Tyres.TyreReference.LooseGripKey),
+        LoosePeakSlipScale = p.Scalar(Tyres.TyreReference.LoosePeakSlipKey),
     };
 
     /// <summary>The key's SI value, or <paramref name="fallback"/> when the base does not have it or it is UNKNOWN.</summary>

@@ -1,0 +1,230 @@
+{
+  "schema": "mx5-component/2",
+  "id": "tyres.autocross_soft",
+  "name": "Soft autocross / hillclimb tyre (Hoosier A7 class)",
+  "description": "Soft DOT-marked competition tyre, close to a slick. A little more asphalt grip than the R-compound tyre and the sharpest response, but the least forgiving past the peak and poor on loose ground.",
+  "category": "tyres",
+  "slot": "tyre",
+  "slots": [
+    "tyre",
+    "tyre_rear"
+  ],
+  "legacy_option_id": "autocross_soft",
+  "compatible": {
+    "bases": [
+      "cup_2026",
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "reference_base": "road_nd2_club",
+  "effects": [
+    {
+      "key": "tyre.mu_y_peak_nominal",
+      "op": "scale",
+      "value": 1.1069,
+      "range": [
+        0.94,
+        1.27
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-110, RR-111, RR-112; ADR-037 P-7",
+      "confidence": "low",
+      "notes": "R-compound factor 1.0905 (same chain) x 1.015 for A7 over R7: best lap 99.20 / 99.73 s, 0.53 % (RR-111), with lap-time elasticity 0.1-0.69, middle 0.35. Range +/-15 % as the rest of the chain."
+    },
+    {
+      "key": "tyre.mu_x_peak_nominal",
+      "op": "scale",
+      "value": 1.1069,
+      "range": [
+        0.94,
+        1.27
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-110, RR-111, RR-112; ADR-037 P-7",
+      "confidence": "low",
+      "notes": "R-compound factor 1.0905 (same chain) x 1.015 for A7 over R7: best lap 99.20 / 99.73 s, 0.53 % (RR-111), with lap-time elasticity 0.1-0.69, middle 0.35. Range +/-15 % as the rest of the chain."
+    },
+    {
+      "key": "tyre.cornering_stiffness_y_normalised",
+      "op": "scale",
+      "value": 1.15,
+      "range": [
+        1.0,
+        1.3
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-232",
+      "confidence": "low",
+      "notes": "Very shallow tread is stiffer (direction RR-232, excerpt only). Size of the effect is not sourced."
+    },
+    {
+      "key": "tyre.slip_stiffness_x_normalised",
+      "op": "scale",
+      "value": 1.15,
+      "range": [
+        1.0,
+        1.3
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-232",
+      "confidence": "low",
+      "notes": "Very shallow tread is stiffer (direction RR-232, excerpt only). Size of the effect is not sourced."
+    },
+    {
+      "key": "tyre.slip_angle_at_peak",
+      "op": "scale",
+      "value": 0.9625,
+      "range": [
+        0.818,
+        1.107
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-027",
+      "confidence": "low",
+      "notes": "Brush theory: slip at the peak scales with f_mu / f_K (garage_tyres_and_mods.md §1.4), here 1.1069/1.15."
+    },
+    {
+      "key": "tyre.slip_ratio_at_peak",
+      "op": "scale",
+      "value": 0.9625,
+      "range": [
+        0.818,
+        1.107
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-027",
+      "confidence": "low",
+      "notes": "Brush theory: slip at the peak scales with f_mu / f_K (garage_tyres_and_mods.md §1.4), here 1.1069/1.15."
+    },
+    {
+      "key": "tyre.sliding_ratio_y",
+      "op": "scale",
+      "value": 0.9375,
+      "range": [
+        0.875,
+        1.0375
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-143",
+      "confidence": "low",
+      "notes": "Force left when fully sliding / peak = 0.75 (road tyre here 0.80). Value of the asphalt Magic Formula fit in RR-143; its use for this class is assumed."
+    },
+    {
+      "key": "tyre.sliding_ratio_x",
+      "op": "scale",
+      "value": 0.9375,
+      "range": [
+        0.875,
+        1.0375
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-143",
+      "confidence": "low",
+      "notes": "Force left when fully sliding / peak = 0.75 (road tyre here 0.80). Value of the asphalt Magic Formula fit in RR-143; its use for this class is assumed."
+    },
+    {
+      "key": "tyre.rolling_resistance_coeff",
+      "op": "scale",
+      "value": 1.1667,
+      "range": [
+        0.83,
+        1.67
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-100",
+      "confidence": "low",
+      "notes": "0.014 / 0.012: soft racing compounds roll harder (range 0.010-0.020 as the Cup tyre)."
+    },
+    {
+      "key": "tyre.loose_grip_scale",
+      "op": "scale",
+      "value": 0.8131,
+      "range": [
+        0.6776,
+        0.9034
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-235",
+      "confidence": "low",
+      "notes": "Grip on loose ground = 0.9 x the road tyre (range 0.75-1.0), divided by the asphalt factor 1.1069. A near-slick has almost no tread to dig in (direction: KL-033, RR-235). Size of the effect is not sourced."
+    },
+    {
+      "key": "tyre.loose_peak_slip_scale",
+      "op": "scale",
+      "value": 1.0389,
+      "range": [
+        0.883,
+        1.195
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-235",
+      "confidence": "low",
+      "notes": "Cancels this tyre's own asphalt peak-slip factor (1.1069/1.15): on loose ground the ground, not the tread rubber, sets how much slip is needed."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Higher peak friction and stiffness, an earlier and sharper peak with more fall-off. On loose ground worse than the road tyre.",
+    "affects": [
+      "Tyre.MuY0",
+      "Tyre.MuX0",
+      "Tyre.CorneringStiffnessYNorm",
+      "Tyre.SlipStiffnessXNorm",
+      "Tyre.SlipAngleAtPeakRad",
+      "Tyre.SlipRatioAtPeak",
+      "Tyre.SlidingRatioY",
+      "Tyre.SlidingRatioX",
+      "Tyre.RollingResistanceCoeff",
+      "Tyre.LooseGripScale",
+      "Tyre.LoosePeakSlipScale"
+    ],
+    "direction": {
+      "road_nd2_club": {
+        "lateral_grip": "+",
+        "longitudinal_grip": "+"
+      },
+      "cup_2026": {
+        "lateral_grip": "-",
+        "longitudinal_grip": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation on asphalt relative to the base car with this slot at its default (checked by T-MOD-CAT-2; loose ground and breakaway: TyreCompoundTests)."
+  },
+  "caveat": "Grip follows the class chain (ADR-037); the step over the R-compound tyre (1.5 %) is far smaller than its uncertainty. In reality this tyre warms up fast and fades within a few laps; the simulator shows neither. All factors are ratios to the standard road tyre; its own stiffness and fall-off are ASSUMED placeholders, so only differences between tyres mean anything. Not modelled: wear, temperature and warm-up, wet grip, pressure, tyre mass, size, and any difference in load sensitivity or response lag (no data).",
+  "metadata": {
+    "examples": "Hoosier A7",
+    "sizes": "17-inch fitment for the MX-5 not checked"
+  }
+}

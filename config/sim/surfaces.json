@@ -25,6 +25,7 @@
       "sliding_ratio_x": { "value": 0.99, "status": "ESTIMATED", "ref": "RR-143", "basis": "Shape factor C = 1.09 of the gravel MF fit gives r = sin(pi/2 (2 - C)) = 0.99: flat after the peak (no fall-off). Must stay < 1 (tyres.md 4.4)." },
       "sliding_ratio_y": { "value": 0.99, "status": "ESTIMATED", "ref": "RR-143", "basis": "As x (no separate lateral data)." },
       "rolling_resistance_extra": { "value": 0.007, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-141", "basis": "Bosch rolled gravel 0.02 - concrete/asphalt 0.013." },
+      "looseness": { "value": 1.0, "status": "ASSUMED", "ref": "RR-235", "basis": "Unsealed ground: the tyre's own loose-ground factors apply in full (Mx5T1.AsMet). No data to grade one unsealed surface against another. Changes nothing for a tyre without those factors." },
       "roughness_rms": { "value": 0.0048, "unit": "m", "status": "ASSUMED", "ref": "RR-144", "basis": "ISO 8608 class C geometric mean Gd(0.1) = 256e-6 m^3, w = 2, integrated over 1-10 m wavelength: sqrt(0.09 Gd). Class choice for a gravel trail is ASSUMED; class values partly recall (verify against ISO 8608)." },
       "roughness_wavelength_min": { "value": 1.0, "unit": "m", "status": "ASSUMED", "basis": "Shorter waves are enveloped by the tyre; point contact (KL-019) would overstate them." },
       "roughness_wavelength_max": { "value": 10.0, "unit": "m", "status": "ASSUMED", "basis": "Longer waves belong to the terrain height data." }
@@ -38,6 +39,7 @@
       "stiffness_scale": { "value": 0.5, "status": "ASSUMED", "ref": "RR-146", "basis": "No data. Between asphalt (1) and the loose-gravel fit (0.1)." },
       "peak_slip_scale": { "value": 3.0, "status": "ASSUMED", "ref": "RR-146", "basis": "No data. Between asphalt (1) and loose gravel (10)." },
       "rolling_resistance_extra": { "value": 0.037, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-141", "basis": "Bosch unpaved road 0.05 - 0.013." },
+      "looseness": { "value": 1.0, "status": "ASSUMED", "ref": "RR-235", "basis": "Unsealed ground: the tyre's own loose-ground factors apply in full (Mx5T1.AsMet). No data to grade one unsealed surface against another. Changes nothing for a tyre without those factors." },
       "roughness_rms": { "value": 0.0048, "unit": "m", "status": "ASSUMED", "ref": "RR-144", "basis": "ISO 8608 class C, 1-10 m (as gravel)." },
       "roughness_wavelength_min": { "value": 1.0, "unit": "m", "status": "ASSUMED" },
       "roughness_wavelength_max": { "value": 10.0, "unit": "m", "status": "ASSUMED" }
@@ -51,6 +53,7 @@
       "stiffness_scale": { "value": 0.3, "status": "ASSUMED", "ref": "RR-146", "basis": "No data." },
       "peak_slip_scale": { "value": 3.0, "status": "ASSUMED", "ref": "RR-146", "basis": "No data." },
       "rolling_resistance_extra": { "value": 0.067, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-141", "basis": "Wong car tyre on medium-hard soil 0.08 - 0.013 (sinkage)." },
+      "looseness": { "value": 1.0, "status": "ASSUMED", "ref": "RR-235", "basis": "Unsealed ground: the tyre's own loose-ground factors apply in full (Mx5T1.AsMet). No data to grade one unsealed surface against another. Changes nothing for a tyre without those factors." },
       "roughness_rms": { "value": 0.0096, "unit": "m", "status": "ASSUMED", "ref": "RR-144", "basis": "ISO 8608 class D (Gd = 1024e-6), 1-10 m." },
       "roughness_wavelength_min": { "value": 1.0, "unit": "m", "status": "ASSUMED" },
       "roughness_wavelength_max": { "value": 10.0, "unit": "m", "status": "ASSUMED" }
@@ -61,6 +64,7 @@
       "mu_scale": { "value": 0.5, "status": "ASSUMED", "ref": "RR-145", "basis": "UNKNOWN in the sources read; placeholder between wet grass (~0.31, unverified) and dry earth (0.80). Replace when Cenek et al. (NZ roadside grass) is read." },
       "stiffness_scale": { "value": 0.5, "status": "ASSUMED", "ref": "RR-146", "basis": "No data." },
       "rolling_resistance_extra": { "value": 0.087, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-141", "basis": "Bosch 'field' 0.10-0.35, low end (mown verge, not ploughed) - 0.013." },
+      "looseness": { "value": 1.0, "status": "ASSUMED", "ref": "RR-235", "basis": "Unsealed ground: the tyre's own loose-ground factors apply in full (Mx5T1.AsMet). No data to grade one unsealed surface against another. Changes nothing for a tyre without those factors." },
       "roughness_rms": { "value": 0.0096, "unit": "m", "status": "ASSUMED", "ref": "RR-144", "basis": "ISO 8608 class D, 1-10 m." },
       "roughness_wavelength_min": { "value": 1.0, "unit": "m", "status": "ASSUMED" },
       "roughness_wavelength_max": { "value": 10.0, "unit": "m", "status": "ASSUMED" }
@@ -70,6 +74,7 @@
       "mu_scale": { "value": 0.31, "status": "ASSUMED", "ref": "RR-145", "basis": "Unverified search-snippet table: wet grassy field 0.20 vs dry asphaltic concrete 0.65 in the same table. Original source unknown." },
       "stiffness_scale": { "value": 0.5, "status": "ASSUMED", "ref": "RR-146", "basis": "No data." },
       "rolling_resistance_extra": { "value": 0.087, "status": "PUBLISHED-INCOMPLETE", "ref": "RR-141", "basis": "As grass." },
+      "looseness": { "value": 1.0, "status": "ASSUMED", "ref": "RR-235", "basis": "Unsealed ground: the tyre's own loose-ground factors apply in full (Mx5T1.AsMet). No data to grade one unsealed surface against another. Changes nothing for a tyre without those factors." },
       "roughness_rms": { "value": 0.0096, "unit": "m", "status": "ASSUMED", "ref": "RR-144" },
       "roughness_wavelength_min": { "value": 1.0, "unit": "m", "status": "ASSUMED" },
       "roughness_wavelength_max": { "value": 10.0, "unit": "m", "status": "ASSUMED" }

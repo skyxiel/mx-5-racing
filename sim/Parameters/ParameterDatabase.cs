@@ -71,6 +71,9 @@ public sealed class ParameterDatabase
         }
         if (testValuePath != null)
             db.ApplyTestValues(testValuePath);
+        // Tyre model factors that are 1 by definition for the base tyre; a value in the file wins.
+        foreach (string key in new[] { Tyres.TyreReference.LooseGripKey, Tyres.TyreReference.LoosePeakSlipKey })
+            db._entries.TryAdd(key, new ParameterEntry(key, JsonSerializer.SerializeToElement(1.0), "none", "ASSUMED", null, false, "identity (model default)"));
         return db;
     }
 
