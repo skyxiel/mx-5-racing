@@ -3,6 +3,14 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+
+## 2026-12-27: overhaul stage 1 (documents and housekeeping, no game code changed)
+Run in the cloud container, Linux, software rendering.
+- Physics tests: 408 run, 406 pass, 2 known failures: T-NUM-11 (KL-020), T-NUM-9 slow full lock (KL-022).
+- Game self-test: 135 PASS, 0 failures. Input layer: 107 checks, 0 failed.
+- Menu and driving screenshots taken without script errors.
+- **Not tested:** the launcher (one line of on-screen wording changed; needs Windows), a real wheel or pad, the owner's graphics card.
+
 ## 2026-12-27: car looks, lowering, body parts, live car in the Mods screen (ADR-042)
 | Command | Result |
 |---|---|

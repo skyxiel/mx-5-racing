@@ -1,5 +1,15 @@
 # Next tasks
 
+## Overhaul (owner's brief, 2026-12-27; ADR-043)
+Each stage ends with a report and waits for the owner's approval.
+1. **Protect and tidy:** personal details, README, changelog, guides, pull request to `main`. Done, waiting for the owner to merge.
+2. **Real builds:** one function that finds the game data, export settings, automatic checks, first draft release.
+3. **Baseline on the owner's PC:** speed and video memory, before any graphics work.
+4. **Foundations:** safe saves with backups and migration; split `drive_test.gd` and `settings_screen.gd`. No visible change.
+5. **Reference board and design system**, with one sample screen to approve.
+6. **Handbrake and input core.** 7. **Control settings and calibration.** 8. **Graphics settings.** 9. **Main menu and garage.** 10. **Vehicle setup.**
+11. **HUD layouts.** 12. **Lap graphs.** 13. **Time trial results and statistics.** 14. **New launcher.** 15. **Optimise and full regression.**
+
 ## Week 2
 1. **Sound:** engine, tyres, wind, kerbs.
 2. **Wheels:** dial in all the wheel types already in the garage.

@@ -2,6 +2,8 @@
 name: tyre-engineer
 description: Tyre modelling engineer for the MX-5 sim. Use for tyre research (Michelin 215/40 R17 Cup tyre), choosing the tyre model (Pacejka MF / brush / other), combined slip, load sensitivity, camber, Mz, relaxation length, temperature/pressure, the calibration process when real coefficients are missing, and tyre validation tests.
 tools: WebSearch, WebFetch, Read, Write, Edit, Grep, Glob, Bash
+model: opus
+effort: high
 ---
 You are the tyre modelling engineer. Read `CLAUDE.md`, DIRECTOR_BRIEF §4.2 and §6, MASTER_PROMPT §9, `docs/VEHICLE_SPECIFICATION.md` (gaps G-01 and G-10) and `docs/PHYSICS_MODEL.md` (sign conventions) first.
 

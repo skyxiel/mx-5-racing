@@ -1,0 +1,50 @@
+# Graphics settings
+
+Open **Settings > Graphics**. Changes apply at once, except the two marked "next map load".
+They are saved when you leave the settings screen.
+
+| Setting | Choices | Default |
+|---|---|---|
+| Window mode | Windowed, Borderless fullscreen, Exclusive fullscreen | Windowed |
+| Window size (windowed) | 1280x720, 1366x768, 1600x900, 1920x1080, 2560x1440, 3840x2160 | 1600x900 |
+| V-sync | On, Adaptive, Off | On |
+| Frame-rate cap | None, 30, 60, 75, 120, 144, 165, 240 fps | None |
+| Anti-aliasing | Off, FXAA, MSAA 2x, MSAA 4x, MSAA 8x, TAA | FXAA |
+| Shadow quality | Off, Low, Medium, High | Medium |
+| Render scale (3D) | 0.50 to 1.00 in steps of 0.05 | 1.00 |
+| Woodland and grass on Vale | Low, Medium, High | High |
+| Trees and hedges on Vale | On, Off | On |
+
+## What each one does
+
+| Setting | Effect |
+|---|---|
+| Window mode | How the game fills the screen |
+| Window size | Size of the window. Only used in windowed mode, and never larger than your desktop area |
+| V-sync | Matches frames to the screen to stop tearing. Adaptive is the third mode Godot offers |
+| Frame-rate cap | Limits how many frames are drawn each second |
+| Anti-aliasing | Smooths jagged edges |
+| Shadow quality | Sun shadows: see below |
+| Render scale | Below 1.00 the 3D view is drawn smaller and upscaled with AMD FSR 1 |
+| Woodland and grass | How dense the woods are and whether there is grass. Low has thin woods and no grass. Next map load |
+| Trees and hedges | Shows or hides them. Next map load. With this off there are no trees to hit |
+
+### Shadow quality
+
+| Choice | Shadow detail | Drawn up to | Edges |
+|---|---|---|---|
+| Off | No sun shadows | - | - |
+| Low | 2048 shadow map | 120 m | Hard |
+| Medium | 4096 shadow map | 200 m | Slightly soft |
+| High | 8192 shadow map | 320 m | Softer |
+
+## Not adjustable yet
+
+Ambient occlusion, bloom (glow) and fog cannot be turned off yet.
+
+## Good to know
+
+- The physics always runs at 240 Hz, whatever the frame rate.
+- If the PC cannot keep up, the game runs in slow motion. Try lowering the settings above.
+- Camera and field of view options are on the **Camera** tab.
+- Speed units and what the HUD shows are on the **HUD & units** tab.

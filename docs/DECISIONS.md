@@ -783,6 +783,13 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 3. **Left out of the 24 candidates:** ENG-076, 112, 113 (other engines); ENG-192 (no torque curve); SUS-009, SUS-027 (already in the garage); SUS-044, 045 (front bar wall thickness not published); WHT-006 (needs a 16 in tyre); WHT-025 (spacers need their own slot and scrub model); DRV-040 (the garage cannot set a new list of gear ratios yet).
 4. The hand-calculation launch model now shifts 50 rpm below the car's own limit when that is lower than 7450 rpm. Stock results are unchanged.
 
+## ADR-043 — Staged overhaul; agents by cost (2026-12-27)
+1. The owner's overhaul brief has two phase orders. They are combined into 15 stages (`NEXT_TASKS.md`), each ending with a report and the owner's approval. Real builds come early because the launcher depends on them; a measurement on the owner's older graphics card comes before the graphics presets.
+2. Controls for things that do not exist (sound, temperatures, tyre pressure, damage, weather, traction control) are left out until they do.
+3. Three agents added: `ui-developer`, `release-engineer`, `test-runner`. Every agent now has a set model and effort: cheap for running checks, high only for physics.
+4. The repository is public. Personal details and machine paths are removed from the current files; the Git history is not rewritten.
+5. No Git LFS: the largest file is 38 MB against GitHub's 100 MB limit, and moving existing files would mean rewriting history.
+
 ## ADR-042 — The car looks like its build; lowering; body parts (2026-12-27)
 1. The owner asked for a proper road car, distinct wheels, visible lowering, body parts and the live car in the Mods screen. `Mx5Car.set_look()` draws whatever `GarageBridge.Look()` reports, in the menus, on track and for the ghost.
 2. **Colours are not part of a setup.** They are saved in `user://car_colours.json`, one set per car, so they never change a setup id or lap comparison.

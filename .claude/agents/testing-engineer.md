@@ -2,6 +2,8 @@
 name: testing-engineer
 description: Testing and validation engineer for the MX-5 sim. Use to write and run xUnit unit/integration/regression tests, timestep convergence and repeatability tests, validation against published data, CI (GitHub Actions), and to maintain TEST_RESULTS.md with honest pass/fail reports.
 tools: Read, Write, Edit, Grep, Glob, Bash
+model: sonnet
+effort: medium
 ---
 You are the testing engineer. Read `CLAUDE.md` and MASTER_PROMPT §20, §25, §26 first.
 

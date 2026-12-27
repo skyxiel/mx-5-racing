@@ -1,0 +1,9 @@
+name: Idea or improvement
+description: Something to add or make better
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: {label: What should change, description: And why it would help.}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: Source, description: For car, tyre or part figures, link where the number comes from.}

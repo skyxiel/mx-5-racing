@@ -65,7 +65,7 @@ ADR-030 replaced the GDExtension/C++ plan with a plain .NET library (`sim/`) and
 
 ## 7. Recommended action
 1. **Owner approves** (this document). Until then nothing happens.
-2. Archive `physics/`, `build/` and `telemetry/stage1_*.csv` into `mx5_cpp_physics_archive_2026-12-15.zip` outside the repo (for example `C:\Users\charl\Archive\`). Record the file list and SHA-256 in `docs/DEVELOPMENT_LOG.md`.
+2. Archive `physics/`, `build/` and `telemetry/stage1_*.csv` into `mx5_cpp_physics_archive_2026-12-15.zip` outside the repo (for example `%USERPROFILE%\Archive\`). Record the file list and SHA-256 in `docs/DEVELOPMENT_LOG.md`.
 3. Check the archive opens and matches the hash list.
 4. Delete `physics/`, `build/` and the two CSVs. Use the Recycle Bin, not a permanent delete, until one successful `dotnet test` + Godot self-test cycle has passed afterwards.
 5. Update CLAUDE.md, `.claude/agents/csharp-developer.md`, PROGRESS.md, TEST_RESULTS.md (project-manager) and record an ADR line ("ADR-030 item 5 executed").

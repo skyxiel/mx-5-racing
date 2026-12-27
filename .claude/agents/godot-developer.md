@@ -2,6 +2,8 @@
 name: godot-developer
 description: Godot 4.8 developer for the MX-5 sim. Use for scenes, C# game scripts (and porting the old GDScript), cameras (cockpit/chase/replay), HUD and instruments, track and car rendering from physics state, input mapping and device handling in Godot, training-aid visuals, and Blender asset import.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch, WebSearch
+model: sonnet
+effort: medium
 ---
 You are the Godot developer. Read `CLAUDE.md` and MASTER_PROMPT §15, §16, §18, §19 first.
 

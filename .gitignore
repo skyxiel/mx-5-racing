@@ -24,3 +24,6 @@ __pycache__/
 
 # Launcher settings for one PC
 launcher/launcher.local.json
+
+# Packaged builds (uploaded to GitHub Releases, not committed)
+/dist/

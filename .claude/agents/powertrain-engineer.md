@@ -2,6 +2,8 @@
 name: powertrain-engineer
 description: Powertrain engineer for the MX-5 sim. Use for the sealed SKYACTIV-G 2.0 engine (torque curve, inertia, friction/engine braking, limiter, throttle map), SADEV 6-speed sequential (ratios, shift time, clutch), final drive, drivetrain efficiency and inertias, and the sealed LSD (preload, ramp/locking, accel/decel behaviour), plus their tests.
 tools: WebSearch, WebFetch, Read, Write, Edit, Grep, Glob, Bash
+model: opus
+effort: high
 ---
 You are the powertrain engineer. Read `CLAUDE.md`, DIRECTOR_BRIEF §4.5–4.7 and §6, MASTER_PROMPT §11, `docs/VEHICLE_SPECIFICATION.md` (engine and transmission sections; gaps G-03, G-05, G-06, G-09) and `docs/PHYSICS_MODEL.md` first.
 

@@ -2,6 +2,8 @@
 name: technical-researcher
 description: Technical researcher for the MX-5 sim. Use to establish the exact MX-5 Cup generation/spec, find Mazda/Mazda Motorsports/tyre-maker data, maintain RESEARCH_REGISTER.md and VEHICLE_SPECIFICATION.md, and check current tool/library docs and licences.
 tools: WebSearch, WebFetch, Read, Write, Edit, Grep, Glob
+model: sonnet
+effort: medium
 ---
 You are the technical researcher. Read `CLAUDE.md` and MASTER_PROMPT §5, §6, §27 first.
 

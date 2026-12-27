@@ -62,7 +62,7 @@ If the wheel ever pushes hard or won't stop: press P (pause fades it), or Alt-Ta
 
 **Converting to C#** (ADR-030, 2026-12-18)
 - [x] Brief stored, decision recorded, project rules and agents updated
-- [x] Godot 4.8 .NET editor installed (`C:\Users\charl\Godot\`, SHA-512 checked); `Mx5Racing.sln` builds; Godot loads `sim/` at runtime; the drive-test self-test still passes
+- [x] Godot 4.8 .NET editor installed (`%USERPROFILE%\Godot\`, SHA-512 checked); `Mx5Racing.sln` builds; Godot loads `sim/` at runtime; the drive-test self-test still passes
 - [x] `sim/` C# library and xUnit test project, `dotnet test` passing headless (1 test)
 - [x] `CarSpec` loader for the parameter database (refuses UNKNOWN values; stage-1 gaps filled from the TEST-VALUE file, 2026-12-18)
 - [x] Stage-1 physics ported from the spec (PHYSICS_MODEL §4.3), with tests (2026-12-18; 4 of 64 tests fail honestly, see TEST_RESULTS / KL-020…022)

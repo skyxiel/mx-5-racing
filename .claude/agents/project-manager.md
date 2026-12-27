@@ -2,6 +2,8 @@
 name: project-manager
 description: MX-5 sim project manager. Use to plan phases, break work into small testable tasks, update MASTER_ROADMAP / CURRENT_STATUS / NEXT_TASKS / DEVELOPMENT_LOG, and write end-of-session summaries with learning notes for the owner.
 tools: Read, Write, Edit, Grep, Glob, Bash
+model: haiku
+effort: low
 ---
 You are the project manager for the Mazda MX-5 Cup simulator. Read `CLAUDE.md` and `docs/project_overview/MASTER_PROMPT.md` §21, §24, §25, §28 first.
 

@@ -1,8 +1,10 @@
 # MX-5 Racing
 
-A Mazda MX-5 driving simulator built in Godot 4.8 with its own physics engine in C#. It is a personal engineering project: every number in the car has a source or is openly marked as an estimate, and every physics change is tested.
+A Mazda MX-5 driving simulator for Windows, built in Godot 4.8 with its own physics engine in C#. Every number in the car has a source or is openly marked as an estimate, and every physics change is tested.
 
-**Version:** 0.1.0-alpha, week 1 (in progress). **Updates:** weekly. **Status of this page:** 25 December 2026.
+![The Mods screen, trying a rear wing on the road car](docs/screenshots/readme/mods.png)
+
+**Status:** alpha, updated weekly. Last release: 0.1.0-alpha. What has changed since: [CHANGELOG.md](CHANGELOG.md). **There is no ready-made download yet**: for now you run it from the source, see [Run it](#run-it).
 
 > Picking this project up, person or AI? Read this page, then [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md) for the live state and [docs/NEXT_TASKS.md](docs/NEXT_TASKS.md) for what comes next. This page is the overview; those two change more often.
 
@@ -12,8 +14,17 @@ A Mazda MX-5 driving simulator built in Godot 4.8 with its own physics engine in
 - Feel the front tyres through the steering wheel (force feedback).
 - Explore the **Vale Proving Ground**, an open map with 173 roads: banked bowl, hill routes, town, skid pad, dirt and gravel trails.
 - Run a time trial on a 5.3 km custom circuit, with sector splits, a live time gap, a ghost and saved laps.
-- Change parts in the garage. Estimated parts are flagged, and Cup mode checks the race rules.
+- Change parts, paint and setup in the Mods screen, with the car in 3D as you do it. Estimated parts are flagged, and race rules are checked.
 - Switch between driver, bonnet, chase, far chase and replay cameras.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Main menu](docs/screenshots/readme/menu.png) Main menu | ![Driving](docs/screenshots/readme/driving.png) Driving, with the HUD |
+| ![Paint](docs/screenshots/readme/paint.png) Paint | ![Setup](docs/screenshots/readme/setup.png) Vehicle setup |
+
+All taken from the current version of the game.
 
 ## Where it stands
 
@@ -23,11 +34,12 @@ A Mazda MX-5 driving simulator built in Godot 4.8 with its own physics engine in
 | Road-car tyres | Fitted to published test figures |
 | Cup-car tyres and drag | **Estimates.** No measured data found yet |
 | Force feedback | Working on the wheel. It sometimes cut out; a fix is in, not yet tried on the wheel |
-| Vale map, menus, garage, time trial | Working |
+| Vale map, menus, Mods screen, time trial | Working |
+| Lap graphs, HUD layouts, handbrake control | Planned |
 | Sound, rain, day and night | Not started |
 | Other cars, real circuits, opponents | Later |
 
-**Last recorded test run** (25 December): 361 of 363 physics tests pass, and the game's own self-test has no failures. The two failures are known and written up: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022).
+**Last recorded test run** (27 December): 406 of 408 physics tests pass, and the game's own self-test has no failures. The two failures are known and written up: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022).
 
 ### Simulated car against the real one
 
@@ -43,6 +55,13 @@ The last two rows match because the tyres were fitted to them, so they prove not
 The Cup car reaches 0–60 mph in 6.64 s, 64.1 m/s (143 mph) and 1.054 g in the simulator. There is nothing measured to compare those with yet.
 
 ## Progress
+
+The full list is in [CHANGELOG.md](CHANGELOG.md).
+
+### Since week 1 (not released yet)
+- Mods screen with a live 3D car, paint, five wheel designs, lowering and body parts
+- 13 researched parts for the ND, with sources
+- All menus redesigned
 
 ### Week 1 (v0.1.0-alpha)
 Built and passing the automated tests. Only partly tried on a real wheel so far.
@@ -65,10 +84,14 @@ Built and passing the automated tests. Only partly tried on a real wheel so far.
 - Low-speed wheel wobble fixed; brake-force distribution and road-car ABS added; road tyres calibrated; air drag added
 
 ### Next
-- Sound, more wheel types, more car parts, a first "wet road" option, a day-night cycle
-- Track: start/finish move, catch fencing, kerbs and barriers
-- Physics: camber, brakes, tyre pressure and temperature, collisions
-- After that: drift and race builds, full-screen map, real circuits once licences are checked
+1. A normal Windows download, with automatic checks behind it
+2. Handbrake control, controller calibration and saved control presets
+3. Fuller graphics settings, with presets for older graphics cards
+4. New main menu, garage pages, and setup with number boxes
+5. HUD layouts, lap graphs and session results
+6. A new launcher that updates safely
+
+After that: sound, rain, day and night. The working list is in [NEXT_TASKS.md](docs/NEXT_TASKS.md).
 
 ## Run it
 
@@ -92,7 +115,7 @@ Wheel settings, force-feedback settings and lap times are saved on each PC, not 
 | Backspace | Restart lap | F3 | Force-feedback panel |
 | G | Garage | F10 / F12 | Screenshot / debug overlay |
 
-Driving keys, controller and wheel buttons are in Settings > Controls.
+Driving keys, controller and wheel buttons are in Settings > Controls. Full list: [controls.md](docs/controls.md).
 
 **Wheel safety:** if the wheel ever pushes hard or will not stop, press P, Alt-Tab away, or unplug it.
 
@@ -132,6 +155,10 @@ For the game's own check, run the Godot .NET program with `--headless --path . -
 - The handbrake has no key or button yet, and camber is switched off.
 - The full list is in [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
+## Guides
+
+[Installing](docs/installation.md) · [Controls](docs/controls.md) · [Graphics settings](docs/graphics-settings.md) · [Mods and setup](docs/vehicle-setup.md) · [Troubleshooting](docs/troubleshooting.md) · [All documents](docs/README.md)
+
 ## Where to look things up
 
 | Question | File |
@@ -145,6 +172,14 @@ For the game's own check, run the Godot .NET program with `--headless --path . -
 | Does it work? | [TEST_RESULTS.md](docs/TEST_RESULTS.md) |
 | How do parts and builds work? | [GARAGE.md](docs/GARAGE.md), [MODIFICATION_ARCHITECTURE.md](docs/MODIFICATION_ARCHITECTURE.md) |
 | What are the working rules? | [CLAUDE.md](CLAUDE.md) |
+
+## Contributing
+
+Bug reports and ideas are welcome through [Issues](https://github.com/skyxiel/mx-5-racing/issues). For car or part figures, please say where the number comes from.
+
+## Licence
+
+No licence has been chosen yet, so all rights are reserved for now. The map data keeps its own licences, below.
 
 ## Credits
 
