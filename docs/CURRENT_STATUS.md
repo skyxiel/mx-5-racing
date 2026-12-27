@@ -3,7 +3,7 @@
 **Read this first in a new session or on another PC.** It replaces chat history. Older detail: `PROGRESS.md`, `DEVELOPMENT_LOG.md`, `DECISIONS.md` (open only the part you need; several are over 50 KB).
 
 - **Repo:** https://github.com/skyxiel/mx-5-racing (public). **Releases:** weekly alphas, version in `VERSION`.
-- **Now:** the owner's overhaul brief, in 15 stages (ADR-043, `NEXT_TASKS.md`). Stages 1 (tidy, guides) and 2 (packaged Windows builds, ADR-044) are done and waiting in the pull request to `main`; stage 3 is measuring speed on the owner's PC.
+- **Now:** the owner's overhaul brief, in 15 stages (ADR-043, `NEXT_TASKS.md`). Stage 1 is on `main`. Stages 2, 4, 5 and 6 are done on branch `unfinished2`, with eleven more visible parts (ADR-048) and four tyres (ADR-049). Stage 3 waits for the owner to run the speed test on their PC.
 - **Look:** clean low poly, "something like base game Assetto Corsa, but low poly".
 - **Owner's PC:** RX 6600, Ryzen 5 PRO 5650GE, 1080p at 75 Hz, Thrustmaster TMX.
 
@@ -17,8 +17,8 @@
 - **Map:** roads wider and smoother, clean junction lines, three sheds that blocked Workshop Lane removed, every road joined up.
 - **Car:** mirrors attached, new cockpit with live dash, lights, grille and wheels. Mirror glass shows sky only.
 - **Reverse gear:** shift down past neutral when nearly stopped (under 1 m/s). The ratio is a test value (= 1st gear); the real one is UNKNOWN.
-- **Wheel:** Settings > Controls > "Set up wheel buttons" goes through every control in 27 steps, including menus and looking left, right and back.
-- **Handling (Physics session):** static toe, steering geometry, diff types, handbrake (physics only: no button or key yet).
+- **Wheel:** Settings > Controls > "Set up wheel buttons" goes through every control in 28 steps, including menus and looking left, right and back.
+- **Handling (Physics session):** static toe, steering geometry, diff types, handbrake (controls added 2026-12-27, ADR-046).
 - **Launcher:** `launcher/`.
 
 ## Modification research (2026-12-26)

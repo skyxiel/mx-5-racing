@@ -35,11 +35,12 @@ All taken from the current version of the game.
 | Cup-car tyres and drag | **Estimates.** No measured data found yet |
 | Force feedback | Working on the wheel. It sometimes cut out; a fix is in, not yet tried on the wheel |
 | Vale map, menus, Mods screen, time trial | Working |
-| Lap graphs, HUD layouts, handbrake control | Planned |
+| Handbrake, control presets, speed test | Working. Not yet tried on real hardware |
+| Lap graphs, HUD layouts | Planned |
 | Sound, rain, day and night | Not started |
 | Other cars, real circuits, opponents | Later |
 
-**Last recorded test run** (27 December): 406 of 408 physics tests pass, and the game's own self-test has no failures. The two failures are known and written up: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022).
+**Last recorded test run** (27 December): 455 of 457 physics tests pass, and the game's own self-test has no failures. The two failures are known and written up: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022).
 
 ### Simulated car against the real one
 

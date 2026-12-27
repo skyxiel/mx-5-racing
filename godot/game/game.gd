@@ -388,7 +388,12 @@ func set_colours(c: Dictionary) -> void:
 func setup_name() -> String:
 	if not garage_ok:
 		return "base"
-	return garage.NameForSetupId(String(garage_info.get("setup_id", "base")))
+	var id := String(garage_info.get("setup_id", "base"))
+	var n: String = garage.NameForSetupId(id)
+	if n != id:
+		return n
+	# Not saved under a name: say what it is. The end of the id keeps two such builds apart in the records.
+	return "Unsaved %s build %s" % ["road car" if id.begins_with("road") else "race car", id.right(4)]
 
 
 # ------------------------------------------------------------- QoL helpers --

@@ -73,6 +73,7 @@ Paste that into the File Explorer address bar.
 | `garage_current.json`, `garage_setups.json` | Your current car and saved builds |
 | `car_colours.json` | Paint and wheel colours |
 | `time_trials.json` | Lap times |
+| `speed_tests.json` | Speed test results |
 | `screenshots` | F10 screenshots |
 
 A file ending in `.bak` is the previous good copy, used automatically if the main one is damaged.

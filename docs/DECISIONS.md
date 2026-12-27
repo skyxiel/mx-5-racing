@@ -783,6 +783,11 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 3. **Left out of the 24 candidates:** ENG-076, 112, 113 (other engines); ENG-192 (no torque curve); SUS-009, SUS-027 (already in the garage); SUS-044, 045 (front bar wall thickness not published); WHT-006 (needs a 16 in tyre); WHT-025 (spacers need their own slot and scrub model); DRV-040 (the garage cannot set a new list of gear ratios yet).
 4. The hand-calculation launch model now shifts 50 rpm below the car's own limit when that is lower than 7450 rpm. Stock results are unchanged.
 
+## ADR-050 — Speed test (2026-12-27)
+1. Settings > Graphics runs a fixed 60 s camera route over four places on Vale with the player's own settings and reports what was measured: frame times, 1 % low, graphics and processor time, video memory. Nothing is estimated; a missing value says so.
+2. It is the measurement for stage 3, and the before-and-after for stages 8 and 15. `-- --speed-test` runs it from the command line.
+3. `drive_test.gd` was split into parts under `godot/scenes/drive/`, with the same checks passing before and after.
+
 ## ADR-049 — Tyre compounds that trade one thing for another (2026-12-27)
 1. Four tyres added: touring all-season, drift street, soft autocross, gravel rally (RR-230...236). Each differs in peak grip, stiffness, slip at the peak, how much grip it keeps when sliding, rolling resistance, and grip on loose ground.
 2. The tyre model gained two factors for loose ground, 1 by default. Existing tyres and the stock cars are bit-identical.

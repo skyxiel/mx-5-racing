@@ -2,6 +2,16 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-27: overhaul stages 3 to 6, eleven parts, four tyres (ADR-045 to 050)
+Cloud container, Linux, software rendering.
+- Physics tests: 457 run, 455 pass, 2 known failures: T-NUM-11 (KL-020), T-NUM-9 slow full lock (KL-022).
+- Game self-test: 143 checks pass, 0 failures, in the project and in the Linux package. New: safe saves, speed-test maths, and the handbrake key through to the rear wheels, with and without the part.
+- Input layer: 140 checks, 0 failed. New: handbrake hold and toggle, a separate lever, unplugging it, old controls files, presets, key clashes, choosing the wheel profile.
+- Road car with handbrake, clutch automatic, from 8, 15, 25 and 35 m/s: rear wheels lock, front wheels roll, the car turns in more, the engine does not stall. In first gear from 8.4 m/s the rears lock in about 0.4 s.
+- Clash question: cancel, replace and the pause rule checked by script; menus, new parts and workshop looked at in screenshots.
+- Speed test: full and short runs complete. The figures from here mean nothing (no graphics card).
+- **Not tested:** any real wheel, pad, lever, graphics card or force feedback; unplugging a real device; the Windows package on a real screen; how the tyres and handbrake feel to a driver.
+
 ## 2026-12-27: overhaul stage 2 (packaged builds, ADR-044)
 Cloud container, Linux, software rendering, unless it says otherwise.
 - Linux package, run from another folder with a space in its name: self-test 135 checks pass, 0 failures. A trace of every file it opened shows none in the project folder.

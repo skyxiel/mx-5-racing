@@ -15,10 +15,20 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - Front lip, splitter, boot spoiler, rear wing, carbon bonnet and roll bar
 - 13 researched parts for the fourth-generation (ND) MX-5
 - Three ready-made builds: fast road, open-class race, drift starter
+- **Handbrake** on a key, button or separate lever. It needs the hydraulic handbrake part, now also for the road car
+- Eleven more visible parts: canards, side skirts, diffuser, ducktail, twin exhaust tip, tow hook, big brake kit, bucket seat, harness and two wheels
+- Four tyres with their own strengths: touring, drift, soft autocross and gravel rally
+- A workshop behind the car in the main menu and Mods screen
+- Control presets, tuning for every axis, and a question when a control is already used
+- **Speed test** in the graphics settings
 - Research database of MX-5 modifications, with sources
 
 ### Improved
-- All menus redesigned to match
+- All menus redesigned: charcoal and red-orange, larger text, clear focus for pad and wheel
+- Saves keep a backup and recover from a damaged file
+- Any wheel you have set up is recognised, not only the TMX
+- Unplugging a wheel, pad or pedals while driving pauses the game
+- Restoring default controls asks first
 - Player guides in `docs/`
 - A clear message if the game is started without its data folder, for example from inside the zip
 - Automatic checks on GitHub for every change
@@ -27,9 +37,10 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - The turbo kit used figures for a smaller engine. It now uses the published 184 PS kit figures
 
 ### Known issues
-- The body parts add no downforce. The wing, bonnet and roll bar change only the car's weight
+- The body parts add no downforce and the big brake kit does not brake harder. The wing, bonnet and roll bar change only the car's weight
 - The drift build has not been shown to hold a drift
-- The handbrake has no key or button yet
+- The handbrake strength and most tyre differences are estimates
+- Stopping on gravel with ABS takes far too long (KL-063)
 - The download is not signed, so Windows may warn that the publisher is unknown
 - Two physics tests fail: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022)
 

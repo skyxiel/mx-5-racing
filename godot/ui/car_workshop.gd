@@ -305,7 +305,7 @@ func _lights() -> void:
 	key.shadow_blur = 2.4
 	key.shadow_bias = 0.03
 	add_child(key)
-	for l: Array in [[Vector3(-5.5, 3.6, -5.0), 2.4], [Vector3(5.5, 3.6, 5.0), 2.4], [Vector3(-5.5, 3.6, 5.0), 2.0], [Vector3(5.5, 3.6, -5.0), 2.0]]:
+	for l: Array in [[Vector3(-5.5, 3.6, -5.0), 2.4], [Vector3(4.5, 2.4, 6.5), 4.0], [Vector3(-4.5, 2.4, 6.5), 4.0], [Vector3(5.5, 3.6, -5.0), 2.0]]:
 		var o := OmniLight3D.new()
 		o.position = l[0]
 		o.omni_range = 11.0
