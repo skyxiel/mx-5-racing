@@ -79,6 +79,7 @@ func _drive_part() -> void:
 	await _check_cameras()   # car model + cameras
 	if drive.use_sim_physics:
 		await _check_conditions()
+		await _check_day()
 
 	_autopilot_laps()
 	if drive.use_sim_physics:

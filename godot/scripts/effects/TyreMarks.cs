@@ -13,7 +13,8 @@ public partial class TyreMarks : MultiMeshInstance3D
     private const float Lift = 0.06f;      // [m] over the physics ground: just clear of the drawn road and its paint
 
     private readonly Vector3[] _from = new Vector3[4];
-    private readonly bool[] _on = new bool[4];
+    private readonly bool[] _on = new bool[4], _joined = new bool[4];
+    private readonly Vector3[] _dir = new Vector3[4];
     private readonly float[] _still = new float[4];
     private int _next;
     /// <summary>Pieces laid since the map loaded (self-test).</summary>
@@ -40,7 +41,7 @@ public partial class TyreMarks : MultiMeshInstance3D
     public void Put(int i, Vector3 p, Vector3 up, float width, Color col, float strength, float dt)
     {
         if (strength <= 0.02f) { _on[i] = false; return; }
-        if (!_on[i]) { _on[i] = true; _from[i] = p; _still[i] = 0; return; }
+        if (!_on[i]) { _on[i] = true; _joined[i] = false; _from[i] = p; _still[i] = 0; return; }
         var d = p - _from[i];
         d -= up * d.Dot(up);
         float len = d.Length();
@@ -55,9 +56,12 @@ public partial class TyreMarks : MultiMeshInstance3D
             return;
         }
         _still[i] = 0;
-        // A little overlap closes the gaps on the outside of a bend.
-        Lay((_from[i] + p) / 2 + up * Lift, d / len, up, width, len * 1.06f, new Color(col, strength));
-        _from[i] = p;
+        // Overlap only as much as the bend needs: enough to close the gap on its outside, no dark tick on a straight.
+        var along = d / len;
+        float turn = _joined[i] ? _dir[i].AngleTo(along) : 0;
+        float lap = Mathf.Min(width * 0.5f * turn, 0.1f);
+        Lay((_from[i] + p) / 2 + up * Lift - along * (lap / 2), along, up, width, len + lap, new Color(col, strength));
+        _from[i] = p; _dir[i] = along; _joined[i] = true;
     }
 
     private void Lay(Vector3 at, Vector3 along, Vector3 up, float width, float len, Color col)

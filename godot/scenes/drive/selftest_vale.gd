@@ -64,7 +64,7 @@ func _selftest_vale(with_rally: bool) -> void:
 		for k in mm.instance_count:
 			if s2.FieldSurfaceAt(mm.get_instance_transform(k).origin) != 1:
 				on_road += 1
-	_check(sc.tree_count > 500 and on_road == 0, "Vale scenery: %d trees, %d hedge segments, %d chunks, none on a road surface (%d), %d ms" % [sc.tree_count, sc.hedge_count, sc.draw_items, on_road, Time.get_ticks_msec() - t_sc])
+	_check(sc.tree_count > 500 and sc.bush_count > 1000 and on_road == 0, "Vale scenery: %d trees, %d bushes, %d hedge segments, %d chunks, none on a road surface (%d), %d ms" % [sc.tree_count, sc.bush_count, sc.hedge_count, sc.draw_items, on_road, Time.get_ticks_msec() - t_sc])
 	var obs: RefCounted = w.Obstacles
 	_check(obs.Count > 1000, "Vale obstacles: garage, sheds, trunks and hedges in the contact field (%d shapes)" % obs.Count)
 	sc.queue_free()

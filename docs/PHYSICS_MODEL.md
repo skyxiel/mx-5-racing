@@ -565,6 +565,13 @@ Interface `ISurfaceProvider.Sample(x, y, in GroundSample g) → SurfaceMix`: a p
 - A gravel drive with roughness: stable and repeatable.
 - The PGM map loader.
 
+#### 4.6.7 Worn trails (`TrailWear`, ADR-054, RR-241)
+Adds two wheel ruts and patchy grip to surfaces marked "dirt", as a fixed function of position. All numbers ASSUMED (`trail_wear` in `config/sim/surfaces.json`).
+- **Rut shape:** r = exp(−z²/2)·deep·ends, with z = (d − 0.75 m)/0.16 m and d the distance to the centre line. `deep` varies along the trail between 0.25 and 1; `ends` fades the ruts out over 8 m where trails meet.
+- **Height:** −0.025 m · r, with its slope added to the ground normal (the slope of the end fade is left out).
+- **Grip:** ×(1 + 0.10·patch + 0.05·r − 0.03·(1 − r)); `patch` is a smooth wave of 12 to 60 m, from −1 to 1.
+- Weighted by the dirt share of the contact, so asphalt stays bit-identical.
+
 ## 5. Required tests for this document (for `testing-engineer`)
 
 Detailed scenarios and proposed thresholds: `docs/research/numerical_simulation.md` §9 (thresholds marked *proposed* need director approval).

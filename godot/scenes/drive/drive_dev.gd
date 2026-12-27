@@ -42,13 +42,32 @@ func apply_args() -> void:
 
 
 ## Dev: `-- --shot=C:/path/file.png` drives gently left for 4 s, saves the window and quits.
+## With --drive-for=S[,steer] it instead holds full throttle for S seconds, changing up, and steers left (0..1) from the
+## first second on, e.g. to see smoke and dust.
 func _screenshot_and_quit(path: String) -> void:
+	var hold := PackedFloat64Array()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--drive-for="):
+			hold = a.trim_prefix("--drive-for=").split_floats(",")
 	Input.action_press(&"throttle")
-	await get_tree().create_timer(2.5).timeout
-	Input.action_press(&"steer_left")
-	await get_tree().create_timer(0.15).timeout
-	Input.action_release(&"steer_left")
-	await get_tree().create_timer(1.5).timeout
+	if hold.is_empty():
+		await get_tree().create_timer(2.5).timeout
+		Input.action_press(&"steer_left")
+		await get_tree().create_timer(0.15).timeout
+		Input.action_release(&"steer_left")
+		await get_tree().create_timer(1.5).timeout
+	else:
+		var t := 0.0
+		while t < hold[0]:
+			await get_tree().create_timer(0.25).timeout
+			t += 0.25
+			if hold.size() > 1 and hold[1] > 0.0 and t >= 1.0:
+				Input.action_press(&"steer_left", hold[1])
+			elif drive.current.engine_rpm > 0.93 * drive.sim.RevLimitRpm and drive.current.speed > 8.0:
+				Input.action_press(&"gear_up")
+				await get_tree().process_frame
+				await get_tree().process_frame
+				Input.action_release(&"gear_up")
 	# car model + cameras: frame time and primitives for the report
 	print("camera %s at car-local %s: %.2f ms/frame (%.0f fps), %d primitives in frame" % [drive.rig.active_camera_name(),
 		drive.car_visual.global_transform.affine_inverse() * drive.rig.active_camera().global_position,

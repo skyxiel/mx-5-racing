@@ -68,6 +68,8 @@ func start(we: WorldEnvironment, sun: DirectionalLight3D) -> void:
 		var c: Variant = _sky.get_shader_parameter(k)
 		if c == null:
 			c = RenderingServer.shader_get_parameter_default(_sky.shader.get_rid(), k)
+		if c == null:
+			c = Color(0.7, 0.8, 0.9)   # without a window there is no shader to ask, and no sky to see
 		_base[k] = c if c is Color else Color(c.x, c.y, c.z)
 	_base.fog = _env.fog_light_color
 	_base.ambient = _env.ambient_light_color

@@ -30,7 +30,8 @@ func _selftest_rally(s2: Node, w: Node3D) -> void:
 	_rally_timer_rules(t)
 	var dress := RallyDressing.new()
 	drive.add_child(dress)
-	dress.build(t, s2)
+	var solid := drive.ObstacleFieldScript.new()
+	dress.build(t, s2, solid)
 	var in_way := 0
 	for n in dress.get_children():
 		var p := (n as Node3D).position
@@ -39,6 +40,7 @@ func _selftest_rally(s2: Node, w: Node3D) -> void:
 		if gap > 0.5 and gap < t.half_width_left[i] + 1.0:   # the arches stand over the line
 			in_way += 1
 	_check(dress.placed_boards >= 15 and in_way == 0, "rally: %d corner boards, nothing standing on the stage (%d)" % [dress.placed_boards, in_way])
+	_check(solid.Count >= dress.placed_boards + 4, "rally: arch legs and board posts stop the car (%d shapes)" % solid.Count)
 	dress.queue_free()
 	_rally_run(s2, w, t)
 	for id: String in ["rally_car", "rally_car_turbo"]:

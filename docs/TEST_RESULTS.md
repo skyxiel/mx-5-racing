@@ -2,6 +2,11 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-27: Vale polish (ADR-054)
+- Self-test (full, and the British circuits part): no failures. New checks: test pad drives like tarmac, smoke and marks made by spinning wheels, night, headlights, passing time, bushes off the road, solid arch legs and boards.
+- Physics filters touched by this work: 286 of 286 pass.
+- Pictures looked at in the game's own renderer: dust, smoke, marks, sunset, rain, hedges at night and sunrise. Changed as a result: leaf lighting, paler and thicker dust, no dark ticks in tyre marks. Spray at speed was not seen in a picture.
+
 ## 2026-12-27: Caterham Seven 420R (ADR-056)
 - `dotnet test`: **545 of 547 pass**; the two failures are the known T-NUM-9 (slow full lock) and T-NUM-11.
 - Self-test: no failures, with new checks (the Seven drives, wheels follow the physics within 1 cm, own body, wings, lamps and driver position, its own parts only, every Mods tab, back to the MX-5). Input layer: 140 checks, none failed.

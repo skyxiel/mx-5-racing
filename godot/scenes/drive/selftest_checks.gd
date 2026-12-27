@@ -115,6 +115,7 @@ func _check_seven() -> void:
 	_check(fl.get_node_or_null("Wing") != null and car.get_node("Seven").visible and not (car.get_node("Seat") as Node3D).visible, "Seven: cycle wings ride on the wheels, the MX-5 body is hidden")
 	Input.action_release(&"throttle")
 	Input.action_release(&"steer_left")
+	_check(drive.effects.Made[2] > 0 and drive.effects.Marks.Laid > 0, "effects: spinning wheels leave smoke (%d) and marks (%d) on tarmac" % [drive.effects.Made[2], drive.effects.Marks.Laid])
 	_check(is_equal_approx(car.driver_eye.x, SevenBody.EYE.x) and absf(car.driver_eye.y - SevenBody.EYE.y) < 0.05, "Seven: driver camera sits on the right, at %s" % car.driver_eye)
 	_check(car.lamp_points()[0].is_equal_approx(SevenBody.LAMPS[0]), "Seven: beams come from its own lamps")
 	drive.spawner.reset_to_grid()
@@ -312,11 +313,45 @@ func _check_handbrake(base: Dictionary) -> void:
 			% ["fitted" if fitted else "not fitted", v0, front, rear, hud_text, err])
 
 
+## Night, noon and passing time, and the headlights that go with them. The plain daytime picture is put back afterwards.
+func _check_day() -> void:
+	var we := drive.get_node("WorldEnvironment") as WorldEnvironment
+	var sun := drive.get_node("Sun") as DirectionalLight3D
+	var kept := [we.environment, sun.basis, sun.light_color, sun.light_energy]
+	var day := DayCycle.new(drive, "night", "off")
+	drive.add_child(day)
+	day.start(we, sun)
+	var night_fog := we.environment.fog_light_color
+	_check(day.dark > 0.99 and sun.light_energy < float(kept[3]) * 0.7, "night: dark %.2f, light %.2f of %.2f" % [day.dark, sun.light_energy, kept[3]])
+	var beams := CarLights.new(drive.car_visual as Mx5Car)
+	drive.car_visual.add_child(beams)
+	beams.update(day.dark, false)
+	var auto_on := beams.on
+	beams.toggle()
+	beams.update(day.dark, false)
+	var off := not beams.on
+	beams.mode = "auto"
+	beams.update(0.0, false)
+	_check(auto_on and off and not beams.on, "headlights: on by themselves at night, off with the key, off by day")
+	day.hour = 12.5
+	day.passing = 1.0
+	day.step(0.5)
+	_check(is_equal_approx(day.hour, 13.0) and day.dark < 0.01 and we.environment.fog_light_color.v > night_fog.v + 0.3, "time passes: 13:00 is bright again")
+	beams.queue_free()
+	day.queue_free()
+	we.environment = kept[0]
+	sun.basis = kept[1]
+	sun.light_color = kept[2]
+	sun.light_energy = kept[3]
+	await _frames(2)
+
+
 ## Weather, tyre temperature and sound (ADR-053): each choice reaches the car, and switching it off gives the old car back.
 func _check_conditions() -> void:
 	_check(drive.sim.TyreRows().is_empty(), "conditions: off in the self-test, so the other checks run on the plain car")
 	drive.spawner.reset_to_pad()
 	await _frames(3)
+	_check(drive.sim.FieldSurfaceAt(drive.current.position) != 1 and Array(drive.sim.WheelSurfaceNames()).all(func(n: String) -> bool: return n == "asphalt"), "test pad: drives like tarmac %s" % [drive.sim.WheelSurfaceNames()])
 	var idle: float = drive.sound.LevelNow()
 	Input.action_press(&"throttle")
 	await _wait(1.5)
@@ -329,7 +364,7 @@ func _check_conditions() -> void:
 		drive.sim.SetWeather(c.wetness, c.air_c, "warm")
 		drive.weather_tyres()
 		_check(drive.sim.UseRoad(drive._circuit.csv), "conditions: ground loads for %s" % c.title)
-		drive.spawner.reset_to_grid()   # on the road: the pad drives like grass (KL-068)
+		drive.spawner.reset_to_grid()
 		await _frames(3)
 		Input.action_press(&"throttle")
 		var tries := 0

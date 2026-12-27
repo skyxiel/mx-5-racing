@@ -875,7 +875,7 @@ Owner: "sound and focus on weather and tire pressures and stuff like that".
 7. The self-test and the speed test's driving route keep the plain dry car; one self-test block switches the new parts on.
 
 ## ADR-054 Vale: buildings, day and night, dust, tyre marks, worn trails (2026-12-27)
-Owner: improve the current map, more building detail, more trees and bushes, a day and night cycle, tyre marks. Damage is off the list. **Status:** built, polish still open (`NEXT_TASKS.md`).
+Owner: improve the current map, more building detail, more trees and bushes, a day and night cycle, tyre marks. Damage is off the list. **Status:** built and polished. Judge colours only in the Forward+ renderer: the simpler one used for quick pictures draws dark browns nearly black.
 1. **Worn trails** (`sim/Surface/TrailWear.cs`, `trail_wear` in `config/sim/surfaces.json`, RR-241) give loose trails shallow ruts and patchy grip in the physics itself. All ASSUMED. Asphalt is bit-identical. Saved rally times are kept: the scripted runs moved by at most 0.3 s in 330.
 2. **Day and night** is display only. Time can stand still or pass; headlights are automatic or on key L.
 3. **Dust, spray, smoke and tyre marks** read the wheels' slip and ground and never write to the physics.

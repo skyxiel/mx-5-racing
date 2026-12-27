@@ -382,7 +382,6 @@ static func _foliage_material() -> StandardMaterial3D:
 static func _tree_mesh(kind: String, simple := false) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
 	var bark := Color(0.42, 0.33, 0.25)
 	var lo := Color(0.27, 0.40, 0.16)
 	var hi := Color(0.50, 0.63, 0.25)
@@ -439,7 +438,6 @@ static func _tree_mesh(kind: String, simple := false) -> ArrayMesh:
 				_blob(st, Vector3(1.7, 4.4, 0.6), Vector3(1.7, 1.5, 1.6), lo, hi, 9, false)
 				_blob(st, Vector3(-1.5, 4.7, -0.9), Vector3(1.8, 1.6, 1.7), lo, hi, 10, false)
 				_blob(st, Vector3(0.2, 7.0, 0.5), Vector3(1.7, 1.4, 1.6), lo.lerp(hi, 0.35), hi.lightened(0.06), 11, false)
-	st.generate_normals()
 	var mesh := st.commit()
 	mesh.surface_set_material(0, _foliage_material())
 	return mesh
@@ -468,7 +466,7 @@ static func _leafy(st: SurfaceTool, at: Vector3, size: Vector3, lo: Color, hi: C
 		if flower.a > 0.0 and y > 0.0 and rng.randf() < 0.55:
 			c = flower
 		for back: Vector3 in [out.cross(side), -out.cross(side)]:     # both sides
-			_tri(st, foot - wide, foot + wide, tip, c.darkened(0.15), c, minf(foot.y, tip.y), maxf(foot.y, tip.y) + 0.001, back)
+			_tri(st, foot - wide, foot + wide, tip, c.darkened(0.15), c, minf(foot.y, tip.y), maxf(foot.y, tip.y) + 0.001, back, out)
 
 
 static func _stem(st: SurfaceTool, a: Vector3, b: Vector3, r: float, col: Color) -> void:
@@ -481,7 +479,6 @@ static func _stem(st: SurfaceTool, a: Vector3, b: Vector3, r: float, col: Color)
 static func _hedge_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	var lo := Color(0.13, 0.22, 0.09)
@@ -503,22 +500,23 @@ static func _hedge_mesh() -> ArrayMesh:
 		var wide := Vector3(0, 0, 0.11).rotated(out, rng.randf_range(-1.0, 1.0))
 		var c := lo.lerp(hi, clampf(foot.y / 1.4 + rng.randf_range(-0.1, 0.2), 0.0, 1.1))
 		for back: Vector3 in [out.cross(wide), -out.cross(wide)]:
-			_tri(st, foot - wide, foot + wide, tip, c.darkened(0.12), c, minf(foot.y, tip.y), maxf(foot.y, tip.y) + 0.001, back)
+			_tri(st, foot - wide, foot + wide, tip, c.darkened(0.12), c, minf(foot.y, tip.y), maxf(foot.y, tip.y) + 0.001, back, out)
 	for i in n:
 		for k in 5:
 			_quad(st, rows[i][k], rows[i][k + 1], rows[i + 1][k + 1], rows[i + 1][k], lo, hi, 0.0, 1.4)
 	for e in [0, n]:
 		for k in range(1, 5):
 			_tri(st, rows[e][0], rows[e][k], rows[e][k + 1], lo, hi, 0.0, 1.4, Vector3(0, 0, -1 if e == 0 else 1))
-	st.generate_normals()
 	var mesh := st.commit()
 	mesh.surface_set_material(0, _foliage_material())
 	return mesh
 
 
-## Triangle facing `out`, vertex colours by height between y0 (lo) and y1 (hi).
-static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, lo: Color, hi: Color, y0: float, y1: float, out: Vector3) -> void:
-	var v := [a, b, c] if (c - a).cross(b - a).dot(out) >= 0.0 else [a, c, b]
+## Triangle facing `out` (`lit`: a leaf is lit like the bush behind it, so neither of its sides turns black), vertex colours by height between y0 (lo) and y1 (hi).
+static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, lo: Color, hi: Color, y0: float, y1: float, out: Vector3, lit := Vector3.ZERO) -> void:
+	var n := (c - a).cross(b - a)
+	var v := [a, b, c] if n.dot(out) >= 0.0 else [a, c, b]
+	st.set_normal(lit if lit != Vector3.ZERO else (n if n.dot(out) >= 0.0 else -n).normalized())
 	for p: Vector3 in v:
 		st.set_color(lo.lerp(hi, clampf((p.y - y0) / (y1 - y0), 0.0, 1.0)))
 		st.add_vertex(p)

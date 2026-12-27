@@ -74,9 +74,9 @@ public partial class WheelEffects : Node3D
             if (loose > 0.5)
             {
                 float much = ground == "grass" ? 0.25f : 1f;
-                Owe(i, Puff.Dust, thrown > 0.12f ? 26f * thrown * much * dry : 0, at[i], car, col, thrown, dt);
-                Owe(i, Puff.Spray, speed > 4 ? 16f * thrown * much * Wet : 0, at[i], car, col.Darkened(0.35f), thrown, dt);
-                Marks.Put(i, at[i], up[i], 0.20f, col.Darkened(0.45f), (float)Math.Clamp((slide - 1.2) / 6, 0, 0.55) * Math.Min(load, 1) * much, dt);
+                Owe(i, Puff.Dust, thrown > 0.12f ? 38f * thrown * much * dry : 0, at[i], car, col, thrown, dt);
+                Owe(i, Puff.Spray, speed > 4 ? 16f * thrown * much * Wet : 0, at[i], car, col.Darkened(0.45f), thrown, dt);
+                Marks.Put(i, at[i], up[i], 0.20f, col.Darkened(0.55f), (float)Math.Clamp((slide - 1.2) / 6, 0, 0.55) * Math.Min(load, 1) * much, dt);
             }
             else
             {
@@ -90,10 +90,10 @@ public partial class WheelEffects : Node3D
 
     private static Color GroundColour(string ground) => ground switch
     {
-        "gravel" => new Color(0.72f, 0.67f, 0.57f),
+        "gravel" => new Color(0.83f, 0.79f, 0.70f),
         "grass" or "grass_wet" => new Color(0.55f, 0.52f, 0.36f),
         "mud" => new Color(0.40f, 0.32f, 0.22f),
-        _ => new Color(0.68f, 0.56f, 0.41f),
+        _ => new Color(0.84f, 0.73f, 0.57f),
     };
 
     private float R(float a, float b) => a + (b - a) * (float)_rng.NextDouble();
@@ -118,7 +118,7 @@ public partial class WheelEffects : Node3D
         var spread = new Vector3(R(-0.6f, 0.6f), R(0.3f, 1.1f), R(-0.6f, 0.6f));
         _p[slot] = kind switch
         {
-            Puff.Dust => new P { At = at + new Vector3(R(-0.1f, 0.1f), 0.15f, R(-0.1f, 0.1f)), V = car * R(0.12f, 0.28f) + spread * (0.7f + a), C = new Color(col, 0.34f * a), Life = R(1.4f, 2.8f), Size = R(0.4f, 0.7f), Grow = R(1.0f, 1.9f), Rise = 0.25f },
+            Puff.Dust => new P { At = at + new Vector3(R(-0.1f, 0.1f), 0.15f, R(-0.1f, 0.1f)), V = car * R(0.12f, 0.28f) + spread * (0.7f + a), C = new Color(col, 0.52f * a), Life = R(1.4f, 2.8f), Size = R(0.5f, 0.9f), Grow = R(1.0f, 1.9f), Rise = 0.25f },
             Puff.Spray => new P { At = at + new Vector3(0, 0.12f, 0), V = car * R(0.25f, 0.5f) + spread * new Vector3(1.0f, 1.6f, 1.0f) * a, C = new Color(col, 0.22f * a), Life = R(0.45f, 0.95f), Size = R(0.3f, 0.55f), Grow = R(1.6f, 2.6f), Rise = -2.2f },
             _ => new P { At = at + new Vector3(R(-0.1f, 0.1f), 0.1f, R(-0.1f, 0.1f)), V = car * R(0.05f, 0.18f) + spread * 0.8f, C = new Color(col, 0.30f * a), Life = R(1.2f, 2.6f), Size = R(0.35f, 0.6f), Grow = R(1.0f, 1.8f), Rise = 0.55f },
         };
