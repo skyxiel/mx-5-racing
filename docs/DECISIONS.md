@@ -873,3 +873,20 @@ Owner: "sound and focus on weather and tire pressures and stuff like that".
 5. **Weather**: dry, damp road, rain, chosen before a drive. Sealed roads lose grip per tyre, dirt goes to the existing mud values, grass to wet grass.
 6. **Times** in damp and rain are saved under their own course name (`<course>@rain`), so older dry times stay valid. Tyre temperature choices share one table.
 7. The self-test and the speed test's driving route keep the plain dry car; one self-test block switches the new parts on.
+
+## ADR-054 Vale: buildings, day and night, dust, tyre marks, worn trails (2026-12-27)
+Owner: improve the current map, more building detail, more trees and bushes, a day and night cycle, tyre marks. Damage is off the list. **Status:** built, polish still open (`NEXT_TASKS.md`).
+1. **Worn trails** (`sim/Surface/TrailWear.cs`, `trail_wear` in `config/sim/surfaces.json`, RR-241) give loose trails shallow ruts and patchy grip in the physics itself. All ASSUMED. Asphalt is bit-identical. Saved rally times are kept: the scripted runs moved by at most 0.3 s in 330.
+2. **Day and night** is display only. Time can stand still or pass; headlights are automatic or on key L.
+3. **Dust, spray, smoke and tyre marks** read the wheels' slip and ground and never write to the physics.
+4. The test pad on the mini track now drives like tarmac (KL-068). Rally arches and boards are solid; the tape is not.
+
+## ADR-055 British circuits as first sketches (2026-12-27)
+Owner: 12 real circuits, with Castle Combe and Goodwood, plus the Top Gear test track; "keep it bare bones and we can improve it later".
+1. **13 circuits** made by one tool, `tools/track/build_uk_circuits.py`, from OpenStreetMap race-track pieces (ODbL) and open height tiles. The tool picks the clockwise lap nearest to the published length. Same input, same files. `track/source/osm/uk_circuits_osm.json` is the derived map data and stays under the ODbL.
+2. **Sketch means:** layout, corner names, start line and hills are real data. Road width, flat cross-section, kerbs and barriers are ASSUMED. Pit lanes, buildings, trees and run-off areas are missing (KL-071).
+3. **Barriers** stand 9 m from the road, or halfway where another stretch is close, because off the road the physics extends the nearest road section. Dunsfold is an airfield and has none.
+4. The menu reads `track/geometry/uk_circuits.json`; a new circuit needs no code. Vale stays the default map.
+5. **Names:** the circuits' names are used to say what the sketch is of. No logos, and the loading screen says it is not connected with the circuit. A paid or official release needs the circuits' permission first.
+6. Alternative rejected: laser height data (1 m) for all 13. Better hills, but hundreds of MB to fetch and Knockhill and Anglesey need other sources. Good next step per circuit.
+7. The circuit ground was lit from below, on the custom circuit too. Fixed, with a darker grass colour.

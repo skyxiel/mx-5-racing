@@ -26,6 +26,10 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Sound:** engine, gearbox, turbo, tyres, stones, wind, rain and the stage countdown, with four volume sliders
 - **Weather:** dry, damp road or rain. Wet times are kept apart from dry ones
 - **Tyre temperature and pressure:** each tyre has its own working range, shown while driving. Pressures are set in the garage
+- **13 British circuits, first sketches:** Silverstone, Brands Hatch, Donington Park, Oulton Park, Cadwell Park, Snetterton, Thruxton, Knockhill, Croft, Anglesey, Castle Combe, Goodwood and Dunsfold (the Top Gear test track). Real layouts and hills, plain grass and barriers for now
+- **Day and night:** day, sunset, night or sunrise, standing still or passing, with working headlights (key L) and lit buildings
+- **Dust, spray, tyre smoke and tyre marks**
+- **Vale:** detailed buildings, about 45 % more trees, four kinds of bush, ruts and changing grip on the dirt trails
 - Research database of MX-5 modifications, with sources
 
 ### Improved

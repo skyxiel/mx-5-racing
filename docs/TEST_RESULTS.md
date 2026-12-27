@@ -2,6 +2,14 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-27: Vale improvements, 13 British circuits (ADR-054, ADR-055)
+Cloud container, Linux, software rendering.
+- Physics tests in three parts: all pass except the same 2 known failures (KL-020, KL-022). New: 5 tests of the worn trails.
+- Whole self-test: passed, 0 failures. Input layer: 140 checks, 0 failed.
+- Every British circuit (`--part=uk`): the scripted driver laps it at up to 45 m/s with all wheels on the road and no barrier touched; length within 4 % of the published one; ground and credits load. A car driven flat out into a barrier does not get through.
+- Pictures seen: Cadwell Park, Dunsfold, Brands Hatch by day and at sunset, the circuit menu; Vale by day, sunset and night.
+- **Not seen or tested:** dust, spray, smoke and tyre marks in a picture; the other ten circuits in a picture; any circuit driven by a person; frame rate on a real graphics card.
+
 ## 2026-12-27: rally car, sound, tyre condition, weather (ADR-052, ADR-053)
 Cloud container, Linux, software rendering, no sound device.
 - Physics tests: 517 run in three parts, 515 pass, the same 2 known failures (KL-020, KL-022). Four garage tests had to learn about parts that need a certain tyre; the rally car commit had been made without running them.

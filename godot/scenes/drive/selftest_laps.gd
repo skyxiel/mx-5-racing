@@ -64,14 +64,19 @@ func _autopilot_laps() -> void:
 ## recomputed from the geometry (TrackGeometry.mesh_height_at) to compare.
 ## Slow on purpose: speed from the curvature ahead, pure-pursuit steering.
 func _autopilot_custom_lap() -> void:
-	var cc: Dictionary = drive.CIRCUITS.custom
+	_autopilot_lap(drive.CIRCUITS.custom, "custom circuit", 18.0)
+
+
+## One circuit: slow laps by the autopilot at up to v_top [m/s]; barriers: solid, and must not be touched.
+func _autopilot_lap(cc: Dictionary, what: String, v_top: float, barriers: RefCounted = null, laps := 2) -> void:
 	var t := TrackGeometry.load_files(cc.csv, cc.json)
 	var s2: Node = drive.SimAdapter.new()
 	var ok: bool = s2.Setup() and s2.UseRoad(cc.csv)
-	_check(ok and t.is_valid(), "custom circuit: sim road and geometry load from %s" % cc.csv)
+	_check(ok and t.is_valid(), "%s: sim road and geometry load from %s" % [what, cc.csv])
 	if not ok:
 		s2.free()
 		return
+	s2.Obstacles = barriers
 	var n := t.size()
 	var ds := t.length / n
 	var lt := LapTimer.new(t)
@@ -95,7 +100,6 @@ func _autopilot_custom_lap() -> void:
 	var lock: float = s2.SteerLockRad
 	const A_LAT := 5.0      ## [m/s^2] autopilot cornering target (test-value tyres)
 	const A_BRAKE := 4.0    ## [m/s^2] planning deceleration
-	const V_MAX := 18.0     ## [m/s]
 	var idx := i0
 	var max_dh := 0.0
 	var dh_samples := 0
@@ -108,7 +112,7 @@ func _autopilot_custom_lap() -> void:
 		idx = t.nearest_index(st.position, idx, 12)
 		var v := st.speed
 		# Target speed: allowed corner speeds ahead, reachable with A_BRAKE.
-		var v_t := V_MAX
+		var v_t := v_top
 		var look := int((v * v / (2.0 * A_BRAKE) + 20.0) / ds)
 		for k in look:
 			var j := (idx + k) % n
@@ -150,12 +154,14 @@ func _autopilot_custom_lap() -> void:
 		if any_off:
 			off_road_ticks += 1
 		lt.step(dt, st.position)
-		if lt.lap_number >= 3:
+		if lt.lap_number > laps:
 			break
+	if barriers != null:
+		_check(s2.ObstacleContactTicks == 0, "%s: barriers stand clear of the road (%d ticks of contact)" % [what, s2.ObstacleContactTicks])
 	s2.free()
-	print("INFO  custom circuit autopilot: %d ticks (%.1f s sim), top speed %.1f m/s, lap %d, last lap %.2f s, wheel-off-road ticks %d" % [
-		ticks, ticks * dt, max_speed, lt.lap_number, lt.last_lap_time, off_road_ticks])
-	_check(finite, "custom circuit: no NaN/Inf in the sim state")
-	_check(lt.lap_number >= 3 and lt.last_lap_time > 0.0, "custom circuit: autopilot completes a full timed lap (%.1f s, %.1f km)" % [lt.last_lap_time, t.length / 1000.0])
-	_check(lt.last_lap_valid, "custom circuit: lap valid (car stayed on the road, all sectors)")
-	_check(dh_samples > 0, "custom circuit: max |sim road height - road mesh| at the wheels %.4f m (%d samples)" % [max_dh, dh_samples])
+	print("INFO  %s autopilot: %d ticks (%.1f s sim), top speed %.1f m/s, lap %d, last lap %.2f s, wheel-off-road ticks %d" % [
+		what, ticks, ticks * dt, max_speed, lt.lap_number, lt.last_lap_time, off_road_ticks])
+	_check(finite, "%s: no NaN/Inf in the sim state" % what)
+	_check(lt.lap_number > laps and lt.last_lap_time > 0.0, "%s: autopilot completes a full timed lap (%.1f s, %.1f km)" % [what, lt.last_lap_time, t.length / 1000.0])
+	_check(lt.last_lap_valid, "%s: lap valid (car stayed on the road, all sectors)" % what)
+	_check(dh_samples > 0, "%s: max |sim road height - road mesh| at the wheels %.4f m (%d samples)" % [what, max_dh, dh_samples])

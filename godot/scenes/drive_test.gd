@@ -26,7 +26,7 @@ extends Node3D
 ## This script is the coordinator; the parts are in godot/scenes/drive/: DriveSpawn (start,
 ## reset, teleport), DriveGarage, LapSession (time trial, ghost, timing HUD), DriveDisplay
 ## (profile, hint, status, minimap), DriveDev (dev options), DriveSelftest*.
-## Dev options (skip the menus): --circuit=vale|mini|custom --tt --camera=Driver
+## Dev options (skip the menus): --circuit=vale|mini|custom|uk_<name> --tt --camera=Driver
 ## --spawn=garage|tt|bowl --spawn-s=1900 --perf --shot=FILE --shot-still=FILE --topcam=...
 
 ## Road data files; the sim reads the SAME csv the road mesh is built from.
@@ -56,7 +56,7 @@ const GARAGE_STOP_S := 0.6       ## [s] standing still in the bay before the gar
 ## true: drive the C# sim (sim/). false: the old stand-in model.
 @export var use_sim_physics: bool = true
 ## Which circuit to load (see CIRCUITS); Game.map_id when started from the menus.
-@export_enum("vale", "mini", "custom") var circuit: String = "vale"
+@export var circuit: String = "vale"
 
 ## Step [s] of the stand-in model only. ASSUMPTION: 1/120 s.
 @export var fixed_dt: float = 1.0 / 120.0
@@ -93,6 +93,7 @@ var _attribution := ""
 var ffb: Node = null                  ## ForceFeedback (Game's) when use_sim_physics
 var ffb_panel: FfbPanel
 var paused := false
+var dressing_obstacles: RefCounted = null   ## barriers of a sketched circuit
 var vale: Node3D = null               ## ValeWorld when circuit == "vale"
 var tt: TimeTrial = null              ## timed runs on the Vale course
 var course: Dictionary = Courses.TIME_TRIAL   ## the timed course on Vale (its id names the saved times)
@@ -140,11 +141,12 @@ func _setup() -> void:
 			_mode = "time_trial"
 		elif a == "--rally":
 			_mode = "rally"
-	if _selftest or not CIRCUITS.has(circuit):
+	var sketch := UkCircuits.has(circuit)
+	if _selftest or not (CIRCUITS.has(circuit) or sketch):
 		circuit = "mini"
 	if circuit != "vale":
 		_mode = "drive"
-	_circuit = CIRCUITS[circuit]
+	_circuit = CIRCUITS[circuit] if CIRCUITS.has(circuit) else UkCircuits.circuit(circuit)
 	if circuit == "vale":
 		course = Courses.for_mode(_mode)
 	hud.settings = Game.settings
@@ -176,6 +178,8 @@ func _setup() -> void:
 		builder.add_sim()
 	if sim != null and vale != null:
 		sim.Obstacles = vale.Obstacles   # garage + sheds now; trees and hedges join when the scenery is built
+	elif sim != null and dressing_obstacles != null:
+		sim.Obstacles = dressing_obstacles
 	if use_sim_physics:
 		ffb = Game.ffb
 		sim.Ffb = ffb

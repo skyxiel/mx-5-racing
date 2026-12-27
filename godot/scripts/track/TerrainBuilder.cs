@@ -49,7 +49,7 @@ public partial class TerrainBuilder : Node3D
                     var nIso = new Vector3((float)-gx, (float)-gy, 1).Normalized();
                     normals[k] = new Vector3(-nIso.Y, nIso.Z, -nIso.X);
                     float steep = Mathf.Clamp((float)Math.Sqrt(gx * gx + gy * gy) / 0.8f, 0, 1);
-                    colours[k] = new Color(0.25f, 0.42f, 0.18f).Lerp(new Color(0.42f, 0.36f, 0.25f), steep);
+                    colours[k] = new Color(0.17f, 0.27f, 0.10f).Lerp(new Color(0.30f, 0.26f, 0.17f), steep);
                 }
             var idx = new int[(nx - 1) * (ny - 1) * 6];
             int t = 0;
@@ -57,8 +57,8 @@ public partial class TerrainBuilder : Node3D
                 for (int ix = 0; ix + 1 < nx; ix++)
                 {
                     int a = iy * nx + ix, b = a + 1, c = a + nx, d = c + 1;
-                    idx[t++] = a; idx[t++] = b; idx[t++] = d;
-                    idx[t++] = a; idx[t++] = d; idx[t++] = c;
+                    idx[t++] = a; idx[t++] = d; idx[t++] = b;
+                    idx[t++] = a; idx[t++] = c; idx[t++] = d;
                 }
             var arrays = new Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
@@ -71,6 +71,7 @@ public partial class TerrainBuilder : Node3D
             var mat = new StandardMaterial3D
             {
                 VertexColorUseAsAlbedo = true,
+                VertexColorIsSrgb = true,
                 CullMode = BaseMaterial3D.CullModeEnum.Disabled,
                 Roughness = 1.0f,
             };

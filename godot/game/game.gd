@@ -251,7 +251,8 @@ func _map_card(map: String) -> Dictionary:
 	for m: Dictionary in MAPS:
 		if m.id == map:
 			return m
-	return MAPS[0]
+	var uk := UkCircuits.card(map)
+	return uk if not uk.is_empty() else MAPS[0]
 
 
 func _load_and_go(map: String) -> void:
@@ -694,6 +695,11 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 	await shot.call("01_main_menu")
 	push_screen(MapSelect.new("drive"))
 	await shot.call("02_map_select")
+	pop_screen()
+	var uk := MapSelect.new("drive")
+	uk.tab = "uk"
+	push_screen(uk)
+	await shot.call("02b_map_select_uk")
 	pop_screen()
 	push_screen(MapSelect.new("time_trial"))
 	await shot.call("03_map_select_time_trial")

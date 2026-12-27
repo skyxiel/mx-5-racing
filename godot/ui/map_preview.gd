@@ -8,10 +8,10 @@ var _zoom := false
 
 
 ## zoom: show the course and what is round it, not the whole map.
-func _init(csv: String, course := "", zoom := false) -> void:
+func _init(csv: String, course := "", zoom := false, small := false) -> void:
 	_zoom = zoom
 	clip_contents = true
-	custom_minimum_size = Vector2(440, 300)
+	custom_minimum_size = Vector2(440, 300) if not small else Vector2(250, 150)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_roads = _load(csv)
 	if course != "":

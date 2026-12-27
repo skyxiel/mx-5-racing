@@ -374,11 +374,14 @@ The trails have one dirt surface: no ruts, loose stones or change in grip during
 ### KL-067 Rally car: estimates and missing effects
 Spring rates come from a search excerpt and damping is ASSUMED. The simulator has no floor contact, wheel droop limit, stone damage or dust, so the sump guard only adds weight. Whether the Cup front brakes fit inside a 15-inch wheel is not known. The scripted driver takes the stage gently (at most 17 m/s), so its times do not rank the cars.
 
-### KL-068 Test pad on the mini track drives like grass
-It is drawn as tarmac, but the physics has grass there (only the road strip is tarmac), so braking or skid-pad figures taken on it are wrong. Found 2026-12-27, older than that day's work, not fixed yet. Tests of grip use the road.
+### KL-068 Test pad on the mini track drives like grass: FIXED 2026-12-27 (ADR-054)
+It was drawn as tarmac, but the physics had grass there. The pad now counts as tarmac (`PadArea`). Braking or skid-pad figures taken on it before that date are wrong.
 
 ### KL-069 Sound: nobody has judged it against the real car
 Tone and balance were set by measurement and judgement, without listening. No sound for collisions with walls, no menu sounds, no echo from buildings. Other cars (the ghost) are silent.
 
 ### KL-070 Tyre condition and weather are approximations
 Heat capacities, working ranges, wet factors per tyre and pressure effects are ASSUMED; only the wet asphalt ratio has a source (RR-140). One temperature across the tread, no wear, no blistering. One wetness for the whole map: no puddles, no aquaplaning, no drying line, no change during a drive, no spray. Rain does not touch the windscreen.
+
+### KL-071 British circuits are sketches: OPEN
+Road width is one assumed value per circuit; no banking or camber; heights are smoothed from tiles made from about 2 to 30 m data, so short crests and dips (the Mountain at Cadwell, Deer Leap at Oulton) are softer than the real ones. Croft measures 3.7 % and Anglesey 2.6 % shorter than published, the other eleven are within 1.2 %. No pit lanes, gravel, real kerbs or trackside. Lap times are not saved there yet. Beyond the barriers the drawn land and the physics ground differ.

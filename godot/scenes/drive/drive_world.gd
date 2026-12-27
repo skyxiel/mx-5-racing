@@ -35,6 +35,12 @@ func build_map() -> bool:
 		drive.roads = ValeRoads.load_world(drive.vale.WorldData())
 	else:
 		drive.track_builder.build(drive.track)
+		if drive._circuit.has("sketch"):
+			drive.dressing_obstacles = drive.ObstacleFieldScript.new()
+			var dressing := CircuitDressing.new()
+			dressing.name = "Dressing"
+			drive.add_child(dressing)
+			dressing.build(drive.track, drive.dressing_obstacles)
 	drive.pad.visible = drive._circuit.pad
 	if drive._circuit.terrain != "":
 		drive._progress(0.3, "Terrain")

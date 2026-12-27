@@ -31,3 +31,6 @@ launcher/launcher.local.json
 
 # Agent working copies
 /.claude/worktrees/
+
+# Height tiles fetched by tools/track/build_uk_circuits.py
+/track/source/terrain_tiles/

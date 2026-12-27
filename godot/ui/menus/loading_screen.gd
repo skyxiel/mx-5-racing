@@ -47,6 +47,8 @@ func _ready() -> void:
 	if _card.get("id", "") == "vale":
 		Ui.para(col, "Map data: road layout © OpenStreetMap contributors (ODbL 1.0). Heights: contains Environment Agency information © Environment Agency copyright and/or database right 2026 (OGL v3.0).", 13, Ui.DIM)
 
+	elif UkCircuits.has(String(_card.get("id", ""))):
+		Ui.para(col, "Track shape and corner names © OpenStreetMap contributors (ODbL 1.0). Heights: Terrain Tiles by Mapzen; UK data © Environment Agency copyright and/or database right 2015. Not connected with or approved by the circuit.", 13, Ui.DIM)
 
 func set_progress(f: float, text: String) -> void:
 	if _bar == null:

@@ -13,6 +13,11 @@ Each stage ends with a report and waits for the owner's approval.
 
 **Extra, asked for by the owner:** rally stage on the dirt trails, done (ADR-051). Waiting for the owner to drive it. About 1.1 km of western trails are still free for a second stage.
 
+**Now, in the owner's order (2026-12-27):**
+1. British circuits, first sketches: done (ADR-055). Later, per circuit: laser heights, real widths and kerbs, pit lane, run-off, buildings and trees, saved lap times.
+2. **Caterham Seven**, same level of detail as the MX-5: sourced figures, model, physics, sound, choice in the menu (ADR-056).
+3. **Vale polish** (ADR-054): look at dust, spray, smoke, marks and sunrise in pictures; small dark triangles in hedges at night; checks for the new parts.
+
 ## Week 2
 1. **Sound:** done 2026-12-27 (ADR-053), except kerbs, wall hits and menus.
 2. **Wheels:** dial in all the wheel types already in the garage.
@@ -21,7 +26,7 @@ Each stage ends with a report and waits for the owner's approval.
    - Medium effort. Published wet asphalt peak is 0.50-0.70 (RR-140, PUBLISHED-INCOMPLETE); wet tyre data is missing.
    - Lap records need a wet/dry tag. Standing water, aquaplaning and a drying line are hard: later.
 
-5. **Day-night cycle** (owner, 2026-12-25): time-of-day setting (day, sunset, night, sunrise) plus an option for time to pass, through `sky.gdshader` and the sun in `drive_test.tscn`, with working headlights. Display only, separate from physics (PROJECT_BIBLE 12.2).
+5. **Day-night cycle:** built 2026-12-27 (ADR-054). Asked for on 2026-12-25: time-of-day setting (day, sunset, night, sunrise) plus an option for time to pass, through `sky.gdshader` and the sun in `drive_test.tscn`, with working headlights. Display only, separate from physics (PROJECT_BIBLE 12.2).
 
 6. **Racetrack feel on Vale** (owner, 2026-12-25; keep it a test facility, no grandstands or sponsors):
    - Move the time-trial start/finish to a better straight, with a small gantry, chequered line and grid marks. Show the owner the spot first. Keep old laps, stored apart from new ones.
@@ -35,7 +40,7 @@ Each stage ends with a report and waits for the owner's approval.
   3. Have an AI driver follow it through the normal controls (no extra grip), then improve braking points and line lap by lap.
   4. Use it as a ghost to race, a target time and a coaching aid.
   - Starting point: the self-test's autopilot already completes a valid time-trial lap (362.40 s, slow and safe). Do it after the start/finish move, because that changes the lap.
-- Gravel that slows and traps the car (KL-034), drift and race builds, full-screen map, other cars, real circuits once licences are checked.
+- Gravel that slows and traps the car (KL-034), drift and race builds, full-screen map, other cars.
 
 ## To check
 - **Phantom road near the main bowl** (owner saw it 2026-12-25): not reproduced. The minimap uses the same road file as the world and all 173 roads have a surface. Needs an F10 screenshot with the minimap showing.

@@ -4,8 +4,10 @@ extends MenuScreen
 
 const LINES := {"vale": "res://track/geometry/vale_pg_v1_roads.csv", "mini": "res://track/geometry/mini_test_track.csv", "custom": "res://track/geometry/custom_circuit_v1.csv"}
 
+var tab := "main"             ## "main" (Vale and the test tracks) | "uk" (British circuits)
 var _mode := "drive"
 var _weather: OptionButton
+var _tab_button: Button
 
 
 func _init(drive_mode := "drive") -> void:
@@ -16,12 +18,30 @@ func build() -> void:
 	var col := Ui.screen(self, 1500)
 	Ui.title(col, "Drive" if not Courses.is_timed(_mode) else Courses.mode_title(_mode),
 		"Choose where to drive." if not Courses.is_timed(_mode) else "Every run is saved with its splits. Your best one drives along as a ghost.")
+	if not Courses.is_timed(_mode):
+		var tabs := Ui.hbox(col, 12)
+		tabs.alignment = BoxContainer.ALIGNMENT_BEGIN
+		for t: Array in [["main", "Vale and test tracks"], ["uk", "British circuits"]]:
+			var b := Ui.button(tabs, t[1], func() -> void: _show_tab(t[0]), 240)
+			b.toggle_mode = true
+			b.set_pressed_no_signal(tab == t[0])
+			if tab == t[0]:
+				_tab_button = b
+	if not Courses.is_timed(_mode) and tab == "uk":
+		_circuits(col)
+		_conditions(col)
+		return
 	var row := Ui.hbox(col, 20)
 	if Courses.is_timed(_mode):
 		_course_card(row)
 	else:
 		for m: Dictionary in Game.MAPS:
 			_card(row, String(LINES[m.id]), "", String(m.title), String(m.desc), "Drive here", String(m.id))
+	_conditions(col)
+
+
+## Weather and time of day, then the bottom row.
+func _conditions(col: Node) -> void:
 	var cond := Ui.hbox(col, 40)
 	_weather = Conditions.rows(cond, _on_conditions)
 	Conditions.time_rows(Ui.hbox(col, 40))
@@ -32,6 +52,36 @@ func build() -> void:
 	Ui.button(foot, "Change car", func() -> void: Game.open_garage("menu"), 180)
 	var l := Ui.label(foot, "Car: %s" % Game.setup_name(), 18, Ui.DIM)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+
+## Every sketched British circuit as a small card.
+func _circuits(col: Node) -> void:
+	Ui.para(col, "First sketches: the real layout and hills, plain grass, simple barriers. They will get kerbs, buildings and trees later.", 18)
+	var list := Ui.scroll(col, 600)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	list.add_child(grid)
+	for id in UkCircuits.ids():
+		var c := UkCircuits.card(id)
+		var p := Ui.panel(grid, Ui.PANEL_LIGHT)
+		p.custom_minimum_size.x = 284
+		p.tooltip_text = String(c.desc)
+		var v := Ui.vbox(p, 8)
+		v.add_child(MapPreview.new(UkCircuits.csv(id), "", false, true))
+		Ui.label(v, String(c.title), 22)
+		Ui.label(v, ", ".join(String(c.desc).get_slice(".  ", 0).split(", ").slice(0, 2)), 15, Ui.DIM)
+		var b := Ui.button(v, "Drive here", func() -> void: Game.start_drive(id, "drive"))
+		if _first == null or not is_instance_valid(_first):
+			_first = b
+
+
+func _show_tab(id: String) -> void:
+	tab = id
+	_first = null
+	on_return()
+	_tab_button.grab_focus.call_deferred()
 
 
 func _card(row: Node, roads: String, course: String, title: String, text: String, action: String, map: String, width := 486.0) -> VBoxContainer:
