@@ -31,8 +31,12 @@ public struct TyreForces
 /// </summary>
 public readonly record struct TyreSurface(
     double MuScale, double StiffnessScale, double PeakSlipScale,
-    double SlidingRatioX, double SlidingRatioY, double RollingResistanceExtra)
+    double SlidingRatioX, double SlidingRatioY, double RollingResistanceExtra, double Looseness = 0.0)
 {
+    /// <summary>0 = sealed surface, 1 = loose ground: how far the tyre's own loose-ground factors apply
+    /// (<see cref="TyreSpec.LooseGripScale"/>). Blended like the other factors at a boundary. [-]</summary>
+    public double Looseness { get; init; } = Looseness;
+
     /// <summary>Identity: the surface the tyre parameters were set for.</summary>
     public static readonly TyreSurface Reference = new(1.0, 1.0, 1.0, double.NaN, double.NaN, 0.0);
 }
@@ -45,6 +49,19 @@ public readonly record struct TyreSurface(
 public sealed class Mx5T1(TyreSpec spec)
 {
     public TyreSpec Spec { get; } = spec;
+
+    /// <summary>
+    /// The surface as this tyre meets it. On loose ground the tread, not the rubber, decides how well a tyre digs in, so a
+    /// tyre may scale the height of its force curve by g (mu and stiffness) and its slip axis by p (peak slip x p, stiffness / p).
+    /// B s_m = K s_m / (C mu F_N) is unchanged by both, so E (single peak, tyres.md §4.4) is too. With g = p = 1 (default) or on
+    /// a sealed surface the input is returned untouched: bit-identical to a tyre without these factors.
+    /// </summary>
+    private TyreSurface AsMet(in TyreSurface sf)
+    {
+        if (sf.Looseness == 0.0 || (Spec.LooseGripScale == 1.0 && Spec.LoosePeakSlipScale == 1.0)) return sf;
+        double g = 1.0 + sf.Looseness * (Spec.LooseGripScale - 1.0), p = 1.0 + sf.Looseness * (Spec.LoosePeakSlipScale - 1.0);
+        return sf with { MuScale = sf.MuScale * g, StiffnessScale = sf.StiffnessScale * g / p, PeakSlipScale = sf.PeakSlipScale * p };
+    }
 
     private double ClampedLoad(double fn) => Math.Min(fn, Spec.LoadClampN);
 
@@ -78,11 +95,12 @@ public sealed class Mx5T1(TyreSpec spec)
     /// Load- and surface-dependent coefficients. Surface factors multiply mu, K and the peak slips; a surface sliding
     /// ratio (not NaN) replaces the tyre's. With <see cref="TyreSurface.Reference"/> every product is x·1.0 (exact).
     /// </summary>
-    private void Coefficients(double fn, double gamma, in TyreSurface sf,
+    private void Coefficients(double fn, double gamma, in TyreSurface surface,
         out double muX, out double muY, out double kx, out double ky,
         out double bx, out double cx, out double ex, out double by, out double cy, out double ey)
     {
         var s = Spec;
+        var sf = AsMet(surface);
         double dfz = (fn - s.NominalLoadN) / s.NominalLoadN;
         muX = s.MuX0 * (1.0 + s.MuLoadSensX * dfz) * sf.MuScale;
         muY = s.MuY0 * (1.0 + s.MuLoadSensY * dfz) * (1.0 - s.CamberMuLoss * gamma * gamma) * sf.MuScale;
@@ -154,7 +172,8 @@ public sealed class Mx5T1(TyreSpec spec)
             out double bx, out double cx, out double ex, out double by, out double cy, out double ey);
         double dx = muX * fn, dy = muY * fn;
         double cGamma = s.CamberStiffness * fn;
-        double km = s.SlipRatioAtPeak * sf.PeakSlipScale, tanAm = Math.Tan(s.SlipAngleAtPeakRad) * sf.PeakSlipScale;
+        double peakSlipScale = AsMet(sf).PeakSlipScale;
+        double km = s.SlipRatioAtPeak * peakSlipScale, tanAm = Math.Tan(s.SlipAngleAtPeakRad) * peakSlipScale;
 
         // Combined slip, normalised slip vector (tyres.md §4.5).
         double sx = kappa / km, sy = q / tanAm;

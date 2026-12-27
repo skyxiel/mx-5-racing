@@ -14,6 +14,10 @@ public static class TyreReference
     /// <summary>Project reference load for every tyre (ADR-037 D-1, ASSUMED numerical reference). [N]</summary>
     public const double ProjectReferenceLoadN = 2750.0;
 
+    /// <summary>Loose-ground factors a tyre component may scale (<see cref="Mx5T1"/>). The vehicle databases do not hold them;
+    /// <see cref="ParameterDatabase"/> supplies the identity 1.0 (a definition, not data) so garage effects have a base value.</summary>
+    public const string LooseGripKey = "tyre.loose_grip_scale", LoosePeakSlipKey = "tyre.loose_peak_slip_scale";
+
     /// <summary>The same tyre written about reference load <paramref name="fRefN"/>; forces are unchanged (to rounding).</summary>
     public static TyreSpec Reexpress(TyreSpec s, double fRefN)
     {

@@ -98,6 +98,10 @@ public sealed record TyreSpec
     public double RollingResistanceCoeff { get; init; }
     public double RollingResistanceSmoothingSpeedMs { get; init; }
     public double WheelSpinInertiaKgM2 { get; init; }
+    /// <summary>Loose ground only: factor on the whole force curve (tread that digs in &gt; 1, slick &lt; 1). 1 = no tyre effect. [-]</summary>
+    public double LooseGripScale { get; init; } = 1.0;
+    /// <summary>Loose ground only: factor on the slip at the peak. 1 = no tyre effect. [-]</summary>
+    public double LoosePeakSlipScale { get; init; } = 1.0;
 }
 
 /// <summary>Engine (docs/research/engine.md), SI.</summary>
@@ -263,6 +267,8 @@ public sealed record CarSpec
         {
             foreach (var (r, name) in new[] { (tyre.SlidingRatioX, "tyre.sliding_ratio_x"), (tyre.SlidingRatioY, "tyre.sliding_ratio_y") })
                 if (!(r > 0 && r < 1)) throw new FormatException($"{name} = {r} must be in (0, 1) (tyres.md §4.4).");
+            if (!(tyre.LooseGripScale > 0 && tyre.LoosePeakSlipScale > 0))
+                throw new FormatException("tyre loose-ground factors must be > 0.");
             var t = new Tyres.Mx5T1(tyre);
             var (ex, ey) = t.CurvatureFactorsAt(tyre.NominalLoadN);
             if (ex >= 1 || ey >= 1)
