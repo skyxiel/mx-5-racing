@@ -1,6 +1,6 @@
 class_name CarView
 extends SubViewportContainer
-## The car in 3D inside a menu, in its own small studio. Drag to turn it, mouse wheel to zoom; it turns slowly by
+## The car in 3D inside a menu, standing in the workshop. Drag to turn it, mouse wheel to zoom; it turns slowly by
 ## itself until touched. look_at_part() swings the camera to what is being changed.
 
 const CarScene := preload("res://godot/assets/car/mx5_car.tscn")
@@ -41,46 +41,11 @@ func _ready() -> void:
 	vp.msaa_3d = Viewport.MSAA_4X
 	vp.handle_input_locally = false
 	add_child(vp)
-	var env := Environment.new()
-	var sky := Sky.new()
-	var sm := ProceduralSkyMaterial.new()      # soft studio: bright above, dark floor, no sun disc
-	sm.sky_top_color = Color(0.50, 0.55, 0.62)
-	sm.sky_horizon_color = Color(0.26, 0.29, 0.34)
-	sm.ground_horizon_color = Color(0.16, 0.18, 0.21)
-	sm.ground_bottom_color = Color(0.05, 0.055, 0.065)
-	sm.sun_angle_max = 0.0
-	sky.sky_material = sm
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.075, 0.088, 0.11)
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.75
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	var room := CarWorkshop.new()
+	vp.add_child(room)
 	var we := WorldEnvironment.new()
-	we.environment = env
+	we.environment = room.environment()
 	vp.add_child(we)
-	for l: Array in [[Vector3(-52, 145, 0), 1.05, true], [Vector3(-25, -60, 0), 0.40, false], [Vector3(-20, 10, 0), 0.35, false]]:
-		var d := DirectionalLight3D.new()
-		d.rotation_degrees = l[0]
-		d.light_energy = l[1]
-		d.shadow_enabled = l[2]
-		d.directional_shadow_max_distance = 16.0
-		vp.add_child(d)
-	var floor_mesh := CylinderMesh.new()
-	floor_mesh.top_radius = 3.4
-	floor_mesh.bottom_radius = 3.4
-	floor_mesh.height = 0.04
-	floor_mesh.radial_segments = 96
-	var fm := StandardMaterial3D.new()
-	fm.albedo_color = Color(0.085, 0.095, 0.115)
-	fm.roughness = 0.8
-	fm.metallic_specular = 0.25
-	floor_mesh.material = fm
-	var disc := MeshInstance3D.new()
-	disc.mesh = floor_mesh
-	disc.position.y = -0.02
-	vp.add_child(disc)
 	car = CarScene.instantiate()
 	vp.add_child(car)
 	car.stand()
@@ -117,7 +82,7 @@ func _place() -> void:
 	var a := deg_to_rad(_now[0])
 	var e := deg_to_rad(_now[1])
 	_cam.position = _now[3] + Vector3(sin(a) * cos(e), sin(e), cos(a) * cos(e)) * float(_now[2])
-	_cam.position.y = maxf(_cam.position.y, 0.12)
+	_cam.position.y = clampf(_cam.position.y, 0.12, CarWorkshop.CAMERA_TOP)
 	_cam.look_at(_now[3])
 
 
@@ -128,7 +93,7 @@ func _gui_input(e: InputEvent) -> void:
 			_idle = false
 			accept_event()
 		elif e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			_want[2] = clampf(float(_want[2]) * (0.9 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.11), 2.8, 9.0)
+			_want[2] = clampf(float(_want[2]) * (0.9 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1.11), 2.8, CarWorkshop.CAMERA_RADIUS)
 			accept_event()
 	elif e is InputEventMouseMotion and _drag:
 		_want[0] = float(_want[0]) - e.relative.x * 0.45
