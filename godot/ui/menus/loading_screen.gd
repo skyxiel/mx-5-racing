@@ -22,6 +22,7 @@ func _ready() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var col := Ui.screen(self, 900, false)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	Ui.label(col, "LOADING", 18, Ui.ACCENT)
 	Ui.label(col, String(_card.get("title", "")), 44)
 	Ui.para(col, String(_card.get("desc", "")), 17, Ui.DIM)

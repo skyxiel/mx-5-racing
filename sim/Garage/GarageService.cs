@@ -23,7 +23,7 @@ namespace Mx5.Sim.Garage;
 /// fails validation is refused, never clamped. Damper coefficients c are held at the base car's values unless an option
 /// sets damping itself (ADR-033 item 3).</para>
 /// </summary>
-public sealed class GarageService
+public sealed partial class GarageService
 {
     public const string TyreCategory = "tyre";
 

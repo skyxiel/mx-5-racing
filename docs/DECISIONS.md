@@ -782,3 +782,9 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 2. **Garage turbo corrected.** It carried the 160 PS engine's figures. It now has BBR's 184 PS kit: 222 lb-ft at 4900 rpm, 254 bhp at 7000 rpm, limiter 7000 rpm (RR-205). The part id is kept, so saved builds load and are flagged "data changed". At 301 N m the stock clutch (307 N m, ASSUMED) no longer slips, which agrees with BBR's 240 lb-ft for the standard ND clutch.
 3. **Left out of the 24 candidates:** ENG-076, 112, 113 (other engines); ENG-192 (no torque curve); SUS-009, SUS-027 (already in the garage); SUS-044, 045 (front bar wall thickness not published); WHT-006 (needs a 16 in tyre); WHT-025 (spacers need their own slot and scrub model); DRV-040 (the garage cannot set a new list of gear ratios yet).
 4. The hand-calculation launch model now shifts 50 rpm below the car's own limit when that is lower than 7450 rpm. Stock results are unchanged.
+
+## ADR-041 — Mods screen replaces the garage screen; one look for all menus (2026-12-27)
+1. The owner asked for a Mods screen and a better UI. One screen, `ModsScreen` (Parts, Setup, Builds, Compare), replaces the garage screen: two screens editing the same car would confuse. The backend, the rules and saved setups are the same; old saved setups load.
+2. Part states come from `GarageService.CatalogueFor`; reasons are written for the player. Tags, ranges and RR ids are under "Engineering detail".
+3. Figures come from `BuildAnalyzer`: hand calculations, plus test drives with the same `Vehicle` as the game. **Not built:** uncertainty bands on the figures (architecture §11.1), so a small difference may be within the error of an estimated part.
+4. Three ready-made builds added: Fast road ND2, Open-class race car, Drift starter. The drift build has not been shown to hold a drift.

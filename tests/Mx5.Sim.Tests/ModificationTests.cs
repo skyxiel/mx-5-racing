@@ -376,6 +376,7 @@ public class ModificationTests(ITestOutputHelper output)
             int n = 0;
             foreach (var p in G.Presets)
             {
+                if (!File.Exists(Path.Combine(FixtureDir(), "presets", p.Id + ".json"))) continue; // made after the migration
                 // The pre-migration preset (options keyed by the ADR-033 category ids) and the migrated build give the same car.
                 var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(FixtureDir(), "presets", p.Id + ".json"))).RootElement;
                 var oldSel = new GarageSelection(fixture.GetProperty("base").GetString()!, fixture.GetProperty("mode").GetString() == "cup" ? GarageMode.Cup : GarageMode.Open,

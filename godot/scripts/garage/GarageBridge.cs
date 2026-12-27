@@ -20,7 +20,7 @@ public partial class GarageBridge : Node
 {
     private static GarageService? _service;
     public string LoadError { get; private set; } = "";
-    public static string SetupsPath => ProjectSettings.GlobalizePath("user://garage_setups.json");
+    public string SetupsPath => ProjectSettings.GlobalizePath(OS.GetCmdlineUserArgs().Any(a => a == "--selftest" || a.StartsWith("--mods-shots") || a.StartsWith("--ui-shots")) ? "user://garage_setups_selftest.json" : "user://garage_setups.json");
 
     private GarageService Svc => _service ?? throw new InvalidOperationException("GarageBridge.Load() not called or failed");
 
@@ -200,10 +200,10 @@ public partial class GarageBridge : Node
     /// default ("Cup-spec"), or the id itself.</summary>
     public string NameForSetupId(string id)
     {
-        if (id == "" || id == "base") return "Cup-spec (base)";
+        if (id == "" || id == "base") return "Cup race car (standard)";
         foreach (var b in Svc.Bases)
             foreach (var m in b.Modes)
-                if (SetupId(FromSelection(Svc.DefaultSelection(b.Id, m))) == id) return $"{b.Title}, {ModeName(m)} (base)";
+                if (SetupId(FromSelection(Svc.DefaultSelection(b.Id, m))) == id) return b.Id.StartsWith("road") ? "Road car (standard)" : "Cup race car (standard)";
         try
         {
             foreach (var s in GarageSetupStore.LoadAll(SetupsPath))

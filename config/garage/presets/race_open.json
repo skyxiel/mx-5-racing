@@ -1,0 +1,19 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "race_open",
+  "name": "Open-class race car",
+  "base": "cup_2026",
+  "components": {
+    "engine": "engine.bbr_turbo_stage1_class",
+    "clutch": "clutch.act_hd_street_class",
+    "differential": "differential.plate_lsd_1way"
+  },
+  "setup": {
+    "fuel": "minus20l",
+    "ride_height_front": "-0.375",
+    "ride_height_rear": "-0.375"
+  },
+  "notes": "The Cup car without the rule book: turbo, stronger clutch, locking differential, lower and lighter on fuel. Downforce and engine heat are not simulated.",
+  "class": "open"
+}

@@ -177,9 +177,8 @@ func _ready() -> void:
 
 	# Bottom left: controls hint.
 	hint_label = _label(root, 19)
-	hint_label.add_theme_color_override("font_color", Ui.DIM)
-	hint_label.add_theme_constant_override("outline_size", 4)
-	hint_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+	hint_label.add_theme_color_override("font_color", Ui.TEXT)
+	hint_label.add_theme_stylebox_override("normal", Ui.box(Color(0.05, 0.06, 0.08, 0.72), 8, 14))
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint_label.custom_minimum_size.x = 640  # stays left of the centre cluster
 	hint_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -246,7 +245,7 @@ func _apply_visibility() -> void:
 	_timing.visible = _hud("timing")
 	setup_label.visible = _hud("setup")
 	debug_box.visible = _debug
-	hint_label.visible = _hud("hint")
+	hint_label.visible = _hud("hint") and hint_label.text != ""
 	if minimap != null and settings != null:
 		minimap.rotate_with_car = bool(settings.data.get("minimap_rotate", true))
 

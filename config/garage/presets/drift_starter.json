@@ -1,0 +1,18 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "drift_starter",
+  "name": "Drift starter",
+  "base": "cup_2026",
+  "components": {
+    "engine": "engine.bbr_turbo_stage1_class",
+    "clutch": "clutch.act_hd_street_class",
+    "differential": "differential.plate_lsd_2way",
+    "steering": "steering.angle_kit_65_analogue",
+    "tyre": "tyres.r_compound",
+    "tyre_rear": "tyres.tw200"
+  },
+  "setup": {},
+  "notes": "Turbo, two-way differential, big steering angle and less grip at the rear than the front. A first draft: nobody has checked yet that it holds a long drift.",
+  "class": "open"
+}

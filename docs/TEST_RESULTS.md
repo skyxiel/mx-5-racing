@@ -3,6 +3,17 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-27: Mods screen and new menus (ADR-041)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` | **396 tests: 394 pass, 2 FAIL** (known: T-NUM-11 KL-020, T-NUM-9 slow full lock KL-022) |
+| Godot `-- --selftest` | 128 PASS, 0 failures (9 new checks for the Mods screen) |
+| `tests/godot/test_input_layer.gd` | 107 checks, 0 failed |
+| Screenshots of every menu (`-- --ui-shots=DIR`; `--mods-shots=DIR` for menus only) | looked at |
+
+- Test drive, road car, 0-100 km/h: standard 6.55 s; Fast road build with the turbo 6.63 s. Its 7000 rpm limit and wheelspin cost more than the extra torque gives; the quarter mile is quicker (14.40 against 14.65 s, 170 against 156 km/h).
+- **Not tested:** by a person, on a real wheel or pad, and on the owner's PC.
+
 ## 2026-12-26: first ND parts from the research, turbo corrected (ADR-040)
 | Command | Result |
 |---|---|

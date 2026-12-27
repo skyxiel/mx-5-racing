@@ -24,8 +24,8 @@ func _init(file_path := TimeTrial.DEFAULT_PATH) -> void:
 
 
 func build() -> void:
-	var col := Ui.screen(self, 1250)
-	Ui.title(col, "Time Trial Records", "Every lap driven in a time trial, saved on this PC (%s)." % ProjectSettings.globalize_path(_path))
+	var col := Ui.screen(self, 1500)
+	Ui.title(col, "Records", "Every time-trial lap driven on this PC.")
 	var top := Ui.hbox(col, 14)
 	_course_opt = OptionButton.new()
 	_course_opt.custom_minimum_size = Vector2(460, 40)
@@ -57,7 +57,7 @@ func build() -> void:
 	_tree.custom_minimum_size = Vector2(1200, 400)
 	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var titles := ["#", "Date", "Lap", "S1", "S2", "S3", "Setup", "Status"]
-	var widths := [50, 190, 120, 100, 100, 100, 300, 220]
+	var widths := [50, 260, 130, 120, 120, 120, 360, 240]
 	for k in titles.size():
 		_tree.set_column_title(k, titles[k])
 		_tree.set_column_custom_minimum_width(k, widths[k])

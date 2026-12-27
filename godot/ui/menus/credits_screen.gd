@@ -4,7 +4,7 @@ extends MenuScreen
 
 
 func build() -> void:
-	var col := Ui.screen(self, 1000)
+	var col := Ui.screen(self, 1200)
 	Ui.title(col, "Credits", "A portfolio engineering project. Physics, car model, map and UI are our own work.")
 	var body := Ui.scroll(col, 480)
 	var text := FileAccess.get_file_as_string("res://CREDITS.md")

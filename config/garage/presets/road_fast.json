@@ -1,0 +1,17 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "road_fast",
+  "name": "Fast road ND2",
+  "base": "road_nd2_club",
+  "components": {
+    "tyre": "tyres.tw200",
+    "springs": "suspension.koni_gts",
+    "sway_bars": "suspension.fm_sway_bars",
+    "wheels": "wheels.kogeki_17x8",
+    "weight_reduction": "weight_reduction.antigravity_atx20"
+  },
+  "setup": {},
+  "notes": "Coilovers, thicker anti-roll bars, light wheels, stickier tyres and a lithium battery. Standard engine.",
+  "class": "open"
+}

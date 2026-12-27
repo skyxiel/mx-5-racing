@@ -30,4 +30,6 @@ func back() -> void:
 
 ## Back button at the bottom of a column.
 func back_button(parent: Node, text := "Back") -> Button:
-	return Ui.button(parent, text, back, 160)
+	var b := Ui.button(parent, text, back, 160)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	return b

@@ -27,8 +27,8 @@ var _ffb_graph: FfbGraph
 
 
 func build() -> void:
-	var col := Ui.screen(self, 1180)
-	Ui.title(col, "Settings")
+	var col := Ui.screen(self, 1300)
+	Ui.title(col, "Settings", "Changes apply at once and are saved when you leave.")
 	_tabs = TabContainer.new()
 	_tabs.custom_minimum_size.y = 600
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -41,7 +41,6 @@ func build() -> void:
 	_tab_gameplay()
 	var row := Ui.hbox(col)
 	_first = back_button(row, "Save and back")
-	Ui.label(row, "Saved to: " + ProjectSettings.globalize_path("user://"), 13, Ui.DIM)
 	_tabs.tab_changed.connect(func(_i: int) -> void: _cancel_bind())
 
 
