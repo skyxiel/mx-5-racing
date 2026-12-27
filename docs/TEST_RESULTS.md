@@ -4,17 +4,17 @@ Honest record of what was run, on what, and the result. Untested work is listed 
 
 ## 2026-12-27: overhaul stage 2 (packaged builds, ADR-044)
 Cloud container, Linux, software rendering, unless it says otherwise.
-- Linux package, run from another folder with a space in its name: self-test 136 PASS, 0 failures. A trace of every file it opened shows none in the project folder.
+- Linux package, run from another folder with a space in its name: self-test 135 checks pass, 0 failures. A trace of every file it opened shows none in the project folder.
 - Without its data folder the game stops with a message instead of starting broken.
-- Project version: self-test 136 PASS, 0 failures. Input layer: 107 checks, 0 failed.
+- Project version: self-test 135 checks pass, 0 failures. Input layer: 107 checks, 0 failed.
 - Physics tests: 408 run, 406 pass, 2 known failures: T-NUM-11 (KL-020), T-NUM-9 slow full lock (KL-022).
-- Windows package: self-test runs on a GitHub Windows machine for every packaging change (`release.yml`), without a screen or graphics card.
+- Windows package (95 MB zip, 228 MB unpacked), unzipped and run on a GitHub Windows machine without a screen or graphics card: self-test 135 checks pass, 0 failures. GitHub repeats this for every packaging change (`release.yml`).
 - **Not tested:** the Windows package on a real screen, graphics card, wheel or pad; force feedback in the package; the draft release step, which first runs when this reaches `main`.
 
 ## 2026-12-27: overhaul stage 1 (documents and housekeeping, no game code changed)
 Run in the cloud container, Linux, software rendering.
 - Physics tests: 408 run, 406 pass, 2 known failures: T-NUM-11 (KL-020), T-NUM-9 slow full lock (KL-022).
-- Game self-test: 135 PASS, 0 failures. Input layer: 107 checks, 0 failed.
+- Game self-test: 134 checks pass, 0 failures (first written as 135: the summary line had been counted). Input layer: 107 checks, 0 failed.
 - Menu and driving screenshots taken without script errors.
 - **Not tested:** the launcher (one line of on-screen wording changed; needs Windows), a real wheel or pad, the owner's graphics card.
 
