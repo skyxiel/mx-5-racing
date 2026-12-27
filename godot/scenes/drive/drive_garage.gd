@@ -59,6 +59,7 @@ func _update_tt_setup() -> void:
 func _update_setup_badge() -> void:
 	var flag := String(Game.garage_info.get("hud_flag", ""))
 	drive.hud.set_setup(("%s · %s" % [String(Game.garage_info.get("badge", "")), flag]) if flag != "" else "")
+	drive.hud.handbrake_fitted = drive.sim == null or drive.sim.HasHandbrake
 
 
 func _on_garage_entered() -> void:

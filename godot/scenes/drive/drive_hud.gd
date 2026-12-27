@@ -19,11 +19,7 @@ func _ffb_text() -> String:
 func _pick_profile() -> String:
 	if drive.start_profile != "auto" and drive.start_profile != "":
 		return drive.start_profile
-	for id: int in Input.get_connected_joypads():
-		for part: String in drive.WHEEL_NAMES:
-			if Input.get_joy_name(id).contains(part):
-				return "wheel"
-	return "gamepad"
+	return "wheel" if ControlsStore.wheel_connected(drive.mapper.config, ControlsStore.joypad_names()) else "gamepad"
 
 
 func _apply_profile() -> void:

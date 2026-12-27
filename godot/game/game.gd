@@ -403,7 +403,7 @@ func _on_controller_changed(id: int, connected: bool) -> void:
 		return
 	toast("Disconnected: %s" % _controllers.get(id, "a controller"), 8.0, Ui.WARN)
 	_controllers.erase(id)
-	if drive != null and not paused and loading == null:
+	if drive != null and not paused and loading == null and not drive.speed_test_running():
 		open_pause()
 
 

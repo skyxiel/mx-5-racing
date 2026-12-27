@@ -10,9 +10,10 @@
     "differential": "differential.plate_lsd_2way",
     "steering": "steering.angle_kit_65_analogue",
     "tyre": "tyres.r_compound",
-    "tyre_rear": "tyres.tw200"
+    "tyre_rear": "tyres.drift_street",
+    "handbrake": "brakes.hydraulic_handbrake"
   },
   "setup": {},
-  "notes": "Turbo, two-way differential, big steering angle and less grip at the rear than the front. A first draft: nobody has checked yet that it holds a long drift.",
+  "notes": "Turbo, two-way differential, big steering angle, a handbrake and less grip at the rear than the front. A first draft: nobody has checked yet that it holds a long drift.",
   "class": "open"
 }

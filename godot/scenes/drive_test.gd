@@ -60,10 +60,8 @@ const GARAGE_STOP_S := 0.6       ## [s] standing still in the bay before the gar
 ## Step [s] of the stand-in model only. ASSUMPTION: 1/120 s.
 @export var fixed_dt: float = 1.0 / 120.0
 @export var max_steps_per_frame: int = 8
-## "auto" picks "wheel" when a wheel listed in WHEEL_NAMES is connected, else "gamepad".
+## "auto" picks "wheel" when the wheel named in the wheel profile is connected, else "gamepad".
 @export var start_profile: String = "auto"
-## Parts of Godot joypad names that mean "use the wheel profile" (TMX in PC mode = "44F B67F").
-const WHEEL_NAMES := ["B67F"]
 
 @onready var mapper: InputMapper = $InputMapper
 @onready var car_visual: VehicleVisual = $Car

@@ -17,6 +17,7 @@ See and change controls in **Settings > Controls**.
 
 The handbrake only works on a car with the **hydraulic handbrake** part fitted (Mods > Parts > Brakes).
 Without it, the screen says there is no handbrake on this car.
+Press the clutch as you pull it: in gear, the rear wheels take longer to lock.
 
 ## Keyboard: game
 

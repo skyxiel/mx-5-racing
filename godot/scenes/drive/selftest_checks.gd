@@ -67,6 +67,7 @@ func _check_menus_flow() -> void:
 			var shown: Dictionary = (drive.car_visual as Mx5Car).look
 			_check(err3 == "" and err4 == "" and bool(shown.road) and float(shown.drop_front) < 0.0, "car on track is the lowered road car (%s%s)" % [err3, err4])
 			_check_wheels_follow_sim()
+			await _check_handbrake(base)
 			Game.set_garage_selection(base)
 			drive.garage.apply_garage()
 			_check(not bool(Game.garage_info.modified) and drive.hud.setup_label.text == "", "garage: back to Cup-spec, HUD flag cleared")
@@ -249,3 +250,38 @@ func _check_pause_and_lock() -> void:
 	s2.StepTick(c, 0)
 	_check(s2.LastSteerCmd == -1.0, "keyboard/pad full input = full lock")
 	s2.free()
+
+
+## The handbrake key all the way through: key -> InputMapper -> adapter -> physics -> rear wheels, and the HUD.
+func _check_handbrake(base: Dictionary) -> void:
+	for fitted: bool in [false, true]:
+		var sel: Dictionary = base.duplicate(true)
+		if fitted:
+			sel["mode"] = "open"
+			sel.options["handbrake"] = "brakes.hydraulic_handbrake"
+		var err := Game.set_garage_selection(sel) + drive.garage.apply_garage()
+		Input.action_press(&"throttle")
+		await _wait(2.5)
+		Input.action_release(&"throttle")
+		var v0 := drive.current.speed
+		Input.action_press(&"handbrake")
+		await _wait(0.6)   # in gear the lever stops the engine too: about 0.4 s to lock from here
+		var a := drive.current.wheel_spin_angle.duplicate()
+		await _wait(0.2)
+		var b := drive.current.wheel_spin_angle.duplicate()
+		var front := absf(b[0] - a[0])
+		var rear := maxf(absf(b[2] - a[2]), absf(b[3] - a[3]))
+		var hud_text := drive.hud.handbrake_label.text if drive.hud.handbrake_label.visible else ""
+		var foot := drive._controls.brake
+		Input.action_release(&"handbrake")
+		await _wait(0.3)
+		var c := drive.current.wheel_spin_angle.duplicate()
+		await _wait(0.1)
+		var rolls := absf(drive.current.wheel_spin_angle[2] - c[2]) > 0.05
+		var ok := err == "" and v0 > 2.0 and front > 0.2 and foot == 0.0 and rolls and not drive.hud.handbrake_label.visible
+		if fitted:
+			ok = ok and rear < 0.02 and hud_text == "HANDBRAKE 100%"
+		else:
+			ok = ok and rear > 0.2 and hud_text.begins_with("NO HANDBRAKE")
+		_check(ok, "handbrake key, part %s: from %.1f m/s, wheels turn %.2f rad front, %.2f rear; HUD '%s'; rolls again after %s"
+			% ["fitted" if fitted else "not fitted", v0, front, rear, hud_text, err])
