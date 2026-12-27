@@ -18,6 +18,7 @@ signal settings_changed
 const MENU_SCENE := "res://godot/scenes/main_menu.tscn"
 const DRIVE_SCENE := "res://godot/scenes/drive_test.tscn"
 const GARAGE_CURRENT := "user://garage_current.json"
+const COLOURS := "user://car_colours.json"
 const FfbScript := preload("res://godot/scripts/ffb/ForceFeedback.cs")
 const GarageBridgeScript := preload("res://godot/scripts/garage/GarageBridge.cs")
 const WorldPreloadScript := preload("res://godot/scripts/track/WorldPreload.cs")
@@ -37,6 +38,7 @@ var ffb: Node = null            ## ForceFeedback (C#), lives for the whole run
 var garage: Node = null         ## GarageBridge (C#)
 var garage_ok := false
 var garage_selection: Dictionary = {}   ## applied selection {base, mode, options}
+var colours := {"road": {"paint": "", "rims": ""}, "cup": {"paint": "", "rims": ""}}   ## "#rrggbb" or "" = standard; per car, looks only
 var garage_info: Dictionary = {}        ## GarageBridge.Evaluate(garage_selection)
 var map_id := "vale"
 var mode := "drive"             ## "drive" | "time_trial"
@@ -325,6 +327,13 @@ func _load_garage_current() -> void:
 		info = garage.Evaluate(sel)
 	garage_selection = sel
 	garage_info = info
+	if not selftest and FileAccess.file_exists(COLOURS):
+		var c: Variant = JSON.parse_string(FileAccess.get_file_as_string(COLOURS))
+		if c is Dictionary:
+			for k: String in colours:
+				for f: String in colours[k]:
+					var v := String((c.get(k, {}) as Dictionary).get(f, "")) if c.get(k, {}) is Dictionary else ""
+					colours[k][f] = v if Color.html_is_valid(v) else ""
 
 
 ## Makes sel the car for the next (or current) drive. Returns "" or why not.
@@ -339,6 +348,24 @@ func set_garage_selection(sel: Dictionary) -> String:
 		if f != null:
 			f.store_string(JSON.stringify(sel, "  "))
 	return ""
+
+
+## What the car model shows (Mx5Car.set_look) for a selection; default: the car in use.
+func car_look(sel := {}, cols := {}) -> Dictionary:
+	if not garage_ok:
+		return {"road": false, "parts": {}}
+	var l: Dictionary = garage.Look(garage_selection if sel.is_empty() else sel)
+	l.merge((colours if cols.is_empty() else cols)["road" if l.road else "cup"])
+	return l
+
+
+func set_colours(c: Dictionary) -> void:
+	colours = c.duplicate(true)
+	if selftest:
+		return
+	var f := FileAccess.open(COLOURS, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(colours, "  "))
 
 
 func setup_name() -> String:
@@ -478,7 +505,13 @@ func _selftest_mods() -> void:
 	flow_check(garage.SaveSetup(free, fitted) == "" and garage.RenameBuild(free, "Test renamed") == "" and garage.RenameBuild("Test renamed", "") != ""
 		and garage.Builds().any(func(b: Dictionary) -> bool: return b.name == "Test renamed" and b.ok) and garage.DeleteSetup("Test renamed"), "mods: save, rename and delete a build")
 	m._sel = fitted
+	m._tab = 0
 	m.refresh()
+	flow_check(bool(m._view.car.look.road) and m._view.car.look.drop_front < 0.0, "mods: the 3D car shows the road car, lowered by the coilovers")
+	m._sel = garage.Fit(fitted, "rear_wing", "aerodynamics.apr_gtc200")
+	m._colours.road.paint = "#123f8c"
+	m.refresh()
+	flow_check(m._view.car.look.parts.has("rear_wing") and m._view.car.look.paint == "#123f8c" and is_equal_approx(m._view.car.wheel_centre_global(0).y, m._view.car.wheel_radius), "mods: wing and paint show, wheels stay on the ground")
 	m.back()
 	await get_tree().process_frame
 	flow_check(top_screen() == m and m._asking, "mods: leaving with changes asks first")
@@ -515,21 +548,38 @@ func _mods_shots(shot: Callable) -> void:
 	m._sel = garage.Fit(garage.DefaultSelection("road_nd2_club", "open"), "wheels", "wheels.kogeki_17x8")
 	m._shelf = "suspension"
 	m.refresh("part/springs/suspension.koni_gts")
+	await get_tree().create_timer(1.0).timeout
 	await shot.call("06_mods_parts_road")
+	m._sel = garage.Fit(garage.Fit(garage.Preset("road_fast"), "front_splitter", "aerodynamics.verus_splitter"), "bonnet", "chassis.carbon_bonnet")
+	m._colours.road.paint = "#123f8c"
+	m._shelf = "aerodynamics"
+	m.refresh("part/rear_wing/aerodynamics.apr_gtc200")
+	await get_tree().create_timer(1.0).timeout
+	await shot.call("06b_mods_wing")
+	m._colours.road.rims = "#6b451f"
+	m._shelf = "wheels"
+	m.refresh("part/wheels/wheels.kogeki_17x8")
+	await get_tree().create_timer(1.0).timeout
+	await shot.call("06c_mods_wheels")
+	m._tab = 1
+	m.refresh("paint/Blue")
+	await get_tree().create_timer(1.0).timeout
+	await shot.call("06d_mods_paint")
+	m._tab = 0
 	m._show_detail = true
 	m._sel = garage.WithMode(garage.Preset("drift_starter"), "cup")
 	m._shelf = "differential"
 	m.refresh("part/differential/differential.plate_lsd_2way")
 	await shot.call("07_mods_not_allowed")
 	m._sel = garage.Preset("race_open")
-	m._tab = 1
+	m._tab = 2
 	m.refresh("setup/ride_height_front")
 	await shot.call("08_mods_setup")
-	m._tab = 2
+	m._tab = 3
 	m.refresh("save")
 	await shot.call("08b_mods_builds")
 	m._sel = garage.Fit(garage.Preset("road_fast"), "engine", "engine.bbr_turbo_stage1_class")
-	m._tab = 3
+	m._tab = 4
 	m.refresh()
 	await get_tree().process_frame
 	var c: ModsCompare = m._body.get_child(m._body.get_child_count() - 1)

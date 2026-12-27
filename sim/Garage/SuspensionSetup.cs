@@ -37,10 +37,11 @@ public static class SuspensionSetup
     /// </summary>
     public static void CheckRideHeight(ParameterDatabase db, (double Front, double Rear) dz, GarageMode mode)
     {
+        if (mode != GarageMode.Cup) return;
         double height = db.Scalar("suspension.static_ride_height_cup") + Math.Min(dz.Front, dz.Rear);
         double min = db.Scalar("dimensions_mass.ride_height_min_dry");
         db.ThrowIfMissing();
-        if (mode == GarageMode.Cup && height < min - 1e-9)
+        if (height < min - 1e-9)
             throw new FormatException($"Ride height {height / Units.InToM:F3} in is below the Cup minimum {min / Units.InToM:F3} in (RR-001).");
     }
 
@@ -62,7 +63,9 @@ public static class SuspensionSetup
     public static CarSpec ShiftBumpStops(CarSpec spec, (double Front, double Rear) dz)
     {
         if (dz == (0, 0)) return spec;
-        return spec with { Corners = spec.Corners.Select((c, i) => c with { BumpStopStartM = c.BumpStopStartM + (i < 2 ? dz.Front : dz.Rear) }).ToArray() };
+        var corners = spec.Corners.Select((c, i) => c with { BumpStopStartM = c.BumpStopStartM + (i < 2 ? dz.Front : dz.Rear) }).ToArray();
+        if (corners.Any(c => c.BumpStopStartM <= c.DesignCompressionM)) throw new FormatException("Too low: the car would rest on its bump stops.");
+        return spec with { Corners = corners };
     }
 
     // ------------------------------------------------------------------ dampers

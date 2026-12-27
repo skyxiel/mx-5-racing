@@ -1,0 +1,181 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "coilover_height",
+  "label": "Coilover height",
+  "category": "setup",
+  "layer": 75,
+  "exposed_by": [
+    "suspension.tein_mono_sport",
+    "suspension.koni_gts",
+    "suspension.meisterr_zetasport",
+    "suspension.meisterr_zetarace",
+    "suspension.bilstein_b14",
+    "suspension.fm_fox"
+  ],
+  "requires_capability": "ride_height_v1",
+  "kind": "discrete",
+  "unit_si": "m",
+  "unit_display": "mm",
+  "maps_to": [
+    {
+      "model_input": "ride_height_delta_front"
+    }
+  ],
+  "options": [
+    {
+      "id": "up10",
+      "title": "10 mm higher",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": 10,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-194, RR-197",
+          "range": [
+            10,
+            10
+          ]
+        },
+        "ride_height_delta_rear": {
+          "value": 10,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-194, RR-197",
+          "range": [
+            10,
+            10
+          ]
+        }
+      },
+      "caveat": "Lowers the centre of gravity and uses up bump travel. The change in wheel angles is not simulated."
+    },
+    {
+      "id": "base",
+      "title": "As fitted",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "road_nd2_club"
+      ],
+      "entries": []
+    },
+    {
+      "id": "down10",
+      "title": "10 mm lower",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": -10,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-194, RR-197",
+          "range": [
+            -10,
+            -10
+          ]
+        },
+        "ride_height_delta_rear": {
+          "value": -10,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-194, RR-197",
+          "range": [
+            -10,
+            -10
+          ]
+        }
+      },
+      "caveat": "Lowers the centre of gravity and uses up bump travel. The change in wheel angles is not simulated."
+    },
+    {
+      "id": "down20",
+      "title": "20 mm lower",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": -20,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-194, RR-197",
+          "range": [
+            -20,
+            -20
+          ]
+        },
+        "ride_height_delta_rear": {
+          "value": -20,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-194, RR-197",
+          "range": [
+            -20,
+            -20
+          ]
+        }
+      },
+      "caveat": "Lowers the centre of gravity and uses up bump travel. The change in wheel angles is not simulated."
+    },
+    {
+      "id": "down30",
+      "title": "30 mm lower",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": -30,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-194, RR-197",
+          "range": [
+            -30,
+            -30
+          ]
+        },
+        "ride_height_delta_rear": {
+          "value": -30,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-194, RR-197",
+          "range": [
+            -30,
+            -30
+          ]
+        }
+      },
+      "caveat": "Lowers the centre of gravity and uses up bump travel. The change in wheel angles is not simulated."
+    }
+  ],
+  "range_basis": "Published height ranges: Koni 20-55 / 20-60 mm (RR-194), Tein 30-50 / 25-45 mm (RR-197) below standard. Assumed to hold for the other kits."
+}

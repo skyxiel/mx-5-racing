@@ -21,7 +21,7 @@
 - **Launcher:** `launcher/`.
 
 ## Modification research (2026-12-26)
-- **Owner's order: research first, document second, validate third, implement last.** Approved 2026-12-26 for the ND parts: 13 parts added and the garage turbo corrected (ADR-040). The Mods screen is built (ADR-041), branch `unfinished2`.
+- **Owner's order: research first, document second, validate third, implement last.** Approved 2026-12-26 for the ND parts: 13 parts added and the garage turbo corrected (ADR-040). The Mods screen is built (ADR-041) with the live 3D car, colours, lowering and body parts (ADR-042), branch `unfinished2`.
 - **Where:** `research/modifications/` (start with `README.md`, then `VALIDATION_REPORT.md`). All four generations, eight categories, every figure with a quoted source. Research only: the game does not read it.
 - **Build and check:** `python tools/research/build_mod_database.py`; `verify_quotes.py` compares quotes with the live pages.
 - **Waiting for the owner:** the findings about the current game in `VALIDATION_REPORT.md` section 5 (road springs may be too soft).

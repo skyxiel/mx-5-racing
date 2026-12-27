@@ -180,6 +180,30 @@
       "title": "Propshaft",
       "layer": 24,
       "default": {}
+    },
+    "front_splitter": {
+      "category": "aerodynamics",
+      "title": "Front lip and splitter",
+      "layer": 56,
+      "default": {}
+    },
+    "rear_wing": {
+      "category": "aerodynamics",
+      "title": "Rear spoiler and wing",
+      "layer": 57,
+      "default": {}
+    },
+    "bonnet": {
+      "category": "chassis",
+      "title": "Bonnet",
+      "layer": 51,
+      "default": {}
+    },
+    "roll_bar": {
+      "category": "chassis",
+      "title": "Roll bar",
+      "layer": 52,
+      "default": {}
     }
   }
 }

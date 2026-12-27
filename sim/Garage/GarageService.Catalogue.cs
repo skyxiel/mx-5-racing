@@ -42,6 +42,16 @@ public sealed partial class GarageService
         _categories.TryGetValue(categoryId, out var c) && c.Options.FirstOrDefault(o => o.Id == optionId)?.IsDefaultOn(selection.BaseId) == true
             ? selection.Without(categoryId) : selection.With(categoryId, optionId);
 
+    /// <summary>What is on the car, for drawing it: slot -> option id (defaults included), and the ride-height change in metres. Works for a refused build too.</summary>
+    public (IReadOnlyDictionary<string, string> Parts, double DropFrontM, double DropRearM) LookOf(GarageSelection selection)
+    {
+        var on = Categories.Select(c => (c.Id, Option: ActiveOption(selection, c.Id))).Where(x => x.Option != null).ToList();
+        var ids = on.Where(x => x.Option!.Component != null).Select(x => x.Option!.Component!.Id).ToHashSet(StringComparer.Ordinal);
+        var used = on.Where(x => _categories[x.Id] is var c && (!c.IsSetup || IsExposed(c.ExposedBy, ids))).Select(x => x.Option!);
+        var (f, r) = SuspensionSetup.RideHeightDelta(used);
+        return (on.ToDictionary(x => x.Id, x => x.Option!.Id), f, r);
+    }
+
     /// <summary>A rule's sentence in the player's words. An unknown sentence is passed on unchanged.</summary>
     public string Plain(string error)
     {
@@ -51,7 +61,7 @@ public sealed partial class GarageService
             return $"{NameOf(r.Groups[1].Value)} needs a part from: {r.Groups[2].Value.Split('.')[0].Replace('_', ' ')}.";
         if (Regex.Match(error, @"^'(.+)' cannot be fitted with '(.+)'") is { Success: true } x)
             return $"{NameOf(x.Groups[1].Value)} cannot be combined with {NameOf(x.Groups[2].Value)}.";
-        return error;
+        return error.Replace("The resulting car is not valid: ", "");
     }
 
     private string NameOf(string componentId) => _components.TryGetValue(componentId, out var c) ? c.Name : componentId;

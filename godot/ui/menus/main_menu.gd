@@ -32,6 +32,8 @@ static func car_card(parent: Node) -> void:
 
 
 func on_return() -> void:
+	if get_tree().current_scene.has_method("show_car"):
+		get_tree().current_scene.show_car()
 	for c in get_children():
 		c.queue_free()
 	build()

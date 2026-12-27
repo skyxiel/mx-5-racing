@@ -100,6 +100,16 @@ public partial class GarageBridge
 
     public GDict Fit(GDict sel, string slot, string option) => FromSelection(Svc.Fit(ToSelection(sel), slot, option));
 
+    /// <summary>What the car model draws: {road, drop_front, drop_rear [m], parts: {slot: option id}}.</summary>
+    public GDict Look(GDict sel)
+    {
+        var s = ToSelection(sel);
+        var (parts, f, r) = Svc.LookOf(s);
+        var d = new GDict();
+        foreach (var (k, v) in parts) d[k] = v;
+        return new GDict { ["road"] = s.BaseId.StartsWith("road"), ["drop_front"] = f, ["drop_rear"] = r, ["parts"] = d };
+    }
+
     public GDict Preset(string id) => FromSelection(Svc.Preset(id).Selection);
 
     public GDict Unfit(GDict sel, string slot) => FromSelection(ToSelection(sel).Without(slot));

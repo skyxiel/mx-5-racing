@@ -176,7 +176,8 @@ public class GarageTests(ITestOutputHelper output)
         Assert.Empty(unexpected);
         // A rear tyre equal to the base's own tyre is a legal no-change choice.
         bool sameAsFront = category == "tyre_rear" && G.ActiveOption(G.DefaultSelection(baseId, GarageMode.Open), "tyre")?.Id == option;
-        if (!sameAsFront) Assert.NotEmpty(diff);
+        bool looksOnly = keys.Count == 0 && G.Categories.Single(c => c.Id == category).Options.Single(o => o.Id == option).Caveat?.StartsWith("Looks only", StringComparison.Ordinal) == true;
+        if (!sameAsFront && !looksOnly) Assert.NotEmpty(diff);
         if (!category.StartsWith("damper_", StringComparison.Ordinal)) Assert.DoesNotContain(diff, f => f.Contains("Damping"));
     }
 

@@ -3,6 +3,16 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+## 2026-12-27: car looks, lowering, body parts, live car in the Mods screen (ADR-042)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` | **408 tests: 406 pass, 2 FAIL** (known: T-NUM-11 KL-020, T-NUM-9 slow full lock KL-022) |
+| Godot `-- --selftest` | 135 PASS, 0 failures (new: looks follow the build; drawn wheels match the simulated ones on a lowered car) |
+| `tests/godot/test_input_layer.gd` | 107 checks, 0 failed |
+| Menu screenshots, `car_preview.tscn -- --looks --out=DIR`, one still on track | looked at |
+
+- **Not tested:** by a person, frame rate on the owner's PC (the 3D view adds work to the Mods screen), turning the car with the mouse. The car cannot be turned with a pad yet.
+
 ## 2026-12-27: Mods screen and new menus (ADR-041)
 | Command | Result |
 |---|---|

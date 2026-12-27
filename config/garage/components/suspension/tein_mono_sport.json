@@ -17,7 +17,9 @@
   "requires_any": [],
   "excludes": [],
   "provides": [],
-  "model_requirements": [],
+  "model_requirements": [
+    "ride_height_v1"
+  ],
   "effects": [
     {
       "key": "suspension.spring_rate_front",
@@ -49,7 +51,9 @@
     }
   ],
   "mass_items": [],
-  "setup_parameters": [],
+  "setup_parameters": [
+    "coilover_height"
+  ],
   "constraints": [],
   "cost": {
     "value": 1350.0,
@@ -63,9 +67,10 @@
     "notes": "Four-wheel alignment after fitting."
   },
   "performance_implications": {
-    "text": "Stiffer springs: less roll and pitch, quicker response, a firmer ride.",
+    "text": "Lower and stiffer: less roll and pitch, quicker response, a firmer ride.",
     "affects": [
-      "Corners"
+      "Corners",
+      "CgHeightM"
     ],
     "direction": {
       "*": {
@@ -74,8 +79,30 @@
     },
     "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
   },
-  "caveat": "Only the springs change. The kit's damper curve is not published, so the standard damping is kept and a stiff kit feels less controlled than the real one. Lowering is not applied.",
+  "caveat": "Only the springs change. The kit's damper curve is not published, so the standard damping is kept and a stiff kit feels less controlled than the real one. Drawn and simulated at Tein's stated drop, 40 mm front and 35 mm rear.",
   "metadata": {
     "research_id": "SUS-031"
+  },
+  "model_inputs": {
+    "ride_height_delta_front": {
+      "value": -40,
+      "unit": "mm",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-197",
+      "range": [
+        -50,
+        -30
+      ]
+    },
+    "ride_height_delta_rear": {
+      "value": -35,
+      "unit": "mm",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-197",
+      "range": [
+        -45,
+        -25
+      ]
+    }
   }
 }

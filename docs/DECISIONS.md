@@ -783,6 +783,14 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 3. **Left out of the 24 candidates:** ENG-076, 112, 113 (other engines); ENG-192 (no torque curve); SUS-009, SUS-027 (already in the garage); SUS-044, 045 (front bar wall thickness not published); WHT-006 (needs a 16 in tyre); WHT-025 (spacers need their own slot and scrub model); DRV-040 (the garage cannot set a new list of gear ratios yet).
 4. The hand-calculation launch model now shifts 50 rpm below the car's own limit when that is lower than 7450 rpm. Stock results are unchanged.
 
+## ADR-042 — The car looks like its build; lowering; body parts (2026-12-27)
+1. The owner asked for a proper road car, distinct wheels, visible lowering, body parts and the live car in the Mods screen. `Mx5Car.set_look()` draws whatever `GarageBridge.Look()` reports, in the menus, on track and for the ghost.
+2. **Colours are not part of a setup.** They are saved in `user://car_colours.json`, one set per car, so they never change a setup id or lap comparison.
+3. **Lowering:** Tein 40 / 35 mm (RR-197); Koni at its highest published setting, 20 / 20 mm (RR-194). Other kits publish no usable drop, so they fit at standard height. A new "Coilover height" setting (+10 to -30 mm, ASSUMED steps) lowers any of them. Simulated: centre of gravity and bump travel. **Not simulated:** camber, toe and roll-centre change. A car that would rest on its bump stops is refused.
+4. **Body parts are looks only** (RR-206...211): no downforce model exists. Lip, splitter and boot spoiler have no published weight and change nothing. Wing (+4.08 kg), roll bar (+12.05 kg) and bonnet (-3.0 kg) change weight only, tagged ASSUMED because the figures come from excerpts.
+5. The tests now require a "Looks only" part with no weight to leave the physics unchanged, instead of requiring a change.
+6. Wheel designs are our own shapes in the style of each type; widths are published. The road car still has the race cockpit (dash, wheel, driver's seat), which the owner did not ask to change.
+
 ## ADR-041 — Mods screen replaces the garage screen; one look for all menus (2026-12-27)
 1. The owner asked for a Mods screen and a better UI. One screen, `ModsScreen` (Parts, Setup, Builds, Compare), replaces the garage screen: two screens editing the same car would confuse. The backend, the rules and saved setups are the same; old saved setups load.
 2. Part states come from `GarageService.CatalogueFor`; reasons are written for the player. Tags, ranges and RR ids are under "Engineering detail".

@@ -234,10 +234,6 @@ func _seat(k: CarMeshKit) -> void:
 		k.rbox(&"seat", Vector3(0.06, 0.62, 0.20), 0.025, Transform3D(sb, Vector3(SEAT_X + 0.21 * sgn, 0.62, 0.92)))
 		k.rbox(&"seat", Vector3(0.06, 0.12, 0.44), 0.025, Transform3D(Basis.IDENTITY, Vector3(SEAT_X + 0.21 * sgn, 0.34, 0.64)))
 		k.rbox(&"seat", Vector3(0.05, 0.17, 0.16), 0.02, Transform3D(sb, Vector3(SEAT_X + 0.17 * sgn, 1.03, 0.97)))
-		# Harness straps over the seat back.
-		k.rbox(&"red", Vector3(0.050, 0.56, 0.006), 0.002, Transform3D(sb, Vector3(SEAT_X + 0.075 * sgn, 0.68, 0.930)), 1)
-	# Ballast box in the passenger footwell (Cup car has no passenger seat).
-	k.rbox(&"fascia", Vector3(0.34, 0.16, 0.40), 0.012, Transform3D(Basis.IDENTITY, Vector3(0.36, FLOOR_Y + 0.08, 0.55)))
 
 
 ## Clutch, brake, throttle and a footrest.

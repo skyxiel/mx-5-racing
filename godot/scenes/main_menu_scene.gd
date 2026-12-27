@@ -7,12 +7,17 @@ extends Node3D
 
 
 func _ready() -> void:
-	var car := $Turntable/Car as Mx5Car
-	if car != null:
-		car.apply_state(VehicleState.new())
+	show_car()
 	cam.look_at(Vector3(-2.3, 0.45, 0.0))
 	Game.settings.apply_scene(get_tree())
 	Game.on_menu_scene_ready()
+
+
+## The car in use; called again when the player changes it.
+func show_car() -> void:
+	var car := $Turntable/Car as Mx5Car
+	car.set_look(Game.car_look())
+	car.stand(Transform3D(Basis.IDENTITY, Vector3(0, 0.04, 0)))
 
 
 func _process(delta: float) -> void:

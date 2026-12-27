@@ -39,6 +39,16 @@ public class NdPartsTests
         Assert.Equal(kg, Fit(slot, id).Spec.MassKg - Stock.Spec.MassKg, 2);
 
     [Fact]
+    public void Lowering_MovesTheCentreOfGravityDown_AndStopsAtTheBumpStops()
+    {
+        var tein = Fit("springs", "suspension.tein_mono_sport").Spec;
+        Assert.InRange(1000 * (tein.CgHeightM - Stock.Spec.CgHeightM), -38, -28); // 35-40 mm of the sprung mass
+        Assert.Equal(-0.040, G.LookOf(G.ToSelection(G.ToBuild(G.DefaultSelection("road_nd2_club", GarageMode.Open)).WithComponent("springs", "suspension.tein_mono_sport"))).DropFrontM, 6);
+        var low = G.ToSelection(G.ToBuild(G.DefaultSelection("road_nd2_club", GarageMode.Open)).WithComponent("springs", "suspension.tein_mono_sport")).With("coilover_height", "down20");
+        Assert.Contains(G.Check(low), e => e.Contains("bump stops"));
+    }
+
+    [Fact]
     public void Clutch_HoldsItsPublishedTorque() => Assert.Equal(461.0, Fit("clutch", "clutch.fm_nd").Spec.Drivetrain.ClutchCapacityNm, 1);
 
     [Fact]
