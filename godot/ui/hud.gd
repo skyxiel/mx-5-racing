@@ -67,7 +67,7 @@ func _ready() -> void:
 
 	# Bottom centre: instrument cluster.
 	_cluster = PanelContainer.new()
-	_cluster.add_theme_stylebox_override("panel", Ui.box(Color(0.04, 0.05, 0.06, 0.72), 10, 18))
+	_cluster.add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.72), 10, 18))
 	root.add_child(_cluster)
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 4)
@@ -79,7 +79,7 @@ func _ready() -> void:
 	for k in LIGHTS:
 		var r := ColorRect.new()
 		r.custom_minimum_size = Vector2(30, 13)
-		r.color = Color(1, 1, 1, 0.08)
+		r.color = Ui.LIGHT_OFF
 		lights.add_child(r)
 		_lights.append(r)
 	var top := HBoxContainer.new()
@@ -108,7 +108,7 @@ func _ready() -> void:
 
 	# Top left: timing.
 	_timing = PanelContainer.new()
-	_timing.add_theme_stylebox_override("panel", Ui.box(Color(0.04, 0.05, 0.06, 0.66), 8, 14))
+	_timing.add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.66), 8, 14))
 	root.add_child(_timing)
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override("separation", 2)
@@ -125,7 +125,7 @@ func _ready() -> void:
 		var c := _label(sr, 20)
 		c.custom_minimum_size = Vector2(116, 0)
 		c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		c.add_theme_stylebox_override("normal", Ui.box(Color(1, 1, 1, 0.06), 3, 4))
+		c.add_theme_stylebox_override("normal", Ui.box(Color(Ui.TEXT, 0.06), 3, 4))
 		sector_cells.append(c)
 	sector_label = _label(tv, 20)
 	sector_label.add_theme_color_override("font_color", Ui.DIM)
@@ -147,7 +147,7 @@ func _ready() -> void:
 
 	# Bottom right: driver inputs as the car receives them (hidden until used).
 	_in_panel = PanelContainer.new()
-	_in_panel.add_theme_stylebox_override("panel", Ui.box(Color(0.04, 0.05, 0.06, 0.6), 8, 12))
+	_in_panel.add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.6), 8, 12))
 	root.add_child(_in_panel)
 	input_box = VBoxContainer.new()
 	input_box.add_theme_constant_override("separation", 3)
@@ -161,7 +161,7 @@ func _ready() -> void:
 	steer_slider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	steer_slider.custom_minimum_size = Vector2(250, 18)
 	input_box.add_child(steer_slider)
-	var cols := {&"throttle": Ui.GOOD, &"brake": Ui.BAD, &"clutch": Color(0.4, 0.6, 1.0)}
+	var cols := {&"throttle": Ui.GOOD, &"brake": Ui.BAD, &"clutch": Ui.CLUTCH}
 	for ch: StringName in [&"throttle", &"brake", &"clutch"]:
 		var bar := ProgressBar.new()
 		bar.max_value = 1.0
@@ -178,7 +178,7 @@ func _ready() -> void:
 	# Bottom left: controls hint.
 	hint_label = _label(root, 19)
 	hint_label.add_theme_color_override("font_color", Ui.TEXT)
-	hint_label.add_theme_stylebox_override("normal", Ui.box(Color(0.05, 0.06, 0.08, 0.72), 8, 14))
+	hint_label.add_theme_stylebox_override("normal", Ui.box(Color(Ui.HUD_BG, 0.72), 8, 14))
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint_label.custom_minimum_size.x = 640  # stays left of the centre cluster
 	hint_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -190,12 +190,12 @@ func _ready() -> void:
 	root.add_child(debug_box)
 	_warn = _label(debug_box, 20)
 	_warn.text = banner_text
-	_warn.add_theme_color_override("font_color", Color(1.0, 0.75, 0.2))
+	_warn.add_theme_color_override("font_color", Ui.WARN)
 	camera_label = _label(debug_box, 18)
 	status_label = _label(debug_box, 18)
 	for l: Label in [_warn, camera_label, status_label]:
 		l.add_theme_constant_override("outline_size", 4)
-		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		l.add_theme_color_override("font_outline_color", Ui.OUTLINE)
 	debug_box.position = Vector2(20, 330)
 
 	ffb_graph = FfbGraph.new()
@@ -209,14 +209,14 @@ func _ready() -> void:
 	message_label = Label.new()
 	message_label.add_theme_font_size_override("font_size", 38)
 	message_label.add_theme_constant_override("outline_size", 6)
-	message_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	message_label.add_theme_color_override("font_outline_color", Ui.OUTLINE)
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(message_label)
 	message_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 80)
 
 	# Centre: end-of-lap panel.
 	_lap_panel = PanelContainer.new()
-	_lap_panel.add_theme_stylebox_override("panel", Ui.box(Color(0.04, 0.05, 0.06, 0.86), 10, 22, Ui.ACCENT.darkened(0.3)))
+	_lap_panel.add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.86), 10, 22, Ui.ACCENT.darkened(0.3)))
 	root.add_child(_lap_panel)
 	_lap_box = VBoxContainer.new()
 	_lap_panel.add_child(_lap_box)
@@ -294,8 +294,8 @@ func _shift_lights(rpm: float) -> void:
 		var on := k < n
 		var col := Ui.GOOD if k < 4 else (Ui.WARN if k < 7 else Ui.BAD)
 		if flash:
-			col = Color(0.4, 0.6, 1.0)
-		_lights[k].color = col if on or flash else Color(1, 1, 1, 0.08)
+			col = Ui.SHIFT_FLASH
+		_lights[k].color = col if on or flash else Ui.LIGHT_OFF
 
 
 func set_camera_name(camera_name: String) -> void:

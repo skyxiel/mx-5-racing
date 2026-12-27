@@ -11,6 +11,13 @@ func _ready() -> void:
 	theme = Ui.theme()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	build()
+	Ui.fade_in(self)
+
+
+## Coming back to a screen fades it in again.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready() and visible:
+		Ui.fade_in(self)
 
 
 ## Override: add the screen's controls.
