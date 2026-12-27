@@ -48,6 +48,7 @@ const DEFAULTS := {
 	"graphics": {"window_mode": "windowed", "resolution": "1600x900", "vsync": "on", "aa": "fxaa",
 		"shadows": "medium", "render_scale": 1.0, "fps_cap": 0, "scenery": true, "foliage": "high"},
 	"gameplay": {"auto_pause": true, "ghost": true},
+	"ui": {"reduce_motion": false},
 	"controls": {"profile": "auto"},
 	"keys": {},
 	"teleport_last": "",

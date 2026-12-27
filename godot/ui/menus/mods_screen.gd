@@ -175,7 +175,7 @@ func _draw_tabs() -> void:
 static func _toggle(parent: Node, text: String, on: bool, cb: Callable) -> Button:
 	var b := Ui.button(parent, text, cb)
 	if on:
-		b.add_theme_stylebox_override("normal", Ui.box(Ui.ACCENT.darkened(0.55), 6, 14, Ui.ACCENT))
+		b.add_theme_stylebox_override("normal", Ui.box(Ui.SELECTED_BG, 6, 14, Ui.ACCENT))
 	return b
 
 
@@ -419,7 +419,7 @@ func _swatches(parent: Node, title: String, field: String, list: Array, standard
 		_keyed(b, "%s/%s" % [field, c[0]])
 		var chip := Panel.new()
 		var fill: Color = Color(c[1]) if c[1] != "" else (Mx5Car.PAINT_ROAD if car_key == "road" else Mx5Car.PAINT_CUP) if field == "paint" else CarWheelStyles.of(String(Game.garage.Look(_sel).parts.get("wheels", ""))).color
-		chip.add_theme_stylebox_override("panel", Ui.box(fill, 15, 0, Color(1, 1, 1, 0.35)))
+		chip.add_theme_stylebox_override("panel", Ui.box(fill, 15, 0, Ui.CHIP_EDGE))
 		chip.position = Vector2(12, 12)
 		chip.size = Vector2(30, 30)
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -1,0 +1,16 @@
+class_name GameplayPage
+extends SettingsPage
+## Driving aids that are not about the car.
+
+
+func page_title() -> String:
+	return "Gameplay"
+
+
+func build() -> void:
+	var s := Game.settings
+	Ui.check_row(body, "Pause when the game window loses focus", bool(s.get_value("gameplay", "auto_pause")), func(on: bool) -> void: s.set_value("gameplay", "auto_pause", on))
+	Ui.check_row(body, "Ghost car of the best time-trial lap", bool(s.get_value("gameplay", "ghost")), func(on: bool) -> void:
+		s.set_value("gameplay", "ghost", on)
+		Game.settings_changed.emit())
+	Ui.para(body, "Force feedback always fades out on pause, reset, menus and focus loss (safety rule).")

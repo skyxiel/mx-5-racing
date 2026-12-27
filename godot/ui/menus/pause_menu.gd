@@ -5,7 +5,7 @@ extends MenuScreen
 
 func build() -> void:
 	var veil := ColorRect.new()
-	veil.color = Color(0, 0, 0, 0.45)
+	veil.color = Ui.VEIL
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(veil)
 	var col := Ui.side_menu(self)

@@ -1,136 +1,107 @@
 class_name Ui
 extends RefCounted
 ## One look for every screen (menus, settings, garage, HUD): colours, font sizes,
-## spacing, and small builders so the screens stay short. Our own plain style:
-## no logos, no brand colours. Font: the system UI font (Segoe UI on Windows),
-## falling back to Godot's built-in font.
+## spacing, and small builders so the screens stay short. No logos, no brand colours.
+## Font: the system UI font with fixed-width digits.
 
-const BG := Color(0.055, 0.065, 0.085, 0.965)
-const PANEL := Color(0.11, 0.13, 0.16, 0.94)
-const PANEL_LIGHT := Color(0.13, 0.15, 0.185, 0.98)
-const BUTTON := Color(0.185, 0.21, 0.255)
-const LINE := Color(0.26, 0.29, 0.34)
-const TEXT := Color(0.92, 0.93, 0.95)
-const DIM := Color(0.68, 0.72, 0.78)
-const ACCENT := Color(0.18, 0.77, 0.71)      ## teal: focus, selection
-const GOOD := Color(0.30, 0.82, 0.42)        ## faster, valid
-const BAD := Color(0.93, 0.32, 0.30)         ## slower, invalid, errors
-const WARN := Color(1.00, 0.68, 0.20)        ## estimates, cautions
-const BEST := Color(0.70, 0.45, 1.00)        ## overall best (sector/lap)
-const PAD := 16
-const SEP := 10
+## Our own plain motorsport style: charcoal, dark grey panels, thin borders, one red-orange accent.
+## The Theme itself (all control states) is built in UiStyle.
+
+const BG := Color(0.071, 0.075, 0.084, 0.97)       ## screen backdrop (charcoal)
+const BG_SOLID := Color(0.071, 0.075, 0.084)
+const PANEL := Color(0.108, 0.114, 0.126, 0.96)
+const PANEL_LIGHT := Color(0.133, 0.140, 0.154, 0.98)  ## cards
+const BUTTON := Color(0.170, 0.178, 0.196)
+const INSET := Color(0.047, 0.050, 0.058)         ## fields, tracks, lists
+const LINE := Color(0.240, 0.252, 0.274)          ## thin borders
+const LINE_HI := Color(0.560, 0.580, 0.620)       ## border under the pointer
+const TEXT := Color(0.950, 0.955, 0.965)
+const DIM := Color(0.660, 0.685, 0.730)           ## secondary text (over 4.5:1 on panels and buttons)
+const INK := Color(0.075, 0.035, 0.020)           ## text on the accent and on badges
+const ACCENT := Color(1.000, 0.375, 0.130)        ## the one accent: primary, selection, focus
+const SELECTED_BG := Color(0.235, 0.115, 0.075)   ## fill behind a chosen item
+const GOOD := Color(0.30, 0.82, 0.42)             ## faster, valid, throttle
+const BAD := Color(0.95, 0.30, 0.38)              ## slower, invalid, errors, brake
+const WARN := Color(1.00, 0.860, 0.220)           ## yellow: estimates, cautions
+const BEST := Color(0.70, 0.45, 1.00)             ## overall best (sector/lap)
+const CLUTCH := Color(0.40, 0.60, 1.00)
+const SHIFT_FLASH := Color(0.40, 0.60, 1.00)
+const LIGHT_OFF := Color(1, 1, 1, 0.08)
+const OUTLINE := Color(0, 0, 0, 0.8)              ## around HUD text over the road
+const VEIL := Color(0, 0, 0, 0.55)                ## behind the pause menu and dialogs
+const CHIP_EDGE := Color(1, 1, 1, 0.35)           ## rim of a colour sample
+const HUD_BG := Color(0.047, 0.050, 0.058)        ## HUD panels; the HUD sets the alpha
+
+## The four text sizes of the menus.
+const SIZE_SMALL := 15
+const SIZE_BODY := 18
+const SIZE_HEADING := 24
+const SIZE_DISPLAY := 40
+
+## The spacing scale.
+const SPACE_XS := 4
+const SPACE_S := 8
+const SPACE_M := 16
+const SPACE_L := 24
+const SPACE_XL := 32
+const SPACE_XXL := 48
+const PAD := SPACE_M
+const SEP := SPACE_S
+
+const RADIUS := 3
+const RADIUS_CARD := 4
+const FADE := 0.12                                 ## screen changes and hover [s]
 
 static var _theme: Theme
 
 
 ## The shared Theme (built once).
 static func theme() -> Theme:
-	if _theme != null:
-		return _theme
-	var t := Theme.new()
-	var f := SystemFont.new()
-	f.font_names = PackedStringArray(["Segoe UI", "Arial", "Sans-Serif"])
-	f.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-	t.default_font = f
-	t.default_font_size = 20
-	for c: String in ["Label", "Button", "CheckBox", "CheckButton", "OptionButton", "LineEdit", "ItemList", "Tree", "TabContainer", "PopupMenu", "SpinBox"]:
-		t.set_color("font_color", c, TEXT)
-	t.set_color("font_color", "TabContainer", DIM)
-	t.set_color("font_selected_color", "TabContainer", TEXT)
-	t.set_color("font_hovered_color", "TabContainer", TEXT)
-	t.set_color("font_disabled_color", "Button", Color(DIM, 0.5))
-	t.set_color("font_hover_color", "Button", TEXT)
-	t.set_color("font_focus_color", "Button", TEXT)
-	t.set_color("font_pressed_color", "Button", TEXT)
-	t.set_stylebox("panel", "PanelContainer", box(PANEL, 6, 14))
-	t.set_stylebox("panel", "Panel", box(PANEL, 6, 0))
-	var btn := box(BUTTON, 6, 14)
-	btn.content_margin_top = 8
-	btn.content_margin_bottom = 8
-	var hov := box(BUTTON.lightened(0.1), 6, 14, ACCENT.darkened(0.3))
-	hov.content_margin_top = 8
-	hov.content_margin_bottom = 8
-	var foc := box(Color(ACCENT, 0.10), 6, 14, ACCENT, 2)
-	var prs := box(ACCENT.darkened(0.45), 6, 14, ACCENT)
-	prs.content_margin_top = 8
-	prs.content_margin_bottom = 8
-	var dis := box(Color(BUTTON, 0.35), 6, 14)
-	for c: String in ["Button", "OptionButton", "CheckBox", "CheckButton"]:
-		t.set_stylebox("normal", c, btn if c in ["Button", "OptionButton"] else StyleBoxEmpty.new())
-		t.set_stylebox("hover", c, hov if c in ["Button", "OptionButton"] else box(Color(1, 1, 1, 0.06), 4, 4))
-		t.set_stylebox("pressed", c, prs if c in ["Button", "OptionButton"] else StyleBoxEmpty.new())
-		t.set_stylebox("focus", c, foc)
-		t.set_stylebox("disabled", c, dis if c in ["Button", "OptionButton"] else StyleBoxEmpty.new())
-		t.set_stylebox("hover_pressed", c, prs if c in ["Button", "OptionButton"] else box(Color(1, 1, 1, 0.06), 4, 4))
-	var le := box(Color(0.05, 0.06, 0.08), 4, 8, LINE)
-	t.set_stylebox("normal", "LineEdit", le)
-	t.set_stylebox("focus", "LineEdit", box(Color(0, 0, 0, 0), 4, 8, ACCENT, 2))
-	t.set_stylebox("panel", "TabContainer", box(PANEL, 6, 14))
-	t.set_stylebox("tab_selected", "TabContainer", box(PANEL, 4, 14, ACCENT))
-	t.set_stylebox("tab_unselected", "TabContainer", box(Color(PANEL, 0.6), 4, 14))
-	t.set_stylebox("tab_hovered", "TabContainer", box(PANEL_LIGHT, 4, 14))
-	t.set_stylebox("tab_focus", "TabContainer", box(Color(0, 0, 0, 0), 4, 14, ACCENT, 2))
-	t.set_stylebox("panel", "ItemList", box(Color(0.05, 0.06, 0.08), 4, 6, LINE))
-	t.set_stylebox("focus", "ItemList", box(Color(0, 0, 0, 0), 4, 6, ACCENT, 2))
-	t.set_stylebox("selected", "ItemList", box(ACCENT.darkened(0.5), 3, 4))
-	t.set_stylebox("selected_focus", "ItemList", box(ACCENT.darkened(0.4), 3, 4))
-	t.set_stylebox("panel", "Tree", box(Color(0.05, 0.06, 0.08), 4, 6, LINE))
-	t.set_stylebox("focus", "Tree", box(Color(0, 0, 0, 0), 4, 6, ACCENT, 2))
-	t.set_stylebox("selected", "Tree", box(ACCENT.darkened(0.5), 2, 2))
-	t.set_stylebox("selected_focus", "Tree", box(ACCENT.darkened(0.4), 2, 2))
-	t.set_color("font_color", "Tree", TEXT)
-	t.set_color("title_button_color", "Tree", DIM)
-	t.set_stylebox("title_button_normal", "Tree", box(PANEL_LIGHT, 0, 6))
-	t.set_stylebox("panel", "PopupMenu", box(PANEL_LIGHT, 4, 8, LINE))
-	t.set_stylebox("hover", "PopupMenu", box(ACCENT.darkened(0.4), 3, 6))
-	var bar_bg := box(Color(0.05, 0.06, 0.08, 0.9), 3, 0)
-	var bar_fill := box(ACCENT, 3, 0)
-	t.set_stylebox("background", "ProgressBar", bar_bg)
-	t.set_stylebox("fill", "ProgressBar", bar_fill)
-	var track := box(Color(0.05, 0.06, 0.08), 3, 0, LINE)
-	var fill := box(ACCENT.darkened(0.2), 3, 0)
-	var fill_hi := box(ACCENT, 3, 0)
-	for sb: StyleBoxFlat in [track, fill, fill_hi]:
-		sb.content_margin_top = 3
-		sb.content_margin_bottom = 3
-	t.set_stylebox("slider", "HSlider", track)
-	t.set_stylebox("grabber_area", "HSlider", fill)
-	t.set_stylebox("grabber_area_highlight", "HSlider", fill_hi)
-	t.set_icon("checked", "CheckBox", _check_icon(true))
-	t.set_icon("unchecked", "CheckBox", _check_icon(false))
-	t.set_icon("checked_disabled", "CheckBox", _check_icon(true))
-	t.set_icon("unchecked_disabled", "CheckBox", _check_icon(false))
-	t.set_constant("h_separation", "CheckBox", 10)
-	t.set_constant("separation", "VBoxContainer", SEP)
-	t.set_constant("separation", "HBoxContainer", SEP)
-	t.set_constant("h_separation", "GridContainer", 14)
-	t.set_constant("v_separation", "GridContainer", 8)
-	t.set_stylebox("separator", "HSeparator", line_box())
-	_theme = t
-	return t
+	if _theme == null:
+		_theme = UiStyle.build()
+	return _theme
 
 
-## 22 px check box: outlined square, filled with the accent colour when on.
-static func _check_icon(on: bool) -> ImageTexture:
-	var n := 22
-	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	for y in n:
-		for x in n:
-			var edge := x < 2 or y < 2 or x >= n - 2 or y >= n - 2
-			if edge:
-				img.set_pixel(x, y, DIM)
-			elif on and x >= 5 and y >= 5 and x < n - 5 and y < n - 5:
-				img.set_pixel(x, y, ACCENT)
-			else:
-				img.set_pixel(x, y, Color(0.05, 0.06, 0.08))
-	return ImageTexture.create_from_image(img)
+## False when the player asked for no motion (or outside the game).
+static func motion_ok() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var game := tree.root.get_node_or_null("Game") if tree != null else null
+	if game == null or game.settings == null:
+		return false
+	return not bool(game.settings.get_value("ui", "reduce_motion"))
+
+
+static func fade_in(c: CanvasItem) -> void:
+	c.modulate.a = 1.0
+	if not motion_ok():
+		return
+	c.modulate.a = 0.0
+	c.create_tween().tween_property(c, "modulate:a", 1.0, FADE)
+
+
+## A short brightening when the pointer arrives.
+static func hover_fade(b: BaseButton) -> void:
+	b.mouse_entered.connect(func() -> void:
+		if b.disabled or not motion_ok():
+			return
+		b.self_modulate = Color(0.82, 0.82, 0.82)
+		b.create_tween().tween_property(b, "self_modulate", Color.WHITE, FADE))
+
+
+## Any requested size becomes the nearest of the four.
+static func text_size(n: int) -> int:
+	if n <= 16:
+		return SIZE_SMALL
+	if n <= 20:
+		return SIZE_BODY
+	return SIZE_HEADING if n <= 30 else SIZE_DISPLAY
 
 
 static func box(bg: Color, radius: int, margin: int, border := Color(0, 0, 0, 0), border_w := 1) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
-	s.set_corner_radius_all(radius)
+	# Panels and controls share the small corner; large radii are round colour chips.
+	s.set_corner_radius_all(mini(radius, RADIUS_CARD) if radius < 12 else radius)
 	s.content_margin_left = margin
 	s.content_margin_right = margin
 	s.content_margin_top = margin * 0.6
@@ -150,10 +121,10 @@ static func line_box() -> StyleBoxLine:
 
 # ---------------------------------------------------------------- builders --
 
-static func label(parent: Node, text: String, size := 18, color := TEXT) -> Label:
+static func label(parent: Node, text: String, size := SIZE_BODY, color := TEXT) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", text_size(size))
 	l.add_theme_color_override("font_color", color)
 	if parent != null:
 		parent.add_child(l)
@@ -161,7 +132,7 @@ static func label(parent: Node, text: String, size := 18, color := TEXT) -> Labe
 
 
 ## Wrapping text block.
-static func para(parent: Node, text: String, size := 16, color := DIM) -> Label:
+static func para(parent: Node, text: String, size := SIZE_SMALL, color := DIM) -> Label:
 	var l := label(parent, text, size, color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 200
@@ -169,17 +140,39 @@ static func para(parent: Node, text: String, size := 16, color := DIM) -> Label:
 
 
 static func title(parent: Node, text: String, sub := "") -> void:
-	var row := hbox(parent, 16)
+	var row := hbox(parent, SPACE_M)
 	var bar := ColorRect.new()
 	bar.color = ACCENT
-	bar.custom_minimum_size = Vector2(6, 0)
+	bar.custom_minimum_size = Vector2(4, 0)
 	row.add_child(bar)
 	var v := vbox(row, 0)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label(v, text, 40, TEXT)
+	label(v, text, SIZE_DISPLAY, TEXT)
 	if sub != "":
-		para(v, sub, 18, DIM)
-	gap(parent, 4)
+		para(v, sub, SIZE_BODY, DIM)
+	gap(parent, SPACE_XS)
+
+
+## Section header: heading with a thin rule to its right.
+static func section(parent: Node, text: String) -> Label:
+	gap(parent, SPACE_XS)
+	var row := hbox(parent, SPACE_M)
+	row.custom_minimum_size.y = SPACE_XL
+	var l := label(row, text, SIZE_HEADING)
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var rule := HSeparator.new()
+	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(rule)
+	return l
+
+
+## Small caption over a value, for information panels.
+static func stat(parent: Node, caption: String, value: String, color := TEXT) -> VBoxContainer:
+	var v := vbox(parent, SPACE_XS)
+	label(v, caption, SIZE_SMALL, DIM)
+	label(v, value, SIZE_HEADING, color)
+	return v
 
 
 static func gap(parent: Node, h: float) -> void:
@@ -200,35 +193,28 @@ static func spring(parent: Node) -> void:
 
 ## The one main action of a screen: filled with the accent colour.
 static func primary(b: Button) -> Button:
-	for st: Array in [["normal", ACCENT.darkened(0.12)], ["hover", ACCENT.lightened(0.08)], ["pressed", ACCENT.darkened(0.35)]]:
-		b.add_theme_stylebox_override(st[0], box(st[1], 6, 18))
-	b.add_theme_stylebox_override("focus", box(Color(0, 0, 0, 0), 6, 18, TEXT, 2))
-	for c: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
-		b.add_theme_color_override(c, Color(0.03, 0.07, 0.07))
+	UiStyle.primary(b)
 	return b
 
 
 ## Left panel of the main and pause menus; returns its column.
-static func side_menu(root: Control, width := 520.0) -> VBoxContainer:
+static func side_menu(root: Control, width := 500.0) -> VBoxContainer:
 	var side := PanelContainer.new()
-	side.add_theme_stylebox_override("panel", box(Color(0.045, 0.055, 0.075, 0.96), 0, 56))
+	var sb := box(Color(BG_SOLID, 0.95), 0, SPACE_XXL)
+	sb.border_color = LINE
+	sb.border_width_right = 1
+	side.add_theme_stylebox_override("panel", sb)
 	side.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	side.custom_minimum_size.x = width
 	root.add_child(side)
-	var edge := ColorRect.new()
-	edge.color = ACCENT
-	edge.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	edge.custom_minimum_size.x = 6
-	root.add_child(edge)
-	return vbox(side, 10)
+	return vbox(side, SPACE_S)
 
 
 ## Menu entry: wide, text on the left.
 static func menu_button(parent: Node, text: String, cb: Callable) -> Button:
 	var b := button(parent, text, cb)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size.y = 52
-	b.add_theme_font_size_override("font_size", 22)
+	b.custom_minimum_size.y = SPACE_XXL
 	return b
 
 
@@ -237,6 +223,7 @@ static func button(parent: Node, text: String, cb: Callable, min_w := 0.0) -> Bu
 	b.text = text
 	b.custom_minimum_size = Vector2(min_w, 44)
 	b.pressed.connect(cb)
+	hover_fade(b)
 	if parent != null:
 		parent.add_child(b)
 	return b
@@ -260,16 +247,32 @@ static func hbox(parent: Node, sep := SEP) -> HBoxContainer:
 
 static func panel(parent: Node, color := PANEL) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", box(color, 8, 20))
+	p.add_theme_stylebox_override("panel", box(color, RADIUS_CARD, SPACE_M, LINE))
 	if parent != null:
 		parent.add_child(p)
 	return p
 
 
-## A small coloured tag ("ESTIMATE", "CUP-LEGAL"...).
+## A raised, bordered block for one item or one group of facts.
+static func card(parent: Node) -> PanelContainer:
+	return panel(parent, PANEL_LIGHT)
+
+
+## One line of a table: cells side by side over a thin rule. Returns the cell row.
+static func row(parent: Node) -> HBoxContainer:
+	var p := PanelContainer.new()
+	var sb := box(Color(0, 0, 0, 0), 0, SPACE_S)
+	sb.border_color = LINE
+	sb.border_width_bottom = 2
+	p.add_theme_stylebox_override("panel", sb)
+	parent.add_child(p)
+	return hbox(p, SPACE_M)
+
+
+## A small badge ("ESTIMATED", "FITTED"...).
 static func tag(parent: Node, text: String, color: Color) -> Label:
-	var l := label(parent, " %s " % text, 14, Color(0.05, 0.05, 0.06))
-	l.add_theme_stylebox_override("normal", box(color, 3, 4))
+	var l := label(parent, " %s " % text, SIZE_SMALL, INK if color.get_luminance() > 0.4 else TEXT)
+	l.add_theme_stylebox_override("normal", box(color, RADIUS, SPACE_XS))
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return l
@@ -278,9 +281,9 @@ static func tag(parent: Node, text: String, color: Color) -> Label:
 ## Labelled horizontal slider; returns the slider. on_change(value) is called on every change.
 static func slider_row(parent: Node, text: String, lo: float, hi: float, step: float, value: float, fmt: String, on_change: Callable, label_w := 300.0) -> HSlider:
 	var row := hbox(parent)
-	var l := label(row, text, 17)
+	var l := label(row, text)
 	l.custom_minimum_size.x = label_w
-	var s := HSlider.new()
+	var s := slider()
 	s.min_value = lo
 	s.max_value = hi
 	s.step = step
@@ -288,7 +291,7 @@ static func slider_row(parent: Node, text: String, lo: float, hi: float, step: f
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(s)
-	var v := label(row, "", 17, DIM)
+	var v := label(row, "", SIZE_BODY, DIM)
 	v.custom_minimum_size.x = 120
 	s.value = value
 	v.text = fmt % value
@@ -298,10 +301,22 @@ static func slider_row(parent: Node, text: String, lo: float, hi: float, step: f
 	return s
 
 
+## A slider with a ring while it has the keyboard or pad focus.
+static func slider() -> HSlider:
+	var s := HSlider.new()
+	var ring := box(Color(0, 0, 0, 0), RADIUS, 0, ACCENT, 2)
+	s.draw.connect(func() -> void:
+		if s.has_focus():
+			s.draw_style_box(ring, Rect2(Vector2.ZERO, s.size).grow(3)))
+	s.focus_entered.connect(s.queue_redraw)
+	s.focus_exited.connect(s.queue_redraw)
+	return s
+
+
 ## Labelled option list; items = [[id, text], ...]. on_pick(id) on change.
 static func option_row(parent: Node, text: String, items: Array, current: Variant, on_pick: Callable, label_w := 300.0) -> OptionButton:
 	var row := hbox(parent)
-	var l := label(row, text, 17)
+	var l := label(row, text)
 	l.custom_minimum_size.x = label_w
 	var o := OptionButton.new()
 	o.custom_minimum_size = Vector2(260, 40)
@@ -311,6 +326,7 @@ static func option_row(parent: Node, text: String, items: Array, current: Varian
 		if items[k][0] == current:
 			o.select(k)
 	o.item_selected.connect(func(k: int) -> void: on_pick.call(o.get_item_metadata(k)))
+	hover_fade(o)
 	row.add_child(o)
 	return o
 
@@ -320,6 +336,8 @@ static func check_row(parent: Node, text: String, on: bool, on_toggle: Callable)
 	c.text = text
 	c.button_pressed = on
 	c.toggled.connect(on_toggle)
+	c.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	hover_fade(c)
 	parent.add_child(c)
 	return c
 
