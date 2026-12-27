@@ -8,7 +8,7 @@ extends Node
 
 const SETTLE_S := 3.0       ## per scene, not counted
 const MEASURE_S := 12.0     ## per scene: 4 x (3 + 12) = 60 s
-const SHORT_SETTLE_S := 0.5 ## `--speed-test=short`: a check that it runs (slow renderers)
+const SHORT_SETTLE_S := 1.0 ## `--speed-test=short`: a check that it runs (slow renderers)
 const SHORT_MEASURE_S := 2.0
 const SHORT_MIN_FRAMES := 5
 

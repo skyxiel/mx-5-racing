@@ -4,10 +4,10 @@ extends RefCounted
 ## every run: position is a function of the time through the scene (u = 0..1) only.
 
 const SCENES := ["Start car park", "Woodland", "Bowl", "Custom circuit (chase view)"]
-## Densest woodland beside a road (tree instances counted round 200 m stretches): R166, samples 7..108.
-const WOOD_ROAD := "R166"
-const WOOD_FROM := 7
-const WOOD_TO := 108
+## Heaviest woodland view: of eight well-wooded roads, this stretch draws the most primitives (R100, samples 0..100).
+const WOOD_ROAD := "R100"
+const WOOD_FROM := 0
+const WOOD_TO := 100
 const BOWL_RADIUS := 511.0      ## lane 3, as the self-test's bowl lap
 const BOWL_LENGTH := 320.0      ## [m] travelled in the scene
 const CHASE_LENGTH := 300.0     ## [m] of the custom circuit, from the start line
