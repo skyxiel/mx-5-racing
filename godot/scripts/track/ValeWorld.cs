@@ -134,7 +134,7 @@ public partial class ValeWorld : Node3D
                 case 7: BuildSigns(); break;
                 case 8: BuildCarPark(); break;
                 case 9: BuildHills(); break;
-                case 10: BuildFurniture(); break;
+                case 10: BuildFurniture(); BuildRoadsidePosts(); break;
             }
             _step++;
             return name;
@@ -399,7 +399,7 @@ public partial class ValeWorld : Node3D
     // ------------------------------------------------------------------------------------------------ roads --
 
     // sRGB, as seen on screen.
-    private static readonly Color Asphalt = new(0.315f, 0.32f, 0.33f);
+    private static readonly Color Asphalt = new(0.50f, 0.505f, 0.515f);
     private static Color SurfaceColour(string s) => s switch
     {
         "concrete" => new Color(0.60f, 0.59f, 0.55f),
@@ -470,6 +470,9 @@ public partial class ValeWorld : Node3D
             r.W.Add(P(f[5]));
         }
         var bowlIds = new HashSet<string>();
+        var groups = new Dictionary<string, string>();
+        foreach (Godot.Collections.Dictionary m in _world["roads"].AsGodotArray())
+            groups[(string)m["id"]] = (string)m["group"];
         foreach (Godot.Collections.Dictionary m in _world["roads"].AsGodotArray())
             if ((string)m["group"] == "bowl") bowlIds.Add((string)m["id"]);
         // Stretches shared with the time-trial course carry the course's own markings: no road paint there.
@@ -480,6 +483,7 @@ public partial class ValeWorld : Node3D
             if (!onCourse.TryGetValue(rid, out var ol)) onCourse[rid] = ol = new List<(float, float)>();
             ol.Add(((float)(double)o["s0_m"] - 15f, (float)(double)o["s1_m"] + 15f));
         }
+        _wear = SimVehicleAdapter.LoadTrailWear(GroundJson);
         var paint = new MeshAcc();
         var verge = new MeshAcc();
         foreach (var id in order)
@@ -489,10 +493,12 @@ public partial class ValeWorld : Node3D
             if (pts.Count < 2) continue;
             var acc = new MeshAcc();
             var col = SurfaceColour(surf);
-            Ribbon(acc, pts, w, w, SurfaceLift(surf), _ => col, false);
+            if (surf == "dirt" && _wear != null) TrailRibbon(acc, pts, w, col, _wear);
+            else Ribbon(acc, pts, w, w, SurfaceLift(surf), _ => col, false);
             AddMesh(acc, "Road_" + id, _roadMat, node, true);
             Verge(verge, pts, w, false);
             RoadCount++;
+            _postRoads.Add((pts, w, groups.GetValueOrDefault(id, "")));
             if (surf == "asphalt" && pts.Count > 14 && w[0] >= 2.5f) RoadPaint(paint, pts, w, sById[id], onCourse.GetValueOrDefault(id));
         }
         AddMesh(paint, "RoadPaint", _paintMat, node, false);
@@ -770,21 +776,11 @@ public partial class ValeWorld : Node3D
         float len = (float)(double)g["length_m"], dep = (float)(double)g["depth_m"], hgt = (float)(double)g["height_m"];
         float floor = (float)(double)g["floor_z_m"];
         Vector2 ds = V2(g["door_side_xy"]), door = V2(g["door_centre_xy"]);
-        // Building: long axis along yaw. Godot box: local −Z = ISO heading (yaw), so length goes on Z.
-        var wall = new StandardMaterial3D { AlbedoColor = new Color(0.62f, 0.64f, 0.66f), Roughness = 0.8f };
-        var bld = new MeshInstance3D { Name = "Workshop", Mesh = new BoxMesh { Size = new Vector3(dep, hgt + 3f, len) }, MaterialOverride = wall };
-        bld.Position = G(c.X, c.Y, floor + (hgt + 3f) / 2 - 3f);
-        bld.Rotation = new Vector3(0, yaw, 0);
-        node.AddChild(bld);
+        node.AddChild(BuildWorkshop(c, yaw, len, dep, hgt, floor, ds, door));
         Obstacles.AddBoxIso(c.X, c.Y, yaw, len / 2, dep / 2);
-        // Door (dark panel) on the door side
         float dyaw = Mathf.Atan2(ds.Y, ds.X);
-        var dm = new MeshInstance3D { Name = "Door", Mesh = new BoxMesh { Size = new Vector3(9f, 5.5f, 0.3f) }, MaterialOverride = new StandardMaterial3D { AlbedoColor = new Color(0.12f, 0.13f, 0.15f) } };
-        dm.Position = G(door.X + ds.X * 0.1f, door.Y + ds.Y * 0.1f, floor + 2.75f);
-        dm.Rotation = new Vector3(0, dyaw, 0);
-        node.AddChild(dm);
-        var lab = new Label3D { Text = "VALE WORKSHOP", PixelSize = 0.03f, FontSize = 96, OutlineSize = 12, Modulate = new Color(0.95f, 0.95f, 0.95f) };
-        lab.Position = G(door.X + ds.X * 0.4f, door.Y + ds.Y * 0.4f, floor + 7f);
+        var lab = new Label3D { Text = "VALE WORKSHOP", PixelSize = 0.03f, FontSize = 96, OutlineSize = 0, Modulate = new Color(0.95f, 0.95f, 0.95f), DoubleSided = false };
+        lab.Position = G(door.X + ds.X * 0.24f, door.Y + ds.Y * 0.24f, floor + 7.3f);
         lab.Rotation = new Vector3(0, dyaw + Mathf.Pi, 0);
         node.AddChild(lab);
         // Apron (concrete) and the marked bay
@@ -829,44 +825,6 @@ public partial class ValeWorld : Node3D
         acc.Grid(v, n, cc, nd, nl);
     }
 
-    private void BuildBuildings()
-    {
-        var node = new Node3D { Name = "Sheds" };
-        AddChild(node);
-        // Industrial sheds: cladding colour from a small palette, dark plinth, low-pitch roof with a slight overhang.
-        Color[] cladding = { new(0.55f, 0.57f, 0.55f), new(0.62f, 0.6f, 0.55f), new(0.42f, 0.5f, 0.55f), new(0.6f, 0.62f, 0.64f), new(0.5f, 0.45f, 0.4f) };
-        var mats = Array.ConvertAll(cladding, c => new StandardMaterial3D { AlbedoColor = c, Roughness = 0.85f });
-        var roofMat = new StandardMaterial3D { AlbedoColor = new Color(0.27f, 0.29f, 0.31f), Roughness = 0.7f, MetallicSpecular = 0.3f };
-        var plinthMat = new StandardMaterial3D { AlbedoColor = new Color(0.33f, 0.33f, 0.32f), Roughness = 0.95f };
-        int bi = 0;
-        foreach (Godot.Collections.Dictionary b in _world["buildings"].AsGodotArray())
-        {
-            var mat = mats[bi++ % mats.Length];
-            Vector2 c = V2(b["centre_xy"]);
-            float yaw = (float)(double)b["yaw_rad"], l = (float)(double)b["length_m"], w = (float)(double)b["width_m"];
-            Vector2 u = new(Mathf.Cos(yaw), Mathf.Sin(yaw)), v = new(-u.Y, u.X);
-            float lo = float.MaxValue, hi = float.MinValue;
-            foreach (var p in new[] { c + u * l / 2 + v * w / 2, c + u * l / 2 - v * w / 2, c - u * l / 2 + v * w / 2, c - u * l / 2 - v * w / 2, c })
-            { float h = H(p.X, p.Y); lo = Math.Min(lo, h); hi = Math.Max(hi, h); }
-            float height = 6f + (hi - lo) + 1f;
-            var mi = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(w, height, l) }, MaterialOverride = mat };
-            mi.Position = G(c.X, c.Y, lo - 1f + height / 2);
-            mi.Rotation = new Vector3(0, yaw, 0);
-            node.AddChild(mi);
-            var plinth = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(w + 0.1f, 1.0f + (hi - lo), l + 0.1f) }, MaterialOverride = plinthMat };
-            plinth.Position = G(c.X, c.Y, lo - 1f + (1.0f + hi - lo) / 2 + 0.6f);
-            plinth.Rotation = mi.Rotation;
-            node.AddChild(plinth);
-            float pitch = Math.Min(2.5f, 0.12f * w);
-            var roof = new MeshInstance3D { Mesh = new PrismMesh { Size = new Vector3(w + 0.8f, pitch, l + 0.8f) }, MaterialOverride = roofMat };
-            roof.Position = G(c.X, c.Y, lo - 1f + height + pitch / 2);
-            roof.Rotation = mi.Rotation;
-            node.AddChild(roof);
-            TriangleCount += 12 + 12 + 8;
-            Obstacles.AddBoxIso(c.X, c.Y, yaw, l / 2, w / 2);
-        }
-    }
-
     private void BuildSigns()
     {
         var node = new Node3D { Name = "Signs" };
@@ -879,6 +837,7 @@ public partial class ValeWorld : Node3D
             var post = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.15f, 2.6f, 0.15f) }, MaterialOverride = postMat };
             post.Position = G(p.X, p.Y, h + 1.3f);
             node.AddChild(post);
+            Obstacles.AddCircleIso(p.X, p.Y, 0.1);
             var lab = new Label3D { Text = (string)s["text"], Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, PixelSize = 0.007f, FontSize = 72, OutlineSize = 14,
                 Modulate = new Color(1, 1, 1), VisibilityRangeEnd = 160f };
             lab.Position = G(p.X, p.Y, h + 3.0f);
@@ -910,6 +869,7 @@ public partial class ValeWorld : Node3D
             var n = new Node3D { Position = G(p.X, p.Y, H(p.X, p.Y)), Rotation = new Vector3(0, Mathf.Atan2(-d.X, -d.Z), 0) };
             n.AddChild(new MeshInstance3D { Mesh = postMesh, MaterialOverride = post, Position = new Vector3(0, 1.2f, -0.06f), VisibilityRangeEnd = 400f });
             node.AddChild(n);
+            Obstacles.AddCircleIso(p.X, p.Y, 0.06);
             return n;
         }
         void Part(Node3D n, Mesh m, Material mat, Vector3 at, Vector3 rot) =>
@@ -1016,7 +976,7 @@ public partial class ValeWorld : Node3D
         AddMesh(paint, "CarParkBays", _paintMat, node, false);
 
         var steel = new StandardMaterial3D { AlbedoColor = new Color(0.42f, 0.44f, 0.46f), Roughness = 0.6f };
-        var lamp = new StandardMaterial3D { AlbedoColor = new Color(0.95f, 0.94f, 0.88f), Roughness = 0.4f };
+        var lamp = LampMaterial();
         foreach (float a in new[] { -hl + 1.0f, hl - 1.0f })
             foreach (float d in new[] { -hd + 1.0f, 0f, hd - 1.0f })
             {
@@ -1025,7 +985,9 @@ public partial class ValeWorld : Node3D
                 node.AddChild(new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.07f, BottomRadius = 0.11f, Height = 7f, RadialSegments = 8 }, MaterialOverride = steel, Position = G(p.X, p.Y, h + 3.5f) });
                 node.AddChild(new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.45f, 0.12f, 0.9f) }, MaterialOverride = lamp, Position = G(p.X, p.Y, h + 7f) });
                 Obstacles.AddCircleIso(p.X, p.Y, 0.12);
+                Lamp(p, h + 6.9f, 26f);
             }
+        ParkDetail(node, c, yaw, hl, hd);
         var sp = (Godot.Collections.Dictionary)cp["spawn"];
         _parkXy = V2(sp["xy"]); _parkYaw = (float)(double)sp["yaw_rad"]; _hasPark = true;
     }

@@ -24,6 +24,7 @@ func build() -> void:
 			_card(row, String(LINES[m.id]), "", String(m.title), String(m.desc), "Drive here", String(m.id))
 	var cond := Ui.hbox(col, 40)
 	_weather = Conditions.rows(cond, _on_conditions)
+	Conditions.time_rows(Ui.hbox(col, 40))
 	Ui.spring(col)
 	var foot := Ui.hbox(col, 16)
 	foot.alignment = BoxContainer.ALIGNMENT_BEGIN

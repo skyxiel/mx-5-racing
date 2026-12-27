@@ -1,7 +1,7 @@
 class_name RallyDressing
 extends Node3D
 ## What marks out the rally stage: start and finish arches, split boards, corner arrows, and tape
-## across the trails that are not part of it. Looks only: the car drives through all of it.
+## across the trails that are not part of it. The arch legs and board posts stop the car; the tape is only tape.
 
 const RANGE := 450.0           ## [m] visible from
 const YELLOW := Color(0.95, 0.76, 0.08)
@@ -11,12 +11,15 @@ const WHITE := Color(0.93, 0.93, 0.91)
 
 var _track: TrackGeometry
 var _sim: Node
+var _solid: RefCounted
+var solids := 0                 ## legs and posts the car can hit
 var _mats := {}
 var placed_boards := 0
 
 
-func build(track: TrackGeometry, sim: Node) -> void:
+func build(track: TrackGeometry, sim: Node, obstacles: RefCounted = null) -> void:
 	_track = track
+	_solid = obstacles
 	_sim = sim
 	name = "RallyDressing"
 	_arch(0.0, "START", Color(0.10, 0.45, 0.20))
@@ -89,6 +92,7 @@ func _arch(s: float, text: String, col: Color) -> void:
 	for side: float in [-1.0, 1.0]:
 		var foot := _ground(n.to_global(Vector3(side * half, 0, 0))).y - n.position.y
 		_box(n, Vector3(0.5, 4.6 - foot, 0.5), Vector3(side * half, (4.6 + foot) * 0.5, 0), col)
+		_stop(n, side * half, 0.28)
 	_box(n, Vector3(half * 2.0 + 0.5, 1.0, 0.5), Vector3(0, 4.4, 0), col)
 	_text(n, text, Vector3(0, 4.4, 0.27), 0.75, WHITE)
 
@@ -123,9 +127,18 @@ func _corner_board(s: float, right: bool, hairpin: bool) -> void:
 	placed_boards += 1
 
 
+## The car hits something round of this radius, x to the side of n.
+func _stop(n: Node3D, x: float, radius: float) -> void:
+	if _solid == null:
+		return
+	_solid.AddCircle(n.to_global(Vector3(x, 0, -0.07)), radius)
+	solids += 1
+
+
 func _posts(n: Node3D) -> void:
 	for x: float in [-0.7, 0.7]:
 		_box(n, Vector3(0.08, 1.9, 0.08), Vector3(x, 0.75, -0.07), WHITE)
+		_stop(n, x, 0.05)
 
 
 ## A place beside sample i on grass, on the side `out` points to, clear of every part of the stage.

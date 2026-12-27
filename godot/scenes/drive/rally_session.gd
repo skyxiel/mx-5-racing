@@ -31,7 +31,7 @@ func _ready() -> void:
 	drive.hud.run_word = "Stage"
 	var dressing := RallyDressing.new()
 	add_child(dressing)
-	dressing.build(drive.track, drive.sim)
+	dressing.build(drive.track, drive.sim, drive.vale.Obstacles if drive.vale != null else null)
 
 
 ## To the start line, then the countdown.

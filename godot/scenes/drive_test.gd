@@ -46,6 +46,7 @@ const ObstacleFieldScript := preload("res://godot/scripts/track/ObstacleField.cs
 const PAD_KEY := KEY_T                               ## self-test: the default test-pad key
 const TerrainBuilderScript := preload("res://godot/scripts/track/TerrainBuilder.cs")
 const SimAdapter := preload("res://godot/scripts/SimVehicleAdapter.cs")
+const WheelEffectsScript := preload("res://godot/scripts/effects/WheelEffects.cs")
 const CarAudioScript := preload("res://godot/scripts/audio/CarAudio.cs")
 const CarScene := preload("res://godot/assets/car/mx5_car.tscn")
 const SIM_BANNER := "SIM PHYSICS stage 1 - road height from the track file, one grip level, %d TEST VALUES in use (not validated)"
@@ -81,6 +82,9 @@ var alpha := 0.0
 var _pending_shift := 0
 var _selftest := false
 var weather: DriveWeather = null     ## null in the self-test: dry, no temperature effects
+var day: DayCycle = null              ## null in the self-test: the plain daytime picture
+var lights: CarLights = null          ## headlights, null in the self-test
+var effects: Node3D = null            ## WheelEffects: dust, spray, smoke and tyre marks
 var sound: Node = null                ## CarAudio when use_sim_physics
 var sim: Node = null                  ## SimVehicleAdapter when use_sim_physics
 var _controls := VehicleControls.new()
@@ -166,6 +170,8 @@ func _setup() -> void:
 				pick = a.trim_prefix("--weather=")
 		weather = DriveWeather.new(self, pick)
 		add_child(weather)
+		day = _pick_time()
+		add_child(day)
 	if use_sim_physics:
 		builder.add_sim()
 	if sim != null and vale != null:
@@ -207,7 +213,17 @@ func _setup() -> void:
 	hud.set_camera_name(rig.active_camera_name())
 	if weather != null:
 		weather.show_it($WorldEnvironment as WorldEnvironment, $Sun as DirectionalLight3D)
+	if sim != null:
+		effects = WheelEffectsScript.new()
+		effects.Sim = sim
+		effects.Wet = float(Conditions.row(weather.id).wetness) if weather != null else 0.0
+		add_child(effects)
 	await builder.add_scenery()
+	if day != null:
+		day.start($WorldEnvironment as WorldEnvironment, $Sun as DirectionalLight3D)
+		lights = CarLights.new(car_visual as Mx5Car)
+		lights.mode = String(Game.settings.get_value("conditions", "headlights"))
+		car_visual.add_child(lights)
 	_progress(0.92, "Minimap")
 	display._setup_minimap()
 	Game.settings.apply_scene(get_tree())
@@ -255,6 +271,21 @@ func _physics_process(delta: float) -> void:
 		garage._garage_stop_check(delta)
 
 
+## Time of day from the settings, or --time= and --pass= (developer options). The speed test always runs by day.
+func _pick_time() -> DayCycle:
+	var t := Conditions.pick("time", Conditions.TIMES)
+	var p := Conditions.pick("time_pass", Conditions.PASSING)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--time="):
+			t = a.trim_prefix("--time=")
+		elif a.begins_with("--pass="):
+			p = a.trim_prefix("--pass=")
+	if Game.speed_test_waiting():
+		t = "day"
+		p = "off"
+	return DayCycle.new(self, t, p)
+
+
 ## The tyres' names are garage data; the sim's own car description does not carry them.
 func weather_tyres() -> void:
 	var parts: Dictionary = Game.car_look().get("parts", {})
@@ -294,6 +325,12 @@ func _process(delta: float) -> void:
 				run_command(cmd)
 		_menu_was_open = menu
 		rig.look(mapper.command_held(&"look_left"), mapper.command_held(&"look_right"), mapper.command_held(&"look_back"))
+	if day != null:
+		if not paused:
+			day.step(delta)
+		lights.update(day.dark, weather.id == "rain")
+	if effects != null and not paused:
+		effects.Step(delta)
 	if ffb != null:
 		hud.apply_ffb(ffb.GetHistory(), ffb.GetRequestedHistory(), ffb.MaxOutput, ffb.ClipFraction(), display._ffb_text())
 	if use_sim_physics:
@@ -381,6 +418,9 @@ func run_command(cmd: StringName) -> void:
 		&"look_minimap_zoom":
 			display._minimap_far = not display._minimap_far
 			display._setup_minimap()
+		&"headlights":
+			if lights != null:
+				lights.toggle()
 		&"next_profile":
 			mapper.cycle_profile()
 			display._show_controls_hint()

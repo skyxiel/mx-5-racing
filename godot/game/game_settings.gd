@@ -24,12 +24,14 @@ const DEFAULT_KEYS := {
 	"screenshot": KEY_F10,
 	"debug_overlay": KEY_F12,
 	"look_minimap_zoom": KEY_M,
+	"headlights": KEY_L,
 }
 const KEY_TITLES := {
 	"pause": "Pause menu", "pause_alt": "Pause (second key)", "camera_next": "Next camera",
 	"reset_car": "Reset car to the road", "restart_lap": "Restart lap", "garage": "Garage",
 	"ffb_settings": "Force-feedback panel", "test_pad": "Test pad / time-trial start",
 	"screenshot": "Screenshot", "debug_overlay": "Debug overlay", "look_minimap_zoom": "Minimap zoom",
+	"headlights": "Headlights",
 }
 
 const HUD_ITEMS := [
@@ -47,7 +49,7 @@ const DEFAULTS := {
 	"minimap_rotate": true,
 	"graphics": {"window_mode": "windowed", "resolution": "1600x900", "vsync": "on", "aa": "fxaa",
 		"shadows": "medium", "render_scale": 1.0, "fps_cap": 0, "scenery": true, "foliage": "high"},
-	"conditions": {"weather": "dry", "tyre_temp": "warm"},
+	"conditions": {"weather": "dry", "tyre_temp": "warm", "time": "day", "time_pass": "off", "headlights": "auto"},
 	"sound": {"master": 0.8, "engine": 1.0, "tyres": 1.0, "wind": 1.0},
 	"gameplay": {"auto_pause": true, "ghost": true},
 	"ui": {"reduce_motion": false},

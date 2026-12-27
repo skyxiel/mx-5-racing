@@ -242,6 +242,11 @@ func start_speed_test(short := false, quit_after := false) -> void:
 	_speed_test = {"short": short, "quit": quit_after}
 
 
+## True while a speed test has been asked for and the map is still loading.
+func speed_test_waiting() -> bool:
+	return not _speed_test.is_empty()
+
+
 func _map_card(map: String) -> Dictionary:
 	for m: Dictionary in MAPS:
 		if m.id == map:

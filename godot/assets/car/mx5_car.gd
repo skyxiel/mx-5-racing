@@ -69,6 +69,9 @@ var _corner_base: Array[Vector3] = []
 var _cockpit: RefCounted                     ## car_cockpit.gd: wheel and instruments
 var _end_sections := {}                      ## cached outlines for _end_z
 var _tail_mat: StandardMaterial3D
+var _tail_base := 0.6
+var _head_mat: StandardMaterial3D
+var _head_idle := 0.0
 var _mats := {}
 var _extras: Node3D                          ## cage, roof, splitter ... (CarBodyParts) and race numbers
 var _wheel_nodes: Array[Node] = []           ## wheel and caliper meshes, rebuilt with the wheel style
@@ -189,7 +192,13 @@ func apply_state(s: VehicleState) -> void:
 
 ## Brake lights from the brake input (0..1).
 func set_brake(b: float) -> void:
-	_tail_mat.emission_energy_multiplier = 0.6 + 3.0 * clampf(b * 4.0, 0.0, 1.0)
+	_tail_mat.emission_energy_multiplier = _tail_base + 3.0 * clampf(b * 4.0, 0.0, 1.0)
+
+
+## Headlamps lit or not; the tail lamps glow with them.
+func set_lamps(on: bool) -> void:
+	_tail_base = 1.5 if on else 0.6
+	_head_mat.emission_energy_multiplier = 5.0 if on else _head_idle
 
 
 func wheel_centre_global(i: int) -> Vector3:
@@ -257,6 +266,8 @@ func _make_materials() -> void:
 	head.emission = Color(0.85, 0.9, 1.0)
 	head.emission_energy_multiplier = 1.5
 	_mats[&"head"] = head
+	_head_mat = head
+	_head_idle = head.emission_energy_multiplier
 	_tail_mat = _mat(Color(0.5, 0.02, 0.02), 0.2)
 	_tail_mat.emission_enabled = true
 	_tail_mat.emission = Color(1.0, 0.05, 0.03)

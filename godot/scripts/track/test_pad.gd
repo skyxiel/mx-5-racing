@@ -57,6 +57,11 @@ func _ready() -> void:
 	add_child(label)
 
 
+## The tarmac in world x and z, for the physics.
+func area() -> Rect2:
+	return Rect2(pad_centre.x - pad_size.x * 0.5, pad_centre.z - pad_size.y * 0.5, pad_size.x, pad_size.y)
+
+
 ## True if `p` is on the pad's asphalt.
 func contains(p: Vector3) -> bool:
 	return absf(p.x - pad_centre.x) <= pad_size.x * 0.5 and absf(p.z - pad_centre.z) <= pad_size.y * 0.5

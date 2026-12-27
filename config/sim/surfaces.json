@@ -5,6 +5,19 @@
     "value": 0.3, "unit": "m", "status": "ASSUMED",
     "basis": "Width over which two surfaces are blended at a boundary (smoothstep). About the contact patch length (~0.15 m) plus margin: a tyre straddling the edge is partly on each surface. Keeps tyre forces continuous."
   },
+  "trail_wear": {
+    "note": "Ruts and patchy grip on the dirt trails (PHYSICS_MODEL 4.6.7, TrailWear.cs). No measurement of any trail was found: every number is ASSUMED, chosen so the average grip stays close to the plain dirt value. Acts on the dirt share of a contact only.",
+    "surface": "dirt",
+    "grip_variation": { "value": 0.10, "unit": "-", "status": "ASSUMED", "ref": "RR-241", "basis": "Largest change of peak grip between good and bad patches, either way. Wong gives one value for a dry earth road (0.68), no spread." },
+    "patch_length_min": { "value": 12.0, "unit": "m", "status": "ASSUMED", "ref": "RR-241", "basis": "Shortest patch wave: long enough to feel as a change, not as noise." },
+    "patch_length_max": { "value": 60.0, "unit": "m", "status": "ASSUMED", "ref": "RR-241", "basis": "Longest patch wave." },
+    "rut_depth": { "value": 0.025, "unit": "m", "status": "ASSUMED", "ref": "RR-241", "basis": "Deepest rut. Shallow: the trails are used by cars and are hard-packed." },
+    "rut_offset": { "value": 0.75, "unit": "m", "status": "ASSUMED", "ref": "RR-241", "basis": "Centre line to rut: half a typical car track width of 1.5 m." },
+    "rut_sigma": { "value": 0.16, "unit": "m", "status": "ASSUMED", "ref": "RR-241", "basis": "Rut about 0.4 m wide, two tyre widths." },
+    "packed_grip": { "value": 0.05, "unit": "-", "status": "ASSUMED", "ref": "RR-241", "basis": "Extra grip at the bottom of a rut, swept and packed." },
+    "loose_grip": { "value": 0.03, "unit": "-", "status": "ASSUMED", "ref": "RR-241", "basis": "Lost grip away from the ruts, where loose material lies." },
+    "end_fade": { "value": 8.0, "unit": "m", "status": "ASSUMED", "ref": "RR-241", "basis": "Ruts fade out over this length where trails meet." }
+  },
   "surfaces": [
     {
       "name": "asphalt",

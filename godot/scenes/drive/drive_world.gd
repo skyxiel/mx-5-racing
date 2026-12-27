@@ -61,6 +61,8 @@ func add_sim() -> void:
 		drive.sim = null
 		drive.use_sim_physics = false
 		return
+	if drive.pad.visible:
+		drive.sim.PadArea = drive.pad.area()
 	if drive.weather != null:
 		drive.weather.to_sim()
 	if drive.vale != null and not drive.sim.UseHeightfield(drive.vale.GroundJson):

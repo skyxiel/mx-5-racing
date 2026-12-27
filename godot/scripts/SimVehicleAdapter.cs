@@ -212,7 +212,9 @@ public partial class SimVehicleAdapter : Node
             var warnings = new System.Collections.Generic.List<string>();
             var grid = Mx5.Sim.Surface.GridSurfaceProvider.Load(map, table, warnings);
             foreach (var w in warnings) GD.PushWarning("surface map: " + w);
-            return new Mx5.Sim.Surface.SurfaceLayer(table, grid);
+            var layer = new Mx5.Sim.Surface.SurfaceLayer(table, grid) { Wear = LoadTrailWear(groundJson) };
+            layer.ValidateWear(Vehicle.Tyre);
+            return layer;
         }
         catch (Exception e)
         {
@@ -220,6 +222,26 @@ public partial class SimVehicleAdapter : Node
             return null;
         }
     }
+
+    private static readonly System.Collections.Generic.Dictionary<string, Mx5.Sim.Surface.TrailWear?> WearCache = new();
+
+    /// <summary>Ruts and patchy grip of the map's dirt trails (ADR-054), from the same road file the trails are drawn from; null
+    /// when the map has none. Shared with the map builder, so the ruts you see are the ruts you drive in.</summary>
+    public static Mx5.Sim.Surface.TrailWear? LoadTrailWear(string groundJson)
+    {
+        string g = DataPaths.At(groundJson).Replace('\\', '/');
+        string roads = g.EndsWith("_ground.json") ? g[..^"_ground.json".Length].Replace("/track/terrain/", "/track/geometry/") + "_roads.csv" : "";
+        if (roads == "" || !System.IO.File.Exists(roads)) return null;
+        lock (WearCache)
+        {
+            if (!WearCache.TryGetValue(roads, out var w))
+                WearCache[roads] = w = Mx5.Sim.Surface.TrailWear.FromRoads(roads, Mx5.Sim.Surface.TrailWearParams.LoadDefault(DataPaths.Root));
+            return w;
+        }
+    }
+
+    /// <summary>Tarmac area beside a single-road track (the mini map's test pad), Godot x and z; empty = none. Set before UseRoad.</summary>
+    public Rect2 PadArea { get; set; }
 
     // >>> weather and tyre condition (ADR-053, PHYSICS_MODEL §7.17)
     double _wetness, _airC = 20;
@@ -306,7 +328,10 @@ public partial class SimVehicleAdapter : Node
                     }
                 }
             }
-            var verge = new Mx5.Sim.Surface.UniformSurfaceProvider(table.IndexOf("grass"));
+            Mx5.Sim.Surface.ISurfaceProvider verge = new Mx5.Sim.Surface.UniformSurfaceProvider(table.IndexOf("grass"));
+            if (PadArea.HasArea())   // ISO x = -z, y = -x
+                verge = new Mx5.Sim.Surface.RectangleSurfaceProvider(-PadArea.End.Y, -PadArea.End.X, -PadArea.Position.Y, -PadArea.Position.X,
+                    table.IndexOf("asphalt"), verge, table.TransitionWidthM);
             return new Mx5.Sim.Surface.SurfaceLayer(table,
                 new Mx5.Sim.Surface.RoadSurfaceProvider(road, verge, table.TransitionWidthM, segs));
         }
@@ -342,6 +367,18 @@ public partial class SimVehicleAdapter : Node
 
     /// <summary>Per wheel: the surface's friction scale on the asphalt reference (1 on asphalt or without a layer).</summary>
     public double[] WheelMuScale() => (double[])Vehicle.Diag.SurfaceMuScale.Clone();
+
+    /// <summary>Ground direction (up) under each wheel in the last substep (Godot frame).</summary>
+    public Vector3[] GroundNormals()
+    {
+        var o = new Vector3[4];
+        for (int i = 0; i < 4; i++)
+        {
+            var n = IsoToGodot(Vehicle.Diag.GroundNormal[i]);
+            o[i] = n.LengthSquared() > 0.5f ? n.Normalized() : Vector3.Up;
+        }
+        return o;
+    }
 
     /// <summary>Contact points used by the sim in the last substep (Godot frame): corner position with the sim's road height.</summary>
     public Vector3[] WheelContacts()
