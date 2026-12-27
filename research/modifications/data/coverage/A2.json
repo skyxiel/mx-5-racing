@@ -1,0 +1,292 @@
+{
+ "coverage": [
+  {
+   "topic": "compression_ratio",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "compression_ratio",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "compression_ratio",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "compression_ratio",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "pistons",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "pistons",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "pistons",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "pistons",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "connecting_rods",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "connecting_rods",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "connecting_rods",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "connecting_rods",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "crankshafts",
+   "generation": "NA",
+   "status": "none_found",
+   "note": "Searched: billet, lightweight, Winberg, Marine, Maruha, Supermiata BP crank and stock crank mass. No separate crank with a mass or price; the Maruha 89 mm crank is filed with its stroker kit (ENG-195)."
+  },
+  {
+   "topic": "crankshafts",
+   "generation": "NB",
+   "status": "none_found",
+   "note": "Same search as for the NA: only the crank in the Maruha kit (ENG-195). 949 Racing advises a billet crank for sustained 8500 rpm or 350 whp (ENG-190) but no product page was found."
+  },
+  {
+   "topic": "crankshafts",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "crankshafts",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "Searched: billet, stroker and balanced crank for the SkyActiv 2.0. Only NC and NA/NB parts appeared."
+  },
+  {
+   "topic": "engine_balancing",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Torsional dampers only; no mass-balancing service with MX-5 data."
+  },
+  {
+   "topic": "engine_balancing",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Torsional dampers only; no mass-balancing service with MX-5 data."
+  },
+  {
+   "topic": "engine_balancing",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Torsional damper only; no mass-balancing service with MX-5 data."
+  },
+  {
+   "topic": "engine_balancing",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "Searched: damper and balanced rotating assembly for the SkyActiv 2.0. Only lightweight pulleys. UK balancing services exist, none with MX-5 data."
+  },
+  {
+   "topic": "ecu_tuning",
+   "generation": "NA",
+   "status": "none_found",
+   "note": "Searched: ROM, chip and reflash for the 1.6 and 1.8. No product with figures; the usual route is a plug-in ECU (ENG-184, ENG-187)."
+  },
+  {
+   "topic": "ecu_tuning",
+   "generation": "NB",
+   "status": "none_found",
+   "note": "Searched: ROM, chip and reflash for the NB. No product with figures; the usual route is a plug-in ECU (ENG-185 to ENG-188)."
+  },
+  {
+   "topic": "ecu_tuning",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "ecu_tuning",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "engine_management",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "engine_management",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "engine_management",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "engine_management",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "Searched: standalone and plug-in ECU for the ND. Only flash tools for the factory ECU (EcuTek, VersaTuner); BBR's ND2 Stage Two adds an extra ECU for port injection (ENG-133)."
+  },
+  {
+   "topic": "rpm_limit",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Workshop guidance for the 1.8 only; no sourced limit for the 1.6."
+  },
+  {
+   "topic": "rpm_limit",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "rpm_limit",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "rpm_limit",
+   "generation": "ND",
+   "status": "entries",
+   "note": "ND2 only. The ND1 limiter is in the Super 200 cam package (fragment A1)."
+  },
+  {
+   "topic": "displacement_increase",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "displacement_increase",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Maruha 2.1; the 84 mm pistons of ENG-151 also give 1884 cc."
+  },
+  {
+   "topic": "displacement_increase",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "displacement_increase",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "Searched: SkyActiv 2.5 swap, stroker, big bore for the ND. Only V8 and EcoBoost swaps appeared, not a larger Mazda engine."
+  },
+  {
+   "topic": "turbochargers",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "turbochargers",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "turbochargers",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "turbochargers",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept. A search on 2026-12-26 also showed a BBR ND2 Stage 2 Turbo page (bbrgti.com): not read, no entry yet."
+  },
+  {
+   "topic": "superchargers",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "superchargers",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "superchargers",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "superchargers",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "intercoolers",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "intercoolers",
+   "generation": "NB",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "intercoolers",
+   "generation": "NC",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  },
+  {
+   "topic": "intercoolers",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Searched by product, maker and generation; the best documented products were kept."
+  }
+ ]
+}

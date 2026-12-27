@@ -16,7 +16,7 @@ Read these first, in this order: `CLAUDE.md` (technical notes and traps), `docs/
 
 ## About me
 
-I am Charlie, a Level 3 aeronautical engineering student applying for engineering degree apprenticeships. This is my portfolio project, so it must be good engineering that I understand and can explain in an interview. I can do small bits of modelling, test drives and experiments. You do most of the building.
+This is my portfolio project, so it must be good engineering that I understand and can explain. I can do small bits of modelling, test drives and experiments. You do most of the building.
 
 ## What finished looks like
 

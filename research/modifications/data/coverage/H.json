@@ -1,0 +1,268 @@
+{
+ "coverage": [
+  {
+   "topic": "aluminium_radiators",
+   "generation": "NA",
+   "status": "entries",
+   "note": "4 entries"
+  },
+  {
+   "topic": "aluminium_radiators",
+   "generation": "NB",
+   "status": "entries",
+   "note": "4 entries"
+  },
+  {
+   "topic": "aluminium_radiators",
+   "generation": "NC",
+   "status": "entries",
+   "note": "3 entries"
+  },
+  {
+   "topic": "aluminium_radiators",
+   "generation": "ND",
+   "status": "entries",
+   "note": "3 entries"
+  },
+  {
+   "topic": "cooling_fans",
+   "generation": "NA",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "cooling_fans",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "cooling_fans",
+   "generation": "NC",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "cooling_fans",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "searched twice (Mishimoto, Spal, Flyin' Miata ND cooling collection read): kits exist for NA, NB, NC only; no ND fan product with data"
+  },
+  {
+   "topic": "thermostats",
+   "generation": "NA",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "thermostats",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "thermostats",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "thermostats",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "searched Mishimoto, Moss, FM, MX5Parts: only stock-type replacements (retailers list 88 C). No low-temperature ND thermostat found; the 86.5-89.5 C in a mirrored Mazda3 SKYACTIV-G manual is not an ND source"
+  },
+  {
+   "topic": "oil_coolers",
+   "generation": "NA",
+   "status": "entries",
+   "note": "3 entries"
+  },
+  {
+   "topic": "oil_coolers",
+   "generation": "NB",
+   "status": "entries",
+   "note": "4 entries"
+  },
+  {
+   "topic": "oil_coolers",
+   "generation": "NC",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "oil_coolers",
+   "generation": "ND",
+   "status": "entries",
+   "note": "4 entries"
+  },
+  {
+   "topic": "baffled_sumps",
+   "generation": "NA",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "baffled_sumps",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "baffled_sumps",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "baffled_sumps",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "searched \"ND oil pan baffle\", Racing Beat, FM: NC and NA/NB products only"
+  },
+  {
+   "topic": "larger_sumps",
+   "generation": "NA",
+   "status": "none_found",
+   "note": "searched Moroso, Canton, Kevko, Track Dog: no wet sump of larger capacity for the B6/BP found"
+  },
+  {
+   "topic": "larger_sumps",
+   "generation": "NB",
+   "status": "none_found",
+   "note": "searched Moroso, Canton, Kevko, Track Dog: no wet sump of larger capacity for the BP found"
+  },
+  {
+   "topic": "larger_sumps",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "larger_sumps",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "searched \"ND deep sump\": none found; the Moroso pan is NC only"
+  },
+  {
+   "topic": "oil_catch_cans",
+   "generation": "NA",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "oil_catch_cans",
+   "generation": "NB",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "oil_catch_cans",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "oil_catch_cans",
+   "generation": "ND",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "coolant_hoses",
+   "generation": "NA",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "coolant_hoses",
+   "generation": "NB",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "coolant_hoses",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "coolant_hoses",
+   "generation": "ND",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "transmission_coolers",
+   "generation": "NA",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "transmission_coolers",
+   "generation": "NB",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "transmission_coolers",
+   "generation": "NC",
+   "status": "none_found",
+   "note": "searched \"NC transmission cooler\", Spec MX-5, Mazda Motorsports: no kit for the NC manual gearbox; only a bracket for automatics"
+  },
+  {
+   "topic": "transmission_coolers",
+   "generation": "ND",
+   "status": "entries",
+   "note": "2 entries"
+  },
+  {
+   "topic": "differential_coolers",
+   "generation": "NA",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "differential_coolers",
+   "generation": "NB",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "differential_coolers",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "differential_coolers",
+   "generation": "ND",
+   "status": "entries",
+   "note": "1 entries"
+  },
+  {
+   "topic": "coolant_reroute",
+   "generation": "NA",
+   "status": "entries",
+   "note": "4 entries"
+  },
+  {
+   "topic": "coolant_reroute",
+   "generation": "NB",
+   "status": "entries",
+   "note": "3 entries"
+  },
+  {
+   "topic": "coolant_reroute",
+   "generation": "NC",
+   "status": "none_found",
+   "note": "the kits are for the B-series engine (NA/NB); no NC product seen in any search"
+  },
+  {
+   "topic": "coolant_reroute",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "the kits are for the B-series engine (NA/NB); no ND product seen in any search"
+  }
+ ]
+}

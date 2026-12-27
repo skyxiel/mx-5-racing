@@ -1,0 +1,69 @@
+{
+  "schema": "mx5-component/2",
+  "id": "clutch.fm_nd",
+  "name": "Flyin' Miata clutch and flywheel (340 lb-ft)",
+  "description": "Stronger clutch with the matching flywheel it needs.",
+  "category": "clutch",
+  "slot": "clutch",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "clutch_v1"
+  ],
+  "effects": [
+    {
+      "key": "transmission.clutch_torque_capacity",
+      "op": "set",
+      "value": 340,
+      "range": [
+        340,
+        350
+      ],
+      "unit": "lbf*ft",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-204",
+      "confidence": "medium",
+      "notes": "Maker: '340 lb-ft of torque at the crank'. An older post of theirs says up to 350."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 569.0,
+    "currency": "USD",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-204"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": "Does not work with the standard flywheel. The maker's own flywheel is part of this item; its price is not included."
+  },
+  "performance_implications": {
+    "text": "Holds more engine torque without slipping. No gain on a standard engine.",
+    "affects": [
+      "Drivetrain.ClutchCapacityNm"
+    ],
+    "direction": {
+      "*": {
+        "clutch_capacity": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "The flywheel's inertia is not published, so the engine revs no differently here. BBR warns that the ND gearbox does not survive much more torque: gearbox strength is not modelled.",
+  "metadata": {
+    "research_id": "DRV-009"
+  }
+}

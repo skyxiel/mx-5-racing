@@ -1,0 +1,108 @@
+{
+  "schema": "mx5-component/2",
+  "id": "suspension.koni_gts",
+  "name": "Koni GTS coilovers 350 / 175 lb/in",
+  "description": "Height-adjustable springs and dampers from Koni, stiffer than the standard car.",
+  "category": "suspension",
+  "slot": "springs",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "ride_height_v1"
+  ],
+  "effects": [
+    {
+      "key": "suspension.spring_rate_front",
+      "op": "set",
+      "value": 350,
+      "range": [
+        350,
+        350
+      ],
+      "unit": "lbf/in",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-194",
+      "confidence": "medium",
+      "notes": "Seller's page, opened. Stock damper coefficient c kept (ADR-033 item 3)."
+    },
+    {
+      "key": "suspension.spring_rate_rear",
+      "op": "set",
+      "value": 175,
+      "range": [
+        175,
+        175
+      ],
+      "unit": "lbf/in",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-194",
+      "confidence": "medium",
+      "notes": "As front."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [
+    "coilover_height"
+  ],
+  "constraints": [],
+  "cost": {
+    "value": 1674.0,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-194"
+  },
+  "installation": {
+    "requires_alignment": true,
+    "labour_hours": null,
+    "notes": "Four-wheel alignment after fitting."
+  },
+  "performance_implications": {
+    "text": "Lower and stiffer: less roll and pitch, quicker response, a firmer ride.",
+    "affects": [
+      "Corners",
+      "CgHeightM"
+    ],
+    "direction": {
+      "*": {
+        "roll_stiffness": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Only the springs change. The kit's damper curve is not published, so the standard damping is kept and a stiff kit feels less controlled than the real one. Published range 20 to 55 mm front, 20 to 60 mm rear: fitted at the highest setting. Go lower on the Setup tab.",
+  "metadata": {
+    "research_id": "SUS-028"
+  },
+  "model_inputs": {
+    "ride_height_delta_front": {
+      "value": -20,
+      "unit": "mm",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-194",
+      "range": [
+        -55,
+        -20
+      ]
+    },
+    "ride_height_delta_rear": {
+      "value": -20,
+      "unit": "mm",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-194",
+      "range": [
+        -60,
+        -20
+      ]
+    }
+  }
+}

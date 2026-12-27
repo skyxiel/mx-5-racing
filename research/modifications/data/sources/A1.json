@@ -1,0 +1,1645 @@
+{
+ "sources": [
+  {
+   "id": "S-A1-001",
+   "title": "High Flow Air Intake Kit 94-97 Miata",
+   "publisher": "Racing Beat",
+   "type": 2,
+   "url": "https://www.racingbeat.com/Miata-1990-2005/Intake-Kits-Air-Filters/56501.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "our dyno tests have shown a 6 HP increase over the stock air filter assembly",
+    "This dyno test was conducted on a stock 1995 Miata (1.8 ltr.) upgraded with our High Flow Air Intake.",
+    "Price: $363.83"
+   ]
+  },
+  {
+   "id": "S-A1-002",
+   "title": "High Flow Air Intake Kit 99-05 Miata - Non-turbo",
+   "publisher": "Racing Beat",
+   "type": 2,
+   "url": "https://www.racingbeat.com/Miata-1990-2005/Intake-Kits-Air-Filters/56502.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "this intake increased horsepower from 110 to 116 on our dyno runs, with a slight improvement in mid-range torque",
+    "Price: $363.83"
+   ]
+  },
+  {
+   "id": "S-A1-003",
+   "title": "NB Randall Cowl Intake V2",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/randall-cowl-nb-v2",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "This results in a dyno-proven - with the hood closed! - 5 hp, as measured at the wheels.",
+    "Sorry, it doesn't fit with right-hand drive.",
+    "Fits all NBs with left-hand drive",
+    "It reuses the stock intake and air box for simplicity and economy",
+    "[meta og:price:amount] 125.00"
+   ]
+  },
+  {
+   "id": "S-A1-004",
+   "title": "Cold Air Intake 69-6000, Mazda Miata L4-1.8L",
+   "publisher": "K&N",
+   "type": 2,
+   "url": "https://www.knfilters.com/69-6000tp-performance-air-intake-system",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "estimated horsepower gain of 3.58 HP @ 6499 RPM",
+    "estimated torque gain of 2.9 lb-ft"
+   ]
+  },
+  {
+   "id": "S-A1-005",
+   "title": "AEM Cold Air Intake for 2010-2014 Mazda MX-5 Miata 2.0L",
+   "publisher": "AEM",
+   "type": 2,
+   "url": "https://www.aemintakes.com/blog/2010-2014-mazda-mx-5-miata-2-0l-can-improve-performance-with-aem-cold-air-intake-cai/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "estimated gain of 3 horsepower @ 6000",
+    "2010 - 2014 Mazda MX-5 Miata 2.0L Can Improve Performance with AEM Cold Air Intake (CAI)"
+   ]
+  },
+  {
+   "id": "S-A1-006",
+   "title": "Intake and Muffler Upgrades Breathe Life into the 2016 Mazda MX-5",
+   "publisher": "DSPORT Magazine",
+   "type": 4,
+   "url": "https://dsportmag.com/the-tech/intake-and-muffler-upgrades-breathe-life-into-the-2016-mazda-mx-5/",
+   "published": "2016",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "135.51 WHP @ 6,100 RPM",
+    "143.91 WHP @ 6,600 RPM",
+    "145.42 WHP @ 6,100 RPM",
+    "an 8.4 horsepower and 2.51 lb-ft torque increase over the factory setup",
+    "DSPORT's Dynojet 424xLC2 Linx Dynamometer to measure an output of 135.51 WHP and 134.16 lb-ft of torque at the rear wheels",
+    "peak gains of +14.44 WHP and +11.59 lb-ft at 6,500 RPM",
+    "peak output at 3,700 RPM"
+   ]
+  },
+  {
+   "id": "S-A1-007",
+   "title": "2016+ Mazda Miata Mx5 Cold Air Intake System",
+   "publisher": "CorkSport",
+   "type": 2,
+   "url": "https://corksport.com/2016-mazda-miata-mx5-cold-air-intake-system.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "3-4 WHP over the OEM intake with the stock tune",
+    "$304.63"
+   ]
+  },
+  {
+   "id": "S-A1-008",
+   "title": "2016+ Mazda Miata ND Intake, Part 4: Testing Results",
+   "publisher": "Mishimoto",
+   "type": 2,
+   "url": "https://www.mishimoto.com/engineering/2016/02/the-2016-mazda-miata-intake-part-3-testing-and-results",
+   "published": "2016-02-08",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": "RR-162",
+   "quotes": [
+    "some gains in the low end of the power band, but the upper end of the curve followed the stock intake system",
+    "the tune for the Miata intake produced negligible power gains"
+   ]
+  },
+  {
+   "id": "S-A1-009",
+   "title": "Momentum Cold Air Intake System by Takeda (2016+ MX-5)",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/2016-2022-mx-5-miata/908-318-momentum-cold-air-intake-system-by-takeda",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Dyno-tested gains up to +13 HP and +12 lb-ft of torque",
+    "Outflows the factory intake by 28%",
+    "[meta product:price:amount] 424.99"
+   ]
+  },
+  {
+   "id": "S-A1-010",
+   "title": "BBR MX-5 ND Cold Air Intake",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-cold-air-intake",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "BBR's Cold Air Intake is designed to improve the stock air flow while utilising the stock air box.",
+    "£234.00 GBP inc VAT"
+   ]
+  },
+  {
+   "id": "S-A1-011",
+   "title": "K&N Panel Air Filter - Mazda MX5 Mk1 (NA)",
+   "publisher": "MX5Parts",
+   "type": 6,
+   "url": "https://www.mx5parts.co.uk/filter-mk1",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "K&N Panel Air Filter - Mazda MX5 Mk1 (NA)",
+    "£67.99",
+    "55.00 inc 9.17 VAT"
+   ]
+  },
+  {
+   "id": "S-A1-012",
+   "title": "K&N Panel Air Filter - Mazda MX5 Mk2/2.5 (NB)",
+   "publisher": "MX5Parts",
+   "type": 6,
+   "url": "https://www.mx5parts.co.uk/filter-mk2-25",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£67.99 (inc £11.33 VAT)",
+    "fits all 1.6 & 1.8 Mk2 & 2.5 models, 1998>2005"
+   ]
+  },
+  {
+   "id": "S-A1-013",
+   "title": "K&N Air Filter - Mazda MX5 Mk3/3.5/3.75 (NC)",
+   "publisher": "MX5Parts",
+   "type": 6,
+   "url": "https://www.mx5parts.co.uk/filter-mk3-35",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£61.19 (inc £10.20 VAT)",
+    "fits all Mk3, Mk3.5 & 3.75 models, 2005>2015"
+   ]
+  },
+  {
+   "id": "S-A1-014",
+   "title": "MX-5 ND / 124 Spider - K&N High-Flow Air Filter",
+   "publisher": "BBR GTi",
+   "type": 6,
+   "url": "https://bbrgti.com/products/mx-5-nd-124-spider-kn-high-flow-air-filter",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£59.99 GBP inc VAT",
+    "custom designed to fit into your existing factory air box",
+    "Will NOT void vehicle warranty"
+   ]
+  },
+  {
+   "id": "S-A1-015",
+   "title": "Skunk2 Ultra Street Intake Manifold Silver Mazda MX-5 NA NB 1.8 94-05",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/skunk2-ultra-street-intake-manifold-silver-mazda-mx-5-na-nb-1-8-94-05",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Skunk2 Ultra Street Intake Manifold Silver Mazda MX-5 NA NB 1.8 94-05",
+    "Sale price£558.44",
+    "The Ultra Series Street manifold features a generous 68mm throttle body opening",
+    "Intense planning and design went into the plenum (1.8L plenum volume)",
+    "Large velocity stack raised bell mouth entries lead to 10.00” long intake runners",
+    "Regular price£620.49",
+    "yielding both torque and power gains",
+    "designed to be used in modified naturally aspirated applications as well as mild turbo/supercharged setups"
+   ]
+  },
+  {
+   "id": "S-A1-016",
+   "title": "Skunk2 Miata manifold announcement",
+   "publisher": "Vivid Racing",
+   "type": 6,
+   "url": "https://www.vividracing.com/blog/skunk2miatamanifold",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "dyno proven, and will make 10+ HP on NA builds and even more on supercharged / turbocharged applications"
+   ]
+  },
+  {
+   "id": "S-A1-017",
+   "title": "Supermiata recipe for affordable N/A BP power",
+   "publisher": "949 Racing",
+   "type": 6,
+   "url": "https://949racing.com/supermiata/tech-info/supermiata-recipe-for-affordable-n-a-bp-power/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "matches the 99-00 manifold up to about 4500rpm but makes several more whp above that",
+    "The 94-97 BP05 head will only accept the 94-97 manifold",
+    "This combo, with proper tuning will make about 145whp on 91 octane"
+   ]
+  },
+  {
+   "id": "S-A1-018",
+   "title": "VVT with VICS experiences? (forum thread)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=626560",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "14WHP at 7,000 more with the VICS intake manifold with the butterflies operating around 5,200-5,400 rpms"
+   ]
+  },
+  {
+   "id": "S-A1-019",
+   "title": "Fab9 Elite NC MX-5 Performance Intake Manifold",
+   "publisher": "Fab9 Tuning",
+   "type": 2,
+   "url": "https://fab9tuning.com/fab9-elite-nc-mx-5-performance-intake-manifold/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "substantial gains - 14whp on a 2.0L in a fairly stock configuration",
+    "$999.99",
+    "The car will run, but a tune is strongly recommended.",
+    "Bosch 68mm High Volume Throttle Body is required",
+    "factory 65mm throttle body limits airflow into the plenum"
+   ]
+  },
+  {
+   "id": "S-A1-020",
+   "title": "Elite Manifold before and after on a mild 2.5L build (thread; includes 2.0L results)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=790442",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The 2.0L with the Elite manifold made 176whp, a 20 WHP gain from the previous modification",
+    "about 13whp at 5700rpm on a 2.0L that was already well tuned"
+   ]
+  },
+  {
+   "id": "S-A1-021",
+   "title": "Skunk2 Pro Series Throttle Body Mazda MX-5 NA 1.8 94-97 - 64mm",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/skunk2-pro-series-throttle-body-mazda-mx-5-na-1-8-94-97-64mm",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Skunk2 Pro Series Throttle Body Mazda MX-5 NA 1.8 94-97 - 64mm",
+    "Sale price£347.06",
+    "64mm Pro Series Throttle Body is designed to be used with the OEM intake manifold",
+    "Regular price£385.62",
+    "309-10-0100"
+   ]
+  },
+  {
+   "id": "S-A1-022",
+   "title": "Skunk2 Pro Series Throttle Body Mazda MX-5 NB 1.8 99-05 - 64mm",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/skunk2-pro-series-throttle-body-mazda-mx-5-nb-1-8-99-05-64mm",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Skunk2 Pro Series Throttle Body Mazda MX-5 NB 1.8 99-05 - 64mm",
+    "Sale price£347.06",
+    "64mm Pro Series Throttle Body is designed to be used with the OEM intake manifold",
+    "Regular price£385.62"
+   ]
+  },
+  {
+   "id": "S-A1-023",
+   "title": "60mm Throttle Body on ND1 - dyno results",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=720269",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "143rwhp/106.6kW every time over three runs",
+    "143rwhp for beginning and third runs and did a best run of 143.9rwhp on the second attempt",
+    "torque curves were practically identical"
+   ]
+  },
+  {
+   "id": "S-A1-024",
+   "title": "Part Five: Installing a 60MM ND2 throttle body on my ND1",
+   "publisher": "Super Goat Garage (blog)",
+   "type": 7,
+   "url": "https://supergoatgarage.com/2024/11/02/part-five-installing-a-60mm-nd2-throttle-body-on-my-nd1/",
+   "published": "2024-11-02",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "55mm on the ND1 versus 60mm on the ND2",
+    "about 0.9 WHP on factory tune",
+    "change the connector on the wiring harness to run the bigger unit on an ND1"
+   ]
+  },
+  {
+   "id": "S-A1-025",
+   "title": "BBR MX-5 NA/NB Individual Throttle Bodies - 1.6 & 1.8 - ITB",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-na-nb-individual-throttle-bodies-1-6-1-8",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Bespoke, billet 45mm DCOE Independent Throttle Bodies (ITB’s) for optimised induction efficiency",
+    "Proven gains of 25BHP plus over the OEM intake manifold on completely standard 1.8 engines",
+    "gains of plus 20BHP on our own MK2.5 VTT 1900cc BBR forged engine raising power from 190 to 210BHP!",
+    "torque gains as low as 3000RPM",
+    "£1,554.00 GBP inc VAT",
+    "Plug and play with aftermarket ECUS",
+    "For 1600cc models the air rail/ICV is not available"
+   ]
+  },
+  {
+   "id": "S-A1-026",
+   "title": "Mazda MX5 NB1.8 Throttle Body Kit CKMZ01",
+   "publisher": "Jenvey Dynamics",
+   "type": 2,
+   "url": "https://www.jenvey.co.uk/mazda-mx5-nb18-tbp45-kit-ckmz01-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "contains an inlet manifold, a pair of TB45 throttle bodies, TBR22 aluminium fuel rail and four 40mm long airhorns",
+    "£1,263.60 £1,053.00"
+   ]
+  },
+  {
+   "id": "S-A1-027",
+   "title": "BBR MX-5 NC Individual Throttle Bodies - Duratec 2.0 & 1.8",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nc-individual-throttle-bodies",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Bespoke, exclusive Drive By Wire (DBW) billet 45mm DCOE Independent Throttle Bodies (ITB’s) for optimised induction efficiency",
+    "Proven gains of 20BHP plus over the OEM intake manifold on mildly tuned 2.0 MX-5 engines (standard internals)",
+    "an engine safe 7500-7800rpm with peak torque as low as 4000RPM",
+    "£2,274.00 GBP inc VAT",
+    "BBR's intake hardware is compatible with all 1.8 / 2.0",
+    "Innovative MAF sensor/plenum less set up using OEM Mazda ECU to retain factory electronic safety features, MOT emissions compliance and standard idle characteristics"
+   ]
+  },
+  {
+   "id": "S-A1-028",
+   "title": "Jenvey Dynamics ITB Individual Throttle Bodies 45mm DTH Mazda MX-5 NC",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/jenvey-dynamics-itb-individual-throttle-bodies-45mm-dth-mazda-mx-5-nc",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Jenvey Dynamics ITB Individual Throttle Bodies 45mm DTH Mazda MX-5 NC",
+    "With EGR Kit - £2,012.85",
+    "Base Kit Only - £1,780.38",
+    "Please note that this Jenvey kit requires an aftermarket ECU and the standard airbox will not fit this kit.",
+    "Sale price£2,012.85",
+    "Regular price£2,236.50"
+   ]
+  },
+  {
+   "id": "S-A1-029",
+   "title": "BBR MX-5 NC Super 225",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nc-super-225",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "(2.0-litre NC models only) +67bhp & 36lb.ft",
+    "Produces a dyno proven 224 bhp @ 7550 rpm and 174 lb.ft at 5950 rpm",
+    "Over 170 lb.ft is available from between 4000-6000 rpm, with more than 150 lb.ft on tap from just 3000 rpm all the way up to the 7800 rpm rev limiter (MK3 models limited to 7500 rpm)",
+    "£4,578.00 GBP inc VAT",
+    "the fully fitted price is: £4415.00",
+    "Manifold with Catalyst",
+    "Yes (+£200)"
+   ]
+  },
+  {
+   "id": "S-A1-030",
+   "title": "203-A camshaft set, Mazda B6 (Miata / 323)",
+   "publisher": "Kelford Cams",
+   "type": 2,
+   "url": "https://kelfordcams.com/product/203-a",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "256/250 advertised duration with 8.60mm lift on both valves",
+    "hot street cam for a stock engine with a stock ECU"
+   ]
+  },
+  {
+   "id": "S-A1-031",
+   "title": "203-B, 264/256, Stage 2 Mazda 323 B6 N/A",
+   "publisher": "Kelford Cams",
+   "type": 2,
+   "url": "https://kelfordcams.com/product/203-b",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "264/256 advertised duration (measured at 0.10mm) with 9.00mm lift on both valves",
+    "designed for hydraulic lifters only",
+    "Kelford recommends the KVS12 valve spring upgrade"
+   ]
+  },
+  {
+   "id": "S-A1-032",
+   "title": "MX5 MK1 1.8 NON VVT B6ZE BP Camshaft - Fast Road (MAZMX18BP270HR)",
+   "publisher": "Piper Cams",
+   "type": 2,
+   "url": "https://www.pipercams.co.uk/product/mazmx18bp270hr",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Power Increase 10BHP",
+    "Duration Inlet 256°",
+    "Duration Exhaust 256°",
+    "Valve Inlet Lift .350\" 8.89mm",
+    "1500-6500 rpm",
+    "£314.00 excl. VAT"
+   ]
+  },
+  {
+   "id": "S-A1-033",
+   "title": "MX5 MK1 1.8 NON VVT B6ZE BP Camshaft - Ultimate Road (MAZMX18BP285HR)",
+   "publisher": "Piper Cams",
+   "type": 2,
+   "url": "https://www.pipercams.co.uk/product/mazmx18bp285hr",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Duration is also 256° on both sides, with 9.20mm (.362\") valve lift",
+    "2000-7000 rpm power band",
+    "£309.00 excl. VAT"
+   ]
+  },
+  {
+   "id": "S-A1-034",
+   "title": "2MX5 MK1 MK2 1.6 NON VVT B6ZE Camshaft - Fast Road (MAZMX16BP270HR)",
+   "publisher": "Piper Cams",
+   "type": 2,
+   "url": "https://www.pipercams.co.uk/product/mazmx16bp270hr",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "inlet duration of 238°, exhaust duration of 256°",
+    "a power band of 1500–6500 with a claimed power increase of 10BHP",
+    "£309.00 for a re-profiled cam"
+   ]
+  },
+  {
+   "id": "S-A1-035",
+   "title": "NB8C camshaft catalogue (143054, 143055)",
+   "publisher": "Tomei Powered",
+   "type": 2,
+   "url": "https://www.tomei-p.co.jp/catalogue/cam_nb8c/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "IN duration 252, EX duration 256, 10.00 mm lift on both",
+    "the intake lift is 10.80 mm and exhaust stays at 10.00 mm",
+    "STOCK VALVE SPRING COMPATIBLE",
+    "Lifter & Shim x16 included"
+   ]
+  },
+  {
+   "id": "S-A1-036",
+   "title": "2001 Intake cam specs; Cam timing specs (forum threads)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=18374",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The stock 99 intake cam is 237 duration, .326 lift and 17 degrees overlap",
+    "the 99-05 exhaust cam has .350 lift, but 278* duration"
+   ]
+  },
+  {
+   "id": "S-A1-037",
+   "title": "BBR High Performance Camshafts Mazda MX-5 2.0-litre NC",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-high-performance-camshafts-mazda-mx-5-2-0-litre-nc",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£834.00 GBP inc VAT",
+    "capable of 201 bhp at 7450 rpm, a remarkable tested gain of 43 bhp, resulting in over 180 bhp at the rear wheels from an 2.0-litre NC MX-5",
+    "Compatibility: All NC Mk3 / Mk 3.5 / 2.0 Mazda MX-5 / Miata models. NC 2.0-litre 2005-2015 MY",
+    "a direct replacement for the standard Mazda items",
+    "with a suitable ECU remap and appropriate induction and exhaust improvements"
+   ]
+  },
+  {
+   "id": "S-A1-038",
+   "title": "BBR High Performance Camshafts Mazda MX-5 1.8-litre NC",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-high-performance-camshafts-mazda-mx-5-1-8-litre-nc",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£714.00 GBP inc VAT",
+    "Compatibility: All NC Mk3 / Mk 3.5 / 1.8 Mazda MX-5 / Miata models. NC 1.8-litre 2005-2015 MY",
+    "BBR's Super 175 camshaft profiles deliver strong gains from just 3000 rpm upwards with unique lift and timing specifications"
+   ]
+  },
+  {
+   "id": "S-A1-039",
+   "title": "BBR MX-5 NC Super 200",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nc-super-200",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "(2.0-litre NC models only) +47bhp & 26lb.ft",
+    "a genuine 205 bhp at 7750 rpm (202 bhp at 7300rpm for earlier MK3 models), a remarkable tested gain of 47 bhp, resulting in over 180 bhp at the rear wheels",
+    "produces 167 lb.ft of torque (26 lb.ft more than the original,) with the peak figure arriving at just 4250 rpm, some 1100 rpm lower than the standard car",
+    "£2,154.00 GBP inc VAT",
+    "the fully fitted price is: £2195 - Catted Manifold Option £2395 (+£200)",
+    "Manifold with Catalyst",
+    "BBR StarChip ECU remap and ProEcu hardware/software bundle"
+   ]
+  },
+  {
+   "id": "S-A1-040",
+   "title": "BBR MX-5 NC Super 175",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nc-super-175",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "(1.8-litre NC models only) +39bhp & 16lb.ft",
+    "a genuine 175 bhp at 7300 rpm, a remarkable tested gain of 39 bhp",
+    "produces 144 lb.ft of torque (16 lb.ft more than the original,) with the peak figure arriving at just 4750 rpm",
+    "£2,034.00 GBP inc VAT",
+    "the fully fitted price is: £2095 - Catted Manifold Option £2295 (+£200)",
+    "Manifold with Catalyst",
+    "BBR StarChip ECU remap and ProEcu hardware/software bundle"
+   ]
+  },
+  {
+   "id": "S-A1-041",
+   "title": "NC 2.0L N/A dyno with cams = ~190whp & ~146tq",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=696246",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "165whp @7000rpm and 142tq @4250rpm",
+    "25whp @7700rpm and 3tq @5500rpm"
+   ]
+  },
+  {
+   "id": "S-A1-042",
+   "title": "211-B camshaft set, MZR 2.0L LF-VE",
+   "publisher": "Kelford Cams",
+   "type": 2,
+   "url": "https://kelfordcams.com/product/211-b",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "260°/242° | 9.80mm/8.50mm",
+    "Stage 1 cam for the near stock naturally aspirated MZR 2.0L LF-VE engine",
+    "221 intake and 210 exhaust (Duration @1.00mm VALVE LIFT in the spec card)"
+   ]
+  },
+  {
+   "id": "S-A1-043",
+   "title": "Kelford camshafts, Mazda 3 BK/BL, MX-5 NC 2.0L LF-VE 211-B 211-T 211-T2",
+   "publisher": "Prospeed Racing",
+   "type": 6,
+   "url": "https://www.prospeedracing.com.au/products/kelford-performance-camshafts-mazda-3-bk-bl-mx-5-nc-2-0l-lf-ve-211-b-211-t-211-t2",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "2005-2015 Mazda MX-5 NC (LF-VE engines with variable intake timing)",
+    "advertised at 260/242 degrees duration with 9.80mm/8.50mm lift, and it suits the OEM valve spring"
+   ]
+  },
+  {
+   "id": "S-A1-044",
+   "title": "BBR High Performance SkyActiv Camshaft Set (MX-5 2.0 ND)",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-high-performance-skyactiv-camshaft-set-mazda-mx-5-2-0-litre-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The maximum valve lift is 10.75mm inlet and 9.75mm exhaust",
+    "with a suitable ECU remap and no further modifications on the MX-5 ND 195BHP is achievable",
+    "£1,314.00 GBP inc VAT",
+    "maintaining a safe valve to piston clearance of 1.5mm (1.6mm standard)"
+   ]
+  },
+  {
+   "id": "S-A1-045",
+   "title": "BBR is proud to offer it's bespoke SkyActiv Camshafts as a standalone product",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/blogs/news/bbr-is-proud-to-offer-it-s-bespoke-skyactiv-camshafts-as-a-standalone-product",
+   "published": "2016-12-22",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "an exhaust camshaft with a maximum lift of just 8.05mm",
+    "only gave us an extra 0.45mm of possible valve lift, leaving 0.8mm to coil bind",
+    "at maximum inlet camshaft advance, a massive 74 crank degrees, Mazda’s camshaft profile gives only 1.6mm valve to piston clearance",
+    "delivers an additional 20+BHP at 7000RPM with torque gains over the OEM SkyActiv camshafts throughout the entire rev range"
+   ]
+  },
+  {
+   "id": "S-A1-046",
+   "title": "BBR High Performance SkyActiv Camshaft Set 2.0 184PS",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-high-performance-skyactiv-camshaft-set-2-0-184ps",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The maximum valve lift is 11.5mm inlet and 10.5mm exhaust",
+    "£1,314.00 GBP inc VAT",
+    "maintaining a safe valve to piston clearance of 1.5mm (1.6mm standard)",
+    "(valve springs and retainers required and included)"
+   ]
+  },
+  {
+   "id": "S-A1-047",
+   "title": "BBR MX-5 ND Super 200 (160 PS cars)",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-super-200",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "(2.0-litre ND models only) +45bhp & 26lb.ft - 5.65s 0-60",
+    "despite producing 160bhp at 6300 rpm and 153 lb.ft at 4950 rpm as standard (when measured on BBR’s dyno)",
+    "a mighty 205 bhp at 6950 rpm, allied to an impressive 179 lb.ft at 4950 rpm (a gain of 26 lb.ft)",
+    "all the way to the 7150 rpm limiter",
+    "providing an additional 30 lb.ft of torque at just 3500 rpm",
+    "£2,874.00 GBP inc VAT",
+    "the fully fitted price is: £2795 (non-catted manifold) - £2995 (catted manifold)",
+    "Manifold with Catalyst",
+    "BBR StarChip ECU Remap and ProECU",
+    "I need a BBR ProEcu programming cable (+£200)",
+    "A DIY version is also available including programming/diagnostic software and OBD lead is also available at £2195.00"
+   ]
+  },
+  {
+   "id": "S-A1-048",
+   "title": "BBR MX-5 ND Super 220 - 2019 on 184 PS",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-super-220-2019-on-184-ps",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "(2.0-litre ND 2019 on models only) +36bhp & 12lb.ft",
+    "particularly strong from 4750 rpm up to 7800 rpm, where the peak figure of 221 bhp is delivered",
+    "over 160lb.ft from 3500 rpm all the way to 7500 rpm",
+    "now produces over 150 lb.ft from just 3000 rpm",
+    "the standard 2019 MY 2.0-litre MX-5 recorded a peak output of 185 bhp",
+    "£2,682.00 GBP inc VAT",
+    "the fully fitted price is: £2895",
+    "Manifold with Catalyst",
+    "BBR Custom StarChip ECU remap",
+    "A self-install version is also available including programming/diagnostic software and OBD at £2235+VAT"
+   ]
+  },
+  {
+   "id": "S-A1-049",
+   "title": "BBR Super 220 review",
+   "publisher": "evo",
+   "type": 4,
+   "url": "https://www.evo.co.uk/mazda/mx-5/202077/bbr-super-220-review-modded-mazda-mx-5-hits-with-a-light-touch",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "the 220 makes 166lb ft, which is a boost of 15lb ft or so",
+    "500rpm lower than the stock car, at the 4350rpm mark"
+   ]
+  },
+  {
+   "id": "S-A1-050",
+   "title": "BBR MX-5 ND Super 200 - 2019 on 184 PS",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-super-200-2019",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "produces 202 bhp at 7300 rpm (+18 bhp,) allied to 165 lb.ft of torque (+10 lb.ft) at just 3950 rpm, at 900 rpm lower than the stock motor",
+    "£1,494.00 GBP inc VAT",
+    "with no change to engine internals",
+    "the standard 2019 MY 2.0-litre MX-5 recorded a peak output of 185 bhp",
+    "the fully fitted price is: £1445 - £1645",
+    "Manifold with Catalyst",
+    "BBR Custom StarChip ECU remap"
+   ]
+  },
+  {
+   "id": "S-A1-051",
+   "title": "KVS12, Mazda B6/BP1800 Race Springs",
+   "publisher": "Kelford Cams",
+   "type": 2,
+   "url": "https://kelfordcams.com/product/kvs12",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "KVS12 | Mazda B6/BP1800 Race Springs",
+    "PACALOY valve spring set designed to fit OEM retainers, and installed spring pressure is 66lb"
+   ]
+  },
+  {
+   "id": "S-A1-052",
+   "title": "Dual valve spring kit (04-66602)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/dual-valve-spring-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Seat pressure: 85 lb @ 33.60 mm",
+    "Open pressure: 205 lb @ 10 mm",
+    "Max lift: 12.90 mm",
+    "Coil bind: 20.70 mm",
+    "Fits all BP (1.8L) engines in both NA and NB Miatas. NA valves will require the use of valve keepers from an NB engine (not included).",
+    "[meta og:price:amount] 569.00",
+    "If you're building a track car and are planning on extended run time above 7500 rpm or boost 18 psi or more"
+   ]
+  },
+  {
+   "id": "S-A1-053",
+   "title": "BBR High Performance MAZDA MX-5 1.8/2.0/2.5-litre NC Valve Springs",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-high-performance-mazda-mx-5-1-8-2-0-2-5-litre-nc-valve-springs",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "30kg @ 38mm seat 80kg @ maximum valve lift of 14mm.",
+    "A must have for high rpm use and for camshafts with valve lift increases of over 1.5mm.",
+    "No machining is required for installation, the Mazda original valve seal and retainer is maintained.",
+    "£192.00 GBP inc VAT"
+   ]
+  },
+  {
+   "id": "S-A1-054",
+   "title": "BBR High Performance SkyActiv Valve Springs and Retainers",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-high-performance-skyactiv-valve-springs-retainers-mazda-mx-5-2-0-litre-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "30kg @ 38mm seat 80kg @ maximum valve lift of 13mm",
+    "A must have for high rpm use and for camshafts with valve lift increases of over 0.45mm.",
+    "specifically developed by BBR for the 2.0 SkyActiv engine including Mazda MX-5 ND / Mazda3 etc.",
+    "£270.00 GBP inc VAT",
+    "custom manufactured conical springs which are now provided"
+   ]
+  },
+  {
+   "id": "S-A1-055",
+   "title": "Inconel 1mm oversize exhaust valve (1.8)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/inconel-1mm-oversize-exhaust-valve",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "1mm oversize for more flow",
+    "Price is for one valve. You will need 8 exhaust valves for a Miata engine.",
+    "Inconel valves are only available in the 1994-05 exhaust size.",
+    "[meta og:price:amount] 44.99",
+    "pushing for a specific output of more than 130 hp/liter"
+   ]
+  },
+  {
+   "id": "S-A1-056",
+   "title": "Wrecked Miata turned Solo Prepared champ (from the archives)",
+   "publisher": "Grassroots Motorsports",
+   "type": 5,
+   "url": "https://grassrootsmotorsports.com/articles/prepared-to-win-from-the-archives/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "155 horsepower and 128 lb.-ft. of torque at the rear wheels",
+    "J&E 11.6:1 forged pistons",
+    "1.8-liter engine with a '99 head that Stan ported"
+   ]
+  },
+  {
+   "id": "S-A1-057",
+   "title": "Engine Build Planning (power levels for BP engines)",
+   "publisher": "949 Racing",
+   "type": 6,
+   "url": "https://949racing.com/supermiata/tech-info/power-levels-for-bp-engines/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Bowl blend is most bang for buck, followed by deshrouding then port matching then debur ports",
+    "actual full porting for stock cams only adds a little power beyond the bowl blend"
+   ]
+  },
+  {
+   "id": "S-A1-058",
+   "title": "Cosworth Ford Duratec / Mazda MZR parts list",
+   "publisher": "nomaxx25 (parts blog)",
+   "type": 7,
+   "url": "https://nomaxx25.blogspot.com/2009/06/cosworth-ford-duratec-mazda-mzr.html",
+   "published": "2009-06",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "MSRP of $3,300 for part 20000704"
+   ]
+  },
+  {
+   "id": "S-A1-059",
+   "title": "Mazda Miata cylinder heads (Cosworth Big Valve, 20000704)",
+   "publisher": "Vivid Racing",
+   "type": 6,
+   "url": "https://www.vividracing.com/mazda-miata-cylinder-heads-i-14566.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Cosworth CNC ported Big Valve cylinder heads come complete with a performance valve job.",
+    "Mazda MZR 2.0L/2.3L from 2006 to 2012 (part 20000704)"
+   ]
+  },
+  {
+   "id": "S-A1-060",
+   "title": "Another ND2 head swap to ND1 - Dynos. Measurements",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=799926",
+   "published": "2025-2026",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "150lbft and 188bhp before the headswap, cams, and porting, and the best after result was 170lbft and 224bhp",
+    "ND2 valve sizes In: 33.74mm Ex: 28.59mm",
+    "ND1 spec of In: 33.22mm Ex: 27.94mm"
+   ]
+  },
+  {
+   "id": "S-A1-061",
+   "title": "Racing Beat Header for 99-00 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/rb-56007.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Price: $605.00",
+    "large diameter 1.7\" OD tubing for the primary tubing, and then collects into 2.375\" OD secondary tubing",
+    "Racing Beat Miata Headers for the 1999-2000 Miata (manual transmission only)",
+    "The test results showed that the top end power of our 4:1 header had improved and the mid-range power was retained."
+   ]
+  },
+  {
+   "id": "S-A1-062",
+   "title": "Racing Beat Header for 01-05 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/rb-56008.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Price: $605.00",
+    "large diameter 1.7\" OD tubing for the primary tubing, and then collects into 2.375\" OD secondary tubing",
+    "Miata Header for 01-05 Miata * (except MAZDASPEED)"
+   ]
+  },
+  {
+   "id": "S-A1-063",
+   "title": "Fujitsubo Super Ex Header - Mazda Miata MX-5 89-93",
+   "publisher": "Evasive Motorsports",
+   "type": 6,
+   "url": "https://www.evasivemotorsports.com/store/product/fujitsubo-super-ex-header-mazda-miata-mx-5-89-93/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "the Fujitsubo header at 11.96 lbs against a stock weight of 16.30 lbs",
+    "FJ-620-42413",
+    "89-93, 5-speed manual cars only"
+   ]
+  },
+  {
+   "id": "S-A1-064",
+   "title": "Stainless Manifold - Mazda MX5 (Mk1 1.6/1.8, Mk2 1.8)",
+   "publisher": "MX5Parts",
+   "type": 6,
+   "url": "https://www.mx5parts.co.uk/exhaust-manifold-stainless-steel-mk2",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "From £239.95 (inc £39.99 VAT)",
+    "Mk2 1.8 stainless manifold at £339.95",
+    "£341.81 inc. VAT"
+   ]
+  },
+  {
+   "id": "S-A1-065",
+   "title": "BBR 4-1 MX-5 NC Manifold",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-4-1-mx-5-nc-manifold",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "includes 1.75\" large primary tubing",
+    "All non-catted MX-5 NC (BBR or otherwise) manifolds should be considered non MOT compliant.",
+    "£594.00 GBP inc VAT",
+    "Compatible with both the standard Mazda OEM and BBR 2.5\" centre section"
+   ]
+  },
+  {
+   "id": "S-A1-066",
+   "title": "BBR 4-1 Catted MX-5 NC Manifold",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-4-1-catted-mx-5-nc-manifold",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "A gain in torque at low rpm, and from 4500-6000 rpm, with (Super 200 only) just a marginal peak power and peak torque loss.",
+    "£834.00 GBP inc VAT",
+    "The must have fully MOT compliant performance upgrade for the MX-5 NC"
+   ]
+  },
+  {
+   "id": "S-A1-067",
+   "title": "BBR MX-5 ND 2.0 4-1 Exhaust Manifold",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-2-0-4-1-exhaust-manifold",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "There is virtually no torque loss compared to 4-2-1 configurations (numerous were tested) with great higher rev range power improvements.",
+    "£594.00 GBP inc VAT",
+    "featuring new longer primaries of more equal length bringing back some of the torque lost by Mazda with later 184PS models",
+    "For emissions compliance, non track and forced induction use please see our catted option."
+   ]
+  },
+  {
+   "id": "S-A1-068",
+   "title": "BBR MX-5 ND 2.0 4-1 Catted Exhaust Manifold",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-2-0-4-1-catted-exhaust-manifold",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£834.00 GBP inc VAT"
+   ]
+  },
+  {
+   "id": "S-A1-069",
+   "title": "BBR unveils engine and chassis tuning program for 1.5 and 2.0-litre MX-5/Miata ND",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/blogs/news/bbr-unveils-engine-and-chassis-tuning-program-for-1-5-and-2-0-litre-mx-5-miata-nd",
+   "published": "2015-12-01",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Installation yields a further 2 bhp of peak power."
+   ]
+  },
+  {
+   "id": "S-A1-070",
+   "title": "RoadsterSport MAX Torque 4-2-1 Header - Goodwin Racing (ND 2015-Current)",
+   "publisher": "MX5 Mania",
+   "type": 6,
+   "url": "https://mx5mania.com.au/collections/nd-2016/products/roadstersport-max-torque-4-2-1-stainless-steel-header-goodwin-racing-nd-2015-current",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Stock header weight: 13.15 lbs; Max Torque header weight: 9.05 lbs."
+   ]
+  },
+  {
+   "id": "S-A1-071",
+   "title": "RoadsterSport MAX TORQUE Standard Length MX5 Miata Stainless Header - Suits ND",
+   "publisher": "MX5 Parts Australia",
+   "type": 6,
+   "url": "https://mx5parts.com.au/products/roadstersport-max-torque-standard-length-mx5-miata-stainless-header-bright-silver-ceramic-finish-stainless-steel-gr-61-1824s",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "a stock header of 13.15 lbs and a Max Torque header of 9.05 lbs"
+   ]
+  },
+  {
+   "id": "S-A1-072",
+   "title": "Sportier Exhausts for the NB and NC Miatas Courtesy Holley",
+   "publisher": "Grassroots Motorsports",
+   "type": 4,
+   "url": "https://grassrootsmotorsports.com/news/sportier-exhausts-nb-and-nc-miatas-courtesy-holley",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "max dyno gains of 18 HP and 14 lb-ft of torque over the stock power numbers, measured at the wheels"
+   ]
+  },
+  {
+   "id": "S-A1-073",
+   "title": "NA6 Flyin' Miata catalytic converter",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/na-flyin-miata-catalytic-converter",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "NA6 Flyin' Miata catalytic converter",
+    "The cat is a 300-cell ceramic unit.",
+    "[meta og:price:amount] 329.00",
+    "This converter is somewhat louder than an OEM converter"
+   ]
+  },
+  {
+   "id": "S-A1-074",
+   "title": "NA8 Flyin' Miata catalytic converter",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/na8-flyin-miata-catalytic-converter",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "NA8 Flyin' Miata catalytic converter",
+    "The cat is a 300-cell ceramic unit.",
+    "[meta og:price:amount] 329.00",
+    "This converter is somewhat louder than an OEM converter",
+    "UK cars with a 1996 P registration or later may require the use of a Flyin' Miata or other aftermarket exhaust to use this catalytic converter. The factory cat on these cars is longer (475mm instead of 440mm)"
+   ]
+  },
+  {
+   "id": "S-A1-075",
+   "title": "Tested: See how catalytic converters perform on the dyno",
+   "publisher": "Grassroots Motorsports",
+   "type": 4,
+   "url": "https://grassrootsmotorsports.com/articles/catalytic-converter-face-/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "gains of one to two horsepower starting at 5500 rpm and running up to 6500",
+    "a solid one to two horsepower across the entire board",
+    "We gained one to two horsepower between 5300 and 6300 rpm."
+   ]
+  },
+  {
+   "id": "S-A1-076",
+   "title": "NB 2.25\" Flyin' Miata midpipe and catalytic converter",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nb-flyin-miata-naturally-aspirated-midpipe-and-catalytic-converter",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "A full stainless replacement for the restrictive factory midpipe and catalytic converter. The 300-cell ceramic catalytic converter",
+    "[meta og:price:amount] 679.00",
+    "Not compatible with the 2004-05 Mazdaspeed turbo car.",
+    "NB 2.25\" Flyin' Miata midpipe and catalytic converter"
+   ]
+  },
+  {
+   "id": "S-A1-077",
+   "title": "BBR MX-5 NC Centre Section",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nc-centre-section",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Proven gains of 5 BHP when replacing the standard Mazda OEM centre section",
+    "high flow metallic catalyst and silencer",
+    "£630.00 GBP inc VAT",
+    "A high flow 2.5\" Stainless Steel centre section for the Mazda MX-5 NC"
+   ]
+  },
+  {
+   "id": "S-A1-078",
+   "title": "BBR MX-5 ND Exhaust Centre Section",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-centre-section",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Proven gains of 5 BHP when replacing the standard Mazda OEM centre section",
+    "high flow metallic catalyst, silencer and flexi joint",
+    "£630.00 GBP inc VAT",
+    "Compatible with all models, manual, auto, 2.0, 1.5 etc",
+    "A high flow 2.5″ Stainless Steel centre section for the Mazda MX-5 ND"
+   ]
+  },
+  {
+   "id": "S-A1-079",
+   "title": "Flyin' Miata ND high flow midpipe",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-high-flow-midpipe",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Built with a high-flow cat and 2.5 stainless pipe for maximum flow",
+    "300 cell ceramic catalytic converter",
+    "[meta og:price:amount] 779.00",
+    "does not fit cars with automatic transmissions"
+   ]
+  },
+  {
+   "id": "S-A1-080",
+   "title": "Flyin' Miata ND high flow midpipe (customer review)",
+   "publisher": "Flyin' Miata (customer review)",
+   "type": 7,
+   "url": "https://www.flyinmiata.com/flyin-miata-high-flow-midpipe.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "the midpipe is heavier then OEM by 5 pounds"
+   ]
+  },
+  {
+   "id": "S-A1-081",
+   "title": "Mazda MX5 (NC) Mk3 Sports Cat / De-Cat Front Pipe & Centre, Cobra Sport",
+   "publisher": "Vudu Performance",
+   "type": 6,
+   "url": "https://vuduperformance.com/products/mazda-mx5-nc-mk3-sports-cat-de-cat-front-pipe-centre-cobra-sport",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£599.99",
+    "£799.99"
+   ]
+  },
+  {
+   "id": "S-A1-082",
+   "title": "Mazdaspeed downpipe/catalytic converter upgrade (06-58300)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/downpipe-catalytic-converter-for-mazdaspeed-mx-5",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "We measured a 23 hp and 26 lb-ft increase on our dyno.",
+    "It`s also 7.2 lbs lighter than stock as an extra bonus.",
+    "[meta og:price:amount] 599.00",
+    "When combined with our Mazdaspeed exhaust, it offers noticeably faster spoolup and a good increase in power.",
+    "Fits the Mazdaspeed with stock turbo only."
+   ]
+  },
+  {
+   "id": "S-A1-083",
+   "title": "Mazdaspeed exhaust and midpipe (06-58305)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/mazdaspeed-exhaust-and-midpipe",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Adding the exhaust system alone will allow the car to reach peak power 300 rpm sooner than stock and will save 6.5 lbs.",
+    "[meta og:price:amount] 779.00",
+    "For Mazdaspeed MX-5 only, not compatible with any other models.",
+    "We measured a 23 hp and 26 lb-ft increase on our dyno."
+   ]
+  },
+  {
+   "id": "S-A1-084",
+   "title": "Dyno Daze (1992 Mazda Miata project)",
+   "publisher": "Grassroots Motorsports",
+   "type": 4,
+   "url": "https://grassrootsmotorsports.com/project-cars/1992-mazda-miata/dyno-daze/",
+   "published": "about 1999",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Max horsepower increased from 92.1 to 96.5, with max torque rising from 85.6 lb.-ft. to 89.7 lb.-ft.",
+    "the car was making a max of 102.9 horsepower and 92.4 ft./lbs. of torque, a 12-percent gain from our original numbers",
+    "the exhaust and intake gave increases at both ends of the rpm range, but left a dip in the center"
+   ]
+  },
+  {
+   "id": "S-A1-085",
+   "title": "STS2 Miata - Some Exhausting Dyno Work",
+   "publisher": "Grassroots Motorsports",
+   "type": 4,
+   "url": "https://grassrootsmotorsports.com/project-cars/1992-mazda-sts2-miata/sts2-miata-some-exhausting-dyno-work/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The Borla was 23 lbs, the OE was 21, and the Supertrapp was 6",
+    "stock system made 1-6 lb-ft less over the RPM range",
+    "down between 3-8 lb-ft across the board"
+   ]
+  },
+  {
+   "id": "S-A1-086",
+   "title": "RoadsterSport 3 Miata Polished Stainless Steel Exhaust for 90-97 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/gwr-rs3-na.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Muffler section is 14 pounds...and included connecting pipe is 4.8 pounds",
+    "Price: $549.00",
+    "complete redesign of the exhaust for 90-97 Miatas",
+    "Manufacturer Part No: 61-0171"
+   ]
+  },
+  {
+   "id": "S-A1-087",
+   "title": "Fujitsubo Power Getter Single Cat-Back Exhaust - Mazda Miata MX-5 89-97",
+   "publisher": "Evasive Motorsports",
+   "type": 6,
+   "url": "https://www.evasivemotorsports.com/store/product/fujitsubo-power-getter-single-cat-back-exhaust-mazda-miata-mx-5-89-97/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Fujitsubo Weight (lbs): 20.00 Stock Weight (lbs): 20.43"
+   ]
+  },
+  {
+   "id": "S-A1-088",
+   "title": "Racing Beat Power Pulse Single Tip Muffler for 99-05 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/rb-564XX-single.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "On an otherwise stock 1999 Miata (baseline hp - 110.6) our dyno tests have shown a 2.4 hp gain (max hp - 113.0) with the addition of this muffler.",
+    "Combine this muffler with an air intake for gains of up to 8.5 hp!",
+    "Price: $456.00",
+    "big HP gains from an aftermarket rear muffler simply don't exist"
+   ]
+  },
+  {
+   "id": "S-A1-089",
+   "title": "Fujitsubo LegalisR Single Cat-Back Exhaust - Mazda Miata MX-5 98-05",
+   "publisher": "Evasive Motorsports",
+   "type": 6,
+   "url": "https://www.evasivemotorsports.com/store/product/fujitsubo-legalisr-single-cat-back-exhaust-mazda-miata-mx-5-98-05/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Fujitsubo Weight (lbs): 21.74 Stock Weight (lbs): 21.09 Pipe Diameter(mm): 60.5"
+   ]
+  },
+  {
+   "id": "S-A1-090",
+   "title": "NC Flyin' Miata dual exhaust (06-49005)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nc-flyin-miata-dual-exhaust",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "It's also 4 lbs lighter than stock.",
+    "[meta og:price:amount] 799.00",
+    "We don't recommend this exhaust for supercharged cars"
+   ]
+  },
+  {
+   "id": "S-A1-091",
+   "title": "RoadsterSport Race Single Stainless Steel Muffler for 06-15 MX-5",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/RS-RACE-NC.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Weighs just 7 lbs, 19 lbs less than the stock muffler!",
+    "Just 8 pounds means this Miata muffler is almost 20 pounds less than the stock Miata muffler!",
+    "over 26 pounds for the factory exhaust",
+    "Price: $299.00"
+   ]
+  },
+  {
+   "id": "S-A1-092",
+   "title": "RoadsterSport Stainless Double Resonator Mid-pipe for 06-15 MX-5",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/gwr-rsmp-nc-dr.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Stock midpipe is 20 pounds, our midpipe is 17 pounds for total savings of 3 pounds.",
+    "Price: $593.35",
+    "This version eliminates the converter in the midpipe in favor of two large resonators.",
+    "FITS MANUAL TRANSMISSION ONLY!"
+   ]
+  },
+  {
+   "id": "S-A1-093",
+   "title": "Before and after dyno results for full Good-Win Street exhaust",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=528707",
+   "published": "about 2014",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The best pre-install run was 144.3 hp",
+    "the best run was 154.3 hp",
+    "really only on the very top end, above 6000 RPMs",
+    "as much as 20 Ft-Lbs of torque less in the 3000–4000 RPM range"
+   ]
+  },
+  {
+   "id": "S-A1-094",
+   "title": "Track Dog Racing - GOOD-WIN RACING (product list)",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/good-winracing.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Just 11 pounds! A Revolutionary Helmholtz Chamber Race Muffler for Max Fun Without Drone!",
+    "Under 14 pounds! Gains 8hp in independent magazine tests!",
+    "RoadsterSport RACE Stainless Steel Muffler for 2016+ MX-5 Miata",
+    "RoadsterSport Super Street Muffler for 2016+ MX-5 Miata",
+    "Price: $419.00",
+    "Price: $599.00",
+    "MSRP: $481.85",
+    "MSRP: $688.85"
+   ]
+  },
+  {
+   "id": "S-A1-095",
+   "title": "RoadsterSport RACE Muffler for the 2016+ MX-5 Miata (search text)",
+   "publisher": "Good-Win Racing",
+   "type": 2,
+   "url": "https://www.good-win-racing.com/Mazda-Performance-Part/61-1787.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Stock system = 20.5 lbs",
+    "a nice savings over the 21 pound factory muffler"
+   ]
+  },
+  {
+   "id": "S-A1-096",
+   "title": "RoadsterSport \"SUPER-Q\" Twin Tip Muffler for the 2016+ MX-5 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/GWR-RS-SQTT-ND.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Dyno report! Peak torque gains moving up from 136 to 139 FtLbs and peak hp up from 142 with stock muffler to 145 with the highflow muffler.",
+    "22 pounds.",
+    "Price: $849.00",
+    "Best torque gain is 5+ Ftlbs torque in the midrange",
+    "Fits all 2016 and newer Miatas with manual or automatic transmission"
+   ]
+  },
+  {
+   "id": "S-A1-097",
+   "title": "Cobra Exhaust Mazda MX-5 (ND) Mk4 Cat Back Performance Exhaust",
+   "publisher": "ML Performance",
+   "type": 6,
+   "url": "https://www.mlperformance.co.uk/products/cobra-exhaust-mazda-mx-5-nd-mk4-cat-back-performance-exhaust",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Price£738.66 GBP",
+    "Fits: 1.5 and 2.0 Litre models from 2015 onwards.",
+    "2.5\"/63.5mm pipework",
+    "Independent power testing of the non resonated dual exit exhaust with second de-cat pipe revealed an impressive +7.4 lb-ft gain in torque",
+    "Regular price£839.39"
+   ]
+  },
+  {
+   "id": "S-A1-098",
+   "title": "Fujitsubo Authorize R Single Cat-Back Exhaust - Mazda Miata MX-5 ND 2016+",
+   "publisher": "Evasive Motorsports",
+   "type": 6,
+   "url": "https://www.evasivemotorsports.com/store/product/fujitsubo-authorize-r-single-cat-back-exhaust-mazda-miata-mx-5-nd-2016/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Fujitsubo Weight (lbs): 14.78 against a stock weight of 20.22 lbs"
+   ]
+  },
+  {
+   "id": "S-A1-099",
+   "title": "Upgrading the Exhaust and Testing Different Wheel-and-Tire Setups (2019 ND project)",
+   "publisher": "Grassroots Motorsports",
+   "type": 4,
+   "url": "https://grassrootsmotorsports.com/project-cars/2019-nd-mx-5/upgrading-exhaust-and-testing-different-wheel-and/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "consistently outperformed the stock system by 3 to 5 horsepower across the rpm range, with peak gains of about 8 horsepower near the top end"
+   ]
+  }
+ ]
+}

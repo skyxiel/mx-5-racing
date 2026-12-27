@@ -87,7 +87,7 @@ The hashes change legitimately with any intended physics change; then they are r
 dotnet test tests/Mx5.Sim.Tests --logger "console;verbosity=normal"
 ```
 ```powershell
-& "C:\Users\charl\Godot\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe" --headless --path . -- --selftest
+& "$env:USERPROFILE\Godot\Godot_v4.8-stable_mono_win64\Godot_v4.8-stable_mono_win64_console.exe" --headless --path . -- --selftest
 ```
 Proposed (Task T-02): a `RegressionBaselineTests` class asserting the exact items in §2 and the tolerances in §3–5, plus the expected test count.
 

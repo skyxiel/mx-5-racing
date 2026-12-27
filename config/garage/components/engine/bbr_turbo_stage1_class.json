@@ -1,7 +1,7 @@
 {
   "schema": "mx5-component/2",
   "id": "engine.bbr_turbo_stage1_class",
-  "name": "Bolt-on turbo kit, ~7 psi (BBR Stage 1 class)",
+  "name": "Bolt-on turbo kit, 184 PS engine (BBR Stage 1 class)",
   "description": "Twin-scroll turbo, intercooler, downpipe, intake and calibration.",
   "category": "engine",
   "slot": "engine",
@@ -26,26 +26,42 @@
   "model_requirements": [
     "engine_curve_mods_v1"
   ],
-  "effects": [],
+  "effects": [
+    {
+      "key": "engine.rev_limit",
+      "op": "set",
+      "value": 7000,
+      "range": [
+        7000,
+        7000
+      ],
+      "unit": "rpm",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-205",
+      "confidence": "medium",
+      "notes": "BBR: 'the rev limiter is lowered to 7000RPM due to the delivery limitations of the standard fuel system'."
+    }
+  ],
   "mass_items": [],
   "setup_parameters": [],
   "constraints": [],
   "cost": {
-    "value": 4995,
+    "value": 5274.0,
     "currency": "GBP",
-    "status": "ASSUMED",
-    "ref": "RR-122 (+VAT, fitted, 2017)"
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-205 (hardware only, inc VAT; calibration extra)"
   },
   "installation": {
     "requires_alignment": false,
     "labour_hours": null,
-    "notes": "Needs an open calibration (ECU-02) and an uprated clutch (320 N*m > OE ~290 N*m). Not Cup-legal."
+    "notes": "Needs BBR's own engine calibration. Not Cup-legal."
   },
   "performance_implications": {
-    "text": "Much more torque from 2500 rpm up. The stock clutch slips at full torque.",
+    "text": "Much more torque in the middle and top of the rev range, but the rev limit drops to 7000 rpm. The standard clutch just holds it.",
     "affects": [
       "Engine.WotSpeedRadS",
-      "Engine.WotTorqueNm"
+      "Engine.WotTorqueNm",
+      "Engine.RevLimitRadS"
     ],
     "direction": {
       "*": {
@@ -54,25 +70,27 @@
     },
     "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
   },
-  "caveat": "Two published points joined by straight lines. Boost lag, heat and the kit's mass are not modelled (no data), so throttle response is better than a real turbo's.",
+  "caveat": "Two published points joined by straight lines: below 4900 rpm the real engine probably has more torque. Boost lag, heat and the kit's mass are not modelled (no data), so throttle response is better than a real turbo's. BBR warns that the gearbox is not robust enough for much more torque.",
   "data": {
     "peak_power": {
-      "value": 248,
+      "value": 254,
       "unit": "hp",
-      "rpm": 7150,
-      "status": "ASSUMED",
-      "ref": "RR-122"
+      "rpm": 7000,
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-205"
     },
     "peak_torque": {
-      "value": 236,
+      "value": 222,
       "unit": "lbf*ft",
-      "rpm": 3250,
-      "status": "ASSUMED",
-      "ref": "RR-122"
+      "rpm": 4900,
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-205"
     },
-    "basis": "crank or wheel not stated; curve to be built by the engine.md §3.2 two-point method when engine_curve_mods_v1 exists"
+    "basis": "crank or wheel not stated; taken as crank. Corrected 2026-12-26: the part first carried the 160 PS engine's figures (248 bhp, 236 lb-ft; RR-122)."
   },
-  "metadata": {},
+  "metadata": {
+    "research_id": "ENG-114"
+  },
   "engine_curve": {
     "kind": "table",
     "points": [
@@ -85,25 +103,21 @@
         163.78
       ],
       [
-        3250,
-        320.0
+        4900,
+        300.99
       ],
       [
-        7150,
-        246.99
-      ],
-      [
-        7325,
-        241.09
+        7000,
+        258.39
       ],
       [
         7500,
-        235.46
+        241.16
       ]
     ],
     "unit": "rpm, N*m",
     "status": "ASSUMED",
-    "ref": "RR-122",
-    "notes": "Published: 236 lb-ft (320 N*m) at 3250 rpm and 248 bhp at 7150 rpm; taken as crank values (not stated). ASSUMED: stock torque up to 1500 rpm, straight lines between the points, constant power from 7150 to 7500 rpm."
+    "ref": "RR-205",
+    "notes": "Published: 222 lb-ft at 4900 rpm and 254 bhp at 7000 rpm, taken as crank values. ASSUMED: stock torque up to 1500 rpm, straight lines between the points, constant power above 7000 rpm (limiter overrun only)."
   }
 }

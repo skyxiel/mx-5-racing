@@ -1,9 +1,19 @@
 # Next tasks
 
+## Overhaul (owner's brief, 2026-12-27; ADR-043)
+Each stage ends with a report and waits for the owner's approval.
+1. **Protect and tidy:** personal details, README, changelog, guides, pull request to `main`. Done, waiting for the owner to merge.
+2. **Real builds:** one function that finds the game data, export settings, automatic checks, first draft release.
+3. **Baseline on the owner's PC:** speed and video memory, before any graphics work.
+4. **Foundations:** safe saves with backups and migration; split `drive_test.gd` and `settings_screen.gd`. No visible change.
+5. **Reference board and design system**, with one sample screen to approve.
+6. **Handbrake and input core.** 7. **Control settings and calibration.** 8. **Graphics settings.** 9. **Main menu and garage.** 10. **Vehicle setup.**
+11. **HUD layouts.** 12. **Lap graphs.** 13. **Time trial results and statistics.** 14. **New launcher.** 15. **Optimise and full regression.**
+
 ## Week 2
 1. **Sound:** engine, tyres, wind, kerbs.
 2. **Wheels:** dial in all the wheel types already in the garage.
-3. **Car modding:** start from what the garage already has (`GARAGE.md`, `MODIFICATION_ARCHITECTURE.md`).
+3. **Car modding:** start from what the garage already has (`GARAGE.md`, `MODIFICATION_ARCHITECTURE.md`). Research is written (`research/modifications/`); the first ND parts are in the garage (ADR-040); the Mods screen is built (ADR-041). Still open: uncertainty bands, a handbrake button, checking the drift build. Suggested order: `PHYSICS_INTEGRATION.md` section 6.
 4. **Rain, first step:** a "damp/wet road" option with uniform wet grip, darker road, rain and grey sky, labelled an approximation.
    - Medium effort. Published wet asphalt peak is 0.50-0.70 (RR-140, PUBLISHED-INCOMPLETE); wet tyre data is missing.
    - Lap records need a wet/dry tag. Standing water, aquaplaning and a drying line are hard: later.

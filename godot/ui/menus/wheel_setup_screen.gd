@@ -23,7 +23,7 @@ var _discard_armed := false
 
 func build() -> void:
 	setup = WheelSetup.new(ControlsStore.open())
-	var col := Ui.screen(self, 1100)
+	var col := Ui.screen(self, 1300)
 	Ui.title(col, "Set up wheel buttons")
 	_count = Ui.label(col, "", 17, Ui.DIM)
 	_progress = ProgressBar.new()

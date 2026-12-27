@@ -5,12 +5,13 @@ extends RefCounted
 ## no logos, no brand colours. Font: the system UI font (Segoe UI on Windows),
 ## falling back to Godot's built-in font.
 
-const BG := Color(0.07, 0.08, 0.10, 0.92)
+const BG := Color(0.055, 0.065, 0.085, 0.965)
 const PANEL := Color(0.11, 0.13, 0.16, 0.94)
-const PANEL_LIGHT := Color(0.16, 0.18, 0.22, 0.96)
+const PANEL_LIGHT := Color(0.13, 0.15, 0.185, 0.98)
+const BUTTON := Color(0.185, 0.21, 0.255)
 const LINE := Color(0.26, 0.29, 0.34)
 const TEXT := Color(0.92, 0.93, 0.95)
-const DIM := Color(0.62, 0.66, 0.72)
+const DIM := Color(0.68, 0.72, 0.78)
 const ACCENT := Color(0.18, 0.77, 0.71)      ## teal: focus, selection
 const GOOD := Color(0.30, 0.82, 0.42)        ## faster, valid
 const BAD := Color(0.93, 0.32, 0.30)         ## slower, invalid, errors
@@ -43,17 +44,17 @@ static func theme() -> Theme:
 	t.set_color("font_pressed_color", "Button", TEXT)
 	t.set_stylebox("panel", "PanelContainer", box(PANEL, 6, 14))
 	t.set_stylebox("panel", "Panel", box(PANEL, 6, 0))
-	var btn := box(PANEL_LIGHT, 5, 10)
+	var btn := box(BUTTON, 6, 14)
 	btn.content_margin_top = 8
 	btn.content_margin_bottom = 8
-	var hov := box(PANEL_LIGHT.lightened(0.12), 5, 10, ACCENT.darkened(0.3))
+	var hov := box(BUTTON.lightened(0.1), 6, 14, ACCENT.darkened(0.3))
 	hov.content_margin_top = 8
 	hov.content_margin_bottom = 8
-	var foc := box(Color(0, 0, 0, 0), 5, 10, ACCENT, 2)
-	var prs := box(ACCENT.darkened(0.45), 5, 10, ACCENT)
+	var foc := box(Color(ACCENT, 0.10), 6, 14, ACCENT, 2)
+	var prs := box(ACCENT.darkened(0.45), 6, 14, ACCENT)
 	prs.content_margin_top = 8
 	prs.content_margin_bottom = 8
-	var dis := box(Color(PANEL_LIGHT, 0.5), 5, 10)
+	var dis := box(Color(BUTTON, 0.35), 6, 14)
 	for c: String in ["Button", "OptionButton", "CheckBox", "CheckButton"]:
 		t.set_stylebox("normal", c, btn if c in ["Button", "OptionButton"] else StyleBoxEmpty.new())
 		t.set_stylebox("hover", c, hov if c in ["Button", "OptionButton"] else box(Color(1, 1, 1, 0.06), 4, 4))
@@ -168,11 +169,67 @@ static func para(parent: Node, text: String, size := 16, color := DIM) -> Label:
 
 
 static func title(parent: Node, text: String, sub := "") -> void:
-	label(parent, text, 40, TEXT)
+	var row := hbox(parent, 16)
+	var bar := ColorRect.new()
+	bar.color = ACCENT
+	bar.custom_minimum_size = Vector2(6, 0)
+	row.add_child(bar)
+	var v := vbox(row, 0)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label(v, text, 40, TEXT)
 	if sub != "":
-		label(parent, sub, 17, DIM)
-	var s := HSeparator.new()
-	parent.add_child(s)
+		para(v, sub, 18, DIM)
+	gap(parent, 4)
+
+
+static func gap(parent: Node, h: float) -> void:
+	var c := Control.new()
+	c.custom_minimum_size.y = h
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(c)
+
+
+## Empty space that pushes what follows to the end of a row or column.
+static func spring(parent: Node) -> void:
+	var c := Control.new()
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(c)
+
+
+## The one main action of a screen: filled with the accent colour.
+static func primary(b: Button) -> Button:
+	for st: Array in [["normal", ACCENT.darkened(0.12)], ["hover", ACCENT.lightened(0.08)], ["pressed", ACCENT.darkened(0.35)]]:
+		b.add_theme_stylebox_override(st[0], box(st[1], 6, 18))
+	b.add_theme_stylebox_override("focus", box(Color(0, 0, 0, 0), 6, 18, TEXT, 2))
+	for c: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		b.add_theme_color_override(c, Color(0.03, 0.07, 0.07))
+	return b
+
+
+## Left panel of the main and pause menus; returns its column.
+static func side_menu(root: Control, width := 520.0) -> VBoxContainer:
+	var side := PanelContainer.new()
+	side.add_theme_stylebox_override("panel", box(Color(0.045, 0.055, 0.075, 0.96), 0, 56))
+	side.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	side.custom_minimum_size.x = width
+	root.add_child(side)
+	var edge := ColorRect.new()
+	edge.color = ACCENT
+	edge.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	edge.custom_minimum_size.x = 6
+	root.add_child(edge)
+	return vbox(side, 10)
+
+
+## Menu entry: wide, text on the left.
+static func menu_button(parent: Node, text: String, cb: Callable) -> Button:
+	var b := button(parent, text, cb)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size.y = 52
+	b.add_theme_font_size_override("font_size", 22)
+	return b
 
 
 static func button(parent: Node, text: String, cb: Callable, min_w := 0.0) -> Button:
@@ -211,9 +268,10 @@ static func panel(parent: Node, color := PANEL) -> PanelContainer:
 
 ## A small coloured tag ("ESTIMATE", "CUP-LEGAL"...).
 static func tag(parent: Node, text: String, color: Color) -> Label:
-	var l := label(parent, " %s " % text, 13, Color(0.05, 0.05, 0.06))
+	var l := label(parent, " %s " % text, 14, Color(0.05, 0.05, 0.06))
 	l.add_theme_stylebox_override("normal", box(color, 3, 4))
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return l
 
 
@@ -266,7 +324,8 @@ static func check_row(parent: Node, text: String, on: bool, on_toggle: Callable)
 	return c
 
 
-## Full-screen dark backdrop with a centred, margin-padded column; returns the column.
+## Full-screen dark backdrop with a full-height column, centred sideways; returns the column.
+## Every screen starts at the same height, so moving between them does not jump.
 static func screen(root: Control, width := 1100.0, dim := true) -> VBoxContainer:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.theme = theme()
@@ -277,12 +336,13 @@ static func screen(root: Control, width := 1100.0, dim := true) -> VBoxContainer
 		root.add_child(bg)
 	var m := MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + side, 48)
+	for side: String in ["left", "right"]:
+		m.add_theme_constant_override("margin_" + side, 56)
+	m.add_theme_constant_override("margin_top", 48)
+	m.add_theme_constant_override("margin_bottom", 40)
 	root.add_child(m)
-	var c := CenterContainer.new()
-	m.add_child(c)
-	var col := vbox(c, 14)
+	var col := vbox(m, 14)
+	col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	col.custom_minimum_size.x = width
 	return col
 

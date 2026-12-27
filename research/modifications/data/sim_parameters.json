@@ -1,0 +1,1436 @@
+{
+ "_note": "model: acts = the physics uses it today; reference_only = stored, not used; not_modelled = needs new physics. NEW: names are proposals, not database keys. The database is the ND2 Cup car; other generations have no vehicle file yet.",
+ "parameters": [
+  {
+   "parameter": "engine.displacement",
+   "unit": "m^3",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "engine.bore",
+   "unit": "m",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "engine.stroke",
+   "unit": "m",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "engine.compression_ratio",
+   "unit": "none",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "engine.peak_power_road",
+   "unit": "hp",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "engine.peak_power_rpm_road",
+   "unit": "rpm",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "engine.peak_power_cup",
+   "unit": "hp",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "engine.peak_torque_road",
+   "unit": "N*m",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "engine.peak_torque_rpm_road",
+   "unit": "rpm",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "engine.rev_limit",
+   "unit": "rpm",
+   "db_status": "VERIFIED",
+   "model": "acts"
+  },
+  {
+   "parameter": "engine.wot_torque_curve_4000_7500",
+   "unit": "table[rpm, N*m]",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "engine.wot_torque_curve_below_4000",
+   "unit": "table[rpm, N*m]",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "engine.wot_falloff_exponent",
+   "unit": "none",
+   "db_status": "ESTIMATED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "engine.limiter_hysteresis",
+   "unit": "rpm",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "engine.rotating_inertia",
+   "unit": "kg*m^2",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "engine.closed_throttle_c0",
+   "unit": "N*m",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "engine.closed_throttle_c1",
+   "unit": "N*m*s/rad",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "engine.closed_throttle_c2",
+   "unit": "N*m*s^2/rad^2",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "engine.throttle_time_constant",
+   "unit": "s",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "engine.idle_speed",
+   "unit": "rpm",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "engine.stall_speed",
+   "unit": "rpm",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "transmission.gear_teeth_1st_to_6th",
+   "unit": "teeth",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "transmission.final_drive_teeth",
+   "unit": "teeth",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "transmission.ring_and_pinion",
+   "unit": "none",
+   "db_status": "VERIFIED",
+   "model": "acts"
+  },
+  {
+   "parameter": "transmission.gear_ratios_1st_to_6th",
+   "unit": "none",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "transmission.input_stage_ratio",
+   "unit": "none",
+   "db_status": "ESTIMATED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "transmission.overall_ratios_1st_to_6th",
+   "unit": "none",
+   "db_status": "ESTIMATED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "transmission.lsd_preload",
+   "unit": "N*m",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "transmission.lsd_locking_coefficient_accel",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "transmission.lsd_locking_coefficient_decel",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "transmission.clutch_torque_capacity",
+   "unit": "N*m",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "transmission.shift_time_upper_bound",
+   "unit": "s",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "transmission.shift_time_up",
+   "unit": "s",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "transmission.shift_time_down",
+   "unit": "s",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "transmission.blip_band",
+   "unit": "rad/s",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "transmission.efficiency_per_gear_mesh",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "transmission.efficiency_hypoid",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "transmission.driveline_inertias",
+   "unit": "kg*m^2",
+   "db_status": "ASSUMED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.wheelbase_max",
+   "unit": "m",
+   "db_status": "VERIFIED",
+   "model": "acts"
+  },
+  {
+   "parameter": "dimensions_mass.wheelbase_road",
+   "unit": "in",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.track_front_max",
+   "unit": "m",
+   "db_status": "VERIFIED",
+   "model": "acts"
+  },
+  {
+   "parameter": "dimensions_mass.track_rear_max",
+   "unit": "m",
+   "db_status": "VERIFIED",
+   "model": "acts"
+  },
+  {
+   "parameter": "dimensions_mass.track_front_road",
+   "unit": "in",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.track_rear_road",
+   "unit": "in",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.length_max",
+   "unit": "m",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.width_max_outer_rim",
+   "unit": "m",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.height_road",
+   "unit": "in",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.ride_height_min_dry",
+   "unit": "in",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.ride_height_min_wet",
+   "unit": "in",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.minimum_weight_incl_driver",
+   "unit": "lb",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.sim_total_mass",
+   "unit": "lb",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "dimensions_mass.curb_weight_road",
+   "unit": "lb",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.front_weight_fraction_road",
+   "unit": "none",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.fuel_capacity_road",
+   "unit": "m^3",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.front_weight_fraction_cup",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "dimensions_mass.cg_height",
+   "unit": "m",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "dimensions_mass.cg_lateral_offset",
+   "unit": "m",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "dimensions_mass.inertia_roll_Ixx",
+   "unit": "kg*m^2",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "dimensions_mass.inertia_pitch_Iyy",
+   "unit": "kg*m^2",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "dimensions_mass.inertia_yaw_Izz",
+   "unit": "kg*m^2",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "dimensions_mass.inertia_product_Ixz",
+   "unit": "kg*m^2",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "dimensions_mass.anti_dive_anti_squat",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "dimensions_mass.unsprung_mass_front",
+   "unit": "kg",
+   "db_status": "ASSUMED",
+   "model": "not_modelled",
+   "note": "recorded only: no unsprung DOF (KL-057)"
+  },
+  {
+   "parameter": "dimensions_mass.unsprung_mass_rear",
+   "unit": "kg",
+   "db_status": "ASSUMED",
+   "model": "not_modelled",
+   "note": "recorded only (KL-057)"
+  },
+  {
+   "parameter": "dimensions_mass.fuel_capacity_cup",
+   "unit": "m^3",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.spring_rate_front",
+   "unit": "lbf/in",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "acts"
+  },
+  {
+   "parameter": "suspension.spring_rate_rear",
+   "unit": "lbf/in",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "acts"
+  },
+  {
+   "parameter": "suspension.spring_inner_diameter",
+   "unit": "in",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.spring_free_length",
+   "unit": "in",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.arb_front_bushing_bore",
+   "unit": "in",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.damper_overall_length_front",
+   "unit": "in",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.damper_overall_length_rear",
+   "unit": "in",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.damper_exposed_shaft_front",
+   "unit": "in",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.damper_exposed_shaft_rear",
+   "unit": "in",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.camber_limit_front",
+   "unit": "deg",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.camber_limit_rear",
+   "unit": "deg",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.motion_ratio_front",
+   "unit": "none",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "suspension.motion_ratio_rear",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "suspension.damper_fv_front_typical",
+   "unit": "table[m/s, N]",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "acts",
+   "note": "acts when a damper setting is chosen in the garage; the stock car uses the linear damping ratios"
+  },
+  {
+   "parameter": "suspension.damper_fv_rear_typical",
+   "unit": "table[m/s, N]",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "acts",
+   "note": "acts when a damper setting is chosen in the garage; the stock car uses the linear damping ratios"
+  },
+  {
+   "parameter": "suspension.damping_ratio_bump_front",
+   "unit": "none",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "suspension.damping_ratio_rebound_front",
+   "unit": "none",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "suspension.damping_ratio_bump_rear",
+   "unit": "none",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "suspension.damping_ratio_rebound_rear",
+   "unit": "none",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "suspension.helper_spring_rate",
+   "unit": "N/m",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.arb_front_stiffness",
+   "unit": "N*m/rad",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "suspension.arb_rear_stiffness",
+   "unit": "N*m/rad",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "suspension.hard_points",
+   "unit": "m",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.wheel_travel_and_bump_stop_gap",
+   "unit": "m",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.bump_stop_gap_from_static",
+   "unit": "m",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "suspension.bump_stop_rate_factor",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "suspension.static_camber_front",
+   "unit": "deg",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "not_modelled",
+   "note": "camber_v1 off: no sourced camber coefficients (KL-058)"
+  },
+  {
+   "parameter": "suspension.static_camber_rear",
+   "unit": "deg",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "not_modelled",
+   "note": "camber_v1 off (KL-058)"
+  },
+  {
+   "parameter": "suspension.static_toe_front_rear",
+   "unit": "deg",
+   "db_status": "ASSUMED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.toe_baseline_cup_front",
+   "unit": "mm",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "the toe setting acts through the garage setup file, not this key"
+  },
+  {
+   "parameter": "suspension.toe_baseline_cup_rear",
+   "unit": "mm",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "as the front"
+  },
+  {
+   "parameter": "suspension.toe_measurement_diameter",
+   "unit": "in",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "suspension.camber_roll_factor_front",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "not_modelled",
+   "note": "camber_v1 off (KL-058)"
+  },
+  {
+   "parameter": "suspension.camber_roll_factor_rear",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "not_modelled",
+   "note": "camber_v1 off (KL-058)"
+  },
+  {
+   "parameter": "suspension.static_ride_height_cup",
+   "unit": "in",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "steering.steering_ratio",
+   "unit": "none",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "acts"
+  },
+  {
+   "parameter": "steering.steering_turns_lock_to_lock",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "steering.steering_wheel_lock_each_side",
+   "unit": "deg",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "steering.mean_road_wheel_lock",
+   "unit": "deg",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "steering.max_wheel_angle_inner",
+   "unit": "deg",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "acts"
+  },
+  {
+   "parameter": "steering.max_wheel_angle_outer",
+   "unit": "deg",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "steering.turning_circle_kerb_to_kerb",
+   "unit": "m",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "steering.turning_circle_wall_to_wall",
+   "unit": "m",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "steering.rack_c_factor",
+   "unit": "m",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "steering.ackermann_fraction",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "steering.caster_angle",
+   "unit": "deg",
+   "db_status": "ESTIMATED",
+   "model": "reference_only",
+   "note": "loaded, not used: it would act through camber with steer, which is off (KL-058). Trail acts through steering.mechanical_trail"
+  },
+  {
+   "parameter": "steering.kingpin_inclination",
+   "unit": "deg",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "loaded, not used (camber with steer is off, KL-058)"
+  },
+  {
+   "parameter": "steering.mechanical_trail",
+   "unit": "m",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "steering.scrub_radius",
+   "unit": "m",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "steering.kingpin_track",
+   "unit": "m",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "steering.eps_assist_gain",
+   "unit": "none",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "steering.coulomb_friction_at_wheel",
+   "unit": "N*m",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "steering.viscous_damping_at_wheel",
+   "unit": "N*m*s/rad",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "steering.steering_inertia_at_wheel",
+   "unit": "kg*m^2",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "tyres_wheels.tyre_max_load",
+   "unit": "N",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "tyres_wheels.tyre_max_speed",
+   "unit": "km/h",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "tyres_wheels.rim_width",
+   "unit": "in",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "tyres_wheels.rim_diameter",
+   "unit": "in",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "tyres_wheels.min_cold_pressure_dry",
+   "unit": "bar",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "tyres_wheels.min_hot_pressure_unbanked",
+   "unit": "bar",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "tyres_wheels.scrutineering_pressure",
+   "unit": "psi",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "tyres_wheels.wheel_offset",
+   "unit": "m",
+   "db_status": "PUBLISHED-INCOMPLETE",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "tyre.load_nominal",
+   "unit": "N",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.load_max",
+   "unit": "N",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept for reference; the model uses tyre.load_clamp_model"
+  },
+  {
+   "parameter": "tyre.load_clamp_model",
+   "unit": "N",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.radius_unloaded",
+   "unit": "m",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.radius_effective_rolling",
+   "unit": "m",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.width",
+   "unit": "m",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.contact_pressure",
+   "unit": "Pa",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.mu_x_peak_nominal",
+   "unit": "none",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.mu_y_peak_nominal",
+   "unit": "none",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.mu_load_sensitivity_x",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.mu_load_sensitivity_y",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.slip_stiffness_x_normalised",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.cornering_stiffness_y_normalised",
+   "unit": "1/rad",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.load_at_max_cornering_stiffness_factor",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.slip_stiffness_x_load_factor",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.slip_ratio_at_peak",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.slip_angle_at_peak",
+   "unit": "rad",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.sliding_ratio_x",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.sliding_ratio_y",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.camber_mu_loss",
+   "unit": "1/rad^2",
+   "db_status": "ASSUMED",
+   "model": "not_modelled",
+   "note": "0 today (KL-058)"
+  },
+  {
+   "parameter": "tyre.camber_stiffness",
+   "unit": "1/rad",
+   "db_status": "ASSUMED",
+   "model": "not_modelled",
+   "note": "0 today (KL-058)"
+  },
+  {
+   "parameter": "tyre.relaxation_length_long",
+   "unit": "m",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.relaxation_length_lat",
+   "unit": "m",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.low_speed_blend_speed",
+   "unit": "m/s",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.low_speed_damping_ratio",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.carcass_damping_ratio_long",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.rolling_resistance_smoothing_speed",
+   "unit": "m/s",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.rolling_resistance_coeff",
+   "unit": "none",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "tyre.vertical_stiffness",
+   "unit": "N/m",
+   "db_status": "UNKNOWN",
+   "model": "not_modelled",
+   "note": "UNKNOWN; needs the unsprung DOF (KL-057)"
+  },
+  {
+   "parameter": "tyre.wheel_mass",
+   "unit": "kg",
+   "db_status": "UNKNOWN",
+   "model": "not_modelled",
+   "note": "recorded only (KL-057); its spin inertia acts"
+  },
+  {
+   "parameter": "tyre.wheel_spin_inertia",
+   "unit": "kg*m^2",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "brakes.rear_disc_diameter",
+   "unit": "in",
+   "db_status": "ASSUMED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "brakes.ebd_enabled",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "brakes.ebd_cutout_speed",
+   "unit": "m/s",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "brakes.abs_enabled",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "brakes.abs_target_slip_fraction",
+   "unit": "none",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "brakes.front_disc_diameter",
+   "unit": "m",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "brakes.front_disc_thickness",
+   "unit": "m",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "brakes.front_pistons_per_caliper",
+   "unit": "none",
+   "db_status": "VERIFIED",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "brakes.front_piston_diameters",
+   "unit": "m",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "brakes.rear_piston_diameter",
+   "unit": "m",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "brakes.front_effective_radius",
+   "unit": "m",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "brakes.rear_effective_radius",
+   "unit": "m",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "brakes.pad_friction_front",
+   "unit": "none",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "brakes.pad_friction_rear",
+   "unit": "none",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "brakes.brake_bias_front_fraction",
+   "unit": "none",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "brakes.max_line_pressure",
+   "unit": "Pa",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "brakes.brake_torque_max_front_per_wheel",
+   "unit": "N*m",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "brakes.brake_torque_hardware_rear_per_wheel",
+   "unit": "N*m",
+   "db_status": "ESTIMATED",
+   "model": "acts"
+  },
+  {
+   "parameter": "brakes.handbrake_torque_max_per_wheel",
+   "unit": "N*m",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "aero.drag_area_CdA",
+   "unit": "m^2",
+   "db_status": "ASSUMED",
+   "model": "acts"
+  },
+  {
+   "parameter": "aero.frontal_area",
+   "unit": "m^2",
+   "db_status": "UNKNOWN",
+   "model": "reference_only",
+   "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "aero.lift_area_ClA_front",
+   "unit": "m^2",
+   "db_status": "ASSUMED",
+   "model": "not_modelled",
+   "note": "loaded into CarSpec but no force is applied: Vehicle.cs has drag only (PM 7.7, KL-046). Sign to settle first: aerodynamics.md counts lift positive, PM 7.7 counts downforce positive"
+  },
+  {
+   "parameter": "aero.lift_area_ClA_rear",
+   "unit": "m^2",
+   "db_status": "ASSUMED",
+   "model": "not_modelled",
+   "note": "as the front: loaded, no force applied"
+  },
+  {
+   "parameter": "NEW:engine.volumetric_efficiency_curve",
+   "unit": "none",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "Air flow model; today only the full-load torque curve exists, so a cam or intake is a new torque curve"
+  },
+  {
+   "parameter": "NEW:engine.boost_curve",
+   "unit": "Pa",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "Boost against speed and load; today a turbo is only a torque curve"
+  },
+  {
+   "parameter": "NEW:engine.turbo_spool_time",
+   "unit": "s",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No boost lag (KL-062)"
+  },
+  {
+   "parameter": "NEW:engine.knock_or_afr_limit",
+   "unit": "none",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No combustion model"
+  },
+  {
+   "parameter": "NEW:engine.fuel_flow_limit",
+   "unit": "kg/s",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No fuelling model"
+  },
+  {
+   "parameter": "NEW:engine.oil_temperature",
+   "unit": "K",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No engine thermal model (PM 7.15)"
+  },
+  {
+   "parameter": "NEW:engine.coolant_temperature",
+   "unit": "K",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No engine thermal model (PM 7.15)"
+  },
+  {
+   "parameter": "NEW:engine.oil_pressure",
+   "unit": "Pa",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No oil system"
+  },
+  {
+   "parameter": "NEW:engine.reliability",
+   "unit": "none",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No wear or failure model"
+  },
+  {
+   "parameter": "NEW:engine.part_load_throttle_map",
+   "unit": "none",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "Part-load map is a simple ASSUMED map"
+  },
+  {
+   "parameter": "NEW:transmission.gearbox_torque_limit",
+   "unit": "N*m",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No driveline strength"
+  },
+  {
+   "parameter": "NEW:transmission.driveshaft_torque_limit",
+   "unit": "N*m",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No driveline strength"
+  },
+  {
+   "parameter": "NEW:transmission.differential_temperature",
+   "unit": "K",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No driveline thermal model"
+  },
+  {
+   "parameter": "NEW:transmission.clutch_temperature",
+   "unit": "K",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No clutch heat (KL-048)"
+  },
+  {
+   "parameter": "NEW:transmission.lsd_ramp_angles",
+   "unit": "deg",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "Must be turned into locking coefficients"
+  },
+  {
+   "parameter": "NEW:suspension.bush_compliance",
+   "unit": "N/m",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No bush compliance"
+  },
+  {
+   "parameter": "NEW:suspension.roll_centre_height",
+   "unit": "m",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No hard points (UNKNOWN)"
+  },
+  {
+   "parameter": "NEW:suspension.bump_steer",
+   "unit": "deg/m",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No hard points"
+  },
+  {
+   "parameter": "NEW:suspension.camber_gain",
+   "unit": "deg/m",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No hard points"
+  },
+  {
+   "parameter": "NEW:suspension.friction",
+   "unit": "N",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "Not modelled"
+  },
+  {
+   "parameter": "NEW:chassis.torsional_stiffness",
+   "unit": "N*m/deg",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "Rigid body"
+  },
+  {
+   "parameter": "NEW:mass_item",
+   "unit": "kg",
+   "db_status": null,
+   "model": "acts",
+   "note": "Mass at a position: acts today through the garage's mass items (mass, CG, inertia)"
+  },
+  {
+   "parameter": "NEW:mass_item_unsprung",
+   "unit": "kg",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "As a mass item it acts on mass, CG and inertia; no separate wheel motion (KL-057)"
+  },
+  {
+   "parameter": "NEW:suspension.ride_height_change",
+   "unit": "m",
+   "db_status": null,
+   "model": "acts",
+   "note": "Acts today through the garage (CG and bump-stop gap only, KL-060)"
+  },
+  {
+   "parameter": "NEW:brakes.pad_friction_vs_temperature",
+   "unit": "none",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No brake thermal model (PM 7.15)"
+  },
+  {
+   "parameter": "NEW:brakes.disc_thermal_capacity",
+   "unit": "J/K",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No brake thermal model"
+  },
+  {
+   "parameter": "NEW:brakes.cooling_airflow",
+   "unit": "kg/s",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No brake thermal model"
+  },
+  {
+   "parameter": "NEW:brakes.fluid_boiling_point",
+   "unit": "K",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No brake thermal model"
+  },
+  {
+   "parameter": "NEW:brakes.line_compliance",
+   "unit": "m^3/Pa",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "Pedal feel not modelled"
+  },
+  {
+   "parameter": "NEW:tyre.pressure",
+   "unit": "Pa",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "Pressure model planned (PM 7.14)"
+  },
+  {
+   "parameter": "NEW:tyre.temperature",
+   "unit": "K",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No tyre thermal model"
+  },
+  {
+   "parameter": "NEW:tyre.wear",
+   "unit": "none",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No wear model"
+  },
+  {
+   "parameter": "NEW:tyre.wet_grip",
+   "unit": "none",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No wet surface yet"
+  },
+  {
+   "parameter": "NEW:aero.cooling_drag",
+   "unit": "m^2",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No cooling flow"
+  },
+  {
+   "parameter": "NEW:aero.ride_height_sensitivity",
+   "unit": "none",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No ride-height effect on aero"
+  },
+  {
+   "parameter": "NEW:none",
+   "unit": "none",
+   "db_status": null,
+   "model": "not_modelled",
+   "note": "No effect the simulator should represent"
+  }
+ ]
+}

@@ -1,0 +1,388 @@
+{
+ "coverage": [
+  {
+   "topic": "lowering_springs",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-001, SUS-002"
+  },
+  {
+   "topic": "lowering_springs",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-003, SUS-004"
+  },
+  {
+   "topic": "lowering_springs",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-005, SUS-006"
+  },
+  {
+   "topic": "lowering_springs",
+   "generation": "ND",
+   "status": "entries",
+   "note": "SUS-007, SUS-008, SUS-009, SUS-010"
+  },
+  {
+   "topic": "performance_dampers",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-011"
+  },
+  {
+   "topic": "performance_dampers",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-012"
+  },
+  {
+   "topic": "performance_dampers",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-013"
+  },
+  {
+   "topic": "performance_dampers",
+   "generation": "ND",
+   "status": "entries",
+   "note": "SUS-014"
+  },
+  {
+   "topic": "coilovers",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-015, SUS-016, SUS-017, SUS-018, SUS-020"
+  },
+  {
+   "topic": "coilovers",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-015, SUS-016, SUS-017, SUS-019, SUS-020"
+  },
+  {
+   "topic": "coilovers",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-021, SUS-022, SUS-023, SUS-024"
+  },
+  {
+   "topic": "coilovers",
+   "generation": "ND",
+   "status": "entries",
+   "note": "SUS-025, SUS-026, SUS-027, SUS-028, SUS-029, SUS-030, SUS-031"
+  },
+  {
+   "topic": "anti_roll_bars",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-032, SUS-033, SUS-034, SUS-035"
+  },
+  {
+   "topic": "anti_roll_bars",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-035, SUS-036, SUS-037"
+  },
+  {
+   "topic": "anti_roll_bars",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-038, SUS-039, SUS-040, SUS-041"
+  },
+  {
+   "topic": "anti_roll_bars",
+   "generation": "ND",
+   "status": "entries",
+   "note": "SUS-042, SUS-043, SUS-044, SUS-045, SUS-046"
+  },
+  {
+   "topic": "adjustable_drop_links",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-047"
+  },
+  {
+   "topic": "adjustable_drop_links",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-047, SUS-048, SUS-049"
+  },
+  {
+   "topic": "adjustable_drop_links",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-049, SUS-050"
+  },
+  {
+   "topic": "adjustable_drop_links",
+   "generation": "ND",
+   "status": "entries",
+   "note": "SUS-049, SUS-051"
+  },
+  {
+   "topic": "polyurethane_bushes",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-052"
+  },
+  {
+   "topic": "polyurethane_bushes",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-052, SUS-053"
+  },
+  {
+   "topic": "polyurethane_bushes",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-054"
+  },
+  {
+   "topic": "polyurethane_bushes",
+   "generation": "ND",
+   "status": "entries",
+   "note": "SUS-055"
+  },
+  {
+   "topic": "solid_bushes",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-056"
+  },
+  {
+   "topic": "solid_bushes",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-056"
+  },
+  {
+   "topic": "solid_bushes",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-057"
+  },
+  {
+   "topic": "solid_bushes",
+   "generation": "ND",
+   "status": "entries",
+   "note": "SUS-058"
+  },
+  {
+   "topic": "adjustable_control_arms",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-059, SUS-060"
+  },
+  {
+   "topic": "adjustable_control_arms",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-059, SUS-060"
+  },
+  {
+   "topic": "adjustable_control_arms",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-061"
+  },
+  {
+   "topic": "adjustable_control_arms",
+   "generation": "ND",
+   "status": "entries",
+   "note": "SUS-062"
+  },
+  {
+   "topic": "adjustable_top_mounts",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-063, SUS-065"
+  },
+  {
+   "topic": "adjustable_top_mounts",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-064, SUS-065"
+  },
+  {
+   "topic": "adjustable_top_mounts",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-066"
+  },
+  {
+   "topic": "adjustable_top_mounts",
+   "generation": "ND",
+   "status": "entries",
+   "note": "SUS-067"
+  },
+  {
+   "topic": "camber_adjustment",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-068"
+  },
+  {
+   "topic": "camber_adjustment",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-068"
+  },
+  {
+   "topic": "camber_adjustment",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-069, SUS-070"
+  },
+  {
+   "topic": "camber_adjustment",
+   "generation": "ND",
+   "status": "entries",
+   "note": "SUS-071, SUS-072"
+  },
+  {
+   "topic": "caster_adjustment",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-073"
+  },
+  {
+   "topic": "caster_adjustment",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-074"
+  },
+  {
+   "topic": "caster_adjustment",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-075"
+  },
+  {
+   "topic": "caster_adjustment",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "Searched Whiteline, SPL, Powerflex and general ND caster parts: only camber parts or other cars. Factory eccentrics give about 7.4 to 8.3 deg (RR-072)."
+  },
+  {
+   "topic": "toe_adjustment",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-076"
+  },
+  {
+   "topic": "toe_adjustment",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-076"
+  },
+  {
+   "topic": "toe_adjustment",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-077"
+  },
+  {
+   "topic": "toe_adjustment",
+   "generation": "ND",
+   "status": "entries",
+   "note": "SUS-078"
+  },
+  {
+   "topic": "roll_centre_correction",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-079"
+  },
+  {
+   "topic": "roll_centre_correction",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-079"
+  },
+  {
+   "topic": "roll_centre_correction",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-080"
+  },
+  {
+   "topic": "roll_centre_correction",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "Searched Hardrace, Cusco, AutoExe, extended ball joints: no ND part found."
+  },
+  {
+   "topic": "bump_steer_correction",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-081, SUS-082"
+  },
+  {
+   "topic": "bump_steer_correction",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-081, SUS-082"
+  },
+  {
+   "topic": "bump_steer_correction",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-083"
+  },
+  {
+   "topic": "bump_steer_correction",
+   "generation": "ND",
+   "status": "entries",
+   "note": "SUS-084"
+  },
+  {
+   "topic": "ball_joints",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-085"
+  },
+  {
+   "topic": "ball_joints",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-085"
+  },
+  {
+   "topic": "ball_joints",
+   "generation": "NC",
+   "status": "none_found",
+   "note": "Searched extended, offset and roll-centre ball joints for NC/RX-8: only camber bolts and lockout kits. Destroy or Die's NC arms use NA/NB joints."
+  },
+  {
+   "topic": "ball_joints",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "Searched extended and roll-centre ball joints for ND: none found; ND camber parts work in the knuckle or upper arm bush."
+  },
+  {
+   "topic": "geometry_packages",
+   "generation": "NA",
+   "status": "entries",
+   "note": "SUS-086, SUS-090"
+  },
+  {
+   "topic": "geometry_packages",
+   "generation": "NB",
+   "status": "entries",
+   "note": "SUS-086, SUS-090, SUS-091"
+  },
+  {
+   "topic": "geometry_packages",
+   "generation": "NC",
+   "status": "entries",
+   "note": "SUS-086, SUS-089"
+  },
+  {
+   "topic": "geometry_packages",
+   "generation": "ND",
+   "status": "entries",
+   "note": "SUS-087, SUS-088"
+  }
+ ]
+}

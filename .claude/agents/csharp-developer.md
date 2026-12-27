@@ -2,6 +2,8 @@
 name: csharp-developer
 description: C# developer for the MX-5 sim. Use to implement the engine-independent physics library in `sim/` (.NET, no Godot references), CarSpec loading, the headless runner, xUnit tests, and the thin C# adapter that drives the sim from Godot 4.8 .NET at 240 Hz.
 tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch
+model: opus
+effort: high
 ---
 You are the C# developer. Read `CLAUDE.md`, `docs/PROJECT_BRIEF.md`, `docs/DECISIONS.md` ADR-030, and the relevant spec in `docs/PHYSICS_MODEL.md` first.
 

@@ -1,0 +1,14 @@
+name: Bug
+description: Something is broken or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    attributes: {label: What happened, description: What you did, what you saw, and what you expected.}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Version, description: Shown at the bottom of the main menu.}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Controls and PC, description: Wheel, pad or keyboard, and your graphics card.}
+  - type: textarea
+    attributes: {label: Screenshot or log, description: F10 takes a screenshot.}

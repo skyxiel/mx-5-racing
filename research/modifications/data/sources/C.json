@@ -1,0 +1,2084 @@
+{
+ "sources": [
+  {
+   "id": "S-C-001",
+   "title": "Flyin' Miata spring set (1990-97 chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/na-flyin-miata-springs",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Front springs: 318 lb/in",
+    "Rear springs: 233 lb/in",
+    "Front ride height: 12.5\"",
+    "Rear ride height: 13\"",
+    "Not recommended with stock shocks - the higher spring rates are too much",
+    "249.00"
+   ]
+  },
+  {
+   "id": "S-C-002",
+   "title": "Flyin' Miata spring set (1999-05 chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nb-flyin-miata-springs",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Front springs: 318 lb/in",
+    "Rear springs: 233 lb/in",
+    "Front ride height: 12.5\"",
+    "Rear ride height: 13\"",
+    "Not recommended with stock shocks - the higher spring rates are too much",
+    "259.00"
+   ]
+  },
+  {
+   "id": "S-C-003",
+   "title": "Flyin' Miata spring set V2 (2006-15 NC chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nf-flyin-miata-springs-v2",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Front springs: 300 lb/in",
+    "Rear springs: 240 lb/in",
+    "Front ride height: 13.5\"",
+    "Rear ride height: 13.5\"",
+    "Not recommended with stock shocks",
+    "The new spring balance means you will need less rear sway bar than previously",
+    "279.00"
+   ]
+  },
+  {
+   "id": "S-C-004",
+   "title": "Flyin' Miata spring set (NC chassis), earlier version",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://www.flyinmiata.com/nc-flyin-miata-springs.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Front springs: 300 lb/in; Rear springs: 196 lb/in"
+   ]
+  },
+  {
+   "id": "S-C-005",
+   "title": "Flyin' Miata spring set (ND/Fiat chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nd-flyin-miata-springs",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Soft top springs:Front 300 lb/in, 13\" ride height",
+    "Rear 175 lb/in, 13.5\" ride height",
+    "Rear 205 lb/in, 13.5\" ride height",
+    "you'll need new shocks in order to handle these springs",
+    "We recommend using a set of our MCU bumpstops in the rear with these springs",
+    "289.00"
+   ]
+  },
+  {
+   "id": "S-C-006",
+   "title": "BBR MX-5 ND High Performance Springs",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-high-performance-springs",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "combine a 25mm reduction in ride height with a progressive, rising rate design",
+    "£234.00 GBP inc VAT",
+    "Fully Fitted: £595.00+VAT",
+    "For MX-5 ND1 (2015-2018) models our headlight adjustment rod is available for alignment"
+   ]
+  },
+  {
+   "id": "S-C-007",
+   "title": "Coil Spring 1\" Lowering Kit 2016-24, 910-233 (Eibach)",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-910233",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Front & Rear Lowering 1.0\" Progressive Spring Rate",
+    "MX 5s from model year 2016 and up require a Headlight Levelizer Kit to keep your headlights aimed correctly after installing lowering springs.",
+    "Mazda MX5 Mk4 (ND) - All models from 2016-24"
+   ]
+  },
+  {
+   "id": "S-C-008",
+   "title": "Coil Spring 1\" Lowering Kit 2016-24, 910-233, UK price",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-910233",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£399.00 inc UK VAT"
+   ]
+  },
+  {
+   "id": "S-C-009",
+   "title": "Eibach 5535.140 Pro-Kit",
+   "publisher": "JEGS",
+   "type": 6,
+   "url": "https://jegs.com/i/Eibach/369/5535.140/10002/-1",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Eibach 5535.140 Pro-Kit Lowering Springs 1999-2005 MX-5 Miata",
+    "1.3 in"
+   ]
+  },
+  {
+   "id": "S-C-010",
+   "title": "Coil Spring 1\" Lowering Kit Front & Rear, 910-231 (Eibach)",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-910231",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Mazda MX5 Mk2 (NB) - All models from 1999-05"
+   ]
+  },
+  {
+   "id": "S-C-011",
+   "title": "Coil Spring 45mm Lowering Kit 2006-15, 904-978 (IL Motorsport)",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-904978",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Made by Eibach, designed and tuned exclusively for the 2006+ MX 5",
+    "40mm front and 50mm in the rear",
+    "Mazda MX5 Mk3 (NC) - All models from 2006-15 - Without Bilstein shock absorbers"
+   ]
+  },
+  {
+   "id": "S-C-012",
+   "title": "MX-5 Sport Springs I.L.Motorsport / Eibach",
+   "publisher": "I.L.Motorsport",
+   "type": 2,
+   "url": "https://www.ilmotorsport.de/en/mx-5-sport-springs-ilmotorsport-eibach-6138/2189",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "front spring has a spring rate of 27.0 ± 1.6 N/mm",
+    "progressive spring with an initial spring rate of 13.80 and a final spring rate of 22.0 ± 0.9 N/mm"
+   ]
+  },
+  {
+   "id": "S-C-013",
+   "title": "Coil Spring Lowering Set 1994-97, 902-098 (Racing Beat)",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-902098",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Increase in spring rate over stock is 21% front, 34% rear showing a drop of around 32mm front and 25mm rear",
+    "Mazda MX5 Mk1 (NA) - All models from 1994-97",
+    "uprated shock absorbers will complement the Racing Beat spring sets"
+   ]
+  },
+  {
+   "id": "S-C-014",
+   "title": "2006-2024 Mazda MX-5 Suspension Spring Sets, 54087",
+   "publisher": "Racing Beat",
+   "type": 2,
+   "url": "https://www.racingbeat.com/Miata-MX5-2006-Present/Spring-Sets/54087.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "185 lb/in front and 113 lb/in rear"
+   ]
+  },
+  {
+   "id": "S-C-015",
+   "title": "Swift Spec-R springs, Mazda Miata ND 2016+",
+   "publisher": "springrates.com",
+   "type": 6,
+   "url": "https://www.springrates.com/products/swift-spec-r-springs-2016-mazda-miata-mx-5-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "spring rates of 4.8 Kg/mm front and 2.4 Kg/mm rear",
+    "Drops 35mm front and 33mm rear (1.4 / 1.3 inches)"
+   ]
+  },
+  {
+   "id": "S-C-016",
+   "title": "ND spring rates: OEM listing (repo register)",
+   "publisher": "CorkSport",
+   "type": 6,
+   "url": "https://corksport.com/mazda-mx5-2016-lowering-spring-set.html",
+   "published": "n/d",
+   "accessed": "2026-12-26",
+   "access": "repo",
+   "rr_id": "RR-123",
+   "quotes": [
+    "OEM ND 2.40 / 1.20 kg/mm"
+   ]
+  },
+  {
+   "id": "S-C-017",
+   "title": "NC stock spring rates - a mystery?",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=794314",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "~165 lbs/in front and ~158 lbs/in rear"
+   ]
+  },
+  {
+   "id": "S-C-018",
+   "title": "Stock Spring Rates?",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=249592",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "2.79kg/mm F, 1.68kg/mm R or 156lb/\" F, 94lb/\" R"
+   ]
+  },
+  {
+   "id": "S-C-019",
+   "title": "Koni Sport shock and bumpstop set (NA chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/na-koni-sport",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The Sport has adjustable rebound damping",
+    "three perch heights, which allows you to drop the ride height by as much as 3/4\"",
+    "The Koni shocks have a 12mm shaft whereas the stock shaft is 10mm. You'll need to drill out the upper mount to accommodate this.",
+    "1,129.00"
+   ]
+  },
+  {
+   "id": "S-C-020",
+   "title": "Koni Sport front (pair) Mk1, UK price",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-909665",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£804.25 inc UK VAT"
+   ]
+  },
+  {
+   "id": "S-C-021",
+   "title": "Flyin' Miata Koni Stage 2 suspension package (NB chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nb-koni-stage-2-suspension-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Our FM springs, FM sway bars and Koni Sport adjustable shocks work beautifully.",
+    "Includes FM sway bars, FM springs, bumpstops and Koni Sport shocks.",
+    "Specifications for the 1990-05 cars",
+    "Front springs: 318 lb/in",
+    "Rear springs: 233 lb/in",
+    "1,807.00"
+   ]
+  },
+  {
+   "id": "S-C-022",
+   "title": "Koni Sport shock and bumpstop set (NB chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://www.flyinmiata.com/NB/nb-koni-sport.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "not recommended for use with stock MSM springs"
+   ]
+  },
+  {
+   "id": "S-C-023",
+   "title": "Koni Sport shock set (NC chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nc-koni-sport",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The Sport has adjustable rebound damping suitable for use with a variety of spring options.",
+    "You'll need to drill out the two washers on the upper mount",
+    "[meta og:price:amount] 1,249.00",
+    "\"sku\": \"13-58058\""
+   ]
+  },
+  {
+   "id": "S-C-024",
+   "title": "Koni Sport front (single) Mk3, UK price",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/ItemList--Mazda-MX5-Mk3-Shock-Absorber--m-30785",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£318.00 inc UK VAT"
+   ]
+  },
+  {
+   "id": "S-C-025",
+   "title": "Koni Sport shock and bumpstop set (ND/Fiat chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nd-koni-sport",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The Sport has adjustable rebound damping, allowing it to work well with stock springs as well as stiffer units.",
+    "These Konis have different choices for the spring perch heights",
+    "you will have to drill a larger hole in your bumpstop support washer",
+    "1,299.00"
+   ]
+  },
+  {
+   "id": "S-C-026",
+   "title": "Koni Sport front and rear (single) Mk4, UK price",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/ItemList--Mazda-MX5-Mk4-Shock-Absorber--m-30903",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£333.00 inc UK VAT"
+   ]
+  },
+  {
+   "id": "S-C-027",
+   "title": "MeisterR ZetaRace Coilovers Mazda MX5 NA NB",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/meisterr-zetarace-coilovers-mazda-mx5-na-nb-89-05",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Spring rates: 12.5kg/mm front, 7kg/mm rear",
+    "Damper stroke: 113mm front, 103mm rear",
+    "Regular price£1,149.00",
+    "have a four-wheel alignment carried out",
+    "Independent ride height and spring preload adjustment",
+    "Sale price£1,034.10",
+    "SRV-N04RR",
+    "32-stage, compression and rebound combined"
+   ]
+  },
+  {
+   "id": "S-C-028",
+   "title": "MeisterR ZetaRace Coilovers Mazda MX5 NC",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/meisterr-zetarace-coilovers-mazda-mx5-nc-05-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Spring rates: 11kg/mm front, 7kg/mm + Helper Springs rear",
+    "Regular price£1,249.00",
+    "have a four-wheel alignment carried out",
+    "Sale price£1,124.10",
+    "SRV-N11RR",
+    "32-stage, compression and rebound combined"
+   ]
+  },
+  {
+   "id": "S-C-029",
+   "title": "MeisterR ZetaRace Coilovers Mazda MX5 ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/meisterr-zetarace-coilovers-mazda-mx5-nd-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Spring rates: 12kg/mm front, 6kg/mm + Helper Springs rear",
+    "Regular price£1,249.00",
+    "have a four-wheel alignment carried out",
+    "Sale price£1,124.10",
+    "SRV-N34RR",
+    "32-stage, compression and rebound combined"
+   ]
+  },
+  {
+   "id": "S-C-030",
+   "title": "MeisterR ZetaSport Coilovers Mazda MX5 ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/meisterr-zetasport-coilovers-mazda-mx5-nd-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Spring rates: 8kg/mm front, 4kg/mm rear",
+    "Regular price£1,149.00",
+    "have a four-wheel alignment carried out",
+    "Sale price£1,034.10",
+    "SRV-N34SS",
+    "32-stage, compression and rebound combined"
+   ]
+  },
+  {
+   "id": "S-C-031",
+   "title": "MeisterR Sport-Z Coilovers Mazda MX5 NC",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/meisterr-sport-z-coilovers-mazda-mx5-nc-05-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Spring rates: 6kg/mm front, 5kg/mm rear",
+    "Damper stroke: 120mm front, 123mm rear",
+    "Height adjustment: approx. -40mm to OEM",
+    "36 stages of damping adjustment",
+    "Sale price£764.10",
+    "Regular price£849.00",
+    "SPZN11SS"
+   ]
+  },
+  {
+   "id": "S-C-032",
+   "title": "MeisterR Sport-Z coilovers for 1990-2005 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/MST-NA-SPORTZ.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Front Spring Rate: 6kg/mm",
+    "Rear Spring Rate: 5kg/mm",
+    "36-stage damping adjustments (Compression and Rebound Combined)",
+    "Out of the box ride height: Front 12.2″ / Rear 12.6″",
+    "Ride Height Adjustment Range: -2.0″ to OEM",
+    "Damper Stroke: 120mm",
+    "Damper Stoke: 110mm",
+    "Price: $895.00"
+   ]
+  },
+  {
+   "id": "S-C-033",
+   "title": "Shock Absorber Coilover Kit ZetaCRD 1989-05 (MeisterR)",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-MXVZETA",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Front: 6kg/mm.",
+    "Rear: 5kg/mm.",
+    "Featuring 32 way damping adjustment (compression and rebound combined)"
+   ]
+  },
+  {
+   "id": "S-C-034",
+   "title": "ZetaCRD kit, UK price",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-MXVZETA",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£1,104 inc VAT"
+   ]
+  },
+  {
+   "id": "S-C-035",
+   "title": "Shock Absorber Coilover Kit ClubRace 2006-15 (MeisterR)",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-MXV3CLUB",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Mk3: F: 10kg/mm, R: 6kg/mm.",
+    "Mk4: F: 10kg/mm, R: 6kg/mm.",
+    "Featuring 32 way damping adjustment (compression and rebound combined)"
+   ]
+  },
+  {
+   "id": "S-C-036",
+   "title": "Ohlins Road & Track coilovers 1989-2005 (MAS Mi20S1)",
+   "publisher": "MAPerformance",
+   "type": 6,
+   "url": "https://www.maperformance.com/products/ohlins-road-and-track-coilovers-1989-2005-mazda-miata-mx5-mas-mi20",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Front Spring Rate (80N/mm) / Rear Spring Rate (60N/mm)"
+   ]
+  },
+  {
+   "id": "S-C-037",
+   "title": "Ohlins Road & Track coilovers 1990-2005",
+   "publisher": "Revline Performance",
+   "type": 6,
+   "url": "https://revlineperformance.com/products/ohlins-road-track-coilovers-1990-2005-mazda-miata-mx-5-na-nb",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "5 - 25 mm lower than standard with recommended setup"
+   ]
+  },
+  {
+   "id": "S-C-038",
+   "title": "OHLINS MAS MI30S1 Road & Track, Mazda MX-5 (NC)",
+   "publisher": "ML Performance",
+   "type": 6,
+   "url": "https://www.mlperformance.co.uk/products/ohlins-mas-mi30s1-road-track-coilover-suspension-mazda-mx-5-nc",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Spring rate 70 N/mm",
+    "Spring rate 40 N/mm",
+    "Approx. 35 mm lower than standard with recommended setup",
+    "Compression and rebound damping with one adjuster",
+    "DFV technology (Dual Flow Valve)",
+    "Price£2,500.24 GBP"
+   ]
+  },
+  {
+   "id": "S-C-039",
+   "title": "Ohlins Road & Track Coilover Suspension - Mazda MX-5 NC",
+   "publisher": "BBR GTi",
+   "type": 6,
+   "url": "https://bbrgti.com/products/ohlins-road-track-coilover-suspension-mazda-mx-5-nc",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Front: 70 N/mm Rear: 40 N/mm",
+    "£2,154.00 GBP inc VAT"
+   ]
+  },
+  {
+   "id": "S-C-040",
+   "title": "OHLINS MAS MP00 Road & Track, Mazda MX-5 ND 2015-",
+   "publisher": "ML Performance",
+   "type": 6,
+   "url": "https://www.mlperformance.co.uk/products/ohlins-mas-mp00-road-track-mazda-mx-5-nd-2015",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Spring rate 100 N/mm (70 N/mm option)",
+    "Spring rate 40 N/mm",
+    "Approx. 5 - 30 mm lower than standard with recommended setup",
+    "Compression and rebound damping with one adjuster",
+    "OHLINS MAS MP00 Road & Track Mazda MX-5 (ND) 2015+ - No Springs",
+    "[meta og:price:amount] 1,935.99",
+    "Coil over kit incl. springs and mounting parts"
+   ]
+  },
+  {
+   "id": "S-C-041",
+   "title": "Ohlins Road & Track Coilover Suspension - Mazda MX-5 ND",
+   "publisher": "BBR GTi",
+   "type": 6,
+   "url": "https://bbrgti.com/products/ohlins-road-track-coilover-suspension-mazda-mx-5-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£3,234.00 GBP inc VAT",
+    "OEM Top Mounts must be used (not included).",
+    "Lowering approx. 15 mm (+10/-15 mm)"
+   ]
+  },
+  {
+   "id": "S-C-042",
+   "title": "FM/Koni Stage 2 GTS Coilover Kit for ND Miatas",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/fm-koni-stage-2-gts-coilover-kit-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Spring rates are 350 lb/in front and 175 lb/in rear",
+    "the shocks have adjustable rebound",
+    "the shocks can handle rates up to roughly 700 lb front and 550 rear although we haven't tested these numbers yet"
+   ]
+  },
+  {
+   "id": "S-C-043",
+   "title": "BBR MX-5 ND Koni GTS Coilover Kit",
+   "publisher": "BBR GTi",
+   "type": 6,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-koni-gts-coilover-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Lowers the car by 20-55mm on the front and 20-60mm on the rear",
+    "£1,674.00 GBP inc VAT",
+    "geometry set to BBR's bespoke settings using a Hunter pro align",
+    "Offered with both standard and comfort spring rates.",
+    "Standard - 350/175 lbs/in",
+    "Comfort - 300/150 lbs/in",
+    "25-55mm & 25-60mm on the RF model"
+   ]
+  },
+  {
+   "id": "S-C-044",
+   "title": "B14 PSS Coilover Suspension Kit (Bilstein)",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/916-290-b14-coilover-suspension-package-by-bilstein",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Front spring rate: 343 lb/in.",
+    "Rear spring rate: 229 lb/in.",
+    "2016-2025 Mazda MX-5 Miata (ND)",
+    "$1,120.67",
+    "$1,407.99"
+   ]
+  },
+  {
+   "id": "S-C-045",
+   "title": "Tein Mono Sport Coilovers Mazda MX-5 ND 15+",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/tein-mono-sport-coilovers-mazda-mx-5-nd-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Spring rate, front: 7 kgf/mm",
+    "Spring rate, rear: 5 kgf/mm",
+    "Damping adjustment: 16 levels (compression and rebound together)",
+    "Ride height as supplied, front: approx. 40 mm lower than standard",
+    "Ride height as supplied, rear: approx. 35 mm lower than standard",
+    "Regular price£1,500.00",
+    "Sale price£1,350.00",
+    "30 to 50 mm below standard",
+    "25 to 45 mm below standard"
+   ]
+  },
+  {
+   "id": "S-C-046",
+   "title": "Flyin' Miata FOX suspension for NA",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/fox-suspension-for-na-chassis",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The standard spring set is 550 lb/in front and 450 lb/in rear.",
+    "the standard spring kit includes helper springs",
+    "The adjustment was designed to primarily adjust the low speed rebound damping",
+    "The shocks have 5\" of shaft travel.",
+    "[meta og:price:amount] 1,870.11"
+   ]
+  },
+  {
+   "id": "S-C-047",
+   "title": "Flyin' Miata FOX suspension for NB",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/fox-suspension-for-nb-chassis",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The standard spring set is 550 lb/in front and 450 lb/in rear.",
+    "The adjustment was designed to primarily adjust the low speed rebound damping",
+    "The shocks have 5\" of shaft travel.",
+    "[meta og:price:amount] 1,750.00"
+   ]
+  },
+  {
+   "id": "S-C-048",
+   "title": "Flyin' Miata FOX suspension for NC",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-fox-suspension-for-nc-chassis",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Spring rates are 375 in the front and 300 in the rear",
+    "The rates are 550 in the front and 450 in the rear",
+    "we recommend running less rear sway bar than you would normally",
+    "[meta og:price:amount] 1,750.00"
+   ]
+  },
+  {
+   "id": "S-C-049",
+   "title": "Flyin' Miata FOX suspension for ND",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-fox-suspension-for-nd-chassis",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "aluminum bodied monotubes with adjustable rebound",
+    "It uses 400 lb/in front springs and 225 lb/in rear springs.",
+    "On the RF, we use 250 rear springs",
+    "We've found 600 lb/in front and 350 lb/in rear works pretty well - those are the same rates used on the Global Cup Cars.",
+    "matching the massive 7\" rear stroke",
+    "is 7.25 lbs for the front and 7.05 lbs for the rear",
+    "1,750.00",
+    "\"price\" : 2399.0",
+    "\"sku\": \"13-16175~ST\""
+   ]
+  },
+  {
+   "id": "S-C-050",
+   "title": "Flyin' Miata sway bars (1990-93 chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/1990-93-flyin-miata-sway-bars",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "1990-93 sizes are 0.875\" front and 0.625\" rear, and they're both solid.",
+    "two settings in the front and three in the rear for fine-tuning",
+    "These bars have a different geometry than the ones found on 1994-05 models",
+    "369.00"
+   ]
+  },
+  {
+   "id": "S-C-051",
+   "title": "Flyin' Miata sway bars (1994-97 chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/1994-97-flyin-miata-sway-bars",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "1994-97 sizes are 1.0\" front and 0.625\" rear, and they're both solid.",
+    "two settings in the front and three in the rear for fine-tuning",
+    "[meta og:price:amount] 369.00"
+   ]
+  },
+  {
+   "id": "S-C-052",
+   "title": "Flyin' Miata sway bars (1999-05 chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-sway-bars",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "NB sizes are 1.0\" front and 0.625\" rear, and they're both solid.",
+    "two settings in the front and three in the rear for fine-tuning",
+    "On their softest setting they're a little bit stiffer than the factory Mazdaspeed ones",
+    "369.00"
+   ]
+  },
+  {
+   "id": "S-C-053",
+   "title": "Flyin' Miata sway bars (2006-15 chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nc-flyin-miata-sway-bars",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The NC are hollow front and solid rear, with sizes of 1\" front and 0.625\" rear.",
+    "two settings in the front and three in the rear for fine-tuning",
+    "399.00"
+   ]
+  },
+  {
+   "id": "S-C-054",
+   "title": "Flyin' Miata sway bar set (2016+ chassis)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nd-flyin-miata-sway-bars",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The front bar is a tubular design with 1.125\" diameter and 0.188\" wall thickness, while the rear is a solid 0.625\".",
+    "Both have three adjustment holes",
+    "349.00"
+   ]
+  },
+  {
+   "id": "S-C-055",
+   "title": "Anti Roll Bar Front Solid 1994-97, 902-060 (Racing Beat)",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-902060",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "constructed of 15/16\" diameter solid front bar, that is over the original of 0.75\" diameter standard bar"
+   ]
+  },
+  {
+   "id": "S-C-056",
+   "title": "90-93 Miata Solid Front Sway Bar (54100)",
+   "publisher": "Atkins Rotary",
+   "type": 6,
+   "url": "https://www.atkinsrotary.com/90-93-Miata-Solid-Front-Sway-Bar-54100.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The diameter of the Racing Beat front bar is 15/16\", and weighs 10 lbs. (Stock - .3/4\" diameter, 6 lbs.)"
+   ]
+  },
+  {
+   "id": "S-C-057",
+   "title": "Anti Roll Bar Front Solid 1994-97, UK price",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-902060",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£262.50 inc UK VAT"
+   ]
+  },
+  {
+   "id": "S-C-058",
+   "title": "Racing Beat Rear Sway Bar for 90-15 MX5 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/rb-sway-rear.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The diameter of the Racing Beat rear bar is 5/8\" (16mm), and weighs 3.5 lbs. (Stock comparison: 11 or 12 mm, diameter, 2.2 lbs.)",
+    ".75\" OD (19mm) x 3/32-inch wall, 4130 chrome-moly tubular steel, as compared to the .43\" OD (11mm) Mazda stock sway bar (or 12mm Sport Suspension bar)",
+    "this bar is 6.2 times stiffer than the 11mm stock bar and 4.4 times as stiff as the 12mm bar",
+    "weighing only 5 lbs",
+    "we do not recommend the use of this bar on the 2001-05 Miata models"
+   ]
+  },
+  {
+   "id": "S-C-059",
+   "title": "Anti Roll Bar Front Tubular 2001-05, 902-067 (Racing Beat)",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-902067",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "1.125\" diameter tubular bar with a 0.188\" wall thickness",
+    "surpasses the standard 0.75\" original diameter",
+    "Tubular bars are rated at three times the strength of solid bars."
+   ]
+  },
+  {
+   "id": "S-C-060",
+   "title": "Anti Roll Bar Front Tubular 2001-05, UK price",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-902067",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£313.70 inc UK VAT"
+   ]
+  },
+  {
+   "id": "S-C-061",
+   "title": "01-05 Miata Tubular Front Sway Bar (54106)",
+   "publisher": "Racing Beat",
+   "type": 2,
+   "url": "https://www.racingbeat.com/Miata-1990-2005/Sway-Bars/54106.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "1.25\" OD (3/16\" wall)"
+   ]
+  },
+  {
+   "id": "S-C-062",
+   "title": "2006-2015 MX-5 Tubular Front Sway Bar, 54108",
+   "publisher": "Racing Beat",
+   "type": 2,
+   "url": "https://www.racingbeat.com/Miata-MX5-2006-Present/Sway-Bars/54108.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "weighing only 7.5 lbs, is manufactured using 1\" OD (25mm) x 3/16-inch wall DOM tubular steel, as compared to the .82\" OD (21mm) Mazda stock sway bar",
+    "this bar is 2.67 times stiffer than the stock bar"
+   ]
+  },
+  {
+   "id": "S-C-063",
+   "title": "2016-2024 MX-5 ND Sway Bars, 54126",
+   "publisher": "Racing Beat",
+   "type": 2,
+   "url": "https://www.racingbeat.com/Miata-MX5-2006-Present/Sway-Bars/54126.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "1.125\" OD tubular bar is 3.39 times stiffer than the stock 23mm (.896\") bar",
+    "3.7 times greater than the stock .433\" OD stock bar",
+    "5/8\" OD x .188\" wall"
+   ]
+  },
+  {
+   "id": "S-C-064",
+   "title": "Front & Rear Adjustable Sway Bar Kit, NC, BMK004 (Whiteline)",
+   "publisher": "springrates.com",
+   "type": 6,
+   "url": "https://www.springrates.com/products/whiteline-front-and-rear-sway-bar-kit-2006-2012-mazda-miata-mx-5-touring",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "24mm 2 point adjustable Front Sway bar, 16mm 3 point adjustable Rear Sway bar & Front and Rear Sway bar link kit"
+   ]
+  },
+  {
+   "id": "S-C-065",
+   "title": "Heavy Duty Adjustable Front Sway Bar - 24mm (Whiteline)",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/902-683-front-24mm-heavy-duty-adjustable-swaybar-by-whiteline",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "24mm diameter",
+    "2006-2015 Mazda MX-5 Miata (NC)"
+   ]
+  },
+  {
+   "id": "S-C-066",
+   "title": "Front and Rear Adjustable Sway Bar Kit (Whiteline)",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/902-687-front-rear-adjustable-sway-bar-kit-by-whiteline",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "28.6mm 3-position front bar",
+    "16mm 2-position rear bar",
+    "2016-2025 Mazda MX-5 Miata (ND)",
+    "[meta product:price:amount] 747.99"
+   ]
+  },
+  {
+   "id": "S-C-067",
+   "title": "Eibach MX-5 ND Front and Rear Tubular Anti Roll Bar",
+   "publisher": "BBR GTi",
+   "type": 6,
+   "url": "https://bbrgti.com/products/eibach-front-rear-tubular-anti-roll-bar",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "due to the 2-way adjustment",
+    "£631.56 GBP inc VAT",
+    "£548.79 GBP",
+    "The front roll bar measures at 27mm while the rear measures at 16mm."
+   ]
+  },
+  {
+   "id": "S-C-068",
+   "title": "ANTI-ROLL-KIT Front and Rear, E40-55-019-01-11",
+   "publisher": "Eibach",
+   "type": 2,
+   "url": "https://eibach.com/product/E40-55-019-01-11?epsid=1856",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "27mm Front | 16mm Rear"
+   ]
+  },
+  {
+   "id": "S-C-069",
+   "title": "Cusco Solid 14mm Rear Sway Bar, 2016-2025 MX-5 (429 311 B14)",
+   "publisher": "MAPerformance",
+   "type": 6,
+   "url": "https://www.maperformance.com/products/cusco-solid-14mm-rear-sway-bar-2016-mazda-miata",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "14mm, Solid, 325% compare to standard"
+   ]
+  },
+  {
+   "id": "S-C-070",
+   "title": "MX-5 Roadster ND sway bars (AutoExe)",
+   "publisher": "roadster.blog",
+   "type": 7,
+   "url": "https://www.roadster.blog/2015/09/mx-5-roadster-nd-sway-bars.html",
+   "published": "2015-09-11",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "solid 14mm bar rated at 3.25x the factory part",
+    "hollow 24mm bar with a stiffness around 1.5x the original"
+   ]
+  },
+  {
+   "id": "S-C-071",
+   "title": "Anti Roll Bar Drop Link Kit Front or Rear 1989-05, 902-670 (Racing Beat)",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-902670",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "A pair of drop links, adjust between 117 and 107mm.",
+    "Mk1 - these links will replace either the front or rear OE links.",
+    "Mk2-2.5 - these links will replace the rear OE links only."
+   ]
+  },
+  {
+   "id": "S-C-072",
+   "title": "Anti Roll Bar Drop Link Kit Front 1999-05, 902-672 (Racing Beat)",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-902672",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "A pair of drop links, adjust between 107 and 97mm.",
+    "Mk2-2.5 - these links will replace the front OE links only.",
+    "to avoid pre-loading of the bar"
+   ]
+  },
+  {
+   "id": "S-C-073",
+   "title": "Flyin' Miata sway bar end links (NB front or rear, NC front or rear, OR ND front)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nb-and-nc-end-link",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The adjustment range is from 81mm-97mm",
+    "Fits either front or rear of the NB, the front or rear of the NC, or the front of the ND chassis.",
+    "they allow you to remove any preload from the sway bar",
+    "69.99"
+   ]
+  },
+  {
+   "id": "S-C-074",
+   "title": "Anti Roll Bar Drop Link Kit Adjustable Front 2006-15, 909-852 (Cobalt)",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-909852",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Our drop Links are heim-jointed steel with Teflon lining",
+    "Fits front ARB of MX5 Mk3, Mk3.5 & Mk3.75 from 2005-2015."
+   ]
+  },
+  {
+   "id": "S-C-075",
+   "title": "Cobalt 909-852, UK price",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/SubCategory--Mazda-MX5-Mk3-Suspension--m-30222?src=JAN26",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£92.70 inc UK VAT"
+   ]
+  },
+  {
+   "id": "S-C-076",
+   "title": "Flyin' Miata sway bar end links (ND rear)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nd-rear-end-link",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "they allow you to remove any preload from the sway bar",
+    "69.99",
+    "The length can be adjusted from 60mm to 68mm"
+   ]
+  },
+  {
+   "id": "S-C-077",
+   "title": "Complete polyurethane bushing kit for NA and NB (SuperPro)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/complete-polyurethane-bushing-kit-na-nb",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "This SuperPro polyurethane bushing set replaces just about every piece of rubber in the suspension.",
+    "allowing less deflection and no pre-loading",
+    "399.99"
+   ]
+  },
+  {
+   "id": "S-C-078",
+   "title": "Complete high performance rubber bushing set for NA and NB (IL Motorsport)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/performance-rubber-bushing-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "with rubber that's about 30-40% stiffer",
+    "the addition of a \"bushing spring\" to your spring rate"
+   ]
+  },
+  {
+   "id": "S-C-079",
+   "title": "PolyBush Mazda MX5 MK2 Front Suspension Kit",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/polybush-mazda-mx5-mk2-front-suspension-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "PolyBush Mazda MX5 MK2 Front Suspension Kit",
+    "Regular price£165.33",
+    "Sale price£148.80"
+   ]
+  },
+  {
+   "id": "S-C-080",
+   "title": "Front Lower Arm Front Bush PFF36-401, Mk3 NC",
+   "publisher": "Powerflex",
+   "type": 2,
+   "url": "https://www.powerflex.co.uk/product-details/Front+Lower+Arm+Front+Bush/11159.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£ 35.60 ex. VAT and £ 42.72 inc. VAT per bush"
+   ]
+  },
+  {
+   "id": "S-C-081",
+   "title": "Bush material demonstrator / Black Series",
+   "publisher": "Powerflex",
+   "type": 2,
+   "url": "https://www.powerflex.co.uk/product-details/BUSH+MATERIAL+DEMONSTRATOR/11710.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "95 Shore A"
+   ]
+  },
+  {
+   "id": "S-C-082",
+   "title": "Powerflex Road Series Front Lower Arm Front Bush, MX-5 ND 15+",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/powerflex-road-series-front-lower-arm-front-bush-mazda-mx-5-miata-eunos-mk4-nd-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "PFF36-601",
+    "Pack Size: 2",
+    "Regular price£82.30",
+    "Sale price£74.07"
+   ]
+  },
+  {
+   "id": "S-C-083",
+   "title": "NEW at FM - Spherical Control Arm Bearings for NA/NB Miatas",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/blogs/news/new-at-fm-spherical-control-arm-bearings-for-na-nb-miatas",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "complete set of sealed spherical bearings for all the control arms",
+    "clean up the bore, drill and tap holes for set screws"
+   ]
+  },
+  {
+   "id": "S-C-084",
+   "title": "Parts Spotlight: NC & ND Miatas, and RX-8 Offset Bushings",
+   "publisher": "Mazda Motorsports",
+   "type": 1,
+   "url": "https://www.mazdamotorsports.com/2019/04/24/parts-spotlight-nc-offset-bushings/",
+   "published": "2019-04-24",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The Delrin bushings for the NC Miata front upper control arm are offset to add more front camber than the factory setup provides.",
+    "0000-04-5420",
+    "$86.80",
+    "0000-04-5421 at $298.00"
+   ]
+  },
+  {
+   "id": "S-C-085",
+   "title": "SPL Front Lower Control Arm Bushing Kit Mazda MX-5/Miata ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/spl-front-lower-control-arm-bushing-kit-mazda-mx-5-miata-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Replacing with a full spherical solution will eliminate all artificial spring rate",
+    "The bushings in the lower control arm of your ND Miata are rubber injected bushings with metal sleeves in them.",
+    "Applications: 2016+ ND Miata",
+    "Regular price£504.52",
+    "Sale price£454.07"
+   ]
+  },
+  {
+   "id": "S-C-086",
+   "title": "Adjustable Upper Camber Arms with Polyurethane Bushings (Cybul Radical Solutions)",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/916-400-cp-adjustable-upper-camber-arms-with-polyurethane-bushings-by-cybul-radical-solutions",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Weight as little as 1,73 kg/control arm",
+    "The design of the control arms allows for a bigger camber angle range",
+    "4130 chromium-molybdenum tubes",
+    "1990-2005",
+    "$519.99"
+   ]
+  },
+  {
+   "id": "S-C-087",
+   "title": "Adjustable Upper Camber Arms, bushing hardness (Cybul)",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/916-400-cp-adjustable-upper-camber-arms-with-polyurethane-bushings-by-cybul-radical-solutions",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "90 ShA polyurethane bushings"
+   ]
+  },
+  {
+   "id": "S-C-088",
+   "title": "AWR Control Arms - Rear Upper Adjustable Bare for 90-05 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/AWR-5406.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "modified to allow adjustment for camber",
+    "This kit is a pair of bare arms, powder coated gloss black with eccentric cam bolts.",
+    "you will need to purchase either through Mazda or AWR - part number #NA01-34-490",
+    "Price: $275.00",
+    "Ship Current Control Arms to AWR",
+    "Have AWR source Control Arms (+ $80.00)"
+   ]
+  },
+  {
+   "id": "S-C-089",
+   "title": "Mazda MX5 Miata NC / RX8 Adjustable Front Lower Control Arms and Front Super Knuckles",
+   "publisher": "Destroy or Die",
+   "type": 2,
+   "url": "https://www.destroyordie.com/collections/all-cars/products/mazda-mx5-miata-nc-adjustable-front-lower-control-arms",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "40 mm of roll centre correction",
+    "Extended tie rods are required when extending the track width for NC",
+    "NA NB MX5 lower ball joints are required and are not included in this kit",
+    "£813.97"
+   ]
+  },
+  {
+   "id": "S-C-090",
+   "title": "Destroy or Die Front Lower Control Arms and Front Super Knuckles, RX-8",
+   "publisher": "BB Sport",
+   "type": 6,
+   "url": "https://www.bbsport.com/es/driftmax/58710--destroy-or-die-front-lower-control-arms-and-front-super-knuckles-for-mazda-rx-8.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "at least 25 mm per side (and up to 100 mm overall)"
+   ]
+  },
+  {
+   "id": "S-C-091",
+   "title": "SPL Rear Upper Arms Mazda MX-5/Miata ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/spl-rear-upper-arms-mazda-mx-5-miata-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The adjustment range provided by the eccentric washer on the OEM control arm is insufficient to get camber back into proper spec.",
+    "greatly increase the range of rear camber adjustment",
+    "Regular price£461.53",
+    "Sale price£415.38"
+   ]
+  },
+  {
+   "id": "S-C-092",
+   "title": "SPL ND rear upper control arms, weight",
+   "publisher": "ModBargains",
+   "type": 6,
+   "url": "https://modbargains.com/spl-parts-2016-mazda-miata-nd-rear-upper-control-arms/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "3.2 lb"
+   ]
+  },
+  {
+   "id": "S-C-093",
+   "title": "Flyin Miata rear shock mounts (1990-97)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/1990-97-flyin-miata-rear-shock-mounts",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "adding 33 mm (about 1.25\") of compression travel at the wheel",
+    "However, the ride height is not affected.",
+    "These mounts are not compatible with stock bumpstops",
+    "Will not fit an NB chassis.",
+    "319.00"
+   ]
+  },
+  {
+   "id": "S-C-094",
+   "title": "RoadsterSport Extended Travel Rear Shock Mounts - (NB 1998-2004)",
+   "publisher": "MX5 Mania",
+   "type": 6,
+   "url": "https://mx5mania.com.au/products/roadstersport-extended-travel-rear-shock-mounts-nb-1998-2004",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "almost 1\" of travel"
+   ]
+  },
+  {
+   "id": "S-C-095",
+   "title": "1 inch extended top hats, NA NB, 10626 (DIFtech)",
+   "publisher": "FR Sport",
+   "type": 6,
+   "url": "https://frsport.com/dif-10626-1-inch-extended-top-hats-na-nb-mazda-miata-mx-5-1990-2005",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Fits Mazda Miata 1990-2005, NA or NB chassis",
+    "Increase compression stroke by 1.in (26mm) compared to stock"
+   ]
+  },
+  {
+   "id": "S-C-096",
+   "title": "DIFtech Front Shock Hats for Mazda Miata NC, 10731",
+   "publisher": "DIFtech",
+   "type": 2,
+   "url": "https://reach.dog/shop/dif-tech/products/diftech-10731-top-hat-coilover-suspension-fits-mazda-nc-miata-front",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "additional compression stroke to the shock"
+   ]
+  },
+  {
+   "id": "S-C-097",
+   "title": "DIFtech Front Shock Hats for Mazda Miata ND Penske 8300, 10637-10",
+   "publisher": "DIFtech",
+   "type": 2,
+   "url": "https://reach.dog/shop/dif-tech/products/diftech-shock-upper-mount-top-hat-front-for-mazda-miata-mx5-nd-penske-8300-coilover-10637-10",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "13mm (0.5\") of compression stroke over stock",
+    "Fits Mazda MX-5 ND chassis (2016+) Fits Penske 8300 coilovers"
+   ]
+  },
+  {
+   "id": "S-C-098",
+   "title": "SPC Performance Camber/Caster/Toe Adj Kit, 83180",
+   "publisher": "FR Sport",
+   "type": 6,
+   "url": "https://frsport.com/products/spc-performance-83180-camber-caster-toe-adj-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "full use of the ±2° factory adjustment range for front camber and caster or rear camber and toe"
+   ]
+  },
+  {
+   "id": "S-C-099",
+   "title": "SPC Performance Camber/Caster/Toe Adj Kit",
+   "publisher": "Autobarn",
+   "type": 6,
+   "url": "https://www.autobarn.net/products/spc-performance-spc-performance-camber-caster-toe-adj-kit-t14-4388066",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "fits 1990-1997 and 1999-2005 Mazda Miata"
+   ]
+  },
+  {
+   "id": "S-C-100",
+   "title": "Powerflex Front Upper Wishbone Bush Camber Adjustable, MX-5 NC, PFF36-403G",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/powerflex-road-series-front-upper-wishbone-bush-camber-adjustable-mazda-mx-5-miata-eunos-mk3-nc-05-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "high-durability bush made in our Black 95A Durometer material",
+    "This bush allows up to +/- 0.8 degrees of camber on the front axle",
+    "Regular price£209.62",
+    "Sale price£188.66",
+    "Pack Size: 4"
+   ]
+  },
+  {
+   "id": "S-C-101",
+   "title": "Front Upper Inner Control Arm Bushing Kit - Camber Adjustable Double Offset (SuperPro)",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/917-421-front-upper-control-arm-inner-bushing-kit-camber-adjustable-double-offset-by-superpro",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "0.5 to 1.0 degree camber adjustment",
+    "2006-2015 Mazda MX-5 Miata (NC)",
+    "$79.99"
+   ]
+  },
+  {
+   "id": "S-C-102",
+   "title": "PRO-ALIGNMENT Kit 5.83185K, MX-5 NC",
+   "publisher": "Eibach",
+   "type": 2,
+   "url": "https://eibach.com/product/5.83185K?epsid=941",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Camber/Caster +/- 1.0 degrees of adjustment"
+   ]
+  },
+  {
+   "id": "S-C-103",
+   "title": "ND offset camber bushing kit",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nd-offset-camber-bushing-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The stock range allows up to approximately -1.5° of camber",
+    "toward increased negative camber by approximately 2.3°",
+    "they allow up to -3.8° camber depending on your other suspension settings",
+    "You will need to use shop tools such as a press or a ball joint installation tool.",
+    "129.00"
+   ]
+  },
+  {
+   "id": "S-C-104",
+   "title": "Front Upper Arm Bush Camber Adjustable, PFF36-604G, MX-5 ND",
+   "publisher": "Powerflex",
+   "type": 2,
+   "url": "https://www.powerflex.co.uk/product-details/Front+Upper+Arm+Bush+Camber+Adjustable/15143.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Black 95 ShA polyurethane bush with a CNC-machined stainless-steel adjusting sleeve",
+    "allowing for up to +/- 0.5° of on-car camber adjustment and a 40% increase in stiffness over the OE rubber"
+   ]
+  },
+  {
+   "id": "S-C-105",
+   "title": "Complete Alignment Adjustable Suspension Bushing Kit (SuperPro)",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/917-413-front-and-rear-complete-alignment-enhancement-bushing-kit-by-superpro",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Front camber and caster, rear camber adjustment",
+    "1990-1997 Mazda MX-5 Miata (NA)",
+    "$399.99"
+   ]
+  },
+  {
+   "id": "S-C-106",
+   "title": "Alignment bolt kit with eccentric lock (Paco Motorsports)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/eccentric-lock-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The center section can be placed in any one of 16 positions.",
+    "those alignment cams can slip",
+    "Fits all NA and NB Miatas.",
+    "27.99"
+   ]
+  },
+  {
+   "id": "S-C-107",
+   "title": "SPL Eccentric Toe Lockout Mazda MX-5/Miata NC / RX-8 FE",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/spl-eccentric-toe-lockout-mazda-mx-5-miata-nc-rx-8-fe",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "SPL Eccentric Toe Lockout Mazda MX-5/Miata NC",
+    "Sale price£67.14",
+    "Regular price£74.60",
+    "You must have adjustable toe arms in order to adjust rear toe after eliminating the stock eccentric bolts.",
+    "SPL-ELT-NC"
+   ]
+  },
+  {
+   "id": "S-C-108",
+   "title": "SPL eccentric lockout kit for toe arms, NC",
+   "publisher": "springrates.com",
+   "type": 6,
+   "url": "https://www.springrates.com/products/spl-eccentric-lockout-kit-for-toe-arms-2006-2015-mazda-miata-mx-5-nc",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "You must have adjustable control arms in order to adjust rear toe after eliminating the stock eccentric bolts."
+   ]
+  },
+  {
+   "id": "S-C-109",
+   "title": "SPL Rear Toe Arm Bumpsteer Adjustable with Eccentric Lockout, MX-5 ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/spl-rear-toe-arm-bumpsteer-adjustable-with-eccentric-lockout-mazda-mx-5-miata-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "offer a wide range of toe and bump steer adjustment",
+    "The eccentric lockouts are included to prevent any slipping of your alignment.",
+    "Regular price£499.45",
+    "Sale price£449.51",
+    "SPL-RTAEL-NC",
+    "Applications: 2006-2015 Mazda NC Miata MX-5"
+   ]
+  },
+  {
+   "id": "S-C-110",
+   "title": "SPL Rear Toe Arms Bumpsteer Adjustable, MX-5 NC / RX-8 FE",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/collections/spl/products/spl-rear-toe-arms-bumpsteer-adjustable-mazda-mx-5-miata-nc-rx-8-fe",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "When you lower your NC Miata MX-5 or RX-8, the factory links create too much toe-in that cannot be adjusted out",
+    "offer a wide range of toe and bump steer adjustment",
+    "Regular price£461.53",
+    "Sale price£415.38",
+    "SPL-RTA-NC"
+   ]
+  },
+  {
+   "id": "S-C-111",
+   "title": "SPL Rear Upper Traction Arms Mazda MX-5/Miata ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/spl-rear-upper-traction-arms-mazda-mx-5-miata-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Our length adjustable links allow fine tuning of rear bumpsteer and anti squat characteristics.",
+    "Sale price£415.38",
+    "Regular price£461.53"
+   ]
+  },
+  {
+   "id": "S-C-112",
+   "title": "Destroy or Die MX5 front knuckle kit",
+   "publisher": "Driftworks",
+   "type": 6,
+   "url": "https://www.driftworks.com/destroy-or-die-mazda-mx5-miata-eunos-front-knuckle-kit.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£439.98 £366.65"
+   ]
+  },
+  {
+   "id": "S-C-113",
+   "title": "Mazda MX5 Miata NA NB Front Super Knuckles",
+   "publisher": "Destroy or Die",
+   "type": 2,
+   "url": "https://destroyordie.com/products/mx5-miata-super-knuckle",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "40mm drop creating roll centre correction which eliminates bump steer",
+    "designed for off-road/track use only. Not for road use",
+    "need to adjust coilovers to compensate"
+   ]
+  },
+  {
+   "id": "S-C-114",
+   "title": "Front Camber Correction Kit (Whiteline)",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/902-669-front-camber-correction-kit-by-whiteline",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "corrects roll center geometry with synthetic elastomer bushings and allows fine tuning of negative camber",
+    "2006-2015 Mazda MX-5 Miata (NC)",
+    "$93.99"
+   ]
+  },
+  {
+   "id": "S-C-115",
+   "title": "Front upper control arm bushing double offset camber kit KCA421, NC and RX-8",
+   "publisher": "Whiteline",
+   "type": 2,
+   "url": "https://whitelineperformance.com/eu/front-upper-control-arm-bushing-double-offset-camber-kit-to-suit-mazda-mx-5-nc-and-rx-8-fe-9986-kca421.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "adds +/- 0.5deg camber"
+   ]
+  },
+  {
+   "id": "S-C-116",
+   "title": "R-package tie rod end for NA/NB chassis (single)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/r-package-tie-rod-ends",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The stud is about 3/16\" longer than the tie rod end used on other Miatas.",
+    "If you're slammed, they may not be enough for you.",
+    "Fits all 1990-05 Miatas. Sold individually, two needed per car.",
+    "NO21-32-280A",
+    "125.00"
+   ]
+  },
+  {
+   "id": "S-C-117",
+   "title": "SPL Tie Rod End Kit Bumpsteer Adjustable Manual Rack, MX-5 NA NB",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/spl-tie-rod-end-kit-bumpsteer-adjustable-manual-rack-mazda-mx-5-miata-na-nb",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "1/4\" and 1/8\" Stainless Steel spacers to fine tune bumpsteer",
+    "if you are running a de-powered power steering rack, please purchase either the NAPS or NBPS kit",
+    "Regular price£378.07",
+    "allow the tie rod end pivot to be relocated",
+    "Sale price£340.26"
+   ]
+  },
+  {
+   "id": "S-C-118",
+   "title": "Extended lower ball joints for NA/NB",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/extended-lower-ball-joint",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "adds 3° of negative camber by pushing the bottom of the tire outboard",
+    "At stock ride height, you'll be able to run between -.5° and -3.5° of camber.",
+    "will fit all NA or NB Miatas",
+    "please check your suspension for clearance",
+    "129.00"
+   ]
+  },
+  {
+   "id": "S-C-119",
+   "title": "Bottom Ball Joint Extended (pair) 1989-05, 910-435",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/Item--i-910435",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "At stock ride height, you can run between -0.5 and -3.5 degrees of camber.",
+    "can add 3 degrees of negative camber by pushing the bottom of the tyre out"
+   ]
+  },
+  {
+   "id": "S-C-120",
+   "title": "Supermiata extended lower ball joint 89-05",
+   "publisher": "949 Racing",
+   "type": 2,
+   "url": "https://949racing.com/product/supermiata-extended-lower-ball-joint-89-05/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "increases camber by about 2*"
+   ]
+  },
+  {
+   "id": "S-C-121",
+   "title": "Recommended Alignment Numbers",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://help.flyinmiata.com/en_us/align-your-suspension-chakras-By4oIc2zj.md",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "caster at 5.0°, front camber at 1.0° negative",
+    "Rear camber is 1.5° negative",
+    "1/16\" (about 0.15°, or 1/32\" per side)"
+   ]
+  },
+  {
+   "id": "S-C-122",
+   "title": "Align your suspension, ND section (repo register; page read 2026-12)",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://help.flyinmiata.com/en_us/align-your-suspension-chakras-By4oIc2zj.md",
+   "published": "n/d",
+   "accessed": "2026-12-26",
+   "access": "repo",
+   "rr_id": "RR-172",
+   "quotes": [
+    "front camber −1.8°",
+    "caster 8.0°",
+    "toe-in 1/16 in total F and R",
+    "rear camber −1.8°"
+   ]
+  },
+  {
+   "id": "S-C-123",
+   "title": "ND.2 Mazda MX-5 Cup User Guide 2025 (repo register)",
+   "publisher": "Flis Performance",
+   "type": 5,
+   "url": "https://flisperformance.com/wp-content/uploads/2025/01/ND.2-Flis-Performance-Mazda-MX-5-User-Guide-2025.pdf",
+   "published": "2025",
+   "accessed": "2026-12-26",
+   "access": "repo",
+   "rr_id": "RR-116",
+   "quotes": [
+    "ride height 4-3/8 in",
+    "camber −2.8/−3.0°",
+    "front ARB 3 positions, delivered Medium"
+   ]
+  },
+  {
+   "id": "S-C-124",
+   "title": "Club Spec MX-5 baseline suspension settings",
+   "publisher": "Tire Rack",
+   "type": 5,
+   "url": "https://www.tirerack.com/upgrade-garage/club-spec-mx5-baseline-suspension-settings",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Front Camber:-2.8 to -3.0 degrees. Caster:5 to 5.5 degrees Toe:Zero",
+    "rear camber -2.3 to -2.5 degrees",
+    "1/8th inch total toe-in",
+    "Penske shock at 0 to 2 clicks from the full stiff position"
+   ]
+  },
+  {
+   "id": "S-C-125",
+   "title": "Spec MX-5 suspension kit (NC)",
+   "publisher": "Mazda Motorsports",
+   "type": 1,
+   "url": "https://www.mazdamotorsports.com/?p=15241",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The Spec MX-5 suspension uses 700 lb/in linear springs on the front, and 400 lb/in linear springs on the rear.",
+    "The bundle employs a fixed front bar with an adjustable rear."
+   ]
+  },
+  {
+   "id": "S-C-126",
+   "title": "Club Spec MX-5 buyers and builders guide",
+   "publisher": "SCCA",
+   "type": 5,
+   "url": "https://www.scca.com/pages/club-spec-csx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "2006-2015 Mazda MX-5 (NC Chassis)"
+   ]
+  },
+  {
+   "id": "S-C-127",
+   "title": "Parts Spotlight: Spec Miata Suspension Parts List",
+   "publisher": "Mazda Motorsports",
+   "type": 1,
+   "url": "https://www.mazdamotorsports.com/?p=2568",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Eibach 700lb front and 325 lb rear ERS race springs, and Eibach front and rear sway bar kit"
+   ]
+  },
+  {
+   "id": "S-C-128",
+   "title": "FrankenMiata - Handling with a Hacksaw",
+   "publisher": "MotoIQ",
+   "type": 6,
+   "url": "https://motoiq.com/frankenmiata-handling-with-a-hacksaw/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "On a Miata, the front motion ratio is 0.69:1 and the rear is 0.75:1."
+   ]
+  },
+  {
+   "id": "S-C-129",
+   "title": "Racing Beat suspension spring sets, 90-93 and 94-97 Miata",
+   "publisher": "Atkins Rotary",
+   "type": 6,
+   "url": "https://www.atkinsrotary.com/90-93-Miata-Suspension-Spring-Set-54080.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "approximately 21% (front - 195 lb/in) and 34% (rear - 123 lb/in)"
+   ],
+   "note": "Second quote: 94-97-Miata-Suspension-Spring-Set-54082.html at the same shop."
+  }
+ ]
+}

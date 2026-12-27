@@ -680,7 +680,7 @@ function Invoke-Install {
     if (-not $State.Git) { $lines += '- Git (Git.Git), from github.com/git-for-windows through winget, about 72 MB' }
     if (-not $State.Sdk) { $lines += '- .NET SDK 10 (Microsoft.DotNet.SDK.10), from Microsoft through winget, about 210 MB. Windows will ask permission.' }
     if (-not $State.Godot) { $lines += "- Godot 4.8 .NET ($GodotZip), from github.com/godotengine/godot-builds, about 100 MB, into $GodotHome" }
-    if (-not $script:Repo) { $lines += "- The game, from $RepoUrl (private: your browser will ask you to sign in to GitHub)" }
+    if (-not $script:Repo) { $lines += "- The game, from $RepoUrl" }
     $text = "This will download and install:`r`n`r`n" + ($lines -join "`r`n`r`n")
     if ($needWinget) { $text += "`r`n`r`nPressing OK also accepts the licence terms of the winget packages." }
     if (-not (Confirm-Action "$text`r`n`r`nContinue?")) { return }

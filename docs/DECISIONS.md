@@ -776,3 +776,30 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 3. **Turbo kit (open class):** the two published peaks joined by straight lines, taken as crank values, no boost lag. ASSUMED throughout. The cat-back is a uniform vendor ratio (rule b of PM §7.10).
 4. **Defect fixed, stock car affected:** a locked clutch was compared with its rating after gearbox losses, so it held about 6 % more than rated. This changes only when the clutch locks during a launch or shift; the stock drive hash moves from 6101462B003C43FA to E1F1BE1DEFFBCA80 (TModTyre1). All road-test checks still pass, with no expectation changed.
 5. Rejected: a lighter flywheel (no stock mass, so no inertia change can be computed) and the automatic's 3.583/3.586 final drive (two conflicting listings).
+
+## ADR-040 — First ND parts from the modification research (2026-12-26)
+1. The owner approved the research and asked for the ND parts first. Added to the road car (open class): six coilover kits, one anti-roll bar set, two wheels, a battery, a propshaft, a silencer and a clutch (RR-192...204). New slot `propshaft`.
+2. **Garage turbo corrected.** It carried the 160 PS engine's figures. It now has BBR's 184 PS kit: 222 lb-ft at 4900 rpm, 254 bhp at 7000 rpm, limiter 7000 rpm (RR-205). The part id is kept, so saved builds load and are flagged "data changed". At 301 N m the stock clutch (307 N m, ASSUMED) no longer slips, which agrees with BBR's 240 lb-ft for the standard ND clutch.
+3. **Left out of the 24 candidates:** ENG-076, 112, 113 (other engines); ENG-192 (no torque curve); SUS-009, SUS-027 (already in the garage); SUS-044, 045 (front bar wall thickness not published); WHT-006 (needs a 16 in tyre); WHT-025 (spacers need their own slot and scrub model); DRV-040 (the garage cannot set a new list of gear ratios yet).
+4. The hand-calculation launch model now shifts 50 rpm below the car's own limit when that is lower than 7450 rpm. Stock results are unchanged.
+
+## ADR-043 — Staged overhaul; agents by cost (2026-12-27)
+1. The owner's overhaul brief has two phase orders. They are combined into 15 stages (`NEXT_TASKS.md`), each ending with a report and the owner's approval. Real builds come early because the launcher depends on them; a measurement on the owner's older graphics card comes before the graphics presets.
+2. Controls for things that do not exist (sound, temperatures, tyre pressure, damage, weather, traction control) are left out until they do.
+3. Three agents added: `ui-developer`, `release-engineer`, `test-runner`. Every agent now has a set model and effort: cheap for running checks, high only for physics.
+4. The repository is public. Personal details and machine paths are removed from the current files; the Git history is not rewritten.
+5. No Git LFS: the largest file is 38 MB against GitHub's 100 MB limit, and moving existing files would mean rewriting history.
+
+## ADR-042 — The car looks like its build; lowering; body parts (2026-12-27)
+1. The owner asked for a proper road car, distinct wheels, visible lowering, body parts and the live car in the Mods screen. `Mx5Car.set_look()` draws whatever `GarageBridge.Look()` reports, in the menus, on track and for the ghost.
+2. **Colours are not part of a setup.** They are saved in `user://car_colours.json`, one set per car, so they never change a setup id or lap comparison.
+3. **Lowering:** Tein 40 / 35 mm (RR-197); Koni at its highest published setting, 20 / 20 mm (RR-194). Other kits publish no usable drop, so they fit at standard height. A new "Coilover height" setting (+10 to -30 mm, ASSUMED steps) lowers any of them. Simulated: centre of gravity and bump travel. **Not simulated:** camber, toe and roll-centre change. A car that would rest on its bump stops is refused.
+4. **Body parts are looks only** (RR-206...211): no downforce model exists. Lip, splitter and boot spoiler have no published weight and change nothing. Wing (+4.08 kg), roll bar (+12.05 kg) and bonnet (-3.0 kg) change weight only, tagged ASSUMED because the figures come from excerpts.
+5. The tests now require a "Looks only" part with no weight to leave the physics unchanged, instead of requiring a change.
+6. Wheel designs are our own shapes in the style of each type; widths are published. The road car still has the race cockpit (dash, wheel, driver's seat), which the owner did not ask to change.
+
+## ADR-041 — Mods screen replaces the garage screen; one look for all menus (2026-12-27)
+1. The owner asked for a Mods screen and a better UI. One screen, `ModsScreen` (Parts, Setup, Builds, Compare), replaces the garage screen: two screens editing the same car would confuse. The backend, the rules and saved setups are the same; old saved setups load.
+2. Part states come from `GarageService.CatalogueFor`; reasons are written for the player. Tags, ranges and RR ids are under "Engineering detail".
+3. Figures come from `BuildAnalyzer`: hand calculations, plus test drives with the same `Vehicle` as the game. **Not built:** uncertainty bands on the figures (architecture §11.1), so a small difference may be within the error of an estimated part.
+4. Three ready-made builds added: Fast road ND2, Open-class race car, Drift starter. The drift build has not been shown to hold a drift.

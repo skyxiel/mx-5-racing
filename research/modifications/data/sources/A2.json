@@ -1,0 +1,1835 @@
+{
+ "sources": [
+  {
+   "id": "S-A2-001",
+   "title": "BBR MX-5 ND Stage 1 Turbo 2.0",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-stage-1-turbo",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£5,604.00 GBP inc VAT",
+    "(2.0-litre ND models only inc RF) +87bhp & 83lb.ft",
+    "power to a stunning 248 bhp at 7150 rpm, allied to an impressive 236 lb.ft of torque at just 3250 rpm. 0-60 mph time is slashed to 5.0 seconds",
+    "BBR bespoke twin scroll hybrid TSX30-71R turbocharger including jet turbine specification fixings",
+    "BBR Starchip EcuTek RaceRom calibration software",
+    "We will require your vehicle for 1 Week and the fully fitted price is: £5395.",
+    "£4,670.00 GBP exc VAT",
+    "A DIY version, including all hardware and software is also available priced at £4495.00",
+    "My vehicle does have i-Eloop - Need additional parts (+£175)",
+    "I need an ECU Connect + Licence Key (+£250)",
+    "New Electronic Boost Control Option (£195)",
+    "BBR stainless steel downpipe",
+    "BBR high flow K&N Typhoon induction kit"
+   ]
+  },
+  {
+   "id": "S-A2-002",
+   "title": "Chart script behind \"View Dyno Chart\" on the BBR ND Stage 1 turbo pages (12 points per series; axis labels in thousand rpm, one point per 500 rpm)",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/cdn/shop/t/11/assets/nd-turbo-2-0.js",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "text:\"Mazda MX-5 2.0 Stage 1 Turbo Dyno Graph\"",
+    "stockbhp=[50,60,75,100,120,150,155,155,160,160,155,60]",
+    "stocktor=[125,140,145,150,155,150,155,155,150,150,140,50]",
+    "s1bhp=[60,75,125,155,170,205,230,225,240,245,235,160]",
+    "s1torque=[150,175,220,230,228,230,225,210,200,190,175,120]",
+    "stocktor15=[80,103,108,110,118,118,115,110,108,105,100,60]",
+    "s1bhp15=[40,65,85,120,150,165,170,190,200,210,205,110]",
+    "s1torque15=[100,130,150,180,195,180,180,175,160,140,140,78]",
+    "labels:[\"2\",\"\",\"3\",\"\",\"4\",\"\",\"5\",\"\",\"6\",\"\",\"7\",\"\",\"8\"]"
+   ]
+  },
+  {
+   "id": "S-A2-003",
+   "title": "BBR MX-5 ND Stage 1 Turbo 1.5",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-stage-1-turbo-1-5",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£5,904.00 GBP inc VAT",
+    "(1.5-litre ND models only inc RF) +81bhp & 86lb.ft",
+    "power to a stunning 210 bhp, 81 bhp more than the quoted standard output",
+    "more than 150 bhp is available from 4000rpm all the way to the 7750rpm limiter",
+    "maximum of 197 lb.ft of torque (86lb.ft more than stock), which arrives at just 4150rpm, with over 150lb.ft on tap from 3000rpm to just under 7000rpm",
+    "BBR exclusive TSX28-67R twin-scroll turbocharger including jet turbine specification fixings",
+    "BBR Starchip EcuTek RaceRom calibration software",
+    "£4,920.00 GBP exc VAT",
+    "A DIY version, including all hardware and software is also available priced at £4495.00",
+    "My vehicle does have I-Eloop - Need additional parts (+£175)",
+    "I need an ECU Connect + Licence Key (+£250)",
+    "New Electronic Boost Option (+£195)",
+    "a replacement standard sized battery is required (not included) in DIY purchases",
+    "Battery type is 159",
+    "the fully fitted price is: £5395"
+   ]
+  },
+  {
+   "id": "S-A2-004",
+   "title": "BBR MX-5 ND2 Stage 1 Turbo 2.0 - 2019-2024 184 PS",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd2-stage-1-turbo-2-0-2019-2024-184-ps",
+   "published": "2025-10",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£5,274.00 GBP inc VAT",
+    "(2.0-litre ND2 models only inc RF) +70bhp & 68lb.ft",
+    "power to a stunning 254 bhp at 7000 rpm, allied to an impressive 222 lb.ft of torque at just 4900 rpm",
+    "For complete engine safety the rev limiter is lowered to 7000RPM due to the delivery limitations of the standard fuel system.",
+    "BBR MX5 ND2 STARCHIP (FORCED INDUCTION) INC PROGRAMMING CABLE (+£695)",
+    "BBR bespoke twin scroll hybrid TSX30-71R turbocharger including jet turbine specification fixings",
+    "Optional track spec Forge Motorsport intercooler – an increased core size with higher efficiency keeping inlet temperatures to a minimum under the most testing conditions.",
+    "FORGE MOTORSPORT (+£450)",
+    "£4,395.00 GBP exc VAT",
+    "CATTED DOWN PIPE (+£200)",
+    "NON CATTED DOWN PIPE",
+    "*All prices exclude VAT"
+   ]
+  },
+  {
+   "id": "S-A2-005",
+   "title": "BBR Stage One Mazda MX-5 NC (2005-2015) turbo upgrade",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-stage-one-mazda-mx-5-nc-2005-2015-turbo-upgrade",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£5,928.00 GBP inc VAT",
+    "262bhp at 7350rpm and 225lb.ft at 4350rpm for 2.0-litre MX-5 (NC) models, running a maximum conservative 0.45bar (7psi) of boost",
+    "this equates to an incredible 230bhp at the rear wheels (on 1.8-litre engined MX-5 models the equivalent figure is 231bhp and 208lb.ft",
+    "with over 200lb.ft of torque available from just 3000rpm to 7000rpm!",
+    "BBR bespoke Garrett GT series ball bearing turbocharger (360bhp plus capability)",
+    "BBR / Bosch high flow fuel injectors",
+    "Note: The standard Mazda clutch is the limiting factor on the amount of power and torque the BBR Stage One turbo conversion can generate.",
+    "can be installed without drilling, cutting of any bodywork or removing the front bumper!",
+    "£4,940.00 GBP exc VAT",
+    "hardware only £4195",
+    "I need a BBR ECU Connect ProEcu programming cable (+£745)",
+    "No software supplied - Hardware only",
+    "BBR Starchip EcuTek calibration software with driver switchable modes",
+    "Sports Catalyst (+£200)",
+    "BBR bespoke cast iron exhaust manifold"
+   ]
+  },
+  {
+   "id": "S-A2-006",
+   "title": "BBR Stage Two Mazda MX-5 NC (2005-2015) turbo upgrade",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-stage-two-mazda-mx-5-nc-2005-2015-turbo-upgrade",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£7,608.00 GBP inc VAT",
+    "302bhp at 7350rpm with a mighty 254lb.ft of torque available at 4950rpm and an incredible 270bhp at the rear wheels on 2.0-litre models",
+    "very low and safe boost pressures of 0.65bar (9-10psi)",
+    "On a 1.8-litre models, the figures are 264bhp and 232lb.ft of torque",
+    "BBR Twin Friction uprated clutch",
+    "BBR elect to keep boost pressures below 10psi on the MX-5 standard engine",
+    "£6,340.00 GBP exc VAT",
+    "hardware only for £5595.00",
+    "I need a BBR ECU Connect ProEcu programming cable (+£745)",
+    "No software supplied - Hardware only",
+    "BBR Starchip EcuTek calibration software with driver switchable modes",
+    "BBR MX-5 NC exhaust centre section",
+    "BBR MX-5 NC Super Sport rear silencer",
+    "K&N Air Filter",
+    "all manual transmission 1.8 and 2.0-litre 2005-2015 MX-5 (NC) models",
+    "Uprating the standard MX-5 engines pistons and rods for forged items (as well as crankshaft in earlier MK3 models) allows us to safely exceed 10psi of boost pressure.",
+    "NGK Iridium Spark Plugs"
+   ]
+  },
+  {
+   "id": "S-A2-007",
+   "title": "BBR Stage One Mazda MX-5 NC (2005-2015) Supercharger upgrade",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-stage-one-mazda-mx-5-nc-2005-2015-supercharger-upgrade",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£5,928.00 GBP inc VAT",
+    "1.8/2.0-litre NC models only (2.5 available soon) +89bhp & 66lb.ft - 5.3s 0-60",
+    "C30-94 Rotrex Supercharger",
+    "BBR 250BHP intake restrictor",
+    "Bosch EV14 BBR spec Injectors",
+    "The supercharger supplies airflow of up to 0.39kg/s reaching impeller speeds of up to 100,000RPM",
+    "* An aftermarket sports manifold is required BBR 4-1 manifold advised.",
+    "BBR Front mounted intercooler",
+    "£4,940.00 GBP exc VAT",
+    "hardware only £4195",
+    "I need a BBR ECU Connect ProEcu programming cable (+£745)",
+    "No software supplied - Hardware only",
+    "BBR Starchip EcuTek calibration software with driver switchable modes"
+   ]
+  },
+  {
+   "id": "S-A2-008",
+   "title": "BBR Stage Two Mazda MX-5 NC (2005-2015) Supercharger upgrade",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-stage-two-mazda-mx-5-nc-2005-2015-supercharger-upgrade",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£7,128.00 GBP inc VAT",
+    "1.8/2.0-LITRE NC MODELS ONLY (2.5 AVAILABLE SOON) +144BHP & 80LB.FT - 4.8S 0-60",
+    "We restrict the Stage 2 kit to 300 BHP to maintain reliability on the stock engine. A forged engine and other supporting hardware is required to maintain 400+ BHP.",
+    "*At this power level to optimise power gains a full 2.5\" exhaust system and stage one clutch is recommended",
+    "* An aftermarket sports manifold is required BBR 4-1 manifold advised.",
+    "£5,940.00 GBP exc VAT",
+    "hardware only £5195",
+    "I need a BBR ECU Connect ProEcu programming cable (+£745)",
+    "No software supplied - Hardware only",
+    "BBR Starchip EcuTek calibration software with driver switchable modes",
+    "BBR Fuel Module",
+    "300 BHP Intake Restrictor"
+   ]
+  },
+  {
+   "id": "S-A2-009",
+   "title": "BBR Stage One Mazda MX-5 ND (2015-2019) supercharger upgrade",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-stage-one-mazda-mx-5-nd-2015-2019-supercharger-upgrade",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£6,048.00 GBP inc VAT",
+    "2.0-LITRE ND1 MODELS ONLY (184PS AVAILABLE SOON) +64BHP & 55LB.FT - 5.3S 0-60",
+    "aside from the 225bhp peak power figure, the Stage One upgrade offers a highly useable 200 lb.ft plus of torque between 3750 rpm and 5750 rpm",
+    "C30-94 Rotrex Supercharger",
+    "BBR Starchip EcuTek calibration software",
+    "FORGE MOTORSPORT (+£450)",
+    "We will require your vehicle for 2.5 days",
+    "£5,040.00 GBP exc VAT",
+    "I need a BBR ECU Connect ProEcu programming cable (+£845)",
+    "No software supplied - Hardware only",
+    "also available as hardware only £3995",
+    "[meta og:price:amount] 4,195.00",
+    "the fully fitted price is: £4995"
+   ]
+  },
+  {
+   "id": "S-A2-010",
+   "title": "BBR unveils stunning Supercharger kits for Mazda MX-5 ND - up to 250 bhp available",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/blogs/news/bbr-unveils-stunning-supercharger-kits-for-mazda-mx-5-nd-up-to-250-bhp-available",
+   "published": "2022-10-18",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Stage Two concentrates on improving flow, not boost pressure.",
+    "This releases up to 250 bhp at peak, allied to 220lb.ft of torque, resulting in a 0-60 mph sprint in just 5.1 seconds.",
+    "Stage Two starts at £6495* on a fully fitted",
+    "2.0-litre Mazda MX-5 ND models (MY2015-2019,)",
+    "October 18th 2022",
+    "hardware only £5395",
+    "stating at £5990",
+    "BBR 4-1 Stainless steel exhaust manifold",
+    "All quoted prices exclude VAT"
+   ]
+  },
+  {
+   "id": "S-A2-011",
+   "title": "BBR Stage One Mazda MX-5 ND2 (2019-2024) 184 PS supercharger upgrade",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-stage-one-mazda-mx-5-nd2-2019-2024-184-ps-supercharger-upgrade",
+   "published": "2025-09",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£5,154.00 GBP inc VAT",
+    "aside from the 250bhp peak power figure, the Stage One upgrade offers a highly useable 200 lb.ft plus of torque between 3750 rpm and 5750 rpm",
+    "For complete engine safety the rev limiter is lowered to 7000RPM due to the delivery limitations of the standard fuel system.",
+    "(2.0-litre ND2 models only inc RF)",
+    "BBR MX5 ND2 STARCHIP (FORCED INDUCTION) INC PROGRAMMING CABLE (+£695)",
+    "£4,295.00 GBP exc VAT",
+    "starting at £4990",
+    "FORGE MOTORSPORT (+£450)"
+   ]
+  },
+  {
+   "id": "S-A2-012",
+   "title": "BBR Stage Two Mazda MX-5 ND2 (2019-2024) 184 PS supercharger upgrade",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-stage-two-mazda-mx-5-nd2-2019-2024-184-ps-supercharger-upgrade",
+   "published": "2026-09",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£6,894.00 GBP inc VAT",
+    "aside from the 290-300bhp peak power figure, the Stage Two upgrade offers a highly useable 200 lb.ft plus of torque from 3750 rpm to the redline",
+    "BBR Stage Two Supercharger hardware will support 360BHP with upgraded (forged) engine internals.",
+    "This peak output of this package is limited for complete standard engine safety (due to standard internals).",
+    "BBR Port injection hardware",
+    "full BBR 2.5\" exhaust system is required, solid flywheel conversion and stage one clutch will be required for extreme/track use.",
+    "(2.0-litre ND2 models only inc RF)",
+    "£5,745.00 GBP exc VAT",
+    "starting at £6440",
+    "BBR MX5 ND2 STARCHIP (FORCED INDUCTION) INC PROGRAMMING CABLE (+£695)",
+    "With the addition of :-",
+    "Forge Motorsport Intercooler",
+    "BBR CAN bus ECU and data loger",
+    "300 BHP Intake Restrictor",
+    "BBR 300 BHP ECU Calibration"
+   ]
+  },
+  {
+   "id": "S-A2-013",
+   "title": "The weakest link - New BBR forged components for the SkyActiv 2.0",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/blogs/news/weakest-link-new-bbr-forged-components-skyactiv-2-0",
+   "published": "2018-04-13",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Sadly, the SkyActiv has the weakest connecting rods we have seen!",
+    "our stage one operates safely at just under 7psi (around 230ftlbs)",
+    "All in-house failures have been experienced at 10psi or higher",
+    "Engine weakness aside the standard clutch will not take more torque than our stage one conversion.",
+    "We are delighted to have the parts to consistently run higher power levels (280BHP+) safely",
+    "using a single scroll turbo significantly increased EGT’s and back pressure",
+    "2015 to current 184ps MX-5 model compatibility",
+    "electronic boost control keeping the torque curve flat and peak torque below 230ftlbs"
+   ]
+  },
+  {
+   "id": "S-A2-014",
+   "title": "BBR MX-5 ND NC Gearbox Conversion Set",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-nc-gearbox-conversion-set",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "the standard MX-5 ND clutch will not take more than 240 lb.ft",
+    "replacing the clutch for higher torque demands will always result in eventual gearbox failure",
+    "the gearbox is certainly not robust enough for extended track work or greatly improved torque levels",
+    "This has been proven with BBR Stage Two turbocharged MX5 ND's running in excess of 300WHP, 350BHP and 300 lb.ft."
+   ]
+  },
+  {
+   "id": "S-A2-015",
+   "title": "SKYACTIV-G Forged Low Compression Piston Set",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/skyactiv-g-forged-low-compression-piston-set",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£714.00 GBP inc VAT",
+    "Our T6 forged pistons (available for a standard bore and +0.5mm) have a reduced compression ratio of 11.5:1",
+    "Piston rings and gudgeon pins (standard SkyActiv size) are included."
+   ]
+  },
+  {
+   "id": "S-A2-016",
+   "title": "SKYACTIV-G Forged Connecting Rods",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/skyactiv-g-forged-connecting-rods",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£534.00 GBP inc VAT",
+    "forged from En24 steel, heat treated and then shot peened for a higher fatigue strength",
+    "we are proud to offer a direct replacement forged connecting rod",
+    "Our connecting rods big ends are supplied and fitted with high quality ARP fasteners"
+   ]
+  },
+  {
+   "id": "S-A2-017",
+   "title": "SKYACTIV-G Forged Low Compression Piston and Rod Set",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/skyactiv-g-forged-low-compression-piston-rod-set",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£1,194.00 GBP inc VAT",
+    "A must for any high power boosted 2.0 SkyActiv!",
+    "have a reduced compression ratio of 11.5:1"
+   ]
+  },
+  {
+   "id": "S-A2-018",
+   "title": "2.5 Duratec Crate Engine",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/2-5-duratec-crate-engine",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£4,314.00 GBP inc VAT",
+    "the 2.5 Duratec HE engine offers a 5-10% increase in power over the 2.0 MX-5 MZR engine but more notably a 15-20% gain in torque",
+    "With a lower compression ratio of 9.7:1 this makes a great option for forced induction",
+    "peak power of approx. 180BHP (with a good 4-1 manifold) is reached at 6000RPM with a sudden drop off in power above this",
+    "BBR cams deliver peak torque of 190-200ftlb as early 3500RPM with 205-215BHP at 7000RPM.",
+    "Add our ITB’s for over 200flb from 3500-6000RPM and 235-240BHP at 7000RPM!",
+    "The minimum specification that we recommend for an MX-5 install is with our camshafts.",
+    "or for a 1.8 MX-5 seeking a large gain in normally aspirated power",
+    "is almost a direct swap"
+   ]
+  },
+  {
+   "id": "S-A2-019",
+   "title": "BBR MX-5 ND Super 220 - 2019 on 184 PS",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-super-220-2019-on-184-ps",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£2,682.00 GBP inc VAT",
+    "(2.0-litre ND 2019 on models only) +36bhp & 12lb.ft",
+    "particularly strong from 4750 rpm up to 7800 rpm, where the peak figure of 221 bhp is delivered",
+    "over 160lb.ft from 3500 rpm all the way to 7500 rpm",
+    "BBR 2019 spec bespoke high-performance camshafts, upgraded custom conical valve springs for standard retainers",
+    "the standard 2019 MY 2.0-litre MX-5 recorded a peak output of 185 bhp",
+    "£2,235.00 GBP exc VAT",
+    "A self-install version is also available including programming/diagnostic software and OBD at £2235+VAT",
+    "BBR 4 into 1 high flow, tuned length stainless steel exhaust manifold",
+    "BBR Custom StarChip ECU remap",
+    "the Super 220 is available at £2895+VAT fitted"
+   ]
+  },
+  {
+   "id": "S-A2-020",
+   "title": "BBR GTi Mazda MX-5 Super 220 2020 UK review",
+   "publisher": "Autocar (hosted by BBR GTi)",
+   "type": 6,
+   "url": "https://bbrgti.com/blogs/road-tests/bbr-gti-mazda-mx-5-super-220-2020-uk-review",
+   "published": "2020-01-23",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "right up until the red line, which now sits at 7800rpm, up a generous 300rpm on standard",
+    "Torque 166lb ft at 4350rpm",
+    "Power 221bhp at 7800rpm"
+   ]
+  },
+  {
+   "id": "S-A2-021",
+   "title": "BBR MX-5 NC Super 225",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nc-super-225",
+   "published": "2020",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "all the way up to the 7800 rpm rev limiter (MK3 models limited to 7500 rpm)",
+    "The end results are a mighty 224 bhp (225 PS) at 7550 rpm, combined with peak torque of 174 lb.ft at 5950 rpm.",
+    "Priced at £3815.00 for a DIY package option (inc software)",
+    "BBR high performance intake and exhaust camshafts",
+    "£4,578.00 GBP inc VAT",
+    "£3,815.00 GBP exc VAT",
+    "BBR stainless steel 4 into 1 exhaust manifold",
+    "I need a BBR ECU Connect ProEcu programming cable (+£250)",
+    "BBR StarChip ECU remap",
+    "45mm DCOE throttle body assemblies",
+    "£4415.00 - NOTE THIS EXCLUDES AN ECUTEK FLASH LICENCE - STANDARD VEHICLES PLEASE ADD £155",
+    "Yes (+£200)"
+   ]
+  },
+  {
+   "id": "S-A2-022",
+   "title": "BBR MX5 NC StarChip - EcuTek ProECU",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-starchip-mazda-mx5",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£774.00 GBP inc VAT",
+    "Back to back dyno testing against a standard 158bhp 2.0i Mazda MX-5 shows a considerable power gain of 8bhp, with a healthy increase of 10-12 lb.ft. of torque.",
+    "EGR (exhaust gas recycling) is also deactivated to greatly reduce inlet temperatures",
+    "This product is for customers with mechanically standard or normally aspirated vehicles (non ITB) with BBR hardware only.",
+    "2 - 3 hours",
+    "£645.00 GBP exc VAT",
+    "I need a BBR ECU Connect ProEcu programming cable (+£250)",
+    "[meta og:price:amount] 395.00",
+    "the fully fitted price is: £495"
+   ]
+  },
+  {
+   "id": "S-A2-023",
+   "title": "ME221 MX-5 Miata NA 89-95 Plug-n-Play ECU",
+   "publisher": "BBR GTi",
+   "type": 6,
+   "url": "https://bbrgti.com/products/me221-mx-5-miata-na-89-95-plug-n-play-ecu",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£695.00 GBP inc VAT",
+    "for the Mk1 (2 Plug NA) MX-5 / Miata, years 1989-1995 1.6/1.8",
+    "if you wish to run without a MAF sensor, then you will need to install an Intake Air Temperature Sensor",
+    "Fuel and Ignition Tables (with dual table switching)",
+    "in-built 21psi MAP sensor (or use your factory AFM)",
+    "run a MAP vacuum hose (supplied) from the ECU to the intake manifold",
+    "As used by us (from December 2015) for all BBR turbo conversions Mazda MX-5 1989-2005.",
+    "Supplied with rolling road certified and developed basemaps for either turbo or NA setups.",
+    "DIY: £579.17 +VAT",
+    "we suggest installing a variable TPS to give better throttle response",
+    "I need one (+£29.17)",
+    "I need one (+£20.00)",
+    "I need one (+£12.00)"
+   ]
+  },
+  {
+   "id": "S-A2-024",
+   "title": "ME221 MX-5 Miata NB 99-00 Plug-n-Play ECU",
+   "publisher": "BBR GTi",
+   "type": 6,
+   "url": "https://bbrgti.com/products/me221-mx-5-miata-nb-99-00-plug-n-play-ecu",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£733.40 GBP inc VAT",
+    "for the 1999-2000 Mk2 (NB) MX-5 / Miata",
+    "It supports the 1.6 and 1.8 model from the same hardware",
+    "Fuel and Ignition Tables (with dual table switching)",
+    "in-built 21psi MAP sensor (or use your factory AFM)",
+    "run a MAP vacuum hose (supplied) from the ECU to the intake manifold",
+    "As used by us (from December 2015) for all BBR turbo conversions Mazda MX-5 1989-2005.",
+    "Supplied with rolling road certified and developed basemaps for either turbo or NA setups.",
+    "DIY: £579.17 +VAT",
+    "£611.17 GBP exc VAT",
+    "then you will need to use the stock Intake Air Temperature Sensor - relocate it to the plenum if running a forced induction setup",
+    "I do need one (+£20.00)",
+    "I do need one (+£12.00)"
+   ]
+  },
+  {
+   "id": "S-A2-025",
+   "title": "ME221 MX-5 Miata NB2.5 VVT 01-05 Plug-n-Play ECU",
+   "publisher": "BBR GTi",
+   "type": 6,
+   "url": "https://bbrgti.com/products/me221-mx-5-miata-nb2-5-vvt-01-05-plug-n-play-ecu",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£695.00 GBP inc VAT",
+    "for the Mk2.5 (facelift NB2) MX-5 / Miata using VVT",
+    "Fuel and Ignition Tables (with dual table switching)",
+    "in-built 21psi MAP sensor (or use your factory AFM)",
+    "run a MAP vacuum hose (supplied) from the ECU to the intake manifold",
+    "As used by us (from December 2015) for all BBR turbo conversions Mazda MX-5 1989-2005.",
+    "Supplied with rolling road certified and developed basemaps for either turbo or NA setups.",
+    "DIY: £579.17 +VAT",
+    "If you wish to run without a MAF sensor, then you will need to install an Intake Air Temperature Sensor",
+    "I do need one (+£20)",
+    "I do need one (+£12.00)"
+   ]
+  },
+  {
+   "id": "S-A2-026",
+   "title": "BBR Mazda MX-5 Turbo Anniversary Edition - Press Release",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/blogs/news/bbr-mazda-mx-5-turbo-anniversary-edition-press-release",
+   "published": "2010-11-30",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "On the 1.6-litre engined Mazda MX-5 Mk1 and Mk2 power increases to a dyno proven 221 bhp at 6900 rpm, with 175 lb.ft of torque at 5100 rpm.",
+    "For 1.8-litre engined cars, the peak power and torque output will be correspondingly higher.",
+    "Priced at just £4995.00 fitted in BBR’s Brackley based workshop",
+    "Garrett GT25 ball bearing Turbocharger with integral waste gate control",
+    "BBR specification larger fuel injectors",
+    "Auxiliary BBR Interceptor 2010 engine management computer",
+    "increased the power on the MX-5’s B16P engine from 115 bhp to 150 bhp",
+    "there was no facility for this in the original Mazda ECU",
+    "A DIY version of the kit is also available as an option, priced at £3995.00",
+    "Front mounted Air to Air Intercooler and associated pipe work",
+    "Stainless steel separated gases exhaust down pipe"
+   ]
+  },
+  {
+   "id": "S-A2-027",
+   "title": "Flyin Miata Stage 1 turbo system for 1990-93",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-stage-1-turbo-system-1990-93",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Expect approximately 150-160 hp at the rear wheels, compared to a stock 93 hp.",
+    "This is limited by the size of the stock injectors.",
+    "you will need a new clutch. Cars that see track use or are in hot climates will also require a radiator upgrade.",
+    "The turbo is a GT2560R, which is a great match to the Miata engine at this boost level.",
+    "[meta og:price:amount] 4,659.00 [meta og:price:currency] USD",
+    "The intercooler means that you will keep all of your horsepower no matter how hard you run your car.",
+    "Because the Voodoo Box only modifies the signal under boost"
+   ]
+  },
+  {
+   "id": "S-A2-028",
+   "title": "Flyin Miata Stage 1 turbo system for 1994-95 Miatas",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-stage-1-turbo-system-1994-95",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Expect approximately 175 hp at the rear wheels, compared to a stock 100 hp.",
+    "This is limited by the size of the stock injectors.",
+    "you will need a new clutch. Cars that see track use or are in hot climates will also require a radiator upgrade.",
+    "The turbo is a GT2560R, which is a great match to the Miata engine at this boost level.",
+    "[meta og:price:amount] 4,659.00 [meta og:price:currency] USD",
+    "The intercooler means that you will keep all of your horsepower no matter how hard you run your car.",
+    "Fuel management is handled by our own Voodoo Box"
+   ]
+  },
+  {
+   "id": "S-A2-029",
+   "title": "Flyin Miata Stage 1 turbo system for 1999-00",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-stage-1-turbo-system-1999-00",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Expect approximately 190 hp at the rear wheels, compared to a stock 110 hp.",
+    "This is limited by the size of the stock injectors.",
+    "you will need a new clutch. Cars that see track use or are in hot climates will also require a radiator upgrade.",
+    "The turbo is a GT2560R, which is a great match to the Miata engine at this boost level.",
+    "[meta og:price:amount] 4,579.00 [meta og:price:currency] USD",
+    "The intercooler means that you will keep all of your horsepower no matter how hard you run your car.",
+    "Fuel management is handled by our own Voodoo Box",
+    "If your car has ABS, you will need the Aluminum Washer Bottle Relocation kit."
+   ]
+  },
+  {
+   "id": "S-A2-030",
+   "title": "Flyin Miata Stage 1 turbo system for 2001-02",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-stage-1-turbo-system-2001-02",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Expect approximately 200 hp at the rear wheels, compared to a stock 115 hp.",
+    "This is limited by the size of the stock injectors.",
+    "you will need a new clutch. Cars that see track use or are in hot climates will also require a radiator upgrade.",
+    "The turbo is a GT2560R, which is a great match to the Miata engine at this boost level.",
+    "[meta og:price:amount] 4,688.00 [meta og:price:currency] USD",
+    "The intercooler means that you will keep all of your horsepower no matter how hard you run your car.",
+    "Fuel management is handled by our own Voodoo Box",
+    "If your car has ABS, you will need the Aluminum Washer Bottle Relocation kit."
+   ]
+  },
+  {
+   "id": "S-A2-031",
+   "title": "Flyin' Miata Stage 1 turbo system for 2006-15 Miatas",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-stage-1-turbo-system-2006-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "8 psi of boost out of a GT2860RS turbo means roughly 220 hp at the wheels on the stock 2.0 engine. 11 psi will produce approximately 240 hp at the wheels.",
+    "the larger 0.86 A/R will put less stress on the cooling system on track while the smaller 0.64 A/R offers extremely quick response",
+    "Boost is set by the wastegate with no need for a secondary boost controller.",
+    "[meta og:price:amount] 5,825.99 [meta og:price:currency] USD",
+    "The engine calibration was done by Calibrated Success",
+    "you simply load the calibration in and you're done",
+    "The stock catalytic converter is retained."
+   ]
+  },
+  {
+   "id": "S-A2-032",
+   "title": "Flyin' Miata Stage 1 turbo system for 2006-15 (boost limit passage, seen in search only)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-stage-1-turbo-system-2006-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "8 psi boost limit on 2006-08 cars as well as automatic cars due to their cast engine internals"
+   ]
+  },
+  {
+   "id": "S-A2-033",
+   "title": "What does NA6, NA8, NB, MSM, NC, ND mean?",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://help.flyinmiata.com/what-does-na6-na8-nb-msm-nc-nd-mean-rkwJXD86I",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "got forged engine internals and a slightly higher redline (manual transmission cars only)"
+   ]
+  },
+  {
+   "id": "S-A2-034",
+   "title": "Flyin' Miata turbo kit instructions (all_turbos.pdf)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://www.flyinmiata.com/support/instructions/turbos/all_turbos.pdf",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "no more than 12 psi on stock 94-97 engines",
+    "10 psi on 99-05 engines"
+   ]
+  },
+  {
+   "id": "S-A2-035",
+   "title": "High Horsepower Basics for Miatas (Video)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://help.flyinmiata.com/high-horsepower-basics-for-miatas-video-SJLQgOq_xx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "five-speeds begin to fail around 300 horsepower",
+    "six-speeds fail around 350 horsepower"
+   ]
+  },
+  {
+   "id": "S-A2-036",
+   "title": "Mazdaspeed Miata: Helpful Hints for Horsepower",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://help.flyinmiata.com/msm-hints-rkxbnskA8",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "connecting rods and pistons will still be the weak link in making reliable horsepower above the 300 whp mark",
+    "original ~155 whp up to around 200 whp"
+   ]
+  },
+  {
+   "id": "S-A2-037",
+   "title": "Carrillo Super A rods (NA/NB)",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/na-nb-carrillo-super-a-rods",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Despite being lighter (432g) and more affordable than the H beam design",
+    "Fits all 1.6 and 1.8 Miata motors from 1990-05. Sold in sets of four.",
+    "An excellent choice for all but the most radical Miata motors.",
+    "[meta og:price:amount] 1,249.00 [meta og:price:currency] USD",
+    "\"sku\": \"04-66005"
+   ]
+  },
+  {
+   "id": "S-A2-038",
+   "title": "Flyin' Miata forged turbo pistons by Wiseco (NA/NB 1.8)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-1-8-forged-turbo-pistons",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "84mm bore (1884cc) with 9:1 compression ratio for turbo applications",
+    "This combination weighs 1/4 lb per cylinder less than stock.",
+    "Use with our Carrillo rods for a bulletproof bottom end.",
+    "Fits NA and NB 1.8 blocks.",
+    "We also designed them to run without the factory oil squirters",
+    "[meta og:price:amount] 1,099.00 [meta og:price:currency] USD",
+    "\"sku\": \"04-69420"
+   ]
+  },
+  {
+   "id": "S-A2-039",
+   "title": "Flyin' Miata forged turbo pistons by Wiseco (NA/NB 1.6)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/wiseco-1-6-forged-turbo-pistons",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "79mm bore (1639cc) with 9:1 compression ratio for turbo applications",
+    "This combination weighs roughly 1/4 lb per cylinder less than stock.",
+    "Use with our Carrillo rods for a bulletproof bottom end.",
+    "Fits NA and NB 1.6 blocks.",
+    "[meta og:price:amount] 869.00 [meta og:price:currency] USD",
+    "\"sku\": \"04-69410"
+   ]
+  },
+  {
+   "id": "S-A2-040",
+   "title": "Flyin' Miata catalogue: naturally aspirated Wiseco pistons",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/collections/all?page=16",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "11.0:1 piston for built normally aspirated engines"
+   ]
+  },
+  {
+   "id": "S-A2-041",
+   "title": "ATI Damper pulley kit (1996-05)",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/ati-damper-pulley-kit-96-05",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "We've found that really high horsepower Miatas - over 280 hp - have been overwhelming the stock harmonic damper.",
+    "This can crack the gears on the oil pump as well as damage the bearings from the hammering",
+    "Fits all 1996-05 Miatas. A balancer installer will be required to properly install the damper",
+    "You will require our custom -6 degree timing wheel (sold separately) when used with one of our Stage 1 turbo kits.",
+    "We also include a custom trigger wheel (which is required to run the engine).",
+    "[meta og:price:amount] 609.00 [meta og:price:currency] USD",
+    "\"sku\": \"04-95570"
+   ]
+  },
+  {
+   "id": "S-A2-042",
+   "title": "ATI Super Damper 918522, Mazda BP 1800",
+   "publisher": "NZ Performance",
+   "type": 6,
+   "url": "https://nzperformance.co.nz/products/ati918522",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "6.20 lbs"
+   ]
+  },
+  {
+   "id": "S-A2-043",
+   "title": "Intercooler upgrade for Mazdaspeed MX-5",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/intercooler-upgrade-for-mazdaspeed-mx-5",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "While you won't get higher boost simply from installing this intercooler, you will get lower intake temperatures.",
+    "The new intercooler core measures 15\" x 8\" x 3\". The stock one is 8.5\" x 8.5\" x 2.5\" - the new one has twice as much the volume.",
+    "needs to be cut off the stock pipes",
+    "[meta og:price:amount] 439.00 [meta og:price:currency] USD",
+    "\"sku\": \"22-35001",
+    "This will allow the Mazdaspeed's ECU to be a little more aggressive with timing and make a little more power."
+   ]
+  },
+  {
+   "id": "S-A2-044",
+   "title": "Intercooler w/ hardware, 1990-1997",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/intercooler-w-hardware-1994-1997",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The core is 15\" x 8\" x 3\", the overall length is 22.5\".",
+    "is the standard unit in FM turbo systems and is compatible with power steering and AC on all model years",
+    "[meta og:price:amount] 409.00 [meta og:price:currency] USD",
+    "\"sku\": \"22-35020"
+   ]
+  },
+  {
+   "id": "S-A2-045",
+   "title": "Intercooler w/ hardware, 1999-2005",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/intercooler-w-hardware-1999-2005",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The core is 15\" x 8\" x 3\", the overall length is 22.5\".",
+    "is the standard unit in FM turbo systems and is compatible with power steering and AC on all model years",
+    "[meta og:price:amount] 409.00 [meta og:price:currency] USD",
+    "\"sku\": \"22-35030"
+   ]
+  },
+  {
+   "id": "S-A2-046",
+   "title": "TDR Intercooler System for 94-97 Miata with the Rotrex Supercharger",
+   "publisher": "Track Dog Racing",
+   "type": 2,
+   "url": "https://trackdogracing.com/TDR-94MROT.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Price: $1,295.00",
+    "Track Dog Racing intercooler system for your 1994-1997 1.8 Miata with the Rotrex Supercharger. Includes FMIC, pipes mounting hardware and detailed instructions.",
+    "Most aftermarket aluminum radiators on the 90-97 models are 3/4\" taller than the stock radiator causing clearance issues with the intake pipe.",
+    "Kit includes the ROTREX Supercharger, intercooler"
+   ]
+  },
+  {
+   "id": "S-A2-047",
+   "title": "1.8 conversion kit",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/1-6-to-1-8-conversion-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "this is intended to put a 1994-05 1.8 engine into a 1990-93 chassis",
+    "two holes need to be drilled in the stock intake manifold in order to mount the throttle body adapter plate",
+    "electrical parts needed to extend your CAS wiring",
+    "The coil bracket is not compatible with VVT engines.",
+    "\"price\" : 223.98",
+    "\"price\" : 139.0"
+   ]
+  },
+  {
+   "id": "S-A2-048",
+   "title": "TDR Rotrex Supercharger System for 90-93 1.6 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 2,
+   "url": "https://trackdogracing.com/Rotrex-16NA.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Price: $5,595.00",
+    "Rotrex C30-84 blower with 72mm 4-rib pulley",
+    "The 94 blower is just too large for the 1.6 engine.",
+    "You will also need to upgrade the clutch to handle the increased torque",
+    "You will need fuel management as discussed above.",
+    "The stock injectors do not flow enough for the increased power of the Rotrex so you will need to upgrade the stock injectors.",
+    "You also need to upgrade the stock fuel pump for the same reason you are upgrading the injectors.",
+    "Configuration: -A/C-335cc-255fp-Fuel Cards-FlatShip",
+    "Over 200 RWHP* in a 1.6 Miata?",
+    "Racing Beat 304-stainless steel 4:1 header",
+    "Racing Beat Power Pulse connecting pipe",
+    "Racing Beat Power Pulse dual-tip muffler",
+    "Kit includes the ROTREX Supercharger, intercooler"
+   ]
+  },
+  {
+   "id": "S-A2-049",
+   "title": "TDR Rotrex Supercharger System for 94-97 1.8 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 2,
+   "url": "https://trackdogracing.com/Rotrex-18NA.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Complete kit: $5,795",
+    "Ready for over 220 RWHP* out of your stock 94-97 1.8?",
+    "You will also need to upgrade the clutch to handle the increased torque",
+    "You will need fuel management as discussed above.",
+    "The stock injectors do not flow enough for the increased power of the Rotrex so you will need to upgrade the stock injectors.",
+    "You also need to upgrade the stock fuel pump for the same reason you are upgrading the injectors.",
+    "Configuration: -A/C-335cc-255fp-NoECU-FlatShip",
+    "Rotrex C30-84 blower with 72mm 4-rib pulley or C30-94 with 90mm 4-rib pulley",
+    "Racing Beat 304-stainless steel 4:1 header",
+    "Kit includes the ROTREX Supercharger, intercooler"
+   ]
+  },
+  {
+   "id": "S-A2-050",
+   "title": "TDR Rotrex Supercharger System for 99-05 1.8 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 2,
+   "url": "https://trackdogracing.com/Rotrex-18NB.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Complete kit: $5,795",
+    "Ready for over 225 RWHP* out of your stock 99-05 1.8?",
+    "You will also need to upgrade the clutch to handle the increased torque",
+    "You will need fuel management as discussed above.",
+    "The stock injectors do not flow enough for the increased power of the Rotrex so you will need to upgrade the stock injectors.",
+    "You also need to upgrade the stock fuel pump for the same reason you are upgrading the injectors.",
+    "Configuration: -A/C-335cc-255fp-NoECU-FlatShip",
+    "Rotrex C30-84 blower with 72mm 4-rib pulley or C30-94 with 90mm 4-rib pulley",
+    "Racing Beat 304-stainless steel 4:1 header",
+    "RoadsterSport SS Miata Mid-pipe",
+    "Kit includes the ROTREX Supercharger, intercooler",
+    "Ready for over 240 RWHP out of your stock 99-05 1.8?"
+   ]
+  },
+  {
+   "id": "S-A2-051",
+   "title": "Track Dog Racing's Rotrex Kit Development News",
+   "publisher": "Track Dog Racing",
+   "type": 2,
+   "url": "https://trackdogracing.com/rotrex.aspx",
+   "published": "2020-10-20",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "We use the industry standard DynoJet for all of our dyno power information.",
+    "Our standard setup uses the 85 mm pulley and produces 205 RWHP at 12 PSI.",
+    "Our upgrade boost uses the 80 mm pulley that produces 215 RWHP at 13 PSI.",
+    "Our standard setup uses the 85 mm pulley and produces 222 RWHP at 11 PSI.",
+    "Our upgrade boost uses the 80 mm pulley that produces 230 RWHP at 13 PSI.",
+    "Our standard setup uses the 80 mm pulley and produces 239 RWHP at 10 PSI.",
+    "Our upgrade boost uses the 75 mm pulley that produces 249 RWHP at 11 PSI.",
+    "More accurately, they're good for about 250 torque.",
+    "315 rwhp / 225 tq on a STOCK ENGINE!!!",
+    "TDR C30-74 Rotrex for 1990-1993 1.6L",
+    "TDR C30-84 Rotrex for 1994-1997 1.8L",
+    "TDR C30-84 Rotrex for 1999-2000 1.8L",
+    "the stock clutch will not hold up to double the horsepower it was intended for",
+    "Forged engine internals are recommended as well for anything above 10/11 psi",
+    "Deatch Werks 310 injectors on 93 octane pump gas",
+    "Deatch Werks 335 injectors on 93 octane pump gas",
+    "Forged engine internals are recommended as well for anything above 10/11 psi but we are testing a stock block at 15",
+    "We detune it to 10/11 psi with a larger supercharger pulley for our standard kit",
+    "The TDR Rotrex now comes standard with the C30-94 supercharger for all model years.",
+    "For the occasional track day, keep the boost lower for reliability.",
+    "Exhaust setup is all Racing Beat including the header, mid-pipe and dual exhaust.",
+    "Exhaust setup is all Racing Beat including the header, mid-pipe and exhaust.",
+    "The exhaust uses a Racing Beat header, RoadsterSport federal mid-pipe and Racing Beat muffler.",
+    "90-93 Miata around 190 RWHP",
+    "94-97 Miata around 205 RWHP",
+    "99-00 Miata around 215 RWHP",
+    "STREET models running around 10 PSI",
+    "1996 Miata with stock BP4W swap",
+    "MegaSquirt MS2 PnP ECU",
+    "Deatschwerks 1000cc injectors",
+    "TDR Flex Fuel Kit for E-85 (In development)",
+    "TDR Rotrex C30-94 with a 90mm pulley"
+   ]
+  },
+  {
+   "id": "S-A2-052",
+   "title": "TDR - Dyno Runs",
+   "publisher": "Track Dog Racing",
+   "type": 2,
+   "url": "https://trackdogracing.com/dynoruns.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Max. Power: 216.15 rwhp",
+    "Max Torque: 188.01 ft·lb",
+    "'99 Miata with MP62 and Boost Upgrade Kit (11psi)",
+    "Powercard Pro Fuel and Timing controls",
+    "Max. Power: 196.46 RWHP",
+    "Max Torque: 173.00 LB/ft",
+    "150 mm Crank Overlay pulley and 62.5mm SC pulley, 8PSI",
+    "JR PowerCard with Walbro fuel pump",
+    "Max. Power: 288.05 rwhp",
+    "Max Torque: 240.43 ft·lb",
+    "Forged Piston & Rods with 8.9 to 1 CR",
+    "'99 Miata with Modified Engine and MP62 (14psi)",
+    "requires the much improved TDR belt tensioner",
+    "Stock motor with JRSC header",
+    "Goodwin Mid-pipe and Racing Beat muffler",
+    "TDR Air Filter Kit",
+    "Stock MP 62 supercharger with TDR Intercooler",
+    "Stock M45 supercharger with TDR Intercooler",
+    "TDR Custom 4-2-1 header",
+    "Power at this level is not hard on the drive train"
+   ]
+  },
+  {
+   "id": "S-A2-053",
+   "title": "AMP Plug-n-Play ECU for 90-05 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/AMP-PNP-ECU-WB.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Price: $1,349.00",
+    "1990-2005 Mazda Miata with manual transmission",
+    "Built-in 3-Step Rev Limiter/Launch Control: Includes flat shift and burnout rev limiter",
+    "Internal 4-Bar MAP Sensor: Reads up to 44 PSI of boost for aggressive tuning",
+    "Closed Loop Boost Control: Requires EBC solenoid kit for precise boost management",
+    "Base map is pre-loaded to help your engine start on the first turn of the key",
+    "If you are removing the mass air flow meter, use our IAT sensor kit"
+   ]
+  },
+  {
+   "id": "S-A2-054",
+   "title": "HKS GT2 Supercharger PRO Kit ND MX5",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/hks-gt2-supercharger-pro-kit-nd-mx5",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Sale price£4,293.00",
+    "SC W/ Pulley 213WHP",
+    "SC 200WHP",
+    "Stock 150WHP",
+    "SC W/ Pulley 215 ft-lbs",
+    "STOCK 137 ft-lbs",
+    "SC W/ Pulley 233WHP",
+    "Stock 137WHP",
+    "ROADSTER SKYACTIVE-G 2.0L/2016",
+    "RHD cars require a slight bending of AC lines, as well as washer bottle relocation or delete.",
+    "Exhaust・Factory catalyzer &center pipe・HKS main muffler",
+    "Exhaust・Proto catalyzer & center pipe・HKS main muffler",
+    "Temperature・12℃",
+    "Temperature・30℃",
+    "Fuel - 91(USA)",
+    "Fuel - 100(Japanese Hi-octan)",
+    "Regular price£4,770.00",
+    "Full piping and intercooler",
+    "ETA: 2-3 Weeks From Order Date"
+   ]
+  },
+  {
+   "id": "S-A2-055",
+   "title": "HKS 12001-KZ001 GT2 Supercharger Pro Kit - 2016+ Mazda MX-5 Miata",
+   "publisher": "ML Performance",
+   "type": 6,
+   "url": "https://www.mlperformance.co.uk/products/hks-12001-kz001-gt2-supercharger-pro-kit-2016-mazda-mx-5-miata",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Computer Management is not included and is required, EcuTek recommended"
+   ]
+  },
+  {
+   "id": "S-A2-056",
+   "title": "HKS GT2 Supercharger Pro Kit MX-5 (ND1/ND2/ND3)",
+   "publisher": "Fab9 Tuning",
+   "type": 6,
+   "url": "https://fab9tuning.com/hks-gt2-supercharger-pro-kit-mx-5-nd1-nd2/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "245–250 whp on the ND2",
+    "about 225 whp on the ND1"
+   ]
+  },
+  {
+   "id": "S-A2-057",
+   "title": "Kraftwerks Supercharger Kit Without Tune Mazda MX-5 Miata NC 2.0L 06-15",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/kraftwerks-supercharger-kit-without-tune-mazda-mx-5-miata-nc-2-0l-06-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Sale price£4,596.09",
+    "At the heart of the new system is the Rotrex C30-94",
+    "included Grams Performance 550cc/min. fuel injectors, Grams 265lph fuel pump, and available with EcuTek Tuning see part # 150-10-0613T",
+    "Two step and rev limiter usage at your own risk, can void warranty.",
+    "Kit made 225Whp /172 Ft/Lbs @ 7350 rpm",
+    "Upgraded clutch recommended",
+    "6-8 hours installation time (approximate)",
+    "Regular price£5,106.77",
+    "Simple bolt-on installation. No cutting, drilling, or welding",
+    "large, front-mount intercooler",
+    "Does not include EcuTek Tuning",
+    "Kit is designed for vehicles WITH Factory A/C",
+    "ETA: No Current ETA"
+   ]
+  },
+  {
+   "id": "S-A2-058",
+   "title": "KraftWerks supercharger kit, Mazda MX-5 NC 2.0L",
+   "publisher": "Vivid Racing",
+   "type": 6,
+   "url": "https://www.vividracing.com/catalog/kraftwerks-supercharger-system-without-ecutek-tuning-package-mazda-miata-mx5-20l-0613-p-150883579.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Horsepower: 225+"
+   ]
+  },
+  {
+   "id": "S-A2-059",
+   "title": "Eagle H-Beam Rod Set Mazda 1.6L & 1.8L B6/BP MX5 up to 900bhp",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/eagle-h-beam-rod-set-mazda-1-6l-1-8l-b6-bp-mx5-up-to-900bhp",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Sale price£538.56",
+    "Engine: 1.6L & 1.8L B6/BP MX5",
+    "Power (Up to): 900bhp",
+    "Length: 5.233in",
+    "EAGLE-CRS5233M3D",
+    "Regular price£598.40",
+    "3-10 Working Days From Order Date"
+   ]
+  },
+  {
+   "id": "S-A2-060",
+   "title": "Internally Balanced Steel Damper by Fluidampr",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/916-148-cp-internally-balanced-steel-damper-by-fluidampr",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "this 4 groove 5.2 lb pulley has engraved marks at top dead center and 10 degrees for easy reference",
+    "controlling destructive torsional vibration",
+    "1993, 1994, 1995, 1996, 1997, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015",
+    "$579.99",
+    "\"sku\":\"916-148\""
+   ]
+  },
+  {
+   "id": "S-A2-061",
+   "title": "Fluidampr Performance Balanced Damper 601011, 2006-2014 MX-5",
+   "publisher": "Summit/independent retailer listing (Rudys)",
+   "type": 6,
+   "url": "https://rudysdiesel.com/products/fluidampr-performance-harmonic-damper-for-2006-2014-mazda-mx-5-miata-2-0l",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Fluidampr Performance Harmonic Damper For 2006–2014 Mazda MX-5 Miata 2.0L"
+   ]
+  },
+  {
+   "id": "S-A2-062",
+   "title": "Insight - Brodie Brittain Racing",
+   "publisher": "Motor Sport Magazine",
+   "type": 6,
+   "url": "https://www.motorsportmagazine.com/archive/article/april-1991/50/insight-brodie-brittain-racing/",
+   "published": "1991-04",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "power is pushed up from 114 to 151 bhp and more significantly torque rises from 100 to 154 lb ft",
+    "boost is kept at a modest 0.5 bar; although the turbo could handle more the high compression ratio limits the breathing ability of the engine",
+    "9.4:1 compression ratio"
+   ]
+  },
+  {
+   "id": "S-A2-063",
+   "title": "1999-2005 Mazda Miata NB 1.8 Kraftwerks Supercharger System",
+   "publisher": "Corsport USA",
+   "type": 6,
+   "url": "https://www.corsportusa.com/i-25425-1999-2005-mazda-miata-nb-1-8-kraftwerks-supercharger-system.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "195 hp and 150 lb-ft",
+    "9.5 psi",
+    "Grams Performance 350cc/min",
+    "C30-74"
+   ]
+  },
+  {
+   "id": "S-A2-064",
+   "title": "Kraftwerks supercharger kit, 99-05 Miata",
+   "publisher": "PTuning",
+   "type": 6,
+   "url": "https://ptuning.com/kraftwerks-supercharger-kit-without-tune-pn-150-10-0613",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "195 hp / 150 lb-ft torque @ 9.5 psi"
+   ]
+  },
+  {
+   "id": "S-A2-065",
+   "title": "Edelbrock E-Force Stage 1 Supercharger Kit 1554",
+   "publisher": "JEGS",
+   "type": 6,
+   "url": "https://www.jegs.com/i/edelbrock-350-1554-e-force-stage-1-supercharger-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "190RWHP/186RWTQ",
+    "Eaton Gen. VI R900 TVS supercharger"
+   ]
+  },
+  {
+   "id": "S-A2-066",
+   "title": "Edelbrock E-Force Supercharger Kit 15540",
+   "publisher": "O'Reilly Auto Parts",
+   "type": 6,
+   "url": "https://oreillyauto.com/detail/c/e-force/turbocharger---supercharger/supercharger---performance/b161db0c1e62/edelbrock-e-force-supercharger-kit/edbh/15540",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "198 horsepower and 182 ft.-lbs. of torque at the rear wheels",
+    "not compatible with Mazda MX-5 Models with the 1.5L SkyActiv-G engine"
+   ]
+  },
+  {
+   "id": "S-A2-067",
+   "title": "Executive Order D-215-95",
+   "publisher": "California Air Resources Board",
+   "type": 4,
+   "url": "https://arb.ca.gov/msprog/aftermkt/devices/eo/d-215-95.pdf",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "maximum boost measured at 15 psi"
+   ]
+  },
+  {
+   "id": "S-A2-068",
+   "title": "Supercharged Mazda MX-5",
+   "publisher": "Car Enthusiast",
+   "type": 6,
+   "url": "https://www.carenthusiast.com/news/article/2824/-/2008-Mazda-MX-5+supercharged/Supercharged+Mazda+MX-5.html",
+   "published": "2008",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "240bhp at the flywheel",
+    "£2,999.99 + VAT"
+   ]
+  },
+  {
+   "id": "S-A2-069",
+   "title": "Cosworth supercharger, Mazda Mk3 2005-2008",
+   "publisher": "MX5parts.co.uk",
+   "type": 6,
+   "url": "https://www.mx5parts.co.uk/cosworth-supercharger-mazda-mk3-2005-2008",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "4th generation Eaton MP62 rotating group housed in an integral inlet manifold"
+   ]
+  },
+  {
+   "id": "S-A2-070",
+   "title": "Intercooler with mounting brackets for 05-15 Miata MX-5 NC 2.0L Turbo",
+   "publisher": "SpeedZone",
+   "type": 6,
+   "url": "https://speedzone-web.com/en-es/products/intercooler-with-mounting-brackets-for-05-15-miata-mx-5-nc-2-0l-turbo",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Core Size: 18\"x11\"x3\"",
+    "Overall Size: 23.5\"x13\"x3\""
+   ]
+  },
+  {
+   "id": "S-A2-071",
+   "title": "Supertech Mazda Miata 1.8L 84mm bore -4cc 9:1 pistons, P4-MA84-CR9",
+   "publisher": "MODE",
+   "type": 6,
+   "url": "https://www.modinjapan.com/supertech-pistons-84mm-bore-4cc-dome-mazda-miata-18l-1994-2005-supe-p4-ma84-cr9.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "84mm Bore -4cc 9:1 CR Pistons - Set of 4 (Rated 560HP/30PSI) (Excl Rings) - P4-MA84-CR9"
+   ]
+  },
+  {
+   "id": "S-A2-072",
+   "title": "Supertech Mazda Miata 1.8L 84mm bore 10.5cc dome 11:1 pistons",
+   "publisher": "Velocity Shop",
+   "type": 6,
+   "url": "https://www.velocityshop.com/products/supertech-mazda-miata-1-8l-84mm-bore-10-5cc-dome-11-1-cr-pistons-set-of-4-excl-rings",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "84mm Bore 10.5cc Dome 11:1 CR Pistons"
+   ]
+  },
+  {
+   "id": "S-A2-073",
+   "title": "Parts Spotlight: NA & NB Miata Pauter Connecting Rods",
+   "publisher": "Mazda Motorsports",
+   "type": 1,
+   "url": "https://www.mazdamotorsports.com/2015/10/05/parts-spotlight-pauter-connecting-rods/",
+   "published": "2015-10-05",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The Pauter connecting rods weigh 455 grams each (with a variable of up to 10 grams per rod), compared to a stock rod at 534 grams.",
+    "$937.00",
+    "0000-01-5230"
+   ]
+  },
+  {
+   "id": "S-A2-074",
+   "title": "Manley H-Beam connecting rods, B6/BP, 14011-4",
+   "publisher": "IPG Parts",
+   "type": 6,
+   "url": "https://ipgparts.com/products/manley-h-beam-sportsman-connecting-rods-for-mazda-miata-1-6l-1-8l-b6-bp-14011-4",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Approximately 533 Grams",
+    "5.233\" Center to Center Length"
+   ]
+  },
+  {
+   "id": "S-A2-075",
+   "title": "Parts Spotlight: Spec MX-5 Mahle Pistons",
+   "publisher": "Mazda Motorsports",
+   "type": 1,
+   "url": "https://www.mazdamotorsports.com/2019/08/11/parts-spotlight-spec-mx-5-mahle-pistons/",
+   "published": "2019-08-11",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "helps to cap the compression of the race engine at 11.0:1. This is only slightly higher than the stock compression at 10.8:1."
+   ]
+  },
+  {
+   "id": "S-A2-076",
+   "title": "2023 SMX parts build list",
+   "publisher": "Mazda Motorsports",
+   "type": 1,
+   "url": "https://www.mazdamotorsports.com/wp-content/uploads/2023/01/2023-SMX-parts-Build-list-for-website_1-25-23.pdf",
+   "published": "2023-01-25",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "MAHLE piston set standard (0.003\" over OEM STD Bore)",
+    "0000-01-5310",
+    "$530.00"
+   ]
+  },
+  {
+   "id": "S-A2-077",
+   "title": "Mazda NC2 2.0 Forged Steel Con Rod Race Piston Supertech Kit",
+   "publisher": "Racing Beat Europe",
+   "type": 6,
+   "url": "https://www.racingbeateurope.com/mazda-nc2-20-forged-steel-con-rod-race-piston-supertech-kit-will-also-fit-20-ford-duratec-10526-p.asp",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£1,782.00 inc. VAT",
+    "150hp/Cylinder (600 hp for a 4 cylinder)",
+    "87.5mm bore (standard bore) and 88.0mm bore (+0.5mm)",
+    "PROFESSIONAL ASSEMBLY REQUIRED"
+   ]
+  },
+  {
+   "id": "S-A2-078",
+   "title": "Mazda MX5 NC Forged Steel Con Rods to fit MX5 NC 2.0 / 1.8 engines",
+   "publisher": "Racing Beat Europe",
+   "type": 6,
+   "url": "https://www.racingbeateurope.com/mazda-mx5-nc-forged-steel-con-rods-to-fit-mx5-nc-20--18-engines-plus-ford-duratec-engines-9320-p.asp",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£264.00 inc. VAT",
+    "stronger genuine Mazda Forged Steel Con Rods that are fitted to the last of the Mazda MX-5 NC Models",
+    "Price is for one Con Rod"
+   ]
+  },
+  {
+   "id": "S-A2-079",
+   "title": "Mazda MX5 NC 2 Forged Steel Crankshaft",
+   "publisher": "Racing Beat Europe",
+   "type": 6,
+   "url": "https://www.racingbeateurope.com/mazda-mx5-nc-2--forged-steel--crankshaft-to-fit-ford-duratec-engines-plus-mx5-nc--engines-2006-15-4002-p.asp",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£1,008.00 (inc. VAT)",
+    "Stroke 83.1mm / Main bearing journal size 51.99mm/ Big end bearing size 46.99mm",
+    "to fit this Crankshaft into a 2006-2008 NC1 Engine, NC2 Connecting Rods must be used"
+   ]
+  },
+  {
+   "id": "S-A2-080",
+   "title": "2.1L Stroker Kit - Maruha (NA8/NB 1994-2004)",
+   "publisher": "MX5 Mania",
+   "type": 6,
+   "url": "https://mx5mania.com.au/products/2-1l-stroker-kit-maruha-na8-nb-1994-2004",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "$6,995.00 AUD",
+    "43040 Chromoly Steel 89mm Stroke Increased Pin Size",
+    "H-beam type Approx. 460g 2mm shorter"
+   ]
+  },
+  {
+   "id": "S-A2-081",
+   "title": "Part 3 of the Miata 2.5L Swap - The Finished Product",
+   "publisher": "Cam's Garage (owner blog)",
+   "type": 7,
+   "url": "https://camgarage.blogspot.com/2024/03/part-3-of-miata-25l-swap-finished.html",
+   "published": "2024-03",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "147 horsepower @ 7,000 RPM's and 129 foot/pounds (ft/lbs) of torque @ 5,100 RPM's",
+    "203 horsepower @ 7,100 RPM's and 177 ft/lbs of torque @ 5,500 RPM's"
+   ]
+  },
+  {
+   "id": "S-A2-082",
+   "title": "Some Genius Figured Out The Ford Fusion Engine Bolts Almost Perfectly Into A Miata",
+   "publisher": "The Autopian",
+   "type": 6,
+   "url": "https://www.theautopian.com/some-genius-figured-out-the-ford-fusion-engine-bolts-almost-perfectly-into-a-miata-and-now-its-a-go-to-budget-swap/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "175 horsepower at its peak and 170 lb-ft of torque",
+    "about half an inch taller overall"
+   ]
+  },
+  {
+   "id": "S-A2-083",
+   "title": "VersaTuner N1 Tune MX-5 NC",
+   "publisher": "Fab9 Tuning",
+   "type": 2,
+   "url": "https://fab9tuning.com/versatuner-n1-tune-mx-5-nc/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "12-17WHP on a completely stock NC MX-5",
+    "bumped the rev limiter up from 7200 to 7500rpm",
+    "$369.00"
+   ]
+  },
+  {
+   "id": "S-A2-084",
+   "title": "VersaTuner N1 Tune ND MX-5 SkyActiv",
+   "publisher": "Fab9 Tuning",
+   "type": 2,
+   "url": "https://fab9tuning.com/versatuner-n1-tune-nd-mx-5-skyactiv-2-0l-2-5l-1-5l-platforms/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "14-17WHP on a completely stock ND1 MX-5",
+    "7-11WHP on a completely stock ND2 MX-5",
+    "$369.00"
+   ]
+  },
+  {
+   "id": "S-A2-085",
+   "title": "Miata MX-5 (ND) Stage 1 Tune",
+   "publisher": "Delicious Tuning",
+   "type": 2,
+   "url": "https://www.delicioustuning.com/node/488",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "+12-14 wheel horsepower @ 7000 RPM"
+   ]
+  },
+  {
+   "id": "S-A2-086",
+   "title": "Miata MX-5 (NC) Stage 1 Tune",
+   "publisher": "Delicious Tuning",
+   "type": 2,
+   "url": "https://www.delicioustuning.com/node/485",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "+7-12 wheel horsepower @ 6200 RPM"
+   ]
+  },
+  {
+   "id": "S-A2-087",
+   "title": "Link ECU MX5Link MX5NB1X",
+   "publisher": "Turbozentrum",
+   "type": 6,
+   "url": "https://turbozentrum.co.uk/Link-ECU-MX5Link-MX5NB1X",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£ 1,122.00 excl. 20% VAT",
+    "integrated 7-Bar MAP sensor",
+    "3 Plug ECU, non-VVT 1.8L"
+   ]
+  },
+  {
+   "id": "S-A2-088",
+   "title": "ME442 MX5 full stand alone engine management",
+   "publisher": "Fab9 Tuning",
+   "type": 6,
+   "url": "https://fab9tuning.com/me442-mx5-full-stand-alone-engine-management/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "NC Pattern Only Supported",
+    "closed loop, dual redundant DBW"
+   ]
+  },
+  {
+   "id": "S-A2-089",
+   "title": "Planning your BP engine build",
+   "publisher": "949 Racing / Supermiata",
+   "type": 6,
+   "url": "https://949racing.com/supermiata/tech-info/planning-your-bp-engine-build/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "for BP's that will see either a sustained 8500rpm or 350whp, we recommend a billet crank",
+    "worthless noodle at about 8600rpm",
+    "deform past about 7800rpm"
+   ]
+  },
+  {
+   "id": "S-A2-090",
+   "title": "Power levels for BP engines",
+   "publisher": "949 Racing / Supermiata",
+   "type": 6,
+   "url": "https://949racing.com/supermiata/tech-info/power-levels-for-bp-engines/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The NB's start to float valves around 7800 with fresh springs.",
+    "limited to about 7500 if you expect them to last 100hrs",
+    "safe to 8000rpm sustained"
+   ]
+  },
+  {
+   "id": "S-A2-091",
+   "title": "Mazda BP-4W rod to stroke ratio",
+   "publisher": "HP Academy forum",
+   "type": 7,
+   "url": "https://www.hpacademy.com/forum/efi-tuning/show/mazda-bp-4w-rod-to-stroke-ratio",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "the factory limit for the BP is 7000rpm"
+   ]
+  },
+  {
+   "id": "S-A2-092",
+   "title": "BBR MX-5 ND StarChip - EcuTek ProECU / ECU Connect",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-starchip",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£774.00 GBP inc VAT",
+    "(1.5-litre ND model) + 20bhp & + 14lb.ft",
+    "(2.0-litre ND model) + 17bhp & + 10lb.ft",
+    "The torque graph produced with BBR's remap is visibly smother than stock for both 1.5 and 2.0 variants",
+    "£645.00 GBP exc VAT",
+    "I need a BBR ProEcu programming cable (+£200)",
+    "Priced starting at just £445+VAT",
+    "Priced at just £495+VAT including installation"
+   ]
+  },
+  {
+   "id": "S-A2-093",
+   "title": "BBR MX-5 ND SkyActiv StarChip Remap - 2019 ON",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-skyactiv-starchip-remap-2019-on-184-ps",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£714.00 GBP inc VAT",
+    "2019 on 2.0 184ps and 1.5 Mazda MX-5 ND2 SkyActiv models",
+    "throttle limits removed at higher RPM and the rev range extended",
+    "DIY: £495 +VAT (plus programming cable if required)"
+   ]
+  },
+  {
+   "id": "S-A2-094",
+   "title": "Miata Reliable Power Increase N/A or Turbo for track car",
+   "publisher": "Grassroots Motorsports forum",
+   "type": 7,
+   "url": "https://grassrootsmotorsports.com/forum/grm/miata-reliable-power-increase-na-or-turbo-for-track-car/95903/page1/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "the 6\" ring gear that came in the 1.6 diff is supposed to be very weak; if you want a 1.6 car to hold together at 200whp on the track, you need to upgrade the trans and rear end"
+   ]
+  },
+  {
+   "id": "S-A2-095",
+   "title": "BBR Stage Two Mazda MX-5 ND (2015-2019) supercharger upgrade",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-stage-two-mazda-mx-5-nd-2015-2019-supercharger-upgrade",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "£6,340.00 GBP exc VAT",
+    "£7,608.00 GBP inc VAT",
+    "I need a BBR ECU Connect ProEcu programming cable (+£845)",
+    "hardware only £5495",
+    "We will require your vehicle for Two Days and the fully fitted price is: £6695 - EcuTek licence +£255 required for standard vehicles.",
+    "BBR 4-1 Stainless steel exhaust manifold",
+    "BBR high flow 2.5″ Stainless Steel centre section including sports catalyst",
+    "BBR high flow 2.5″ Stainless Steel Grand Tourer rear silencer",
+    "BBR Starchip EcuTek calibration software",
+    "an optional Forge Motorsport intercooler upgrade is available to ensure that the inlet charge temperatures remain optimal even in the most demanding conditions. This releases up to 250 bhp at peak, allied to 220lb.ft of torque",
+    "+84BHP & 64LB.FT",
+    "C30-94 Rotrex Supercharger",
+    "FORGE MOTORSPORT (+£450)"
+   ]
+  }
+ ]
+}

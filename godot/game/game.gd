@@ -18,6 +18,7 @@ signal settings_changed
 const MENU_SCENE := "res://godot/scenes/main_menu.tscn"
 const DRIVE_SCENE := "res://godot/scenes/drive_test.tscn"
 const GARAGE_CURRENT := "user://garage_current.json"
+const COLOURS := "user://car_colours.json"
 const FfbScript := preload("res://godot/scripts/ffb/ForceFeedback.cs")
 const GarageBridgeScript := preload("res://godot/scripts/garage/GarageBridge.cs")
 const WorldPreloadScript := preload("res://godot/scripts/track/WorldPreload.cs")
@@ -37,6 +38,7 @@ var ffb: Node = null            ## ForceFeedback (C#), lives for the whole run
 var garage: Node = null         ## GarageBridge (C#)
 var garage_ok := false
 var garage_selection: Dictionary = {}   ## applied selection {base, mode, options}
+var colours := {"road": {"paint": "", "rims": ""}, "cup": {"paint": "", "rims": ""}}   ## "#rrggbb" or "" = standard; per car, looks only
 var garage_info: Dictionary = {}        ## GarageBridge.Evaluate(garage_selection)
 var map_id := "vale"
 var mode := "drive"             ## "drive" | "time_trial"
@@ -161,6 +163,10 @@ func on_menu_scene_ready() -> void:
 		return
 	var args := OS.get_cmdline_user_args()
 	for a in args:
+		if a.begins_with("--mods-shots="):   # menus only, no driving
+			push_screen(MainMenu.new())
+			run_ui_shots.call_deferred(a.trim_prefix("--mods-shots="), true)
+			return
 		if a.begins_with("--ui-shots="):
 			push_screen(MainMenu.new())
 			run_ui_shots.call_deferred(a.trim_prefix("--ui-shots="))
@@ -294,14 +300,14 @@ func close_pause() -> void:
 		drive.set_paused(false)
 
 
-## Garage screen from the menu (context "menu") or from driving ("drive").
+## Mods and garage screen from the menu (context "menu") or from driving ("drive").
 func open_garage(context: String) -> void:
 	if context == "drive":
 		if drive == null:
 			return
 		paused = true
 		drive.set_paused(true)
-	push_screen(GarageScreen.new(context))
+	push_screen(ModsScreen.new(context))
 
 
 # ------------------------------------------------------------------- garage --
@@ -321,6 +327,13 @@ func _load_garage_current() -> void:
 		info = garage.Evaluate(sel)
 	garage_selection = sel
 	garage_info = info
+	if not selftest and FileAccess.file_exists(COLOURS):
+		var c: Variant = JSON.parse_string(FileAccess.get_file_as_string(COLOURS))
+		if c is Dictionary:
+			for k: String in colours:
+				for f: String in colours[k]:
+					var v := String((c.get(k, {}) as Dictionary).get(f, "")) if c.get(k, {}) is Dictionary else ""
+					colours[k][f] = v if Color.html_is_valid(v) else ""
 
 
 ## Makes sel the car for the next (or current) drive. Returns "" or why not.
@@ -335,6 +348,24 @@ func set_garage_selection(sel: Dictionary) -> String:
 		if f != null:
 			f.store_string(JSON.stringify(sel, "  "))
 	return ""
+
+
+## What the car model shows (Mx5Car.set_look) for a selection; default: the car in use.
+func car_look(sel := {}, cols := {}) -> Dictionary:
+	if not garage_ok:
+		return {"road": false, "parts": {}}
+	var l: Dictionary = garage.Look(garage_selection if sel.is_empty() else sel)
+	l.merge((colours if cols.is_empty() else cols)["road" if l.road else "cup"])
+	return l
+
+
+func set_colours(c: Dictionary) -> void:
+	colours = c.duplicate(true)
+	if selftest:
+		return
+	var f := FileAccess.open(COLOURS, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify(colours, "  "))
 
 
 func setup_name() -> String:
@@ -433,16 +464,59 @@ func run_flow_selftest() -> void:
 			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
-	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), SettingsScreen.new(), GarageScreen.new("menu"),
+	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), SettingsScreen.new(), ModsScreen.new("menu"),
 			ResultsScreen.new("user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
 		await get_tree().process_frame
 		flow_check(c.is_inside_tree() and c.get_child_count() > 0, "flow: %s screen builds" % c.get_script().get_global_name())
 	clear_screens()
+	if garage_ok:
+		await _selftest_mods()
 	_selftest_results_file()
 	await get_tree().process_frame
 	# On to the drive scene's self-test through the loading screen.
 	start_drive("mini", "drive")
+
+
+## Mods screen: every tab, fit and remove, reasons, build files (in the self-test's own file), leaving with changes.
+func _selftest_mods() -> void:
+	DirAccess.remove_absolute(garage.SetupsPath)
+	var m: ModsScreen = push_screen(ModsScreen.new("menu"))
+	for i in ModsScreen.TABS.size():
+		m._tab = i
+		m.refresh()
+		await get_tree().process_frame
+		flow_check(m._body.get_child_count() > 0, "mods: %s tab builds" % ModsScreen.TABS[i])
+	var road: Dictionary = garage.DefaultSelection("road_nd2_club", "open")
+	var parts := {}
+	for s: Dictionary in garage.ModShelves(road):
+		for it: Dictionary in s.items:
+			parts[it.id] = it
+	flow_check(parts.size() > 25 and parts["suspension.koni_gts"].state == "available", "mods: road car lists %d parts" % parts.size())
+	var fitted: Dictionary = garage.Fit(road, "springs", "suspension.koni_gts")
+	flow_check(garage.SetupId(fitted) != garage.SetupId(road) and garage.SetupId(garage.Unfit(fitted, "springs")) == garage.SetupId(road), "mods: fit and remove gives the standard car back")
+	var stopped := 0
+	for s: Dictionary in garage.ModShelves(garage.DefaultSelection("cup_2026", "cup")):
+		for it: Dictionary in s.items:
+			if it.state in ["blocked", "locked"]:
+				stopped += 1 if (it.reasons as Array).size() > 0 else -1000
+	flow_check(stopped > 5, "mods: %d parts say why they cannot be fitted under race rules" % stopped)
+	var free: String = garage.FreeBuildName("Test")
+	flow_check(garage.SaveSetup(free, fitted) == "" and garage.RenameBuild(free, "Test renamed") == "" and garage.RenameBuild("Test renamed", "") != ""
+		and garage.Builds().any(func(b: Dictionary) -> bool: return b.name == "Test renamed" and b.ok) and garage.DeleteSetup("Test renamed"), "mods: save, rename and delete a build")
+	m._sel = fitted
+	m._tab = 0
+	m.refresh()
+	flow_check(bool(m._view.car.look.road) and m._view.car.look.drop_front < 0.0, "mods: the 3D car shows the road car, lowered by the coilovers")
+	m._sel = garage.Fit(fitted, "rear_wing", "aerodynamics.apr_gtc200")
+	m._colours.road.paint = "#123f8c"
+	m.refresh()
+	flow_check(m._view.car.look.parts.has("rear_wing") and m._view.car.look.paint == "#123f8c" and is_equal_approx(m._view.car.wheel_centre_global(0).y, m._view.car.wheel_radius), "mods: wing and paint show, wheels stay on the ground")
+	m.back()
+	await get_tree().process_frame
+	flow_check(top_screen() == m and m._asking, "mods: leaving with changes asks first")
+	clear_screens()
+	DirAccess.remove_absolute(garage.SetupsPath)
 
 
 ## Results screen data: delete a lap from a self-test log.
@@ -466,7 +540,61 @@ func _selftest_results_file() -> void:
 ## Dev: `-- --ui-shots=C:/dir` takes a screenshot of every screen (menus, settings tabs,
 ## garage, records, loading, HUD, pause, teleport, in-drive garage) and quits. Needs a window.
 ## The records screen uses a separate demo log (user://time_trials_uishots.json, labelled DEMO).
-func run_ui_shots(dir: String) -> void:
+func _mods_shots(shot: Callable) -> void:
+	DirAccess.remove_absolute(garage.SetupsPath)
+	garage.SaveSetup("Sunday car", garage.Fit(garage.DefaultSelection("road_nd2_club", "open"), "springs", "suspension.koni_gts"))
+	var m: ModsScreen = push_screen(ModsScreen.new("menu"))
+	await shot.call("05_mods_parts_standard")
+	m._sel = garage.Fit(garage.DefaultSelection("road_nd2_club", "open"), "wheels", "wheels.kogeki_17x8")
+	m._shelf = "suspension"
+	m.refresh("part/springs/suspension.koni_gts")
+	await get_tree().create_timer(1.0).timeout
+	await shot.call("06_mods_parts_road")
+	m._sel = garage.Fit(garage.Fit(garage.Preset("road_fast"), "front_splitter", "aerodynamics.verus_splitter"), "bonnet", "chassis.carbon_bonnet")
+	m._colours.road.paint = "#123f8c"
+	m._shelf = "aerodynamics"
+	m.refresh("part/rear_wing/aerodynamics.apr_gtc200")
+	await get_tree().create_timer(1.0).timeout
+	await shot.call("06b_mods_wing")
+	m._colours.road.rims = "#6b451f"
+	m._shelf = "wheels"
+	m.refresh("part/wheels/wheels.kogeki_17x8")
+	await get_tree().create_timer(1.0).timeout
+	await shot.call("06c_mods_wheels")
+	m._tab = 1
+	m.refresh("paint/Blue")
+	await get_tree().create_timer(1.0).timeout
+	await shot.call("06d_mods_paint")
+	m._tab = 0
+	m._show_detail = true
+	m._sel = garage.WithMode(garage.Preset("drift_starter"), "cup")
+	m._shelf = "differential"
+	m.refresh("part/differential/differential.plate_lsd_2way")
+	await shot.call("07_mods_not_allowed")
+	m._sel = garage.Preset("race_open")
+	m._tab = 2
+	m.refresh("setup/ride_height_front")
+	await shot.call("08_mods_setup")
+	m._tab = 3
+	m.refresh("save")
+	await shot.call("08b_mods_builds")
+	m._sel = garage.Fit(garage.Preset("road_fast"), "engine", "engine.bbr_turbo_stage1_class")
+	m._tab = 4
+	m.refresh()
+	await get_tree().process_frame
+	var c: ModsCompare = m._body.get_child(m._body.get_child_count() - 1)
+	c._toggle_drive()
+	while c._driving:
+		await get_tree().process_frame
+	await shot.call("08c_mods_compare")
+	m.back()
+	await shot.call("08d_mods_leave")
+	clear_screens()
+	DirAccess.remove_absolute(garage.SetupsPath)
+	push_screen(MainMenu.new())
+
+
+func run_ui_shots(dir: String, menus_only := false) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var shot := func(name: String) -> void:
 		await get_tree().create_timer(0.6).timeout
@@ -488,23 +616,7 @@ func run_ui_shots(dir: String) -> void:
 		await shot.call("04_settings_%d_%s" % [i, ss._tabs.get_tab_title(i).to_lower().replace(" ", "_").replace("&", "and")])
 	clear_screens()
 	push_screen(MainMenu.new())
-	var gs: GarageScreen = push_screen(GarageScreen.new("menu"))
-	await shot.call("05_garage_cup_spec")
-	gs._sel.options["front_arb"] = "soft"
-	gs._sel.options["ballast"] = "3"
-	gs._refresh(true)
-	await shot.call("06_garage_estimates_flagged")
-	gs._sel.options.erase("ballast")
-	gs._sel.options["fuel"] = "minus30l"
-	gs._refresh(true)
-	await shot.call("07_garage_illegal")
-	var open_sel: Dictionary = garage.DefaultSelection("road_nd2_club", "open")
-	open_sel.options["springs"] = "fm_300_175"
-	open_sel.options["tyre"] = "tw200"
-	gs._sel = open_sel
-	gs._refresh(true)
-	await shot.call("08_garage_open_mode")
-	pop_screen()
+	await _mods_shots(shot)
 	var demo := "user://time_trials_uishots.json"
 	var laps: Array = []
 	var base_t := [62.41, 71.88, 58.92]
@@ -524,6 +636,9 @@ func run_ui_shots(dir: String) -> void:
 	push_screen(CreditsScreen.new())
 	await shot.call("10_credits")
 	pop_screen()
+	if menus_only:
+		get_tree().quit()
+		return
 	start_drive("vale", "time_trial")
 	for _i in 6:
 		await get_tree().process_frame

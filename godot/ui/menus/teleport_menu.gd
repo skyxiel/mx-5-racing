@@ -4,7 +4,7 @@ extends MenuScreen
 
 
 func build() -> void:
-	var col := Ui.screen(self, 620)
+	var col := Ui.screen(self, 900)
 	Ui.title(col, "Teleport", "The car is placed at rest, facing along the road. A timed lap in progress is ended (invalid).")
 	var list := Ui.scroll(col, 520)
 	var d: Node = Game.drive

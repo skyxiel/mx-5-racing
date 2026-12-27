@@ -1,0 +1,268 @@
+{
+ "coverage": [
+  {
+   "topic": "intake_systems",
+   "generation": "NA",
+   "status": "entries",
+   "note": "1 entries, engines: NA-1.8"
+  },
+  {
+   "topic": "intake_systems",
+   "generation": "NB",
+   "status": "entries",
+   "note": "3 entries, engines: NB-1.8, NB-1.8-T, NB-1.8-VVT"
+  },
+  {
+   "topic": "intake_systems",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries, engines: NC-2.0"
+  },
+  {
+   "topic": "intake_systems",
+   "generation": "ND",
+   "status": "entries",
+   "note": "4 entries, engines: ND-2.0-160, ND-2.0-184"
+  },
+  {
+   "topic": "air_filters",
+   "generation": "NA",
+   "status": "entries",
+   "note": "1 entries, engines: all"
+  },
+  {
+   "topic": "air_filters",
+   "generation": "NB",
+   "status": "entries",
+   "note": "1 entries, engines: all"
+  },
+  {
+   "topic": "air_filters",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries, engines: all"
+  },
+  {
+   "topic": "air_filters",
+   "generation": "ND",
+   "status": "entries",
+   "note": "1 entries, engines: all"
+  },
+  {
+   "topic": "intake_manifolds",
+   "generation": "NA",
+   "status": "entries",
+   "note": "1 entries, engines: NA-1.8"
+  },
+  {
+   "topic": "intake_manifolds",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries, engines: NB-1.8, NB-1.8-VVT"
+  },
+  {
+   "topic": "intake_manifolds",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries, engines: NC-2.0"
+  },
+  {
+   "topic": "intake_manifolds",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "Searched for ND and ND1/ND2 aftermarket intake manifolds and for ND2 manifold swaps: no product with data. ND2 ports differ from ND1; the manifold only appears as part of the ND2 head swap entry."
+  },
+  {
+   "topic": "throttle_bodies",
+   "generation": "NA",
+   "status": "entries",
+   "note": "1 entries, engines: NA-1.8"
+  },
+  {
+   "topic": "throttle_bodies",
+   "generation": "NB",
+   "status": "entries",
+   "note": "1 entries, engines: NB-1.8, NB-1.8-VVT"
+  },
+  {
+   "topic": "throttle_bodies",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries, engines: NC-2.0"
+  },
+  {
+   "topic": "throttle_bodies",
+   "generation": "ND",
+   "status": "entries",
+   "note": "1 entries, engines: ND-2.0-160"
+  },
+  {
+   "topic": "individual_throttle_bodies",
+   "generation": "NA",
+   "status": "entries",
+   "note": "1 entries, engines: NA-1.6, NA-1.8"
+  },
+  {
+   "topic": "individual_throttle_bodies",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries, engines: NB-1.6, NB-1.8, NB-1.8-VVT"
+  },
+  {
+   "topic": "individual_throttle_bodies",
+   "generation": "NC",
+   "status": "entries",
+   "note": "3 entries, engines: NC-1.8, NC-2.0"
+  },
+  {
+   "topic": "individual_throttle_bodies",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "Searched for ND SkyActiv ITB kits, including BBR and Jenvey ranges: no ND kit with fitment or data found. A Bosch Motorsport ND throttle body kit exists at a German shop but is not an ITB conversion that could be verified."
+  },
+  {
+   "topic": "camshafts",
+   "generation": "NA",
+   "status": "entries",
+   "note": "5 entries, engines: NA-1.6, NA-1.8"
+  },
+  {
+   "topic": "camshafts",
+   "generation": "NB",
+   "status": "entries",
+   "note": "3 entries, engines: NB-1.6, NB-1.8, NB-1.8-VVT"
+  },
+  {
+   "topic": "camshafts",
+   "generation": "NC",
+   "status": "entries",
+   "note": "5 entries, engines: NC-1.8, NC-2.0"
+  },
+  {
+   "topic": "camshafts",
+   "generation": "ND",
+   "status": "entries",
+   "note": "4 entries, engines: ND-2.0-160, ND-2.0-184"
+  },
+  {
+   "topic": "valve_springs",
+   "generation": "NA",
+   "status": "entries",
+   "note": "2 entries, engines: NA-1.6, NA-1.8"
+  },
+  {
+   "topic": "valve_springs",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries, engines: NB-1.6, NB-1.8, NB-1.8-T, NB-1.8-VVT"
+  },
+  {
+   "topic": "valve_springs",
+   "generation": "NC",
+   "status": "entries",
+   "note": "1 entries, engines: NC-1.8, NC-2.0"
+  },
+  {
+   "topic": "valve_springs",
+   "generation": "ND",
+   "status": "entries",
+   "note": "1 entries, engines: ND-2.0-160, ND-2.0-184"
+  },
+  {
+   "topic": "cylinder_head_porting",
+   "generation": "NA",
+   "status": "entries",
+   "note": "Only oversize valves (1.8). No porting service or product for the 1.6 or 1.8 NA with flow or dyno numbers; UK services searched without result."
+  },
+  {
+   "topic": "cylinder_head_porting",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries, engines: NB-1.8, NB-1.8-T, NB-1.8-VVT"
+  },
+  {
+   "topic": "cylinder_head_porting",
+   "generation": "NC",
+   "status": "entries",
+   "note": "One head product without performance data."
+  },
+  {
+   "topic": "cylinder_head_porting",
+   "generation": "ND",
+   "status": "entries",
+   "note": "1 entries, engines: ND-2.0-160"
+  },
+  {
+   "topic": "exhaust_manifolds",
+   "generation": "NA",
+   "status": "entries",
+   "note": "2 entries, engines: NA-1.6, NA-1.8"
+  },
+  {
+   "topic": "exhaust_manifolds",
+   "generation": "NB",
+   "status": "entries",
+   "note": "1 entries, engines: NB-1.8, NB-1.8-VVT"
+  },
+  {
+   "topic": "exhaust_manifolds",
+   "generation": "NC",
+   "status": "entries",
+   "note": "2 entries, engines: NC-1.8, NC-2.0"
+  },
+  {
+   "topic": "exhaust_manifolds",
+   "generation": "ND",
+   "status": "entries",
+   "note": "3 entries, engines: ND-2.0-160, ND-2.0-184"
+  },
+  {
+   "topic": "catalytic_converters",
+   "generation": "NA",
+   "status": "entries",
+   "note": "2 entries, engines: NA-1.6, NA-1.8"
+  },
+  {
+   "topic": "catalytic_converters",
+   "generation": "NB",
+   "status": "entries",
+   "note": "2 entries, engines: NB-1.8, NB-1.8-T, NB-1.8-VVT"
+  },
+  {
+   "topic": "catalytic_converters",
+   "generation": "NC",
+   "status": "entries",
+   "note": "2 entries, engines: NC-1.8, NC-2.0"
+  },
+  {
+   "topic": "catalytic_converters",
+   "generation": "ND",
+   "status": "entries",
+   "note": "2 entries, engines: ND-1.5, ND-2.0-160, ND-2.0-184"
+  },
+  {
+   "topic": "exhaust_systems",
+   "generation": "NA",
+   "status": "entries",
+   "note": "3 entries, engines: NA-1.6, NA-1.8"
+  },
+  {
+   "topic": "exhaust_systems",
+   "generation": "NB",
+   "status": "entries",
+   "note": "3 entries, engines: NB-1.6, NB-1.8, NB-1.8-T, NB-1.8-VVT"
+  },
+  {
+   "topic": "exhaust_systems",
+   "generation": "NC",
+   "status": "entries",
+   "note": "4 entries, engines: NC-2.0"
+  },
+  {
+   "topic": "exhaust_systems",
+   "generation": "ND",
+   "status": "entries",
+   "note": "5 entries, engines: ND-1.5, ND-2.0-160, ND-2.0-184"
+  }
+ ]
+}

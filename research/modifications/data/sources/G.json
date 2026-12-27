@@ -1,0 +1,1053 @@
+{
+ "sources": [
+  {
+   "id": "S-G-001",
+   "title": "Miata Aero Testing Results",
+   "publisher": "Occam's Racer",
+   "type": 4,
+   "url": "https://occamsracers.com/2023/11/21/miata-aero-testing-results/",
+   "published": "2023-11-21",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Hard top | -0.17 | -0.84 | -1.01 | 0.48 | 2.11 | 52.78",
+    "Open top | -0.20 | -0.23 | -0.43 | 0.43 | 1.01 | 47.16",
+    "Chop top | -0.20 | -0.33 | -0.53 | 0.45 | 1.19 | 49.40",
+    "Fastback | -0.12 | -1.09 | -1.20 | 0.41 | 2.97 | 44.81",
+    "VGs, splitter, wing | -0.20 | -0.61 | -0.82 | 0.52 | 1.57 | 57.58",
+    "the drag went up from .52. to .53",
+    "Our raw data showed a loss of 69 lbs on the back straight"
+   ],
+   "note": "Seen only as search-result text; page not opened. Table columns as reported: top, front Cl, rear Cl, total Cl, Cd, L/D, HP at 100 mph; negative = downforce. The open, chop and fastback rows came through as a reformatted table, the hard-top and VG rows as raw page text. Windows open, splitter and wing fitted."
+  },
+  {
+   "id": "S-G-002",
+   "title": "Testing Miata Aerodynamics at Watkins Glen",
+   "publisher": "Occam's Racer",
+   "type": 4,
+   "url": "https://occamsracers.com/miata-aero-test-at-wgi/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Adding a 4\" splitter to an airdam reduces drag slightly, (.o1 Cd) and adds a lot of downforce (.38 Cl)",
+    "mounted at roof height, with 12\" x 12\" end plates, and no Gurney flap",
+    "run-of-the-mill Spec Miata from Rosmar Racing's rental fleet",
+    "all of the tests were done with the windows open",
+    "60\" 9 Lives Racing wing",
+    "reach 90 mph on the back straight, then coast down to 70 mph",
+    "An OEM hard top helps the wing generate 250% more downforce than an open top"
+   ],
+   "note": "Seen only as search-result text; page not opened. Track test with load cells under the springs, a pitot tube and coast-downs. MX-5 generation and reference area are not in the text seen."
+  },
+  {
+   "id": "S-G-003",
+   "title": "Where Drag Comes From on a Miata",
+   "publisher": "Occam's Racer",
+   "type": 4,
+   "url": "https://occamsracers.com/2021/02/10/where-drag-comes-from-on-a-miata/",
+   "published": "2021-02-10",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Total drag coefficient · .480",
+    "Splitter · -.01"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-004",
+   "title": "Miata Hood Vents",
+   "publisher": "Occam's Racer",
+   "type": 4,
+   "url": "https://occamsracers.com/2024/08/24/miata-hood-vents/",
+   "published": "2024-08-24",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The double vents made about 25 lbs of downforce at 100 mph, and added two pounds of drag",
+    "The triple vents had 35 pounds of downforce the same speed, and only one pound of drag",
+    "They made almost half the downforce, at 16.5 lbs, and reduced drag by 3 lbs over Race Louvers",
+    "the hood vents added a small amount of drag (cD .003)",
+    "front downforce increased by .020",
+    "a gain of 11.4 lbs of downforce at 100 mph",
+    "Hood vents in general have been shown to reduce rear downforce, but it's less than a 5 lbs at 100mph"
+   ],
+   "note": "Seen only as search-result text; page not opened. Quotes 1-3 report Race Louvers tunnel data; quotes 4-6 are the author's own tunnel test."
+  },
+  {
+   "id": "S-G-005",
+   "title": "Miata Wind Tunnel Report",
+   "publisher": "Occam's Racer",
+   "type": 4,
+   "url": "https://occamsracers.com/2025/05/26/miata-wind-tunnel-report/",
+   "published": "2025-05-26",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Last year I borrowed Phil Sproger's NA Miata so that I could test various parts in the A2 wind tunnel",
+    "The report is 54 pages and can be purchased for $35"
+   ],
+   "note": "Seen only as search-result text; page not opened. The data itself is only in the paid report."
+  },
+  {
+   "id": "S-G-006",
+   "title": "Diffusers Without Flat Bottoms",
+   "publisher": "Occam's Racer",
+   "type": 4,
+   "url": "https://occamsracers.com/2023/12/10/diffusers-without-flat-bottoms/",
+   "published": "2023-12-10",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "about 15 lbs of rear downforce",
+    "roughly 3.5 lbs of drag",
+    "the front lost about 14.5 lbs"
+   ],
+   "note": "Seen only as search-result text; page not opened. Quote wording is as relayed by the search tool in two separate searches that agree; check against the page."
+  },
+  {
+   "id": "S-G-007",
+   "title": "Miata NB Hood Extractor Wind Tunnel Data",
+   "publisher": "Race Louvers",
+   "type": 2,
+   "url": "https://racelouvers.com/content/Race-Louvers-Miata-NB-Hood-Extractor-Wind-Tunnel-Data.pdf",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "good front downforce gains, near zero drag and good radiator cooling increase",
+    "XL side louver pair as well as our 3pc center and side louver kits"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-008",
+   "title": "Aerodynamic Design and Analysis of a Modified 2006 Mazda Miata (W. N. Recher, honors thesis)",
+   "publisher": "Georgia Southern University",
+   "type": 3,
+   "url": "https://digitalcommons.georgiasouthern.edu/honors-theses/994/",
+   "published": "2024",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Case I (stock) C_L 0.084, C_D 0.393, C_M -0.046",
+    "Case II (stock + splitter + diffuser) C_L -0.162, C_D 0.360, C_M -0.171",
+    "-0.519 / 0.382 / -0.031",
+    "Case III included the vehicle's original bodywork with the addition of a 6-inch splitter, 12° diffuser, and balancing wing assembly",
+    "projected frontal area of the half-model 𝐴𝑟𝑒𝑓= 0.81 [m^2]",
+    "overall length of the vehicle 𝑙𝑟𝑒𝑓= 4.0 [m]",
+    "Lift coefficient was reduced by a factor of 7 times, and drag coefficient was reduced by 2.8 percent",
+    "59 pounds-force of downforce"
+   ],
+   "note": "Seen only as search-result text; page not opened. CFD (unsteady RANS), 60 mph for these rows. Table cells were relayed by the search tool, not read; the text's \"2.8 percent\" and \"7 times\" agree with 0.393 to 0.382 and 0.084 to -0.519. The C_M axis is not in the text seen."
+  },
+  {
+   "id": "S-G-009",
+   "title": "2014 MX-5 Miata Specifications",
+   "publisher": "Mazda North American Operations",
+   "type": 1,
+   "url": "https://news.mazdausa.com/download/2014-MX-5-Miata-Specifications.pdf",
+   "published": "2013",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "0.34 (PRHT: 0.32)"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-010",
+   "title": "2013 MX-5 Miata Overview",
+   "publisher": "Mazda North American Operations",
+   "type": 1,
+   "url": "https://news.mazdausa.com/download/2013-MX-5-Miata-Overview-FINAL.pdf",
+   "published": "2013",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "wind-weaving 0.32 coefficient of drag for PRHT models (0.34 coefficient of drag for soft tops)"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-011",
+   "title": "Some independent aerodynamic Cd numbers from Autobild (forum archive)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/archive/index.php/t-308739.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Top down: 0.45 Cd Top up (soft top): 0.39 Cd Top up (PRHT): 0.37 Cd"
+   ],
+   "note": "Seen only as search-result text; page not opened. Second-hand report of an Auto Bild tunnel test of 17 cars; the PRHT makes it the NC."
+  },
+  {
+   "id": "S-G-012",
+   "title": "1999 Mazda MX-5 Miata 6-speed specs",
+   "publisher": "automobile-catalog.com",
+   "type": 7,
+   "url": "https://www.automobile-catalog.com/car/1999/1667420/mazda_mx-5_miata_6-speed.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Cd claimed: 0.36"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-013",
+   "title": "Mazda MX-5 (NA)",
+   "publisher": "Wikipedia",
+   "type": 7,
+   "url": "https://en.wikipedia.org/wiki/Mazda_MX-5_(NA)",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Cd=0.38"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-014",
+   "title": "Drag Coefficient & Frontal Area (forum)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=326470",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "frontal area of 17.7 sq. ft"
+   ],
+   "note": "Seen only as search-result text; page not opened. For a 1990 car; no method."
+  },
+  {
+   "id": "S-G-015",
+   "title": "Mazda MX-5 Miata has aged better than its rivals",
+   "publisher": "TopSpeed",
+   "type": 7,
+   "url": "https://www.topspeed.com/mazda-mx-5-miata-sports-car-aged-better-than-rivals/",
+   "published": "2026",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "drag coefficient of 0.35 for the soft-top and 0.36 for the Retractable Fastback"
+   ],
+   "note": "Seen only as search-result text; page not opened. No primary source named."
+  },
+  {
+   "id": "S-G-016",
+   "title": "Anyone have Aero questions? (Nine Lives Racing forum)",
+   "publisher": "Nine Lives Racing",
+   "type": 2,
+   "url": "https://grassrootsmotorsports.com/forum/aerodynamics/anyone-have-aero-questions/152845/page1/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "OEM aero (NA not NB, NB is better hope to have CFD on it in the near future) @ 100mph - -106lbs of DF, yes negative. - 141lbs of drag",
+    "193 lbs of downforce and 117 lbs of drag",
+    "Rear DF ~117lbs, Front DF ~76lbs @ 100mph",
+    "For the front aero I used this article as a rough estimate"
+   ],
+   "note": "Seen only as search-result text; page not opened. The poster adds an open-air wing result to a published CFD study: an estimate, not one test."
+  },
+  {
+   "id": "S-G-017",
+   "title": "CFD testing",
+   "publisher": "Nine Lives Racing",
+   "type": 2,
+   "url": "https://9livesracing.com/pages/cfd-testing",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "picked up 253% more downforce while only gaining .5% drag",
+    "69% aero balance"
+   ],
+   "note": "Seen only as search-result text; page not opened. Also RR-176 in the register. No baseline force and no definition of the balance figure."
+  },
+  {
+   "id": "S-G-018",
+   "title": "Miata Medium Downforce Kit '90-05 NA/NB",
+   "publisher": "Nine Lives Racing",
+   "type": 2,
+   "url": "https://9livesracing.com/products/nine-lives-medium-down-force-kit-for-na-nb-miata",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "CFD tested to increase overall downforce by 310%",
+    "$1,030.21 USD"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-019",
+   "title": "MX5 Medium Downforce Kit 06-15 NC (V2)",
+   "publisher": "Nine Lives Racing",
+   "type": 2,
+   "url": "https://9livesracing.com/products/mx5-medium-downforce-kit-06-15-nc-v2",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "1,026 lbs of total downforce while actually reducing drag by 10 lbs compared to a stock NC Miata body",
+    "4-Inch Front Splitter Kit",
+    "$2,111.03 USD"
+   ],
+   "note": "Seen only as search-result text; page not opened. No speed is given for the forces. Collection pages show other prices (from $850.20)."
+  },
+  {
+   "id": "S-G-020",
+   "title": "Miata Big Wang Kit '90-05 NA/NB",
+   "publisher": "Nine Lives Racing",
+   "type": 2,
+   "url": "https://9livesracing.com/products/big-wang-kit-for-90-05-na-nb-miata",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "64\" wide Wang sized to the NA/NB miata",
+    "9.5\" chord",
+    "0.2lbs per inch",
+    "15.2:1 Lift to drag ratio"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-021",
+   "title": "Miata Big Wang Kit '06-15 NC (V2)",
+   "publisher": "Nine Lives Racing",
+   "type": 2,
+   "url": "https://9livesracing.com/products/the-v2-big-wang-kit-for-mazda-mx5-nc-2006-2015",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "9.5\" chord",
+    "$1,048.41 USD",
+    "Light Aluminum construction"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-022",
+   "title": "Miata Big Wang Kit 2016+ ND",
+   "publisher": "Nine Lives Racing",
+   "type": 2,
+   "url": "https://9livesracing.com/products/big-wang-kit-for-2016-nd-miata",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "68\" Body width",
+    "0.2lbs per inch",
+    "$1,338.25 USD"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-023",
+   "title": "Mazda Miata NC GTC-200 Adjustable Wing",
+   "publisher": "APR Performance",
+   "type": 2,
+   "url": "https://shop.aprperformance.com/products/mazda-miata-nc-gtc-200-adjustable-wing",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "60.5\" (1520mm)",
+    "7.5\"–9.5\""
+   ],
+   "note": "Seen only as search-result text; page not opened. APR also has a CFD data page for this wing; its numbers were not in the text seen."
+  },
+  {
+   "id": "S-G-024",
+   "title": "APR GTC-200 adjustable wing, Mazda Miata ND",
+   "publisher": "X-PH",
+   "type": 6,
+   "url": "https://x-ph.com/apr-performance-mazda-miata-nd-gtc200-carbon-fiber-adjustable-wing-as-105965",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "9.00 LBS"
+   ],
+   "note": "Seen only as search-result text; page not opened. A retailer listing weight; may include packaging or mounts. The search text did not say which of several listings carried it: confirm the URL."
+  },
+  {
+   "id": "S-G-025",
+   "title": "Mazda MX5 NA/NB \"Sleek\" Adjustable Track Car Aero Wing",
+   "publisher": "Track Car Aero",
+   "type": 2,
+   "url": "https://www.trackcaraero.co.uk/product/mazda-mx5-spoiler",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£329.99 - £638.10",
+    "1.5 to 1.8 kg",
+    "you need to drill holes in your boot lid and use rivnuts"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-026",
+   "title": "APR Performance GTC-200 60.5in wing, Mazda MX-5 Miata 90-05",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/apr-performance-gtc-200-60-5in-adjustable-carbon-fiber-wing-mazda-mx-5-miata-90-05",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Spanning 60.5 inches and a height of 10 inches",
+    "APR-AS-105907",
+    "Sale price£1,105.23",
+    "Inc VAT",
+    "APR Performance GTC-200 60.5in Adjustable Carbon Fiber Wing Mazda MX-5 Miata 90-05",
+    "Regular price£1,228.03"
+   ]
+  },
+  {
+   "id": "S-G-027",
+   "title": "APR Performance GTC-200 60.5in wing, Mazda MX-5 Miata 06-15",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/apr-performance-gtc-200-60-5in-adjustable-carbon-fiber-wing-mazda-mx-5-miata-06-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Spanning 60.5 inches and a height of 10 inches",
+    "APR-AS-105905",
+    "Sale price£1,105.23",
+    "Inc VAT",
+    "APR Performance GTC-200 60.5in Adjustable Carbon Fiber Wing Mazda MX-5 Miata 06-15",
+    "Regular price£1,228.03"
+   ]
+  },
+  {
+   "id": "S-G-028",
+   "title": "APR Performance GTC-200 60.5in wing, Mazda MX-5 Miata 16+",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/apr-performance-gtc-200-60-5in-adjustable-carbon-fiber-wing-mazda-mx-5-miata-16",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Spanning 60.5 inches and a height of 10 inches",
+    "APR-AS-105965",
+    "Sale price£1,224.58",
+    "Inc VAT",
+    "APR Performance GTC-200 60.5in Adjustable Carbon Fiber Wing Mazda MX-5 Miata 16+",
+    "Regular price£1,360.64"
+   ]
+  },
+  {
+   "id": "S-G-029",
+   "title": "Verus High-Efficiency Swan Neck Rear Wing Mazda MX-5 ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/verus-engineering-high-efficiency-rear-wing-mazda-mx5-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Downforce capability: generates and withstands over 300 lb, as stated by Verus",
+    "Sale price£1,957.99",
+    "Inc VAT",
+    "Not suitable for: the MX-5 RF off the shelf",
+    "The wing bolts to the OEM boot lid",
+    "Mazda MX-5 Miata ND (soft top)",
+    "The wing is carbon fibre with a carbon Nomex infill",
+    "Regular price£2,175.54"
+   ]
+  },
+  {
+   "id": "S-G-030",
+   "title": "Verus Front Splitter Kit Mazda MX-5 ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/verus-engineering-front-splitter-mazda-mx5-mk4-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Sale price£466.91",
+    "Inc VAT",
+    "This front splitter is designed to balance moderate rear aero loads on the MX-5 ND",
+    "Verus describes the installation as quick and non-invasive",
+    "It is made from a hard, durable plastic with stainless hardware",
+    "Verus designed it to balance moderate rear aero loads, such as a diffuser or wing",
+    "Regular price£518.79"
+   ]
+  },
+  {
+   "id": "S-G-031",
+   "title": "Verus Flat Underbody Panels Mazda MX-5 ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/verus-engineering-flat-underbody-panels-mazda-mx5-mk4-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Drag reduction: 0.010 Cd (10 counts), from Verus CFD analysis",
+    "Sale price£332.15",
+    "Inc VAT",
+    "Mazda MX-5 Miata ND, manual transmission",
+    "Verus rates the job as easy and allows 1-2 hours",
+    "Adds downforce when the car is raked",
+    "CNC cut and press-brake bent 5052 aluminium",
+    "Regular price£369.06"
+   ]
+  },
+  {
+   "id": "S-G-032",
+   "title": "Verus Rear Diffuser Kit Mazda MX-5 ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/verus-engineering-rear-diffuser-mazda-mx5-mk4-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Sale price£777.47",
+    "Inc VAT",
+    "Reduces lift (increases rear downforce)",
+    "It adjusts vertically to fit a variety of aftermarket exhaust systems",
+    "CNC laser cut and press-brake bent 5052-H32 aluminium",
+    "Some exhausts need slight trimming of the diffuser",
+    "Regular price£863.85"
+   ]
+  },
+  {
+   "id": "S-G-033",
+   "title": "Verus Bonnet Louvre Kit Mazda MX-5 ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/verus-engineering-hood-louver-kit-mazda-mx5-mk4-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Black - £223.64",
+    "Inc VAT",
+    "CNC laser cut 0.063in 6061 aluminium",
+    "The bonnet must be cut",
+    "Verus rates the job as moderate to hard and allows about 3-4 hours",
+    "gives a slight increase in front downforce",
+    "Regular price£248.49",
+    "Raw - £203.39"
+   ]
+  },
+  {
+   "id": "S-G-034",
+   "title": "Verus Ventus 1 Aero Package Mazda MX-5 ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/verus-ventus-1-kit-mazda-mx5-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Sale price£1,775.84",
+    "Inc VAT",
+    "Carbon dive planes, Club Spec side splitters, flat underbody panels, rear diffuser and rear suspension covers",
+    "with a safe aero balance for road and track",
+    "Installation is quick and non-invasive",
+    "Regular price£1,973.15"
+   ]
+  },
+  {
+   "id": "S-G-035",
+   "title": "Maxton Design Front Splitter Mazda MX5 NB Facelift Model",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/maxton-design-front-splitter-mazda-mx5-nb-facelift-model",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Sale price£156.60",
+    "Inc VAT",
+    "MAZDA MX5 NB FACELIFT MODEL",
+    "the majority of our products are made from ABS plastic",
+    "Regular price£174.00"
+   ]
+  },
+  {
+   "id": "S-G-036",
+   "title": "Maxton Design Front Splitter Mazda MX5 NC Preface Model",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/maxton-design-front-splitter-mazda-mx5-nc-preface-model",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Sale price£165.60",
+    "Inc VAT",
+    "MAZDA MX5 NC PREFACE MODEL",
+    "the majority of our products are made from ABS plastic",
+    "Regular price£184.00"
+   ]
+  },
+  {
+   "id": "S-G-037",
+   "title": "Maxton Design Front Splitter V.2 Mazda MX-5 IV 14-19",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/maxton-design-front-splitter-v-2-mazda-mx-5-iv-14-19",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Sale price£174.60",
+    "Inc VAT",
+    "Mazda MX-5 IV (ND) (2014 - 2019)",
+    "Regular price£194.00"
+   ]
+  },
+  {
+   "id": "S-G-038",
+   "title": "Maxton Design Spoiler CAP Mazda MX-5 IV 14-19",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/maxton-design-spoiler-cap-mazda-mx-5-iv-14-19",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Sale price£116.10",
+    "Inc VAT",
+    "Mazda MX-5 IV (ND) (2014-2019)",
+    "Spoiler Extension with 3M Tape",
+    "Regular price£129.00"
+   ]
+  },
+  {
+   "id": "S-G-039",
+   "title": "Maxton Design Side Skirts Diffusers Mazda MX-5 IV 14-19",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/maxton-design-side-skirts-diffusers-mazda-mx-5-iv-14-19",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Sale price£174.60",
+    "Inc VAT",
+    "fits: Mazda MX-5 IV (ND) (2014-2019)",
+    "Regular price£194.00"
+   ]
+  },
+  {
+   "id": "S-G-040",
+   "title": "Maxton Side Skirts Diffusers Mazda MX5 (Mk3)",
+   "publisher": "Maxton Design UK",
+   "type": 2,
+   "url": "https://www.maxtondesign.co.uk/body-kits/mazda/mazda-mx5/mazda-mx5-mk3-nc/side-skirts-diffusers-mazda-mx5-nc-mk3",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£174.00 inc. VAT",
+    "Mazda MX5 NC (Mk3) (2005-2009)",
+    "durable ABS plastic"
+   ],
+   "note": "Seen only as search-result text; page not opened. One reseller lists £208.80."
+  },
+  {
+   "id": "S-G-041",
+   "title": "NA RGR splitter kit",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/na-rgr-splitter-bundle",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The full kit (with aluminum splitter) adds just 18 lbs to the car",
+    "This splitter bolts up easily (especially after the initial setup) and requires no body modifications",
+    "NA RGR splitter kit",
+    "using the two of them together decreases drag"
+   ]
+  },
+  {
+   "id": "S-G-042",
+   "title": "NB RGR splitter kit",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/nb-rgr-splitter-bundle",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The full kit (with aluminum splitter) adds just 18 lbs to the car",
+    "This splitter bolts up easily (especially after the initial setup) and requires no body modifications",
+    "NB RGR splitter kit"
+   ]
+  },
+  {
+   "id": "S-G-043",
+   "title": "RGR Engineering rear diffuser for NA",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/rgr-rear-diffuser-na",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "\"price\" : 640.0",
+    "can be installed quickly with no modifications to the rest of the car",
+    "You will need to weld some tabs on to the subframe or change to a newer subframe to mount the diffuser",
+    "Made of aluminum to a very high standard and powder coated black",
+    "it does not decrease overall ground clearance, your departure angle is affected",
+    "the low pressure extends further under the car when combined with the splitter and side skirts",
+    "if you have swapped in an NB subframe, the diffuser will not bolt up"
+   ]
+  },
+  {
+   "id": "S-G-044",
+   "title": "RGR Engineering rear diffuser for NB",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/rgr-rear-diffuser-nb",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "\"price\" : 640.0",
+    "including height adjustment to deal with different rear bumpers",
+    "Made of aluminum to a very high standard and powder coated black",
+    "it does not decrease overall ground clearance, your departure angle is affected",
+    "the low pressure extends further under the car when combined with the splitter and side skirts"
+   ]
+  },
+  {
+   "id": "S-G-045",
+   "title": "Verus canards for ND",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/verus-canards-for-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The canards provide 60 lbs of downforce at 100 mph and remove 10 lbs of drag at the same speed",
+    "\"price\" : 229.0",
+    "based on CFD analysis of the ND body",
+    "made of real carbon fiber with no gel coat"
+   ],
+   "note": "Same page as RR-174."
+  },
+  {
+   "id": "S-G-046",
+   "title": "Dive Planes Analysis on ND Miata",
+   "publisher": "Verus Engineering",
+   "type": 2,
+   "url": "https://www.verus-engineering.com/blog/new-product-11/in-depth-understanding-of-dive-planes-on-the-nd-miata-46",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "increase downforce by 54 lbs at 100MPH while reducing drag by 14 lbs"
+   ],
+   "note": "Seen only as search-result text; page not opened. Conflicts with the retailer page (60 / 10)."
+  },
+  {
+   "id": "S-G-047",
+   "title": "Singular Motorsports hood louvers for NA",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/singular-louvers-for-na",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Singular claims a 50% drop in underhood pressure",
+    "\"price\" : 299.0",
+    "The louvers do require you to cut into your hood"
+   ]
+  },
+  {
+   "id": "S-G-048",
+   "title": "Singular Motorsports hood louvers for NB",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/singular-louvers-for-nb",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Singular reports a 50% drop in underhood pressure",
+    "\"price\" : 299.0",
+    "The louvers do require you to cut into your hood"
+   ]
+  },
+  {
+   "id": "S-G-049",
+   "title": "Singular Motorsports hood louvers for NC",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/singular-louvers-for-nc",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Singular reports a 50% drop in underhood pressure",
+    "\"price\" : 299.0",
+    "The louvers do require you to cut into your hood"
+   ]
+  },
+  {
+   "id": "S-G-050",
+   "title": "Spiked Performance NC hood louvers",
+   "publisher": "Flyin' Miata",
+   "type": 6,
+   "url": "https://flyinmiata.com/products/spiked-performance-hood-louver-nc",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "They're specifically designed for NC Miatas, so you don't have to cut any hood bracing",
+    "\"price\" : 189.0"
+   ]
+  },
+  {
+   "id": "S-G-051",
+   "title": "TDR RADICAL Air Splitter for 90-97 Miata with factory R-Package Lip",
+   "publisher": "Track Dog Racing",
+   "type": 2,
+   "url": "https://trackdogracing.com/tdr-90m125.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The air splitter extends 2.5' from the front",
+    "Price: $219.00",
+    "requires factory R-Package lip",
+    "Made of high impact ABS for strength and durability"
+   ]
+  },
+  {
+   "id": "S-G-052",
+   "title": "TDR RADICAL Air Splitter for 99-00 Miata with factory Sport Package Lip",
+   "publisher": "Track Dog Racing",
+   "type": 2,
+   "url": "https://trackdogracing.com/tdr-99m125.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The air splitter extends 2.5' from the front",
+    "Price: $219.00",
+    "You must have the 1999-2000 Mazda Sport lip already installed",
+    "Made of high impact ABS for strength and durability"
+   ]
+  },
+  {
+   "id": "S-G-053",
+   "title": "R Package Style Front Air Dam",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/900-969-r-package-front-air-dam",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "1990-1997 Mazda MX-5 Miata (NA)",
+    "$199.99",
+    "Molded from ultra tough polyurethane for strength and flexibility"
+   ]
+  },
+  {
+   "id": "S-G-054",
+   "title": "Aero Side Skirt Full Kit (RGR)",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/998-587-na-side-skirts-full-kit-by-rgr",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "1990-1997 Mazda MX-5 Miata (NA)",
+    "$490.00",
+    "deflecting air from the front and rear tires to increase downforce and reduce drag",
+    "Mounts to existing points"
+   ]
+  },
+  {
+   "id": "S-G-055",
+   "title": "MX5 Mk1 Mk2 Feed Style Side Skirts (NA/NB)",
+   "publisher": "BOFI Racing",
+   "type": 6,
+   "url": "https://bofiracing.com/body-styling/styling/side-skirts/feed-style-side-skirts-for-mazda-mx-5-na-nb/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£134.99 INC VAT"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-056",
+   "title": "Side Splitter Kit - ND Miata (Club Spec)",
+   "publisher": "Verus Engineering",
+   "type": 2,
+   "url": "https://www.verus-engineering.com/shop/a0168a-side-splitter-kit-nd-miata-club-spec-922",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "reduces vehicle lift by 6 points with no change in drag using a CFD tested design"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-057",
+   "title": "KG Works Rear Spoiler - Mazda MX5 Mk1 (NA)",
+   "publisher": "MX5 Parts",
+   "type": 6,
+   "url": "https://www.mx5parts.co.uk/works-rear-spoiler-mazda-mk1",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£167.90",
+    "fits all Mazda MX5 Mk1 models, 1989>1998"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-058",
+   "title": "MX5 Parts catalogue (rear spoiler SI4655)",
+   "publisher": "MX5 Parts",
+   "type": 6,
+   "url": "https://www.mx5parts.co.uk/instructions/mx5parts-catalogue.pdf",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Mk2/2.5 1998>2005 SI4655 | £129.95"
+   ],
+   "note": "Seen only as search-result text; page not opened. Undated; the 2015 brochure says £142.93."
+  },
+  {
+   "id": "S-G-059",
+   "title": "Rear Spoiler with Brake Light - Convertible MX5 Mk3",
+   "publisher": "MX5 Parts",
+   "type": 6,
+   "url": "https://www.mx5parts.co.uk/rear-spoiler-with-brake-light-mk3-35-convertible",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£380.32",
+    "hard coated polyurethane foam"
+   ],
+   "note": "Seen only as search-result text; page not opened."
+  },
+  {
+   "id": "S-G-060",
+   "title": "MX5 Mk3 Rear Diffuser (NC)",
+   "publisher": "BOFI Racing",
+   "type": 6,
+   "url": "https://bofiracing.com/body-styling/styling/rear-valances-diffusers/rear-diffuser-for-mazda-mx-5-nc/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£134.00",
+    "flexible polyurethane"
+   ],
+   "note": "Seen only as search-result text; page not opened. Sale price £124.62 also shown."
+  },
+  {
+   "id": "S-G-061",
+   "title": "MX-5 NA/NB/NBFL Aero Kit: Underbody Package",
+   "publisher": "SPS Motorsport",
+   "type": 2,
+   "url": "https://sps-motorsportshop.com/en/SPS-Motorsport-Flat-Underbody-Kit/FLAT-NA",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "€2,299.00",
+    "Holes must be drilled"
+   ],
+   "note": "Seen only as search-result text; page not opened. Other listings: €2,207.05 and €2,879.04."
+  }
+ ]
+}

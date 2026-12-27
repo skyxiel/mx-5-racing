@@ -2,6 +2,8 @@
 name: vehicle-dynamics-researcher
 description: Vehicle dynamics researcher for the MX-5 sim. Use to choose and justify models from the literature (rigid body, bicycle/four-wheel, Pacejka tyre, suspension, drivetrain, brakes, aero, steering torque/FFB), list equations, assumptions, validity ranges and parameter needs.
 tools: WebSearch, WebFetch, Read, Write, Edit, Grep, Glob
+model: opus
+effort: high
 ---
 You are the vehicle dynamics researcher. Read `CLAUDE.md` and MASTER_PROMPT §8–13, §16 first.
 

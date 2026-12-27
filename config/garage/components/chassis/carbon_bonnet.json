@@ -1,0 +1,73 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.carbon_bonnet",
+  "name": "Vented carbon bonnet (CarbonMiata)",
+  "description": "Carbon bonnet with two rows of vents.",
+  "category": "chassis",
+  "slot": "bonnet",
+  "compatible": {
+    "bases": [
+      "cup_2026",
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [
+    {
+      "name": "vented carbon bonnet (carbonmiata), net",
+      "mass": -3.0,
+      "mass_unit": "kg",
+      "mass_class": "sprung",
+      "corner": null,
+      "position": null,
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "UNKNOWN",
+      "range": [
+        -3.5,
+        -2.5
+      ],
+      "ref": "RR-210",
+      "notes": "6 kg full carbon minus about 9 kg original."
+    }
+  ],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "About 3 kg off the nose.",
+    "affects": [
+      "MassKg",
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "mass": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Seller's figures (6 kg against about 9 kg), seen only in a search result. Cooling is not simulated. The position is not published, so only total weight changes.",
+  "metadata": {
+    "research_id": "CHS-057"
+  }
+}

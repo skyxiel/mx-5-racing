@@ -49,6 +49,12 @@ const BONNET_MOUNT := Vector3(0.0, 0.93, -0.45)
 const Cockpit := preload("res://godot/assets/car/car_cockpit.gd")
 
 const LIVERY_NUMBER := "42"
+## Paint for {paint: ""}: the race car's livery white, the road car's red.
+const PAINT_CUP := Color(0.90, 0.91, 0.93)
+const PAINT_ROAD := Color(0.42, 0.015, 0.025)
+
+## What is fitted and its colours: GarageBridge.Look() + {paint, rims} as "#rrggbb" or "" (the standard colour).
+var look := {}
 
 var driver_eye := EYE_ESTIMATED
 var bonnet_eye := BONNET_MOUNT
@@ -62,6 +68,9 @@ var _cockpit: RefCounted                     ## car_cockpit.gd: wheel and instru
 var _end_sections := {}                      ## cached outlines for _end_z
 var _tail_mat: StandardMaterial3D
 var _mats := {}
+var _extras: Node3D                          ## cage, roof, splitter ... (CarBodyParts) and race numbers
+var _wheel_nodes: Array[Node] = []           ## wheel and caliper meshes, rebuilt with the wheel style
+var _drop := Vector2.ZERO                    ## ride-height change front, rear [m], drawn only
 
 
 func _ready() -> void:
@@ -72,8 +81,63 @@ func _ready() -> void:
 	var z := [FRONT_AXLE_Z, FRONT_AXLE_Z, REAR_AXLE_Z, REAR_AXLE_Z]
 	for i in VehicleState.WHEEL_COUNT:
 		_corner_base.append(Vector3(x[i], 0.0, z[i]))
-		_build_mx5_wheel(i)
+		_build_corner(i)
+	var first := look if not look.is_empty() else {"road": false, "parts": {}}
+	look = {}
+	set_look(first)
+
+
+## Dresses the car. Only what changed is rebuilt, so a new colour costs nothing.
+func set_look(to: Dictionary) -> void:
+	if _corner.is_empty():
+		look = to                               # before _ready: used there
+		return
+	if to == look:
+		return
+	var was := look
+	look = to.duplicate(true)
+	var road := bool(look.get("road", false))
+	var parts: Dictionary = look.get("parts", {})
+	var paint := String(look.get("paint", ""))
+	var body: ShaderMaterial = _mats[&"body"]
+	body.set_shader_parameter(&"base_color", Color(paint) if paint != "" else (PAINT_ROAD if road else PAINT_CUP))
+	body.set_shader_parameter(&"race", 0.0 if road else 1.0)
+	var style := CarWheelStyles.of(String(parts.get("wheels", "")))
+	var rims := String(look.get("rims", ""))
+	var rim: StandardMaterial3D = _mats[&"rim"]
+	rim.albedo_color = Color(rims) if rims != "" else style.color
+	rim.metallic = style.metal
+	rim.roughness = style.rough
+	(_mats[&"caliper"] as StandardMaterial3D).albedo_color = Color(0.13, 0.13, 0.14) if road and not parts.get("brake_front", "").contains("little_big") else Color(0.72, 0.08, 0.06)
+	_drop = Vector2(float(look.get("drop_front", 0.0)), float(look.get("drop_rear", 0.0)))
+	driver_eye = EYE_ESTIMATED + Vector3(0, lerpf(_drop.x, _drop.y, 0.85), 0)
+	bonnet_eye = BONNET_MOUNT + Vector3(0, _drop.x, 0)
+	if was.is_empty() or was.get("parts") != parts or was.get("road") != look.get("road"):
+		if _extras != null:
+			_extras.queue_free()
+		_extras = Node3D.new()
+		_extras.name = "Extras"
+		add_child(_extras)
+		var k := _kit()
+		CarBodyParts.new(self, k).build(look)
+		_add_mesh(_extras, k, "Parts")
+		if not road:
+			_add_numbers(_extras)
+	if was.is_empty() or (was.get("parts", {}) as Dictionary).get("wheels", "") != parts.get("wheels", ""):
+		for n in _wheel_nodes:
+			n.queue_free()
+		_wheel_nodes.clear()
+		for i in VehicleState.WHEEL_COUNT:
+			_build_mx5_wheel(i, style)
 	_place_wheels_static()
+
+
+## The body sits lower on its springs: the car moves down and the wheels up by the same amount, so they stay on the road.
+func _lowered() -> Transform3D:
+	if _drop == Vector2.ZERO:
+		return Transform3D.IDENTITY
+	var pitch := atan2(_drop.x - _drop.y, WHEELBASE)      # front lower: nose down (-Z down = rotation about -X)
+	return Transform3D(Basis(Vector3.RIGHT, pitch), Vector3(0, (_drop.x + _drop.y) * 0.5, 0))
 
 
 ## Take wheel positions, tyre radius and steering ratio from the running sim
@@ -89,11 +153,13 @@ func configure_from_sim(sim: Node) -> void:
 
 
 func apply_state(s: VehicleState) -> void:
-	global_transform = Transform3D(Basis(s.orientation), s.position)
+	var low := _lowered()
+	var up := low.affine_inverse()
+	global_transform = Transform3D(Basis(s.orientation), s.position) * low
 	for i in VehicleState.WHEEL_COUNT:
 		var c := _corner[i]
 		# Compression (positive travel) raises the wheel relative to the body.
-		c.position = _corner_base[i] + Vector3(0.0, wheel_radius + s.suspension_travel[i], 0.0)
+		c.position = up * (_corner_base[i] + Vector3(0.0, wheel_radius + s.suspension_travel[i], 0.0))
 		c.rotation.y = s.steering_angle if i < 2 else 0.0
 		# Forward rolling (-Z) is a negative rotation about +X.
 		_spin[i].rotation.x = -fmod(s.wheel_spin_angle[i], TAU)
@@ -111,8 +177,15 @@ func wheel_centre_global(i: int) -> Vector3:
 
 
 func _place_wheels_static() -> void:
+	var up := _lowered().affine_inverse()
 	for i in _corner.size():
-		_corner[i].position = _corner_base[i] + Vector3(0.0, wheel_radius, 0.0)
+		_corner[i].position = up * (_corner_base[i] + Vector3(0.0, wheel_radius, 0.0))
+
+
+## Stands the car on the ground at its ride height without a sim (menus): `at` is the ground point.
+func stand(at := Transform3D.IDENTITY) -> void:
+	transform = at * _lowered()
+	_place_wheels_static()
 
 
 # ------------------------------------------------------------------ materials --
@@ -140,6 +213,14 @@ func _make_materials() -> void:
 	_mats[&"cage"] = _mat(Color(0.55, 0.57, 0.6), 0.45, 0.6)
 	_mats[&"tyre"] = _mat(Color(0.045, 0.045, 0.05), 0.92)
 	_mats[&"rim"] = _mat(Color(0.60, 0.61, 0.64), 0.35, 0.65)
+	_mats[&"lip"] = _mat(Color(0.80, 0.81, 0.83), 0.16, 0.95)
+	_mats[&"satin"] = _mat(Color(0.045, 0.045, 0.05), 0.45, 0.2)
+	_mats[&"cloth"] = _mat(Color(0.035, 0.035, 0.04), 1.0)
+	_mats[&"plate_front"] = _mat(Color(0.88, 0.88, 0.86), 0.5)
+	_mats[&"plate_rear"] = _mat(Color(0.90, 0.70, 0.08), 0.5)
+	var carbon := ShaderMaterial.new()
+	carbon.shader = preload("res://godot/assets/car/carbon.gdshader")
+	_mats[&"carbon"] = carbon
 	_mats[&"disc"] = _mat(Color(0.42, 0.42, 0.43), 0.5, 0.9)
 	_mats[&"caliper"] = _mat(Color(0.72, 0.08, 0.06), 0.4)
 	_mats[&"caliper_rear"] = _mat(Color(0.2, 0.2, 0.22), 0.6, 0.5)
@@ -325,7 +406,6 @@ func _build_mx5_body() -> void:
 	_build_arch_liners(k)
 	_build_screen_and_trim(k)
 	_add_mesh(self, k, "Body")
-	_add_numbers()
 
 
 ## Dark half-cylinders over each wheel and a flat inner wall, so the open arches
@@ -379,19 +459,7 @@ func _build_screen_and_trim(k: CarMeshKit) -> void:
 	_build_lights_and_grille(k)
 	_build_shut_lines(k)
 	for sgn in [-1.0, 1.0]:
-		k.cylinder(&"rim", 0.035, 0.12, 12, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.22 * sgn, 0.20, Z_TAIL - 0.03)))
 		_build_mirror(k, sgn)
-	# Roll cage: main hoop behind the seats, back stays, diagonal, door bars (tube r 22 mm ASSUMED).
-	var hz := 1.02
-	var hoop := PackedVector3Array([Vector3(-0.60, FLOOR_Y, hz), Vector3(-0.60, 1.02, hz), Vector3(-0.57, 1.14, hz),
-		Vector3(-0.48, 1.205, hz), Vector3(-0.36, 1.22, hz), Vector3(0.36, 1.22, hz), Vector3(0.48, 1.205, hz),
-		Vector3(0.57, 1.14, hz), Vector3(0.60, 1.02, hz), Vector3(0.60, FLOOR_Y, hz)])
-	k.tube(&"cage", hoop, 0.022, 10)
-	for sgn in [-1.0, 1.0]:
-		k.tube(&"cage", PackedVector3Array([Vector3(0.45 * sgn, 1.21, hz), Vector3(0.45 * sgn, 0.87, 1.55)]), 0.02, 8)
-		k.tube(&"cage", PackedVector3Array([Vector3(0.60 * sgn, 0.52, hz), Vector3(0.62 * sgn, 0.55, 0.35),
-			Vector3(0.63 * sgn, 0.50, -0.25)]), 0.02, 8)
-	k.tube(&"cage", PackedVector3Array([Vector3(0.60, 0.30, hz), Vector3(-0.40, 1.21, hz)]), 0.02, 8)
 
 
 ## Height of the outer body skin at (x, z): the same section the body mesh is lofted from.
@@ -547,7 +615,7 @@ func _build_shut_lines(k: CarMeshKit) -> void:
 		k.rbox(&"black", Vector3(0.016, 0.022, 0.13), 0.007, Transform3D(Basis.IDENTITY, Vector3(0.836 * sgn, 0.70, 0.64)))
 
 
-func _add_numbers() -> void:
+func _add_numbers(parent: Node3D) -> void:
 	var spots := [
 		[Vector3(0.842, 0.50, 0.30), Vector3(0, PI * 0.5, 0)],
 		[Vector3(-0.842, 0.50, 0.30), Vector3(0, -PI * 0.5, 0)],
@@ -565,7 +633,7 @@ func _add_numbers() -> void:
 		disc.position = s[0]
 		disc.rotation = s[1]
 		disc.rotate_object_local(Vector3.RIGHT, PI * 0.5)   # cylinder axis Y -> label normal
-		add_child(disc)
+		parent.add_child(disc)
 		var l := Label3D.new()
 		l.text = LIVERY_NUMBER
 		l.font_size = 150
@@ -575,7 +643,7 @@ func _add_numbers() -> void:
 		l.position = s[0] + Basis.from_euler(s[1]) * Vector3(0, 0, 0.004)
 		l.rotation = s[1]
 		l.double_sided = false
-		add_child(l)
+		parent.add_child(l)
 
 
 # ------------------------------------------------------------------- interior --
@@ -588,45 +656,40 @@ func _build_interior() -> void:
 
 # --------------------------------------------------------------------- wheels --
 
-func _build_mx5_wheel(i: int) -> void:
-	var left := i % 2 == 0
+## Fixed frame of one wheel: corner (travel, steer) > spin.
+func _build_corner(i: int) -> void:
 	var corner := Node3D.new()
 	corner.name = ["WheelFL", "WheelFR", "WheelRL", "WheelRR"][i]
 	add_child(corner)
 	var spin := Node3D.new()
 	corner.add_child(spin)
+	_corner.append(corner)
+	_spin.append(spin)
+
+
+func _build_mx5_wheel(i: int, style: Dictionary) -> void:
+	var left := i % 2 == 0
+	var corner := _corner[i]
 	var holder := Node3D.new()
 	holder.rotation.y = PI if left else 0.0   # outer face of the wheel to the outside
-	spin.add_child(holder)
+	_spin[i].add_child(holder)
 	var k := _kit()
 	var r := WHEEL_RADIUS
 	var hw := WHEEL_WIDTH * 0.5
-	# Tyre section (radius, x), outer side +X.
-	k.lathe(&"tyre", PackedVector2Array([Vector2(RIM_RADIUS + 0.002, -hw + 0.005), Vector2(0.26, -hw - 0.002),
-		Vector2(r - 0.013, -hw), Vector2(r - 0.002, -hw + 0.014), Vector2(r, -hw + 0.04), Vector2(r, hw - 0.04),
-		Vector2(r - 0.002, hw - 0.014), Vector2(r - 0.013, hw), Vector2(0.26, hw + 0.002), Vector2(RIM_RADIUS + 0.002, hw - 0.005)]), 40)
-	# Rim barrel and lip.
-	var rw := RIM_WIDTH * 0.5
-	k.lathe(&"rim", PackedVector2Array([Vector2(RIM_RADIUS - 0.004, -rw), Vector2(RIM_RADIUS - 0.004, rw - 0.02),
-		Vector2(RIM_RADIUS + 0.004, rw), Vector2(RIM_RADIUS - 0.012, rw + 0.002), Vector2(RIM_RADIUS - 0.018, rw - 0.012)]), 32)
-	# Five pairs of tapered spokes on the outer face, and the hub.
-	var face_x := rw - 0.035
-	for s in 10:
-		var a := TAU * (s / 2) / 5.0 + (0.17 if s % 2 == 0 else -0.17)
-		var b := Basis(Vector3.RIGHT, a)
-		var rows := []
-		for st in [[0.050, 0.013, 0.020, -0.004], [0.130, 0.010, 0.014, 0.004], [RIM_RADIUS - 0.010, 0.014, 0.012, 0.012]]:
-			rows.append(PackedVector3Array([b * Vector3(face_x + st[3] - st[2], st[0], -st[1]), b * Vector3(face_x + st[3] + st[2] * 0.6, st[0], -st[1]),
-				b * Vector3(face_x + st[3] + st[2], st[0], 0), b * Vector3(face_x + st[3] + st[2] * 0.6, st[0], st[1]), b * Vector3(face_x + st[3] - st[2], st[0], st[1])]))
-		k.grid(&"rim", rows, Transform3D.IDENTITY, true)
-	for s in 4:
-		var nb := Basis(Vector3.RIGHT, TAU * s / 4.0)
-		k.cylinder(&"black", 0.009, 0.012, 6, Transform3D(nb, nb * Vector3(face_x + 0.020, 0.050, 0)))
-	k.cylinder(&"rim", 0.07, 0.045, 18, Transform3D(Basis.IDENTITY, Vector3(face_x - 0.005, 0, 0)))
-	k.cylinder(&"black", 0.028, 0.02, 12, Transform3D(Basis.IDENTITY, Vector3(face_x + 0.025, 0, 0)))
+	var bead: float = float(style.width) * 0.0254 * 0.5   # the sidewall meets the rim: a wide rim stretches it
+	# Tyre section (radius, x), outer side +X, with two grooves.
+	var half := [Vector2(RIM_RADIUS + 0.002, bead - 0.004), Vector2(0.245, lerpf(bead, hw, 0.55) + 0.003), Vector2(0.272, hw + 0.002),
+		Vector2(r - 0.013, hw), Vector2(r - 0.003, hw - 0.012), Vector2(r, hw - 0.028), Vector2(r, 0.030), Vector2(r - 0.006, 0.027), Vector2(r - 0.006, 0.019), Vector2(r, 0.016)]
+	var section := PackedVector2Array()
+	for p: Vector2 in half:
+		section.append(Vector2(p.x, -p.y))
+	for n in range(half.size() - 1, -1, -1):
+		section.append(half[n])
+	k.lathe(&"tyre", section, 48)
+	CarWheelStyles.build(k, style, RIM_RADIUS)
 	# Brake disc and hat, inboard of the spokes.
 	k.cylinder(&"disc", DISC_RADIUS, 0.025, 32, Transform3D(Basis.IDENTITY, Vector3(-0.02, 0, 0)))
-	k.cylinder(&"rim", 0.085, 0.04, 16, Transform3D(Basis.IDENTITY, Vector3(0.01, 0, 0)))
+	k.cylinder(&"disc", 0.075, 0.03, 20, Transform3D(Basis.IDENTITY, Vector3(0.0, 0, 0)))
 	_add_mesh(holder, k, "Wheel")
 	# Caliper: on the upright (steers, does not spin), behind the axle.
 	var ck := _kit()
@@ -635,6 +698,4 @@ func _build_mx5_wheel(i: int) -> void:
 	var cx := (0.02 if left else -0.02)
 	ck.box(key, Vector3(0.06, 0.13 if i < 2 else 0.09, 0.05),
 		Transform3D(Basis(Vector3.RIGHT, -phi), Vector3(cx, (DISC_RADIUS - 0.02) * sin(phi), (DISC_RADIUS - 0.02) * cos(phi))))
-	_add_mesh(corner, ck, "Caliper")
-	_corner.append(corner)
-	_spin.append(spin)
+	_wheel_nodes.append_array([holder, _add_mesh(corner, ck, "Caliper")])

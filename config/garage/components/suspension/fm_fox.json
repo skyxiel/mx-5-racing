@@ -1,0 +1,83 @@
+{
+  "schema": "mx5-component/2",
+  "id": "suspension.fm_fox",
+  "name": "Flyin' Miata Fox coilovers 400 / 225 lb/in (soft top)",
+  "description": "Height-adjustable springs and dampers from Flyin' Miata, stiffer than the standard car.",
+  "category": "suspension",
+  "slot": "springs",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "suspension.spring_rate_front",
+      "op": "set",
+      "value": 400,
+      "range": [
+        400,
+        400
+      ],
+      "unit": "lbf/in",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-196",
+      "confidence": "medium",
+      "notes": "Seller's page, opened. Stock damper coefficient c kept (ADR-033 item 3)."
+    },
+    {
+      "key": "suspension.spring_rate_rear",
+      "op": "set",
+      "value": 225,
+      "range": [
+        225,
+        225
+      ],
+      "unit": "lbf/in",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-196",
+      "confidence": "medium",
+      "notes": "As front."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [
+    "coilover_height"
+  ],
+  "constraints": [],
+  "cost": {
+    "value": 2399.0,
+    "currency": "USD",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-196"
+  },
+  "installation": {
+    "requires_alignment": true,
+    "labour_hours": null,
+    "notes": "Four-wheel alignment after fitting."
+  },
+  "performance_implications": {
+    "text": "Stiffer springs: less roll and pitch, quicker response, a firmer ride.",
+    "affects": [
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "roll_stiffness": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Only the springs change. The kit's damper curve is not published, so the standard damping is kept and a stiff kit feels less controlled than the real one. The maker's drop is not published, so it is fitted at standard height: lower it on the Setup tab.",
+  "metadata": {
+    "research_id": "SUS-030"
+  }
+}

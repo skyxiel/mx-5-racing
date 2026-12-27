@@ -1,0 +1,220 @@
+{
+ "coverage": [
+  {
+   "topic": "front_splitters",
+   "generation": "NA",
+   "status": "entries",
+   "note": "AER-001, AER-002, AER-004. Measured data is filed here but its source does not state the generation."
+  },
+  {
+   "topic": "front_splitters",
+   "generation": "NB",
+   "status": "entries",
+   "note": "AER-001, AER-003, AER-005. Measured data is filed here but its source does not state the generation."
+  },
+  {
+   "topic": "front_splitters",
+   "generation": "NC",
+   "status": "entries",
+   "note": "no confirmed MX-5 product: AER-006 is a university CFD study, not a part on sale"
+  },
+  {
+   "topic": "front_splitters",
+   "generation": "ND",
+   "status": "entries",
+   "note": "AER-007, AER-008"
+  },
+  {
+   "topic": "front_lips",
+   "generation": "NA",
+   "status": "entries",
+   "note": "AER-009"
+  },
+  {
+   "topic": "front_lips",
+   "generation": "NB",
+   "status": "entries",
+   "note": "AER-010"
+  },
+  {
+   "topic": "front_lips",
+   "generation": "NC",
+   "status": "entries",
+   "note": "AER-011"
+  },
+  {
+   "topic": "front_lips",
+   "generation": "ND",
+   "status": "entries",
+   "note": "AER-012"
+  },
+  {
+   "topic": "rear_spoilers",
+   "generation": "NA",
+   "status": "entries",
+   "note": "AER-013"
+  },
+  {
+   "topic": "rear_spoilers",
+   "generation": "NB",
+   "status": "entries",
+   "note": "AER-014"
+  },
+  {
+   "topic": "rear_spoilers",
+   "generation": "NC",
+   "status": "entries",
+   "note": "AER-015"
+  },
+  {
+   "topic": "rear_spoilers",
+   "generation": "ND",
+   "status": "entries",
+   "note": "AER-016"
+  },
+  {
+   "topic": "rear_wings",
+   "generation": "NA",
+   "status": "entries",
+   "note": "AER-017, AER-020, AER-023"
+  },
+  {
+   "topic": "rear_wings",
+   "generation": "NB",
+   "status": "entries",
+   "note": "AER-017, AER-020, AER-023"
+  },
+  {
+   "topic": "rear_wings",
+   "generation": "NC",
+   "status": "entries",
+   "note": "AER-018, AER-021"
+  },
+  {
+   "topic": "rear_wings",
+   "generation": "ND",
+   "status": "entries",
+   "note": "AER-019, AER-022, AER-024"
+  },
+  {
+   "topic": "rear_diffusers",
+   "generation": "NA",
+   "status": "entries",
+   "note": "AER-025, AER-026. Measured data is filed here but its source does not state the generation."
+  },
+  {
+   "topic": "rear_diffusers",
+   "generation": "NB",
+   "status": "entries",
+   "note": "AER-025, AER-027. Measured data is filed here but its source does not state the generation."
+  },
+  {
+   "topic": "rear_diffusers",
+   "generation": "NC",
+   "status": "entries",
+   "note": "AER-028"
+  },
+  {
+   "topic": "rear_diffusers",
+   "generation": "ND",
+   "status": "entries",
+   "note": "AER-029"
+  },
+  {
+   "topic": "side_skirts",
+   "generation": "NA",
+   "status": "entries",
+   "note": "AER-030, AER-031"
+  },
+  {
+   "topic": "side_skirts",
+   "generation": "NB",
+   "status": "entries",
+   "note": "AER-031"
+  },
+  {
+   "topic": "side_skirts",
+   "generation": "NC",
+   "status": "entries",
+   "note": "AER-032"
+  },
+  {
+   "topic": "side_skirts",
+   "generation": "ND",
+   "status": "entries",
+   "note": "AER-033, AER-034"
+  },
+  {
+   "topic": "flat_underbody",
+   "generation": "NA",
+   "status": "entries",
+   "note": "AER-035"
+  },
+  {
+   "topic": "flat_underbody",
+   "generation": "NB",
+   "status": "entries",
+   "note": "AER-035"
+  },
+  {
+   "topic": "flat_underbody",
+   "generation": "NC",
+   "status": "none_found",
+   "note": "Searched UK, US and German sellers and the CFD studies for an NC flat floor or undertray panel; none found."
+  },
+  {
+   "topic": "flat_underbody",
+   "generation": "ND",
+   "status": "entries",
+   "note": "AER-036"
+  },
+  {
+   "topic": "bonnet_vents",
+   "generation": "NA",
+   "status": "entries",
+   "note": "AER-037, AER-039"
+  },
+  {
+   "topic": "bonnet_vents",
+   "generation": "NB",
+   "status": "entries",
+   "note": "AER-038, AER-040"
+  },
+  {
+   "topic": "bonnet_vents",
+   "generation": "NC",
+   "status": "entries",
+   "note": "AER-041, AER-042"
+  },
+  {
+   "topic": "bonnet_vents",
+   "generation": "ND",
+   "status": "entries",
+   "note": "AER-043"
+  },
+  {
+   "topic": "complete_aero_kits",
+   "generation": "NA",
+   "status": "entries",
+   "note": "AER-044, AER-045, AER-046, AER-047, AER-048, AER-049. Measured data is filed here but its source does not state the generation."
+  },
+  {
+   "topic": "complete_aero_kits",
+   "generation": "NB",
+   "status": "entries",
+   "note": "AER-044, AER-045, AER-046, AER-047, AER-049. Measured data is filed here but its source does not state the generation."
+  },
+  {
+   "topic": "complete_aero_kits",
+   "generation": "NC",
+   "status": "entries",
+   "note": "AER-050, AER-051"
+  },
+  {
+   "topic": "complete_aero_kits",
+   "generation": "ND",
+   "status": "entries",
+   "note": "AER-052"
+  }
+ ]
+}

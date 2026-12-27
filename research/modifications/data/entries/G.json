@@ -1,0 +1,5541 @@
+{
+ "entries": [
+  {
+   "id": "AER-001",
+   "name": "4-inch splitter added to a vertical air dam (track test)",
+   "category": "G",
+   "topic": "front_splitters",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "unknown",
+    "notes": "The MX-5 generation of the test car is NOT stated in the text seen (\"Spec Miata\"); filed under NA and NB because that class uses those cars. Confirm on the page before use. unconfirmed: generation and engine",
+    "source": null
+   },
+   "manufacturer": "built by the tester",
+   "product": "Removable 4 in splitter extension under a vertical (Supermiata-style) air dam",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "splitter_extension",
+     "as_published": "4\"",
+     "value": 0.1016,
+     "unit": "m",
+     "evidence": "measured",
+     "source": "S-G-002",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Measured on track: the splitter alone adds front downforce worth 0.38 in Cl for about 0.01 less Cd. Test car had a wing, windows open.",
+    "values": [
+     {
+      "parameter": "delta_front_lift_coefficient",
+      "as_published": ".38",
+      "value": 0.38,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-002",
+      "note": "magnitude; downforce direction. Front Cl +0.18 without, -0.20 with"
+     },
+     {
+      "parameter": "drag_coefficient_change",
+      "as_published": "the drag went up from .52. to .53",
+      "value": "from .52 with the splitter to .53 without it",
+      "unit": "text",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": ""
+     },
+     {
+      "parameter": "front_load_change",
+      "as_published": "69 lbs",
+      "value": 306.9,
+      "unit": "N",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": "load lost at the front when the splitter was removed, \"on the back straight\"; exact speed not stated (test runs were 90 to 70 mph)"
+     },
+     {
+      "parameter": "delta_ClA_front",
+      "as_published": null,
+      "value": [
+       -0.6355,
+       -0.5694
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "published coefficient x reference area; area not published: low/high = 1.50 m^2 (from the source's own HP at 100 mph with rho 1.225) and 1.67 m^2 (18 sq ft); lift positive"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "air dam or a sealed bumper",
+      "why": "the tested gain is for a splitter bolted to an air dam",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "rear downforce (wing) of matching size",
+      "why": "theory: a front device alone moves the aero balance forward and unloads the rear at speed",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item at the nose, ahead of the front axle"
+    }
+   ],
+   "sources": [
+    "S-G-001",
+    "S-G-002"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Measured, but only search text of one tester, and generation and reference area are missing.",
+   "gaps": [
+    "test car generation",
+    "reference area of the coefficients",
+    "ride height",
+    "69 lbs and 0.38 Cl do not give the same force at 90 mph (0.38 x 1.50 m^2 at rho 1.225 gives about 127 lbf at 90 mph, 100 lbf at 80 mph): speed or area must differ"
+   ]
+  },
+  {
+   "id": "AER-002",
+   "name": "Track Dog Racing Radical air splitter (NA)",
+   "category": "G",
+   "topic": "front_splitters",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "1990-97 with the factory R-Package lip",
+    "source": "S-G-051"
+   },
+   "manufacturer": "Track Dog Racing",
+   "product": "Radical Air Splitter",
+   "part_number": "TDR-90M125",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "extension_as_printed",
+     "as_published": "2.5'",
+     "value": "2.5' (printed as feet; surely inches, not confirmed)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-051",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$219.00",
+     "value": 219,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-051",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Maker says \"maximum downforce\"; no figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "Bolts to the lip with adjustable turnbuckles",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "factory R-Package lip",
+      "why": "the splitter is bolted to it",
+      "basis": "source",
+      "source": "S-G-051"
+     }
+    ],
+    "recommended": [
+     {
+      "what": "rear downforce (wing) of matching size",
+      "why": "theory: a front device alone moves the aero balance forward and unloads the rear at speed; the size of the effect is not published for this part",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item at the nose"
+    }
+   ],
+   "sources": [
+    "S-G-051"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Track Dog Racing.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "UK price"
+   ]
+  },
+  {
+   "id": "AER-003",
+   "name": "Track Dog Racing Radical air splitter (NB, 1999-2000)",
+   "category": "G",
+   "topic": "front_splitters",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.8"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "1999-2000 with the factory Sport lip. unconfirmed: NB-1.6 (US page)",
+    "source": "S-G-052"
+   },
+   "manufacturer": "Track Dog Racing",
+   "product": "Radical Air Splitter",
+   "part_number": "TDR-99M125",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "extension_as_printed",
+     "as_published": "2.5'",
+     "value": "2.5' (printed as feet; surely inches, not confirmed)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-052",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$219.00",
+     "value": 219,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-052",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Maker says \"maximum downforce\"; no figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "Bolts to the lip with adjustable turnbuckles",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "factory 1999-2000 Sport lip",
+      "why": "the splitter is bolted to it",
+      "basis": "source",
+      "source": "S-G-052"
+     }
+    ],
+    "recommended": [
+     {
+      "what": "rear downforce (wing) of matching size",
+      "why": "theory: a front device alone moves the aero balance forward and unloads the rear at speed; the size of the effect is not published for this part",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item at the nose"
+    }
+   ],
+   "sources": [
+    "S-G-052"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Track Dog Racing.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "UK price"
+   ]
+  },
+  {
+   "id": "AER-004",
+   "name": "RGR chassis-mounted splitter kit (NA)",
+   "category": "G",
+   "topic": "front_splitters",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-041"
+   },
+   "manufacturer": "RGR Engineering",
+   "product": "NA splitter kit, aluminium blade",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Seller states less drag and less lift, without a figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "18 lbs",
+    "value": 8.165,
+    "unit": "kg",
+    "evidence": "manufacturer_claim",
+    "source": "S-G-041",
+    "note": "full kit with aluminium blade"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "No body modification; adjustable in height and reach",
+    "source": "S-G-041"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "rear downforce (wing) of matching size",
+      "why": "theory: a front device alone moves the aero balance forward and unloads the rear at speed; the size of the effect is not published for this part",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": [
+     {
+      "what": "front wheel spats",
+      "why": "sold as a match",
+      "basis": "engineering",
+      "source": null
+     }
+    ]
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item at the nose, ahead of the front axle: 8.2 kg"
+    }
+   ],
+   "sources": [
+    "S-G-041"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: mass change (Flyin' Miata).",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "blade extension and area",
+    "UK price; several USD variants, not recorded"
+   ]
+  },
+  {
+   "id": "AER-005",
+   "name": "RGR chassis-mounted splitter kit (NB)",
+   "category": "G",
+   "topic": "front_splitters",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-042"
+   },
+   "manufacturer": "RGR Engineering",
+   "product": "NB splitter kit, aluminium blade",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Seller states less drag and less lift, without a figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "18 lbs",
+    "value": 8.165,
+    "unit": "kg",
+    "evidence": "manufacturer_claim",
+    "source": "S-G-042",
+    "note": "full kit with aluminium blade"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "No body modification; adjustable in height and reach",
+    "source": "S-G-042"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "rear downforce (wing) of matching size",
+      "why": "theory: a front device alone moves the aero balance forward and unloads the rear at speed; the size of the effect is not published for this part",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": [
+     {
+      "what": "front wheel spats",
+      "why": "sold as a match",
+      "basis": "engineering",
+      "source": null
+     }
+    ]
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item at the nose, ahead of the front axle: 8.2 kg"
+    }
+   ],
+   "sources": [
+    "S-G-042"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: mass change (Flyin' Miata).",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "blade extension and area",
+    "UK price; several USD variants, not recorded"
+   ]
+  },
+  {
+   "id": "AER-006",
+   "name": "6-inch splitter with 12 degree rear diffuser, no wing (CFD study)",
+   "category": "G",
+   "topic": "front_splitters",
+   "generations": [
+    "NC"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "unknown",
+    "notes": "University CFD model of a 2006 car; not a product. unconfirmed: every NC, because nothing is sold",
+    "source": null
+   },
+   "manufacturer": "none (thesis model)",
+   "product": "Case II geometry",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "lift_coefficient_cfd_base",
+     "as_published": "0.084",
+     "value": 0.084,
+     "unit": "none",
+     "evidence": "published_estimate",
+     "source": "S-G-008",
+     "note": "CFD, 60 mph"
+    },
+    {
+     "parameter": "drag_coefficient_cfd_base",
+     "as_published": "0.393",
+     "value": 0.393,
+     "unit": "none",
+     "evidence": "published_estimate",
+     "source": "S-G-008",
+     "note": "CFD, 60 mph; Mazda states 0.34"
+    },
+    {
+     "parameter": "pitching_moment_coefficient_cfd_base",
+     "as_published": "-0.046",
+     "value": -0.046,
+     "unit": "none",
+     "evidence": "published_estimate",
+     "source": "S-G-008",
+     "note": ""
+    },
+    {
+     "baseline": "NC.drag_coefficient",
+     "note": "Mazda's figure; the CFD base case of the study gives 0.393"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "splitter_extension",
+     "as_published": "6-inch",
+     "value": 0.1524,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-G-008",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "CFD at 60 mph: lift 0.084 becomes -0.162, but the pitching-moment coefficient goes from -0.046 to -0.171. The thesis adds a rear wing to cure that (see the complete kit entry).",
+    "values": [
+     {
+      "parameter": "lift_coefficient",
+      "as_published": "-0.162",
+      "value": -0.162,
+      "unit": "none",
+      "evidence": "published_estimate",
+      "source": "S-G-008",
+      "note": "CFD"
+     },
+     {
+      "parameter": "drag_coefficient",
+      "as_published": "0.360",
+      "value": 0.36,
+      "unit": "none",
+      "evidence": "published_estimate",
+      "source": "S-G-008",
+      "note": "CFD"
+     },
+     {
+      "parameter": "pitching_moment_coefficient",
+      "as_published": "-0.171",
+      "value": -0.171,
+      "unit": "none",
+      "evidence": "published_estimate",
+      "source": "S-G-008",
+      "note": "CFD; axis and sign convention not seen"
+     },
+     {
+      "parameter": "ClA_total",
+      "as_published": null,
+      "value": -0.2624,
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "C_L x 2 x 0.81 m^2 (thesis half-model area)"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "rear downforce (wing) of matching size",
+      "why": "theory: a front device alone moves the aero balance forward and unloads the rear at speed",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "needs the front/rear split: not derivable yet"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "needs the front/rear split: not derivable yet"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    }
+   ],
+   "sources": [
+    "S-G-008"
+   ],
+   "confidence": "low",
+   "confidence_reason": "CFD, search text only.",
+   "gaps": [
+    "front and rear lift are not separated",
+    "moment reference point",
+    "diffuser and splitter effects not separated",
+    "no measured check",
+    "figure seen only in a search summary; page not opened"
+   ]
+  },
+  {
+   "id": "AER-007",
+   "name": "Verus Engineering front splitter (ND)",
+   "category": "G",
+   "topic": "front_splitters",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-030"
+   },
+   "manufacturer": "Verus Engineering",
+   "product": "Front Splitter Kit A0088A",
+   "part_number": "A0088A",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Maker: reduces front lift and balances a moderate rear device; no figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£466.91",
+    "value": 466.91,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-030",
+    "note": "sale price; regular price £518.79. One splitter kit"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "Non-invasive bolt-on",
+    "source": "S-G-030"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "rear downforce (wing) of matching size",
+      "why": "the splitter is designed to balance moderate rear aero loads, says the seller; alone it moves the balance forward",
+      "basis": "source",
+      "source": "S-G-030"
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item at the nose"
+    }
+   ],
+   "sources": [
+    "S-G-030"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "the maker's ND data packet has a splitter figure that could not be read"
+   ]
+  },
+  {
+   "id": "AER-008",
+   "name": "Verus Engineering dive planes / canards (ND)",
+   "category": "G",
+   "topic": "front_splitters",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-045"
+   },
+   "manufacturer": "Verus Engineering",
+   "product": "Dive Plane (Canard) Kit A0105A",
+   "part_number": "A0105A",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "229.0",
+     "value": "USD 229.00 (price field of the page data)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-045",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Vendor CFD at 100 mph. Two versions of the claim exist: 60 lbf and -10 lbf drag (seller), 54 lbf and -14 lbf drag (maker's blog). Filed under splitters because no canard topic exists.",
+    "values": [
+     {
+      "parameter": "downforce_at_100mph",
+      "as_published": "60 lbs of downforce",
+      "value": 266.9,
+      "unit": "N",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-045",
+      "note": "vendor CFD"
+     },
+     {
+      "parameter": "drag_change_at_100mph",
+      "as_published": "10 lbs of drag",
+      "value": -44.5,
+      "unit": "N",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-045",
+      "note": "removed; vendor CFD"
+     },
+     {
+      "parameter": "downforce_at_100mph_maker",
+      "as_published": "downforce by 54 lbs at 100MPH",
+      "value": "54 lbf",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-046",
+      "note": "conflicting figure"
+     },
+     {
+      "parameter": "drag_change_at_100mph_maker",
+      "as_published": "reducing drag by 14 lbs",
+      "value": "14 lbf less",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-046",
+      "note": "conflicting figure"
+     },
+     {
+      "parameter": "delta_ClA_total",
+      "as_published": null,
+      "value": [
+       -0.218,
+       -0.1962
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "force / (0.5 rho v^2), rho 1.225 kg/m^3, v 100 mph = 44.704 m/s; lift positive; 60 and 54 lbf"
+     },
+     {
+      "parameter": "delta_CdA",
+      "as_published": null,
+      "value": [
+       -0.0509,
+       -0.0363
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "force / (0.5 rho v^2), rho 1.225 kg/m^3, v 100 mph = 44.704 m/s; 10 and 14 lbf"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "Paper templates supplied",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "rear downforce (wing) of matching size",
+      "why": "theory: a front device alone moves the aero balance forward and unloads the rear at speed",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add the derived delta area"
+    }
+   ],
+   "sources": [
+    "S-G-045",
+    "S-G-046"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Seller's page read, maker's own figure differs; CFD, no independent test.",
+   "gaps": [
+    "front/rear split not stated",
+    "ride height, top position and yaw",
+    "mass",
+    "listed as out of stock"
+   ]
+  },
+  {
+   "id": "AER-009",
+   "name": "R-Package style front air dam (NA)",
+   "category": "G",
+   "topic": "front_lips",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "1990-97",
+    "source": "S-G-053"
+   },
+   "manufacturer": "not named by the seller",
+   "product": "R Package Style Front Air Dam 900-969",
+   "part_number": "900-969",
+   "stock_spec": [
+    {
+     "parameter": "frontal_area",
+     "as_published": "frontal area of 17.7 sq. ft",
+     "value": "17.7 sq ft (1.64 m^2), forum figure for a 1990 car, no method",
+     "unit": "text",
+     "evidence": "owner_report",
+     "source": "S-G-014",
+     "note": ""
+    },
+    {
+     "baseline": "NA.drag_coefficient"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "$199.99",
+     "value": 199.99,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-053",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "No aerodynamic figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": [
+     {
+      "what": "Track Dog Racing Radical splitter",
+      "why": "made to bolt to the factory R-Package lip",
+      "basis": "engineering",
+      "source": null
+     }
+    ]
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    }
+   ],
+   "sources": [
+    "S-G-053",
+    "S-G-013",
+    "S-G-014"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Moss Miata.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "UK price"
+   ]
+  },
+  {
+   "id": "AER-010",
+   "name": "Maxton Design front splitter/lip (NB facelift)",
+   "category": "G",
+   "topic": "front_lips",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.6",
+    "NB-1.8-VVT"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NB facelift only (2001 on). unconfirmed: NB-1.8-T (not named)",
+    "source": "S-G-035"
+   },
+   "manufacturer": "Maxton Design",
+   "product": "Front Splitter / Front Bumper Lip Spoiler",
+   "part_number": "MXT-MA-MX5-2F-FD1G",
+   "stock_spec": [
+    {
+     "baseline": "NB.drag_coefficient",
+     "note": "CONFLICT: a catalogue site prints 0.36 for the 1999 car (S-G-012)"
+    }
+   ],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Styling lip in plastic; no aerodynamic figure or claim.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£156.60",
+    "value": 156.6,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-035",
+    "note": "sale price; regular price £174.00. One lip"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "Fitting kit and manual supplied; professional fitting advised",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    }
+   ],
+   "sources": [
+    "S-G-035",
+    "S-G-012"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "lip depth"
+   ]
+  },
+  {
+   "id": "AER-011",
+   "name": "Maxton Design front splitter/lip (NC pre-facelift)",
+   "category": "G",
+   "topic": "front_lips",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NC pre-facelift only",
+    "source": "S-G-036"
+   },
+   "manufacturer": "Maxton Design",
+   "product": "Front Splitter / Front Bumper Lip Spoiler",
+   "part_number": "MXT-MA-MX5-3-FD1G",
+   "stock_spec": [
+    {
+     "baseline": "NC.drag_coefficient",
+     "note": "CONFLICT: an Auto Bild tunnel test, relayed by a forum, gives 0.39 for the soft top (S-G-011)"
+    }
+   ],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Styling lip in plastic; no aerodynamic figure or claim.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£165.60",
+    "value": 165.6,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-036",
+    "note": "sale price; regular price £184.00. One lip"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "Fitting kit and manual supplied; professional fitting advised",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    }
+   ],
+   "sources": [
+    "S-G-036",
+    "S-G-009",
+    "S-G-011"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "lip depth"
+   ]
+  },
+  {
+   "id": "AER-012",
+   "name": "Maxton Design front splitter/lip (ND, V.2)",
+   "category": "G",
+   "topic": "front_lips",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "2014-2019",
+    "source": "S-G-037"
+   },
+   "manufacturer": "Maxton Design",
+   "product": "Front Splitter / Front Bumper Lip Spoiler",
+   "part_number": "MXT-MA-MX5-4-FD2G",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Styling lip in plastic; no aerodynamic figure or claim.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£174.60",
+    "value": 174.6,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-037",
+    "note": "sale price; regular price £194.00. One lip"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "Fitting kit and manual supplied; professional fitting advised",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    }
+   ],
+   "sources": [
+    "S-G-037"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "lip depth",
+    "stock drag coefficient: 0.28 and 0.35 circulate without a Mazda source, so none is stored"
+   ]
+  },
+  {
+   "id": "AER-013",
+   "name": "KG Works boot spoiler (NA)",
+   "category": "G",
+   "topic": "rear_spoilers",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "1989-1998",
+    "source": "S-G-057"
+   },
+   "manufacturer": "KG Works",
+   "product": "Rear Spoiler",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "No figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£167.90",
+    "value": 167.9,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-057",
+    "note": "one spoiler, unpainted, VAT included"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Supplied unpainted",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "front splitter or air dam of matching size",
+      "why": "theory: if this spoiler adds rear downforce, the aero balance moves rearward; no figure is published",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item on the boot lid"
+    }
+   ],
+   "sources": [
+    "S-G-057"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "AER-014",
+   "name": "Mazda-pattern fixed boot spoiler SI4655 (NB)",
+   "category": "G",
+   "topic": "rear_spoilers",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "Mk2/2.5, 1998-2005",
+    "source": "S-G-058"
+   },
+   "manufacturer": "MX5 Parts (remake of the Mazda part)",
+   "product": "Rear boot spoiler, unpainted",
+   "part_number": "SI4655",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "No figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£129.95",
+    "value": 129.95,
+    "vat": "unknown",
+    "converted": false,
+    "date": "undated catalogue",
+    "source": "S-G-058",
+    "note": "one spoiler; undated catalogue, VAT not stated"
+   },
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "front splitter or air dam of matching size",
+      "why": "theory: if this spoiler adds rear downforce, the aero balance moves rearward; no figure is published",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item on the boot lid"
+    }
+   ],
+   "sources": [
+    "S-G-058"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Search-result text only. Undated catalogue price.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "current price and VAT basis"
+   ]
+  },
+  {
+   "id": "AER-015",
+   "name": "Rear spoiler with brake light (NC soft top)",
+   "category": "G",
+   "topic": "rear_spoilers",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "Convertible Mk3; the folding-hardtop car takes a different part",
+    "source": "S-G-059"
+   },
+   "manufacturer": "not named in the text seen",
+   "product": "Rear spoiler with integral brake light",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "No figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£380.32",
+    "value": 380.32,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-059",
+    "note": "one spoiler, VAT included"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Needs painting; brake-light wiring",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "front splitter or air dam of matching size",
+      "why": "theory: if this spoiler adds rear downforce, the aero balance moves rearward; no figure is published",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item on the boot lid"
+    }
+   ],
+   "sources": [
+    "S-G-059"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "maker"
+   ]
+  },
+  {
+   "id": "AER-016",
+   "name": "Maxton Design spoiler cap (ND)",
+   "category": "G",
+   "topic": "rear_spoilers",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "2014-2019",
+    "source": "S-G-038"
+   },
+   "manufacturer": "Maxton Design",
+   "product": "Spoiler Cap",
+   "part_number": "MXT-MA-MX5-4-CAP1G",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "No aerodynamic figure or claim; it is a stick-on extension of the boot spoiler.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£116.10",
+    "value": 116.1,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-038",
+    "note": "sale price; regular price £129.00. One spoiler cap"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "front splitter or air dam of matching size",
+      "why": "theory: if this spoiler adds rear downforce, the aero balance moves rearward; no figure is published",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    }
+   ],
+   "sources": [
+    "S-G-038"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "AER-017",
+   "name": "APR Performance GTC-200 wing (NA/NB)",
+   "category": "G",
+   "topic": "rear_wings",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "90-05",
+    "source": "S-G-026"
+   },
+   "manufacturer": "APR Performance",
+   "product": "GTC-200 60.5 in adjustable carbon wing",
+   "part_number": "APR-AS-105907",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "wing_span",
+     "as_published": "60.5 inches",
+     "value": 1.5367,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-026",
+     "note": ""
+    },
+    {
+     "parameter": "wing_height",
+     "as_published": "10 inches",
+     "value": 0.254,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-026",
+     "note": "overall, as listed"
+    }
+   ],
+   "performance_effect": {
+    "text": "No force figure in the text read. APR has a CFD page for this wing that could not be opened.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£1,105.23",
+    "value": 1105.23,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-026",
+    "note": "sale price; regular price £1,228.03. Wing with pedestals"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Aluminium pedestals; whether the boot lid must be drilled is not stated on the page",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "front splitter or air dam of matching size",
+      "why": "theory: a rear wing alone moves the aero balance rearward: understeer that grows with speed",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "hard top",
+      "why": "theory: an open roof disturbs the air to the wing; in one Miata track test with another wing the hard top gave far more rear downforce",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "wing model of PHYSICS_MODEL 7.7 once a section table exists"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "small lift from the lever behind the rear axle"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item high, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-026"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: wing span, wing height (Tegiwa).",
+   "gaps": [
+    "downforce and drag against angle (APR CFD page not opened)",
+    "section profile",
+    "wing mounting height on the car",
+    "loss behind an open roof",
+    "mass"
+   ]
+  },
+  {
+   "id": "AER-018",
+   "name": "APR Performance GTC-200 wing (NC)",
+   "category": "G",
+   "topic": "rear_wings",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "06-15",
+    "source": "S-G-027"
+   },
+   "manufacturer": "APR Performance",
+   "product": "GTC-200 60.5 in adjustable carbon wing",
+   "part_number": "APR-AS-105905",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "wing_span",
+     "as_published": "60.5 inches",
+     "value": 1.5367,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-027",
+     "note": ""
+    },
+    {
+     "parameter": "wing_height",
+     "as_published": "10 inches",
+     "value": 0.254,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-027",
+     "note": "overall, as listed"
+    },
+    {
+     "parameter": "wing_chord",
+     "as_published": "7.5\"–9.5\"",
+     "value": [
+      0.1905,
+      0.2413
+     ],
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-023",
+     "note": "variable chord"
+    }
+   ],
+   "performance_effect": {
+    "text": "No force figure in the text read. APR has a CFD page for this wing that could not be opened.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£1,105.23",
+    "value": 1105.23,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-027",
+    "note": "sale price; regular price £1,228.03. Wing with pedestals"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Aluminium pedestals; whether the boot lid must be drilled is not stated on the page",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "front splitter or air dam of matching size",
+      "why": "theory: a rear wing alone moves the aero balance rearward: understeer that grows with speed",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "hard top",
+      "why": "theory: an open roof disturbs the air to the wing; in one Miata track test with another wing the hard top gave far more rear downforce",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "wing model of PHYSICS_MODEL 7.7 once a section table exists"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "small lift from the lever behind the rear axle"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item high, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-027",
+    "S-G-023"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: wing span, wing height (Tegiwa). Seen only in search results: wing chord (APR Performance).",
+   "gaps": [
+    "downforce and drag against angle (APR CFD page not opened)",
+    "section profile",
+    "wing mounting height on the car",
+    "loss behind an open roof",
+    "mass"
+   ]
+  },
+  {
+   "id": "AER-019",
+   "name": "APR Performance GTC-200 wing (ND)",
+   "category": "G",
+   "topic": "rear_wings",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "16+",
+    "source": "S-G-028"
+   },
+   "manufacturer": "APR Performance",
+   "product": "GTC-200 60.5 in adjustable carbon wing",
+   "part_number": "APR-AS-105965",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "wing_span",
+     "as_published": "60.5 inches",
+     "value": 1.5367,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-028",
+     "note": ""
+    },
+    {
+     "parameter": "wing_height",
+     "as_published": "10 inches",
+     "value": 0.254,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-028",
+     "note": "overall, as listed"
+    }
+   ],
+   "performance_effect": {
+    "text": "No force figure in the text read. APR has a CFD page for this wing that could not be opened.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "9.00 LBS",
+    "value": 4.082,
+    "unit": "kg",
+    "evidence": "published_estimate",
+    "source": "S-G-024",
+    "note": "retailer listing; may be a shipping weight"
+   },
+   "cost_gbp": {
+    "as_published": "£1,224.58",
+    "value": 1224.58,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-028",
+    "note": "sale price; regular price £1,360.64. Wing with pedestals"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Aluminium pedestals; whether the boot lid must be drilled is not stated on the page",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "front splitter or air dam of matching size",
+      "why": "theory: a rear wing alone moves the aero balance rearward: understeer that grows with speed",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "hard top",
+      "why": "theory: an open roof disturbs the air to the wing; in one Miata track test with another wing the hard top gave far more rear downforce",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "wing model of PHYSICS_MODEL 7.7 once a section table exists"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "small lift from the lever behind the rear axle"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item high, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-028",
+    "S-G-024"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: wing span, wing height (Tegiwa). Seen only in search results: mass change (X-PH).",
+   "gaps": [
+    "downforce and drag against angle (APR CFD page not opened)",
+    "section profile",
+    "wing mounting height on the car",
+    "loss behind an open roof"
+   ]
+  },
+  {
+   "id": "AER-020",
+   "name": "Nine Lives Racing Big Wang 64 in wing (NA/NB)",
+   "category": "G",
+   "topic": "rear_wings",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "1990-2005",
+    "source": "S-G-020"
+   },
+   "manufacturer": "Nine Lives Racing",
+   "product": "Big Wang Kit",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "wing_span",
+     "as_published": "64\"",
+     "value": 1.6256,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-020",
+     "note": ""
+    },
+    {
+     "parameter": "wing_chord",
+     "as_published": "9.5\"",
+     "value": 0.2413,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-020",
+     "note": ""
+    },
+    {
+     "parameter": "wing_plan_area",
+     "as_published": null,
+     "value": 0.3923,
+     "unit": "m^2",
+     "evidence": "engineering_assumption",
+     "source": null,
+     "note": "derived, not published",
+     "derived_from": "span x chord"
+    },
+    {
+     "parameter": "wing_element_mass",
+     "as_published": null,
+     "value": 5.806,
+     "unit": "kg",
+     "evidence": "engineering_assumption",
+     "source": null,
+     "note": "derived, not published",
+     "derived_from": "64 in x 0.2 lb per inch (published rate); element only"
+    }
+   ],
+   "performance_effect": {
+    "text": "Vendor states 15.2:1 lift to drag in open air. A 60 in version of this wing was used in the track test of the complete-kit entries.",
+    "values": [
+     {
+      "parameter": "lift_to_drag_open_air",
+      "as_published": "15.2:1",
+      "value": "15.2:1, wing alone in open air",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-020",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Uprights bolt to the boot rain rail",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "front splitter or air dam of matching size",
+      "why": "theory: a rear wing alone moves the aero balance rearward: understeer that grows with speed",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "hard top",
+      "why": "theory: an open roof disturbs the air to the wing; in one Miata track test with another wing the hard top gave far more rear downforce",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "wing model of PHYSICS_MODEL 7.7 (span, chord known; section table missing)"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item high, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-020"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: wing span, wing chord (Nine Lives Racing).",
+   "gaps": [
+    "forces by angle and speed (a table exists on the page, not seen)",
+    "mount and end-plate mass",
+    "UK price"
+   ]
+  },
+  {
+   "id": "AER-021",
+   "name": "Nine Lives Racing Big Wang V2 wing (NC)",
+   "category": "G",
+   "topic": "rear_wings",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "2006-2015",
+    "source": "S-G-021"
+   },
+   "manufacturer": "Nine Lives Racing",
+   "product": "Big Wang Kit NC V2",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "wing_chord",
+     "as_published": "9.5\"",
+     "value": 0.2413,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-021",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$1,048.41",
+     "value": 1048.41,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-021",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "No force figure seen.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "front splitter or air dam of matching size",
+      "why": "theory: a rear wing alone moves the aero balance rearward: understeer that grows with speed",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item high, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-021"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: wing chord (Nine Lives Racing).",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "span",
+    "UK price"
+   ]
+  },
+  {
+   "id": "AER-022",
+   "name": "Nine Lives Racing Big Wang 68 in wing (ND)",
+   "category": "G",
+   "topic": "rear_wings",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "2016 on",
+    "source": "S-G-022"
+   },
+   "manufacturer": "Nine Lives Racing",
+   "product": "Big Wang Kit ND",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "wing_span",
+     "as_published": "68\"",
+     "value": 1.7272,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-022",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$1,338.25",
+     "value": 1338.25,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-022",
+     "note": ""
+    },
+    {
+     "parameter": "wing_element_mass",
+     "as_published": null,
+     "value": 6.1689,
+     "unit": "kg",
+     "evidence": "engineering_assumption",
+     "source": null,
+     "note": "derived, not published",
+     "derived_from": "68 in x 0.2 lb per inch (published rate); element only"
+    }
+   ],
+   "performance_effect": {
+    "text": "No usable force figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "front splitter or air dam of matching size",
+      "why": "theory: a rear wing alone moves the aero balance rearward: understeer that grows with speed",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item high, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-022"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: wing span (Nine Lives Racing).",
+   "gaps": [
+    "no downforce or drag at a speed",
+    "chord for this fitment",
+    "UK price"
+   ]
+  },
+  {
+   "id": "AER-023",
+   "name": "Track Car Aero Sleek wing (NA/NB)",
+   "category": "G",
+   "topic": "rear_wings",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-G-025"
+   },
+   "manufacturer": "Track Car Aero",
+   "product": "\"Sleek\" adjustable wing",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "No figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "1.5 to 1.8 kg",
+    "value": [
+     1.5,
+     1.8
+    ],
+    "unit": "kg",
+    "evidence": "manufacturer_claim",
+    "source": "S-G-025",
+    "note": "with side plates"
+   },
+   "cost_gbp": {
+    "as_published": "£329.99 - £638.10",
+    "value": [
+     329.99,
+     638.1
+    ],
+    "vat": "unknown",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-025",
+    "note": "range over the versions of the wing; the price of one version was not seen; VAT not stated"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Drill the boot lid, rivnuts",
+    "source": "S-G-025"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "front splitter or air dam of matching size",
+      "why": "theory: a rear wing alone moves the aero balance rearward: understeer that grows with speed",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item on the boot lid: 1.5 to 1.8 kg"
+    }
+   ],
+   "sources": [
+    "S-G-025"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: mass change (Track Car Aero).",
+   "gaps": [
+    "no downforce or drag figure",
+    "span and chord",
+    "a mass this low suggests a light-duty wing; load rating not stated"
+   ]
+  },
+  {
+   "id": "AER-024",
+   "name": "Verus Engineering high-efficiency swan-neck wing (ND soft top)",
+   "category": "G",
+   "topic": "rear_wings",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "Soft top; RF needs a spacer",
+    "source": "S-G-029"
+   },
+   "manufacturer": "Verus Engineering",
+   "product": "High-Efficiency Rear Wing Kit A0173A",
+   "part_number": "A0173A",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "stated_load_capability",
+     "as_published": "over 300 lb",
+     "value": "over 300 lb \"generates and withstands\"; no speed or angle",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-029",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "The 300 lb figure is a capability without a speed, so it cannot be turned into a lift area.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£1,957.99",
+    "value": 1957.99,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-029",
+    "note": "sale price; regular price £2,175.54. Wing kit"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Bolts to the OEM boot lid; professional fitting advised",
+    "source": "S-G-029"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "front splitter or air dam of matching size",
+      "why": "theory: a rear wing alone moves the aero balance rearward: understeer that grows with speed",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item high, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-029"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "downforce and drag at a stated speed and angle (graphs in the maker's packet, not read)",
+    "span, chord and mass"
+   ]
+  },
+  {
+   "id": "AER-025",
+   "name": "DIY rear diffuser without a flat floor (wind tunnel)",
+   "category": "G",
+   "topic": "rear_diffusers",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "unknown",
+    "notes": "Text says only \"Miata\"; generation not stated. Filed under NA/NB, to be confirmed on the page. unconfirmed: generation and engine",
+    "source": null
+   },
+   "manufacturer": "built by the tester",
+   "product": "DIY diffuser",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Tunnel result at 100 mph: rear gains about 15 lbf, front loses about 14.5 lbf, drag rises about 3.5 lbf. Net downforce is nil; it mostly moves balance rearward.",
+    "values": [
+     {
+      "parameter": "rear_downforce_change_at_100mph",
+      "as_published": "15 lbs of rear downforce",
+      "value": 66.7,
+      "unit": "N",
+      "evidence": "measured",
+      "source": "S-G-006",
+      "note": ""
+     },
+     {
+      "parameter": "front_downforce_change_at_100mph",
+      "as_published": "14.5 lbs",
+      "value": -64.5,
+      "unit": "N",
+      "evidence": "measured",
+      "source": "S-G-006",
+      "note": "LOSS at the front (negative)"
+     },
+     {
+      "parameter": "drag_change_at_100mph",
+      "as_published": "3.5 lbs of drag",
+      "value": 15.6,
+      "unit": "N",
+      "evidence": "measured",
+      "source": "S-G-006",
+      "note": ""
+     },
+     {
+      "parameter": "delta_ClA_rear",
+      "as_published": null,
+      "value": -0.0545,
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "force / (0.5 rho v^2), rho 1.225 kg/m^3, v 100 mph = 44.704 m/s; lift positive"
+     },
+     {
+      "parameter": "delta_ClA_front",
+      "as_published": null,
+      "value": 0.0527,
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "force / (0.5 rho v^2), rho 1.225 kg/m^3, v 100 mph = 44.704 m/s; lift positive"
+     },
+     {
+      "parameter": "delta_CdA",
+      "as_published": null,
+      "value": 0.0127,
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "force / (0.5 rho v^2), rho 1.225 kg/m^3, v 100 mph = 44.704 m/s; "
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "flat floor ahead of it",
+      "why": "the tester blames the missing flat floor",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    }
+   ],
+   "sources": [
+    "S-G-006"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Measured, but search text only; the tunnel has a fixed floor, which matters most for underbody parts.",
+   "gaps": [
+    "car generation",
+    "ride height",
+    "fixed tunnel floor and wheels"
+   ]
+  },
+  {
+   "id": "AER-026",
+   "name": "RGR / FS Performance rear diffuser (NA)",
+   "category": "G",
+   "topic": "rear_diffusers",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "It does not bolt up on a car with an NB rear subframe",
+    "source": "S-G-043"
+   },
+   "manufacturer": "RGR Engineering",
+   "product": "Rear diffuser for NA",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "640.0",
+     "value": "USD 640.00 (price field of the page data)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-043",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "CFD designed; no figure published.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Seven bolts; 1990-91 rear subframes need welded tabs",
+    "source": "S-G-043"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "rear subframe with brace mounting points",
+      "why": "1990-91 subframes lack them",
+      "basis": "source",
+      "source": "S-G-043"
+     }
+    ],
+    "recommended": [
+     {
+      "what": "splitter and side skirts",
+      "why": "the low pressure under the car extends further with them, says the seller",
+      "basis": "source",
+      "source": "S-G-043"
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item low, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-043"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "UK price"
+   ]
+  },
+  {
+   "id": "AER-027",
+   "name": "RGR / FS Performance rear diffuser (NB)",
+   "category": "G",
+   "topic": "rear_diffusers",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-044"
+   },
+   "manufacturer": "RGR Engineering",
+   "product": "Rear diffuser for NB",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "640.0",
+     "value": "USD 640.00 (price field of the page data)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-044",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "CFD designed; no figure published.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Seven bolts; height adjustable to the bumper",
+    "source": "S-G-044"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "splitter and side skirts",
+      "why": "the low pressure under the car extends further with them, says the seller",
+      "basis": "source",
+      "source": "S-G-044"
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item low, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-044"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "UK price"
+   ]
+  },
+  {
+   "id": "AER-028",
+   "name": "M'z Labo rear diffuser (NC)",
+   "category": "G",
+   "topic": "rear_diffusers",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-060"
+   },
+   "manufacturer": "M'z Labo",
+   "product": "Rear Diffuser",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "No figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£134.00",
+    "value": 134,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-060",
+    "note": "one diffuser, VAT included"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    }
+   ],
+   "sources": [
+    "S-G-060"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Search-result text only. Flexible polyurethane bumper part.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "AER-029",
+   "name": "Verus Engineering rear diffuser (ND)",
+   "category": "G",
+   "topic": "rear_diffusers",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-032"
+   },
+   "manufacturer": "Verus Engineering",
+   "product": "Rear Diffuser Kit A0054A",
+   "part_number": "A0054A",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Maker: less lift, less drag; no figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£777.47",
+    "value": 777.47,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-032",
+    "note": "sale price; regular price £863.85. One diffuser kit"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "Bolt-on; with some exhausts the diffuser needs slight trimming",
+    "source": "S-G-032"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "flat underbody panels",
+      "why": "feed the diffuser",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "front splitter",
+      "why": "keeps balance",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item low, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-032"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "AER-030",
+   "name": "RGR aero side skirts (NA)",
+   "category": "G",
+   "topic": "side_skirts",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "1990-97",
+    "source": "S-G-054"
+   },
+   "manufacturer": "RGR Design & Engineering",
+   "product": "Aero Side Skirt Full Kit 998-587",
+   "part_number": "998-587",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "$490.00",
+     "value": 490,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-054",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "CFD developed; no figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "Existing mounting points",
+    "source": "S-G-054"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": [
+     {
+      "what": "flat floor",
+      "why": "a skirt only helps when it seals a low-pressure floor",
+      "basis": "engineering",
+      "source": null
+     }
+    ]
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    }
+   ],
+   "sources": [
+    "S-G-054"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Moss Miata.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "UK price"
+   ]
+  },
+  {
+   "id": "AER-031",
+   "name": "Feed style side skirts (NA/NB)",
+   "category": "G",
+   "topic": "side_skirts",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-055"
+   },
+   "manufacturer": "not named in the text seen",
+   "product": "Feed Style Side Skirts",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Styling part; no aerodynamic figure was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£134.99",
+    "value": 134.99,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-055",
+    "note": "one pair as listed, VAT included"
+   },
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:none",
+     "change": "no documented effect"
+    }
+   ],
+   "sources": [
+    "S-G-055"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "maker"
+   ]
+  },
+  {
+   "id": "AER-032",
+   "name": "Maxton Design side skirt diffusers (NC, 2005-09)",
+   "category": "G",
+   "topic": "side_skirts",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "2005-2009; the 2009-14 car has its own part",
+    "source": "S-G-040"
+   },
+   "manufacturer": "Maxton Design",
+   "product": "Side Skirts Diffusers",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Styling part; no aerodynamic figure was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£174.00",
+    "value": 174,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-040",
+    "note": "one set, VAT included"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:none",
+     "change": "no documented effect"
+    }
+   ],
+   "sources": [
+    "S-G-040"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "AER-033",
+   "name": "Maxton Design side skirt diffusers (ND)",
+   "category": "G",
+   "topic": "side_skirts",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "2014-2019",
+    "source": "S-G-039"
+   },
+   "manufacturer": "Maxton Design",
+   "product": "Side Skirts Diffusers",
+   "part_number": "MXT-MA-MX5-4-SD1G",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Styling part; no aerodynamic figure was found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£174.60",
+    "value": 174.6,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-039",
+    "note": "sale price; regular price £194.00. One set"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:none",
+     "change": "no documented effect"
+    }
+   ],
+   "sources": [
+    "S-G-039"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "AER-034",
+   "name": "Verus Engineering Club Spec side splitters (ND)",
+   "category": "G",
+   "topic": "side_skirts",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "",
+    "source": "S-G-056"
+   },
+   "manufacturer": "Verus Engineering",
+   "product": "Side Splitter Kit - Club Spec A0168A",
+   "part_number": "A0168A",
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Vendor CFD: lift down \"6 points\", drag unchanged.",
+    "values": [
+     {
+      "parameter": "lift_change",
+      "as_published": "6 points",
+      "value": "lift reduced by 6 points (0.006 C_L if a point is 0.001, as the maker uses for drag)",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-056",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    }
+   ],
+   "sources": [
+    "S-G-056"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "front/rear split",
+    "reference area",
+    "mass"
+   ]
+  },
+  {
+   "id": "AER-035",
+   "name": "SPS Motorsport flat underbody kit (NA/NB)",
+   "category": "G",
+   "topic": "flat_underbody",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "NA, NB and NB facelift",
+    "source": "S-G-061"
+   },
+   "manufacturer": "SPS Motorsport",
+   "product": "Flat Underbody Kit (with diffuser and splitter)",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_eur",
+     "as_published": "€2,299.00",
+     "value": 2299,
+     "unit": "EUR",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-061",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "No figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "Holes must be drilled",
+    "source": "S-G-061"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item low, along the floor"
+    }
+   ],
+   "sources": [
+    "S-G-061"
+   ],
+   "confidence": "low",
+   "confidence_reason": "No sourced physical figure; no page was opened.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "UK price",
+    "heat effect on gearbox and exhaust"
+   ]
+  },
+  {
+   "id": "AER-036",
+   "name": "Verus Engineering flat underbody panels (ND manual)",
+   "category": "G",
+   "topic": "flat_underbody",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "Manual gearbox only",
+    "source": "S-G-031"
+   },
+   "manufacturer": "Verus Engineering",
+   "product": "Flat Underbody Panel Kit A0095A",
+   "part_number": "A0095A",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "drag_coefficient_change",
+     "as_published": "0.010 Cd (10 counts)",
+     "value": "drag coefficient lower by 0.010, vendor CFD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-031",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Vendor CFD: Cd lower by 0.010. No lift figure.",
+    "values": [
+     {
+      "parameter": "delta_CdA",
+      "as_published": null,
+      "value": [
+       -0.0214,
+       -0.018
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "0.010 x frontal area 1.80 m^2 (repo estimate) to 2.14 m^2 (W x H upper bound); the area is not published"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£332.15",
+    "value": 332.15,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-031",
+    "note": "sale price; regular price £369.06. Two panels"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "1-2 hours; three holes drilled for rivet nuts",
+    "source": "S-G-031"
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "manual gearbox",
+      "why": "panels fit only that car",
+      "basis": "source",
+      "source": "S-G-031"
+     }
+    ],
+    "recommended": [],
+    "optional": [
+     {
+      "what": "rear diffuser",
+      "why": "flat floor feeds it",
+      "basis": "engineering",
+      "source": null
+     }
+    ]
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item low, mid-car"
+    }
+   ],
+   "sources": [
+    "S-G-031"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Seller's page read; vendor CFD only.",
+   "gaps": [
+    "lift effect",
+    "frontal area used",
+    "mass",
+    "ride height and rake"
+   ]
+  },
+  {
+   "id": "AER-037",
+   "name": "Bonnet vents on a car with splitter and wing (A2 tunnel test)",
+   "category": "G",
+   "topic": "bonnet_vents",
+   "generations": [
+    "NA"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "unknown",
+    "notes": "The tester's A2 tunnel car is stated to be an NA; that these vent results are from that car is inferred from the dates. unconfirmed: engine",
+    "source": null
+   },
+   "manufacturer": "not stated in the text seen",
+   "product": "Bonnet vents",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "With splitter and wing: +11.4 lbf front downforce at 100 mph, drag slightly lower. On a stock-bodied car: +0.003 Cd.",
+    "values": [
+     {
+      "parameter": "front_downforce_change_at_100mph",
+      "as_published": "11.4 lbs of downforce",
+      "value": 50.7,
+      "unit": "N",
+      "evidence": "measured",
+      "source": "S-G-004",
+      "note": ""
+     },
+     {
+      "parameter": "front_lift_coefficient_change",
+      "as_published": ".020",
+      "value": 0.02,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-004",
+      "note": "magnitude; downforce"
+     },
+     {
+      "parameter": "drag_coefficient_change_stock_body",
+      "as_published": "cD .003",
+      "value": "+0.003 on a car without aero",
+      "unit": "text",
+      "evidence": "measured",
+      "source": "S-G-004",
+      "note": ""
+     },
+     {
+      "parameter": "rear_downforce_loss_at_100mph",
+      "as_published": "less than a 5 lbs at 100mph",
+      "value": "less than 5 lbf",
+      "unit": "text",
+      "evidence": "published_estimate",
+      "source": "S-G-004",
+      "note": "general statement"
+     },
+     {
+      "parameter": "delta_ClA_front",
+      "as_published": null,
+      "value": -0.0414,
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "force / (0.5 rho v^2), rho 1.225 kg/m^3, v 100 mph = 44.704 m/s; lift positive"
+     },
+     {
+      "parameter": "reference_area_implied",
+      "as_published": null,
+      "value": 2.0714,
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "11.4 lbf / (q x 0.020), rho 1.225; the coefficient has two digits"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "splitter",
+      "why": "the tester found the gain on a car with one",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "more radiator flow"
+    },
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "lower; not quantified"
+    }
+   ],
+   "sources": [
+    "S-G-004",
+    "S-G-005"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Measured in a tunnel, but search text only.",
+   "gaps": [
+    "which vents",
+    "generation is inferred",
+    "cooling effect not quantified (the tester saw little change in oil temperature)",
+    "reference area"
+   ]
+  },
+  {
+   "id": "AER-038",
+   "name": "Race Louvers centre and side louvres (NB)",
+   "category": "G",
+   "topic": "bonnet_vents",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "Tested by the maker on an NB",
+    "source": "S-G-007"
+   },
+   "manufacturer": "Race Louvers",
+   "product": "XL side pair; 3-piece centre and side kit",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [],
+   "performance_effect": {
+    "text": "Maker's own tunnel data, reported second-hand, at 100 mph. The report does not say which body or aero was fitted.",
+    "values": [
+     {
+      "parameter": "downforce_at_100mph_double",
+      "as_published": "25 lbs of downforce",
+      "value": 111.2,
+      "unit": "N",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-004",
+      "note": "two side vents"
+     },
+     {
+      "parameter": "downforce_at_100mph_triple",
+      "as_published": "35 pounds of downforce",
+      "value": 155.7,
+      "unit": "N",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-004",
+      "note": "three vents"
+     },
+     {
+      "parameter": "drag_change_triple",
+      "as_published": "only one pound of drag",
+      "value": "about 1 lbf more drag",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-004",
+      "note": ""
+     },
+     {
+      "parameter": "drag_change_double",
+      "as_published": "added two pounds of drag",
+      "value": "about 2 lbf more drag",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-004",
+      "note": ""
+     },
+     {
+      "parameter": "delta_ClA_front",
+      "as_published": null,
+      "value": [
+       -0.1272,
+       -0.0909
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "force / (0.5 rho v^2), rho 1.225 kg/m^3, v 100 mph = 44.704 m/s; double and triple; assumes all of it acts at the front axle"
+     },
+     {
+      "parameter": "delta_CdA",
+      "as_published": null,
+      "value": [
+       0.0036,
+       0.0073
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "force / (0.5 rho v^2), rho 1.225 kg/m^3, v 100 mph = 44.704 m/s; "
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Bonnet must be cut",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": [
+     {
+      "what": "splitter",
+      "why": "gains add up better with one",
+      "basis": "engineering",
+      "source": null
+     }
+    ]
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "more radiator flow"
+    },
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "lower; not quantified"
+    }
+   ],
+   "sources": [
+    "S-G-004",
+    "S-G-007"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Search text only; the numbers are the maker's own, relayed by one blog.",
+   "gaps": [
+    "rest of the car's aero in the test",
+    "rear axle change",
+    "cooling figure",
+    "price"
+   ]
+  },
+  {
+   "id": "AER-039",
+   "name": "Singular Motorsports bonnet louvres (NA)",
+   "category": "G",
+   "topic": "bonnet_vents",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-047"
+   },
+   "manufacturer": "Singular Motorsports",
+   "product": "Hood louvers for NA",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "299.0",
+     "value": "USD 299.00 (price field of the page data)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-047",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Maker claims a 50% drop in under-bonnet pressure; no force figure from the maker. A second-hand comparison gives a Singular triple vent 16.5 lbf at 100 mph; the car is not stated, so it is not used here.",
+    "values": [
+     {
+      "parameter": "underbonnet_pressure_change",
+      "as_published": "50% drop in underhood pressure",
+      "value": "50% drop, no speed or baseline",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-047",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Bonnet must be cut; vinyl template supplied",
+    "source": "S-G-047"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "more radiator flow"
+    },
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "lower; not quantified"
+    }
+   ],
+   "sources": [
+    "S-G-047",
+    "S-G-004"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "UK price",
+    "pressure baseline and speed"
+   ]
+  },
+  {
+   "id": "AER-040",
+   "name": "Singular Motorsports bonnet louvres (NB)",
+   "category": "G",
+   "topic": "bonnet_vents",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-048"
+   },
+   "manufacturer": "Singular Motorsports",
+   "product": "Hood louvers for NB",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "299.0",
+     "value": "USD 299.00 (price field of the page data)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-048",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Maker claims a 50% drop in under-bonnet pressure; no force figure from the maker. A second-hand comparison gives a Singular triple vent 16.5 lbf at 100 mph; the car is not stated, so it is not used here.",
+    "values": [
+     {
+      "parameter": "underbonnet_pressure_change",
+      "as_published": "50% drop in underhood pressure",
+      "value": "50% drop, no speed or baseline",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-048",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Bonnet must be cut; vinyl template supplied",
+    "source": "S-G-048"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "more radiator flow"
+    },
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "lower; not quantified"
+    }
+   ],
+   "sources": [
+    "S-G-048",
+    "S-G-004"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "UK price",
+    "pressure baseline and speed"
+   ]
+  },
+  {
+   "id": "AER-041",
+   "name": "Singular Motorsports bonnet louvres (NC)",
+   "category": "G",
+   "topic": "bonnet_vents",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-049"
+   },
+   "manufacturer": "Singular Motorsports",
+   "product": "Hood louvers for NC",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "299.0",
+     "value": "USD 299.00 (price field of the page data)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-049",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Maker claims a 50% drop in under-bonnet pressure; no force figure from the maker.",
+    "values": [
+     {
+      "parameter": "underbonnet_pressure_change",
+      "as_published": "50% drop in underhood pressure",
+      "value": "50% drop, no speed or baseline",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-049",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Bonnet must be cut; vinyl template supplied",
+    "source": "S-G-049"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "more radiator flow"
+    },
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "lower; not quantified"
+    }
+   ],
+   "sources": [
+    "S-G-049"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "UK price",
+    "pressure baseline and speed"
+   ]
+  },
+  {
+   "id": "AER-042",
+   "name": "Spiked Performance bonnet louvres (NC)",
+   "category": "G",
+   "topic": "bonnet_vents",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-050"
+   },
+   "manufacturer": "Spiked Performance",
+   "product": "NC hood louvers",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "189.0",
+     "value": "USD 189.00 (price field of the page data)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-050",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Seller: less front lift, better cooling; no figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Cut the bonnet skin, not its bracing; rivet on",
+    "source": "S-G-050"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "lower; not quantified"
+    }
+   ],
+   "sources": [
+    "S-G-050"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Flyin' Miata.",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published",
+    "UK price"
+   ]
+  },
+  {
+   "id": "AER-043",
+   "name": "Verus Engineering bonnet louvre kit (ND)",
+   "category": "G",
+   "topic": "bonnet_vents",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-033"
+   },
+   "manufacturer": "Verus Engineering",
+   "product": "Hood Louver Kit A0080A",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "sheet_thickness",
+     "as_published": "0.063in",
+     "value": 0.0016002,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-033",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Maker: slight increase in front downforce, lower under-bonnet pressure; no figure.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£223.64",
+    "value": 223.64,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-033",
+    "note": "sale price; regular price £248.49. Black pair; the raw aluminium pair costs £203.39"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "3-4 hours; bonnet must be cut",
+    "source": "S-G-033"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:aero.cooling_drag",
+     "change": "more radiator flow"
+    },
+    {
+     "parameter": "NEW:engine.coolant_temperature",
+     "change": "lower; not quantified"
+    }
+   ],
+   "sources": [
+    "S-G-033"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "Read on the page: sheet thickness (Tegiwa).",
+   "gaps": [
+    "no downforce, lift or drag figure published",
+    "mass not published"
+   ]
+  },
+  {
+   "id": "AER-044",
+   "name": "Air dam, 4 in splitter and 60 in wing, open top (track test)",
+   "category": "G",
+   "topic": "complete_aero_kits",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "unknown",
+    "notes": "The MX-5 generation of the test car is NOT stated in the text seen (\"Spec Miata\"); filed under NA and NB because that class uses those cars. Confirm on the page before use. unconfirmed: generation and engine",
+    "source": null
+   },
+   "manufacturer": "Nine Lives Racing wing; other parts built by the tester",
+   "product": "Vertical air dam + 4 in splitter + 60 in wing, open top",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "wing_span",
+     "as_published": "60\"",
+     "value": 1.524,
+     "unit": "m",
+     "evidence": "measured",
+     "source": "S-G-002",
+     "note": ""
+    },
+    {
+     "parameter": "splitter_extension",
+     "as_published": "4\"",
+     "value": 0.1016,
+     "unit": "m",
+     "evidence": "measured",
+     "source": "S-G-002",
+     "note": ""
+    },
+    {
+     "parameter": "windows",
+     "as_published": "all of the tests were done with the windows open",
+     "value": "open",
+     "unit": "text",
+     "evidence": "measured",
+     "source": "S-G-002",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Open roof: rear downforce is only about a quarter of the hard-top value, which happens to leave the front share at 47%: the only tested set near the car's weight distribution, at the lowest total.",
+    "values": [
+     {
+      "parameter": "front_lift_coefficient",
+      "as_published": "-0.20",
+      "value": -0.2,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": "negative = downforce"
+     },
+     {
+      "parameter": "rear_lift_coefficient",
+      "as_published": "-0.23",
+      "value": -0.23,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": "negative = downforce"
+     },
+     {
+      "parameter": "total_lift_coefficient",
+      "as_published": "-0.43",
+      "value": -0.43,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": ""
+     },
+     {
+      "parameter": "drag_coefficient",
+      "as_published": "0.43",
+      "value": 0.43,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": ""
+     },
+     {
+      "parameter": "power_to_overcome_drag_at_100mph",
+      "as_published": "47.16",
+      "value": 47.16,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": "printed in hp"
+     },
+     {
+      "parameter": "ClA_front",
+      "as_published": null,
+      "value": [
+       -0.3345,
+       -0.2997
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "published coefficient x reference area; area not published: low/high = 1.50 m^2 (from the source's own HP at 100 mph with rho 1.225) and 1.67 m^2 (18 sq ft); lift positive"
+     },
+     {
+      "parameter": "ClA_rear",
+      "as_published": null,
+      "value": [
+       -0.3846,
+       -0.3446
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "published coefficient x reference area; area not published: low/high = 1.50 m^2 (from the source's own HP at 100 mph with rho 1.225) and 1.67 m^2 (18 sq ft); lift positive"
+     },
+     {
+      "parameter": "CdA",
+      "as_published": null,
+      "value": [
+       0.6443,
+       0.7191
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "published coefficient x reference area; area not published: low/high = 1.50 m^2 (from the source's own HP at 100 mph with rho 1.225) and 1.67 m^2 (18 sq ft)"
+     },
+     {
+      "parameter": "aero_balance_front",
+      "as_published": null,
+      "value": 0.4651,
+      "unit": "none",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "front / (front + rear) of the published coefficients"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "Air dam and splitter structure tied to the chassis; wing uprights",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Roof choice changes the rear downforce about five-fold over the four tested tops: front and wing must be re-balanced for each roof."
+   ],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "replace the value with the converted figure after confirming the area"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "replace the value with the converted figure after confirming the area"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "replace the value"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item splitter at the nose; wing high, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-001",
+    "S-G-002"
+   ],
+   "confidence": "low",
+   "confidence_reason": "The best MX-5 data found: front and rear separated, measured. Held at low because only search text was seen.",
+   "gaps": [
+    "test car generation",
+    "reference area and air density",
+    "ride height and rake",
+    "windows-up case",
+    "mass of the parts",
+    "yaw"
+   ]
+  },
+  {
+   "id": "AER-045",
+   "name": "Air dam, 4 in splitter and 60 in wing, chop top (track test)",
+   "category": "G",
+   "topic": "complete_aero_kits",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "unknown",
+    "notes": "The MX-5 generation of the test car is NOT stated in the text seen (\"Spec Miata\"); filed under NA and NB because that class uses those cars. Confirm on the page before use. unconfirmed: generation and engine",
+    "source": null
+   },
+   "manufacturer": "Nine Lives Racing wing; other parts built by the tester",
+   "product": "Vertical air dam + 4 in splitter + 60 in wing, chop top",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "wing_span",
+     "as_published": "60\"",
+     "value": 1.524,
+     "unit": "m",
+     "evidence": "measured",
+     "source": "S-G-002",
+     "note": ""
+    },
+    {
+     "parameter": "splitter_extension",
+     "as_published": "4\"",
+     "value": 0.1016,
+     "unit": "m",
+     "evidence": "measured",
+     "source": "S-G-002",
+     "note": ""
+    },
+    {
+     "parameter": "windows",
+     "as_published": "all of the tests were done with the windows open",
+     "value": "open",
+     "unit": "text",
+     "evidence": "measured",
+     "source": "S-G-002",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Chopped hard top: front share 38%.",
+    "values": [
+     {
+      "parameter": "front_lift_coefficient",
+      "as_published": "-0.20",
+      "value": -0.2,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": "negative = downforce"
+     },
+     {
+      "parameter": "rear_lift_coefficient",
+      "as_published": "-0.33",
+      "value": -0.33,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": "negative = downforce"
+     },
+     {
+      "parameter": "total_lift_coefficient",
+      "as_published": "-0.53",
+      "value": -0.53,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": ""
+     },
+     {
+      "parameter": "drag_coefficient",
+      "as_published": "0.45",
+      "value": 0.45,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": ""
+     },
+     {
+      "parameter": "power_to_overcome_drag_at_100mph",
+      "as_published": "49.40",
+      "value": 49.4,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": "printed in hp"
+     },
+     {
+      "parameter": "ClA_front",
+      "as_published": null,
+      "value": [
+       -0.3345,
+       -0.2997
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "published coefficient x reference area; area not published: low/high = 1.50 m^2 (from the source's own HP at 100 mph with rho 1.225) and 1.67 m^2 (18 sq ft); lift positive"
+     },
+     {
+      "parameter": "ClA_rear",
+      "as_published": null,
+      "value": [
+       -0.5518,
+       -0.4945
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "published coefficient x reference area; area not published: low/high = 1.50 m^2 (from the source's own HP at 100 mph with rho 1.225) and 1.67 m^2 (18 sq ft); lift positive"
+     },
+     {
+      "parameter": "CdA",
+      "as_published": null,
+      "value": [
+       0.6743,
+       0.7525
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "published coefficient x reference area; area not published: low/high = 1.50 m^2 (from the source's own HP at 100 mph with rho 1.225) and 1.67 m^2 (18 sq ft)"
+     },
+     {
+      "parameter": "aero_balance_front",
+      "as_published": null,
+      "value": 0.3774,
+      "unit": "none",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "front / (front + rear) of the published coefficients"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "Air dam and splitter structure tied to the chassis; wing uprights",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Roof choice changes the rear downforce about five-fold over the four tested tops: front and wing must be re-balanced for each roof."
+   ],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "replace the value with the converted figure after confirming the area"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "replace the value with the converted figure after confirming the area"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "replace the value"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item splitter at the nose; wing high, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-001",
+    "S-G-002"
+   ],
+   "confidence": "low",
+   "confidence_reason": "The best MX-5 data found: front and rear separated, measured. Held at low because only search text was seen.",
+   "gaps": [
+    "test car generation",
+    "reference area and air density",
+    "ride height and rake",
+    "windows-up case",
+    "mass of the parts",
+    "yaw"
+   ]
+  },
+  {
+   "id": "AER-046",
+   "name": "Air dam, 4 in splitter and 60 in wing, OEM hard top (track test)",
+   "category": "G",
+   "topic": "complete_aero_kits",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "unknown",
+    "notes": "The MX-5 generation of the test car is NOT stated in the text seen (\"Spec Miata\"); filed under NA and NB because that class uses those cars. Confirm on the page before use. unconfirmed: generation and engine",
+    "source": null
+   },
+   "manufacturer": "Nine Lives Racing wing; other parts built by the tester",
+   "product": "Vertical air dam + 4 in splitter + 60 in wing, OEM hard top",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "wing_span",
+     "as_published": "60\"",
+     "value": 1.524,
+     "unit": "m",
+     "evidence": "measured",
+     "source": "S-G-002",
+     "note": ""
+    },
+    {
+     "parameter": "splitter_extension",
+     "as_published": "4\"",
+     "value": 0.1016,
+     "unit": "m",
+     "evidence": "measured",
+     "source": "S-G-002",
+     "note": ""
+    },
+    {
+     "parameter": "windows",
+     "as_published": "all of the tests were done with the windows open",
+     "value": "open",
+     "unit": "text",
+     "evidence": "measured",
+     "source": "S-G-002",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Hard top: about 1.0 total downforce coefficient, but only 17% of it at the front. Stable and strongly rear-biased, not balanced.",
+    "values": [
+     {
+      "parameter": "front_lift_coefficient",
+      "as_published": "-0.17",
+      "value": -0.17,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": "negative = downforce"
+     },
+     {
+      "parameter": "rear_lift_coefficient",
+      "as_published": "-0.84",
+      "value": -0.84,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": "negative = downforce"
+     },
+     {
+      "parameter": "total_lift_coefficient",
+      "as_published": "-1.01",
+      "value": -1.01,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": ""
+     },
+     {
+      "parameter": "drag_coefficient",
+      "as_published": "0.48",
+      "value": 0.48,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": ""
+     },
+     {
+      "parameter": "power_to_overcome_drag_at_100mph",
+      "as_published": "52.78",
+      "value": 52.78,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": "printed in hp"
+     },
+     {
+      "parameter": "ClA_front",
+      "as_published": null,
+      "value": [
+       -0.2843,
+       -0.2547
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "published coefficient x reference area; area not published: low/high = 1.50 m^2 (from the source's own HP at 100 mph with rho 1.225) and 1.67 m^2 (18 sq ft); lift positive"
+     },
+     {
+      "parameter": "ClA_rear",
+      "as_published": null,
+      "value": [
+       -1.4047,
+       -1.2587
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "published coefficient x reference area; area not published: low/high = 1.50 m^2 (from the source's own HP at 100 mph with rho 1.225) and 1.67 m^2 (18 sq ft); lift positive"
+     },
+     {
+      "parameter": "CdA",
+      "as_published": null,
+      "value": [
+       0.7193,
+       0.8027
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "published coefficient x reference area; area not published: low/high = 1.50 m^2 (from the source's own HP at 100 mph with rho 1.225) and 1.67 m^2 (18 sq ft)"
+     },
+     {
+      "parameter": "aero_balance_front",
+      "as_published": null,
+      "value": 0.1683,
+      "unit": "none",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "front / (front + rear) of the published coefficients"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "Air dam and splitter structure tied to the chassis; wing uprights",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Roof choice changes the rear downforce about five-fold over the four tested tops: front and wing must be re-balanced for each roof."
+   ],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "replace the value with the converted figure after confirming the area"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "replace the value with the converted figure after confirming the area"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "replace the value"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item splitter at the nose; wing high, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-001",
+    "S-G-002"
+   ],
+   "confidence": "low",
+   "confidence_reason": "The best MX-5 data found: front and rear separated, measured. Held at low because only search text was seen.",
+   "gaps": [
+    "test car generation",
+    "reference area and air density",
+    "ride height and rake",
+    "windows-up case",
+    "mass of the parts",
+    "yaw"
+   ]
+  },
+  {
+   "id": "AER-047",
+   "name": "Air dam, 4 in splitter and 60 in wing, fastback (track test)",
+   "category": "G",
+   "topic": "complete_aero_kits",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "unknown",
+    "notes": "The MX-5 generation of the test car is NOT stated in the text seen (\"Spec Miata\"); filed under NA and NB because that class uses those cars. Confirm on the page before use. unconfirmed: generation and engine",
+    "source": null
+   },
+   "manufacturer": "Nine Lives Racing wing; other parts built by the tester",
+   "product": "Vertical air dam + 4 in splitter + 60 in wing, fastback",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "wing_span",
+     "as_published": "60\"",
+     "value": 1.524,
+     "unit": "m",
+     "evidence": "measured",
+     "source": "S-G-002",
+     "note": ""
+    },
+    {
+     "parameter": "splitter_extension",
+     "as_published": "4\"",
+     "value": 0.1016,
+     "unit": "m",
+     "evidence": "measured",
+     "source": "S-G-002",
+     "note": ""
+    },
+    {
+     "parameter": "windows",
+     "as_published": "all of the tests were done with the windows open",
+     "value": "open",
+     "unit": "text",
+     "evidence": "measured",
+     "source": "S-G-002",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Home-made fastback: most downforce and least drag, front share only 10%.",
+    "values": [
+     {
+      "parameter": "front_lift_coefficient",
+      "as_published": "-0.12",
+      "value": -0.12,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": "negative = downforce"
+     },
+     {
+      "parameter": "rear_lift_coefficient",
+      "as_published": "-1.09",
+      "value": -1.09,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": "negative = downforce"
+     },
+     {
+      "parameter": "total_lift_coefficient",
+      "as_published": "-1.20",
+      "value": -1.2,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": ""
+     },
+     {
+      "parameter": "drag_coefficient",
+      "as_published": "0.41",
+      "value": 0.41,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": ""
+     },
+     {
+      "parameter": "power_to_overcome_drag_at_100mph",
+      "as_published": "44.81",
+      "value": 44.81,
+      "unit": "none",
+      "evidence": "measured",
+      "source": "S-G-001",
+      "note": "printed in hp"
+     },
+     {
+      "parameter": "ClA_front",
+      "as_published": null,
+      "value": [
+       -0.2007,
+       -0.1798
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "published coefficient x reference area; area not published: low/high = 1.50 m^2 (from the source's own HP at 100 mph with rho 1.225) and 1.67 m^2 (18 sq ft); lift positive"
+     },
+     {
+      "parameter": "ClA_rear",
+      "as_published": null,
+      "value": [
+       -1.8228,
+       -1.6333
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "published coefficient x reference area; area not published: low/high = 1.50 m^2 (from the source's own HP at 100 mph with rho 1.225) and 1.67 m^2 (18 sq ft); lift positive"
+     },
+     {
+      "parameter": "CdA",
+      "as_published": null,
+      "value": [
+       0.6144,
+       0.6856
+      ],
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "published coefficient x reference area; area not published: low/high = 1.50 m^2 (from the source's own HP at 100 mph with rho 1.225) and 1.67 m^2 (18 sq ft)"
+     },
+     {
+      "parameter": "aero_balance_front",
+      "as_published": null,
+      "value": 0.0992,
+      "unit": "none",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "front / (front + rear) of the published coefficients"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "Air dam and splitter structure tied to the chassis; wing uprights",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Roof choice changes the rear downforce about five-fold over the four tested tops: front and wing must be re-balanced for each roof."
+   ],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "replace the value with the converted figure after confirming the area"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "replace the value with the converted figure after confirming the area"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "replace the value"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    },
+    {
+     "parameter": "NEW:mass_item",
+     "change": "mass item splitter at the nose; wing high, behind the rear axle"
+    }
+   ],
+   "sources": [
+    "S-G-001",
+    "S-G-002"
+   ],
+   "confidence": "low",
+   "confidence_reason": "The best MX-5 data found: front and rear separated, measured. Held at low because only search text was seen.",
+   "gaps": [
+    "test car generation",
+    "reference area and air density",
+    "ride height and rake",
+    "windows-up case",
+    "mass of the parts",
+    "yaw"
+   ]
+  },
+  {
+   "id": "AER-048",
+   "name": "Air dam, about 4 in splitter and wing, maker's estimate (NA)",
+   "category": "G",
+   "topic": "complete_aero_kits",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "OEM figures stated as NA, not NB",
+    "source": "S-G-016"
+   },
+   "manufacturer": "Nine Lives Racing",
+   "product": "Estimate for an air dam, ~4 in splitter and wing",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "downforce_at_100mph",
+     "as_published": "-106lbs of DF",
+     "value": -471.5,
+     "unit": "N",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-016",
+     "note": "i.e. lift; CFD"
+    },
+    {
+     "parameter": "drag_at_100mph",
+     "as_published": "141lbs of drag",
+     "value": 627.2,
+     "unit": "N",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-016",
+     "note": "CFD"
+    },
+    {
+     "parameter": "ClA_total",
+     "as_published": null,
+     "value": 0.3852,
+     "unit": "m^2",
+     "evidence": "engineering_assumption",
+     "source": null,
+     "note": "derived, not published",
+     "derived_from": "force / (0.5 rho v^2), rho 1.225 kg/m^3, v 100 mph = 44.704 m/s; lift positive"
+    },
+    {
+     "parameter": "CdA",
+     "as_published": null,
+     "value": 0.5124,
+     "unit": "m^2",
+     "evidence": "engineering_assumption",
+     "source": null,
+     "note": "derived, not published",
+     "derived_from": "force / (0.5 rho v^2), rho 1.225 kg/m^3, v 100 mph = 44.704 m/s; "
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "basis",
+     "as_published": "For the front aero I used this article as a rough estimate",
+     "value": "front figures taken from a third-party CFD article",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-016",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Vendor estimate at 100 mph with front and rear separated. The only stock NA lift force found: 106 lbf of LIFT.",
+    "values": [
+     {
+      "parameter": "total_downforce_at_100mph",
+      "as_published": "193 lbs of downforce",
+      "value": 858.5,
+      "unit": "N",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-016",
+      "note": ""
+     },
+     {
+      "parameter": "drag_at_100mph",
+      "as_published": "117 lbs of drag",
+      "value": 520.4,
+      "unit": "N",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-016",
+      "note": ""
+     },
+     {
+      "parameter": "front_rear_split",
+      "as_published": "Rear DF ~117lbs, Front DF ~76lbs @ 100mph",
+      "value": "front 76 lbf, rear 117 lbf",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-016",
+      "note": ""
+     },
+     {
+      "parameter": "ClA_front",
+      "as_published": null,
+      "value": -0.2762,
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "force / (0.5 rho v^2), rho 1.225 kg/m^3, v 100 mph = 44.704 m/s; lift positive"
+     },
+     {
+      "parameter": "ClA_rear",
+      "as_published": null,
+      "value": -0.4252,
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "force / (0.5 rho v^2), rho 1.225 kg/m^3, v 100 mph = 44.704 m/s; lift positive"
+     },
+     {
+      "parameter": "CdA",
+      "as_published": null,
+      "value": 0.4252,
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "force / (0.5 rho v^2), rho 1.225 kg/m^3, v 100 mph = 44.704 m/s; "
+     },
+     {
+      "parameter": "aero_balance_front",
+      "as_published": null,
+      "value": 0.3938,
+      "unit": "none",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "76 / 193"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "unknown",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add the derived delta area"
+    }
+   ],
+   "sources": [
+    "S-G-016"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Estimate assembled by the vendor from two studies; search text only.",
+   "gaps": [
+    "not a single test",
+    "top and window position",
+    "stock front/rear lift split",
+    "drag of 117 lbf equals the rear downforce figure: possible copying slip in the search text"
+   ]
+  },
+  {
+   "id": "AER-049",
+   "name": "Nine Lives Racing Medium Downforce Kit (NA/NB)",
+   "category": "G",
+   "topic": "complete_aero_kits",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "1990-2005",
+    "source": "S-G-018"
+   },
+   "manufacturer": "Nine Lives Racing",
+   "product": "Medium Downforce Kit",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "$1,030.21",
+     "value": 1030.21,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-018",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Vendor CFD in per cent of an unstated baseline; \"69% aero balance\" is stated without a definition. An independent A2 tunnel report on an NA with these parts exists but is paid.",
+    "values": [
+     {
+      "parameter": "downforce_change",
+      "as_published": "310%",
+      "value": "+310% overall, with the wing; no baseline",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-018",
+      "note": ""
+     },
+     {
+      "parameter": "aero_balance",
+      "as_published": "69% aero balance",
+      "value": "69%, definition not given",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-017",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "Bumper is cut and drilled for the splitter mounts",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    }
+   ],
+   "sources": [
+    "S-G-018",
+    "S-G-017",
+    "S-G-005"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Percentages without a baseline; search text only.",
+   "gaps": [
+    "no force at a speed",
+    "definition of the 69% balance",
+    "UK price",
+    "mass"
+   ]
+  },
+  {
+   "id": "AER-050",
+   "name": "Nine Lives Racing Medium Downforce Kit V2 (NC)",
+   "category": "G",
+   "topic": "complete_aero_kits",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "2006-2015; air dam differs by year",
+    "source": "S-G-019"
+   },
+   "manufacturer": "Nine Lives Racing",
+   "product": "MX5 Medium Downforce Kit 06-15",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "baseline": "NC.drag_coefficient",
+     "note": "CONFLICT: an Auto Bild tunnel test, relayed by a forum, gives 0.39 for the soft top (S-G-011)"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "splitter_extension",
+     "as_published": "4-Inch",
+     "value": 0.1016,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-019",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$2,111.03",
+     "value": 2111.03,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-019",
+     "note": "other listings from $850.20"
+    }
+   ],
+   "performance_effect": {
+    "text": "Vendor figure without a speed: it cannot be used.",
+    "values": [
+     {
+      "parameter": "total_downforce",
+      "as_published": "1,026 lbs of total downforce",
+      "value": "1,026 lbf at an unstated speed",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-019",
+      "note": ""
+     },
+     {
+      "parameter": "drag_change",
+      "as_published": "reducing drag by 10 lbs",
+      "value": "10 lbf less at an unstated speed",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-G-019",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    }
+   ],
+   "sources": [
+    "S-G-019",
+    "S-G-009",
+    "S-G-011"
+   ],
+   "confidence": "low",
+   "confidence_reason": "Seen only in search results: splitter extension (Nine Lives Racing).",
+   "gaps": [
+    "speed of the claim",
+    "front/rear split",
+    "whether the wing is in the kit",
+    "UK price"
+   ]
+  },
+  {
+   "id": "AER-051",
+   "name": "6 in splitter, 12 degree diffuser and balancing wing (NC CFD study)",
+   "category": "G",
+   "topic": "complete_aero_kits",
+   "generations": [
+    "NC"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "unknown",
+    "notes": "University CFD model of a 2006 car; not a product. unconfirmed: every NC, because nothing is sold",
+    "source": null
+   },
+   "manufacturer": "none (thesis model)",
+   "product": "Case III geometry",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "lift_coefficient_cfd_base",
+     "as_published": "0.084",
+     "value": 0.084,
+     "unit": "none",
+     "evidence": "published_estimate",
+     "source": "S-G-008",
+     "note": ""
+    },
+    {
+     "parameter": "drag_coefficient_cfd_base",
+     "as_published": "0.393",
+     "value": 0.393,
+     "unit": "none",
+     "evidence": "published_estimate",
+     "source": "S-G-008",
+     "note": "Mazda states 0.34 for the soft top"
+    },
+    {
+     "parameter": "pitching_moment_coefficient_cfd_base",
+     "as_published": "-0.046",
+     "value": -0.046,
+     "unit": "none",
+     "evidence": "published_estimate",
+     "source": "S-G-008",
+     "note": ""
+    },
+    {
+     "parameter": "ClA_total",
+     "as_published": null,
+     "value": 0.1361,
+     "unit": "m^2",
+     "evidence": "engineering_assumption",
+     "source": null,
+     "note": "derived, not published",
+     "derived_from": "C_L x 2 x 0.81 m^2"
+    },
+    {
+     "parameter": "CdA",
+     "as_published": null,
+     "value": 0.6367,
+     "unit": "m^2",
+     "evidence": "engineering_assumption",
+     "source": null,
+     "note": "derived, not published",
+     "derived_from": "C_D x 2 x 0.81 m^2"
+    },
+    {
+     "baseline": "NC.drag_coefficient",
+     "note": "Mazda's figure; the CFD base case of the study gives 0.393"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "splitter_extension",
+     "as_published": "6-inch",
+     "value": 0.1524,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-G-008",
+     "note": ""
+    },
+    {
+     "parameter": "diffuser_angle",
+     "as_published": "12°",
+     "value": 12,
+     "unit": "deg",
+     "evidence": "published_estimate",
+     "source": "S-G-008",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "CFD at 60 mph. The wing was sized to bring the pitching moment back to near the stock value (-0.031 against -0.046), so it is balanced by design. Axle split not published.",
+    "values": [
+     {
+      "parameter": "lift_coefficient",
+      "as_published": "-0.519",
+      "value": -0.519,
+      "unit": "none",
+      "evidence": "published_estimate",
+      "source": "S-G-008",
+      "note": "CFD; the 60 mph assignment is inferred"
+     },
+     {
+      "parameter": "drag_coefficient",
+      "as_published": "0.382",
+      "value": 0.382,
+      "unit": "none",
+      "evidence": "published_estimate",
+      "source": "S-G-008",
+      "note": "CFD"
+     },
+     {
+      "parameter": "pitching_moment_coefficient",
+      "as_published": "-0.031",
+      "value": -0.031,
+      "unit": "none",
+      "evidence": "published_estimate",
+      "source": "S-G-008",
+      "note": "CFD; axis not seen"
+     },
+     {
+      "parameter": "ClA_total",
+      "as_published": null,
+      "value": -0.8408,
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "C_L x 2 x 0.81 m^2"
+     },
+     {
+      "parameter": "CdA",
+      "as_published": null,
+      "value": 0.6188,
+      "unit": "m^2",
+      "evidence": "engineering_assumption",
+      "source": null,
+      "note": "derived, not published",
+      "derived_from": "C_D x 2 x 0.81 m^2"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "specialist",
+    "requirements": "",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "derivable once the moment axis is known"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "derivable once the moment axis is known"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add the derived delta area"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    }
+   ],
+   "sources": [
+    "S-G-008"
+   ],
+   "confidence": "low",
+   "confidence_reason": "CFD, search text only; the text of the thesis agrees with these numbers.",
+   "gaps": [
+    "front/rear split (needs the moment axis)",
+    "no measured check",
+    "top position",
+    "figure seen only in a search summary; page not opened"
+   ]
+  },
+  {
+   "id": "AER-052",
+   "name": "Verus Engineering Ventus 1 package (ND)",
+   "category": "G",
+   "topic": "complete_aero_kits",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "",
+    "source": "S-G-034"
+   },
+   "manufacturer": "Verus Engineering",
+   "product": "Ventus 1 A0723A-V1",
+   "part_number": "A0723A-V1",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "contents",
+     "as_published": "Carbon dive planes, Club Spec side splitters, flat underbody panels, rear diffuser and rear suspension covers",
+     "value": "no wing and no front splitter",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-G-034",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Maker: more downforce than stock \"with a safe aero balance\"; no figure for the package.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£1,775.84",
+    "value": 1775.84,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-G-034",
+    "note": "sale price; regular price £1,973.15. Whole package"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "Non-invasive, templates supplied; professional fitting advised",
+    "source": "S-G-034"
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": [
+     {
+      "what": "front splitter and rear wing",
+      "why": "the maker's next step (Ventus 2)",
+      "basis": "engineering",
+      "source": null
+     }
+    ]
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "aero.lift_area_ClA_front",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.lift_area_ClA_rear",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "aero.drag_area_CdA",
+     "change": "add a sourced delta area; none is published for this part"
+    },
+    {
+     "parameter": "NEW:aero.ride_height_sensitivity",
+     "change": "the figure holds for the tested ride height only"
+    }
+   ],
+   "sources": [
+    "S-G-034"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "No sourced physical figure; page read: Tegiwa.",
+   "gaps": [
+    "no downforce, drag or balance figure for the package",
+    "mass"
+   ]
+  }
+ ]
+}

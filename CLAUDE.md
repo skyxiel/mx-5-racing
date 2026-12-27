@@ -31,7 +31,7 @@
 | `project-manager` | Roadmap, status files, task breakdown, session summaries |
 | `software-architect` | Module boundaries, interfaces, repo structure, DECISIONS.md |
 | `technical-researcher` | Mazda/MX-5 Cup data, sources, RESEARCH_REGISTER, VEHICLE_SPECIFICATION |
-| `obsidian-research` | Research notes in the Obsidian vault `C:\Users\charl\OneDrive\MX-5\MX-5`, kept in sync with RESEARCH_REGISTER |
+| `obsidian-research` | Research notes in the owner's Obsidian vault (path in `MX5_VAULT`), kept in sync with RESEARCH_REGISTER |
 | `vehicle-dynamics-researcher` | Vehicle dynamics engineer: rigid body/6-DOF, weight transfer, aero, overall physical consistency |
 | `tyre-engineer` | Tyre research, force model, calibration process, tyre validation |
 | `suspension-engineer` | Suspension geometry, springs/dampers/ARBs, suspension-mediated load transfer |
@@ -41,9 +41,14 @@
 | `csharp-developer` | C# physics library `sim/`, CarSpec, headless runner, xUnit, Godot adapter |
 | `godot-developer` | Scenes, C# game scripts (porting old GDScript), cameras, HUD, input mapping, rendering physics state |
 | `python-developer` | Analysis tools, plots, telemetry dashboard, track tools |
+| `ui-developer` | Menus, settings, HUD and telemetry screens, the shared theme |
+| `release-engineer` | Builds, packaging, GitHub Actions, versions, changelog, launcher |
+| `test-runner` | Runs the existing checks and reports only results; edits nothing |
 | `testing-engineer` | QA and validation: independent review, xUnit, validation lab (DB §6), TEST_RESULTS.md |
 
 Hand-offs: researcher → dynamics researcher → simulation-engineer (spec) → csharp-developer (code) → testing-engineer (verify) → project-manager (status). Godot adapter (csharp-developer) → godot-developer (display, input, UI). Architect reviews any cross-module change.
+
+**Cost rules (owner, 2026-12-27).** Each agent file sets its own model and effort: haiku/low for running checks and status notes, sonnet/medium for screens, tools and builds, opus/high only for physics. Reuse a running agent with a follow-up message before starting another. Give it file paths and the finished-when test, not background. Small edits stay in the main session: starting an agent costs more than it saves.
 
 ## Agent report format (DB §9)
 Every agent ends with: **Task** · **Sources used** · **Assumptions** · **Files changed** · **Findings** · **Proposed parameter changes / register entries** (never applied directly) · **Outstanding questions** · **Validation performed**.

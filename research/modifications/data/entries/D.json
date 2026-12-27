@@ -1,0 +1,6408 @@
+{
+ "entries": [
+  {
+   "id": "BRK-001",
+   "name": "EBC Yellowstuff front pads, 1.6 (235 mm disc)",
+   "category": "D",
+   "topic": "brake_pads",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "NA-1.6"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "1.6 Mk1 1989-93, 235 mm disc",
+    "source": "S-D-052"
+   },
+   "manufacturer": "EBC Brakes",
+   "product": "Yellowstuff",
+   "part_number": "DP4802R",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "temperature_limit_green_fade",
+     "as_published": "400°C",
+     "value": 673.15,
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-020",
+     "note": "maker: maximum expected in fast street driving; not for dedicated track use"
+    },
+    {
+     "parameter": "pad_friction_average",
+     "as_published": "0.42",
+     "value": 0.42,
+     "unit": "none",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-024",
+     "note": "retailer text for the compound, up to 450 °C. CONFLICT: the same page also lists 0.48"
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$128.14",
+     "value": 128.14,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-052",
+     "note": "Rimmer Bros. page as shown to a US visitor; front pad set"
+    }
+   ],
+   "performance_effect": {
+    "text": "Torque per bar scales with the pad friction; whether 0.42 is more or less than the stock pad is unknown, because the stock figure was not found. The stop is only shorter where the brakes, not the tyres, were the limit. EBC gives a green fade threshold of 400 °C and no longer recommends the pad for dedicated track use.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "pads only",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bed the pads in on the disc",
+      "why": "friction is not stable before a transfer layer exists",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Pad friction multiplies the torque of its own axle only: changing the front pads alone moves the balance forward if their friction is higher than stock, and rearward if it is lower"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "replace value (maker average; scale the maximum brake torque by the ratio to the base pad only if both values are sourced)"
+    },
+    {
+     "parameter": "NEW:brakes.pad_friction_vs_temperature",
+     "change": "new curve; only an average and a range are published, not a curve"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    }
+   ],
+   "sources": [
+    "S-D-052",
+    "S-D-020",
+    "S-D-024"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "maker page read for the compound; friction only from a retailer page that prints two values",
+   "gaps": [
+    "friction curve",
+    "stock pad friction",
+    "UK price"
+   ]
+  },
+  {
+   "id": "BRK-002",
+   "name": "EBC Yellowstuff front pads (255 mm disc)",
+   "category": "D",
+   "topic": "brake_pads",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "NA-1.8",
+    "NB-1.6",
+    "NB-1.8",
+    "NB-1.8-VVT"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "255 mm disc cars. The page body also names 270 mm cars, which take DP41452R: measure the disc",
+    "source": "S-D-051"
+   },
+   "manufacturer": "EBC Brakes",
+   "product": "Yellowstuff",
+   "part_number": "DP41002R",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "temperature_limit_green_fade",
+     "as_published": "400°C",
+     "value": 673.15,
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-020",
+     "note": "maker: maximum expected in fast street driving; not for dedicated track use"
+    },
+    {
+     "parameter": "pad_friction_average",
+     "as_published": "0.42",
+     "value": 0.42,
+     "unit": "none",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-024",
+     "note": "retailer text for the compound, up to 450 °C. CONFLICT: the same page also lists 0.48"
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$128.41",
+     "value": 128.41,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-051",
+     "note": "Rimmer Bros. page as shown to a US visitor; front pad set"
+    }
+   ],
+   "performance_effect": {
+    "text": "Torque per bar scales with the pad friction; whether 0.42 is more or less than the stock pad is unknown, because the stock figure was not found. The stop is only shorter where the brakes, not the tyres, were the limit. EBC gives a green fade threshold of 400 °C and no longer recommends the pad for dedicated track use.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "pads only",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bed the pads in on the disc",
+      "why": "friction is not stable before a transfer layer exists",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Pad friction multiplies the torque of its own axle only: changing the front pads alone moves the balance forward if their friction is higher than stock, and rearward if it is lower"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "replace value (maker average; scale the maximum brake torque by the ratio to the base pad only if both values are sourced)"
+    },
+    {
+     "parameter": "NEW:brakes.pad_friction_vs_temperature",
+     "change": "new curve; only an average and a range are published, not a curve"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    }
+   ],
+   "sources": [
+    "S-D-051",
+    "S-D-020",
+    "S-D-024"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "maker page read for the compound; friction only from a retailer page that prints two values",
+   "gaps": [
+    "friction curve",
+    "stock pad friction",
+    "UK price"
+   ]
+  },
+  {
+   "id": "BRK-003",
+   "name": "EBC Yellowstuff front pads (270 mm big brakes)",
+   "category": "D",
+   "topic": "brake_pads",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.8",
+    "NB-1.8-VVT"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "big brake cars, 270 mm disc",
+    "source": "S-D-053"
+   },
+   "manufacturer": "EBC Brakes",
+   "product": "Yellowstuff",
+   "part_number": "DP41452R",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "temperature_limit_green_fade",
+     "as_published": "400°C",
+     "value": 673.15,
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-020",
+     "note": "maker: maximum expected in fast street driving; not for dedicated track use"
+    },
+    {
+     "parameter": "pad_friction_average",
+     "as_published": "0.42",
+     "value": 0.42,
+     "unit": "none",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-024",
+     "note": "retailer text for the compound, up to 450 °C. CONFLICT: the same page also lists 0.48"
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$157.23",
+     "value": 157.23,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-053",
+     "note": "Rimmer Bros. page as shown to a US visitor; front pad set"
+    }
+   ],
+   "performance_effect": {
+    "text": "Torque per bar scales with the pad friction; whether 0.42 is more or less than the stock pad is unknown, because the stock figure was not found. The stop is only shorter where the brakes, not the tyres, were the limit. EBC gives a green fade threshold of 400 °C and no longer recommends the pad for dedicated track use.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "pads only",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bed the pads in on the disc",
+      "why": "friction is not stable before a transfer layer exists",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Pad friction multiplies the torque of its own axle only: changing the front pads alone moves the balance forward if their friction is higher than stock, and rearward if it is lower"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "replace value (maker average; scale the maximum brake torque by the ratio to the base pad only if both values are sourced)"
+    },
+    {
+     "parameter": "NEW:brakes.pad_friction_vs_temperature",
+     "change": "new curve; only an average and a range are published, not a curve"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    }
+   ],
+   "sources": [
+    "S-D-053",
+    "S-D-020",
+    "S-D-024"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "maker page read for the compound; friction only from a retailer page that prints two values",
+   "gaps": [
+    "friction curve",
+    "stock pad friction",
+    "UK price"
+   ]
+  },
+  {
+   "id": "BRK-004",
+   "name": "Ferodo DS3000 front pads (NA/NB)",
+   "category": "D",
+   "topic": "brake_pads",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "The page title says \"NA/NB front\" only. unconfirmed: every engine, because the disc size (235, 255 or 270 mm) is not stated",
+    "source": "S-D-060"
+   },
+   "manufacturer": "Ferodo Racing",
+   "product": "DS3000",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "pad_friction_average",
+     "as_published": "0.48",
+     "value": 0.48,
+     "unit": "none",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-031",
+     "note": ""
+    },
+    {
+     "parameter": "working_range",
+     "as_published": "200 to 650 degrees C",
+     "value": "200 to 650 degrees C",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-031",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Torque per bar scales with the pad friction; the stock figure was not found, so the change from stock is unknown. The stop is only shorter where the brakes, not the tyres, were the limit. Works from 200 °C up, so it needs heat: not a road pad.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "pads only",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bed the pads in on the disc",
+      "why": "friction is not stable before a transfer layer exists",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Pad friction multiplies the torque of its own axle only: changing the front pads alone moves the balance forward if their friction is higher than stock, and rearward if it is lower"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "replace value (maker average; scale the maximum brake torque by the ratio to the base pad only if both values are sourced)"
+    },
+    {
+     "parameter": "NEW:brakes.pad_friction_vs_temperature",
+     "change": "new curve; only an average and a range are published, not a curve"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    }
+   ],
+   "sources": [
+    "S-D-060",
+    "S-D-031"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "compound data read at a retailer; the fitment is only a page title in a search result",
+   "gaps": [
+    "part number",
+    "price",
+    "friction below 200 °C",
+    "stock pad friction"
+   ]
+  },
+  {
+   "id": "BRK-005",
+   "name": "Ferodo DS1.11 front pads (NA 1995-98)",
+   "category": "D",
+   "topic": "brake_pads",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "NA-1.8"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "MX-5 NA 1.6 1.8 from 1995-1998. The 1995-98 1.6 is listed too; unconfirmed: the 1989-93 1.6 with its 235 mm disc",
+    "source": "S-D-061"
+   },
+   "manufacturer": "Ferodo Racing",
+   "product": "DS1.11",
+   "part_number": "FCP653W",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "pad_friction_average",
+     "as_published": "0.46",
+     "value": 0.46,
+     "unit": "none",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-057",
+     "note": ""
+    },
+    {
+     "parameter": "working_range",
+     "as_published": "200–750 °C",
+     "value": "200–750 °C",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-057",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Torque per bar scales with the pad friction; the stock figure was not found, so the change from stock is unknown. The stop is only shorter where the brakes, not the tyres, were the limit. Works from 200 °C up: a race pad.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "pads only",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bed the pads in on the disc",
+      "why": "friction is not stable before a transfer layer exists",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Pad friction multiplies the torque of its own axle only: changing the front pads alone moves the balance forward if their friction is higher than stock, and rearward if it is lower"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "replace value (maker average; scale the maximum brake torque by the ratio to the base pad only if both values are sourced)"
+    },
+    {
+     "parameter": "NEW:brakes.pad_friction_vs_temperature",
+     "change": "new curve; only an average and a range are published, not a curve"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    }
+   ],
+   "sources": [
+    "S-D-061",
+    "S-D-057"
+   ],
+   "confidence": "low",
+   "confidence_reason": "compound data from the register (RR-154), fitment from a page title in a search result; no page was opened",
+   "gaps": [
+    "price",
+    "curve",
+    "stock pad friction"
+   ]
+  },
+  {
+   "id": "BRK-006",
+   "name": "Project Mu NS front pads (1.8)",
+   "category": "D",
+   "topic": "brake_pads",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "NA-1.8",
+    "NB-1.8",
+    "NB-1.8-VVT"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NA8C/NB8C",
+    "source": "S-D-064"
+   },
+   "manufacturer": "Project Mu",
+   "product": "NS",
+   "part_number": "F401-NS",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "pad_friction_range",
+     "as_published": "0.37∼0.40",
+     "value": "0.37∼0.40",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-065",
+     "note": ""
+    },
+    {
+     "parameter": "rotor_temperature_range",
+     "as_published": "0∼400°C",
+     "value": "0∼400°C",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-065",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Torque per bar scales with the pad friction; the stock figure was not found, so the change from stock is unknown. The stop is only shorter where the brakes, not the tyres, were the limit. The rotor range ends at 400 °C, so it is a road pad rather than a track pad.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "pads only",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bed the pads in on the disc",
+      "why": "friction is not stable before a transfer layer exists",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Pad friction multiplies the torque of its own axle only: changing the front pads alone moves the balance forward if their friction is higher than stock, and rearward if it is lower"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "replace value (maker average; scale the maximum brake torque by the ratio to the base pad only if both values are sourced)"
+    },
+    {
+     "parameter": "NEW:brakes.pad_friction_vs_temperature",
+     "change": "new curve; only an average and a range are published, not a curve"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    }
+   ],
+   "sources": [
+    "S-D-064",
+    "S-D-065"
+   ],
+   "confidence": "low",
+   "confidence_reason": "two independent retailers, but both only seen in search results",
+   "gaps": [
+    "price",
+    "curve",
+    "stock pad friction"
+   ]
+  },
+  {
+   "id": "BRK-007",
+   "name": "Hawk HP Plus pads (NA/NB)",
+   "category": "D",
+   "topic": "brake_pads",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "offered for each NA and NB disc size, front and rear",
+    "source": "S-D-040"
+   },
+   "manufacturer": "Hawk Performance",
+   "product": "HP Plus",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "$124.99",
+     "value": 124.99,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-040",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Torque per bar scales with the pad friction. The seller claims higher torque than other pads, but prints no figure, so the size of the change is unknown. The stop is only shorter where the brakes, not the tyres, were the limit.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "pads only",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bed the pads in on the disc",
+      "why": "friction is not stable before a transfer layer exists",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Pad friction multiplies the torque of its own axle only: changing the front pads alone moves the balance forward if their friction is higher than stock, and rearward if it is lower"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "replace value (maker average; scale the maximum brake torque by the ratio to the base pad only if both values are sourced)"
+    },
+    {
+     "parameter": "NEW:brakes.pad_friction_vs_temperature",
+     "change": "new curve; only an average and a range are published, not a curve"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.pad_friction_rear",
+     "change": "replace value if fitted at the rear; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-040"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "retailer page read; one source",
+   "gaps": [
+    "friction: Hawk publishes it only as a graph",
+    "part number per disc size",
+    "UK price",
+    "stock pad friction",
+    "whether the listed price is for a front or a rear set"
+   ]
+  },
+  {
+   "id": "BRK-008",
+   "name": "EBC Bluestuff NDX front pads (NC)",
+   "category": "D",
+   "topic": "brake_pads",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NC 1.8 and 2.0, 2005-2015 (both rows are on the page)",
+    "source": "S-D-025"
+   },
+   "manufacturer": "EBC Brakes",
+   "product": "Bluestuff NDX",
+   "part_number": "DP51774NDX",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "pad_friction_average",
+     "as_published": "0.52",
+     "value": 0.52,
+     "unit": "none",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-021",
+     "note": ""
+    },
+    {
+     "parameter": "temperature_range",
+     "as_published": "0-550°C",
+     "value": [
+      273.15,
+      823.15
+     ],
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-021",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Torque per bar scales with the pad friction; the stock figure was not found, so the change from stock is unknown. The stop is only shorter where the brakes, not the tyres, were the limit. EBC states a range of 0 to 550 °C.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£135.06",
+    "value": 135.06,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-025",
+    "note": "sale price; regular price £150.07. One set of front pads for two calipers"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "pads only",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bed the pads in on the disc",
+      "why": "friction is not stable before a transfer layer exists",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Pad friction multiplies the torque of its own axle only: changing the front pads alone moves the balance forward if their friction is higher than stock, and rearward if it is lower",
+    "EBC sells a lower friction Bluestuff B (0.42) and aims it at rear calipers and light cars, the MX-5 included"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "replace value (maker average; scale the maximum brake torque by the ratio to the base pad only if both values are sourced)"
+    },
+    {
+     "parameter": "NEW:brakes.pad_friction_vs_temperature",
+     "change": "new curve; only an average and a range are published, not a curve"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    }
+   ],
+   "sources": [
+    "S-D-025",
+    "S-D-021"
+   ],
+   "confidence": "high",
+   "confidence_reason": "maker data read; fitment and price read at a retailer",
+   "gaps": [
+    "curve",
+    "stock pad friction",
+    "the page names two caliper makes (title: Sumitomo, heading: Advics): check the pad shape, 123 x 58 x 14 mm"
+   ]
+  },
+  {
+   "id": "BRK-009",
+   "name": "Pagid RSL29 front pads (NC)",
+   "category": "D",
+   "topic": "brake_pads",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NC front, shape 8082",
+    "source": "S-D-062"
+   },
+   "manufacturer": "Pagid Racing",
+   "product": "RSL29",
+   "part_number": "E8082R2901",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "temperature_note",
+     "as_published": "slight drop-off as temperatures exceed 550°C",
+     "value": "slight drop-off as temperatures exceed 550°C",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-063",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Torque per bar scales with the pad friction, but no confirmed friction figure was found, so the change from stock is unknown. The stop is only shorter where the brakes, not the tyres, were the limit. A seller describes a stable friction with a slight drop above 550 °C.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£264.00",
+    "value": 264.0,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-062",
+    "note": "one set of front pads; VAT included"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "pads only",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bed the pads in on the disc",
+      "why": "friction is not stable before a transfer layer exists",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Pad friction multiplies the torque of its own axle only: changing the front pads alone moves the balance forward if their friction is higher than stock, and rearward if it is lower"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "replace value (maker average; scale the maximum brake torque by the ratio to the base pad only if both values are sourced)"
+    },
+    {
+     "parameter": "NEW:brakes.pad_friction_vs_temperature",
+     "change": "new curve; only an average and a range are published, not a curve"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    }
+   ],
+   "sources": [
+    "S-D-062",
+    "S-D-063"
+   ],
+   "confidence": "low",
+   "confidence_reason": "two retailers, only seen in search results",
+   "gaps": [
+    "friction: only an unverified retailer figure of about 0.45 was seen",
+    "curve",
+    "stock pad friction"
+   ]
+  },
+  {
+   "id": "BRK-010",
+   "name": "Ferodo DS2500 front pads (ND, standard calipers)",
+   "category": "D",
+   "topic": "brake_pads",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "standard (Advics) calipers, not Brembo. unconfirmed: ND-1.5 (smaller disc; not mentioned)",
+    "source": "S-D-058"
+   },
+   "manufacturer": "Ferodo Racing",
+   "product": "DS2500",
+   "part_number": "FCP4873H",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "pad_friction_average",
+     "as_published": "0,41",
+     "value": "0.41",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-055",
+     "note": "product page, 0-500 °C. CONFLICT: the maker brochure prints 0.46 over 100-550 °C"
+    },
+    {
+     "parameter": "pad_friction_average_brochure",
+     "as_published": "0.46",
+     "value": 0.46,
+     "unit": "none",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-056",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Torque per bar scales with the pad friction; the stock figure was not found, so the change from stock is unknown. The stop is only shorter where the brakes, not the tyres, were the limit. Ferodo states a working range up to 500 or 550 °C.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "pads only",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bed the pads in on the disc",
+      "why": "friction is not stable before a transfer layer exists",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Pad friction multiplies the torque of its own axle only: changing the front pads alone moves the balance forward if their friction is higher than stock, and rearward if it is lower"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "replace value (maker average; scale the maximum brake torque by the ratio to the base pad only if both values are sourced)"
+    },
+    {
+     "parameter": "NEW:brakes.pad_friction_vs_temperature",
+     "change": "new curve; only an average and a range are published, not a curve"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    }
+   ],
+   "sources": [
+    "S-D-058",
+    "S-D-059",
+    "S-D-055",
+    "S-D-056",
+    "S-D-057"
+   ],
+   "confidence": "low",
+   "confidence_reason": "both friction figures come from search results of the maker's pages; the register repeats 0.41 and the maker prints two values",
+   "gaps": [
+    "UK price",
+    "curve",
+    "stock pad friction"
+   ]
+  },
+  {
+   "id": "BRK-011",
+   "name": "BBR high performance front pads (ND)",
+   "category": "D",
+   "topic": "brake_pads",
+   "generations": [
+    "ND"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "The page says ND only. unconfirmed: which engines (the 1.5 has a smaller front disc)",
+    "source": "S-D-019"
+   },
+   "manufacturer": "BBR GTi",
+   "product": "High Performance Front Brake Pads",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "use",
+     "as_published": "fast road / track day",
+     "value": "fast road / track day",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-019",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "BBR claims better retardation, particularly from cold. It prints no friction or temperature figure, so the size of the effect is unknown. The stop is only shorter where the brakes, not the tyres, were the limit.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£180.00",
+    "value": 180.0,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-019",
+    "note": "one set of front pads, self-fit, VAT included (£150.00 without VAT)"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "pads only",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Bed the pads in on the disc",
+      "why": "friction is not stable before a transfer layer exists",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Pad friction multiplies the torque of its own axle only: changing the front pads alone moves the balance forward if their friction is higher than stock, and rearward if it is lower"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "replace value (maker average; scale the maximum brake torque by the ratio to the base pad only if both values are sourced)"
+    },
+    {
+     "parameter": "NEW:brakes.pad_friction_vs_temperature",
+     "change": "new curve; only an average and a range are published, not a curve"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    }
+   ],
+   "sources": [
+    "S-D-019"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "maker page read; it prints no physical figure, so only product, generation and price are confirmed",
+   "gaps": [
+    "friction",
+    "temperature range",
+    "compound maker",
+    "stock pad friction"
+   ]
+  },
+  {
+   "id": "BRK-012",
+   "name": "EBC GD418 Turbo Groove front discs (NA 1.6)",
+   "category": "D",
+   "topic": "brake_discs",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "NA-1.6"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "MX5 Mk1 1.6",
+    "source": "S-D-027"
+   },
+   "manufacturer": "EBC Brakes",
+   "product": "Turbo Groove GD418",
+   "part_number": "GD418",
+   "stock_spec": [
+    {
+     "baseline": "NA.front_disc_diameter_1_6"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "235mm",
+     "value": 0.235,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-027",
+     "note": ""
+    },
+    {
+     "parameter": "front_disc_thickness",
+     "as_published": "18mm",
+     "value": 0.018,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-027",
+     "note": ""
+    },
+    {
+     "parameter": "front_disc_min_thickness",
+     "as_published": "16mm",
+     "value": 0.016,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-027",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Same diameter as stock: the brake torque does not change. EBC claims that the slots draw in cool air and lower the temperature; no figure is published. The heat capacity depends on the disc mass, which is not published either.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£175.04",
+    "value": 175.04,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-027",
+    "note": "sale price; regular price £194.49. One pair of discs"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "caliper carrier off",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "New pads",
+      "why": "old pads do not match the new surface",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_disc_thickness",
+     "change": "replace value"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    }
+   ],
+   "sources": [
+    "S-D-027",
+    "S-D-038"
+   ],
+   "confidence": "high",
+   "confidence_reason": "maker data read at a retailer; the 235 mm diameter is confirmed at a second one",
+   "gaps": [
+    "disc mass"
+   ]
+  },
+  {
+   "id": "BRK-013",
+   "name": "DBA slotted rotors, pair (NA/NB)",
+   "category": "D",
+   "topic": "brake_discs",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "NA-1.6",
+    "NA-1.8",
+    "NB-1.8",
+    "NB-1.8-VVT"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "choose by disc size: 235 mm (NA 1.6), 255 mm (NA 1.8, NB) or 270 mm (NB Sport). US page. unconfirmed: NB-1.6 and NB-1.8-T (not named)",
+    "source": "S-D-039"
+   },
+   "manufacturer": "DBA",
+   "product": "Slotted rotors",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "baseline": "NA.front_disc_diameter_1_6"
+    },
+    {
+     "baseline": "NA.front_disc_diameter_1_8"
+    },
+    {
+     "baseline": "NB.front_disc_diameter"
+    },
+    {
+     "baseline": "NB.front_disc_diameter_sport"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_diameter_1_6",
+     "as_published": "235mm",
+     "value": 0.235,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-039",
+     "note": ""
+    },
+    {
+     "parameter": "front_disc_diameter_standard",
+     "as_published": "255mm",
+     "value": 0.255,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-039",
+     "note": ""
+    },
+    {
+     "parameter": "front_disc_diameter_sport",
+     "as_published": "270mm",
+     "value": 0.27,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-039",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$138.99",
+     "value": 138.99,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-039",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Same diameter as stock: the brake torque does not change. The seller says the slots let braking gases escape. The heat capacity depends on the disc mass, which is not published.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "caliper carrier off",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "New pads",
+      "why": "old pads do not match the new surface",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    }
+   ],
+   "sources": [
+    "S-D-039",
+    "S-D-038"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "retailer page read; one publisher",
+   "gaps": [
+    "disc mass",
+    "UK price",
+    "part number per size",
+    "whether the listed price is for a front or a rear pair"
+   ]
+  },
+  {
+   "id": "BRK-014",
+   "name": "EBC D1505 replacement front discs (NC)",
+   "category": "D",
+   "topic": "brake_discs",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "MX5 Mk3",
+    "source": "S-D-028"
+   },
+   "manufacturer": "EBC Brakes",
+   "product": "D1505",
+   "part_number": "D1505",
+   "stock_spec": [
+    {
+     "baseline": "NC.front_disc_diameter"
+    },
+    {
+     "baseline": "NC.front_disc_thickness",
+     "note": "Brembo: 20 mm minimum (S-D-095)"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "290mm",
+     "value": 0.29,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-028",
+     "note": ""
+    },
+    {
+     "parameter": "front_disc_thickness",
+     "as_published": "22mm",
+     "value": 0.022,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-028",
+     "note": ""
+    },
+    {
+     "parameter": "comparable_disc_mass",
+     "as_published": "13.850",
+     "value": "13.85 lb (6.28 kg)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-070",
+     "note": "Centric 120.45075, another maker, NC front"
+    }
+   ],
+   "performance_effect": {
+    "text": "Stock size, stock torque; useful as the NC reference disc.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£187.80",
+    "value": 187.8,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-028",
+    "note": "no sale marked. One pair of discs"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "caliper carrier off",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_disc_thickness",
+     "change": "replace value"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    }
+   ],
+   "sources": [
+    "S-D-028",
+    "S-D-095",
+    "S-D-070"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "dimensions read at a retailer; the disc mass is another maker's part, seen only in a search result",
+   "gaps": [
+    "EBC disc mass"
+   ]
+  },
+  {
+   "id": "BRK-015",
+   "name": "Supermiata 11 in lightweight two-piece front rotors (ND)",
+   "category": "D",
+   "topic": "brake_discs",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "non-Brembo cars; the 1.5 has a smaller disc",
+    "source": "S-D-072"
+   },
+   "manufacturer": "949 Racing",
+   "product": "Supermiata lightweight rotors",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "baseline": "ND.front_disc_diameter"
+    },
+    {
+     "baseline": "ND.front_disc_thickness"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "rotor_and_hat_mass",
+     "as_published": "10 lbs",
+     "value": 4.535923700000001,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-071",
+     "note": "CONFLICT: the replacement rotor page of the same maker prints 9 lbs"
+    },
+    {
+     "parameter": "rotor_and_hat_mass_other_page",
+     "as_published": "9 lbs",
+     "value": 4.082331330000001,
+     "unit": "kg",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-072",
+     "note": ""
+    },
+    {
+     "parameter": "front_disc_thickness",
+     "as_published": "0.810\"",
+     "value": 0.020574000000000002,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-071",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$337.00",
+     "value": 337.0,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-071",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Less unsprung and rotating mass at nearly stock diameter, so nearly the same torque. Less iron also means less heat capacity: each stop heats the disc more.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "caliper carrier off",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Standard, not Brembo, front calipers",
+      "why": "the maker says it hits the Brembo caliper",
+      "basis": "source",
+      "source": "S-D-072"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "tyre.wheel_spin_inertia",
+     "change": "add the disc inertia change; needs the disc mass"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "brakes.front_disc_thickness",
+     "change": "replace value"
+    }
+   ],
+   "sources": [
+    "S-D-071",
+    "S-D-072",
+    "S-D-096"
+   ],
+   "confidence": "low",
+   "confidence_reason": "one maker, excerpts only, and two different masses",
+   "gaps": [
+    "mass of the stock ND disc, so the saving is unknown",
+    "UK price"
+   ]
+  },
+  {
+   "id": "BRK-016",
+   "name": "1.8 brake conversion on a 1.6 (255 mm front, 251 mm rear)",
+   "category": "D",
+   "topic": "larger_brake_discs",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "NA-1.6"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "1.8 carriers, pads and discs on 1.6 calipers, calipers swapped side to side",
+    "source": "S-D-073"
+   },
+   "manufacturer": "Mazda (OEM parts)",
+   "product": "NA 1.8 brake parts",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "baseline": "NA.front_disc_diameter_1_6"
+    },
+    {
+     "baseline": "NA.rear_disc_diameter_1_6"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "255mm",
+     "value": 0.255,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-D-038",
+     "note": ""
+    },
+    {
+     "parameter": "rear_disc_diameter",
+     "as_published": "251mm",
+     "value": 0.251,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-D-038",
+     "note": ""
+    },
+    {
+     "parameter": "front_torque_ratio_from_radius",
+     "as_published": null,
+     "value": 1.085,
+     "unit": "none",
+     "evidence": "engineering_assumption",
+     "derived_from": "disc diameter ratio 255/235, assuming the pad sits at the same fraction of the radius and pistons and pads are unchanged",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "About 9 % more front torque per bar from the radius. The 1.8 disc is larger, but no disc mass was found, so the gain in heat capacity is unknown. Peak deceleration is unchanged when the stock brakes can already lock the wheels.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "carriers, discs, pads, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "1.8 caliper carriers, discs and pads",
+      "why": "only the caliper body is shared",
+      "basis": "source",
+      "source": "S-D-073"
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "Change front and rear together",
+      "why": "keeps the balance",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Rear and front radii grow by almost the same ratio, so the balance hardly moves"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_effective_radius",
+     "change": "replace value; pad position not published, so estimate from the disc radius"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.brake_torque_hardware_rear_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.rear_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    }
+   ],
+   "sources": [
+    "S-D-038",
+    "S-D-073"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "diameters read; fitment from owners",
+   "gaps": [
+    "mass change",
+    "which proportioning valve suits it",
+    "price"
+   ]
+  },
+  {
+   "id": "BRK-017",
+   "name": "Factory Sport / Hard S brake conversion (270 mm front, 276 mm rear)",
+   "category": "D",
+   "topic": "larger_brake_discs",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.8-VVT"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "Moss describes base cars converted by a previous owner; no parts list found. The page is about the 2001-02 US cars. unconfirmed: NB-1.6 and NB-1.8",
+    "source": "S-D-037"
+   },
+   "manufacturer": "Mazda (OEM parts)",
+   "product": "NB Sport brakes",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "baseline": "NB.front_disc_diameter"
+    },
+    {
+     "baseline": "NB.front_disc_thickness"
+    },
+    {
+     "baseline": "NB.rear_disc_diameter",
+     "note": "Moss's own page on these brakes prints 250 mm (S-D-037)"
+    },
+    {
+     "baseline": "NB.rear_disc_thickness"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "270mm",
+     "value": 0.27,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-D-037",
+     "note": ""
+    },
+    {
+     "parameter": "front_disc_thickness",
+     "as_published": "22mm",
+     "value": 0.022,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-D-037",
+     "note": ""
+    },
+    {
+     "parameter": "rear_disc_diameter",
+     "as_published": "276mm",
+     "value": 0.276,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-D-037",
+     "note": ""
+    },
+    {
+     "parameter": "rear_disc_thickness",
+     "as_published": "10mm",
+     "value": 0.01,
+     "unit": "m",
+     "evidence": "published_estimate",
+     "source": "S-D-037",
+     "note": ""
+    },
+    {
+     "parameter": "front_torque_ratio_from_radius",
+     "as_published": null,
+     "value": 1.059,
+     "unit": "none",
+     "evidence": "engineering_assumption",
+     "derived_from": "disc diameter ratio 270/255, assuming the pad sits at the same fraction of the radius and pistons and pads are unchanged",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Peak deceleration is unchanged when the stock brakes can already lock the wheels. The rear radius grows more (about 10 %) than the front (about 6 %), so the balance moves rearward unless the valve is matched.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "calipers, carriers, discs, pads, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Sport calipers, carriers, discs and pads, and a wheel that clears them",
+      "why": "Mazda fitted 16 in wheels to clear them",
+      "basis": "source",
+      "source": "S-D-037"
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "2001-05 ABS cars use electronic brake distribution, so the rear pressure is not set by the valve alone"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_disc_thickness",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_effective_radius",
+     "change": "replace value; pad position not published, so estimate from the disc radius"
+    },
+    {
+     "parameter": "brakes.rear_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.rear_effective_radius",
+     "change": "replace value; pad position not published"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.brake_torque_hardware_rear_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    }
+   ],
+   "sources": [
+    "S-D-037",
+    "S-D-038"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "dimensions read; one publisher",
+   "gaps": [
+    "Sport caliper piston sizes",
+    "mass change",
+    "price",
+    "proportioning valve needed"
+   ]
+  },
+  {
+   "id": "BRK-018",
+   "name": "2.0 front brakes on a 1.5 (280 mm)",
+   "category": "D",
+   "topic": "larger_brake_discs",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-1.5"
+   ],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "2.0 carriers, calipers, pads and discs",
+    "source": "S-D-074"
+   },
+   "manufacturer": "Mazda (OEM parts)",
+   "product": "ND 2.0 front brakes",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "baseline": "ND.front_disc_diameter_1_5"
+    },
+    {
+     "baseline": "ND.rear_disc_diameter_1_5"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "280mm",
+     "value": 0.28,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-017",
+     "note": ""
+    },
+    {
+     "parameter": "front_torque_ratio_from_radius",
+     "as_published": null,
+     "value": 1.085,
+     "unit": "none",
+     "evidence": "engineering_assumption",
+     "derived_from": "disc diameter ratio 280/258, assuming the pad sits at the same fraction of the radius and pistons and pads are unchanged",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Peak deceleration is unchanged when the stock brakes can already lock the wheels. About 9 % more torque per bar if the 2.0 caliper has the same pistons. With the 255 mm rear disc of the 1.5 left in place the balance moves forward.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-on, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "Trial fit under 16 in wheels",
+      "why": "owners were not sure it clears",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_effective_radius",
+     "change": "replace value; pad position not published, so estimate from the disc radius"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    }
+   ],
+   "sources": [
+    "S-D-074",
+    "S-D-075",
+    "S-D-017"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "the 280 mm disc was read at BBR; the rest comes from forum and blog posts seen in search results",
+   "gaps": [
+    "1.5 caliper piston size",
+    "mass",
+    "clearance of 16 in wheels not confirmed",
+    "price"
+   ]
+  },
+  {
+   "id": "BRK-019",
+   "name": "Wilwood Dynalite 11 in front kit (NA/NB)",
+   "category": "D",
+   "topic": "big_brake_kits",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "with or without ABS",
+    "source": "S-D-041"
+   },
+   "manufacturer": "Wilwood",
+   "product": "Forged Dynalite 11 in front kit",
+   "part_number": "906-160 (dealer number)",
+   "stock_spec": [
+    {
+     "baseline": "NA.front_disc_diameter_1_6"
+    },
+    {
+     "baseline": "NA.front_disc_diameter_1_8"
+    },
+    {
+     "baseline": "NB.front_disc_diameter"
+    },
+    {
+     "baseline": "NB.front_disc_diameter_sport"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "11\"",
+     "value": 0.2794,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-043",
+     "note": ""
+    },
+    {
+     "parameter": "front_disc_thickness",
+     "as_published": null,
+     "value": 0.0206,
+     "unit": "m",
+     "evidence": "engineering_assumption",
+     "derived_from": "0.81 in from the kit table (Width (in): 0.81)",
+     "note": ""
+    },
+    {
+     "parameter": "front_piston_area",
+     "as_published": "Piston Area (In²): 3.00",
+     "value": "3.00 in^2 for one side of the caliper",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-D-043",
+     "note": ""
+    },
+    {
+     "parameter": "front_piston_area_si",
+     "as_published": null,
+     "value": 0.0019355,
+     "unit": "m^2",
+     "evidence": "engineering_assumption",
+     "derived_from": "3.00 in^2 x 6.4516e-4; the printed area is read as one side of the caliper",
+     "note": ""
+    },
+    {
+     "parameter": "min_wheel_diameter",
+     "as_published": "15\"",
+     "value": 0.381,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-043",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$931.99",
+     "value": 931.99,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-041",
+     "note": ""
+    },
+    {
+     "parameter": "front_torque_ratio_from_radius_255mm_disc",
+     "as_published": null,
+     "value": 1.096,
+     "unit": "none",
+     "evidence": "engineering_assumption",
+     "derived_from": "disc diameter ratio 279.4/255 (NA 1.8 and standard NB), assuming the pad sits at the same fraction of the radius and pistons and pads are unchanged",
+     "note": ""
+    },
+    {
+     "parameter": "front_torque_ratio_from_radius_235mm_disc",
+     "as_published": null,
+     "value": 1.189,
+     "unit": "none",
+     "evidence": "engineering_assumption",
+     "derived_from": "disc diameter ratio 279.4/235 (NA 1.6), assuming the pad sits at the same fraction of the radius and pistons and pads are unchanged",
+     "note": ""
+    },
+    {
+     "parameter": "front_torque_ratio_from_radius_270mm_disc",
+     "as_published": null,
+     "value": 1.035,
+     "unit": "none",
+     "evidence": "engineering_assumption",
+     "derived_from": "disc diameter ratio 279.4/270 (NB Sport), assuming the pad sits at the same fraction of the radius and pistons and pads are unchanged",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_front",
+     "as_published": "BP-10",
+     "value": "BP-10",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-041",
+     "note": "supplied with the kit. CONFLICT: Track Dog lists \"Pad Compound: BP-20\" for its version of the kit"
+    }
+   ],
+   "performance_effect": {
+    "text": "Peak deceleration is unchanged when the stock brakes can already lock the wheels. The maker's \"10 % more leverage\" holds for the 255 mm disc (NA 1.8 and standard NB). By the same ratio it is about 19 % on the 1.6 (235 mm) and 3 % on Sport brakes (270 mm). The larger disc has more surface to shed heat; its mass is not published, so the heat capacity is unknown. The stock piston area was not found and the pads change too, so the total change in torque is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-on front kit",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "Wilwood brake lines (906170)",
+      "why": "sold separately at two shops: stock lines do not fit the calipers. Moss says its kit contains everything",
+      "basis": "source",
+      "source": "S-D-042"
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Wheel clearance check with the maker template",
+      "why": "the caliper sits close to the spokes and barrel",
+      "basis": "source",
+      "source": "S-D-041"
+     },
+     {
+      "what": "Bias valve",
+      "why": "front torque per bar rises with the radius, so the balance moves forward unless piston area or pads cancel it",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_disc_thickness",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_effective_radius",
+     "change": "replace value; pad position not published, so estimate from the disc radius"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "tyre.wheel_spin_inertia",
+     "change": "add the disc inertia change; needs the disc mass"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the braided lines the kit needs; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-041",
+    "S-D-043",
+    "S-D-042",
+    "S-D-038"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "three shops read, but no parts maker page",
+   "gaps": [
+    "kit mass",
+    "UK price readable only in a search result",
+    "stock caliper piston area",
+    "friction of the supplied BP-10 pad"
+   ]
+  },
+  {
+   "id": "BRK-020",
+   "name": "Flyin' Miata Stage 4 four-wheel kit (NA/NB)",
+   "category": "D",
+   "topic": "big_brake_kits",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "NA/NB",
+    "source": "S-D-003"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "NA/NB Stage 4 Big Brake Kit",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "2,347.00",
+     "value": "2347.00 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-003",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_front",
+     "as_published": "BP-10",
+     "value": "BP-10",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-003",
+     "note": "supplied with the kit. The rear compound is not visible in the page text read"
+    },
+    {
+     "parameter": "brake_lines",
+     "as_published": "stainless steel brake lines",
+     "value": "stainless steel brake lines",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-003",
+     "note": "supplied with the kit"
+    }
+   ],
+   "performance_effect": {
+    "text": "Peak deceleration is unchanged when the stock brakes can already lock the wheels. The larger disc has more surface to shed heat; its mass is not published, so the heat capacity is unknown. Flyin' Miata chose the piston sizes for the stock master cylinder and claims a firmer pedal. Pads and lines change with the kit, so the total change in torque and balance is unknown.",
+    "values": [
+     {
+      "parameter": "caliper_mass_saving_front_per_wheel",
+      "as_published": "up to 5 lbs per corner",
+      "value": "up to 5 lbs per corner",
+      "unit": "text",
+      "evidence": "manufacturer_claim",
+      "source": "S-D-003",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "calipers, brackets, discs, lines on four corners",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Wheel clearance check",
+      "why": "larger discs and calipers; the minimum wheel size is not in the page text read",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "2001-05 ABS cars have electronic brake distribution: see the ABS entries"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_effective_radius",
+     "change": "replace value; pad position not published, so estimate from the disc radius"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.rear_piston_diameter",
+     "change": "replace by an equivalent area"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.brake_torque_hardware_rear_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "brakes.handbrake_torque_max_per_wheel",
+     "change": "with the built-in parking brake: lower than stock, no figure published; a separate, fully functional caliper is an option"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "brakes.pad_friction_rear",
+     "change": "the rear calipers take other pads: replace value; compound and friction not found"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the supplied braided lines; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-003",
+    "S-D-004"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "maker page read; the only physical figure is the mass saving per front caliper",
+   "gaps": [
+    "piston areas",
+    "disc masses",
+    "UK price",
+    "friction of the supplied BP-10 pad",
+    "rear pad compound",
+    "minimum wheel size",
+    "front disc diameter"
+   ]
+  },
+  {
+   "id": "BRK-021",
+   "name": "EBC Apollo-4 330 mm front kit (NC)",
+   "category": "D",
+   "topic": "big_brake_kits",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NC 2005-2015",
+    "source": "S-D-032"
+   },
+   "manufacturer": "EBC Brakes",
+   "product": "Apollo-4 Balanced Big Brake Kit",
+   "part_number": "BBK018",
+   "stock_spec": [
+    {
+     "baseline": "NC.front_disc_diameter"
+    },
+    {
+     "baseline": "NC.front_disc_thickness"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "front_disc",
+     "as_published": "330x28mm",
+     "value": "330x28mm",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-D-026",
+     "note": ""
+    },
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "330mm",
+     "value": 0.33,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-032",
+     "note": ""
+    },
+    {
+     "parameter": "front_torque_ratio_from_radius",
+     "as_published": null,
+     "value": 1.138,
+     "unit": "none",
+     "evidence": "engineering_assumption",
+     "derived_from": "disc diameter ratio 330/290, assuming the pad sits at the same fraction of the radius and pistons and pads are unchanged",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_front",
+     "as_published": "Yellowstuff",
+     "value": "Yellowstuff",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-026",
+     "note": "supplied with the kit. ML Performance listing of the same kit; Tegiwa says only \"brake pads\""
+    },
+    {
+     "parameter": "brake_lines",
+     "as_published": "braided brake lines",
+     "value": "braided brake lines",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-032",
+     "note": "supplied with the kit"
+    },
+    {
+     "parameter": "brake_fluid",
+     "as_published": "race spec brake fluid",
+     "value": "race spec brake fluid",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-026",
+     "note": "supplied; make and boiling point not stated"
+    }
+   ],
+   "performance_effect": {
+    "text": "Peak deceleration is unchanged when the stock brakes can already lock the wheels. The larger disc has more surface to shed heat; its mass is not published, so the heat capacity is unknown. About 14 % more leverage from the radius; the piston area is not published and the pads change too, so the change in torque is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£1,906.95",
+    "value": 1906.95,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-032",
+    "note": "sale price; regular price £2,118.83. Any caliper colour, 330 mm kit"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-on kit with lines, pads and fluid",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Wheels that clear a 330 mm disc and 4-pot caliper",
+      "why": "the disc alone is 13 in",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Matched rear pads (in the kit at ML Performance)",
+      "why": "limits the forward shift of the balance",
+      "basis": "source",
+      "source": "S-D-026"
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Heavier discs raise unsprung mass and wheel inertia"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_disc_thickness",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_effective_radius",
+     "change": "replace value; pad position not published, so estimate from the disc radius"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "tyre.wheel_spin_inertia",
+     "change": "add the disc inertia change; needs the disc mass"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the kit brings Yellowstuff pads: replace value (EBC compound figures: see BRK-001)"
+    },
+    {
+     "parameter": "brakes.pad_friction_rear",
+     "change": "replace value if the kit includes the rear pads (ML Performance: yes, compound of the rear pads not stated separately)"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the supplied braided lines; no figure published"
+    },
+    {
+     "parameter": "NEW:brakes.fluid_boiling_point",
+     "change": "the kit includes fluid; make and boiling point not stated"
+    }
+   ],
+   "sources": [
+    "S-D-032",
+    "S-D-026",
+    "S-D-095"
+   ],
+   "confidence": "high",
+   "confidence_reason": "two UK retailers read and agree on size and price",
+   "gaps": [
+    "piston sizes",
+    "kit mass",
+    "minimum wheel size",
+    "whether the Tegiwa kit includes the rear pads and rear lines that ML Performance lists"
+   ]
+  },
+  {
+   "id": "BRK-022",
+   "name": "Wilwood Superlite 6-piston 12.88 in front kit (NC)",
+   "category": "D",
+   "topic": "big_brake_kits",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "2006-15",
+    "source": "S-D-044"
+   },
+   "manufacturer": "Wilwood",
+   "product": "Forged Narrow Superlite 6R 12.88 in front kit",
+   "part_number": "909-820 (dealer number)",
+   "stock_spec": [
+    {
+     "baseline": "NC.front_disc_diameter"
+    },
+    {
+     "baseline": "NC.front_disc_thickness"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "12.88\"",
+     "value": 0.327152,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-044",
+     "note": ""
+    },
+    {
+     "parameter": "front_disc_thickness",
+     "as_published": null,
+     "value": 0.02794,
+     "unit": "m",
+     "evidence": "engineering_assumption",
+     "derived_from": "1.1 in from the kit table (Width (in): 1.1)",
+     "note": ""
+    },
+    {
+     "parameter": "front_piston_area",
+     "as_published": "Piston Area (In²): 3.46",
+     "value": "3.46 in^2 for one side of the caliper",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-D-044",
+     "note": ""
+    },
+    {
+     "parameter": "front_piston_area_si",
+     "as_published": null,
+     "value": 0.0022323,
+     "unit": "m^2",
+     "evidence": "engineering_assumption",
+     "derived_from": "3.46 in^2 x 6.4516e-4; the printed area is read as one side of the caliper",
+     "note": ""
+    },
+    {
+     "parameter": "min_wheel_diameter",
+     "as_published": "17\"",
+     "value": 0.43179999999999996,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-044",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$2,569.99",
+     "value": 2569.99,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-044",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_front",
+     "as_published": "BP-10",
+     "value": "BP-10",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-044",
+     "note": "supplied with the kit."
+    }
+   ],
+   "performance_effect": {
+    "text": "Peak deceleration is unchanged when the stock brakes can already lock the wheels. The larger disc has more surface to shed heat; its mass is not published, so the heat capacity is unknown. The stock piston area was not found and the pads change too, so the change in torque is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-on front kit",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "17 in wheels with the supplied spacer",
+      "why": "the maker of the listing requires it for stock 17 in wheels",
+      "basis": "source",
+      "source": "S-D-048"
+     },
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "Wilwood stainless brake lines",
+      "why": "not included at this shop; stock and other braided lines do not bolt to the calipers",
+      "basis": "source",
+      "source": "S-D-044"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Works with the stock master cylinder and ABS according to the seller"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_disc_thickness",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_effective_radius",
+     "change": "replace value; pad position not published, so estimate from the disc radius"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "tyre.wheel_spin_inertia",
+     "change": "add the disc inertia change; needs the disc mass"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the braided lines the kit needs; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-044",
+    "S-D-048",
+    "S-D-095"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "two shops read",
+   "gaps": [
+    "stock NC piston area",
+    "kit mass",
+    "friction of the supplied BP-10 pad"
+   ]
+  },
+  {
+   "id": "BRK-023",
+   "name": "V-Maxx 330 mm 4-pot front kit (NC)",
+   "category": "D",
+   "topic": "big_brake_kits",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "Mk3 and Mk3.5",
+    "source": "S-D-077"
+   },
+   "manufacturer": "V-Maxx",
+   "product": "330 mm front big brake kit",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "front_disc",
+     "as_published": "330mm diameter",
+     "value": "330mm diameter",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-078",
+     "note": ""
+    },
+    {
+     "parameter": "price",
+     "as_published": "€1,383.90",
+     "value": "€1,383.90",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-077",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Peak deceleration is unchanged when the stock brakes can already lock the wheels. The larger disc has more surface to shed heat; its mass is not published, so the heat capacity is unknown. Piston sizes are not published, so the change in torque is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-on front kit",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "17 in wheels",
+      "why": "the dealer states 17 in only",
+      "basis": "source",
+      "source": "S-D-078"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_effective_radius",
+     "change": "replace value; pad position not published, so estimate from the disc radius"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the new calipers take other pads: replace value; compound not stated"
+    }
+   ],
+   "sources": [
+    "S-D-077",
+    "S-D-078"
+   ],
+   "confidence": "low",
+   "confidence_reason": "one dealer, excerpts only",
+   "gaps": [
+    "disc thickness",
+    "piston sizes",
+    "mass",
+    "UK price",
+    "pads and lines: not stated in the text seen"
+   ]
+  },
+  {
+   "id": "BRK-024",
+   "name": "Wilwood Dynalite 12.19 in front kit (ND)",
+   "category": "D",
+   "topic": "big_brake_kits",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "ND 2016-2025 in a US listing. unconfirmed: ND-1.5 (smaller stock disc; not mentioned)",
+    "source": "S-D-049"
+   },
+   "manufacturer": "Wilwood",
+   "product": "Forged Dynalite 12.19 in front kit",
+   "part_number": "909-970 (dealer number)",
+   "stock_spec": [
+    {
+     "baseline": "ND.front_disc_diameter"
+    },
+    {
+     "baseline": "ND.front_disc_thickness"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "12.19\"",
+     "value": 0.30962599999999996,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-046",
+     "note": ""
+    },
+    {
+     "parameter": "front_disc_thickness",
+     "as_published": null,
+     "value": 0.0206,
+     "unit": "m",
+     "evidence": "engineering_assumption",
+     "derived_from": "0.81 in from the kit table (Width (in): 0.81)",
+     "note": ""
+    },
+    {
+     "parameter": "front_piston_area",
+     "as_published": "Piston Area (In²): 3.0",
+     "value": "3.0 in^2 for one side of the caliper",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-D-046",
+     "note": ""
+    },
+    {
+     "parameter": "front_piston_area_si",
+     "as_published": null,
+     "value": 0.0019355,
+     "unit": "m^2",
+     "evidence": "engineering_assumption",
+     "derived_from": "3.0 in^2 x 6.4516e-4; the printed area is read as one side of the caliper",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$1,010.99",
+     "value": 1010.99,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-049",
+     "note": ""
+    },
+    {
+     "parameter": "front_torque_ratio_from_radius",
+     "as_published": null,
+     "value": 1.106,
+     "unit": "none",
+     "evidence": "engineering_assumption",
+     "derived_from": "12.19 in / 280 mm at equal piston area; Flyin' Miata calls the same 3.0 in^2 an almost perfect match to the factory size",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_front",
+     "as_published": "BP-10",
+     "value": "BP-10",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-049",
+     "note": "supplied with the kit."
+    }
+   ],
+   "performance_effect": {
+    "text": "Peak deceleration is unchanged when the stock brakes can already lock the wheels. The larger disc has more surface to shed heat; its mass is not published, so the heat capacity is unknown. About 11 % more torque per bar from the radius at equal piston area; the supplied pads change it further by an unknown amount.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-on front kit",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "Wilwood stainless brake lines",
+      "why": "not included at Track Dog: stock and other braided lines do not bolt to the calipers. Moss says its kit includes everything",
+      "basis": "source",
+      "source": "S-D-046"
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Wheel clearance check with the maker template",
+      "why": "the caliper sits close to the spokes and barrel",
+      "basis": "source",
+      "source": "S-D-046"
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "Works with the stock master cylinder and ABS according to the seller"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_disc_thickness",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_effective_radius",
+     "change": "replace value; pad position not published, so estimate from the disc radius"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "tyre.wheel_spin_inertia",
+     "change": "add the disc inertia change; needs the disc mass"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the braided lines the kit needs; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-049",
+    "S-D-046",
+    "S-D-008",
+    "S-D-096"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "two shops and one maker comment read; no Wilwood page read",
+   "gaps": [
+    "kit mass",
+    "UK price readable only in a search result",
+    "friction of the supplied BP-10 pad"
+   ]
+  },
+  {
+   "id": "BRK-025",
+   "name": "Flyin' Miata Stage 4 four-wheel kit (ND)",
+   "category": "D",
+   "topic": "big_brake_kits",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "ND; reuses the stock rear discs",
+    "source": "S-D-011"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "ND Stage 4 big brake kit",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "baseline": "ND.front_disc_diameter"
+    },
+    {
+     "baseline": "ND.front_disc_thickness"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "12.19",
+     "value": "12.19 in (0.3096 m)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-011",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "2,198.00",
+     "value": "2198.00 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-011",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_front_and_rear",
+     "as_published": "BP-10",
+     "value": "BP-10",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-011",
+     "note": "supplied with the kit."
+    },
+    {
+     "parameter": "brake_lines",
+     "as_published": "stainless steel braided steel brake lines for all four corners",
+     "value": "stainless steel braided steel brake lines for all four corners",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-011",
+     "note": "supplied with the kit"
+    }
+   ],
+   "performance_effect": {
+    "text": "Peak deceleration is unchanged when the stock brakes can already lock the wheels. The larger disc has more surface to shed heat; its mass is not published, so the heat capacity is unknown. Piston areas are not published and the pads change too, so the change in torque and balance is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "four corners",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "17 in or proven wheels",
+      "why": "fits stock 17 in without spacer; 16 in untested",
+      "basis": "source",
+      "source": "S-D-011"
+     },
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_effective_radius",
+     "change": "replace value; pad position not published, so estimate from the disc radius"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.rear_piston_diameter",
+     "change": "replace by an equivalent area"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.brake_torque_hardware_rear_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "brakes.handbrake_torque_max_per_wheel",
+     "change": "lower than stock; no figure published"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "brakes.pad_friction_rear",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the supplied braided lines; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-011",
+    "S-D-096"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "maker page read Lowered from high to medium in review: no physical figure was found, only product, fitment and price.",
+   "gaps": [
+    "net mass change with the larger disc",
+    "piston areas",
+    "fit on 16 in wheels not tested by the maker",
+    "friction of the supplied BP-10 pad"
+   ]
+  },
+  {
+   "id": "BRK-026",
+   "name": "Flyin' Miata Stage 5 (Big Mama Jama) kit (ND)",
+   "category": "D",
+   "topic": "big_brake_kits",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "ND",
+    "source": "S-D-012"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "ND Big Mama Jama brake kit",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "baseline": "ND.front_disc_diameter"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_diameter",
+     "as_published": "12.88",
+     "value": "12.88 in (0.3272 m)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-012",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "2,728.00",
+     "value": "2728.00 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-012",
+     "note": ""
+    },
+    {
+     "parameter": "front_piston_area",
+     "as_published": "Piston Area (In²): 3.08",
+     "value": "3.08 in^2 for one side of the caliper",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-D-047",
+     "note": ""
+    },
+    {
+     "parameter": "front_piston_area_si",
+     "as_published": null,
+     "value": 0.0019871,
+     "unit": "m^2",
+     "evidence": "engineering_assumption",
+     "derived_from": "3.08 in^2 x 6.4516e-4; the printed area is read as one side of the caliper",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_front_and_rear",
+     "as_published": "BP-10",
+     "value": "BP-10",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-012",
+     "note": "supplied with the kit."
+    },
+    {
+     "parameter": "brake_lines",
+     "as_published": "FM braided steel brake lines for all four corners",
+     "value": "FM braided steel brake lines for all four corners",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-012",
+     "note": "supplied with the kit"
+    }
+   ],
+   "performance_effect": {
+    "text": "Peak deceleration is unchanged when the stock brakes can already lock the wheels. The larger disc has more surface to shed heat; its mass is not published, so the heat capacity is unknown. The 10 ft shorter stop from 70 mph was on a V8 car; its tyres are not stated, so it is not evidence for the brakes alone. The pads change too, so the change in torque is unknown.",
+    "values": [
+     {
+      "parameter": "stopping_distance_70mph",
+      "as_published": "148 feet from 70 mph",
+      "value": "148 feet from 70 mph",
+      "unit": "text",
+      "evidence": "published_estimate",
+      "source": "S-D-012",
+      "note": "Car and Driver, V8 car, quoted by the seller"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "four corners",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Tyres with more grip",
+      "why": "the tyres limit a single stop",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_effective_radius",
+     "change": "replace value; pad position not published, so estimate from the disc radius"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.brake_torque_hardware_rear_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "brakes.handbrake_torque_max_per_wheel",
+     "change": "lower than stock; no figure published"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "brakes.pad_friction_rear",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the supplied braided lines; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-012",
+    "S-D-047"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "maker page read; piston area from the Wilwood 6-piston 12.88 in kit table at another shop Lowered from high to medium in review: a key figure comes from a page that was not opened.",
+   "gaps": [
+    "tyres in the stopping test",
+    "kit mass",
+    "whether the shop's Dynapro 6 has the same bores as this kit",
+    "friction of the supplied BP-10 pad"
+   ]
+  },
+  {
+   "id": "BRK-027",
+   "name": "Brembo MX-5 Cup front kit (ND)",
+   "category": "D",
+   "topic": "big_brake_kits",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "ND chassis; street cars if the wheels clear",
+    "source": "S-D-076"
+   },
+   "manufacturer": "Brembo / Mazda Motorsports",
+   "product": "MX-5 Cup Big Brake Package",
+   "part_number": "0000-03-5423",
+   "stock_spec": [
+    {
+     "baseline": "ND.front_disc_diameter"
+    },
+    {
+     "baseline": "ND.front_disc_thickness"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "front_disc",
+     "as_published": "310mm x 28mm",
+     "value": "310mm x 28mm",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-076",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$2,610",
+     "value": 2610.0,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-076",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Peak deceleration is unchanged when the stock brakes can already lock the wheels. The larger disc has more surface to shed heat; its mass is not published, so the heat capacity is unknown. It is the kit of the MX-5 Cup and the maker says it works with the factory ABS. Piston sizes are not published, so the change in torque is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bolt-on front kit",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Wheels that clear the kit",
+      "why": "maker: wheel size permitting",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Pagid pads 0000-03-5106-61",
+      "why": "the pads used in the series",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.front_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_disc_thickness",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.front_effective_radius",
+     "change": "replace value; pad position not published, so estimate from the disc radius"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the new calipers take other pads: replace value; friction not published"
+    }
+   ],
+   "sources": [
+    "S-D-076",
+    "S-D-096"
+   ],
+   "confidence": "low",
+   "confidence_reason": "the maker's page was only seen in a search result; the register confirms the part number, not the sizes",
+   "gaps": [
+    "piston sizes",
+    "kit mass",
+    "wheel clearance",
+    "pads and lines: not stated in the text seen"
+   ]
+  },
+  {
+   "id": "BRK-028",
+   "name": "Wilwood Dynapro 12.88 in rear kit (NC)",
+   "category": "D",
+   "topic": "big_brake_kits",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "2006-15 rear",
+    "source": "S-D-045"
+   },
+   "manufacturer": "Wilwood",
+   "product": "Narrow Dynapro rear kit 12.88 in",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "baseline": "NC.rear_disc_diameter"
+    },
+    {
+     "baseline": "NC.rear_disc_thickness"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "rear_disc_diameter",
+     "as_published": "12.88\"",
+     "value": 0.327152,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-045",
+     "note": ""
+    },
+    {
+     "parameter": "rear_piston_area",
+     "as_published": "Piston Area (In²): 1.98",
+     "value": "1.98 in^2 for one side of the caliper",
+     "unit": "text",
+     "evidence": "published_estimate",
+     "source": "S-D-045",
+     "note": ""
+    },
+    {
+     "parameter": "rear_piston_area_si",
+     "as_published": null,
+     "value": 0.0012774,
+     "unit": "m^2",
+     "evidence": "engineering_assumption",
+     "derived_from": "1.98 in^2 x 6.4516e-4; the printed area is read as one side of the caliper",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$2,652.87",
+     "value": 2652.87,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-045",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_rear",
+     "as_published": "BP-10",
+     "value": "BP-10",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-045",
+     "note": "supplied with the kit."
+    }
+   ],
+   "performance_effect": {
+    "text": "More rear leverage from a 17 % larger disc. The stock rear piston area was not found and the pads change too, so the change in rear torque is unknown; only sensible with a bigger front kit.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "rear brakes and parking brake",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "17 in wheels",
+      "why": "minimum stated by the seller",
+      "basis": "source",
+      "source": "S-D-045"
+     },
+     {
+      "what": "Wilwood stainless brake lines",
+      "why": "not included at this shop; stock and other braided lines do not bolt to the calipers",
+      "basis": "source",
+      "source": "S-D-045"
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Matching front kit",
+      "why": "a rear-only increase moves the balance toward rear lock-up",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.rear_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.rear_effective_radius",
+     "change": "replace value; pad position not published"
+    },
+    {
+     "parameter": "brakes.rear_piston_diameter",
+     "change": "replace by an equivalent area"
+    },
+    {
+     "parameter": "brakes.brake_torque_hardware_rear_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "NEW:brakes.disc_thermal_capacity",
+     "change": "new value m*c when the disc mass is known"
+    },
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "brakes.pad_friction_rear",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the braided lines the kit needs; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-045",
+    "S-D-095"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "shop page read; stock size from an excerpt",
+   "gaps": [
+    "stock rear piston area",
+    "mass",
+    "friction of the supplied BP-10 pad",
+    "torque of the MC4 parking brake caliper that comes with the kit"
+   ]
+  },
+  {
+   "id": "BRK-029",
+   "name": "Flyin' Miata Little Big Brake Kit, front (NA/NB)",
+   "category": "D",
+   "topic": "brake_calipers",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "NA-1.8",
+    "NB-1.6",
+    "NB-1.8",
+    "NB-1.8-VVT",
+    "NB-1.8-T"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "1994-05 stock discs",
+    "source": "S-D-001"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "Little Big Brake Kit, front (Wilwood Powerlite)",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "max_disc_thickness",
+     "as_published": "22.1 mm",
+     "value": 0.0221,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-001",
+     "note": ""
+    },
+    {
+     "parameter": "pad_area",
+     "as_published": "5 square inch pad",
+     "value": "5 square inch pad",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-001",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "719.00",
+     "value": "719.00 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-001",
+     "note": ""
+    },
+    {
+     "parameter": "front_piston_diameter",
+     "as_published": "1.38\"",
+     "value": 0.035052,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-004",
+     "note": "four pistons; printed for the four-wheel kit with the same Powerlite caliper"
+    },
+    {
+     "parameter": "front_piston_area_one_side",
+     "as_published": null,
+     "value": 0.0019299,
+     "unit": "m^2",
+     "evidence": "engineering_assumption",
+     "derived_from": "2 pistons of 1.38 in on one side: 2 x pi/4 x (1.38 in)^2 = 2.99 in^2",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_front",
+     "as_published": "BP-20X",
+     "value": "BP-20X",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-001",
+     "note": "supplied with the kit."
+    },
+    {
+     "parameter": "brake_lines",
+     "as_published": "stainless steel lines",
+     "value": "stainless steel lines",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-001",
+     "note": "supplied with the kit"
+    }
+   ],
+   "performance_effect": {
+    "text": "Same disc and pistons that the maker calls properly sized: the stock pedal feel stays and the balance is \"not dramatically affected\" as long as the pad type is the same. The supplied BP-20X pads are another type, so torque and balance change by an unknown amount. Gains are lower unsprung mass and, by the maker's account, a stiffer caliper with a firmer pedal.",
+    "values": [
+     {
+      "parameter": "unsprung_mass_change_per_front_wheel",
+      "as_published": "4 lbs",
+      "value": -1.81436948,
+      "unit": "kg",
+      "evidence": "manufacturer_claim",
+      "source": "S-D-001",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -3.629,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "2 wheels x the 4 lb per front wheel stated by the maker"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "brackets, lines, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "Wilwood Powerlite pads",
+      "why": "standard Miata pads do not fit",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Wheel clearance check with the maker template",
+      "why": "the caliper sits close to the spokes and barrel",
+      "basis": "source",
+      "source": "S-D-001"
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the supplied braided lines; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-001",
+    "S-D-004"
+   ],
+   "confidence": "high",
+   "confidence_reason": "maker page read",
+   "gaps": [
+    "UK price",
+    "friction of the supplied BP-20X pad",
+    "stock piston area"
+   ]
+  },
+  {
+   "id": "BRK-030",
+   "name": "Flyin' Miata four-piston rear calipers (NA/NB)",
+   "category": "D",
+   "topic": "brake_calipers",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "NA-1.8",
+    "NB-1.6",
+    "NB-1.8",
+    "NB-1.8-VVT",
+    "NB-1.8-T"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "with 1994-02 or Sport rear discs. The maker intends it for a car that already has a big brake kit; the NA 1.6 needs the larger rotors",
+    "source": "S-D-002"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "Four-piston rear upgrade (Wilwood Powerlite)",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "679.00",
+     "value": "679.00 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-002",
+     "note": ""
+    },
+    {
+     "parameter": "rear_piston_diameter",
+     "as_published": "1\"",
+     "value": 0.0254,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-004",
+     "note": "four pistons; printed for the rear caliper of the four-wheel kit, the same caliper"
+    },
+    {
+     "parameter": "rear_piston_area_one_side",
+     "as_published": null,
+     "value": 0.0010134,
+     "unit": "m^2",
+     "evidence": "engineering_assumption",
+     "derived_from": "2 pistons of 1.0 in on one side: 2 x pi/4 x (1.0 in)^2 = 1.57 in^2",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_rear",
+     "as_published": "BP-10",
+     "value": "BP-10",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-002",
+     "note": "supplied with the kit."
+    },
+    {
+     "parameter": "brake_lines",
+     "as_published": "stainless steel rear brake lines",
+     "value": "stainless steel rear brake lines",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-002",
+     "note": "supplied with the kit"
+    }
+   ],
+   "performance_effect": {
+    "text": "More rear torque than stock: the maker says this rear setup \"does generate more braking power than stock\" and shifts the balance towards the rear. The four-wheel kit includes a proportioning valve for that reason. No figure is published. Gains are lower unsprung mass and, by the maker's account, a stiffer caliper with a firmer pedal.",
+    "values": [
+     {
+      "parameter": "unsprung_mass_change_per_rear_wheel",
+      "as_published": "3 lbs",
+      "value": -1.3607771100000001,
+      "unit": "kg",
+      "evidence": "manufacturer_claim",
+      "source": "S-D-002",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -2.722,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "2 wheels x the 3 lb per side stated by the maker"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "brackets, lines, cable, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Adjustable proportioning valve (BRK-051)",
+      "why": "the balance moves rearward; Flyin' Miata includes the valve in its four-wheel kit",
+      "basis": "source",
+      "source": "S-D-004"
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "The parking brake is weaker than stock and not strong enough for drifting"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "brakes.rear_piston_diameter",
+     "change": "replace by an equivalent area"
+    },
+    {
+     "parameter": "brakes.brake_torque_hardware_rear_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.handbrake_torque_max_per_wheel",
+     "change": "lower than stock; no figure published"
+    },
+    {
+     "parameter": "brakes.pad_friction_rear",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the supplied braided lines; no figure published"
+    },
+    {
+     "parameter": "brakes.brake_bias_front_fraction",
+     "change": "lower value (balance moves rearward); no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-002",
+    "S-D-004"
+   ],
+   "confidence": "high",
+   "confidence_reason": "maker page read",
+   "gaps": [
+    "parking brake torque",
+    "friction of the supplied BP-10 pad",
+    "stock rear piston area"
+   ]
+  },
+  {
+   "id": "BRK-031",
+   "name": "Flyin' Miata front caliper kit, 4 or 6 piston (NC)",
+   "category": "D",
+   "topic": "brake_calipers",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "NC, stock front disc",
+    "source": "S-D-005"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "NC Stage 2 Little Big Brake Kit (Wilwood Dynapro)",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_kept",
+     "as_published": "11.5",
+     "value": "stock 11.5 in class disc (290 mm)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-005",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "749.00",
+     "value": "749.00 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-005",
+     "note": "4-piston version"
+    },
+    {
+     "parameter": "pad_compound_front",
+     "as_published": "BP-10",
+     "value": "BP-10",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-005",
+     "note": "supplied with the kit."
+    },
+    {
+     "parameter": "brake_lines",
+     "as_published": "stainless steel brake lines",
+     "value": "stainless steel brake lines",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-005",
+     "note": "supplied with the kit"
+    },
+    {
+     "parameter": "price_usd_6_piston",
+     "as_published": "999.0",
+     "value": 999.0,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-005",
+     "note": "6-piston version, from the product data of the page"
+    }
+   ],
+   "performance_effect": {
+    "text": "Same disc. The piston area is not published, so the effect on torque and balance is unknown; the maker says only that the calipers suit the stock master cylinder. Gains are lower unsprung mass and, by the maker's account, a stiffer caliper with a firmer pedal.",
+    "values": [
+     {
+      "parameter": "unsprung_mass_change_per_front_wheel_4p",
+      "as_published": "6 lbs",
+      "value": -2.7215542200000002,
+      "unit": "kg",
+      "evidence": "manufacturer_claim",
+      "source": "S-D-005",
+      "note": ""
+     },
+     {
+      "parameter": "unsprung_mass_change_per_front_wheel_6p",
+      "as_published": "4.7 lbs",
+      "value": -2.1318841390000003,
+      "unit": "kg",
+      "evidence": "manufacturer_claim",
+      "source": "S-D-005",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -5.443,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "2 wheels x the \"over 6 lbs\" of the 4-piston version"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "brackets, lines, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "3 mm spacer with stock 16 and 17 in wheels, 5 mm with NC3 Club wheels",
+      "why": "caliper clearance",
+      "basis": "source",
+      "source": "S-D-005"
+     },
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Spacers change the track and scrub radius slightly"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the supplied braided lines; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-005",
+    "S-D-007"
+   ],
+   "confidence": "high",
+   "confidence_reason": "maker page read; a second kit page agrees",
+   "gaps": [
+    "piston diameters",
+    "UK price",
+    "friction of the supplied BP-10 pad"
+   ]
+  },
+  {
+   "id": "BRK-032",
+   "name": "Flyin' Miata four-piston rear kit (NC)",
+   "category": "D",
+   "topic": "brake_calipers",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "NC rear with a Mazda5 disc",
+    "source": "S-D-006"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "NC four piston rear brake upgrade (Wilwood Powerlite)",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "baseline": "NC.rear_disc_diameter",
+     "note": "CONFLICT: Flyin' Miata prints 11.5 in (292 mm) for the stock rear disc"
+    },
+    {
+     "baseline": "NC.rear_disc_thickness"
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "rear_disc_diameter",
+     "as_published": "11.9",
+     "value": "11.9 in (0.302 m)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-006",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "1,199.00",
+     "value": "1199.00 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-006",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_rear",
+     "as_published": "BP-10",
+     "value": "BP-10",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-006",
+     "note": "supplied with the kit."
+    },
+    {
+     "parameter": "brake_lines",
+     "as_published": "Stainless steel brake lines",
+     "value": "Stainless steel brake lines",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-006",
+     "note": "supplied with the kit"
+    }
+   ],
+   "performance_effect": {
+    "text": "Slightly more rear leverage from the larger disc. The piston area is not published and the pads change too, so the effect on torque and balance is unknown. Gains are lower unsprung mass and, by the maker's account, a stiffer caliper with a firmer pedal. Still less mass than stock.",
+    "values": [
+     {
+      "parameter": "unsprung_mass_change_per_rear_wheel",
+      "as_published": "1.75 lb",
+      "value": -0.7937866475,
+      "unit": "kg",
+      "evidence": "manufacturer_claim",
+      "source": "S-D-007",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -1.588,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "2 wheels x the 1.75 lb per rear wheel on the Stage 3 page; the rear kit page says over 2 lb"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "brackets, discs, lines, cable",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "brakes.rear_disc_diameter",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.rear_effective_radius",
+     "change": "replace value; pad position not published"
+    },
+    {
+     "parameter": "brakes.rear_piston_diameter",
+     "change": "replace by an equivalent area"
+    },
+    {
+     "parameter": "brakes.brake_torque_hardware_rear_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.handbrake_torque_max_per_wheel",
+     "change": "lower than stock; no figure published"
+    },
+    {
+     "parameter": "brakes.pad_friction_rear",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the supplied braided lines; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-006",
+    "S-D-007",
+    "S-D-095"
+   ],
+   "confidence": "high",
+   "confidence_reason": "maker page read",
+   "gaps": [
+    "piston diameters",
+    "parking brake torque",
+    "friction of the supplied BP-10 pad"
+   ]
+  },
+  {
+   "id": "BRK-033",
+   "name": "BBR / Wilwood 4-piston front caliper kit (ND)",
+   "category": "D",
+   "topic": "brake_calipers",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "direct on 2.0; the 1.5 needs 2.0 discs",
+    "source": "S-D-017"
+   },
+   "manufacturer": "BBR GTi",
+   "product": "MX-5 ND Front 4 Piston Caliper Upgrade",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_diameter_used",
+     "as_published": "280mm",
+     "value": 0.28,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-017",
+     "note": ""
+    },
+    {
+     "parameter": "pad_area_comparable_kit",
+     "as_published": "5.0 square inch pad size is very slightly smaller than the 5.4 square inch of the factory",
+     "value": "5.0 square inch pad size is very slightly smaller than the 5.4 square inch of the factory",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-008",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_front",
+     "as_published": "BP20",
+     "value": "BP20",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-017",
+     "note": "supplied with the kit."
+    },
+    {
+     "parameter": "brake_lines",
+     "as_published": "Stainless Steel brake lines",
+     "value": "Stainless Steel brake lines",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-017",
+     "note": "supplied with the kit"
+    }
+   ],
+   "performance_effect": {
+    "text": "Same disc. BBR publishes neither the piston area nor the friction of the supplied pads (\"improved friction\"), so the effect on torque and balance is unknown. Gains are lower unsprung mass and, by BBR's account, a better response.",
+    "values": [
+     {
+      "parameter": "unsprung_mass_change_per_front_wheel",
+      "as_published": "2.1 kg",
+      "value": -2.1,
+      "unit": "kg",
+      "evidence": "manufacturer_claim",
+      "source": "S-D-017",
+      "note": "Flyin' Miata states 5.45 lb (2.47 kg) for a similar kit"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -4.2,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "2 wheels x the 2.1 kg per corner stated by the maker, pads included"
+   },
+   "cost_gbp": {
+    "as_published": "£990.00",
+    "value": 990.0,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-017",
+    "note": "self-fit kit without discs, VAT included (£825.00 without VAT)"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "DIY kit with brackets and lines",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "280 mm 2.0 discs on a 1.5",
+      "why": "the caliper is made for the 2.0 disc",
+      "basis": "source",
+      "source": "S-D-017"
+     },
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the supplied braided lines; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-017",
+    "S-D-008"
+   ],
+   "confidence": "high",
+   "confidence_reason": "maker page read, and it gives the mass; a comparable Flyin' Miata kit saves a similar mass",
+   "gaps": [
+    "piston diameters",
+    "friction of the supplied BP20 pad"
+   ]
+  },
+  {
+   "id": "BRK-034",
+   "name": "BBR / Wilwood 6-piston front caliper kit (ND)",
+   "category": "D",
+   "topic": "brake_calipers",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "direct on 2.0; the 1.5 needs 2.0 discs",
+    "source": "S-D-018"
+   },
+   "manufacturer": "BBR GTi",
+   "product": "MX-5 ND Front 6 Piston Caliper Upgrade",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "front_disc_diameter_used",
+     "as_published": "280mm",
+     "value": 0.28,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-018",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_front",
+     "as_published": "BP20",
+     "value": "BP20",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-018",
+     "note": "supplied with the kit."
+    },
+    {
+     "parameter": "brake_lines",
+     "as_published": "Stainless Steel brake lines",
+     "value": "Stainless Steel brake lines",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-018",
+     "note": "supplied with the kit"
+    }
+   ],
+   "performance_effect": {
+    "text": "Same disc. BBR publishes neither the piston area nor the friction of the supplied pads (\"improved friction\"), so the effect on torque and balance is unknown. BBR recommends it for its turbo conversions. Gains are lower unsprung mass and, by BBR's account, a better response.",
+    "values": [
+     {
+      "parameter": "unsprung_mass_change_per_front_wheel",
+      "as_published": "1.3 kg",
+      "value": -1.3,
+      "unit": "kg",
+      "evidence": "manufacturer_claim",
+      "source": "S-D-018",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": null,
+    "value": -2.6,
+    "unit": "kg",
+    "evidence": "engineering_assumption",
+    "derived_from": "2 wheels x the 1.3 kg per corner stated by the maker, pads included"
+   },
+   "cost_gbp": {
+    "as_published": "£1,314.00",
+    "value": 1314.0,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-018",
+    "note": "self-fit kit without discs, VAT included (£1,095.00 without VAT)"
+   },
+   "installation": {
+    "complexity": "medium",
+    "requirements": "DIY kit with brackets and lines",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "280 mm 2.0 discs on a 1.5",
+      "why": "the caliper is made for the 2.0 disc",
+      "basis": "source",
+      "source": "S-D-018"
+     },
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "3 mm spacer with standard 17x7 wheels: ask for the one included in the kit",
+      "why": "caliper clearance",
+      "basis": "source",
+      "source": "S-D-018"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the supplied braided lines; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-018"
+   ],
+   "confidence": "high",
+   "confidence_reason": "maker page read",
+   "gaps": [
+    "piston diameters",
+    "friction of the supplied BP20 pad"
+   ]
+  },
+  {
+   "id": "BRK-035",
+   "name": "Flyin' Miata Stage 2 four-wheel calipers (ND)",
+   "category": "D",
+   "topic": "brake_calipers",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "2.0 cars; the 1.5 needs 2.0 discs",
+    "source": "S-D-008"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "ND Stage 2 Little Big Brake Kit (Wilwood Powerlite)",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "front_piston_area",
+     "as_published": "3.0 square inch",
+     "value": "3.0 in^2 (one side)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-008",
+     "note": "maker: almost perfect match to factory sizes"
+    },
+    {
+     "parameter": "front_piston_area_si",
+     "as_published": null,
+     "value": 0.0019355,
+     "unit": "m^2",
+     "evidence": "engineering_assumption",
+     "derived_from": "3.0 in^2 x 6.4516e-4",
+     "note": ""
+    },
+    {
+     "parameter": "pad_compound_front",
+     "as_published": "BP-20X",
+     "value": "BP-20X",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-010",
+     "note": "supplied with the kit. The front-only kit page says BP-20"
+    },
+    {
+     "parameter": "pad_compound_rear",
+     "as_published": "BP-10",
+     "value": "BP-10",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-010",
+     "note": "supplied with the kit."
+    },
+    {
+     "parameter": "brake_lines",
+     "as_published": "stainless brake lines for all four wheels",
+     "value": "stainless brake lines for all four wheels",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-010",
+     "note": "supplied with the kit"
+    }
+   ],
+   "performance_effect": {
+    "text": "Same discs, and pistons that the maker matched to the factory sizes \"so your brake balance is retained\". The supplied pads differ from stock front and rear, so torque and balance still change by an unknown amount. Gains are lower unsprung mass and, by the maker's account, a stiffer caliper with a firmer pedal.",
+    "values": [
+     {
+      "parameter": "unsprung_mass_change_per_front_wheel",
+      "as_published": "5.45 lbs",
+      "value": -2.4720784165,
+      "unit": "kg",
+      "evidence": "manufacturer_claim",
+      "source": "S-D-008",
+      "note": ""
+     },
+     {
+      "parameter": "unsprung_mass_change_per_rear_wheel",
+      "as_published": "3.85 lbs",
+      "value": -1.7463306245,
+      "unit": "kg",
+      "evidence": "manufacturer_claim",
+      "source": "S-D-009",
+      "note": ""
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": {
+    "as_published": "18.6 lbs",
+    "value": -8.437,
+    "unit": "kg",
+    "evidence": "manufacturer_claim",
+    "source": "S-D-010"
+   },
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "brackets, lines, cable, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "The parking brake is weaker than stock and not for handbrake turns",
+    "Allows 15 in wheels"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:mass_item_unsprung",
+     "change": "mass item at the wheel: changes total mass, CG and inertia; no separate wheel motion yet"
+    },
+    {
+     "parameter": "brakes.front_piston_diameters",
+     "change": "replace value"
+    },
+    {
+     "parameter": "brakes.rear_piston_diameter",
+     "change": "replace by an equivalent area"
+    },
+    {
+     "parameter": "brakes.brake_torque_max_front_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.brake_torque_hardware_rear_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.handbrake_torque_max_per_wheel",
+     "change": "lower than stock; no figure published"
+    },
+    {
+     "parameter": "brakes.pad_friction_front",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "brakes.pad_friction_rear",
+     "change": "the kit brings its own pads: replace value; friction of the supplied pad not published"
+    },
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value with the supplied braided lines; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-010",
+    "S-D-008",
+    "S-D-009"
+   ],
+   "confidence": "high",
+   "confidence_reason": "three maker pages read and consistent",
+   "gaps": [
+    "rear piston area",
+    "UK price",
+    "friction of the supplied BP-20X pad",
+    "friction of the supplied BP-10 pad"
+   ]
+  },
+  {
+   "id": "BRK-036",
+   "name": "Goodridge braided hose kit (NA/NB, standard brakes)",
+   "category": "D",
+   "topic": "braided_lines",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "NA-1.6",
+    "NA-1.8",
+    "NB-1.6",
+    "NB-1.8",
+    "NB-1.8-VVT"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "all 1.6 and 1.8 Mk1, Mk2 and Mk2.5 with standard size brakes, not Sport. unconfirmed: NB-1.8-T (not named)",
+    "source": "S-D-036"
+   },
+   "manufacturer": "Goodridge",
+   "product": "G-Stop braided brake hose kit",
+   "part_number": "SMA0101-4P-CL",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part",
+     "as_published": "SMA0101-4P-CL",
+     "value": "SMA0101-4P-CL",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-036",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Less hose expansion should give a firmer pedal and a quicker pressure rise; no expansion figure is published, so the size is unknown. The maximum torque and the stopping distance do not change.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£141.00",
+    "value": 141.0,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-054",
+    "note": "full set of four hoses, VAT included"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "four hoses and a bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-036",
+    "S-D-054"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "fitment read; price from a search excerpt",
+   "gaps": [
+    "expansion figure"
+   ]
+  },
+  {
+   "id": "BRK-037",
+   "name": "HEL braided line kit (NB 1.6)",
+   "category": "D",
+   "topic": "braided_lines",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.6"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "the page prints NB with years 1990-2005: check the car",
+    "source": "S-D-034"
+   },
+   "manufacturer": "HEL Performance",
+   "product": "Stainless braided brake lines",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "inner_material",
+     "as_published": "Line inner material: PTFE",
+     "value": "PTFE",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-034",
+     "note": ""
+    },
+    {
+     "parameter": "inside_diameter",
+     "as_published": "3.5mm",
+     "value": 0.0035,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-034",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Less hose expansion should give a firmer pedal and a quicker pressure rise; no expansion figure is published, so the size is unknown. The maximum torque and the stopping distance do not change.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£110.99",
+    "value": 110.99,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-034",
+    "note": "front and rear set; no sale marked"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "hoses and a bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-034"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "one retailer page read",
+   "gaps": [
+    "expansion figure"
+   ]
+  },
+  {
+   "id": "BRK-038",
+   "name": "HEL braided line kit (NC)",
+   "category": "D",
+   "topic": "braided_lines",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "all NC models 2005 on",
+    "source": "S-D-033"
+   },
+   "manufacturer": "HEL Performance",
+   "product": "Braided brake lines NC",
+   "part_number": "MAZ-4-117",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "part",
+     "as_published": "MAZ-4-117",
+     "value": "MAZ-4-117",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-033",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Less hose expansion should give a firmer pedal and a quicker pressure rise; no expansion figure is published, so the size is unknown. The maximum torque and the stopping distance do not change.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£120.59",
+    "value": 120.59,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-033",
+    "note": "sale price; regular price £133.99. One line kit"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "hoses and a bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-033"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "one retailer page read",
+   "gaps": [
+    "expansion figure"
+   ]
+  },
+  {
+   "id": "BRK-039",
+   "name": "HEL braided line kit (ND)",
+   "category": "D",
+   "topic": "braided_lines",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "ND. unconfirmed: cars with the Brembo option (the page does not mention them)",
+    "source": "S-D-035"
+   },
+   "manufacturer": "HEL Performance",
+   "product": "Braided brake lines ND",
+   "part_number": "MAZ-4-119",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "max_working_pressure",
+     "as_published": "290 Bar",
+     "value": 29000000.0,
+     "unit": "Pa",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-035",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Less hose expansion should give a firmer pedal and a quicker pressure rise; no expansion figure is published, so the size is unknown. The maximum torque and the stopping distance do not change.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£107.98",
+    "value": 107.98,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-035",
+    "note": "sale price; regular price £127.04. One line kit"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "hoses and a bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:brakes.line_compliance",
+     "change": "lower value; no figure published"
+    }
+   ],
+   "sources": [
+    "S-D-035"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "one retailer page read",
+   "gaps": [
+    "expansion figure"
+   ]
+  },
+  {
+   "id": "BRK-040",
+   "name": "Motul RBF 660 Factory Line",
+   "category": "D",
+   "topic": "brake_fluid",
+   "generations": [
+    "NA",
+    "NB",
+    "NC",
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "for all hydraulic systems on non-silicone fluid; not vehicle specific",
+    "source": "S-D-030"
+   },
+   "manufacturer": "Motul",
+   "product": "RBF 660 Factory Line DOT 4",
+   "part_number": "101666",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "dry_boiling_point",
+     "as_published": "325°C",
+     "value": 598.15,
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-030",
+     "note": "maker sheet of 2021 prints 328 °C, sheet of 2025 prints 325 °C"
+    },
+    {
+     "parameter": "wet_boiling_point",
+     "as_published": "204°C",
+     "value": 477.15,
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-030",
+     "note": "maker sheet of 2025 prints 205 °C"
+    }
+   ],
+   "performance_effect": {
+    "text": "No change in torque or feel until the fluid boils; then the pedal goes soft and pressure is lost. A higher boiling point delays that.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£15.29",
+    "value": 15.29,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-030",
+    "note": "sale price; regular price £16.99. One 500 ml bottle"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "flush and bleed; 0.5 l bottle",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Change it often",
+      "why": "racing DOT 4 absorbs water, and the wet value is 121 K lower",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:brakes.fluid_boiling_point",
+     "change": "replace value (dry new, wet aged)"
+    }
+   ],
+   "sources": [
+    "S-D-030",
+    "S-D-066",
+    "S-D-067"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "retailer page read; maker sheets agree within 3 K (excerpts)",
+   "gaps": [
+    "stock fluid boiling point"
+   ]
+  },
+  {
+   "id": "BRK-041",
+   "name": "Castrol React SRF Racing",
+   "category": "D",
+   "topic": "brake_fluid",
+   "generations": [
+    "NA",
+    "NB",
+    "NC",
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "all disc and drum systems except mineral oil; not vehicle specific",
+    "source": "S-D-029"
+   },
+   "manufacturer": "Castrol",
+   "product": "React SRF Racing",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "wet_boiling_point",
+     "as_published": "270deg. C",
+     "value": "270 °C (543 K)",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-029",
+     "note": ""
+    },
+    {
+     "parameter": "dry_boiling_point",
+     "as_published": "310deg. C",
+     "value": 583.15,
+     "unit": "K",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-029",
+     "note": "CONFLICT: Castrol Canada prints 325 °C (S-D-068, search result only) and an older table 320 °C; a US seller also prints 310 °C (S-D-069)",
+     "hand_checked": "310 + 273.15 K; the unit is printed as \"deg. C\""
+    }
+   ],
+   "performance_effect": {
+    "text": "No change in torque or feel until the fluid boils; then the pedal goes soft and pressure is lost. A higher boiling point delays that. Its wet value is the highest found.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": {
+    "as_published": "£76.24",
+    "value": 76.24,
+    "vat": "inc",
+    "converted": false,
+    "date": "2026-12",
+    "source": "S-D-029",
+    "note": "one 1 litre bottle; no sale marked"
+   },
+   "installation": {
+    "complexity": "low",
+    "requirements": "flush and bleed; 1 l bottle",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Replace within 18 months",
+      "why": "the seller repeats this interval",
+      "basis": "source",
+      "source": "S-D-029"
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:brakes.fluid_boiling_point",
+     "change": "replace value (dry new, wet aged)"
+    }
+   ],
+   "sources": [
+    "S-D-029",
+    "S-D-068",
+    "S-D-069"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "dry and wet boiling points read on one retailer page; Castrol's own page prints a higher dry value but was only seen in a search result",
+   "gaps": [
+    "maker data sheet not read"
+   ]
+  },
+  {
+   "id": "BRK-042",
+   "name": "1 in high volume master cylinder (NA/NB)",
+   "category": "D",
+   "topic": "master_cylinders",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NA/NB 1989-2005; ABS cars not addressed",
+    "source": "S-D-079"
+   },
+   "manufacturer": null,
+   "product": "High Volume Brake Master Cylinder 1 in",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "bore",
+     "as_published": "22.23mm",
+     "value": 0.02223,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-079",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "bore",
+     "as_published": "25.4mm",
+     "value": 0.0254,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-079",
+     "note": ""
+    },
+    {
+     "parameter": "line_pressure_ratio_at_equal_pedal_force",
+     "as_published": null,
+     "value": 0.766,
+     "unit": "none",
+     "evidence": "engineering_assumption",
+     "derived_from": "(22.23/25.4)^2",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "At equal pedal force the line pressure falls with the bore area, the pedal travel falls by the same ratio, and the pedal feels harder. The tyres still set the limit.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bench bleed, push rod gap",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Calipers with more piston area",
+      "why": "otherwise the pedal only gets heavier",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "949 Racing argues that a smaller bore than stock is never needed on a Miata"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.max_line_pressure",
+     "change": "multiply by (old bore/new bore)^2 at equal pedal force"
+    }
+   ],
+   "sources": [
+    "S-D-079"
+   ],
+   "confidence": "low",
+   "confidence_reason": "one seller, excerpt",
+   "gaps": [
+    "maker",
+    "ABS compatibility",
+    "UK price"
+   ]
+  },
+  {
+   "id": "BRK-043",
+   "name": "Mazda 929 master cylinder swap (NA/NB)",
+   "category": "D",
+   "topic": "master_cylinders",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "two owners. unconfirmed: which engines and years",
+    "source": "S-D-081"
+   },
+   "manufacturer": "Mazda",
+   "product": "929 master cylinder",
+   "part_number": null,
+   "stock_spec": [
+    {
+     "parameter": "bore",
+     "as_published": "22.23mm",
+     "value": 0.02223,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-079",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "bore",
+     "as_published": "1\"",
+     "value": 0.0254,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-080",
+     "note": ""
+    },
+    {
+     "parameter": "line_pressure_ratio_at_equal_pedal_force",
+     "as_published": null,
+     "value": 0.766,
+     "unit": "none",
+     "evidence": "engineering_assumption",
+     "derived_from": "(7/8 in / 1 in)^2",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "At equal pedal force the line pressure falls with the bore area, the pedal travel falls by the same ratio, and the pedal feels harder. The tyres still set the limit.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "reshape the lines, adjust the push rod",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     },
+     {
+      "what": "Reworked line fittings",
+      "why": "the rear port needs a flare fitting",
+      "basis": "source",
+      "source": "S-D-080"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.max_line_pressure",
+     "change": "multiply by (old bore/new bore)^2 at equal pedal force"
+    }
+   ],
+   "sources": [
+    "S-D-081",
+    "S-D-080",
+    "S-D-079"
+   ],
+   "confidence": "low",
+   "confidence_reason": "two independent owners, only seen in search results",
+   "gaps": [
+    "part number",
+    "price",
+    "ABS cars"
+   ]
+  },
+  {
+   "id": "BRK-044",
+   "name": "15/16 in Sport master cylinder (NB)",
+   "category": "D",
+   "topic": "master_cylinders",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.8-VVT"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "listed for 2001 cars with Sport or hard suspension; the ABS wording is unclear. unconfirmed: NB-1.8 (1999-2000) and other years",
+    "source": "S-D-082"
+   },
+   "manufacturer": "R1 Concepts",
+   "product": "BMC-80103",
+   "part_number": "BMC-80103",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "bore",
+     "as_published": "15/16 in",
+     "value": 0.0238125,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-082",
+     "note": ""
+    },
+    {
+     "parameter": "line_pressure_ratio_at_equal_pedal_force",
+     "as_published": null,
+     "value": 0.871,
+     "unit": "none",
+     "evidence": "engineering_assumption",
+     "derived_from": "(7/8 in / 15/16 in)^2 against the 7/8 in standard cylinder",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "At equal pedal force the line pressure falls with the bore area, the pedal travel falls by the same ratio, and the pedal feels harder. The tyres still set the limit.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "bench bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Sport calipers",
+      "why": "the larger bore belongs to the larger brakes",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.max_line_pressure",
+     "change": "multiply by (old bore/new bore)^2 at equal pedal force"
+    }
+   ],
+   "sources": [
+    "S-D-082",
+    "S-D-079"
+   ],
+   "confidence": "low",
+   "confidence_reason": "one catalogue line, excerpt",
+   "gaps": [
+    "ABS or non-ABS",
+    "price"
+   ]
+  },
+  {
+   "id": "BRK-045",
+   "name": "Flyin' Miata R-package lip duct kit (NA)",
+   "category": "D",
+   "topic": "brake_ducts",
+   "generations": [
+    "NA"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "cars with an R-package style lip",
+    "source": "S-D-015"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "NA front lip brake duct kit",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "hose_size",
+     "as_published": "2.5",
+     "value": "2.5 or 3.0 in outlets",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-015",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "69.99",
+     "value": "69.99 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-015",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "No change in peak torque. Meant to feed cooling air to the front discs once hose and backing plates are added. No flow or temperature figure is published, so the effect is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "inlets only",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "R-package style front lip",
+      "why": "the ducts attach to its openings",
+      "basis": "source",
+      "source": "S-D-015"
+     },
+     {
+      "what": "Hose and backing plates",
+      "why": "not in the kit",
+      "basis": "source",
+      "source": "S-D-015"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:brakes.cooling_airflow",
+     "change": "raises the convection term; no flow figure published"
+    }
+   ],
+   "sources": [
+    "S-D-015"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "maker page read; it gives sizes and price but no performance figure",
+   "gaps": [
+    "air flow",
+    "temperature effect",
+    "drag"
+   ]
+  },
+  {
+   "id": "BRK-046",
+   "name": "Flyin' Miata fog light duct inlets (NB 2001-05)",
+   "category": "D",
+   "topic": "brake_ducts",
+   "generations": [
+    "NB"
+   ],
+   "engines": [
+    "NB-1.6",
+    "NB-1.8-VVT",
+    "NB-1.8-T"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "2001-05 cars with the stock front bumper, Mazdaspeed included; not the 1998-2000 car",
+    "source": "S-D-016"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "2.5 in brake duct inlet kit",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "49.99",
+     "value": "49.99 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-016",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "No change in peak torque. Meant to feed cooling air to the front discs once hose and backing plates are added. No flow or temperature figure is published, and another maker says its test of 2 and 2.5 in ducts with a long hose did not flow enough to matter.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "replaces the fog lights",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Hose and backing plates",
+      "why": "not in the kit",
+      "basis": "source",
+      "source": "S-D-016"
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "949 Racing says its testing showed 2 and 2.5 in ducts did not flow enough to matter"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:brakes.cooling_airflow",
+     "change": "raises the convection term; no flow figure published"
+    }
+   ],
+   "sources": [
+    "S-D-016",
+    "S-D-090"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "maker page read; it gives fitment and price but no performance figure",
+   "gaps": [
+    "air flow",
+    "temperature effect"
+   ]
+  },
+  {
+   "id": "BRK-047",
+   "name": "Singular Motorsports 3 in duct package (NA/NB)",
+   "category": "D",
+   "topic": "brake_ducts",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "1990-2005, 14 in wheels and up",
+    "source": "S-D-089"
+   },
+   "manufacturer": "Singular Motorsports",
+   "product": "3 in brake duct package",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price",
+     "as_published": "$549.00 AUD",
+     "value": "$549.00 AUD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-089",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "No change in peak torque. Meant to blow air on the front discs through a 3 in hose. No flow or temperature figure is published, so the effect is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "backing plates and 3 in hose",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [
+     {
+      "what": "Modified undertray with 9 in wheels",
+      "why": "hose clearance",
+      "basis": "source",
+      "source": "S-D-089"
+     }
+    ],
+    "optional": []
+   },
+   "interactions": [
+    "The ABS sensor wire can foul the plate"
+   ],
+   "physics": [
+    {
+     "parameter": "NEW:brakes.cooling_airflow",
+     "change": "raises the convection term; no flow figure published"
+    }
+   ],
+   "sources": [
+    "S-D-089",
+    "S-D-090"
+   ],
+   "confidence": "low",
+   "confidence_reason": "two sellers, only seen in search results",
+   "gaps": [
+    "air flow",
+    "temperature effect",
+    "UK price"
+   ]
+  },
+  {
+   "id": "BRK-048",
+   "name": "AWR Racing 2.5 in duct kit (NC)",
+   "category": "D",
+   "topic": "brake_ducts",
+   "generations": [
+    "NC"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "NC; plate size depends on the disc",
+    "source": "S-D-050"
+   },
+   "manufacturer": "AWR Racing",
+   "product": "MX5 NC front brake cooling duct kit",
+   "part_number": "916-415 (dealer number)",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "hose_diameter",
+     "as_published": "2.5 inch",
+     "value": 0.0635,
+     "unit": "m",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-050",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "$464.99",
+     "value": 464.99,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-050",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "No change in peak torque. Meant to blow air on the front discs through a 2.5 in hose. No flow or temperature figure is published, so the effect is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "plates on the spindle, hose, inlet",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:brakes.cooling_airflow",
+     "change": "raises the convection term; no flow figure published"
+    }
+   ],
+   "sources": [
+    "S-D-050"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "retailer page read",
+   "gaps": [
+    "air flow",
+    "temperature effect",
+    "UK price"
+   ]
+  },
+  {
+   "id": "BRK-049",
+   "name": "Flyin' Miata undercar scoops (ND)",
+   "category": "D",
+   "topic": "brake_ducts",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "all ND",
+    "source": "S-D-014"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "Brake duct scoop kit ND",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "125.00",
+     "value": "125.00 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-014",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "No change in peak torque. Meant to turn undercar air onto the brakes. The only figure is one customer's report of 120 °F lower temperature on the side with the scoop; how it was measured is not stated.",
+    "values": [
+     {
+      "parameter": "temperature_reduction",
+      "as_published": "120F",
+      "value": 66.66666666666667,
+      "unit": "K_diff",
+      "evidence": "owner_report",
+      "source": "S-D-014",
+      "note": "one customer, one side fitted"
+     }
+    ],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "low",
+    "requirements": "bolt-on, reversible",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:brakes.cooling_airflow",
+     "change": "raises the convection term; no flow figure published"
+    }
+   ],
+   "sources": [
+    "S-D-014"
+   ],
+   "confidence": "high",
+   "confidence_reason": "maker page read; the temperature figure is one customer report",
+   "gaps": [
+    "air flow",
+    "where and how the temperature was measured",
+    "drag"
+   ]
+  },
+  {
+   "id": "BRK-050",
+   "name": "Verus Engineering full brake cooling kit (ND)",
+   "category": "D",
+   "topic": "brake_ducts",
+   "generations": [
+    "ND"
+   ],
+   "engines": [
+    "ND-2.0-160",
+    "ND-2.0-184"
+   ],
+   "compatibility": {
+    "basis": "retailer_stated",
+    "notes": "2016-2023, US listing. unconfirmed: ND-1.5 (smaller disc; not mentioned)",
+    "source": "S-D-088"
+   },
+   "manufacturer": "Verus Engineering",
+   "product": "Full Brake Cooling Kit",
+   "part_number": "A0114A",
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "price_usd",
+     "as_published": "$599.95",
+     "value": 599.95,
+     "unit": "USD",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-088",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "No change in peak torque. Meant to blow air on the front discs. The maker ran a test with one side fitted, but its results are only in an image, so the size of the effect is unknown.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "ducts, hose and backing plates",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "NEW:brakes.cooling_airflow",
+     "change": "raises the convection term; no flow figure published"
+    }
+   ],
+   "sources": [
+    "S-D-087",
+    "S-D-088"
+   ],
+   "confidence": "low",
+   "confidence_reason": "maker and shop pages only seen in search results; the test table is an image",
+   "gaps": [
+    "temperature results",
+    "air flow"
+   ]
+  },
+  {
+   "id": "BRK-051",
+   "name": "Flyin' Miata adjustable proportioning kit (NA/NB)",
+   "category": "D",
+   "topic": "brake_bias",
+   "generations": [
+    "NA",
+    "NB"
+   ],
+   "engines": [
+    "all"
+   ],
+   "compatibility": {
+    "basis": "manufacturer_stated",
+    "notes": "not for cars with both Sport brakes and ABS",
+    "source": "S-D-013"
+   },
+   "manufacturer": "Flyin' Miata",
+   "product": "Complete adjustable brake proportioning kit (Wilwood valve)",
+   "part_number": "valve 260-8419 (Wilwood, not confirmed by the page)",
+   "stock_spec": [
+    {
+     "parameter": "stock_valve",
+     "as_published": "around 2.5:1 (~ 40% slope)",
+     "value": "1994-97: slope about 40 % above the knee",
+     "unit": "text",
+     "evidence": "owner_report",
+     "source": "S-D-085",
+     "note": ""
+    },
+    {
+     "parameter": "stock_valve_2002",
+     "as_published": "about 2.1:1 (~ 45% slope)",
+     "value": "2002 without ABS: slope about 45 % above the knee",
+     "unit": "text",
+     "evidence": "owner_report",
+     "source": "S-D-085",
+     "note": ""
+    }
+   ],
+   "modified_spec": [
+    {
+     "parameter": "rear_pressure_range",
+     "as_published": "43% to 100% of the front pressure",
+     "value": "43% to 100% of the front pressure",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-013",
+     "note": ""
+    },
+    {
+     "parameter": "price_usd",
+     "as_published": "74.99",
+     "value": "74.99 USD",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-013",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Raises the rear share until the rear is just short of locking first. Shorter stops only if the stock valve held the rear far below its grip.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "medium",
+    "requirements": "no flaring needed, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Fresh fluid and a full bleed",
+      "why": "the hydraulic circuit is opened",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [
+     {
+      "what": "Set it on a safe surface, front locking first",
+      "why": "rear lock-up first is unstable",
+      "basis": "source",
+      "source": "S-D-013"
+     }
+    ],
+    "optional": [
+     {
+      "what": "Stickier tyres",
+      "why": "more load transfer changes the ideal split",
+      "basis": "engineering",
+      "source": null
+     }
+    ]
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.brake_bias_front_fraction",
+     "change": "adjustable setup value; only after the rear pressure path is modelled"
+    },
+    {
+     "parameter": "brakes.brake_torque_hardware_rear_per_wheel",
+     "change": "recompute from the piston area, effective radius and pad friction ratios (PHYSICS_MODEL 7.13)"
+    },
+    {
+     "parameter": "brakes.max_line_pressure",
+     "change": "multiply by (old bore/new bore)^2 at equal pedal force"
+    }
+   ],
+   "sources": [
+    "S-D-013",
+    "S-D-084",
+    "S-D-085",
+    "S-D-086"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "maker page read, with the pressure range; the stock valve slopes come from a forum quote",
+   "gaps": [
+    "knee pressures of the stock valves (table is an image)",
+    "UK price"
+   ]
+  },
+  {
+   "id": "BRK-052",
+   "name": "Bosch Motorsport ABS M5 Clubsport",
+   "category": "D",
+   "topic": "abs_modifications",
+   "generations": [
+    "NA",
+    "NB",
+    "NC",
+    "ND"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "unknown",
+    "notes": "universal kit; no MX-5 installation found. unconfirmed: every generation and engine",
+    "source": null
+   },
+   "manufacturer": "Bosch Motorsport",
+   "product": "ABS M5 Kit Clubsport",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "scope",
+     "as_published": "front-, rear- or 4-wheel drive vehicles",
+     "value": "front-, rear- or 4-wheel drive vehicles",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-091",
+     "note": ""
+    },
+    {
+     "parameter": "price_gbp",
+     "as_published": "GBP 6,188.07",
+     "value": "6188.07 GBP, export price of an Australian dealer, before import VAT",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-092",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Holds each wheel near its peak slip. The driver can brake at full pressure without a long lock-up; the peak grip itself does not rise.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "specialist",
+    "requirements": "hydraulics, wheel sensors, wiring, calibration",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Wheel speed sensors and calibration to the car",
+      "why": "the unit cannot work without them",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [
+    "Replaces the stock ABS and EBD"
+   ],
+   "physics": [
+    {
+     "parameter": "brakes.abs_enabled",
+     "change": "switch on or off"
+    },
+    {
+     "parameter": "brakes.abs_target_slip_fraction",
+     "change": "unknown calibration"
+    },
+    {
+     "parameter": "brakes.ebd_enabled",
+     "change": "EBD goes with the ABS unit"
+    }
+   ],
+   "sources": [
+    "S-D-091",
+    "S-D-092"
+   ],
+   "confidence": "low",
+   "confidence_reason": "maker and dealer pages only seen in search results; no MX-5 fitment found",
+   "gaps": [
+    "MX-5 fitment",
+    "calibration",
+    "weight"
+   ]
+  },
+  {
+   "id": "BRK-053",
+   "name": "Factory ABS retrofit by subframe swap (NA)",
+   "category": "D",
+   "topic": "abs_modifications",
+   "generations": [
+    "NA"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "older owners guide; donor details not seen. unconfirmed: which engines",
+    "source": "S-D-093"
+   },
+   "manufacturer": "Mazda (OEM parts)",
+   "product": "NA ABS system from a donor car",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "method",
+     "as_published": "swap both front and rear subframes",
+     "value": "swap both front and rear subframes",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-093",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Adds wheel lock control to a car that had none.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "specialist",
+    "requirements": "both subframes, unit, wiring, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "Complete donor car parts (unit, sensors, rings, wiring)",
+      "why": "the system is not modular",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": []
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.abs_enabled",
+     "change": "switch on or off"
+    },
+    {
+     "parameter": "brakes.abs_target_slip_fraction",
+     "change": "unknown calibration"
+    }
+   ],
+   "sources": [
+    "S-D-093"
+   ],
+   "confidence": "low",
+   "confidence_reason": "one owners site, excerpt",
+   "gaps": [
+    "parts list",
+    "donor years",
+    "cost",
+    "mass of the ABS unit"
+   ]
+  },
+  {
+   "id": "BRK-054",
+   "name": "ABS removal (NB)",
+   "category": "D",
+   "topic": "abs_modifications",
+   "generations": [
+    "NB"
+   ],
+   "engines": [],
+   "compatibility": {
+    "basis": "owner_report",
+    "notes": "race car thread. unconfirmed: which engines and years",
+    "source": "S-D-094"
+   },
+   "manufacturer": "Mazda (OEM parts)",
+   "product": "non-ABS lines and valve",
+   "part_number": null,
+   "stock_spec": [],
+   "modified_spec": [
+    {
+     "parameter": "note",
+     "as_published": "the swap is pretty straightforward",
+     "value": "the swap is pretty straightforward",
+     "unit": "text",
+     "evidence": "manufacturer_claim",
+     "source": "S-D-094",
+     "note": ""
+    }
+   ],
+   "performance_effect": {
+    "text": "Saves a little mass and gives the driver direct control. Wheels can lock.",
+    "values": [],
+    "curves": []
+   },
+   "mass_change": null,
+   "cost_gbp": null,
+   "installation": {
+    "complexity": "high",
+    "requirements": "lines, valve, bracket, bleed",
+    "source": null
+   },
+   "dependencies": {
+    "mandatory": [
+     {
+      "what": "A proportioning valve",
+      "why": "2001-05 ABS cars set the rear pressure electronically, so without the unit nothing limits the rear",
+      "basis": "engineering",
+      "source": null
+     }
+    ],
+    "recommended": [],
+    "optional": [
+     {
+      "what": "Adjustable valve",
+      "why": "lets the balance be set",
+      "basis": "engineering",
+      "source": null
+     }
+    ]
+   },
+   "interactions": [],
+   "physics": [
+    {
+     "parameter": "brakes.abs_enabled",
+     "change": "switch on or off"
+    },
+    {
+     "parameter": "brakes.ebd_enabled",
+     "change": "EBD goes with the ABS unit"
+    },
+    {
+     "parameter": "brakes.brake_bias_front_fraction",
+     "change": "adjustable setup value; only after the rear pressure path is modelled"
+    }
+   ],
+   "sources": [
+    "S-D-094",
+    "S-D-004"
+   ],
+   "confidence": "medium",
+   "confidence_reason": "one thread (search result) and one maker page (read) on the electronic distribution; no physical figure",
+   "gaps": [
+    "mass saved",
+    "parts list"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,74 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.cybul_roll_bar",
+  "name": "Roll bar (Cybul, soft top)",
+  "description": "Bolt-in steel hoop behind the seats in place of the two factory hoops.",
+  "category": "chassis",
+  "slot": "roll_bar",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [
+    "chassis.roof_rf"
+  ],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [
+    {
+      "name": "roll bar (cybul, soft top), net",
+      "mass": 12.05,
+      "mass_unit": "kg",
+      "mass_class": "sprung",
+      "corner": null,
+      "position": null,
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "UNKNOWN",
+      "range": [
+        12.05,
+        18.85
+      ],
+      "ref": "RR-211",
+      "notes": "18.85 kg minus about 15 lb of factory hoops."
+    }
+  ],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 922.8,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-211"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Safety for track days. Adds about 12 kg.",
+    "affects": [
+      "MassKg",
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "mass": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "The simulator's body is rigid, so any stiffness it adds has no effect. Weight from excerpts, less the factory hoops.",
+  "metadata": {
+    "research_id": "CHS-046"
+  }
+}

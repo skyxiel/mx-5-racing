@@ -3,6 +3,45 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 
+
+## 2026-12-27: overhaul stage 1 (documents and housekeeping, no game code changed)
+Run in the cloud container, Linux, software rendering.
+- Physics tests: 408 run, 406 pass, 2 known failures: T-NUM-11 (KL-020), T-NUM-9 slow full lock (KL-022).
+- Game self-test: 135 PASS, 0 failures. Input layer: 107 checks, 0 failed.
+- Menu and driving screenshots taken without script errors.
+- **Not tested:** the launcher (one line of on-screen wording changed; needs Windows), a real wheel or pad, the owner's graphics card.
+
+## 2026-12-27: car looks, lowering, body parts, live car in the Mods screen (ADR-042)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` | **408 tests: 406 pass, 2 FAIL** (known: T-NUM-11 KL-020, T-NUM-9 slow full lock KL-022) |
+| Godot `-- --selftest` | 135 PASS, 0 failures (new: looks follow the build; drawn wheels match the simulated ones on a lowered car) |
+| `tests/godot/test_input_layer.gd` | 107 checks, 0 failed |
+| Menu screenshots, `car_preview.tscn -- --looks --out=DIR`, one still on track | looked at |
+
+- **Not tested:** by a person, frame rate on the owner's PC (the 3D view adds work to the Mods screen), turning the car with the mouse. The car cannot be turned with a pad yet.
+
+## 2026-12-27: Mods screen and new menus (ADR-041)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` | **396 tests: 394 pass, 2 FAIL** (known: T-NUM-11 KL-020, T-NUM-9 slow full lock KL-022) |
+| Godot `-- --selftest` | 128 PASS, 0 failures (9 new checks for the Mods screen) |
+| `tests/godot/test_input_layer.gd` | 107 checks, 0 failed |
+| Screenshots of every menu (`-- --ui-shots=DIR`; `--mods-shots=DIR` for menus only) | looked at |
+
+- Test drive, road car, 0-100 km/h: standard 6.55 s; Fast road build with the turbo 6.63 s. Its 7000 rpm limit and wheelspin cost more than the extra torque gives; the quarter mile is quicker (14.40 against 14.65 s, 170 against 156 km/h).
+- **Not tested:** by a person, on a real wheel or pad, and on the owner's PC.
+
+## 2026-12-26: first ND parts from the research, turbo corrected (ADR-040)
+| Command | Result |
+|---|---|
+| `dotnet test tests/Mx5.Sim.Tests` | **389 tests: 387 pass, 2 FAIL** (known: T-NUM-11 KL-020, T-NUM-9 slow full lock KL-022) |
+| Godot `-- --selftest` | 119 PASS, 0 failures |
+
+- Turbo, Cup car, 0-100 km/h with the simple driver: 6.38 s (stock 7.70 s; 5.70 s with the wrong figures before).
+- **Not tested:** the new parts driven by a person, and the garage screen looked at with the new entries.
+
+
 ## 2026-12-25: everything combined (stage 3 handling + ADR-039 parts + reverse trail fix KL-059)
 | Command | Result |
 |---|---|

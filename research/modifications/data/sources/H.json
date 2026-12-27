@@ -1,0 +1,1402 @@
+{
+ "sources": [
+  {
+   "id": "S-H-001",
+   "title": "Flyin' Miata crossflow radiator",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-crossflow-radiator",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 499.00",
+    "in our extensive testing (read more about it here), not only did we find that generic upright aluminum radiators weren't much better than stock, we also found that dense tube and fin counts, as well as narrow fin widths, cooled best",
+    "the thicker core just means more resistance to air flowing through the core",
+    "We also designed the radiator to fit all 1990-05 Miatas",
+    "new upper mounts (with stock lower mounts) are required on an NB",
+    "36mm",
+    "If you choose to retain the stock fans, you'll need to make modifications to their shrouding"
+   ]
+  },
+  {
+   "id": "S-H-002",
+   "title": "NB stock replacement style radiator",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nb-stock-replacement-style-radiator",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Like the factory unit, it has plastic end tanks so it will last roughly a decade.",
+    "Once the tanks start to discolor and turn green, it's a good idea to replace your stock or any other factory radiator before the tanks crack"
+   ]
+  },
+  {
+   "id": "S-H-003",
+   "title": "NC Flyin' Miata race radiator",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nc-flyin-miata-race-radiator",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 539.00",
+    "The 32mm high-efficiency core is approximately twice as thick as stock",
+    "Does not include provisions for cooling automatic transmission fluid"
+   ]
+  },
+  {
+   "id": "S-H-004",
+   "title": "Single pass aluminum race radiator for ND",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/triple-pass-nd-radiator",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 549.00",
+    "Based on actual track testing, this single pass design outperforms the triple pass design often seen on ND aftermarket radiators.",
+    "where our turbo ND car ran cool despite running every session of a two-day weekend"
+   ]
+  },
+  {
+   "id": "S-H-005",
+   "title": "ND FM oil cooler kit",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nd-fm-complete-oil-cooler-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 679.00",
+    "The ND's oil can get a little hot under hard use, especially when combined with forced induction. The car doesn't even know about it, because it doesn't have an oil temperature sensor.",
+    "it incorporates a thermostat to minimize warm-up time",
+    "2019+ cars require the use of an additional installation kit (04-37249, shown below) and the removal of the stock cooler",
+    "you will need a heat exchanger relocation kit"
+   ]
+  },
+  {
+   "id": "S-H-006",
+   "title": "FM oil cooler additional parts kit for 2019+ (ND2)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/parts-to-install-fm-oil-cooler-on-nd2",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "the factory part is not a cooler, really, it's most effective at getting the oil up to temperature as quickly as possible"
+   ]
+  },
+  {
+   "id": "S-H-007",
+   "title": "NA8 FM complete oil cooler kit",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/na8-fm-complete-oil-cooler-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 529.00",
+    "The lines are braided stainless steel with AN-8 fittings on the end",
+    "An oil thermostat is used to make sure the engine comes up to temperature quickly.",
+    "The cooler is mounted to the steering rack."
+   ]
+  },
+  {
+   "id": "S-H-008",
+   "title": "NB FM complete oil cooler kit",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nb-fm-complete-oil-cooler-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 529.00",
+    "An oil thermostat is used to make sure the engine comes up to temperature quickly.",
+    "The cooler is mounted to the steering rack."
+   ]
+  },
+  {
+   "id": "S-H-009",
+   "title": "Stage 1 airflow kit for upright radiator (1990-93)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/na6-stage-1-flyin-miata-airflow-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 439.00",
+    "Our Stage 1 kit pulls about 1200 CFM at 0.5 inH2O of pressure",
+    "Most fans are rated for their flow at 0 pressure and their performance drops off rapidly as they have to work harder.",
+    "We also added some flaps that allow air to bypass the shroud at high speed without affecting the draw of the fans.",
+    "For non-crossflow radiators only."
+   ]
+  },
+  {
+   "id": "S-H-010",
+   "title": "Stage 1 airflow kit for upright radiator (1999-05)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/nb-stage-1-flyin-miata-airflow-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 419.00",
+    "Our Stage 1 kit pulls about 1200 CFM at 0.5 inH2O of pressure",
+    "Most fans are rated for their flow at 0 pressure and their performance drops off rapidly as they have to work harder.",
+    "We also added some flaps that allow air to bypass the shroud at high speed without affecting the draw of the fans.",
+    "For non-crossflow radiators only.",
+    "Yes, it will fit the Mazdaspeed Miata."
+   ]
+  },
+  {
+   "id": "S-H-011",
+   "title": "Stage 1 airflow kit (NC)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/stage-1-fm-airflow-kit-nc",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 439.00",
+    "In our testing, this setup showed a 45% increase in airflow over the stock fan under similar conditions.",
+    "a close shroud will restrict airflow even when the fan isn't running",
+    "We also added bypass flaps to ensure the shroud never restricts airflow in high airspeed situations"
+   ]
+  },
+  {
+   "id": "S-H-012",
+   "title": "Stage 2 brushless airflow kit (NC)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/stage-2-flyin-miata-airflow-kit-for-nc",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 979.00",
+    "with an 82% increase over stock airflow",
+    "This means less noise, less load on the alternator and no fan cycling.",
+    "We also added bypass flaps to ensure the shroud never restricts airflow in high airspeed situations"
+   ]
+  },
+  {
+   "id": "S-H-013",
+   "title": "FM coolant reroute kit",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/flyin-miata-coolant-reroute",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 379.00",
+    "This means that a large portion of the coolant never goes through the back half of the engine, leading to poor overall heat transfer and problems with the #4 cylinder running hot.",
+    "Our flow area is 8% better than stock",
+    "Even the thermostat is an off-the-shelf 195°F unit",
+    "can cause check engine lights in some cars",
+    "a water-cooled turbocharger will increase the temperature of the coolant flowing through it by as much as the rest of the engine put together",
+    "they're going to be out of stock for a while as we wait for the new parts to arrive"
+   ]
+  },
+  {
+   "id": "S-H-014",
+   "title": "Thermostat with gasket, 180 degree",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/thermostat-with-gasket-180-degree",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta og:price:amount] 14.99",
+    "A replacement thermostat that opens at 180 degrees F.",
+    "Fits all NA and NB engines."
+   ]
+  },
+  {
+   "id": "S-H-015",
+   "title": "FM reroute thermostat with gasket",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/09-462xx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Choose between a standard 195° thermostat to replace a failed unit (stock Mazda temp)"
+   ]
+  },
+  {
+   "id": "S-H-016",
+   "title": "Mishimoto Oil Cooler Kit Mazda MX-5 16-18",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-oil-cooler-kit-mazda-mx-5-16-18",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Thermostatic / Silver Cooler - £617.76",
+    "Regular price£637.20",
+    "the new 2016 Miata was not equipped with a stock oil cooler",
+    "Mishimoto engineers saw consistent temperature decreases of up to 57 F (29.5 C) using our non-thermostatic sandwich plate.",
+    "TechSpec Rows: 19",
+    "TechSpec Core Length (in): 11",
+    "TechSpec Core Height (in): 5.43",
+    "TechSpec Core Thickness (in): 1.97",
+    "TechSpec Applications: 2016-2018 Mazda Miata",
+    "Sale price£573.48"
+   ]
+  },
+  {
+   "id": "S-H-017",
+   "title": "Mishimoto Oil Cooler Kit Mazda MX-5 ND2 19+",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-oil-cooler-kit-mazda-mx-5-nd2-19",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£848.19",
+    "Another addition to the ND2 was a liquid-to-liquid oil cooler/warmer.",
+    "19-row stacked-plate oil cooler drops temperatures by up to 57F (29.5C)",
+    "Increases oil capacity by 0.75 qt for improved cooling capacity",
+    "Available thermostatic option recommended for daily-driven vehicles",
+    "Eliminates factory liquid-to-liquid oil cooler for improved efficiency",
+    "TechSpec Core Length (in): 11",
+    "TechSpec Core Height (in): 5.43",
+    "TechSpec Core Thickness (in): 1.97",
+    "Sale price£763.37",
+    "Non-Thermostatic / Silver Cooler - £710.88"
+   ]
+  },
+  {
+   "id": "S-H-018",
+   "title": "Mishimoto Thermostatic Oil Cooler Kit Mazda MX-5 99-05",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-thermostatic-oil-cooler-kit-mazda-mx-5-99-05",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£459.60",
+    "this Miata oil cooler kit dropped oil temperatures 10 F (5.6 C) when tested on a 65 mph highway cruise",
+    "NB Miatas come with a stock liquid-to-liquid oil cooler",
+    "TechSpec Rows: 10",
+    "TechSpec Core Length (in): 11",
+    "TechSpec Core Height (in): 2.76",
+    "TechSpec Core Thickness (in): 1.97",
+    "TechSpec Engine Codes: 1.8L BP",
+    "The installation of this kit requires cutting the plastic undertray.",
+    "Sale price£413.64"
+   ]
+  },
+  {
+   "id": "S-H-019",
+   "title": "Tegiwa Setrab/Mocal Oil Cooler Kit Mazda",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/tegiwa-setrab-oil-cooler-kit-mazda",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Coolers are either Setrab or Mocal (depending on stock) and sandwich plates are manufactured by Mocal",
+    "19 / Thermostatic - £261.95",
+    "Choose from 13, 16, 19 and a 25 row kit.",
+    "The kit is a universal fitment"
+   ]
+  },
+  {
+   "id": "S-H-020",
+   "title": "Mishimoto Baffled Oil Catch Can Mazda MX-5 ND 16+",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-baffled-oil-catch-can-mazda-mx-5-nd-16",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£249.60",
+    "Single can mounts in-line with the PCV system to separate oil particles using 50 micron bronze filter",
+    "Helps reduce carbon build-up on the intake valves",
+    "Sale price£224.64"
+   ]
+  },
+  {
+   "id": "S-H-021",
+   "title": "Radium Engineering Catch Can Kit Fluid Lock Mazda MX-5 90-05",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/radium-engineering-catch-can-kit-fluid-lock-mazda-mx-5-90-05",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£290.72",
+    "Radium Engineering catch can kits are compatible with 1990-2005 Mazda MX-5 Miata with both the 1.6L and 1.8L engines.",
+    "the factory air intake box cannot be used with these kits",
+    "Sale price£261.65"
+   ]
+  },
+  {
+   "id": "S-H-022",
+   "title": "Koyo Racing Aluminium Alloy Radiator MX-5 NA",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/koyo-racing-aluminium-alloy-radiator-mazda-mx-5-na-roadster-89",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£372.31",
+    "36mm - £335.08",
+    "53mm - £398.57",
+    "Core Thickness | 36mm (2-row)",
+    "Core Thickness | 53mm (2-row)",
+    "guarantees up to 50% better cooling efficiency than stock"
+   ]
+  },
+  {
+   "id": "S-H-023",
+   "title": "Koyo Racing Aluminium Alloy Radiator MX-5 NC",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/koyo-racing-aluminium-alloy-radiator-mazda-mx-5-nc-roadster-05",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£405.70",
+    "Core Thickness | 36mm (2-row)",
+    "guarantees up to 50% better cooling efficiency than stock",
+    "Sale price£365.13",
+    "8mm Overflow Pipe - £358.94"
+   ]
+  },
+  {
+   "id": "S-H-024",
+   "title": "Koyo Racing Aluminium Alloy Radiator MX-5 ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/koyo-racing-aluminium-alloy-radiator-mazda-mx-5-nd-roadster-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£433.88",
+    "Core Thickness | 25mm (1-row)",
+    "Core Thickness | 36mm (2-row)",
+    "Core Thickness | 48mm (2-row)",
+    "48mm - £450.87",
+    "guarantees up to 50% better cooling efficiency than stock",
+    "25mm - £390.49",
+    "36mm w OC - £421.11"
+   ]
+  },
+  {
+   "id": "S-H-025",
+   "title": "Mishimoto Performance Aluminum Radiator MX-5 Manual 99-05",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-performance-aluminum-radiator-mazda-mx-5-manual-99-05",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£271.20",
+    "Features a two-row, 2.05-in thick, efficient brazed aluminum core",
+    "With up to 30-percent greater cooling efficiency than standard radiators",
+    "TechSpec Fluid Capacity (gal): 1.79",
+    "TechSpec Core Length (in): 12.8",
+    "TechSpec Core Height (in): 22.17",
+    "Sale price£244.08"
+   ]
+  },
+  {
+   "id": "S-H-026",
+   "title": "Mishimoto Performance Aluminum Radiator NC MX-5 Manual 06-15",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-performance-aluminum-radiator-mazda-nc-mx-5-manual-06-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£361.20",
+    "TechSpec Core Thickness (in): 1.33 (34mm)",
+    "TechSpec Core Length (in): 21.73",
+    "TechSpec Core Height (in): 16.76",
+    "TechSpec Fluid Capacity (gal): 0.675",
+    "114-percent increase in core volume",
+    "112-percent increase in core thickness",
+    "Sale price£325.08"
+   ]
+  },
+  {
+   "id": "S-H-027",
+   "title": "CSF Alloy Aluminium Radiator 2015+ ND",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/csf-alloy-aluminium-radiator-2015-mazda-miata-mx5-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£564.00",
+    "CSFSKU: CSF-7074",
+    "2015+ Mazda Miata (ND)",
+    "Sale price£507.60"
+   ]
+  },
+  {
+   "id": "S-H-028",
+   "title": "Mishimoto Performance Aluminum Fan Shroud Kit MX-5 90-97",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-performance-aluminum-fan-shroud-kit-mazda-mx-5-90-97",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£212.40",
+    "TechSpec CFM (Each Fan): 1150",
+    "Fits both stock and Mishimoto 1990-1997 Mazda Miata Radiator",
+    "Sale price£191.16",
+    "Black - £293.27",
+    "Gold - £289.51"
+   ]
+  },
+  {
+   "id": "S-H-029",
+   "title": "Mishimoto Performance Aluminum Fan Shroud Kit MX-5 99-05",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-performance-aluminum-fan-shroud-kit-mazda-mx-5-99-05",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£212.40",
+    "TechSpec CFM (Each Fan): 1150",
+    "Fits Mishimoto 1999-2005 Mazda Miata Radiator",
+    "Sale price£191.16",
+    "Gold - £290.42",
+    "Black - £289.29"
+   ]
+  },
+  {
+   "id": "S-H-030",
+   "title": "Mishimoto Thermostat MX-5 90-97",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-thermostat-mazda-mx-5-90-97",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£57.60",
+    "TechSpec Mishimoto Activation Temperature (F): 154.4",
+    "Fits the 1990-1997 Mazda Miata",
+    "Sale price£51.84"
+   ]
+  },
+  {
+   "id": "S-H-031",
+   "title": "Mishimoto Racing Thermostat MX-5 99-05",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-racing-thermostat-mazda-mx-5-99-05",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£57.60",
+    "TechSpec Mishimoto Activation Temperature (F): 177",
+    "TechSpec OEM Activation Temperature (F): 195",
+    "TechSpec Engine Codes: BP-4W I4--BP-Z3 I4",
+    "Sale price£51.84"
+   ]
+  },
+  {
+   "id": "S-H-032",
+   "title": "Mishimoto Silicone Radiator Hose Kit MX-5 90-93",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-silicone-radiator-hose-kit-mazda-mx-5-90-93",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£105.60",
+    "TechSpec Maximum Temperature Rating: 330",
+    "Max temperature of 330 F",
+    "Sale price£95.04"
+   ]
+  },
+  {
+   "id": "S-H-033",
+   "title": "Mishimoto Silicone Radiator Hose Kit MX-5 99-05",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-silicone-radiator-hose-kit-mazda-mx-5-99-05",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£122.40",
+    "TechSpec Maximum Temperature Rating: 330",
+    "Note: This hose kit will not fit MazdaSpeed models.",
+    "Max temperature of 330 F",
+    "Sale price£110.16"
+   ]
+  },
+  {
+   "id": "S-H-034",
+   "title": "Mishimoto Silicone Radiator Hose Kit MX-5 06-15",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-silicone-radiator-hose-kit-mazda-mx-5-06-15",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£248.96",
+    "TechSpec Maximum Temperature Rating: 330",
+    "TechSpec Purchase Includes: (5) Silicone Hoses--(10) Worm-Gear Clamps",
+    "Sale price£224.06",
+    "Blue - £194.00",
+    "Red - £196.55"
+   ]
+  },
+  {
+   "id": "S-H-035",
+   "title": "Mishimoto Silicone Coolant Hose Kit MX-5 16+",
+   "publisher": "Tegiwa",
+   "type": 6,
+   "url": "https://www.tegiwa.com/products/mishimoto-silicone-coolant-hose-kit-mazda-mx-5-16",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Regular price£226.75",
+    "TechSpec Maximum Temperature Rating: 330",
+    "TechSpec Purchase Includes: (3) Silicone Hoses--(6) Worm Gear Clamps",
+    "Sale price£204.08",
+    "Blue - £162.00"
+   ]
+  },
+  {
+   "id": "S-H-036",
+   "title": "TDR Aluminum Race Radiator for 90-05 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 2,
+   "url": "https://trackdogracing.com/rad_tdr.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The Track Dog Racing radiator's highly efficient 40mm thick core greatly increases the cooling capacity over the stock Miata radiator.",
+    "Works with factory cooling fans",
+    "Better Heat Transfer - 14 cooling fins per sq. in."
+   ]
+  },
+  {
+   "id": "S-H-037",
+   "title": "TDR Engine Oil Cooler Kit for 94-05 Miata 1.8L",
+   "publisher": "Track Dog Racing",
+   "type": 2,
+   "url": "https://trackdogracing.com/oil-cooler.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "It is common to see around 25°F lower temperatures in the engine oil which in turn will lower the water temperatures as well.",
+    "Price: $399.00",
+    "This kit is not compatible with fog lights.",
+    "On long backroads or up canyon roads I was getting up to 280 degree oil temps extremely quickly on 80 degree days.",
+    "with the oil temps only getting up to 225 degrees max",
+    "we recommend installing an inline oil thermostat"
+   ]
+  },
+  {
+   "id": "S-H-038",
+   "title": "SuperMiata QMAX Coolant Reroute Kit",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/Qmax-routekit.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Price: $325.00",
+    "This meant moving the coolant exit to the front, the same end of the head as the inlet.",
+    "Mazda changed the head gasket design for these years to restrict flow to the #1 cylinder.",
+    "we have not seen any adverse effects from using this kit on any of the 01-05 cars",
+    "Just this one modification will significantly reduce coolant temps."
+   ]
+  },
+  {
+   "id": "S-H-039",
+   "title": "Coolant Reroute Kit | I.L. Motorsport",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/910-640-coolant-reroute-kit-by-i-l-motorsports",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "[meta product:price:amount] 278",
+    "1990-1993 Mazda MX-5 Miata (NA) - 1.6L",
+    "leaves the rear cylinders running hotter"
+   ]
+  },
+  {
+   "id": "S-H-040",
+   "title": "Oil Cooler by Mishimoto (ND)",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/910-865-mcc-cp-oil-cooler-by-mishimoto",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "A 19-row cooler mounts in front of the radiator",
+    "Increases oil capacity by 0.75 quart"
+   ]
+  },
+  {
+   "id": "S-H-041",
+   "title": "NA/NB cooling system performance",
+   "publisher": "949 Racing",
+   "type": 2,
+   "url": "https://949racing.com/supermiata/tech-info/na-nb-cooling-system-performance/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "OEM manual 12mm thick, auto is 16mm",
+    "filled weight difference between a high efficiency 32mm and the bulkiest 55+mm SM style core is about 6 lbs"
+   ]
+  },
+  {
+   "id": "S-H-042",
+   "title": "CSF #8027 SuperMiata Crossflow Radiator 90-05",
+   "publisher": "CSF",
+   "type": 2,
+   "url": "https://csfrace.com/products/8027-supermiata-crossflow-radiator-90-05-na-nb-miata",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "31mm core",
+    "19.5 fins per inch",
+    "7.8 lbs"
+   ]
+  },
+  {
+   "id": "S-H-043",
+   "title": "Performance Radiator R&D, Part 1 - Stock Review",
+   "publisher": "Mishimoto",
+   "type": 2,
+   "url": "https://www.mishimoto.com/engineering/2020/08/live-on-the-limit-performance-radiator-rd-part-1-stock-review",
+   "published": "2020-08",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "the core measures 16mm"
+   ]
+  },
+  {
+   "id": "S-H-044",
+   "title": "Performance Radiator R&D, Part 3 - Production Sample",
+   "publisher": "Mishimoto",
+   "type": 2,
+   "url": "https://www.mishimoto.com/engineering/2021/04/mazda-mx-5-nc-miata-performance-aluminum-radiator-production-sample-2006-2015",
+   "published": "2021-04",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "from 16mm to 34mm, which equates to a 114% bump in core volume coupled with a 51% increase in fluid capacity"
+   ]
+  },
+  {
+   "id": "S-H-045",
+   "title": "Mazda Miata NB Oil Cooler R&D, Part 4: On-Road Testing",
+   "publisher": "Mishimoto",
+   "type": 2,
+   "url": "https://www.mishimoto.com/engineering/2015/12/mazda-miata-nb-oil-cooler-rd-part-4-on-road-testing",
+   "published": "2015-12",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Testing time frame: 180 seconds",
+    "Driving conditions: 65 mph, highway cruise",
+    "peak inlet temperature: 197°F",
+    "pressure drop of 1-2 psi",
+    "the stock heat exchanger is not providing any benefits or disadvantages"
+   ]
+  },
+  {
+   "id": "S-H-046",
+   "title": "Mazda Miata ND Oil Cooler R&D, Part 3: Initial Data Collection",
+   "publisher": "Mishimoto",
+   "type": 2,
+   "url": "https://www.mishimoto.com/engineering/2015/11/mazda-miata-nd-oil-cooler-rd-part-3-initial-data-collection",
+   "published": "2015-11",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "average temperature drop: 30°F",
+    "maximum temperature drop: 35°F"
+   ]
+  },
+  {
+   "id": "S-H-047",
+   "title": "CSF MX5 High Performance All Aluminum Radiator for MX5-ND",
+   "publisher": "Good-Win Racing",
+   "type": 6,
+   "url": "https://www.good-win-racing.com/Mazda-Performance-Part/61-2121.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "peak temps were 218 degrees with the vented hood and open grill at hot July track sessions",
+    "peak temps to 212",
+    "dropped peak temps to 208"
+   ]
+  },
+  {
+   "id": "S-H-048",
+   "title": "CSF Racing 1 row 31mm radiator MX-5 ND 7074",
+   "publisher": "Prospeed Racing",
+   "type": 6,
+   "url": "https://www.prospeedracing.com.au/products/csf-racing-1-row-31mm-ultra-high-performance-aluminium-radiator-mazda-mx-5-nd-15-7074.oembed",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "1-Row 31mm Ultra High Performance Aluminium Radiator"
+   ]
+  },
+  {
+   "id": "S-H-049",
+   "title": "ND Miata Mishimoto Oil Cooler Kit for MX5-ND",
+   "publisher": "Good-Win Racing",
+   "type": 6,
+   "url": "https://www.good-win-racing.com/Mazda-Performance-Part/61-1849.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "dropped our oil temps from 275/300 range down to 230F and less"
+   ]
+  },
+  {
+   "id": "S-H-050",
+   "title": "ND Oil Cooler (forum thread)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=778764",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "temps up to around 285F at times (they were typically in the 240-260F range)"
+   ]
+  },
+  {
+   "id": "S-H-051",
+   "title": "Goodwin Racing Oil Cooler and Thermostat Kit for MX5",
+   "publisher": "Good-Win Racing",
+   "type": 6,
+   "url": "https://www.good-win-racing.com/mazda/miata/61-1951",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "19-row stacked-plate",
+    "$519.00"
+   ]
+  },
+  {
+   "id": "S-H-052",
+   "title": "NC oil temp and pressure data during trackday (forum log)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=738594",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "115°C",
+    "54 to 84 psi"
+   ]
+  },
+  {
+   "id": "S-H-053",
+   "title": "2.0 Sport NC track car - oil cooling?",
+   "publisher": "MX-5 Owners Club forum",
+   "type": 7,
+   "url": "https://forum.mx5oc.co.uk/t/2-0-sport-nc-track-car-oil-cooling/123750",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "my oil temperatures didn't exceed 105C on track, 10-15 minute stints"
+   ]
+  },
+  {
+   "id": "S-H-054",
+   "title": "Racing Thermostat, Low-Temp, 1990-1997",
+   "publisher": "Mishimoto",
+   "type": 2,
+   "url": "https://www.mishimoto.com/mishimoto-thermostat-miata-90-97.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "lower activation temperature (154.4°F) compared to the factory thermostat (188°F)"
+   ]
+  },
+  {
+   "id": "S-H-055",
+   "title": "Miata cooling system problems",
+   "publisher": "miata.net",
+   "type": 7,
+   "url": "https://miata.net/garage/CoolingSystemProblems.html",
+   "published": "2009-07-02 (revision D)",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The \"main\" starts opening at 86.5C (188F) and can only lift 8mm (0.31\") maximum at 100C(212F)."
+   ]
+  },
+  {
+   "id": "S-H-056",
+   "title": "Racing Thermostat and Housing, MX-5 2006-2015",
+   "publisher": "Mishimoto",
+   "type": 2,
+   "url": "https://www.mishimoto.com/mazda-mx-5-racing-thermostat-2006-2015.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "154.4°F",
+    "179.6°F"
+   ]
+  },
+  {
+   "id": "S-H-057",
+   "title": "NC Racing Thermostat and Housing for MX5",
+   "publisher": "Good-Win Racing",
+   "type": 6,
+   "url": "https://www.good-win-racing.com/Mazda-Performance-Part/61-3069.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "155°F"
+   ]
+  },
+  {
+   "id": "S-H-058",
+   "title": "2008 MX-5 workshop manual, engine technical data (mirror)",
+   "publisher": "Mazda (mirror)",
+   "type": 1,
+   "url": "https://2008-mx-5-wiring-diagram-and-workshop-manual.pages.dev/src/g5w01/html/id015045800100",
+   "published": "2008 model year",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "80—84 °C {176—183 °F}",
+    "7.5 L {7.9 US qt, 6.6 Imp qt}",
+    "4.55 L",
+    "4.45 L"
+   ]
+  },
+  {
+   "id": "S-H-059",
+   "title": "2016 Mazda MX-5 Owner's Manual, specifications",
+   "publisher": "Mazda",
+   "type": 1,
+   "url": "https://www.mazdausa.com/static/manuals/2016/mx5/contents/10020100.html",
+   "published": "2016 model year",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "4.3 L (4.5 US qt, 3.8 Imp qt)",
+    "6.3 US qt",
+    "2.1 US qt",
+    "0.6 US qt"
+   ]
+  },
+  {
+   "id": "S-H-060",
+   "title": "Parts Spotlight: NA & NB Miata Oil Pan Baffle by JPM",
+   "publisher": "Mazda Motorsports",
+   "type": 1,
+   "url": "https://www.mazdamotorsports.com/2020/07/08/parts-spotlight-jpm-miata-oil-pan-baffle/",
+   "published": "2020-07-08",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "$44.00",
+    "0000-01-5311",
+    "designed for the 1.6-liter engine and will work on 1.8 engines with a little bit of trimming"
+   ]
+  },
+  {
+   "id": "S-H-061",
+   "title": "Extra baffling for the oil pan",
+   "publisher": "Miata Turbo Forum",
+   "type": 7,
+   "url": "https://www.miataturbo.net/race-prep-75/extra-baffling-oil-pan-49230/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "scary pressure drops during sustained cornering, eventually leading to a spun rod bearing"
+   ]
+  },
+  {
+   "id": "S-H-062",
+   "title": "Oil pan baffle / Oil Pressure Drop Under Braking?",
+   "publisher": "Miata Turbo Forum",
+   "type": 7,
+   "url": "https://www.miataturbo.net/engine-performance-56/oil-pressure-drop-under-braking-61320/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "pretty much every Miata I've driven does it on track - the pressure drops to around 20psi under braking"
+   ]
+  },
+  {
+   "id": "S-H-063",
+   "title": "MX-5 Oil Pan Baffle Maruha Racing",
+   "publisher": "I.L. Motorsport",
+   "type": 6,
+   "url": "https://www.ilmotorsport.de/en/mx-5-oil-pan-baffle-maruha-racing-4171",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "138,77 €",
+    "MK1, MK2, MK2,5 1989-2005"
+   ]
+  },
+  {
+   "id": "S-H-064",
+   "title": "Chikara Motorsports MX5NC Oil Sump Pan Baffle 2.0 1.8 and 2.5",
+   "publisher": "Racing Beat Europe",
+   "type": 6,
+   "url": "https://www.racingbeateurope.com/chikara-motorsports-mx5nc-oil-sump--pan-baffle--20--18-and-25-9427-p.asp",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£265.00 £318.00 (inc. VAT)"
+   ]
+  },
+  {
+   "id": "S-H-065",
+   "title": "Oil pan, Mazda NC, alum, road race baffle (Moroso 20946)",
+   "publisher": "Park Auto Motorsports",
+   "type": 6,
+   "url": "https://parkautomotorsports.ca/products/oil-pan-mazda-nc-alum-road-race-baffle",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "6 Quart Capacity"
+   ]
+  },
+  {
+   "id": "S-H-066",
+   "title": "Moroso 06-15 Mazda MX-5 NC road race baffled aluminum oil pan",
+   "publisher": "Autobarn",
+   "type": 6,
+   "url": "https://www.autobarn.net/products/moroso-moroso-06-15-mazda-mx-5-nc-road-race-baffled-aluminum-oil-pan-t14-800163",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "$811.97"
+   ]
+  },
+  {
+   "id": "S-H-067",
+   "title": "98-05 Mazda MX-5 Catch Can Kits",
+   "publisher": "Radium Engineering",
+   "type": 2,
+   "url": "https://radiumauto.com/products/98-05-mazda-mx-5-catch-can-kits",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Capacity: 7 fluid ounces"
+   ]
+  },
+  {
+   "id": "S-H-068",
+   "title": "Mishimoto MMBCC-MIA-16PBE Baffled Oil Catch Can",
+   "publisher": "JEGS",
+   "type": 6,
+   "url": "https://jegs.com/i/Mishimoto/690/BCCMIA16PBE/10002/-1",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "88 ml capacity"
+   ]
+  },
+  {
+   "id": "S-H-069",
+   "title": "Recirculating Oil Catch Can by DaveFab (NC)",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/908-143-catch-can-by-davefab",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "one-liter capacity"
+   ]
+  },
+  {
+   "id": "S-H-070",
+   "title": "SPS Motorsport transmission oil cooling set NA/NB/NBFL",
+   "publisher": "SPS Motorsport",
+   "type": 2,
+   "url": "https://sps-motorsportshop.com/en/part-shop/performance-parts/mazda-mx-5-na-1989-1998/power-train/cooling-systems/940/sps-motorsport-transmission-oil-cooling-set",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "€999.98"
+   ]
+  },
+  {
+   "id": "S-H-071",
+   "title": "SPS Motorsport differential oil cooling set NA/NB/NBFL",
+   "publisher": "SPS Motorsport",
+   "type": 2,
+   "url": "https://sps-motorsportshop.com/en/part-shop/performance-parts/mazda-mx-5-na-1989-1998/power-train/cooling-systems/941/sps-motorsport-differential-oil-cooling-set",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "€899.99",
+    "Set for retrofitting a differential oil cooling at NA / NB / NBFL."
+   ]
+  },
+  {
+   "id": "S-H-072",
+   "title": "Transmission, differential and oil coolers for the ND (maker announcement)",
+   "publisher": "Flyin' Miata (on MX-5 Miata Forum)",
+   "type": 2,
+   "url": "https://forum.miata.net/vb/showthread.php?t=664783",
+   "published": "2018",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "$899",
+    "$999",
+    "temperature-controlled pumps"
+   ]
+  },
+  {
+   "id": "S-H-073",
+   "title": "15 hour track test of our BBR turbo (Keith Tanner)",
+   "publisher": "Flyin' Miata (on MX-5 Miata Forum)",
+   "type": 2,
+   "url": "https://forum.miata.net/vb/showthread.php?t=651151",
+   "published": "2017",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "nearly 100F cooler than we'd logged in baseline testing",
+    "205-210",
+    "solid 300-305 during our baseline testing",
+    "such a long duration test that everything was solidly heat-soaked and we were looking at general trends"
+   ]
+  },
+  {
+   "id": "S-H-074",
+   "title": "transmission cooler options (forum thread)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=783227",
+   "published": "2024",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Flyin Miata is no longer selling either their trans or diff coolers"
+   ]
+  },
+  {
+   "id": "S-H-075",
+   "title": "How to bulletproof an ND Miata transmission",
+   "publisher": "Grassroots Motorsports forum",
+   "type": 7,
+   "url": "https://grassrootsmotorsports.com/forum/grm/how-to-bulletproof-an-nd-miata-transmission/276472/page1/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "fluid temps will easily get to 300F and stay there without one"
+   ]
+  },
+  {
+   "id": "S-H-076",
+   "title": "RoadsterSport Transmission Cooling Air Scoop for MX5-ND",
+   "publisher": "Good-Win Racing",
+   "type": 6,
+   "url": "https://www.good-win-racing.com/Mazda-Performance-Part/61-2406.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "$149",
+    "pull heat away from the aluminum case of the transmission"
+   ]
+  },
+  {
+   "id": "S-H-077",
+   "title": "Parts Spotlight: Cutting-Edge NC Differential Cooling Plate (SMX Legal)",
+   "publisher": "Mazda Motorsports",
+   "type": 1,
+   "url": "https://www.mazdamotorsports.com/2024/03/22/parts-spotlight-cutting-edge-nc-differential-cooling-plate-smx-legal/",
+   "published": "2024-03-22",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "We have seen over 325 degrees on multiple occasions, which is just too high for the fluids to work effectively.",
+    "0000-02-5580",
+    "No drilling or tapping is required"
+   ]
+  },
+  {
+   "id": "S-H-078",
+   "title": "Is your NC’s Rear End Too Hot? Mazda Motorsports Has the Solution",
+   "publisher": "SCCA",
+   "type": 5,
+   "url": "https://www.scca.com/articles/2018458-is-your-ncs-rear-end-too-hot-mazda-motorsports-has-the-solution",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "We have seen over 325 degrees on multiple occasions, which is just too high for the fluids to work effectively.",
+    "utilizes heat-sink fins on all sides"
+   ]
+  },
+  {
+   "id": "S-H-079",
+   "title": "SkidNation Coolant Reroute Kit for MX-5 NA 1.8 and all NB",
+   "publisher": "Bofi Racing",
+   "type": 6,
+   "url": "https://bofiracing.co.uk/re-route-kits/skidnation-coolant-reroute-kit-for-mazda-mx-5-na-1-8-and-all-nb/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£199.00"
+   ]
+  },
+  {
+   "id": "S-H-080",
+   "title": "IL Motorsport Coolant Reroute Kit, LHD - MX5 Mk1",
+   "publisher": "MX5Parts",
+   "type": 6,
+   "url": "https://www.mx5parts.co.uk/coolant-reroute-mk1-black",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "£192.97",
+    "Coolant Reroute Kit, LHD"
+   ]
+  },
+  {
+   "id": "S-H-081",
+   "title": "Coolant Reroute Shootout",
+   "publisher": "revlimiter.net",
+   "type": 7,
+   "url": "https://revlimiter.net/blog/2017/09/coolant-reroute-shootout/",
+   "published": "2017-09",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "roughly 35mm away from the head",
+    "about 98mm from the head"
+   ]
+  },
+  {
+   "id": "S-H-082",
+   "title": "Reroutes, and gaskets, and data...",
+   "publisher": "Miata Turbo Forum",
+   "type": 7,
+   "url": "https://www.miataturbo.net/engine-performance-56/reroutes-gaskets-data-94153/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Thermocouples in the head would eliminate this uncertainty."
+   ]
+  },
+  {
+   "id": "S-H-083",
+   "title": "949racing coolant reroute review",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=336357",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "For these measurements the ambient temperature was about 85° F before and 95° F after the reroute.",
+    "With the sensor in the same position a direct before/after temp comparison would not appear to be valid."
+   ]
+  },
+  {
+   "id": "S-H-084",
+   "title": "Designing a cooling system for a ... (thesis, citing van Basshuysen and Schäfer 2004)",
+   "publisher": "University of Oulu",
+   "type": 3,
+   "url": "https://oulurepo.oulu.fi/bitstream/handle/10024/15058/nbnfioulu-202001181034.pdf?sequence=1",
+   "published": "2020",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "50–60 % of the brake power"
+   ]
+  },
+  {
+   "id": "S-H-085",
+   "title": "Review of cooling drag (Energies 18(24) 6433)",
+   "publisher": "MDPI Energies",
+   "type": 3,
+   "url": "https://www.mdpi.com/1996-1073/18/24/6433",
+   "published": "2025",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "5–12% of the total aerodynamic drag"
+   ]
+  },
+  {
+   "id": "S-H-086",
+   "title": "Aerodynamic Investigation of Cooling Drag of a Production Sedan Part 1: Test Results (2017-01-1521)",
+   "publisher": "SAE",
+   "type": 3,
+   "url": "https://saemobilus.sae.org/content/2017-01-1521",
+   "published": "2017",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "generally contributes up to 10% of total vehicle drag"
+   ]
+  }
+ ]
+}

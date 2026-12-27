@@ -1,0 +1,1627 @@
+{
+ "sources": [
+  {
+   "id": "S-Z-001",
+   "title": "1990 Mazda MX-5 Miata car specifications",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/miata-1990",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "78 mm (3.07 in)",
+    "83.6 mm (3.29 in)",
+    "9.4:1",
+    "100 lb ft @ 5,500 rpm",
+    "1st - 3.136:1 2nd - 1.888:1 3rd - 1.330:1 4th - 1.000:1 5th - 0.814:1",
+    "3.4 US quart (3.2 L); with filter 3.58 US quart (3.4 L)",
+    "6.3 US quart (6.0 L)",
+    "Viscous-type limited-slip diff",
+    "Fully independent front and rear, adjustable double-wishbone, coil springs, gas-filled shock absorbers, front and rear stabilizer bars",
+    "11.9 US gallon"
+   ]
+  },
+  {
+   "id": "S-Z-002",
+   "title": "Car specifications, Mazda Miata 1994",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/miata-1994",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "3.27 in (83 mm)",
+    "3.35 in (85 mm)",
+    "9.0:1",
+    "1st - 3.136:1 2nd - 1.888:1 3rd - 1.330:1 4th - 1.000:1 5th - 0.814:1",
+    "3.8 US quart (3.6L); with filter 4.0 US quart (3.75 L)",
+    "6.3 US quart (6.0 L)",
+    "1.06 US quart (1.0L)",
+    "12.7 gal",
+    "Sport suspension with Bilstein shock absorbers, rear spoiler, front air dam, rear skirt, aluminum alloy wheels and Torsen limited slip diff (manual trans only)"
+   ]
+  },
+  {
+   "id": "S-Z-003",
+   "title": "Car specifications, Mazda Miata 1999",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/miata-1999",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "3.27 in (83 mm)",
+    "3.35 in (85 mm)",
+    "9.5:1",
+    "1st - 3.76:1 2nd - 2.27:1 3rd - 1.65:1 4th - 1.26:1 5th - 1.00:1 6th - 0.84:1",
+    "1st - 3.136:1 2nd - 1.888:1 3rd - 1.330:1 4th - 1.000:1 5th - 0.814:1",
+    "3.8 US quart (3.6L); with filter 4.0 US quart (3.75 L)",
+    "6.3 US quart (6.0 L)",
+    "12.7 gal"
+   ]
+  },
+  {
+   "id": "S-Z-004",
+   "title": "Car specifications, Mazda Miata 2005",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/miata-2005",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "1st - 3.136:1 2nd - 1.888:1 3rd - 1.330:1 4th - 1.000:1 5th - 0.814:1",
+    "1st - 3.760:1 2nd - 2.269:1 3rd - 1.645:1 4th - 1.257:1 5th - 1.000:1 6th - 0.843",
+    "3.27 in (83 mm)",
+    "3.35 in (85 mm)",
+    "9.5:1",
+    "Bilstein shocks, Tochigi-Fuji torque-sensing limited-slip differential. (Manual transmission only)",
+    "12.7 gal"
+   ]
+  },
+  {
+   "id": "S-Z-005",
+   "title": "Car specifications, Mazda Miata / MX-5 2006",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/miata-mx5-2006",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "5-speed Club Spec 2441 lb, 5-speed MX-5 & Touring 2474 lb, 6-speed manual Sport & Grand Touring 2498 lb, 6-speed Sport auto 2527 lb",
+    "1st - 3.136:1 2nd - 1.888:1 3rd - 1.330:1 4th - 1.000:1 5th - 0.814:1",
+    "1st - 3.815:1 2nd - 2.260:1 3rd - 1.640:1 4th - 1.177:1 5th - 1.000:1 6th - 0.832",
+    "4.5 US quart w/filter",
+    "7.9 US quarts",
+    "12.7 US gallons"
+   ]
+  },
+  {
+   "id": "S-Z-006",
+   "title": "Car specifications, Mazda Miata / MX-5 2010",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/miata-mx5-2010",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "MZR-LFX",
+    "7200 rpm / 6700 rpm",
+    "167 hp @ 7000 rpm (6AT; 158 hp @ 6700 rpm)",
+    "140 lb-ft @ 5000 rpm",
+    "3.44 x 3.27 / 87.5 x 83.1",
+    "10.8:1",
+    "1st | 3.136 | 3.815 | 3.538 | 2nd | 1.888 | 2.26 | 2.06 | 3rd | 1.33 | 1.64 | 1.404 | 4th | 1 | 1.177 | 1 | 5th | 0.814 | 1 | 0.713 | 6th | - | 0.787 | 0.582",
+    "Final Drive | 4.1 | 4.1 | 4.1",
+    "Double wishbone with forged aluminum control arms",
+    "Multi-link with tubular control arms and aluminum knuckle",
+    "15.0:1",
+    "0.34 (PRHT: 0.32)",
+    "11.4-in. vented discs w/single-piston calipers",
+    "11.0-in. solid discs w/single-piston aluminum calipers",
+    "16 x 6.5-in. aluminum",
+    "P205/50 R16 high-performance summer",
+    "58.7 / 58.9",
+    "52/48 (PRHT 51/49)",
+    "Torque-sensing conical clutch type, (with suspension package"
+   ]
+  },
+  {
+   "id": "S-Z-007",
+   "title": "Car specifications, Mazda Miata / MX-5 2016 ND",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/miata-mx5-2016-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "155 hp @ 6000 rpm",
+    "148 lb-ft @ 4600 rpm",
+    "6800 rpm",
+    "3.29 x 3.59 / 83.5 x 91.2 | Compression Ratio",
+    "13:01",
+    "1st | 5.087 | 3.538 | 2nd | 2.991 | 2.06 | 3rd | 2.035 | 1.404 | 4th | 1.594 | 1 | 5th | 1.286 | 0.713 | 6th | 1 | 0.582",
+    "Final Drive | 2.866 | 3.454",
+    "15.5:1",
+    "11.0-in. vented discs w/single-piston calipers",
+    "11.0-in. solid discs w/single-piston aluminum calipers",
+    "16 x 6.5-in. aluminum",
+    "P195/50 R16 high-performance summer",
+    "58.9/59.17 | Length",
+    "4.92/5.32 | Interior Dimensions",
+    "Torque-sensing limited-slip differential (MT only)",
+    "P205/45 R17 high-performance summer",
+    "Multi-link",
+    "53/47 | Curb Weight",
+    "2,332",
+    "6.3 L manual/ 6.2 L automatic",
+    "Oil (U.S. quarts) | 4.3 | Engine Coolant"
+   ]
+  },
+  {
+   "id": "S-Z-008",
+   "title": "Car specifications, Mazda Miata / MX-5 2022 ND",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/miata-mx5-2022-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "181 hp @ 7000 rpm",
+    "151 lb-ft @ 4000 rpm",
+    "7500 rpm",
+    "1st | 5.087 | 3.538 | 2nd | 2.991 | 2.06 | 3rd | 2.035 | 1.404 | 4th | 1.594 | 1 | 5th | 1.286 | 0.713 | 6th | 1 | 0.582",
+    "Final Drive | 2.866 | 3.583",
+    "52/48 MT/ 53:47 AT",
+    "2,348 | | Curb Weight",
+    "6.3 L manual/ 6.2 L automatic",
+    "4.5 quarts with filter replacement, 4.3 quarts without filter replacement"
+   ]
+  },
+  {
+   "id": "S-Z-009",
+   "title": "Performance slotted brake rotors by DBA: Miata brake rotor specifications",
+   "publisher": "Moss Miata",
+   "type": 6,
+   "url": "https://mossmiata.com/901-640-cp-performance-slotted-brake-rotors-by-dba-pair",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "NA 1.6 (1990-93) Front disc brake diameter: 235mm. Rear disc brake diameter: 231mm.",
+    "NA 1.8 (1994-97) Front disc brake diameter: 255mm. Rear disc brake diameter: 251mm.",
+    "NB Non-Sport Brakes (1999-05) Front disc brake diameter: 255mm. Rear disc brake diameter: 251mm.",
+    "NB Sport Brakes (1999-05) Front disc brake diameter: 270mm. Rear disc brake diameter: 276mm."
+   ]
+  },
+  {
+   "id": "S-Z-010",
+   "title": "Mazda MX5 Mk1 brake discs",
+   "publisher": "Rimmer Bros",
+   "type": 6,
+   "url": "https://rimmerbros.com/ItemList--Mazda-MX5-Mk1-Brake-Discs--m-30293",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "All 1.6L models from 1989-93 - 235mm",
+    "All 1.6L models from 1989-93 - 231mm",
+    "All 1.8L models from 1994-05 - 255mm",
+    "All 1.8L models from 1994-05 - 251mm"
+   ]
+  },
+  {
+   "id": "S-Z-011",
+   "title": "TAROX 2428 front 270 x 22 mm brake discs",
+   "publisher": "ML Performance",
+   "type": 6,
+   "url": "https://www.mlperformance.co.uk/products/tarox-2428-front-270mm-brake-discs",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "TAROX 2428 Front 270x22.0mm Brake Discs",
+    "Mazda MX5 Mk1 & 2 (Eunos Roadster) 1.8 16v (iS model)"
+   ]
+  },
+  {
+   "id": "S-Z-012",
+   "title": "ND flywheel",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/var-nd-flywheel",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "The stock ND1 flywheel is 15.4 lbs while ours is 10.2 lbs, the ND2 stock flywheel is 19.0 lbs while ours is 15.0 lbs.",
+    "Unlike every other Miata, the ND2 Miatas have a dual-mass flywheel."
+   ]
+  },
+  {
+   "id": "S-Z-013",
+   "title": "Wheel spacers, set of four (NA, NB, ND)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/16-101xxkit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "4x100 bolt pattern, 54.1mm center bore. These are hubcentric, not lugcentric.",
+    "Set of 4, fits NA, NB and ND models."
+   ]
+  },
+  {
+   "id": "S-Z-014",
+   "title": "54.1 mm wheel centring rings (NA, NB, ND)",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/541-centering-ring-for-na-nb-nd",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Stock Miata wheels are hubcentric. This means that the center bore of the wheel matches the 54.1mm outer bore of the hub.",
+    "If you want to make them hubcentric for an NA, NB or ND Miata, you can use these centering rings."
+   ]
+  },
+  {
+   "id": "S-Z-015",
+   "title": "Stock replacement clutch kit, 1994-05",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/1994-05-replacement-clutch-kit",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Can be used on a 1.6 car if mated with our flywheel."
+   ]
+  },
+  {
+   "id": "S-Z-016",
+   "title": "FM 10.3 lb lightweight flywheel",
+   "publisher": "Flyin' Miata",
+   "type": 2,
+   "url": "https://flyinmiata.com/products/fm-lightweight-flywheel",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "This flywheel is made in the 1994-05 size. You can use it on a 1990-93 if you also install a 1.8 clutch, as seen in our Happy Meal."
+   ]
+  },
+  {
+   "id": "S-Z-017",
+   "title": "TDR lightened chromoly flywheel for 94-05 1.8 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 2,
+   "url": "https://trackdogracing.com/TDR18-fly.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "Ultra heavy-duty and weighs only 10.3 lbs (stock flywheel weighs 18 lbs)"
+   ]
+  },
+  {
+   "id": "S-Z-018",
+   "title": "Racing Beat rear sway bar for 90-15 MX5 Miata",
+   "publisher": "Track Dog Racing",
+   "type": 6,
+   "url": "https://trackdogracing.com/rb-sway-rear.aspx",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "(Stock comparison: 11 or 12 mm, diameter, 2.2 lbs.)",
+    "as compared to the .43\" OD (11mm) Mazda stock sway bar (or 12mm Sport Suspension bar)"
+   ]
+  },
+  {
+   "id": "S-Z-019",
+   "title": "BBR MX-5 ND Super 200",
+   "publisher": "BBR GTi",
+   "type": 4,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-super-200",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "which despite producing 160bhp at 6300 rpm and 153 lb.ft at 4950 rpm as standard (when measured on BBR’s dyno) is noted for being unwilling to rev."
+   ]
+  },
+  {
+   "id": "S-Z-020",
+   "title": "BBR MX-5 ND NC gearbox conversion set",
+   "publisher": "BBR GTi",
+   "type": 2,
+   "url": "https://bbrgti.com/products/bbr-mx-5-nd-nc-gearbox-conversion-set",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "read",
+   "rr_id": null,
+   "quotes": [
+    "with Mazda's Power Plant frame linking the gearbox and differential on the MX-5/Miata ND (as previous generations) this became the obvious and most suitable solution.",
+    "The power plant bolts up directly to the NC box and the original ND propshaft is used requiring no modification."
+   ]
+  },
+  {
+   "id": "S-Z-021",
+   "title": "MX-5 Miata spec sheet 2004/2005 (Miata and LS)",
+   "publisher": "Mazda North American Operations",
+   "type": 1,
+   "url": "https://news.mazdausa.com/download/cur_mspeed_specs.pdf",
+   "published": "2004",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Independent Double Wishbone w/29.4 N/mm coil springs, 22mm stabilizer bar",
+    "Independent Double Wishbone w/21.7 N/mm coil springs, 12mm stabilizer bar",
+    "5-speed MT / 6-speed MT / 4-speed AT 2447 / 2440.5 / 2473.6 lb",
+    "Coefficient of Drag | 0.38 Miata & LS / 0.375 MAZDASPEED",
+    "Fuel Capacity (gal) | 12.7",
+    "Front and rear stabilizer bars: painted red, front increased from 22mm to 23mm, rear increased from 12mm to 14mm"
+   ],
+   "note": "Search returned several Mazda 2004-05 sheets together; page not opened."
+  },
+  {
+   "id": "S-Z-022",
+   "title": "2005 MAZDASPEED MX-5 Miata technical specifications",
+   "publisher": "Mazda North American Operations",
+   "type": 1,
+   "url": "https://news.mazdausa.com/download/05-MS-MX-5-Miata-Spec-Sheet-FINAL.pdf",
+   "published": "2004-09",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Front/Rear Independent double wishbone w/coil springs (37.7 N/mm front, 27.6 N/mm rear), front and rear stabilizer bars (23mm front, 14mm rear)",
+    "Final Drive · 4.10",
+    "178 horsepower and 166 lb-ft of torque",
+    "9.5:1",
+    "6500 rpm",
+    "6000 rpm",
+    "4500 rpm",
+    "First 3.76, second 2.27, third 1.65, fourth 1.26, fifth 1.00, sixth 0.84",
+    "17 x 7",
+    "P205/40R-17 80W"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-023",
+   "title": "2004 Miata spec sheet",
+   "publisher": "Mazda North American Operations",
+   "type": 1,
+   "url": "https://news.mazdausa.com/download/Miata-specsheet-2004-FINAL.pdf",
+   "published": "2004",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "142 hp at 7,000 rpm",
+    "125 lb-ft",
+    "10:1",
+    "Final drive | 4.300 | 4.100 | 4.100"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-024",
+   "title": "2006 MX-5 Miata release and technical specifications",
+   "publisher": "Mazda North American Operations",
+   "type": 1,
+   "url": "https://news.mazdausa.com/download/MZD-MX5-MIATA-06.pdf",
+   "published": "2005-09-19",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "6700 rpm",
+    "fuel cut off is at 7,000 rpm"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-025",
+   "title": "2004 Mazda MX-5 UK specifications (1.6i, 1.8i, 1.8i Sport)",
+   "publisher": "Mazda Motors UK (brochure copy at xr793.com)",
+   "type": 1,
+   "url": "https://xr793.com/wp-content/uploads/2022/10/2004-Mazda-MX-5-Specs-UK.pdf",
+   "published": "2004",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "110 (81) / 6500",
+    "146 (107) / 7000",
+    "Maximum torque (Nm / rpm) | 134 / 5000 | 168 / 5000 | 168 / 5000",
+    "Max kerb weight (without driver) (kg) · 1086 · 1149 · 1149",
+    "Tyre size | 185 / 60 R14 82V | 185 / 60 R14 82V | 205 / 45 R16 83W",
+    "Alloy wheels 1415 mm front/1440 mm rear 2265 mm Steel wheels 1405 mm front/1430 mm rear",
+    "1st 3.136, 2nd 1.888, 3rd 1.330, 4th 1.000, 5th 0.814; final 4.100",
+    "3.760, 2.269, 1.645, 1.257, 1.000, final 3.636, reverse 3.564",
+    "78.0 x 83.6 mm",
+    "83.0 x 85.0 mm",
+    "9.4:1",
+    "10.0:1",
+    "14 x 5.5JJ",
+    "16 x 6.5JJ"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-026",
+   "title": "2005 Mazda MX-5 UK brochure",
+   "publisher": "Mazda Motors UK (brochure copy at xr793.com)",
+   "type": 1,
+   "url": "https://xr793.com/wp-content/uploads/2022/10/2005-Mazda-MX-5-UK.pdf",
+   "published": "2005",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "110 PS",
+    "146 PS",
+    "1,597 cc",
+    "1,839 cc",
+    "134 Nm at 5,000 rpm",
+    "168 Nm at 5,000 rpm"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-027",
+   "title": "2006 Mazda MX-5 vehicle specifications UK (MCAG834B 10/05)",
+   "publisher": "Mazda Motors UK (brochure copy at xr793.com)",
+   "type": 1,
+   "url": "https://xr793.com/wp-content/uploads/2022/10/2006-Mazda-MX-5-Specs-UK.pdf",
+   "published": "2005-10",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "126PS (93kW) and 167Nm",
+    "160PS (118kW) and 188Nm",
+    "Maximum torque (Nm / rpm) · 167 / 4500 · 188 / 5000 · 188 / 5000",
+    "Compression ratio · 10.8:1 · 10.8:1 · 10.8:1",
+    "Front track / Rear track (mm) · 1490 / 1495 · 1490 / 1495 · 1490 / 1495",
+    "Fuel tank capacity (litres) · 50 · 50 · 50",
+    "3.709, 2.190, 1.536, 1.177, 1.000 and 0.832",
+    "3.136, 1.888, 1.330, 1.000 and 0.814",
+    "4.100",
+    "3.727",
+    "205/50 R16",
+    "205/45 R17",
+    "1,798cc",
+    "1,999cc",
+    "4500 rpm",
+    "5000 rpm"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it. Ratios agreed in four separate searches, which report the same cells in the 2007 and 2008 UK brochures."
+  },
+  {
+   "id": "S-Z-028",
+   "title": "2007 and 2008 Mazda MX-5 UK brochures",
+   "publisher": "Mazda Motors UK (brochure copy at xr793.com)",
+   "type": 1,
+   "url": "https://xr793.com/wp-content/uploads/2022/10/2008-Mazda-MX-5-UK.pdf",
+   "published": "2008",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "1155kg",
+    "1170kg",
+    "290mm ventilated front discs and 280mm rear discs",
+    "2330mm",
+    "136 mm"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it. Track, clearance and kerb mass also in 2007-Mazda-MX-5-UK.pdf at the same site."
+  },
+  {
+   "id": "S-Z-029",
+   "title": "The MIATA brochure (1990), transcription",
+   "publisher": "miata.net (Mazda brochure text)",
+   "type": 1,
+   "url": "https://miata.net/faq/brochures/1990/index.html",
+   "published": "1989-90",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Horsepower, SAE net 116 @ 6500 rpm",
+    "100 lbs.-ft. @ 5500 rpm",
+    "2105 pounds (955kg)",
+    "Final drive 4.300",
+    "55.5/56.2 (1409/1427)",
+    "9.3-inch ventilated front discs and 9.1-inch rear discs"
+   ]
+  },
+  {
+   "id": "S-Z-030",
+   "title": "Mazda MX-5 Miata Roadster 1995 brochure, transcription",
+   "publisher": "miata.net (Mazda brochure text)",
+   "type": 1,
+   "url": "https://www.miata.net/faq/brochures/1995/Mazda%20MX-5%20Miata%20Roadster%201995.html",
+   "published": "1995",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "2293 pounds; 2359 (automatic transmission)",
+    "128 horsepower at 6500 rpm",
+    "Torque, SAE net lb.-ft. 110 @ 5500 rpm"
+   ]
+  },
+  {
+   "id": "S-Z-031",
+   "title": "Table of wheel weights",
+   "publisher": "miata.net",
+   "type": 7,
+   "url": "https://www.miata.net/faq/wheel_weights.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "'90-'93 alloy 14x5.5 12.3 lb",
+    "'90-'97 steel 18 lb",
+    "'94-'97 7-spoke hollow 10.8 lb, semi-hollow 11.2 lb, solid 11.5 lb",
+    "'99-2002 Sport 5-spoke alloy | 15\" x 6\" | 40 | 13.1 lb.",
+    "'01-'03 5-spoke 16x6.5 15.5 lb",
+    "2016 GT 17x7 17.8 lb.",
+    "Standard Wheel Sizes: 16X6-1/2J or 17X7J",
+    "45mm offset"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-032",
+   "title": "Offset, factory wheels (forum thread)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=603602",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "the factory offset is 45mm for 14 inch wheels and 40mm for factory 15s, 16s, and 17s"
+   ],
+   "note": "The search did not say which of several offset threads carries this line."
+  },
+  {
+   "id": "S-Z-033",
+   "title": "Miata rims: best wheel sizes and specs by generation",
+   "publisher": "low-offset.com",
+   "type": 7,
+   "url": "https://low-offset.com/mazda/miata-wheels/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "NC (2006-2015): 16×6.5” or 17×7”. +55mm offset. 5×114.3 PCD."
+   ]
+  },
+  {
+   "id": "S-Z-034",
+   "title": "Ultimate Mazda Miata wheel guide",
+   "publisher": "drifted.com",
+   "type": 7,
+   "url": "https://drifted.com/miata-wheels",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "NA: 4×100 NB: 4×100 NC: 5×114.3 ND: 4×100"
+   ]
+  },
+  {
+   "id": "S-Z-035",
+   "title": "NC wheel weight (forum threads)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=685259",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "17.4 lbs",
+    "15.2lbs"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-036",
+   "title": "MX-5 Roadster ND wheels",
+   "publisher": "Roadster.Blog",
+   "type": 7,
+   "url": "https://www.roadster.blog/2015/03/mx-5-roadster-nd-wheels.html",
+   "published": "2015-03",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "PCD 4x100",
+    "54.1mm",
+    "ET +45",
+    "17 x 7 ET +45"
+   ]
+  },
+  {
+   "id": "S-Z-037",
+   "title": "Stock spring rates (forum threads quoting the FatCat Motorsports calculator)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=353420",
+   "published": "2007",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "according to The FatCat Suspension Calculator your '94 R package springs are 154 lb/in front, 94 lb/in rear",
+    "150F/100R +/- 10% depending on year to year minor variations"
+   ],
+   "note": "The second quote is from a different thread (t=250968 or t=29767; the search did not say which)."
+  },
+  {
+   "id": "S-Z-038",
+   "title": "Racing Beat suspension spring sets, 90-93 and 94-97 Miata",
+   "publisher": "Atkins Rotary",
+   "type": 6,
+   "url": "https://www.atkinsrotary.com/90-93-Miata-Suspension-Spring-Set-54080.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "approximately 30% (front - 157 lb/in) and 20% (rear - 106 lb/in)",
+    "approximately 21% (front - 195 lb/in) and 34% (rear - 123 lb/in)"
+   ],
+   "note": "Second quote: 94-97-Miata-Suspension-Spring-Set-54082.html at the same shop."
+  },
+  {
+   "id": "S-Z-039",
+   "title": "What are stock spring rates; Miata spring set comparison (forum)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=478018",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "162 lbs (front) and 118 lbs (rear)",
+    "NB sport OEM spring rate are 168F 130R",
+    "MSM Stock spring Rate '04/'05 Turbo Mazdaspeed Miata factory springs 215/158"
+   ]
+  },
+  {
+   "id": "S-Z-040",
+   "title": "NC spring rates and swaybar specs (forum copy of a Mazda customer-assistance reply)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/archive/index.php/t-190912.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "SPRING RATE [N/mm] FRONT N123-34-011 19.4 SPORT = 110.8516 lbf/in",
+    "NF47-34-011A 19.4 NORMAL = 110.8516 lbf/in",
+    "REAR N133-28-011 15.7 M/T W/O HARD TOP = 89.7098 lbf/in"
+   ]
+  },
+  {
+   "id": "S-Z-041",
+   "title": "Comprehensive list of spring rates (forum)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/archive/index.php/t-303598.html",
+   "published": "2008",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "06+ Stock NC - F110/R95"
+   ]
+  },
+  {
+   "id": "S-Z-042",
+   "title": "OEM front sway bar measurements; NC sway bars (forum)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=685708",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "21.1mm diameter hollow bar with 2.5mm thick walls",
+    "either 11.2mm solid or 12.1mm solid, depending on whether you have the Sport suspension package or not",
+    "if you have a PRHT model, then you are looking at a 22mm OD front bar"
+   ]
+  },
+  {
+   "id": "S-Z-043",
+   "title": "All springs: drop, rate and pics (forum, ND)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=606906",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Front: 27 N/mm (154 lbs/in) Rear: 14 N/mm (80 lbs/in)",
+    "STOCK spring rates are 156 front all models, 80 rear for most models (Club model gets 100 rear)"
+   ],
+   "note": "The poster cites Eibach's site for the first line; the second is attributed to Brian Goodwin (Good-Win Racing)."
+  },
+  {
+   "id": "S-Z-044",
+   "title": "ND2 Club, stock - sway bars only? (forum)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=765338",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The Fiat 124 came with a 14mm rear sway bar vs ND's 11mm and is much closer to neutral handling."
+   ]
+  },
+  {
+   "id": "S-Z-045",
+   "title": "Solo II CSP Miata sway bar combinations",
+   "publisher": "solomiata (mirror at fixjunk.com)",
+   "type": 7,
+   "url": "https://fixjunk.com/solomiata/solomiata/swaybar.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The stock sizes are a 19mm front and 12mm for the rear."
+   ]
+  },
+  {
+   "id": "S-Z-046",
+   "title": "Racing Beat sway bar guide",
+   "publisher": "Racing Beat",
+   "type": 2,
+   "url": "https://www.racingbeat.com/manuals/swaybarguide.pdf",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "STOCK BAR 1990-97 - 6 Lbs. 1999-00 - 8 Lbs. 2000-01 - 8 Lbs. SOLID FRONT BAR",
+    "2001-05 Miata · Stock - .87\" OD Recommended Bar"
+   ]
+  },
+  {
+   "id": "S-Z-047",
+   "title": "Miata drivetrain interchange guide",
+   "publisher": "solomiata (mirror at beavismotorsport.com)",
+   "type": 7,
+   "url": "https://beavismotorsport.com/guides-tech/solomiata-mirror/solomiata/Drivetrain.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "It had a 6\" ring gear and is not very strong.",
+    "Mazda moved to a larger and stronger diff with a 7\" ring gear",
+    "The 1990-93 1.6 rear end was offered only in a 4.30:1 ratio",
+    "4.10:1",
+    "200mm OD (7 7/8\")",
+    "215mm OD (8 15/32\")",
+    "15/16\" x 22 spline",
+    "the 1.8 diff can be installed in any NA or NB, even a 1.6 powered car, provided the associated 1.8 driveshaft and half shafts are installed",
+    "The 6-speed NB2 uses 3.909:1 in most markets, with 3.636:1 in Australia and Europe",
+    "the NB1 used 4.30:1 in most markets, with Australia and Europe continuing with 4.10:1"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-048",
+   "title": "5-speed vs 6-speed NA/NB Miata transmission",
+   "publisher": "Miata-Source",
+   "type": 6,
+   "url": "https://miata-source.com/blogs/miatasource-library/5-speed-vs-6-speed-na-nb-miata-transmission",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Otherwise a 6-speed will fit with any orientation of 1.6/1.8 engine, 1.6/1.8 clutch kit, open/LSD differential, etc."
+   ]
+  },
+  {
+   "id": "S-Z-049",
+   "title": "Mazda MX-5 I (NA) 1.6 (115 Hp)",
+   "publisher": "auto-data.net",
+   "type": 7,
+   "url": "https://auto-data.net/en/mazda-mx-5-i-na-1.6-115hp-11261",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Wheelbase 2265 mm 89.17 in.",
+    "Front track 1410 mm 55.51 in.",
+    "955 kg 2105 lbs."
+   ]
+  },
+  {
+   "id": "S-Z-050",
+   "title": "Mazda MX-5 I (NA) 1.6 (90 Hp, 1995)",
+   "publisher": "auto-data.net",
+   "type": 7,
+   "url": "https://auto-data.net/en/mazda-mx-5-i-na-1.6-90hp-11262",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "90 Hp @ 6000 rpm and 129 Nm @ 4000 rpm",
+    "Rear (Back) track 1430 mm"
+   ]
+  },
+  {
+   "id": "S-Z-051",
+   "title": "Mazda MX-5 1.6 (NA) 115 PS (1989-1994) technical specifications",
+   "publisher": "zeperfs.com",
+   "type": 7,
+   "url": "https://zeperfs.com/en/fiche660-mazda-mx-5-1-6.htm",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Mazda MX-5 1.6 (NA) 115 PS (1989-›1994) technical specifications and performance figures",
+    "955 kg / 2105 lb"
+   ]
+  },
+  {
+   "id": "S-Z-052",
+   "title": "Mazda MX-5 Miata (NA) 1.6i specs",
+   "publisher": "ultimatespecs.com",
+   "type": 7,
+   "url": "https://www.ultimatespecs.com/car-specs/Mazda/7593/Mazda-MX-5-Miata-(NA)-16i.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "185/60 R14 82 H",
+    "5.5J x 14 ET 40",
+    "135 Nm"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-053",
+   "title": "Specifications for Mazda MX-5 1.8 NA",
+   "publisher": "car.info",
+   "type": 7,
+   "url": "https://www.car.info/en-se/mazda/mx-5/na-18-6619786/specs",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "131 PS at 6,500 rpm and 152 Nm at 5,000 rpm"
+   ]
+  },
+  {
+   "id": "S-Z-054",
+   "title": "Mazda MX-5 Miata (NA) 1.8i specs",
+   "publisher": "ultimatespecs.com",
+   "type": 7,
+   "url": "https://www.ultimatespecs.com/car-specs/Mazda/7592/Mazda-MX-5-Miata-(NA)-18i.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "990 kg"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-055",
+   "title": "Mazda MX-5 II (NB) 1.6 i 16V (110 Hp)",
+   "publisher": "auto-data.net",
+   "type": 7,
+   "url": "https://www.auto-data.net/en/mazda-mx-5-ii-nb-1.6-i-16v-110hp-11257",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "110 Hp @ 6500 rpm.",
+    "1035 kg | 2282 lbs."
+   ]
+  },
+  {
+   "id": "S-Z-056",
+   "title": "Mazda MX-5 II (NB) 1.8 i 16V (140 Hp)",
+   "publisher": "auto-data.net",
+   "type": 7,
+   "url": "https://www.auto-data.net/en/mazda-mx-5-ii-nb-1.8-i-16v-140hp-11259",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "140 Hp, 162 Nm 119 lb.-ft",
+    "162 Nm at 4500 rpm"
+   ]
+  },
+  {
+   "id": "S-Z-057",
+   "title": "BP-4W: 1.6 or 1.8? and related engine threads (forum)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=770027",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "the 1.8L engines used in the MX5 were as follows: BP 94-95 128hp BP 96-97 133hp BP-4W 99-00 140hp",
+    "104.4 kW (140.0 bhp) with 116 lbf·ft (157 N·m) of torque"
+   ]
+  },
+  {
+   "id": "S-Z-058",
+   "title": "Mazda Miata engine guide: B6, BP, LF and Skyactiv by generation",
+   "publisher": "JDM Engine Virginia",
+   "type": 6,
+   "url": "https://jdmenginevirginia.com/blogs/news/mazda-miata-engine-guide-b6-bp-lf-and-skyactiv-engines-by-generation",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Mazda Miata Engine Guide: B6, BP, LF and Skyactiv by Gen"
+   ]
+  },
+  {
+   "id": "S-Z-059",
+   "title": "Skunk2 Pro Series 64 mm throttle body listing",
+   "publisher": "R Theory Motorsports",
+   "type": 6,
+   "url": "https://rtheorymotorsports.com/skunk2-pro-series-mazda-miata-na-1-8l-bp-4w-z3-64mm-billet-throttle-body-309-10-0100/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Skunk2 Pro Series Mazda Miata NA 1.8L (BP-4W/Z3) 64mm Billet Throttle Body"
+   ]
+  },
+  {
+   "id": "S-Z-060",
+   "title": "Drag coefficients, Mazda MX-5 (NA) and (NB)",
+   "publisher": "Wikipedia",
+   "type": 7,
+   "url": "https://en.wikipedia.org/wiki/Mazda_MX-5_(NA)",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Cd = 0.38",
+    "Cd = 0.36",
+    "16% in bending rigidity and 22% in torsional rigidity"
+   ],
+   "note": "0.36 and the rigidity gain are from the NB article."
+  },
+  {
+   "id": "S-Z-061",
+   "title": "F1 Racing lightweight flywheel for Miata 1990-1993",
+   "publisher": "Good-Win Racing",
+   "type": 6,
+   "url": "https://www.good-win-racing.com/Mazda-Performance-Part/61-0680.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "90-93 Miata stock flywheel is 17.5 lbs"
+   ]
+  },
+  {
+   "id": "S-Z-062",
+   "title": "Flywheel for Miata 1990-2005",
+   "publisher": "Racing Beat",
+   "type": 2,
+   "url": "https://www.racingbeat.com/Miata-1990-2005/Flywheels/51455.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The weight of the stock Miata 1.8 ltr flywheel is 19 lbs as compared to 12 lbs for the Exedy Lightweight Miata Steel Flywheel."
+   ]
+  },
+  {
+   "id": "S-Z-063",
+   "title": "Stock flywheel weights (forum)",
+   "publisher": "Miata Turbo Forum",
+   "type": 7,
+   "url": "https://www.miataturbo.net/engine-performance-56/stock-flywheel-weights-90600/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Stock NA flywheel: 19.3 lbs",
+    "Stock NB flywheel: 17.15 lbs"
+   ]
+  },
+  {
+   "id": "S-Z-064",
+   "title": "Stock clutch and flywheel weight (forum)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?p=10859942",
+   "published": "2023",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "NC MIATA OEM Flywheel: 16.2 lbs",
+    "NC MIATA OEM new Clutch Disk: 2.4 lbs",
+    "NC MIATA OEM new Pressure Plate: 9.8 lbs"
+   ]
+  },
+  {
+   "id": "S-Z-065",
+   "title": "Miata clutch",
+   "publisher": "South Bend Clutch",
+   "type": 2,
+   "url": "https://southbendclutch.com/pages/miata-clutch",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Engine 2.0L MZR · HP 158-167 · Weight 2,500 lbs · Trans 5MT/6MT · Clutch Size 225mm"
+   ]
+  },
+  {
+   "id": "S-Z-066",
+   "title": "Exedy OEM replacement clutch MZK1005, Miata NC",
+   "publisher": "Redline360",
+   "type": 6,
+   "url": "https://shop.redline360.com/products/exedy-oem-replacement-clutch-mazda-mx-5-miata-2-0l-2006-2014-mzk1005",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Disc Size: 215mm (8-1/2in) Spline Teeth / Diameter: 22T / 31/32in"
+   ]
+  },
+  {
+   "id": "S-Z-067",
+   "title": "MX5 NB brake rotors and pads: rotor specs",
+   "publisher": "DriveIt NZ",
+   "type": 6,
+   "url": "https://driveit.co.nz/product/mx5-nb-brake-rotors-pads/",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Diameter: 255mm Height: 45mm Centre Hole: 55mm New Thickness: 20mm Minimum Thickness: 18mm",
+    "Diameter: 270mm Height: 46mm Centre Hole: 55mm New Thickness: 22mm Minimum Thickness: 20mm",
+    "Rotor Specs: Diameter: 276mm Height: 35mm Centre Hole: 55mm New Thickness: 10mm Minimum Thickness: 8mm",
+    "250mm solid rear, New Thickness: 9mm"
+   ]
+  },
+  {
+   "id": "S-Z-068",
+   "title": "MX-5 Roadster NC engines",
+   "publisher": "Roadster.Blog",
+   "type": 7,
+   "url": "https://www.roadster.blog/2013/05/roadster-engines.html",
+   "published": "2013-05",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Engines in all markets use a compression ratio of 10.8:1 and a stroke of 83.1mm. The bore on the 2.0 is 87.5mm and 83.0mm for the 1.8 litre version.",
+    "the redlines are also raised by 500rpm with the Japanese models now going to 7500rpm"
+   ]
+  },
+  {
+   "id": "S-Z-069",
+   "title": "MX-5 Roadster NC brakes",
+   "publisher": "Roadster.Blog",
+   "type": 7,
+   "url": "https://www.roadster.blog/2013/07/roadster-brakes.html",
+   "published": "2013-07",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "ventilated, 290mm in diameter and 22mm thick"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-070",
+   "title": "Roadster NC transmission and drivetrain",
+   "publisher": "Roadster.Blog",
+   "type": 7,
+   "url": "https://www.roadster.blog/2013/07/roadster-transmission-drivetrain.html",
+   "published": "2013-07",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "both 5-speed cars used the same gearbox and had a 4.1 final drive whilst the 6-speed had a 3.7",
+    "The final drive ratio for the 1.8 SE was changed to a 3.9."
+   ]
+  },
+  {
+   "id": "S-Z-071",
+   "title": "What size throttle body do you want? (forum)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/archive/index.php/t-368643.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "NA/NB Miatae used a 55mm throttle body"
+   ]
+  },
+  {
+   "id": "S-Z-072",
+   "title": "Grams Performance G09-10-0070 throttle body (NC)",
+   "publisher": "Grams Performance",
+   "type": 2,
+   "url": "https://gramsperformance.com/g09-10-0070.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "restrictive 65mm factory unit"
+   ]
+  },
+  {
+   "id": "S-Z-073",
+   "title": "Injector flow rates (forum threads)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=571726",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "260cc/min at 43.5psi, and 300cc/min at 58psi",
+    "3 injectors flow at 266 cc/min 1 injectors flows at 267 cc/min"
+   ],
+   "note": "Second quote: owner bench test of 94-97 'tan top' injectors in another thread of the same forum."
+  },
+  {
+   "id": "S-Z-074",
+   "title": "Fuel injector flow charts",
+   "publisher": "FordFestiva.com forum",
+   "type": 7,
+   "url": "https://fordfestiva.com/forums/forum/customized-modifications/custom-engine-drivetrain/19737-fuel-injector-flow-charts",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "195500-1970 - 212cc - blue - 1.6L Miata"
+   ]
+  },
+  {
+   "id": "S-Z-075",
+   "title": "Camshaft specs (forum threads)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/archive/index.php/t-564488.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Stock 1.6 cam specs are 236/248 duration with 7.87mm lift for both intake and exhaust.",
+    "stock 99 intake cam is 237 duration, .326 lift"
+   ]
+  },
+  {
+   "id": "S-Z-076",
+   "title": "Engine weight (mailing-list archive)",
+   "publisher": "MX-5 Miata World",
+   "type": 7,
+   "url": "https://www.mx5world.com/forum/miata-list-archive.10/engine-weight.153092.153105/",
+   "published": "2004",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "A stock Miata 1.6 motor (wet, no exhaust manifold) is 230 lbs. Transmission is 79 lbs."
+   ]
+  },
+  {
+   "id": "S-Z-077",
+   "title": "Chassis stiffness? (forum)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/archive/index.php/t-569173.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "8800Nm/deg",
+    "torsional rigidity by 47 percent"
+   ],
+   "note": "The 47 percent line is from an NC history page quoting Mazda's launch information (archaiclighting.com)."
+  },
+  {
+   "id": "S-Z-078",
+   "title": "Torque curve comparison: Mazda's ND and NC chart transcribed by owners (forum)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=579717",
+   "published": "2015",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "1000 rpm: ND 105, NC 95; 1500: 122 vs 118; 2000: 138 vs 122; 2500: 139 vs 130; 3000: 141 vs 132",
+    "3500 ND 148, NC 135; 4000 ND 147, NC 140; 4500 ND 148, NC 140; 5000 ND 145, NC 140; 5500 ND 141, NC 140; 6000 ND 136, NC 138; 6500 ND 118, NC 135; 7000 NC 126"
+   ],
+   "note": "Rows put together from three search excerpts of one thread; a second transcription there differs by up to 3 lb-ft. Page not opened."
+  },
+  {
+   "id": "S-Z-079",
+   "title": "\"Factory\" alignment specs (long) (forum)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=24254",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Total toe-in: 3mm +/- 3mm (0.12in +/- 0.12in) [0°18' +/- 0°18'] Max steering angle, inner: 37°23' +/- 2° Max steering angle, outer: 32°32' +/- 2° Kingpin angle: 11°20'"
+   ]
+  },
+  {
+   "id": "S-Z-080",
+   "title": "SG-89 MX-5 Miata new model training",
+   "publisher": "Mazda (copy at miata.net)",
+   "type": 1,
+   "url": "https://www.miata.net/faq/Mazda%20MX-5%20Miata%20New%20Model%20Training%20USA.pdf",
+   "published": "1989",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "-1°42′ and -0°49′",
+    "3 mm ± 4 (0.12 in ± 0.15)"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-081",
+   "title": "Factory alignment specs (forum, ND, posted by a Flyin' Miata moderator)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=588492",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "front toe in 0.08° per side, front camber -0.12°, front caster 7.85°, and rear camber between -0.95° and -1.15°"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-082",
+   "title": "Mazda MX-5 IV (ND) 1.5 Skyactiv-G (131 Hp)",
+   "publisher": "auto-data.net",
+   "type": 7,
+   "url": "https://www.auto-data.net/en/mazda-mx-5-iv-nd-1.5-skyactiv-g-131hp-23220",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "Kerb Weight 975 kg"
+   ]
+  },
+  {
+   "id": "S-Z-083",
+   "title": "Mazda MX-5 IV (ND) 2.0 Skyactiv-G (160 Hp)",
+   "publisher": "auto-data.net",
+   "type": 7,
+   "url": "https://www.auto-data.net/en/mazda-mx-5-iv-nd-2.0-skyactiv-g-160hp-23233",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "1000 kg"
+   ]
+  },
+  {
+   "id": "S-Z-084",
+   "title": "MX-5 Roadster ND technical specification",
+   "publisher": "Roadster.Blog",
+   "type": 7,
+   "url": "https://www.roadster.blog/2015/11/mx-5-roadster-nd-technical-specification.html",
+   "published": "2015-11-17",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": "RR-076",
+   "quotes": [
+    "150 Nm @ 4800 RPM",
+    "200 Nm @ 4600 RPM",
+    "Fuel Tank Capacity (litres) · 45",
+    "Compression Ratio · 13:1",
+    "1050 kg",
+    "1075 kg",
+    "45 litres"
+   ]
+  },
+  {
+   "id": "S-Z-085",
+   "title": "MX-5 Skyactiv-G engines",
+   "publisher": "Roadster.Blog",
+   "type": 7,
+   "url": "https://www.roadster.blog/2015/02/mx-5-skyactiv-g-engines.html",
+   "published": "2015-02",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "P5-VP",
+    "PE-VP",
+    "Bore x Stroke (mm) 74.5 x 85.8 for the 1.5 and 83.5 x 91.2 for the 2.0",
+    "7500 rpm",
+    "6800 rpm",
+    "131 PS @ 7000 RPM",
+    "160 PS @ 6000 RPM",
+    "13:1"
+   ],
+   "note": "Table cells as returned by the search tool; the page itself was not opened, so row layout is not checked. A quote here may join cells or words the search listed separately; compare with the page before relying on it."
+  },
+  {
+   "id": "S-Z-086",
+   "title": "MX-5 Roadster ND brakes",
+   "publisher": "Roadster.Blog",
+   "type": 7,
+   "url": "https://www.roadster.blog/2016/02/mx-5-roadster-nd-brakes.html",
+   "published": "2016-02",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "258mm front disc and 255mm rear disc",
+    "280mm front disc and 280mm rear disc"
+   ]
+  },
+  {
+   "id": "S-Z-087",
+   "title": "Mazda UK press packs: MX-5 engines, transmission and technical data",
+   "publisher": "Mazda Motors UK",
+   "type": 1,
+   "url": "https://mazdamediapacks.com/en/mazda-mx-5-roadster-and-mx-5-rf/key-features/technical.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "The two-litre unit redlines at 7,500rpm with maximum output of 135kW/184PS at 7,000rpm, while peak torque of 205Nm is available at 4,000rpm.",
+    "Even better, the redline remains at 7,500rpm, while torque increased from 150 to 152Nm.",
+    "the 1.5-litre 132ps Skyactiv-G's redline remains at 7,000rpm",
+    "As before 2.0-litre cars feature a front strut brace, limited slip differential and Bilstein dampers as standard."
+   ],
+   "note": "Quotes come from several pages of Mazda UK's press sites (mazdamediapacks.com, insidemazda.co.uk)."
+  },
+  {
+   "id": "S-Z-088",
+   "title": "2019 Mazda MX-5 Miata features and specifications",
+   "publisher": "Mazda North American Operations",
+   "type": 1,
+   "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+   "published": "2018",
+   "accessed": "2026-12-26",
+   "access": "repo",
+   "rr_id": "RR-005",
+   "quotes": [
+    "181 hp @ 7000 rpm, 151 lb-ft @ 4000 rpm, redline 7500 rpm, 1998 cc, 83.5 × 91.2 mm, 13:1",
+    "6MT ratios and FD 2.866; Club torque-sensing LSD; 11-in discs; 15.5:1 steering; dimensions; curb 2,339 lb (MT); 52/48"
+   ],
+   "note": "Quotes are the register's wording, not the PDF's."
+  },
+  {
+   "id": "S-Z-089",
+   "title": "ND MX-5 transmission ratios; 2016 ND specifications",
+   "publisher": "roadster.blog; Moss Miata",
+   "type": 7,
+   "url": "https://www.roadster.blog/2015/03/mx-5-skyactiv-transmission.html",
+   "published": "2015",
+   "accessed": "2026-12-26",
+   "access": "repo",
+   "rr_id": "RR-068",
+   "quotes": [
+    "6MT 5.087 / 2.991 / 2.035 / 1.594 / 1.286 / 1.000, FD 2.866 (6MT); 6AT FD 3.454 (US)"
+   ],
+   "note": "Quotes are the register's wording."
+  },
+  {
+   "id": "S-Z-090",
+   "title": "2016 MX-5 features and specifications",
+   "publisher": "Mazda North American Operations",
+   "type": 1,
+   "url": "https://portal.mazdausa.com/m176/MusaWeb/musa2/pdf/specs/2016_MX-5_Features_Specs.pdf",
+   "published": "2015",
+   "accessed": "2026-12-26",
+   "access": "repo",
+   "rr_id": "RR-071",
+   "quotes": [
+    "DP-EPAS; 15.5:1; 2.7 turns; kerb-to-kerb 30.8 ft dia.; double wishbone F; WB 90.9 in; track F 58.9 in"
+   ],
+   "note": "Quotes are the register's wording."
+  },
+  {
+   "id": "S-Z-091",
+   "title": "2016 ND shop manual, front wheel alignment (SM352850)",
+   "publisher": "Mazda Motor Corp. (mirror)",
+   "type": 1,
+   "url": "https://hexorcism.com/16ND/sm352850",
+   "published": "2016",
+   "accessed": "2026-12-26",
+   "access": "repo",
+   "rr_id": "RR-072",
+   "quotes": [
+    "caster 7°24′–8°18′ ±1° by height; camber by height; total toe 1.6 ± 4 mm"
+   ],
+   "note": "Quotes are the register's wording."
+  },
+  {
+   "id": "S-Z-092",
+   "title": "ND spring rates: OEM listing",
+   "publisher": "CorkSport; Flyin' Miata",
+   "type": 2,
+   "url": "https://corksport.com/mazda-mx5-2016-lowering-spring-set.html",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "repo",
+   "rr_id": "RR-123",
+   "quotes": [
+    "OEM ND 2.40 / 1.20 kg/mm (vendor listing of the OEM rate)"
+   ],
+   "note": "Quotes are the register's wording; the register itself has it as not read."
+  },
+  {
+   "id": "S-Z-093",
+   "title": "Weight of MZR 2.0L engine (forum)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=289040",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "74.2 kg",
+    "the weight does not include alternator, ps pump and ac compressor."
+   ]
+  },
+  {
+   "id": "S-Z-094",
+   "title": "ND swaybar width and arm length (vendor post, Karcepts)",
+   "publisher": "MX-5 Miata Forum",
+   "type": 7,
+   "url": "https://forum.miata.net/vb/showthread.php?t=603931",
+   "published": "2016",
+   "accessed": "2026-12-26",
+   "access": "repo",
+   "rr_id": "RR-094",
+   "quotes": [
+    "Stock ND front hollow 0.90×0.09 in, R 9.06, C 9.28, L 36.81 in; rear solid 0.44 in, R 5.25, C 6.75, L 32.00 in"
+   ],
+   "note": "Quotes are the register's wording; the register has it as an excerpt."
+  },
+  {
+   "id": "S-Z-095",
+   "title": "ND brake rotor sizes (Brembo catalogue)",
+   "publisher": "Brembo",
+   "type": 2,
+   "url": "https://www.bremboparts.com/america/en/catalogue/mazda-mx-5-iv-nd-2-0/000117572-1",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "repo",
+   "rr_id": "RR-126",
+   "quotes": [
+    "front 280 × 22 mm vented (min 20); rear 280 × 9.5 mm solid (min 7.5)"
+   ],
+   "note": "Quote is the wording of docs/research/mod_catalogue_drift_race.md BRK-01, where the catalogue page is marked read."
+  },
+  {
+   "id": "S-Z-096",
+   "title": "Brembo catalogue MX-5 III (NC) 2.0",
+   "publisher": "Brembo",
+   "type": 2,
+   "url": "https://www.bremboparts.com/africa/en/catalogue/mazda-mx-5-iii-nc-2-0-nc18/000018887-1",
+   "published": "not stated",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "290 mm diameter and 22 mm thickness with a 20 mm minimum",
+    "280 mm diameter and 10 mm thickness with an 8 mm minimum"
+   ]
+  },
+  {
+   "id": "S-Z-097",
+   "title": "2016 Mazda MX-5 Owner's Manual, specifications",
+   "publisher": "Mazda",
+   "type": 1,
+   "url": "https://www.mazdausa.com/static/manuals/2016/mx5/contents/10020100.html",
+   "published": "2016 model year",
+   "accessed": "2026-12-26",
+   "access": "excerpt",
+   "rr_id": null,
+   "quotes": [
+    "4.3 L (4.5 US qt, 3.8 Imp qt)",
+    "6.3 US qt",
+    "2.1 US qt",
+    "0.6 US qt"
+   ]
+  }
+ ]
+}

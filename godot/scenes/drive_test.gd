@@ -217,6 +217,7 @@ func _setup() -> void:
 	hud.set_banner(SIM_BANNER % sim.TestValueCount if use_sim_physics else STANDIN_BANNER)
 	# >>> car model + cameras (godot-developer, 2026-12-18)
 	if sim != null:
+		(car_visual as Mx5Car).set_look(Game.car_look())
 		(car_visual as Mx5Car).configure_from_sim(sim)
 	if _selftest:
 		rig.persist = false   # the self-test never changes the saved camera
@@ -639,6 +640,7 @@ func apply_garage() -> String:
 	var err: String = Game.garage.ApplyTo(sim, Game.garage_selection)
 	if err != "":
 		return err
+	(car_visual as Mx5Car).set_look(Game.car_look())
 	(car_visual as Mx5Car).configure_from_sim(sim)
 	hud.set_rev_limit(sim.RevLimitRpm)
 	_update_tt_setup()
@@ -893,6 +895,7 @@ func _update_ghost(lapping: bool) -> void:
 		ghost.name = "Ghost"
 		add_child(ghost)
 		if sim != null:
+			(ghost as Mx5Car).set_look(Game.car_look())
 			(ghost as Mx5Car).configure_from_sim(sim)
 		_make_ghost_look(ghost)
 	ghost.visible = true
@@ -1169,6 +1172,13 @@ func _check_menus_flow() -> void:
 			Input.action_release(&"throttle")
 			_check(sim.StateFinite() and current.speed > 0.5, "garage: rebuilt car drives (%.2f m/s)" % current.speed)
 			_check(String(Game.garage_info.hud_flag).begins_with("MODIFIED") and hud.setup_label.text.contains("MODIFIED"), "HUD shows '%s'" % hud.setup_label.text)
+			# A lowered road car: drawn as built, with its wheels still on the simulated ones.
+			var err3 := Game.set_garage_selection(Game.garage.Preset("road_fast"))
+			var err4 := apply_garage()
+			await _wait(0.5)
+			var shown: Dictionary = (car_visual as Mx5Car).look
+			_check(err3 == "" and err4 == "" and bool(shown.road) and float(shown.drop_front) < 0.0, "car on track is the lowered road car (%s%s)" % [err3, err4])
+			_check_wheels_follow_sim()
 			Game.set_garage_selection(base)
 			apply_garage()
 			_check(not bool(Game.garage_info.modified) and hud.setup_label.text == "", "garage: back to Cup-spec, HUD flag cleared")

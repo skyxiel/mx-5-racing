@@ -1,0 +1,316 @@
+{
+ "coverage": [
+  {
+   "topic": "front_strut_braces",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "front_strut_braces",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "front_strut_braces",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "front_strut_braces",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "rear_strut_braces",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "rear_strut_braces",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "rear_strut_braces",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "rear_strut_braces",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "frame_rail_braces",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "frame_rail_braces",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "frame_rail_braces",
+   "generation": "NC",
+   "status": "none_found",
+   "note": "Searched NC frame rail and chassis rail reinforcement (general, Flyin' Miata bracing collection, Moss, Tegiwa Mk3 list): only NA/NB rail products. NC floor braces are under underbody_bracing."
+  },
+  {
+   "topic": "frame_rail_braces",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "Searched as for the NC, plus the Tegiwa Mk4 list: no ND rail product found. ND floor braces are under underbody_bracing."
+  },
+  {
+   "topic": "underbody_bracing",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "underbody_bracing",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "underbody_bracing",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "underbody_bracing",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "subframe_reinforcement",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "subframe_reinforcement",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "subframe_reinforcement",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "subframe_reinforcement",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "roll_bars",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "roll_bars",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "roll_bars",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "roll_bars",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "roll_cages",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "roll_cages",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "roll_cages",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "roll_cages",
+   "generation": "ND",
+   "status": "entries",
+   "note": "One product; no mass or price found."
+  },
+  {
+   "topic": "lightweight_bonnets",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_bonnets",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_bonnets",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_bonnets",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_boot_lids",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_boot_lids",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_boot_lids",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_boot_lids",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_doors",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_doors",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_doors",
+   "generation": "NC",
+   "status": "none_found",
+   "note": "Searched CarbonMiata, TopMiata and forums for NC doors: only NA and NB doors. No NC door mass found."
+  },
+  {
+   "topic": "lightweight_doors",
+   "generation": "ND",
+   "status": "none_found",
+   "note": "Searched CarbonMiata, TopMiata and forums for ND doors: only NA and NB doors. No ND door mass found."
+  },
+  {
+   "topic": "lightweight_seats",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_seats",
+   "generation": "NB",
+   "status": "entries",
+   "note": "no confirmed MX-5 product: CHS-067 is a universal shell; its page names no car (the page of CHS-065 also sells seat rails for 1990-2005 cars, but that entry covers the NA). One universal seat only; NB stock seat mass found, no NB before and after weighing."
+  },
+  {
+   "topic": "lightweight_seats",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_seats",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_batteries",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_batteries",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_batteries",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "lightweight_batteries",
+   "generation": "ND",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "interior_removal",
+   "generation": "NA",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "interior_removal",
+   "generation": "NB",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "interior_removal",
+   "generation": "NC",
+   "status": "entries",
+   "note": ""
+  },
+  {
+   "topic": "interior_removal",
+   "generation": "ND",
+   "status": "entries",
+   "note": "Two items only."
+  }
+ ]
+}

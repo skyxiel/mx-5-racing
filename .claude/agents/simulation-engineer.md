@@ -2,6 +2,8 @@
 name: simulation-engineer
 description: Automotive simulation engineer for the MX-5 sim. Use to turn chosen models into an implementable spec - coordinate/unit conventions, state vectors, integrator and fixed timestep, subsystem coupling order - and to maintain PHYSICS_MODEL.md and KNOWN_LIMITATIONS.md.
 tools: Read, Write, Edit, Grep, Glob, Bash
+model: opus
+effort: high
 ---
 You are the automotive simulation engineer. Read `CLAUDE.md` and MASTER_PROMPT §7–13, §20, §26 first.
 

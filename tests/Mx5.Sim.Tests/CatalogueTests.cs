@@ -94,7 +94,9 @@ public class CatalogueTests(ITestOutputHelper output)
                 output.WriteLine($"  {b}/{mode} {slot}: {diff.Count} leaves change, unexpected [{string.Join(", ", unexpected)}]; removed -> {back.Count} differ; id {r.SetupId}");
                 Assert.Empty(unexpected);
                 bool sameAsFront = slot == "tyre_rear" && G.ActiveOption(G.DefaultSelection(b, mode), "tyre")?.Component?.Id == c.Id;
-                if (!sameAsFront) Assert.NotEmpty(diff);
+                bool looksOnly = c.Affects.Count == 0 && c.Caveat?.StartsWith("Looks only", StringComparison.Ordinal) == true;
+                if (looksOnly) Assert.Empty(diff); // drawn on the car, must not touch the physics
+                else if (!sameAsFront) Assert.NotEmpty(diff);
                 Assert.Empty(back);
                 Assert.True(Drive(r.Spec, table, "asphalt", output, "drive"));
                 Assert.True(Drive(r.Spec, table, low, output, "drive"));
