@@ -1,7 +1,7 @@
 name: Release
 
-# Pull requests: build and test the Windows package, keep it as an artifact only.
-# VERSION pushed to main, or a manual run on main: also create a DRAFT pre-release.
+# Pull requests and work branches: build and test the Windows package, keep it as an artifact only.
+# On main, when VERSION has no release yet: also create a DRAFT pre-release.
 # Nothing is published and no tag is created until the owner publishes the draft.
 on:
   pull_request:
@@ -14,8 +14,15 @@ on:
       - Mx5Racing.csproj
       - godot/scripts/data/**
   push:
-    branches: [main]
-    paths: [VERSION]
+    branches: [main, 'unfinished*']
+    paths:
+      - export_presets.cfg
+      - VERSION
+      - tools/release/**
+      - .github/workflows/release.yml
+      - project.godot
+      - Mx5Racing.csproj
+      - godot/scripts/data/**
   workflow_dispatch:
 
 permissions:
@@ -23,18 +30,18 @@ permissions:
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   checks:
-    # On pull requests checks.yml already runs by itself.
-    if: github.event_name != 'pull_request'
+    # Elsewhere checks.yml already runs by itself.
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/checks.yml
 
   windows:
     name: Windows package
     needs: checks
-    if: ${{ !cancelled() && (needs.checks.result == 'success' || (github.event_name == 'pull_request' && needs.checks.result == 'skipped')) }}
+    if: ${{ !cancelled() && (needs.checks.result == 'success' || (github.ref != 'refs/heads/main' && needs.checks.result == 'skipped')) }}
     runs-on: windows-latest
     timeout-minutes: 60
     defaults:
@@ -146,8 +153,8 @@ jobs:
           # Drafts have no tag yet, so list every release instead of looking the tag up.
           existing="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')"
           if grep -Fxq -- "$tag" <<< "$existing"; then
-            echo "::error::A release named $tag already exists (draft or published). It is not overwritten. Raise VERSION, or delete the old draft yourself."
-            exit 1
+            echo "::notice::A release named $tag already exists (draft or published), so no new draft was made. Raise VERSION for a new one."
+            exit 0
           fi
           VERSION_TEXT="$version" python3 - <<'PY'
           import os, pathlib, re, sys
