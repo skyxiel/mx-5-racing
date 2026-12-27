@@ -223,8 +223,7 @@ func _rebuild_controls() -> void:
 	var row := Ui.hbox(_controls_box)
 	Ui.button(row, "Restore default controls", func() -> void:
 		_store.restore_defaults()
-		if FileAccess.file_exists(ControlsStore.KEYBINDS_PATH):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(ControlsStore.KEYBINDS_PATH))
+		SaveStore.remove(ControlsStore.KEYBINDS_PATH)
 		InputMap.load_from_project_settings()
 		MenuInput.apply()
 		Game.settings.data["keys"] = {}

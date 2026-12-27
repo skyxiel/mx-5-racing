@@ -28,3 +28,6 @@ launcher/launcher.local.json
 # Packaged builds (uploaded to GitHub Releases, not committed)
 /dist/
 /TestResults/
+
+# Agent working copies
+/.claude/worktrees/

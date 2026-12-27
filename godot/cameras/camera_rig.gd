@@ -114,10 +114,7 @@ static func default_settings() -> Dictionary:
 
 static func load_settings() -> Dictionary:
 	var s := default_settings()
-	if FileAccess.file_exists(SETTINGS_PATH):
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
-		if d is Dictionary:
-			s.merge(d, true)
+	s.merge(SaveStore.read(SETTINGS_PATH), true)
 	return s
 
 
@@ -127,9 +124,7 @@ func save_settings() -> void:
 
 ## Writes a settings dictionary (the Settings screen uses this while not driving).
 static func write_settings(s: Dictionary) -> void:
-	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(s, "  "))
+	SaveStore.write(SETTINGS_PATH, s)
 
 
 ## Vertical FOV [deg] the screen fills at the viewer's eye, or 0 if unknown.

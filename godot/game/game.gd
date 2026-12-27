@@ -320,10 +320,8 @@ func open_garage(context: String) -> void:
 
 func _load_garage_current() -> void:
 	var sel: Dictionary = {}
-	if not selftest and FileAccess.file_exists(GARAGE_CURRENT):
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(GARAGE_CURRENT))
-		if d is Dictionary:
-			sel = d
+	if not selftest:
+		sel = SaveStore.read(GARAGE_CURRENT)
 	if sel.is_empty():
 		sel = garage.DefaultSelection("cup_2026", "cup")
 	var info: Dictionary = garage.Evaluate(sel)
@@ -333,13 +331,12 @@ func _load_garage_current() -> void:
 		info = garage.Evaluate(sel)
 	garage_selection = sel
 	garage_info = info
-	if not selftest and FileAccess.file_exists(COLOURS):
-		var c: Variant = JSON.parse_string(FileAccess.get_file_as_string(COLOURS))
-		if c is Dictionary:
-			for k: String in colours:
-				for f: String in colours[k]:
-					var v := String((c.get(k, {}) as Dictionary).get(f, "")) if c.get(k, {}) is Dictionary else ""
-					colours[k][f] = v if Color.html_is_valid(v) else ""
+	if not selftest:
+		var c := SaveStore.read(COLOURS)
+		for k: String in colours:
+			for f: String in colours[k]:
+				var v := String((c.get(k, {}) as Dictionary).get(f, "")) if c.get(k, {}) is Dictionary else ""
+				colours[k][f] = v if Color.html_is_valid(v) else ""
 
 
 ## Makes sel the car for the next (or current) drive. Returns "" or why not.
@@ -350,9 +347,7 @@ func set_garage_selection(sel: Dictionary) -> String:
 	garage_selection = sel.duplicate(true)
 	garage_info = info
 	if not selftest:
-		var f := FileAccess.open(GARAGE_CURRENT, FileAccess.WRITE)
-		if f != null:
-			f.store_string(JSON.stringify(sel, "  "))
+		SaveStore.write(GARAGE_CURRENT, sel)
 	return ""
 
 
@@ -369,9 +364,7 @@ func set_colours(c: Dictionary) -> void:
 	colours = c.duplicate(true)
 	if selftest:
 		return
-	var f := FileAccess.open(COLOURS, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(colours, "  "))
+	SaveStore.write(COLOURS, colours)
 
 
 func setup_name() -> String:
@@ -381,6 +374,15 @@ func setup_name() -> String:
 
 
 # ------------------------------------------------------------- QoL helpers --
+
+## A save that failed or had to be recovered is always said on screen.
+func _process(_delta: float) -> void:
+	if not SaveStore.notices.is_empty() and _toast_box != null:
+		var n := SaveStore.notices
+		SaveStore.notices = PackedStringArray()
+		for line: String in n:
+			toast(line, 8.0, Ui.WARN)
+
 
 func toast(text: String, seconds := 2.5, color := Ui.TEXT) -> void:
 	var p := PanelContainer.new()
@@ -440,7 +442,7 @@ func run_flow_selftest() -> void:
 		"flow: settings save/load round trip (units, HUD item, key; missing keys default)")
 	flow_check(absf(s2.speed_value(44.704) - 100.0) < 1e-6 and absf(settings.speed_value(10.0) - 36.0) < 1e-6,
 		"flow: speed display 44.704 m/s = 100 mph, 10 m/s = 36 km/h")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	SaveStore.remove(p)
 	settings = GameSettings.load_from(p, false)
 	# Controls store: a rebind round trip on a self-test copy.
 	var cp := "user://controls_selftest.json"
@@ -452,7 +454,7 @@ func run_flow_selftest() -> void:
 	var tb: Array[InputBinding] = cfg.profiles["wheel"].bindings(&"throttle")
 	flow_check(cfg.problems.is_empty() and tb[0].index == 4 and cfg.profiles["wheel"].command_bindings(&"restart_lap").size() == 1,
 		"flow: controls rebind saves a config the mapper loads (%s)" % [cfg.problems])
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(cp))
+	SaveStore.remove(cp)
 	# Garage bridge.
 	flow_check(garage_ok, "flow: garage data loads (%s)" % garage.LoadError)
 	if garage_ok:
@@ -481,6 +483,7 @@ func run_flow_selftest() -> void:
 	if garage_ok:
 		await _selftest_mods()
 	_selftest_results_file()
+	_selftest_saves()
 	await get_tree().process_frame
 	# On to the drive scene's self-test through the loading screen.
 	start_drive("mini", "drive")
@@ -540,7 +543,25 @@ func _selftest_results_file() -> void:
 	flow_check(is_equal_approx(TimeTrial.theoretical_best("c", p), 98.0), "flow: theoretical best = sum of best sectors (98.000)")
 	flow_check(TimeTrial.delete_lap("c", 1, p) and TimeTrial.laps("c", p).size() == 2 and float(TimeTrial.best_lap("c", p).lap_time_s) == 100.0,
 		"flow: delete lap removes it from the log")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	SaveStore.remove(p)
+
+
+## Saves survive a damaged file, and a deliberate delete stays deleted.
+func _selftest_saves() -> void:
+	var p := "user://save_selftest.json"
+	SaveStore.remove(p)
+	flow_check(SaveStore.read(p).is_empty() and SaveStore.write(p, {"n": 1}) and SaveStore.write(p, {"n": 2}), "saves: two versions written")
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	f.store_string("{ \"n\": 3, cut off")
+	f.close()
+	var before := SaveStore.notices.size()
+	flow_check(int(SaveStore.read(p).get("n", 0)) == 1 and SaveStore.notices.size() == before + 1, "saves: a damaged file falls back to the last good copy and says so")
+	flow_check(SaveStore.write(p, {"n": 4}) and int(SaveStore.read(p).n) == 4 and int(SaveStore.read(p + ".bak").n) == 1,
+		"saves: a damaged file never replaces the good copy")
+	SaveStore.remove(p)
+	flow_check(not SaveStore.exists(p) and FileAccess.file_exists(p + ".damaged"), "saves: a deleted file stays deleted, the damaged one is kept")
+	SaveStore.notices.resize(before)
+	SaveStore.remove(p + ".damaged")
 
 
 # ------------------------------------------------------------ UI screenshots --
@@ -640,7 +661,7 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 	push_screen(ResultsScreen.new(demo))
 	await shot.call("09_time_trial_records_demo")
 	pop_screen()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(demo))
+	SaveStore.remove(demo)
 	push_screen(CreditsScreen.new())
 	await shot.call("10_credits")
 	pop_screen()

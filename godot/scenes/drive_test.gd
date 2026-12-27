@@ -744,10 +744,9 @@ func _tt_text() -> String:
 
 func _load_reference() -> void:
 	_ref = {}
-	if FileAccess.file_exists(TT_REFERENCE) and not _selftest:
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(TT_REFERENCE))
-		if d is Dictionary and (d as Dictionary).has(TT_COURSE_ID):
-			_ref = d[TT_COURSE_ID]
+	if not _selftest:
+		var d := SaveStore.read(TT_REFERENCE)
+		_ref = d.get(TT_COURSE_ID, {})
 	# Stale (its lap was deleted from the log): drop it.
 	if not _ref.is_empty() and (tt.best_lap_time < 0.0 or float(_ref.get("lap_time", 0.0)) < tt.best_lap_time - 0.002):
 		_ref = {}
@@ -815,15 +814,9 @@ func _on_lap_recorded() -> void:
 	if new_best and _rec_s.size() > 10:
 		_ref = {"lap_time": lap_time, "setup_id": tt.setup_id, "s": Array(_rec_s), "t": Array(_rec_t), "ghost": _rec_ghost.duplicate()}
 		if not _selftest:
-			var all: Dictionary = {}
-			if FileAccess.file_exists(TT_REFERENCE):
-				var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(TT_REFERENCE))
-				if d is Dictionary:
-					all = d
+			var all := SaveStore.read(TT_REFERENCE)
 			all[TT_COURSE_ID] = _ref
-			var f := FileAccess.open(TT_REFERENCE, FileAccess.WRITE)
-			if f != null:
-				f.store_string(JSON.stringify(all))
+			SaveStore.write(TT_REFERENCE, all, "")
 	_refresh_best_sectors()
 
 
@@ -1608,7 +1601,7 @@ func _selftest_vale() -> void:
 	var lt := LapTimer.new(t)
 	var log_path := "user://time_trials_selftest.json"
 	if FileAccess.file_exists(log_path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(log_path))
+		SaveStore.remove(log_path)
 	var trial := TimeTrial.new(lt, TT_COURSE_ID, log_path)
 	sp = w.SpawnTimeTrial()
 	trial.arm()

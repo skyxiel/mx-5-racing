@@ -121,12 +121,8 @@ func _record(lap_time: float, sectors: PackedFloat64Array, valid: bool, reason: 
 		"valid": valid,
 		"invalid_reason": reason,
 	})
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		push_error("TimeTrial: cannot write %s" % path)
+	if not SaveStore.write(path, data, " "):
 		return
-	f.store_string(JSON.stringify(data, " "))
-	f.close()
 	recorded_laps += 1
 	last_lap = (courses[course_id]["laps"] as Array).back()
 	_refresh_best()
@@ -141,12 +137,12 @@ func _record(lap_time: float, sectors: PackedFloat64Array, valid: bool, reason: 
 
 static func load_file(file_path: String = DEFAULT_PATH) -> Dictionary:
 	var empty := {"version": FILE_VERSION, "courses": {}}
-	if not FileAccess.file_exists(file_path):
+	var d := SaveStore.read(file_path)
+	if d.is_empty():
 		return empty
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(file_path))
-	if not (d is Dictionary) or int((d as Dictionary).get("version", 0)) != FILE_VERSION or not (d as Dictionary).has("courses"):
-		push_warning("TimeTrial: %s has an unknown format; starting a new log (old file kept as .bak)" % file_path)
-		DirAccess.copy_absolute(ProjectSettings.globalize_path(file_path), ProjectSettings.globalize_path(file_path + ".bak"))
+	if int(d.get("version", 0)) != FILE_VERSION or not d.has("courses"):
+		push_warning("TimeTrial: %s has an unknown format; starting a new log (old file kept as .old)" % file_path)
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(file_path), ProjectSettings.globalize_path(file_path + ".old"))
 		return empty
 	return d
 
@@ -194,11 +190,7 @@ static func delete_lap(course: String, index: int, file_path: String = DEFAULT_P
 	if not c.has(course) or index < 0 or index >= (c[course]["laps"] as Array).size():
 		return false
 	(c[course]["laps"] as Array).remove_at(index)
-	var f := FileAccess.open(file_path, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(data, " "))
-	return true
+	return SaveStore.write(file_path, data, " ")
 
 
 static func best_sectors_in(data: Dictionary, course: String) -> PackedFloat64Array:

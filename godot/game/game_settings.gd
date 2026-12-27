@@ -68,10 +68,8 @@ static func load_from(file_path: String = PATH, use_file := true) -> GameSetting
 	var s := GameSettings.new()
 	s.path = file_path
 	s.data = DEFAULTS.duplicate(true)
-	if use_file and FileAccess.file_exists(file_path):
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(file_path))
-		if d is Dictionary:
-			_merge(s.data, d)
+	if use_file:
+		_merge(s.data, SaveStore.read(file_path))
 	return s
 
 
@@ -84,12 +82,7 @@ static func _merge(into: Dictionary, from: Dictionary) -> void:
 
 
 func save() -> bool:
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		push_error("GameSettings: cannot write %s" % path)
-		return false
-	f.store_string(JSON.stringify(data, "  "))
-	return true
+	return SaveStore.write(path, data)
 
 
 func get_value(section: String, key: String) -> Variant:

@@ -38,16 +38,16 @@ static func _command_titles() -> Dictionary:
 
 
 static func config_path(use_user := true) -> String:
-	return USER_PATH if use_user and FileAccess.file_exists(USER_PATH) else DEFAULT_PATH
+	return USER_PATH if use_user and SaveStore.exists(USER_PATH) else DEFAULT_PATH
 
 
 static func open(file_path: String = USER_PATH) -> ControlsStore:
 	var s := ControlsStore.new()
 	s.path = file_path
-	var src := file_path if FileAccess.file_exists(file_path) else DataPath.at(DEFAULT_PATH)
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(src))
-	s.raw = d if d is Dictionary else {}
-	if src != DEFAULT_PATH:
+	s.raw = SaveStore.read(file_path)
+	if s.raw.is_empty():
+		s.raw = SaveStore.read(DataPath.at(DEFAULT_PATH))
+	else:
 		s._add_missing_menu_commands()
 	return s
 
@@ -71,18 +71,12 @@ func _add_missing_menu_commands() -> void:
 
 
 func save() -> bool:
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(raw, "  "))
-	return true
+	return SaveStore.write(path, raw)
 
 
 func restore_defaults() -> void:
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(DEFAULT_PATH)))
-	raw = d if d is Dictionary else {}
+	SaveStore.remove(path)
+	raw = SaveStore.read(DataPath.at(DEFAULT_PATH))
 
 
 func profile_names() -> PackedStringArray:
@@ -223,11 +217,7 @@ static func describe(b: Dictionary) -> String:
 ## and the wheel/pad menu buttons to the ui_* actions. Game calls this once at start.
 static func apply_keybinds(file_path: String = KEYBINDS_PATH) -> void:
 	MenuInput.start()
-	if not FileAccess.file_exists(file_path):
-		return
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(file_path))
-	if not (d is Dictionary):
-		return
+	var d := SaveStore.read(file_path)
 	for action: String in d:
 		if InputMap.has_action(action):
 			set_action_key(action, int(d[action]))
@@ -251,13 +241,7 @@ static func action_key(action: String) -> int:
 
 
 static func save_keybind(action: String, code: int, file_path: String = KEYBINDS_PATH) -> void:
-	var d: Dictionary = {}
-	if FileAccess.file_exists(file_path):
-		var x: Variant = JSON.parse_string(FileAccess.get_file_as_string(file_path))
-		if x is Dictionary:
-			d = x
+	var d := SaveStore.read(file_path)
 	d[action] = code
-	var f := FileAccess.open(file_path, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(d, "  "))
+	SaveStore.write(file_path, d)
 	set_action_key(action, code)
