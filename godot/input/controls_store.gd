@@ -269,9 +269,19 @@ static func set_action_key(action: String, code: int) -> void:
 	for e: InputEvent in InputMap.action_get_events(action):
 		if e is InputEventKey:
 			InputMap.action_erase_event(action, e)
+	if code == KEY_NONE:
+		return
 	var k := InputEventKey.new()
 	k.physical_keycode = code as Key
 	InputMap.action_add_event(action, k)
+
+
+## Takes one key away from an action; its other keys stay.
+static func free_key(action: String, code: int, file_path: String = KEYBINDS_PATH) -> void:
+	for e: InputEvent in InputMap.action_get_events(action):
+		if e is InputEventKey and int((e as InputEventKey).physical_keycode) == code:
+			InputMap.action_erase_event(action, e)
+	save_keybind(action, action_key(action), file_path)
 
 
 ## First key of an action (physical keycode) or KEY_NONE.

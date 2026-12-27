@@ -43,6 +43,8 @@ func build() -> void:
 	var bind_label := Ui.label(body, "", Ui.SIZE_BODY, Ui.WARN)
 	capture = BindingCapture.new(self, bind_label)
 	add_child(capture)
+	Ui.section(body, "Your presets")
+	body.add_child(ControlsPresets.new(self))
 	_list = ControlsBindings.new(self)
 	body.add_child(_list)
 	rebuild()
@@ -81,9 +83,17 @@ func save_controls(redraw: bool) -> void:
 		Game.drive.reload_controls()
 
 
+## A preset replaced every binding.
+func controls_replaced() -> void:
+	MenuInput.apply()
+	on_return()
+	if Game.drive != null and Game.drive.has_method("reload_controls"):
+		Game.drive.reload_controls()
+
+
 func ask_restore() -> void:
 	cancel()
-	screen.confirm("Restore default controls?", "This deletes every binding you have set, for wheel, pad and keyboard. It cannot be undone.", "Restore defaults", func() -> void:
+	screen.confirm("Restore default controls?", "This deletes every binding you have set, for wheel, pad and keyboard. It cannot be undone. Your saved presets are kept.", "Restore defaults", func() -> void:
 		store.restore_defaults()
 		SaveStore.remove(ControlsStore.KEYBINDS_PATH)
 		InputMap.load_from_project_settings()

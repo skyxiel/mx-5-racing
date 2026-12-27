@@ -25,14 +25,14 @@ func _init(page: ControlsPage, wheel_info: Label) -> void:
 	_steer.focus_mode = Control.FOCUS_NONE
 	_steer.custom_minimum_size = Vector2(500, 22)
 	_row(v, "Steering", _steer)
-	for ch: String in ["throttle", "brake", "clutch"]:
+	for ch: String in ["throttle", "brake", "clutch", "handbrake"]:
 		var b := ProgressBar.new()
 		b.max_value = 1.0
 		b.step = 0.0
 		b.show_percentage = false
 		b.custom_minimum_size = Vector2(500, 14)
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		b.add_theme_stylebox_override("fill", Ui.box({"throttle": Ui.GOOD, "brake": Ui.BAD, "clutch": Ui.CLUTCH}[ch], Ui.RADIUS, 0))
+		b.add_theme_stylebox_override("fill", Ui.box({"throttle": Ui.GOOD, "brake": Ui.BAD, "clutch": Ui.CLUTCH, "handbrake": Ui.ACCENT}[ch], Ui.RADIUS, 0))
 		_row(v, ch.capitalize(), b)
 		_bars[ch] = b
 	var gr := Ui.hbox(v)
@@ -65,6 +65,7 @@ func _process(delta: float) -> void:
 	_bars["throttle"].value = c.throttle
 	_bars["brake"].value = c.brake
 	_bars["clutch"].value = c.clutch
+	_bars["handbrake"].value = c.handbrake
 	for g: String in _gears:
 		var fired: bool = c.gear_up if g == "gear_up" else c.gear_down
 		if fired:

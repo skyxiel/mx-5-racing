@@ -309,7 +309,7 @@ MODIFICATION_ARCHITECTURE §13 asks for a 10 s drive "on the ice surface". `conf
 The road base's tyre μ is a dev placeholder equal to the Cup slick (RR-059, ADR-033 item 4). So on the road base, "R-compound / 200TW grip more than the OE tyre" (engineering expectation) is not true in the sim and T-MOD-CAT-2 does not check it (components record it under `direction_pending`). Closes with the road-tyre vehicle-level fit.
 
 ### KL-053 Rear-only tyre change: no balance direction check: OPEN
-A tyre component scales peak μ and peak slip only (stiffness not scaled, no data). On the rear axle alone it barely changes the linear-range balance, and the stock car is front-limited, so neither peak a_y nor step-steer yaw rate moved in T-MOD-TYRE-1 (0.882 → 0.884 g; 0.2035 → 0.2034 rad/s). The per-axle mechanics are verified exactly (targets, other axle unchanged); a near-limit balance metric is a director decision.
+The older tyres scale peak μ and peak slip only. The four added on 2026-12-27 also scale stiffness and fall-off, with ASSUMED figures. On the rear axle alone it barely changes the linear-range balance, and the stock car is front-limited, so neither peak a_y nor step-steer yaw rate moved in T-MOD-TYRE-1 (0.882 → 0.884 g; 0.2035 → 0.2034 rad/s). The per-axle mechanics are verified exactly (targets, other axle unchanged); a near-limit balance metric is a director decision.
 
 ### KL-054 Longitudinal carcass damping ratio is ASSUMED: OPEN (ADR-036.1)
 `tyre.carcass_damping_ratio_long` = 0.5 reuses the old low-speed ratio; no source has been read (RR-027 candidate, not read). It sets the wheel+tread mode damping (ζ 0.54–0.78 from 0 to 20 m/s) and above ≈ 10 m/s it adds a lead (τ_d = 2ζ_c/ω_n ≈ 7.8 ms) to longitudinal force build-up, so it affects transients and FFB, not steady-state forces (R-047-3: identical within 4e-12). The body sees the damper at the solved tread rate (Vehicle.cs step 6a) to avoid a first-order splitting bias. The lateral low-speed damping still fades over 0–3 m/s (unchanged; lateral F-1 to be decided separately).
@@ -358,3 +358,12 @@ Only front rebound has a published click spread. Front compression and both rear
 
 ### KL-062 Turbo kit has no lag, heat or mass
 Only two points of its torque curve are published. Throttle response is better than a real turbo car's, and the kit's weight is missing from the front axle.
+
+### KL-063 ABS stops on gravel are far too long
+The road car with ABS needs 76.9 m from 60 km/h on gravel, against 18.1 m with locked wheels. ABS does take longer on loose ground in reality, but not four times. Its slip target does not know the surface.
+
+### KL-064 Older semi-slick tyres grip gravel too well
+Only the four newer tyres have their own loose-ground grip. `r_compound` and `tw200` still beat the road tyre on gravel. Correcting them changes saved builds that use them, so it needs the owner's go-ahead.
+
+### KL-065 New tyre compounds are mostly estimates
+Differences in stiffness, fall-off and loose-ground grip are ASSUMED, and the drift tyre entirely so. There is no wear, temperature, pressure or wet grip.

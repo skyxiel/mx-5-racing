@@ -783,6 +783,17 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 3. **Left out of the 24 candidates:** ENG-076, 112, 113 (other engines); ENG-192 (no torque curve); SUS-009, SUS-027 (already in the garage); SUS-044, 045 (front bar wall thickness not published); WHT-006 (needs a 16 in tyre); WHT-025 (spacers need their own slot and scrub model); DRV-040 (the garage cannot set a new list of gear ratios yet).
 4. The hand-calculation launch model now shifts 50 rpm below the car's own limit when that is lower than 7450 rpm. Stock results are unchanged.
 
+## ADR-049 — Tyre compounds that trade one thing for another (2026-12-27)
+1. Four tyres added: touring all-season, drift street, soft autocross, gravel rally (RR-230...236). Each differs in peak grip, stiffness, slip at the peak, how much grip it keeps when sliding, rolling resistance, and grip on loose ground.
+2. The tyre model gained two factors for loose ground, 1 by default. Existing tyres and the stock cars are bit-identical.
+3. Older tyres keep their figures (KL-064). Temperature and wear are not started: no source gives the curves, so everything would be ASSUMED.
+
+## ADR-047 — The new look, and the workshop (2026-12-27)
+1. Charcoal with red-orange for the main action, the selected item and nothing else. Yellow means an estimate or a warning. The owner chose the accent and asked not to wait for a sample screen; no reference screenshots had been supplied.
+2. All colours, sizes and shared controls are in `ui_theme.gd` and `ui_style.gd`. Settings is one file per page. Anything that cannot be undone asks first, with Cancel selected.
+3. The car stands in a workshop built from simple shapes (`car_workshop.gd`), shared by the main menu and Mods. No image files, one shadow light, and a reflection capture drawn once.
+4. A control already in use asks: replace, keep both or cancel. Pause can never be left without a control.
+
 ## ADR-048 — Eleven more visible parts (2026-12-27)
 1. Canards, side skirts, rear diffuser, ducktail, twin exhaust tip, front tow hook, big brake kit, bucket seat, harness and two wheels (RR-212...222), each drawn as our own shape in the style of the real part.
 2. **Looks only, except the Evolver wheel**, which has a published weight. The big brake kit does not brake harder: no torque, fade or weight figure is published. Each part says so.

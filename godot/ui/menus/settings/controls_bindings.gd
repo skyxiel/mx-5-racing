@@ -3,7 +3,7 @@ extends VBoxContainer
 ## Every binding of the edited profile, with its Bind / Clear buttons.
 
 const NAME_W := 260
-const VALUE_W := 430
+const VALUE_W := 400
 
 var focus_key := ""          ## button to focus after the next rebuild
 var _page: ControlsPage
@@ -74,30 +74,22 @@ func _channel_row(p: String, ch: Array) -> void:
 	var b := _page.store.device_binding(p, ch[0])
 	var r := _row(ch[1], ControlsStore.describe(b))
 	var value := r.get_child(1) as Label
-	var is_axis: bool = ch[2]
-	_button(r, "Bind axis" if is_axis else "Bind button", "channel/" + str(ch[0]), func() -> void:
-		_page.capture.start({"kind": "axis" if is_axis else "button", "channel": ch[0], "title": ch[1]}))
-	if not is_axis or b.is_empty() or b.get("type") != "joy_axis":
-		return
-	var dz := Ui.slider()
-	dz.min_value = 0.0
-	dz.max_value = 0.3
-	dz.step = 0.01
-	dz.value = float(b.get("deadzone", 0.0))
-	dz.custom_minimum_size = Vector2(140, 26)
-	dz.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	dz.tooltip_text = "Dead zone"
-	r.add_child(dz)
-	var dzl := Ui.label(r, "Dead zone %.2f" % dz.value, Ui.SIZE_SMALL, Ui.DIM)
-	dz.value_changed.connect(func(x: float) -> void:
-		b["deadzone"] = x
-		dzl.text = "Dead zone %.2f" % x
-		value.text = ControlsStore.describe(b)
-		_page.save_controls(false))
-	if ch[0] == "steering":
-		Ui.check_row(r, "Invert", bool(b.get("invert", false)), func(on: bool) -> void:
-			b["invert"] = on
+	var lever: bool = ch[0] == "handbrake"      # a lever axis or a plain button, whichever the player has
+	if ch[2] or lever:
+		_button(r, "Bind axis", "channel/" + str(ch[0]), func() -> void: _page.capture.start({"kind": "axis", "channel": ch[0], "title": ch[1]}))
+	if not ch[2]:
+		_button(r, "Bind button", "button/" + str(ch[0]), func() -> void: _page.capture.start({"kind": "button", "channel": ch[0], "title": ch[1]}))
+	if lever:
+		_button(r, "Clear", "clear/handbrake", func() -> void:
+			_page.store.clear_device_binding(p, "handbrake")
+			_page.save_controls(true), 90)
+		Ui.check_row(self, "Handbrake button and key: press once to pull, press again to release", bool(_page.store.profile(p).get("handbrake_toggle", false)), func(on: bool) -> void:
+			_page.store.profile(p)["handbrake_toggle"] = on
 			_page.save_controls(false))
+	if b.get("type", "") == "joy_axis":
+		add_child(AxisTuning.new(b, func() -> void:
+			value.text = ControlsStore.describe(b)
+			_page.save_controls(false)))
 
 
 ## Rows for the driving commands, or for the menu commands.

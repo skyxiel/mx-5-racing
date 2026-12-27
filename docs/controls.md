@@ -106,11 +106,14 @@ A separate USB handbrake can be set up in the same steps. Only the TMX has been 
 2. Press **Bind axis**, **Bind button** or **Bind key** next to the action.
 3. For an axis, move it through its full travel, then let go. For a button or key, press it.
 4. Esc cancels.
+5. If the control is already used, choose **Replace**, **Keep both** or **Cancel**.
 
 - **Clear** removes a button from a game or menu action.
-- Wheel and pedal axes have a dead zone slider. Steering also has **Invert**.
+- Every axis can be tuned: **Starts at** (dead zone), **Full at** (how far to press for 100%), **Curve** and **Invert**.
+- The handbrake can be held, or set to press once to pull and again to release.
+- **Your presets** saves all your controls under a name. You can load, update, rename, copy and delete them.
 - The test bars show what the car would receive.
-- **Restore default controls** puts everything back.
+- **Restore default controls** puts everything back. It asks first and keeps your presets.
 
 Extra look-left, look-right, look-back, next profile and next map actions can be given buttons here.
 In menus, the arrow keys, Enter and Esc always work.

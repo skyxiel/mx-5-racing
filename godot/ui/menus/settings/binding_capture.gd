@@ -37,14 +37,8 @@ func _input(event: InputEvent) -> void:
 		if code == KEY_ESCAPE:
 			stop()
 			return
-		if kind == "action":
-			ControlsStore.save_keybind(String(bind.action), code)
-			Game.toast("%s = %s" % [bind.title, OS.get_keycode_string(code)])
-			_finish()
-		elif kind == "cmdkey":
-			Game.settings.set_key(String(bind.command), code)
-			Game.toast("%s = %s" % [bind.title, OS.get_keycode_string(code)])
-			_finish()
+		if kind in ["action", "cmdkey"]:
+			_take_key(code)
 		return
 	if event is InputEventJoypadButton and event.pressed and kind in ["button", "cmd"]:
 		get_viewport().set_input_as_handled()
@@ -60,16 +54,60 @@ func _take_button(e: InputEventJoypadButton, kind: String) -> void:
 	var nb := {"type": "joy_button", "device": -1, "index": int(e.button_index)}
 	if p == "wheel":
 		nb["device_name"] = Input.get_joy_name(e.device)
-	if kind == "button":
-		_page.store.set_device_binding(p, String(bind.channel), nb)
-	else:
-		_page.store.set_command_binding(p, String(bind.command), nb)
-	var used := PackedStringArray()
-	for u: Array in _page.store.users_of(p, nb, String(bind.get("channel", bind.get("command", "")))):
-		used.append(u[1])
-	var also := "" if used.is_empty() else "  (also used for %s)" % ", ".join(used)
-	Game.toast("%s = %s%s" % [bind.title, ControlsStore.describe(nb), also], 2.5 if used.is_empty() else 5.0, Ui.TEXT if used.is_empty() else Ui.WARN)
-	_finish()
+	var id := String(bind.get("channel", bind.get("command", "")))
+	var store := _page.store
+	var users := store.users_of(p, nb, id)
+	var set_it := func() -> void:
+		if kind == "button":
+			store.set_device_binding(p, id, nb)
+		else:
+			store.set_command_binding(p, id, nb)
+	var free_it := func() -> void:
+		for u: Array in users:
+			if u[2]:
+				store.clear_device_binding(p, u[0])
+			else:
+				store.clear_command_binding(p, u[0])
+	_apply(ControlsStore.describe(nb), users, set_it, free_it)
+
+
+func _take_key(code: int) -> void:
+	var id := String(bind.get("action", bind.get("command", "")))
+	var users := ControlsStore.key_users(code, id, Game.settings)
+	var driving: bool = bind.kind == "action"
+	var set_it := func() -> void:
+		if driving:
+			ControlsStore.save_keybind(id, code)
+		else:
+			Game.settings.set_key(id, code)
+	var free_it := func() -> void:
+		for u: Array in users:
+			if u[2]:
+				ControlsStore.free_key(u[0], code)
+			else:
+				Game.settings.set_key(u[0], KEY_NONE)
+	_apply(OS.get_keycode_string(code), users, set_it, free_it)
+
+
+## Stores the binding, asking first if something else already uses it. The pause control is never
+## taken away: there must always be a way out of the car.
+func _apply(control: String, users: Array, set_it: Callable, free_it: Callable) -> void:
+	var title := String(bind.title)
+	var done := func() -> void:
+		set_it.call()
+		Game.toast("%s = %s" % [title, control])
+		_finish()
+	if users.is_empty():
+		done.call()
+		return
+	stop()
+	var names := ", ".join(PackedStringArray(users.map(func(u: Array) -> String: return u[1])))
+	var pause := users.any(func(u: Array) -> bool: return String(u[0]).begins_with("pause"))
+	var text := "It is already used for: %s. Keep both and one press does both." % names
+	text += " Pause cannot lose its control, so give it another one first if you want this." if pause else " Replace takes it away from the other."
+	_page.screen.confirm("%s is in use" % control, text, "" if pause else "Replace", func() -> void:
+		free_it.call()
+		done.call(), "Keep both", done)
 
 
 func _process(_delta: float) -> void:

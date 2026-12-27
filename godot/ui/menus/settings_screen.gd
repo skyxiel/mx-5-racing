@@ -33,8 +33,8 @@ func on_return() -> void:
 
 
 ## Asks before something that cannot be undone.
-func confirm(title: String, text: String, yes_text: String, on_yes: Callable) -> void:
-	_dialog = ConfirmDialog.ask(self, title, text, yes_text, on_yes)
+func confirm(title: String, text: String, yes_text: String, on_yes: Callable, other_text := "", on_other := Callable()) -> void:
+	_dialog = ConfirmDialog.ask(self, title, text, yes_text, on_yes, other_text, on_other)
 
 
 func back() -> void:
