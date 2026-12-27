@@ -13,8 +13,10 @@ See and change controls in **Settings > Controls**.
 | Clutch | C |
 | Shift up | E |
 | Shift down | Q |
+| Handbrake | Space |
 
-The handbrake has no key or button yet.
+The handbrake only works on a car with the **hydraulic handbrake** part fitted (Mods > Parts > Brakes).
+Without it, the screen says there is no handbrake on this car.
 
 ## Keyboard: game
 
@@ -45,6 +47,7 @@ Button names follow the Xbox layout.
 | Throttle | Right trigger |
 | Brake | Left trigger |
 | Clutch | A |
+| Handbrake | B (while driving) |
 | Shift up | Right shoulder (RB) |
 | Shift down | Left shoulder (LB) |
 | Next camera | Y |
@@ -85,14 +88,14 @@ These other buttons are guesses and may not match your wheel.
 4. You can skip a step or leave an action with no button.
 5. Finish on the summary screen to save.
 
-If your wheel is not a TMX, also set **Controls profile** to **Wheel**.
-The automatic choice only picks the wheel profile for a TMX when you drive.
+Once your wheel is set up, **Automatic** recognises it whenever it is plugged in.
+A separate USB handbrake can be set up in the same steps. Only the TMX has been tested on real hardware.
 
 ## Profiles
 
 | Controls profile | Meaning |
 |---|---|
-| Automatic | Wheel profile for a TMX, otherwise gamepad |
+| Automatic | Wheel profile when the wheel it was set up for is connected, otherwise gamepad |
 | Keyboard | Keyboard only |
 | Gamepad | Gamepad, keyboard still works |
 | Wheel | Wheel and pedals, keyboard still works |
@@ -111,5 +114,7 @@ The automatic choice only picks the wheel profile for a TMX when you drive.
 
 Extra look-left, look-right, look-back, next profile and next map actions can be given buttons here.
 In menus, the arrow keys, Enter and Esc always work.
+
+If a wheel, pad or pedal set is unplugged while you drive, the game pauses and says which one.
 
 **Wheel safety:** if the wheel pushes hard or will not stop, press P, Alt-Tab away, or unplug it.

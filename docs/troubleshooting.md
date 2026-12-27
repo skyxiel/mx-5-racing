@@ -46,7 +46,7 @@
 
 | Limit | Note |
 |---|---|
-| No handbrake control | No key or button yet |
+| Handbrake strength | An estimate. It needs the hydraulic handbrake part |
 | Camber has no effect on grip | Not modelled yet |
 | No downforce | Body parts are looks and weight only |
 | Gravel does not trap the car | There is no sinking model |
@@ -67,12 +67,16 @@ Paste that into the File Explorer address bar.
 |---|---|
 | `settings.json` | Graphics, HUD, units, gameplay and game keys |
 | `controls.json`, `keybinds.json` | Wheel, pad and driving key bindings |
+| `control_presets.json` | Your saved control presets |
 | `ffb_settings.json` | Force feedback |
 | `camera_settings.json` | Cameras and field of view |
 | `garage_current.json`, `garage_setups.json` | Your current car and saved builds |
 | `car_colours.json` | Paint and wheel colours |
 | `time_trials.json` | Lap times |
 | `screenshots` | F10 screenshots |
+
+A file ending in `.bak` is the previous good copy, used automatically if the main one is damaged.
+A damaged file is kept with `.damaged` on the end, and the game tells you.
 
 Some files only appear after you change or save something.
 

@@ -783,6 +783,19 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 3. **Left out of the 24 candidates:** ENG-076, 112, 113 (other engines); ENG-192 (no torque curve); SUS-009, SUS-027 (already in the garage); SUS-044, 045 (front bar wall thickness not published); WHT-006 (needs a 16 in tyre); WHT-025 (spacers need their own slot and scrub model); DRV-040 (the garage cannot set a new list of gear ratios yet).
 4. The hand-calculation launch model now shifts 50 rpm below the car's own limit when that is lower than 7450 rpm. Stock results are unchanged.
 
+## ADR-046 — Handbrake control and control presets (2026-12-27)
+1. The handbrake is a normal analogue channel, 0 to 1, from a key, a button or a lever on its own axis or device. It only feeds the existing physics input (PM §7.13): torque on the rear wheels, past ABS and brake distribution. The game adds no steering, slowing or slide of its own.
+2. Fitted only by the hydraulic handbrake part. **The road car can now have it.** Its strength, 1200 N·m per rear wheel, is ESTIMATED from the Cup rear brake (RR-099, RR-005), the same figure the road car's data already uses for its rear brake. The stock mechanical handbrake stays unmodelled because no capacity is published; the HUD says so if the control is used without the part. `handbrake_torque_max_per_wheel` = 0 (identity) was added to the road car's data to allow this.
+3. Keyboard and button travel take 0.125 s to full (ASSUMED). Hold is the default; toggle is a choice. A lever is never latched.
+4. Controls files from before this get the default key, and the pad button only if the player has not used it for something else.
+5. An axis that drops out reads "released", and stays so after it comes back until it moves. Losing a controller while driving pauses the game.
+6. Automatic profile choice looks for the wheel named in the player's own wheel profile, not only the TMX.
+7. Control presets hold all bindings, in one file (`user://control_presets.json`). The defaults cannot be overwritten.
+
+## ADR-045 — Safe saves (2026-12-27)
+1. Every player file goes through `SaveStore`: write to a temporary file, keep the last good one as `.bak`, then swap. The C# writers do the same.
+2. A file that cannot be read is renamed `.damaged` and the backup is used. The player is told. Nothing is deleted or silently reset.
+
 ## ADR-044 — Packaged builds: data beside the program (2026-12-27)
 1. `config/` and `track/` stay hidden from Godot (`.gdignore`) and are read as ordinary files. A packaged game has them in `data/` beside the program. `DataPaths.cs` and `data_path.gd` are the only places that know where; the self-test checks that they agree. New code must use them for any `res://config` or `res://track` file.
 2. `tools/release/data_files.txt` lists what ships. Map source material (`track/source`, 52 MB) does not.
