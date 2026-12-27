@@ -374,6 +374,9 @@ public partial class SimVehicleAdapter : Node
         Ffb?.NotifyReset();
     }
 
+    /// <summary>This build has a handbrake that does something (0 torque = none fitted, or no data).</summary>
+    public bool HasHandbrake => Vehicle.Spec.HandbrakeTorqueMaxNm > 0;
+
     /// <summary>One 240 Hz tick. <paramref name="controls"/> is a GDScript VehicleControls; <paramref name="shift"/> +1 up, −1 down, 0 none.</summary>
     public void StepTick(GodotObject controls, int shift)
     {
@@ -391,8 +394,7 @@ public partial class SimVehicleAdapter : Node
             Throttle = (double)controls.Get("throttle"),
             Brake = (double)controls.Get("brake"),
             Clutch = (double)controls.Get("clutch"),
-            // Handbrake lever [0, 1] (PHYSICS_MODEL §7.13). Read only if VehicleControls has the field: until the input
-            // layer binds it, nil means 0, and a car without a handbrake ignores it in the sim anyway.
+            // Handbrake lever [0, 1] (PHYSICS_MODEL §7.13). A car without a handbrake ignores it in the sim.
             Handbrake = controls.Get("handbrake") is { VariantType: Variant.Type.Float or Variant.Type.Int } hb ? Math.Clamp((double)hb, 0, 1) : 0,
             GearUp = shift > 0,
             GearDown = shift < 0,

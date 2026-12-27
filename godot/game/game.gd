@@ -45,6 +45,7 @@ var mode := "drive"             ## "drive" | "time_trial"
 var selftest := false
 var drive: Node = null          ## the drive scene while driving
 var paused := false
+var _controllers := {}          ## joypad id -> name: the name is gone once a device is unplugged
 var flow_failures := PackedStringArray()
 
 var _ui: CanvasLayer
@@ -76,6 +77,7 @@ func _ready() -> void:
 	garage_ok = garage.Load()
 	if garage_ok:
 		_load_garage_current()
+	Input.joy_connection_changed.connect(_on_controller_changed)
 	_ui = CanvasLayer.new()
 	_ui.layer = 20
 	add_child(_ui)
@@ -374,6 +376,20 @@ func setup_name() -> String:
 
 
 # ------------------------------------------------------------- QoL helpers --
+
+## A wheel, pad or pedal set was plugged in or dropped out. Losing one while driving pauses the game.
+func _on_controller_changed(id: int, connected: bool) -> void:
+	if selftest:
+		return
+	if connected:
+		_controllers[id] = Input.get_joy_name(id)
+		toast("Connected: %s" % _controllers[id], 4.0)
+		return
+	toast("Disconnected: %s" % _controllers.get(id, "a controller"), 8.0, Ui.WARN)
+	_controllers.erase(id)
+	if drive != null and not paused and loading == null:
+		open_pause()
+
 
 ## A save that failed or had to be recovered is always said on screen.
 func _process(_delta: float) -> void:

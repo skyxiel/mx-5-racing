@@ -21,11 +21,13 @@ func _initialize() -> void:
 	_test_store_rules()
 	_test_menu_input()
 	_test_hat_axis()
+	_test_handbrake()
+	_test_presets_and_clashes()
 	# From here on the tree runs, so fake events travel through Input like real ones.
 	await process_frame
 	await _test_wizard_events()
 	await _test_wizard_screen()
-	_true("all 11 test functions ran to the end (no script errors)", _completed == 11)
+	_true("all 13 test functions ran to the end (no script errors)", _completed == 13)
 	print("input layer tests: %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -346,7 +348,11 @@ func _test_wizard_events() -> void:
 	_true("throttle axis, rest and full", w.step().id == "brake" and int(t.index) == 5 and t.min == 1.0 and t.max == -1.0)
 	await _pedal(f, 6)
 	w.skip()
-	_true("skipped clutch keeps its axis", w.step().id == "gear_up" and int(s.device_binding("wheel", "clutch").index) == 2)
+	_true("skipped clutch keeps its axis", w.step().id == "handbrake" and int(s.device_binding("wheel", "clutch").index) == 2)
+	await _send(_motion(0, 2, 1.0))
+	await _send(_motion(0, 2, -1.0))
+	_true("the clutch pedal is not taken as a handbrake", w.step().id == "handbrake")
+	w.skip()
 	await _send(_button(0, 4, true))
 	_true("held button is shown", w.held.size() == 1)
 	await _send(_button(0, 4, false))
@@ -403,4 +409,101 @@ func _test_wizard_screen() -> void:
 	await _send(esc)
 	_true("screen: second Esc cancels", game.top_screen() == null)
 	_true("screen: cancel wrote nothing", FileAccess.file_exists(ControlsStore.USER_PATH) == had_file)
+	_completed += 1
+
+
+# ------------------------------------------------ handbrake and presets (2026-12-27) --
+
+func _pad(name: String) -> RawInputState.Joypad:
+	var j := RawInputState.Joypad.new()
+	j.name = name
+	j.axes.resize(JOY_AXIS_MAX)
+	j.buttons.resize(JOY_BUTTON_MAX)
+	return j
+
+
+func _test_handbrake() -> void:
+	var m := InputMapper.new()
+	m.auto_update = false
+	m.load_config()
+	_near("handbrake released", m.update(0.1).handbrake, 0.0)
+	Input.action_press(&"handbrake")
+	_near("handbrake key held for 0.1 s", m.update(0.1).handbrake, 0.8)
+	_near("handbrake key held on", m.update(0.1).handbrake, 1.0)
+	_near("the brake pedal is not touched", m.controls.brake, 0.0)
+	Input.action_release(&"handbrake")
+	m.update(0.1)
+	_near("handbrake key released", m.update(0.1).handbrake, 0.0)
+	m.config.active().handbrake_toggle = true
+	for want: float in [1.0, 0.0]:
+		Input.action_press(&"handbrake")
+		m.update(0.01)
+		_near("toggle: stays put while the key is held", m.update(0.01).handbrake, want)
+		Input.action_release(&"handbrake")
+		_near("toggle: stays put after release", m.update(0.01).handbrake, want)
+	m.free()
+
+	# A separate analogue lever, on its own device, with a dead zone and full force before the end of its travel.
+	var problems := PackedStringArray()
+	var lever := InputBinding.from_dict({"type": "joy_axis", "device_name": "USB Handbrake", "index": 2, "min": -1.0, "max": 1.0,
+		"deadzone": 0.1, "saturation": 0.8}, false, problems)
+	var raw := RawInputState.new()
+	raw.joypads.append(_pad(TMX))
+	_near("lever not plugged in", lever.read_value(raw, 0.01), 0.0)
+	var j := _pad("Generic USB Handbrake")
+	raw.joypads.append(j)
+	_near("lever plugged in, not moved yet", lever.read_value(raw, 0.01), 0.0)
+	j.axes[2] = -0.1
+	_near("lever at 45 % travel", lever.read_value(raw, 0.01), 0.5)
+	j.axes[2] = 0.6
+	_near("lever at 80 % travel is full", lever.read_value(raw, 0.01), 1.0)
+	raw.joypads.erase(j)
+	_near("lever unplugged", lever.read_value(raw, 0.01), 0.0)
+	j.axes[2] = 0.0
+	raw.joypads.append(j)
+	_near("plugged in again: released until it moves", lever.read_value(raw, 0.01), 0.0)
+	_true("no problems reading a lever binding", problems.is_empty())
+	var bad := AxisCalibration.new()
+	_true("saturation below the dead zone is refused", bad.load_from({"deadzone": 0.5, "saturation": 0.4}, false).size() == 1 and bad.saturation == 1.0)
+
+	# A controls file from before the handbrake existed: the key works, and a button in use is not taken.
+	var s := _store("test_old_handbrake")
+	for p: String in s.profile_names():
+		s.profile(p).erase("handbrake")
+	s.set_device_binding("gamepad", "gear_up", {"type": "joy_button", "device": -1, "index": 1})
+	s.save()
+	var cfg := ControlsConfig.load_file(s.path)
+	_true("old file still loads cleanly, with the key", cfg.problems.is_empty() and cfg.profiles["wheel"].bindings(&"handbrake").size() == 1)
+	var again := ControlsStore.open(s.path)
+	_true("old file: the B button stays on shift up", again.device_binding("gamepad", "handbrake").is_empty() and (again.profile("gamepad").handbrake as Array).size() == 1)
+	SaveStore.remove(s.path)
+	_completed += 1
+
+
+func _test_presets_and_clashes() -> void:
+	var path := "user://test_presets.json"
+	var binds := "user://test_preset_keys.json"
+	SaveStore.remove(path)
+	var s := _store("test_preset_controls")
+	var g := GameSettings.load_from("user://test_preset_settings.json", false)
+	_true("preset saved", ControlPresets.save_current("Drift", s, g, false, path) == "")
+	_true("same name needs a yes", ControlPresets.save_current("Drift", s, g, false, path) != "" and ControlPresets.save_current("Drift", s, g, true, path) == "")
+	_true("empty name refused", ControlPresets.save_current("  ", s, g, false, path) != "")
+	s.set_device_binding("gamepad", "handbrake", {"type": "joy_button", "device": -1, "index": 7})
+	g.set_key("pause", KEY_O)
+	_true("preset put back", ControlPresets.load_into("Drift", s, g, path, binds) == "" and int(s.device_binding("gamepad", "handbrake").index) == 1 and g.key("pause") == KEY_ESCAPE)
+	_true("copy and rename", ControlPresets.duplicate_as("Drift", "Wet", path) == "" and ControlPresets.rename("Wet", "Rain", path) == ""
+		and ControlPresets.names(path) == PackedStringArray(["Drift", "Rain"]))
+	_true("rename onto a used name refused", ControlPresets.rename("Rain", "Drift", path) != "")
+	_true("deleted", ControlPresets.delete("Rain", path) == "" and ControlPresets.names(path) == PackedStringArray(["Drift"]))
+	_true("key clash found across driving and game keys", ControlsStore.key_users(KEY_SPACE, "", g)[0][0] == "handbrake"
+		and ControlsStore.key_users(KEY_R, "handbrake", g)[0][0] == "reset_car" and ControlsStore.key_users(KEY_SPACE, "handbrake", g).is_empty())
+	var cfg := ControlsConfig.load_file("res://config/controls/default_controls.json")
+	_true("a wheel profile is chosen for its own wheel only", ControlsStore.wheel_connected(cfg, PackedStringArray(["Xbox Controller", "Thrustmaster " + TMX]))
+		and not ControlsStore.wheel_connected(cfg, PackedStringArray(["Logitech G29"])))
+	s.set_device_binding("wheel", "steering", {"type": "joy_axis", "device_name": "Logitech G29", "index": 0, "min": -1.0, "max": 1.0})
+	s.save()
+	_true("after its set-up, another wheel is chosen too", ControlsStore.wheel_connected(ControlsConfig.load_file(s.path), PackedStringArray(["Logitech G29 Racing Wheel"])))
+	for f: String in [path, binds, s.path, g.path]:
+		SaveStore.remove(f)
 	_completed += 1

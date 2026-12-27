@@ -35,6 +35,9 @@
           "rate_per_s": 5.0
         }
       ],
+      "handbrake": [
+        { "type": "action", "action": "handbrake", "rate_per_s": 8.0, "_note": "ASSUMPTION: 0.125 s from released to fully pulled." }
+      ],
       "gear_up": [
         {
           "type": "action",
@@ -115,6 +118,10 @@
           "action": "clutch",
           "rate_per_s": 5.0
         }
+      ],
+      "handbrake": [
+        { "type": "joy_button", "device": -1, "index": 1, "rate_per_s": 8.0, "_note": "B / circle button." },
+        { "type": "action", "action": "handbrake", "rate_per_s": 8.0, "_note": "ASSUMPTION: 0.125 s from released to fully pulled." }
       ],
       "gear_up": [
         {
@@ -305,6 +312,9 @@
           "action": "clutch",
           "rate_per_s": 5.0
         }
+      ],
+      "handbrake": [
+        { "type": "action", "action": "handbrake", "rate_per_s": 8.0, "_note": "ASSUMPTION: 0.125 s from released to fully pulled." }
       ],
       "gear_up": [
         {

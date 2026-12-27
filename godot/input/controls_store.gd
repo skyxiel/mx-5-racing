@@ -11,10 +11,10 @@ const USER_PATH := "user://controls.json"
 const KEYBINDS_PATH := "user://keybinds.json"
 ## Car-control input actions a player may rebind (keyboard).
 const KEY_ACTIONS := [["throttle", "Throttle"], ["brake", "Brake"], ["steer_left", "Steer left"], ["steer_right", "Steer right"],
-	["clutch", "Clutch"], ["gear_up", "Shift up"], ["gear_down", "Shift down"]]
+	["clutch", "Clutch"], ["handbrake", "Handbrake"], ["gear_up", "Shift up"], ["gear_down", "Shift down"]]
 ## Channels shown on the Controls tab: [channel, title, axis?]
 const CHANNELS := [["steering", "Steering", true], ["throttle", "Throttle", true], ["brake", "Brake", true], ["clutch", "Clutch", true],
-	["gear_up", "Shift up", false], ["gear_down", "Shift down", false]]
+	["handbrake", "Handbrake", false], ["gear_up", "Shift up", false], ["gear_down", "Shift down", false]]
 const DEVICE_TYPES := ["joy_axis", "joy_button"]
 ## Part of the joypad name of the owner's Thrustmaster TMX (drive_test.gd WHEEL_NAMES).
 const TMX_NAME := "B67F"
@@ -48,20 +48,25 @@ static func open(file_path: String = USER_PATH) -> ControlsStore:
 	if s.raw.is_empty():
 		s.raw = SaveStore.read(DataPath.at(DEFAULT_PATH))
 	else:
-		s._add_missing_menu_commands()
+		s.add_missing()
 	return s
 
 
-## Files saved before the menu commands existed get their defaults (not written until save()).
-func _add_missing_menu_commands() -> void:
+## Files saved before the menu commands and the handbrake existed get their defaults (not written until save()).
+func add_missing() -> void:
 	var defaults: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(DEFAULT_PATH)))
 	if not (defaults is Dictionary):
 		return
 	for p: String in profile_names():
 		var from: Variant = (defaults.get("profiles", {}) as Dictionary).get(p, {}).get("commands", {})
+		var prof := profile(p)
+		for ch: StringName in ControlsConfig.ADDED_LATER:
+			if not prof.has(String(ch)):
+				var list: Array = (defaults.get("profiles", {}) as Dictionary).get(p, {}).get(String(ch), ControlsConfig.ADDED_LATER[ch]).duplicate(true)
+				# A button the player already uses for something else is not taken.
+				prof[String(ch)] = list.filter(func(b: Dictionary) -> bool: return users_of(p, b, String(ch)).is_empty())
 		if not (from is Dictionary):
 			continue
-		var prof := profile(p)
 		if not (prof.get("commands") is Dictionary):
 			prof["commands"] = {}
 		for c: Array in ControlsConfig.COMMAND_INFO:
@@ -145,6 +150,43 @@ func clear_device_binding(p: String, channel: String) -> void:
 	for i in range(list.size() - 1, -1, -1):
 		if list[i] is Dictionary and String(list[i].get("type", "")) in DEVICE_TYPES:
 			list.remove_at(i)
+
+
+## The device a profile steers with is plugged in (by name). A profile set up for one wheel is not
+## chosen because some other pad is connected.
+static func wheel_connected(cfg: ControlsConfig, names: PackedStringArray, p := "wheel") -> bool:
+	if cfg == null or not cfg.profiles.has(p):
+		return false
+	for b: InputBinding in (cfg.profiles[p] as ControlsConfig.Profile).bindings(&"steering"):
+		if b.kind != InputBinding.Kind.JOY_AXIS or b.device_name == "":
+			continue
+		for n: String in names:
+			if n.to_lower().contains(b.device_name.to_lower()):
+				return true
+	return false
+
+
+static func joypad_names() -> PackedStringArray:
+	var out := PackedStringArray()
+	for id: int in Input.get_connected_joypads():
+		out.append(Input.get_joy_name(id))
+	return out
+
+
+## Who already uses a keyboard key: [[action, title, is_car_control], ...]. "keys" are the game keys (GameSettings).
+static func key_users(code: int, except: String, settings: GameSettings) -> Array:
+	var out: Array = []
+	for a: Array in KEY_ACTIONS:
+		if a[0] == except:
+			continue
+		for e: InputEvent in InputMap.action_get_events(a[0]):
+			if e is InputEventKey and int((e as InputEventKey).physical_keycode) == code:
+				out.append([a[0], a[1], true])
+				break
+	for cmd: String in GameSettings.DEFAULT_KEYS:
+		if cmd != except and settings.key(cmd) == code:
+			out.append([cmd, GameSettings.KEY_TITLES.get(cmd, cmd), false])
+	return out
 
 
 ## Every button action of a profile: [[name, title, ControlsConfig.Use, is_channel], ...].

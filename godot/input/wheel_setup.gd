@@ -43,7 +43,7 @@ func _init(controls: ControlsStore) -> void:
 			steps.append({"kind": Kind.AXIS, "id": ch[0], "title": ch[1], "prompt": AXIS_PROMPTS[ch[0]]})
 	for a: Array in ControlsStore.button_actions():
 		steps.append({"kind": Kind.BUTTON, "id": a[0], "title": a[1], "use": a[2], "channel": a[3],
-			"prompt": "Press the button for: " + String(a[1])})
+			"prompt": "Pull the handbrake lever, or press its button. No handbrake? Skip this step" if a[0] == "handbrake" else "Press the button for: " + String(a[1])})
 	steps.append({"kind": Kind.DONE, "id": "", "title": "Summary", "prompt": ""})
 
 

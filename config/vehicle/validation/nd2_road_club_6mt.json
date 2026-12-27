@@ -1581,6 +1581,15 @@
         "confidence": "low",
         "notes": "Dev placeholder: the Cup ESTIMATED front value reused. The road caliper piston size is UNKNOWN. Stops are tyre-limited: any cap above the front lock torque (about 1180 N m at mu 1.0) gives the same stopping distance; pedal-to-lock travel differs."
       },
+      "handbrake_torque_max_per_wheel": {
+        "value": 0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Same identity entry as the Cup DB (ADR-046, director-approved 2026-12-27). The stock mechanical handbrake is not modelled (its capacity is UNKNOWN), so 0 = no effect. A hydraulic handbrake component sets it."
+      },
       "brake_torque_hardware_rear_per_wheel": {
         "value": 1200,
         "unit": "N*m",

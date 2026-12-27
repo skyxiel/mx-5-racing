@@ -39,6 +39,10 @@ var camera_label: Label
 var status_label: Label
 var input_box: VBoxContainer
 var steer_slider: HSlider
+var handbrake_label: Label
+var handbrake_fitted := true         ## false: this build has no handbrake torque, so the lever does nothing
+var _hb_on := Ui.box(Color(0.75, 0.12, 0.10, 0.95), 3, 4)
+var _hb_none := Ui.box(Color(0.25, 0.27, 0.30, 0.95), 3, 4)
 var input_bars: Dictionary = {}   ## &"throttle" / &"brake" / &"clutch" -> ProgressBar
 var ffb_graph: FfbGraph
 var message_label: Label
@@ -170,6 +174,14 @@ func _ready() -> void:
 		bar.add_theme_stylebox_override("fill", Ui.box(cols[ch], 2, 0))
 		input_box.add_child(bar)
 		input_bars[ch] = bar
+	handbrake_label = Label.new()
+	handbrake_label.text = "HANDBRAKE"
+	handbrake_label.add_theme_font_size_override("font_size", 17)
+	handbrake_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	handbrake_label.add_theme_color_override("font_color", Color.WHITE)
+	handbrake_label.visible = false
+	input_box.add_child(handbrake_label)
+	input_box.move_child(handbrake_label, 0)
 	_in_panel.visible = false
 	_in_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_in_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -311,6 +323,10 @@ func apply_controls(c: VehicleControls) -> void:
 	input_bars[&"throttle"].value = c.throttle
 	input_bars[&"brake"].value = c.brake
 	input_bars[&"clutch"].value = c.clutch
+	handbrake_label.visible = c.handbrake > 0.02
+	if handbrake_label.visible:
+		handbrake_label.text = "HANDBRAKE %d%%" % roundi(c.handbrake * 100.0) if handbrake_fitted else "NO HANDBRAKE ON THIS CAR"
+		handbrake_label.add_theme_stylebox_override("normal", _hb_on if handbrake_fitted else _hb_none)
 
 
 ## Free text in the debug overlay (controller, surface, lap validity...).
