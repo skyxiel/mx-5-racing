@@ -10,6 +10,9 @@ func _init(scene: DriveScene) -> void:
 
 
 func reset_to_grid() -> void:
+	if drive.rally != null:
+		drive.rally.start()
+		return
 	if drive.vale != null:
 		_spawn_vale("carpark")
 		return
@@ -20,6 +23,8 @@ func reset_to_grid() -> void:
 ## Puts the car back on the nearest road point, facing along the road (Vale: the direction
 ## closest to the car's heading, one-way roads their own way; circuits: the race direction).
 func reset_to_road() -> void:
+	if drive.rally != null and drive.rally.recover():
+		return
 	var fwd := -Basis(drive.current.orientation).z
 	if drive.roads != null:
 		var r := drive.roads.nearest(drive.current.position, fwd, drive.sim)
@@ -60,7 +65,16 @@ func _spawn_vale(where: String) -> void:
 func _place_yaw(at: Vector3, yaw: float) -> void:
 	if drive.tt != null:
 		drive.tt.on_reset()
+	if drive.rally != null:
+		drive.rally.cancel()
 	drive.laps._rec_on = false
+	_move(at, yaw)
+	drive.timer.reset(drive.current.position)
+	drive.timer.write_into(drive.current)
+
+
+## Puts the car down without touching the timing.
+func _move(at: Vector3, yaw: float) -> void:
 	if drive.use_sim_physics:
 		drive.sim.ResetCar(at, yaw)
 		drive.current = VehicleState.new()
@@ -68,8 +82,6 @@ func _place_yaw(at: Vector3, yaw: float) -> void:
 	else:
 		drive.car.reset(at, yaw)
 		drive.current = drive.car.get_state()
-	drive.timer.reset(drive.current.position)
-	drive.timer.write_into(drive.current)
 	drive.previous = drive.current.copy()
 	drive.display_state = drive.current
 	drive.accumulator = 0.0

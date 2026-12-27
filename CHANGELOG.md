@@ -21,6 +21,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - A workshop behind the car in the main menu and Mods screen
 - Control presets, tuning for every axis, and a question when a control is already used
 - **Speed test** in the graphics settings
+- **Rally stage:** 3.1 km against the clock on the dirt trails, with a countdown, corner notes, splits, saved runs and a ghost
 - Research database of MX-5 modifications, with sources
 
 ### Improved
@@ -34,6 +35,8 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - Automatic checks on GitHub for every change
 
 ### Fixed
+- The ghost and the live time gap never appeared in the time trial, because the best lap was thrown away as it was saved
+- ABS on loose ground: from 60 km/h on gravel the road car now stops in 23 m instead of 77 m
 - The turbo kit used figures for a smaller engine. It now uses the published 184 PS kit figures
 
 ### Known issues

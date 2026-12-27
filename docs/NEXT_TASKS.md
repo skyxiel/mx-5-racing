@@ -11,6 +11,8 @@ Each stage ends with a report and waits for the owner's approval.
 7. **Control settings and calibration:** partly done with stage 6 (axis tuning, presets, clash warnings). Left: separate pages, live calibration view. 8. **Graphics settings.** 9. **Main menu and garage.** 10. **Vehicle setup.**
 11. **HUD layouts.** 12. **Lap graphs.** 13. **Time trial results and statistics.** 14. **New launcher.** 15. **Optimise and full regression.**
 
+**Extra, asked for by the owner:** rally stage on the dirt trails, done (ADR-051). Waiting for the owner to drive it. About 1.1 km of western trails are still free for a second stage.
+
 ## Week 2
 1. **Sound:** engine, tyres, wind, kerbs.
 2. **Wheels:** dial in all the wheel types already in the garage.

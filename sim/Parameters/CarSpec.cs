@@ -206,6 +206,8 @@ public sealed record CarSpec
     public bool AbsEnabled { get; init; }
     /// <summary>ABS target slip as a fraction of the tyre's peak slip ratio (ASSUMED). [-]</summary>
     public double AbsTargetSlipFraction { get; init; }
+    /// <summary>Largest slip ratio the ABS target may reach on loose ground (calibrated, ADR-051). [-]</summary>
+    public double AbsTargetSlipMax { get; init; }
     /// <summary>Road-wheel angle at full steering command (both fronts, no Ackermann in v1). [rad]</summary>
     public double RoadWheelLockRad { get; init; }
     /// <summary>Steering-wheel angle at full lock, each side, delta_H,lock (steering.md §2.2). [rad]</summary>

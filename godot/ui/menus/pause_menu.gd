@@ -12,13 +12,13 @@ func build() -> void:
 	var d: Node = Game.drive
 	Ui.gap(col, 30)
 	Ui.label(col, "Paused", 46)
-	Ui.label(col, "%s  ·  %s" % [String(Game._map_card(Game.map_id).title), "Time trial" if Game.mode == "time_trial" else "Free drive"], 18, Ui.DIM)
+	Ui.label(col, "%s  ·  %s" % [String(Game._map_card(Game.map_id).title), Courses.mode_title(Game.mode)], 18, Ui.DIM)
 	Ui.gap(col, 26)
 	_first = Ui.primary(Ui.menu_button(col, "Resume", Game.close_pause))
-	Ui.menu_button(col, "Restart lap" if Game.mode == "time_trial" else "Back to the start", func() -> void:
+	Ui.menu_button(col, {"time_trial": "Restart lap", "rally": "Restart stage"}.get(Game.mode, "Back to the start"), func() -> void:
 		Game.close_pause()
 		d.run_command(&"restart_lap"))
-	Ui.menu_button(col, "Reset car to the road", func() -> void:
+	Ui.menu_button(col, "Reset car to the road" if Game.mode != "rally" else "Put car back on the stage (+10 s)", func() -> void:
 		Game.close_pause()
 		d.run_command(&"reset_car"))
 	if d.has_method("teleport_targets") and not d.teleport_targets().is_empty():

@@ -36,7 +36,7 @@ func apply_args() -> void:
 		elif a.begins_with("--shot="):
 			# Known trap (fixed 2026-12-19): from the Vale garage spawn the 4 s gentle-left drive hit the
 			# workshop. Without an explicit spawn, --shot now starts on bowl lane 3 (open road ahead).
-			if drive.vale != null and not spawned:
+			if drive.vale != null and not spawned and drive.rally == null:
 				drive.spawner._spawn_vale("bowl")
 			_screenshot_and_quit.call_deferred(a.trim_prefix("--shot="))
 

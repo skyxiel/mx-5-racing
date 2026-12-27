@@ -14,6 +14,7 @@ A Mazda MX-5 driving simulator for Windows, built in Godot 4.8 with its own phys
 - Feel the front tyres through the steering wheel (force feedback).
 - Explore the **Vale Proving Ground**, an open map with 173 roads: banked bowl, hill routes, town, skid pad, dirt and gravel trails.
 - Run a time trial on a 5.3 km custom circuit, with sector splits, a live time gap, a ghost and saved laps.
+- Run a 3.1 km rally stage on dirt trails, with a countdown and corner notes.
 - Change parts, paint and setup in the Mods screen, with the car in 3D as you do it. Estimated parts are flagged, and race rules are checked.
 - Switch between driver, bonnet, chase, far chase and replay cameras.
 
@@ -34,13 +35,13 @@ All taken from the current version of the game.
 | Road-car tyres | Fitted to published test figures |
 | Cup-car tyres and drag | **Estimates.** No measured data found yet |
 | Force feedback | Working on the wheel. It sometimes cut out; a fix is in, not yet tried on the wheel |
-| Vale map, menus, Mods screen, time trial | Working |
+| Vale map, menus, Mods screen, time trial, rally stage | Working |
 | Handbrake, control presets, speed test | Working. Not yet tried on real hardware |
 | Lap graphs, HUD layouts | Planned |
 | Sound, rain, day and night | Not started |
 | Other cars, real circuits, opponents | Later |
 
-**Last recorded test run** (27 December): 455 of 457 physics tests pass, and the game's own self-test has no failures. The two failures are known and written up: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022).
+**Last recorded test run** (27 December): 461 of 463 physics tests pass, and the game's own self-test has no failures. The two failures are known and written up: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022).
 
 ### Simulated car against the real one
 
@@ -126,7 +127,7 @@ Driving keys, controller and wheel buttons are in Settings > Controls. Full list
 dotnet test tests/Mx5.Sim.Tests
 ```
 
-For the game's own check, run the Godot .NET program with `--headless --path . -- --selftest`.
+For the game's own check, run the Godot .NET program with `--headless --path . -- --selftest`. Add `--part=drive`, `--part=vale` or `--part=rally` for one part; the three can run side by side.
 
 ## How it is built
 

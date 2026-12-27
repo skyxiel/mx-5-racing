@@ -1,5 +1,5 @@
 class_name DriveSelftestVale
-extends DriveSelftestLaps
+extends DriveSelftestRally
 ## Self-test: Vale world, triggers, scenery, obstacle contact, surfaces, autopilot laps.
 
 
@@ -8,7 +8,7 @@ extends DriveSelftestLaps
 ## Vale Proving Ground, headless: the world builds, triggers fire, and autopilot laps of
 ## the bowl (lane 3) and of the time-trial course run on the sim's drive surface with no
 ## NaN, no wheel on grass, sim/mesh height within 0.1 m; the timing gates log a lap.
-func _selftest_vale() -> void:
+func _selftest_vale(with_rally: bool) -> void:
 	var vc: Dictionary = drive.CIRCUITS.vale
 	var w: Node3D = drive.ValeWorldScript.new()
 	drive.add_child(w)
@@ -70,6 +70,8 @@ func _selftest_vale() -> void:
 	sc.queue_free()
 	_selftest_obstacles(s2, w)
 	_selftest_surfaces(s2)
+	if with_rally:
+		_selftest_rally(s2, w)
 	# Bowl: lane 3 circle, anticlockwise.
 	var bowl_pts := PackedVector3Array()
 	for k in 1440:
@@ -90,7 +92,7 @@ func _selftest_vale() -> void:
 	var log_path := "user://time_trials_selftest.json"
 	if FileAccess.file_exists(log_path):
 		SaveStore.remove(log_path)
-	var trial := TimeTrial.new(lt, drive.TT_COURSE_ID, log_path)
+	var trial := TimeTrial.new(lt, Courses.TIME_TRIAL.id, log_path)
 	sp = w.SpawnTimeTrial()
 	trial.arm()
 	r = _autopilot_path(s2, w, t.points, sp[0], sp[1], 18.0, lt, trial, 5.0)
@@ -98,7 +100,7 @@ func _selftest_vale() -> void:
 	_check(r.finite, "Vale time trial: no NaN/Inf")
 	_check(r.off == 0, "Vale time trial: no wheel on grass (%d ticks)" % r.off)
 	_check(r.dh < 0.1 and r.dh_n > 0, "Vale time trial: max |sim height - road mesh| at the wheels %.3f m (< 0.1; %d samples)" % [r.dh, r.dh_n])
-	var laps: Array = TimeTrial.laps(drive.TT_COURSE_ID, log_path)
+	var laps: Array = TimeTrial.laps(Courses.TIME_TRIAL.id, log_path)
 	_check(laps.size() >= 1, "Vale time trial: timing gates logged %d lap(s) to %s" % [laps.size(), log_path])
 	if laps.size() >= 1:
 		var l: Dictionary = laps[0]
@@ -107,7 +109,7 @@ func _selftest_vale() -> void:
 			sum += x
 		_check(l.valid and (l.sector_times_s as Array).size() == 3 and absf(sum - float(l.lap_time_s)) < 0.01,
 			"Vale time trial: lap %.2f s valid=%s, 3 sectors %s sum to the lap" % [l.lap_time_s, l.valid, l.sector_times_s])
-		_check(not TimeTrial.best_lap(drive.TT_COURSE_ID, log_path).is_empty() and TimeTrial.best_sectors(drive.TT_COURSE_ID, log_path).size() == 3,
+		_check(not TimeTrial.best_lap(Courses.TIME_TRIAL.id, log_path).is_empty() and TimeTrial.best_sectors(Courses.TIME_TRIAL.id, log_path).size() == 3,
 			"Vale time trial: read API best_lap / best_sectors")
 	trial.on_reset()
 	s2.free()

@@ -57,6 +57,9 @@ var _lap_panel: PanelContainer
 var _lap_box: VBoxContainer
 var _message_time := 0.0
 var _hint_time := 0.0
+const MESSAGE_SIZE := 38
+var run_word := ""                    ## shown for "Lap 1" on a rally stage
+var _root: Control
 var _lap_time_left := 0.0
 var _debug := false
 var _flash := 0.0
@@ -68,6 +71,7 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = Ui.theme()
 	add_child(root)
+	_root = root
 
 	# Bottom centre: instrument cluster.
 	_cluster = PanelContainer.new()
@@ -219,7 +223,8 @@ func _ready() -> void:
 
 	# Centre: short messages.
 	message_label = Label.new()
-	message_label.add_theme_font_size_override("font_size", 38)
+	message_label.add_theme_font_size_override("font_size", MESSAGE_SIZE)
+	message_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	message_label.add_theme_constant_override("outline_size", 6)
 	message_label.add_theme_color_override("font_outline_color", Ui.OUTLINE)
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -289,6 +294,8 @@ func apply_state(s: VehicleState) -> void:
 	rpm_label.text = "%d rpm" % roundi(s.engine_rpm)
 	_shift_lights(s.engine_rpm)
 	var lap_name := "Out lap" if s.lap_number <= 0 else "Lap %d" % s.lap_number
+	if run_word != "":
+		lap_name = run_word
 	lap_label.text = "%s   %s" % [lap_name, format_time(s.lap_time)]
 	sector_label.text = "S%d     %s" % [s.sector_index + 1, format_time(s.sector_time)]
 	last_lap_label.text = "Last  " + (format_time(s.last_lap_time) if s.last_lap_time >= 0.0 else "--:--.---")
@@ -354,6 +361,14 @@ func set_timing(delta: float, sectors: Array, best: float, state_text: String) -
 	tt_label.text = state_text
 
 
+## A widget centred at the top, under the short messages' line.
+func add_top_widget(w: Control) -> void:
+	_root.add_child(w)
+	w.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	w.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 18)
+	message_label.offset_top += 70
+
+
 func set_setup(text: String) -> void:
 	setup_label.text = text
 
@@ -417,7 +432,8 @@ func apply_ffb(samples: PackedFloat32Array, requested: PackedFloat32Array, cap: 
 
 
 ## Centre message; seconds <= 0 keeps it until replaced.
-func show_message(text: String, seconds: float) -> void:
+func show_message(text: String, seconds: float, size := MESSAGE_SIZE) -> void:
+	message_label.add_theme_font_size_override("font_size", size)
 	message_label.text = text
 	_message_time = seconds
 

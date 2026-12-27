@@ -4,8 +4,7 @@ extends MenuScreen
 ## best lap, best sectors and theoretical best, and every lap with date, setup and
 ## valid/invalid reason. A lap can be deleted (asks twice).
 
-const COURSE_NAMES := {"vale_custom_circuit_v1": "Vale Proving Ground: custom circuit v1"}
-const REASONS := {"reset": "reset", "missed_sector": "missed sector", "off_track": "off track"}
+const REASONS := {"reset": "reset", "missed_sector": "missed sector", "off_track": "off track", "cut": "cut part of the stage"}
 
 var _path := TimeTrial.DEFAULT_PATH
 var _course := ""
@@ -25,14 +24,14 @@ func _init(file_path := TimeTrial.DEFAULT_PATH) -> void:
 
 func build() -> void:
 	var col := Ui.screen(self, 1500)
-	Ui.title(col, "Records", "Every time-trial lap driven on this PC.")
+	Ui.title(col, "Records", "Every time-trial lap and rally run driven on this PC.")
 	var top := Ui.hbox(col, 14)
 	_course_opt = OptionButton.new()
 	_course_opt.custom_minimum_size = Vector2(460, 40)
 	top.add_child(_course_opt)
 	var courses := TimeTrial.courses(_path)
 	for c: String in courses:
-		_course_opt.add_item(COURSE_NAMES.get(c, c))
+		_course_opt.add_item(Courses.title(c))
 		_course_opt.set_item_metadata(_course_opt.item_count - 1, c)
 	if courses.is_empty():
 		_course_opt.add_item("No laps yet")
@@ -96,7 +95,7 @@ func _refresh() -> void:
 	_tree.clear()
 	var root := _tree.create_item()
 	if _course == "":
-		Ui.para(_summary, "No time-trial laps saved yet. Main menu > Time Trial, drive through the yellow start box and across the line.", 17)
+		Ui.para(_summary, "No times saved yet. Main menu > Time trial or Rally stage.", 17)
 		_delete_btn.disabled = true
 		return
 	_delete_btn.disabled = false

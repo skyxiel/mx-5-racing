@@ -2,6 +2,15 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-27: rally stage, ABS on loose ground (ADR-051)
+Cloud container, Linux, software rendering.
+- Physics tests: 463 run, 461 pass, the same 2 known failures (KL-020, KL-022).
+- Game self-test: 157 checks pass, 0 failures, run as three parts side by side.
+- ABS against locked wheels, road car, full pedal from 60 km/h: asphalt 13.2 / 14.9 m, gravel 22.6 / 17.8, dirt 15.8 / 15.8, mud 19.2 / 20.4, grass 24.4 / 27.4. Largest slip with ABS on any of them: 0.35.
+- Scripted driver over the whole stage: race car 325 s, road car on gravel tyres 303 s, at most 3.3 m past the edge, no tree touched. With 80 % throttle in second gear the road car spun off at 1.7 km.
+- In the game, by script: held at the line on full throttle, GO, recovery (+10 s), restart, finish, invalid run after a skip, and no clock after a teleport during the countdown.
+- **Not tested:** driven by a person, on a wheel or pad; whether the corner notes come early enough at speed; frame rate on a real graphics card.
+
 ## 2026-12-27: overhaul stages 3 to 6, eleven parts, four tyres (ADR-045 to 050)
 Cloud container, Linux, software rendering.
 - Physics tests: 457 run, 455 pass, 2 known failures: T-NUM-11 (KL-020), T-NUM-9 slow full lock (KL-022).

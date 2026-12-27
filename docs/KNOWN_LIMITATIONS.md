@@ -359,11 +359,14 @@ Only front rebound has a published click spread. Front compression and both rear
 ### KL-062 Turbo kit has no lag, heat or mass
 Only two points of its torque curve are published. Throttle response is better than a real turbo car's, and the kit's weight is missing from the front axle.
 
-### KL-063 ABS stops on gravel are far too long
-The road car with ABS needs 76.9 m from 60 km/h on gravel, against 18.1 m with locked wheels. ABS does take longer on loose ground in reality, but not four times. Its slip target does not know the surface.
+### KL-063 ABS on loose ground: fixed, calibrated to one figure
+Fixed by ADR-051. From 60 km/h on gravel: 22.6 m with ABS, 17.8 m locked (27 % longer, as in RR-142). The figure was read in a citing text, not the report itself. ABS is still an ideal regulator with no pulsing. It no longer locks a wheel on dirt, mud or grass.
 
 ### KL-064 Older semi-slick tyres grip gravel too well
 Only the four newer tyres have their own loose-ground grip. `r_compound` and `tw200` still beat the road tyre on gravel. Correcting them changes saved builds that use them, so it needs the owner's go-ahead.
 
 ### KL-065 New tyre compounds are mostly estimates
 Differences in stiffness, fall-off and loose-ground grip are ASSUMED, and the drift tyre entirely so. There is no wear, temperature, pressure or wet grip.
+
+### KL-066 Rally stage: simple ground, boards you can drive through
+The trails have one dirt surface: no ruts, loose stones or change in grip during a run, and no dust. Arches, boards and tape have no collision. The steepest climbs are about 28 %: a car stopped there needs full throttle to pull away.

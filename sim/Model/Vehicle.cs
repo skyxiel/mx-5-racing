@@ -370,8 +370,13 @@ public sealed class Vehicle
             if (sp.AbsEnabled && cap > 0 && fn[i] > 0 && Math.Abs(wk[i].Vcx) > sp.EbdCutoutSpeedMs)
             {
                 var ty = TyreAt(i);
-                double kt = sp.AbsTargetSlipFraction * ty.Spec.SlipRatioAtPeak;
+                // The peak moves to much higher slip on loose ground, so the target follows it, up to the limit a real ABS
+                // allows: it never lets a wheel near lock-up, which is why it stops longer than locked wheels on gravel.
+                double kt = Math.Min(sp.AbsTargetSlipFraction * ty.PeakSlipRatioOn(sfc[i]), sp.AbsTargetSlipMax);
                 double tAbs = reW[i] * Math.Abs(ty.PureForce(fn[i], kt, false, sfc[i]));
+                // Past the peak the force falls with slip and the wheel would run on to lock-up, so the ABS lets go of it.
+                double kRelease = kt / sp.AbsTargetSlipFraction, kNow = Math.Abs(s.SlipKappa[i]);
+                if (kNow > kRelease) tAbs *= kRelease / kNow;
                 if (tAbs < cap) { cap = tAbs; d.AbsLimited[i] = true; }
             }
             // Handbrake (PHYSICS_MODEL §7.13): its own hydraulic line on the rear calipers, added after the EBD and ABS

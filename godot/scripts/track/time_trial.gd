@@ -81,7 +81,9 @@ func observe(dt: float) -> void:
 			var lt := timer.last_lap_time
 			var secs := _sectors_so_far(lt, true)
 			var reason := ""
-			if not timer.last_lap_valid:
+			if timer.invalid_reason != "":
+				reason = timer.invalid_reason
+			elif not timer.last_lap_valid:
 				reason = "missed_sector" if _splits.size() < timer.track.sector_starts.size() - 1 else "off_track"
 			_record(lt, secs, timer.last_lap_valid, reason)
 		_last_lap_number = timer.lap_number

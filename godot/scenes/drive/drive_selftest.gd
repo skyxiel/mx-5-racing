@@ -1,9 +1,34 @@
 class_name DriveSelftest
 extends DriveSelftestVale
 ## Self-test runner (`-- --selftest`): the scripted checks, in order; exit 0 / 1.
+## `--part=drive|vale|rally` runs one part, so that the three can run side by side; without it, all.
+
+
+static func part() -> String:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--part="):
+			return a.trim_prefix("--part=")
+	return ""
 
 
 func _run_selftest() -> void:
+	match part():
+		"vale":
+			_selftest_vale(false)
+		"rally":
+			_selftest_rally_alone()
+		"drive":
+			await _drive_part()
+		_:
+			await _drive_part()
+			_selftest_vale(true)
+	_failures.append_array(Game.flow_failures)   # menus/flow checks run before this scene (Game.run_flow_selftest)
+	print("SELFTEST %s (%d failures)" % ["PASSED" if _failures.is_empty() else "FAILED", _failures.size()])
+	get_tree().quit(0 if _failures.is_empty() else 1)
+
+
+## Menus, input, cameras and laps on the small track and the custom circuit.
+func _drive_part() -> void:
 	_check(drive.track.is_valid() and drive.track.size() > 100, "track loaded (%d samples, %.1f m)" % [drive.track.size(), drive.track.length])
 	_check(drive.track_builder.get_child_count() >= 5, "road mesh and markings built")
 	_check(drive._on_asphalt(drive.current.position), "grid spawn is on the road")
@@ -61,11 +86,7 @@ func _run_selftest() -> void:
 	if drive.use_sim_physics:
 		_autopilot_custom_lap()
 		_check_reverse()
-		_selftest_vale()
 	_check_speed_stats()
-	_failures.append_array(Game.flow_failures)   # menus/flow checks run before this scene (Game.run_flow_selftest)
-	print("SELFTEST %s (%d failures)" % ["PASSED" if _failures.is_empty() else "FAILED", _failures.size()])
-	get_tree().quit(0 if _failures.is_empty() else 1)
 
 
 ## Speed-test maths on known frame times (no rendering needed).

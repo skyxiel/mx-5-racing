@@ -99,6 +99,7 @@ public static class CarSpecAssembler
         double ebdCut = p.Scalar("brakes.ebd_cutout_speed");
         bool abs = p.Scalar("brakes.abs_enabled") != 0;
         double absFrac = p.Scalar("brakes.abs_target_slip_fraction");
+        double absMax = p.Scalar("brakes.abs_target_slip_max");
         double wheelLock = p.Scalar("steering.mean_road_wheel_lock");
         double swLock = p.Scalar("steering.steering_wheel_lock_each_side");
         double ratio = p.Scalar("steering.steering_ratio");
@@ -193,6 +194,7 @@ public static class CarSpecAssembler
             EbdCutoutSpeedMs = ebdCut,
             AbsEnabled = abs,
             AbsTargetSlipFraction = absFrac,
+            AbsTargetSlipMax = absMax,
             SteeringWheelLockRad = swLock,
             SteeringRatio = ratio,
             MechanicalTrailM = trailM,

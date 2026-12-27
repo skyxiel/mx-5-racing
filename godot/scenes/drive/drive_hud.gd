@@ -36,7 +36,7 @@ func _show_controls_hint() -> void:
 		return
 	var p := drive.mapper.config.active()
 	var parts := PackedStringArray()
-	var names := {&"pause": "pause", &"reset_car": "reset", &"restart_lap": "restart lap", &"camera_next": "camera", &"garage": "garage", &"screenshot": "screenshot"}
+	var names := {&"pause": "pause", &"reset_car": "reset", &"restart_lap": "restart lap" if drive.rally == null else "restart stage", &"camera_next": "camera", &"garage": "garage", &"screenshot": "screenshot"}
 	for cmd: StringName in names:
 		var bs := p.command_bindings(cmd)
 		if not bs.is_empty() and bs[0].kind == InputBinding.Kind.JOY_BUTTON:
@@ -90,7 +90,7 @@ func _setup_minimap() -> void:
 		for p in drive.track.points:
 			c.append(Vector2(p.x, p.z))
 		lines.append([c, 7.0, Color(1.0, 0.78, 0.25, 0.9)])   # time-trial course on top
-		across = 2600.0 if _minimap_far else 1100.0
+		across = 2600.0 if _minimap_far else (1100.0 if drive.rally == null else 420.0)
 	else:
 		var c := PackedVector2Array()
 		for p in drive.track.points:

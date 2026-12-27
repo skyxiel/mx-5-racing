@@ -21,6 +21,7 @@ var on_track := true
 var near_track := true
 var lap_valid := true
 var last_lap_valid := false
+var invalid_reason := ""             ## set by StageTimer; empty: TimeTrial works it out
 var best_lap_time := -1.0            ## [s], valid laps only
 var lap_number := 0                  ## 0 = out lap
 var lap_time := 0.0

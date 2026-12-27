@@ -24,7 +24,7 @@ func _init(scene: DriveScene) -> void:
 
 
 func _on_time_trial_start() -> void:
-	if drive.tt != null:
+	if drive.tt != null and drive.rally == null:
 		drive.tt.arm()
 		drive.hud.show_message("TIME TRIAL ARMED - cross the start line", 3.0)
 
@@ -46,7 +46,7 @@ func _load_reference() -> void:
 	_ref = {}
 	if not drive._selftest:
 		var d := SaveStore.read(drive.TT_REFERENCE)
-		_ref = d.get(drive.TT_COURSE_ID, {})
+		_ref = d.get(drive.course.id, {})
 	# Stale (its lap was deleted from the log): drop it.
 	if not _ref.is_empty() and (drive.tt.best_lap_time < 0.0 or float(_ref.get("lap_time", 0.0)) < drive.tt.best_lap_time - 0.002):
 		_ref = {}
@@ -55,13 +55,17 @@ func _load_reference() -> void:
 
 
 func _refresh_best_sectors() -> void:
-	var b := TimeTrial.best_lap(drive.TT_COURSE_ID, drive.tt.path)
+	var b := TimeTrial.best_lap(drive.course.id, drive.tt.path)
 	_best_lap_sectors = b.get("sector_times_s", []) if not b.is_empty() else []
-	_best_sectors = TimeTrial.best_sectors(drive.TT_COURSE_ID, drive.tt.path)
+	_best_sectors = TimeTrial.best_sectors(drive.course.id, drive.tt.path)
 
 
 ## Per physics tick: time-at-distance trace (every 5 m) and ghost samples (10 Hz) of an armed lap.
 func _record_trace() -> void:
+	# First, while the finished lap's trace is still there: it becomes the new reference.
+	if drive.tt.recorded_laps != _seen_recorded:
+		_seen_recorded = drive.tt.recorded_laps
+		_on_lap_recorded()
 	if drive.timer.lap_number != _rec_lap:
 		_rec_lap = drive.timer.lap_number
 		_rec_on = drive.tt.armed and drive.timer.lap_number > 0
@@ -69,9 +73,6 @@ func _record_trace() -> void:
 		_rec_t = PackedFloat32Array()
 		_rec_ghost = []
 		_rec_next_ghost = 0.0
-	if drive.tt.recorded_laps != _seen_recorded:
-		_seen_recorded = drive.tt.recorded_laps
-		_on_lap_recorded()
 	if not _rec_on or drive.timer.index < 0:
 		return
 	var s := drive.track.s_values[drive.timer.index]
@@ -94,7 +95,8 @@ func _on_lap_recorded() -> void:
 	var valid := bool(l.valid)
 	var new_best := valid and (_ref.is_empty() or lap_time < float(_ref.get("lap_time", INF)))
 	var lines: Array = []
-	lines.append(["NEW BEST LAP" if new_best else ("LAP COMPLETE" if valid else "LAP INVALID"), 22, Ui.BEST if new_best else (Ui.TEXT if valid else Ui.BAD)])
+	var what := "LAP" if drive.rally == null else "RUN"
+	lines.append(["NEW BEST " + what if new_best else (what + (" COMPLETE" if valid else " INVALID")), 22, Ui.BEST if new_best else (Ui.TEXT if valid else Ui.BAD)])
 	lines.append([Hud.format_time(lap_time), 44, Ui.BEST if new_best else Ui.TEXT])
 	if not valid:
 		lines.append([String(ResultsScreen.REASONS.get(String(l.invalid_reason), String(l.invalid_reason))), 18, Ui.BAD])
@@ -109,13 +111,15 @@ func _on_lap_recorded() -> void:
 	if not _ref.is_empty() and valid and not new_best:
 		lines.append(["%+.3f to best" % (lap_time - float(_ref.lap_time)), 18, Ui.BAD])
 	lines.append(["Setup: " + drive.tt.setup_name, 15, Ui.DIM])
-	drive.hud.show_lap_panel(lines, 6.0)
-	Game.toast("Lap saved: %s%s" % [Hud.format_time(lap_time), "" if valid else " (invalid)"])
+	if drive.rally != null:
+		lines.append_array(drive.rally.finish_lines())
+	drive.hud.show_lap_panel(lines, 6.0 if drive.rally == null else 12.0)
+	Game.toast(what.capitalize() + " saved: %s%s" % [Hud.format_time(lap_time), "" if valid else " (invalid)"])
 	if new_best and _rec_s.size() > 10:
 		_ref = {"lap_time": lap_time, "setup_id": drive.tt.setup_id, "s": Array(_rec_s), "t": Array(_rec_t), "ghost": _rec_ghost.duplicate()}
 		if not drive._selftest:
 			var all := SaveStore.read(drive.TT_REFERENCE)
-			all[drive.TT_COURSE_ID] = _ref
+			all[drive.course.id] = _ref
 			SaveStore.write(drive.TT_REFERENCE, all, "")
 	_refresh_best_sectors()
 
@@ -146,14 +150,14 @@ func _update_timing_hud() -> void:
 	if drive.tt == null:
 		drive.hud.set_timing(NAN, [], drive.timer.best_lap_time, "")
 		return
-	var lapping := drive.tt.armed and drive.timer.lap_number > 0 and _rec_on
+	var lapping := drive.tt.armed and drive.timer.lap_number > 0 and _rec_on and (drive.rally == null or drive.rally.timer.running())
 	var delta := NAN
 	if lapping and drive.timer.index >= 0 and not _ref.is_empty():
 		delta = drive.timer.lap_time - _ref_time_at(drive.track.s_values[drive.timer.index])
 	var cells: Array = []
 	if lapping:
 		var done := drive.tt._sectors_so_far(drive.timer.lap_time, false)
-		for k in 3:
+		for k in drive.track.sector_starts.size():
 			if k < done.size():
 				var t := done[k]
 				var col := Ui.WARN
@@ -165,7 +169,9 @@ func _update_timing_hud() -> void:
 			else:
 				cells.append([0.0, Ui.DIM])
 	var state := ""
-	if drive._mode == "time_trial" or drive.tt.armed:
+	if drive.rally != null:
+		state = drive.rally.state_text()
+	elif drive._mode == "time_trial" or drive.tt.armed:
 		if not drive.tt.armed:
 			state = "Time trial: drive into the yellow start box (%s restart)" % OS.get_keycode_string(Game.settings.key("restart_lap"))
 		elif drive.timer.lap_number <= 0 or not _rec_on:

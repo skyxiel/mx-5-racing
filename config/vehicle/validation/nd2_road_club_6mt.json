@@ -1554,6 +1554,15 @@
         "confidence": "low",
         "notes": "Shared with the Cup DB (same estimate). ABS target slip as a fraction of tyre.slip_ratio_at_peak (below the peak so a torque limit is stable). No source read; real ABS calibration UNKNOWN. Not tuned to RT-4 (ADR-036.2 stage D, KL-056)."
       },
+      "abs_target_slip_max": {
+        "value": 0.3,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-142",
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same calibration). Largest slip ratio the ABS target may reach where the force peak lies at high slip (loose ground). Calibrated so a full stop from 60 km/h on gravel is 27 % longer than with locked wheels, the figure for ABS on loose gravel in RR-142 (seen in a citing text, primary not read). No effect on sealed surfaces (ADR-051)."
+      },
       "abs_active": {
         "value": "modelled: idealised slip regulator (abs_enabled 1, ADR-036.2 stage D)",
         "unit": "text",

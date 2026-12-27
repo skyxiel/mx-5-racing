@@ -19,6 +19,9 @@ var half_width_left: PackedFloat32Array = []
 var half_width_right: PackedFloat32Array = []
 var sector_starts: PackedFloat64Array = [] ## [m], first is 0 = start/finish
 var problems := PackedStringArray()
+var closed := true                         ## false: a point-to-point stage
+var finish_s := 0.0                        ## [m] finish line of a stage; a lap ends at length
+var meta: Dictionary = {}                  ## the whole JSON file (stage notes, boards...)
 
 
 static func iso_to_godot(v: Vector3) -> Vector3:
@@ -29,6 +32,8 @@ static func load_files(csv_path: String, json_path: String) -> TrackGeometry:
 	var t := TrackGeometry.new()
 	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(json_path)))
 	if meta is Dictionary:
+		t.meta = meta
+		t.closed = bool(meta.get("closed", true))
 		t.name = String(meta.get("name", ""))
 		t.length = float(meta.get("length_m", 0.0))
 		for s: Variant in meta.get("sector_start_s_m", [0.0]):
@@ -61,8 +66,11 @@ static func load_files(csv_path: String, json_path: String) -> TrackGeometry:
 		return t
 	if t.length <= 0.0:
 		t.length = t.s_values[n - 1] + t.points[n - 1].distance_to(t.points[0])
+	t.finish_s = float(t.meta.get("finish_s_m", t.length))
 	for i in n:
-		t.tangents.append((t.points[(i + 1) % n] - t.points[i - 1]).normalized())
+		var a := i - 1 if t.closed else maxi(i - 1, 0)
+		var b := (i + 1) % n if t.closed else mini(i + 1, n - 1)
+		t.tangents.append((t.points[b] - t.points[a]).normalized())
 	return t
 
 
@@ -93,7 +101,11 @@ func nearest_index(p: Vector3, hint: int = -1, window: int = 40) -> int:
 				best = i
 		return best
 	for k in range(-window, window + 1):
-		var i := posmod(hint + k, n)
+		var i := hint + k
+		if closed:
+			i = posmod(i, n)
+		elif i < 0 or i >= n:
+			continue
 		var d := _flat_dist2(points[i], p)
 		if d < best_d:
 			best_d = d
@@ -112,10 +124,10 @@ func is_on_track(p: Vector3, i: int) -> bool:
 	return d <= half_width_left[i] and d >= -half_width_right[i]
 
 
-## Distance along the track of `p` near sample i [m], in [0, length).
+## Distance along the track of `p` near sample i [m], in [0, length); a stage is negative before its start line.
 func s_at(p: Vector3, i: int) -> float:
 	var along := (p - points[i]).dot(tangents[i])
-	return fposmod(s_values[i] + along, length)
+	return fposmod(s_values[i] + along, length) if closed else s_values[i] + along
 
 
 ## Sector index (0-based) for distance s.

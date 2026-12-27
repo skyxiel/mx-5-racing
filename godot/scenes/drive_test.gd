@@ -36,11 +36,10 @@ const CIRCUITS := {
 	"custom": {"csv": "res://track/geometry/custom_circuit_v1.csv", "json": "res://track/geometry/custom_circuit_v1.json",
 		"terrain": "res://track/terrain/custom_circuit_v1_ground.json", "grid_before": 3.0, "pad": false},
 	## Open map: `world` builds everything; csv/json = the time-trial course (custom circuit in the Vale frame).
-	"vale": {"world": "res://track/geometry/vale_pg_v1.json", "csv": "res://track/geometry/vale_tt_custom_v1.csv",
-		"json": "res://track/geometry/vale_tt_custom_v1.json", "terrain": "", "grid_before": 3.0, "pad": false},
+	"vale": {"world": "res://track/geometry/vale_pg_v1.json", "csv": Courses.TIME_TRIAL.csv,
+		"json": Courses.TIME_TRIAL.json, "terrain": "", "grid_before": 3.0, "pad": false},
 }
 const CIRCUIT_ORDER := ["vale", "mini", "custom"]   ## F2 cycles in this order
-const TT_COURSE_ID := "vale_custom_circuit_v1"
 const TT_REFERENCE := "user://tt_reference.json"    ## best lap's time-at-distance trace + ghost path
 const ValeWorldScript := preload("res://godot/scripts/track/ValeWorld.cs")
 const ObstacleFieldScript := preload("res://godot/scripts/track/ObstacleField.cs")
@@ -88,7 +87,9 @@ var ffb: Node = null                  ## ForceFeedback (Game's) when use_sim_phy
 var ffb_panel: FfbPanel
 var paused := false
 var vale: Node3D = null               ## ValeWorld when circuit == "vale"
-var tt: TimeTrial = null              ## time trial on the Vale course
+var tt: TimeTrial = null              ## timed runs on the Vale course
+var course: Dictionary = Courses.TIME_TRIAL   ## the timed course on Vale (its id names the saved times)
+var rally: RallySession = null        ## the rally stage, in mode "rally"
 var roads: ValeRoads = null           ## Vale road centre lines (minimap, teleports, reset)
 var _ready_done := false
 var _mode := "drive"
@@ -130,14 +131,18 @@ func _setup() -> void:
 			circuit = a.trim_prefix("--circuit=")
 		elif a == "--tt":
 			_mode = "time_trial"
+		elif a == "--rally":
+			_mode = "rally"
 	if _selftest or not CIRCUITS.has(circuit):
 		circuit = "mini"
 	if circuit != "vale":
 		_mode = "drive"
 	_circuit = CIRCUITS[circuit]
+	if circuit == "vale":
+		course = Courses.for_mode(_mode)
 	hud.settings = Game.settings
 	_progress(0.02, "Track data")
-	track = TrackGeometry.load_files(_circuit.csv, _circuit.json)
+	track = TrackGeometry.load_files(course.csv if circuit == "vale" else _circuit.csv, course.json if circuit == "vale" else _circuit.json)
 	if not track.is_valid():
 		push_error("Track failed to load: %s" % ", ".join(track.problems))
 		return
@@ -159,9 +164,12 @@ func _setup() -> void:
 		ffb = Game.ffb
 		sim.Ffb = ffb
 		garage._apply_garage_at_load()
-	timer = LapTimer.new(track)
+	timer = LapTimer.new(track) if track.closed else StageTimer.new(track)
+	if vale != null and _mode == "rally":
+		rally = RallySession.new(self)
+		add_child(rally)
 	if vale != null:
-		tt = TimeTrial.new(timer, TT_COURSE_ID)
+		tt = TimeTrial.new(timer, course.id)
 		garage._update_tt_setup()
 		laps._load_reference()
 	ffb_panel = FfbPanel.new()
@@ -210,12 +218,16 @@ func _physics_process(delta: float) -> void:
 	if speed_test_running():   # the car stays parked
 		_controls = VehicleControls.new()
 		_controls.brake = 1.0
+	if rally != null:
+		rally.hold_car(_controls)
 	var shift := 1 if _controls.gear_up else (-1 if _controls.gear_down else 0)
 	previous = current
 	car.on_grass = not _on_asphalt(current.position)   # shown on the HUD only: stage 1 has one grip level
 	sim.StepTick(_controls, shift)
 	current = VehicleState.new()
 	sim.FillState(current)
+	if rally != null:
+		rally.count_down(delta)
 	timer.step(delta, current.position)
 	if tt != null:
 		tt.observe(delta)
@@ -251,6 +263,8 @@ func _process(delta: float) -> void:
 		if hud.debug_box.visible:
 			hud.set_status(display._status_text())
 		laps._update_timing_hud()
+		if rally != null:
+			rally.update_hud()
 		display._update_minimap()
 		return
 	standin.frame(delta)

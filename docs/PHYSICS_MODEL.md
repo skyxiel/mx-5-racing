@@ -757,7 +757,7 @@ The existing friction-pair law is the right core: `differential.md` L1–L5, T_l
 - Retires the 670 N·m rear calibration (KL-032). Diagnostic `StepDiagnostics.EbdLimited[i]`.
 
 ### 7.13b ABS (ADR-036.2 stage D, implemented 2026-12-21)
-- Per wheel, after EBD: Cap = min(Cap, R_e |F_x0(κ_t, F_N)|), κ_t = `brakes.abs_target_slip_fraction` × κ_peak, when `brakes.abs_enabled` and |V_cx| > `brakes.ebd_cutout_speed`.
+- Per wheel, after EBD: Cap = min(Cap, R_e |F_x0(κ_t, F_N)|·min(1, κ_rel/|κ′|)), κ_t = min(`brakes.abs_target_slip_fraction` × κ_peak(surface), `brakes.abs_target_slip_max`), when `brakes.abs_enabled` and |V_cx| > `brakes.ebd_cutout_speed`. κ_peak(surface) is the peak slip of this tyre on this ground; κ_rel = κ_t / fraction (the peak itself while the limit is not reached): beyond it the wheel is let go, otherwise it runs on to lock-up. The limit 0.30 is calibrated to RR-142 (gravel stops 27 % longer than locked) and is never reached on a sealed surface (ADR-051).
 - An idealised slip regulator below the force peak (stable: dF/dκ > 0 there). No valve cycling. Road car on, Cup off (KL-056). Diagnostic `StepDiagnostics.AbsLimited[i]`.
 
 ### 7.14 Tyre pressure (`tyre_pressure_v1`) — M (needs PB Stage 6.1)

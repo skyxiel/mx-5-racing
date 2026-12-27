@@ -63,6 +63,9 @@ public sealed class Mx5T1(TyreSpec spec)
         return sf with { MuScale = sf.MuScale * g, StiffnessScale = sf.StiffnessScale * g / p, PeakSlipScale = sf.PeakSlipScale * p };
     }
 
+    /// <summary>Slip ratio at the peak braking force on this surface (kappa_m on a sealed one). [-]</summary>
+    public double PeakSlipRatioOn(in TyreSurface sf) => Spec.SlipRatioAtPeak * AsMet(sf).PeakSlipScale;
+
     private double ClampedLoad(double fn) => Math.Min(fn, Spec.LoadClampN);
 
     /// <summary>Shape factor C from sliding ratio r (tyres.md §4.4).</summary>

@@ -783,6 +783,15 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 3. **Left out of the 24 candidates:** ENG-076, 112, 113 (other engines); ENG-192 (no torque curve); SUS-009, SUS-027 (already in the garage); SUS-044, 045 (front bar wall thickness not published); WHT-006 (needs a 16 in tyre); WHT-025 (spacers need their own slot and scrub model); DRV-040 (the garage cannot set a new list of gear ratios yet).
 4. The hand-calculation launch model now shifts 50 rpm below the car's own limit when that is lower than 7450 rpm. Stock results are unchanged.
 
+## ADR-051 — Rally stage and ABS on loose ground (2026-12-27)
+1. The owner asked for a rally stage on the existing trails. `tools/track/build_vale_rally.py` joins 24 dirt trails into 3,075 m; no road was added or changed, and the self-test checks that the whole line is on dirt. The first 135 m of the first trail are left out: a 30 % climb is too steep for a standing start.
+2. **Timing** is `StageTimer`, a `LapTimer` for one run from a standing start, so saved times, splits, the ghost and the records screen are the time trial's. `courses.gd` lists the timed courses. Course ids never change, because saved times use them.
+3. **Rules are our own**, not a championship's: the car is held until GO, running wide only costs time, being put back on the stage costs 10 s, and skipping more than 30 m makes the run invalid.
+4. **Corner notes** (1 tight to 6 nearly straight, or hairpin) come from the shape of the line. The radius limits are ASSUMED. There is no voice.
+5. Arches, boards and tape are looks only: the car drives through them.
+6. **ABS (KL-063):** the slip target now follows the ground's own peak, up to 0.30, and lets go of a wheel that has passed the peak. 0.30 is calibrated to one figure: ABS stops 27 % longer than locked wheels on loose gravel (RR-142, seen in a citing text). On asphalt the limit is never reached; a test checks a braking turn there bit for bit with and without it.
+7. The best run's trace was cleared one step before it was saved, in the time trial too, so the ghost and live gap had never worked. Fixed and tested.
+
 ## ADR-050 — Speed test (2026-12-27)
 1. Settings > Graphics runs a fixed 60 s camera route over four places on Vale with the player's own settings and reports what was measured: frame times, 1 % low, graphics and processor time, video memory. Nothing is estimated; a missing value says so.
 2. It is the measurement for stage 3, and the before-and-after for stages 8 and 15. `-- --speed-test` runs it from the command line.

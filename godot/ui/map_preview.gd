@@ -4,9 +4,13 @@ extends Control
 
 var _roads: Array[PackedVector2Array] = []
 var _course: Array[PackedVector2Array] = []
+var _zoom := false
 
 
-func _init(csv: String, course := "") -> void:
+## zoom: show the course and what is round it, not the whole map.
+func _init(csv: String, course := "", zoom := false) -> void:
+	_zoom = zoom
+	clip_contents = true
 	custom_minimum_size = Vector2(440, 300)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_roads = _load(csv)
@@ -49,8 +53,9 @@ func _draw() -> void:
 	draw_style_box(Ui.box(Color(0.045, 0.055, 0.075), 6, 0), Rect2(Vector2.ZERO, size))
 	if _roads.is_empty():
 		return
-	var r := Rect2(_roads[0][0], Vector2.ZERO)
-	for l in _roads:
+	var frame := _course if _zoom and not _course.is_empty() else _roads
+	var r := Rect2(frame[0][0], Vector2.ZERO)
+	for l in frame:
 		for p in l:
 			r = r.expand(p)
 	var s := minf((size.x - 32) / maxf(r.size.x, 1), (size.y - 32) / maxf(r.size.y, 1))

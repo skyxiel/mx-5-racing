@@ -41,7 +41,7 @@ var garage_selection: Dictionary = {}   ## applied selection {base, mode, option
 var colours := {"road": {"paint": "", "rims": ""}, "cup": {"paint": "", "rims": ""}}   ## "#rrggbb" or "" = standard; per car, looks only
 var garage_info: Dictionary = {}        ## GarageBridge.Evaluate(garage_selection)
 var map_id := "vale"
-var mode := "drive"             ## "drive" | "time_trial"
+var mode := "drive"             ## "drive" | "time_trial" | "rally"
 var _speed_test := {}           ## {short, quit} while a speed test waits for the map
 var selftest := false
 var drive: Node = null          ## the drive scene while driving
@@ -187,13 +187,13 @@ func on_menu_scene_ready() -> void:
 			return
 	# Dev options that drive straight away (no menus): see drive_test.gd.
 	for a in args:
-		for p: String in ["--perf", "--shot=", "--shot-still=", "--spawn=", "--spawn-s=", "--circuit=", "--topcam=", "--tt", "--drive", "--camera="]:
+		for p: String in ["--perf", "--shot=", "--shot-still=", "--spawn=", "--spawn-s=", "--circuit=", "--topcam=", "--tt", "--rally", "--drive", "--camera="]:
 			if a.begins_with(p):
 				var map := "vale"
 				for b in args:
 					if b.begins_with("--circuit="):
 						map = b.trim_prefix("--circuit=")
-				start_drive(map, "time_trial" if "--tt" in args else "drive")
+				start_drive(map, "rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive"))
 				return
 	push_screen(MainMenu.new())
 
@@ -464,6 +464,9 @@ func flow_check(ok: bool, what: String) -> void:
 
 ## Headless flow checks, then the drive scene's self-test through the loading screen.
 func run_flow_selftest() -> void:
+	if DriveSelftest.part() in ["vale", "rally"]:   # one part only: no menu checks
+		start_drive("mini", "drive")
+		return
 	flow_check(Ui.theme() != null, "flow: UI theme builds")
 	flow_check(garage.DataRoot == DataPath.root() and FileAccess.file_exists(DataPath.at("res://CREDITS.md")),
 		"flow: both data-path helpers agree (%s)" % DataPath.root())
@@ -511,7 +514,7 @@ func run_flow_selftest() -> void:
 			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
-	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), SettingsScreen.new(), ModsScreen.new("menu"),
+	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), MapSelect.new("rally"), SettingsScreen.new(), ModsScreen.new("menu"),
 			ResultsScreen.new("user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
 		await get_tree().process_frame
@@ -674,6 +677,9 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 	pop_screen()
 	push_screen(MapSelect.new("time_trial"))
 	await shot.call("03_map_select_time_trial")
+	pop_screen()
+	push_screen(MapSelect.new("rally"))
+	await shot.call("03_map_select_rally")
 	pop_screen()
 	var ss: SettingsScreen = push_screen(SettingsScreen.new())
 	await get_tree().process_frame

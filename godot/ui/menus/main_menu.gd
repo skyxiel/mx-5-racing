@@ -3,8 +3,6 @@ extends MenuScreen
 ## Title screen: the menu on the left, the car on its turntable (main_menu.tscn), and what is known
 ## about the car underneath it. The reference layout for the other screens.
 
-## The time-trial course on Vale (drive_test.gd TT_COURSE_ID).
-const TT_COURSE := "vale_custom_circuit_v1"
 const INFO_W := 1040.0
 
 
@@ -18,6 +16,7 @@ func build() -> void:
 	_first.custom_minimum_size.y = 64
 	_first.add_theme_font_size_override("font_size", Ui.SIZE_HEADING)
 	Ui.menu_button(col, "Time trial", func() -> void: Game.push_screen(MapSelect.new("time_trial")))
+	Ui.menu_button(col, "Rally stage", func() -> void: Game.push_screen(MapSelect.new("rally")))
 	Ui.menu_button(col, "Mods and garage", func() -> void: Game.open_garage("menu"))
 	Ui.gap(col, Ui.SPACE_M)
 	col.add_child(HSeparator.new())
@@ -59,9 +58,11 @@ func _info_panel() -> void:
 		Ui.stat(row, "Changes from standard", str(changes))
 		var estimates := int((Game.garage.Status(Game.garage_selection) as Dictionary).get("estimates", 0))
 		Ui.stat(row, "Estimated values", str(estimates), Ui.WARN if estimates > 0 else Ui.TEXT)
-	var best := TimeTrial.best_lap(TT_COURSE)
-	if not best.is_empty():
-		var v := Ui.stat(row, "Best valid lap, time trial", Ui.time(float(best.lap_time_s)), Ui.BEST)
+	for course: Dictionary in [Courses.TIME_TRIAL, Courses.RALLY]:
+		var best := TimeTrial.best_lap(course.id)
+		if best.is_empty():
+			continue
+		var v := Ui.stat(row, "Best time trial lap" if course == Courses.TIME_TRIAL else "Best rally run", Ui.time(float(best.lap_time_s)), Ui.BEST)
 		Ui.label(v, "Set %s" % String(best.get("date", "")).get_slice("T", 0), Ui.SIZE_SMALL, Ui.DIM)
 
 
