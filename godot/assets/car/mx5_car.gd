@@ -31,6 +31,7 @@ const Z_TAIL := Z_NOSE + LENGTH
 const RIM_RADIUS := 17.0 * 0.0254 * 0.5      ## 0.216 m
 const RIM_WIDTH := 7.5 * 0.0254              ## 0.191 m
 const DISC_RADIUS := 11.0 * 0.0254 * 0.5     ## 0.140 m (rear ASSUMED, front UNKNOWN)
+const BIG_DISC_RADIUS := 12.19 * 0.0254 * 0.5   ## 0.155 m, published for the big kit (RR-217)
 const ARCH_GAP := 0.045                      ## ASSUMED: tyre to arch lip
 const COCKPIT_Z := Vector2(-0.30, 1.05)      ## ASSUMED: windscreen base .. rear bulkhead
 const COCKPIT_HALF_WIDTH := 0.655            ## ASSUMED
@@ -108,7 +109,9 @@ func set_look(to: Dictionary) -> void:
 	rim.albedo_color = Color(rims) if rims != "" else style.color
 	rim.metallic = style.metal
 	rim.roughness = style.rough
-	(_mats[&"caliper"] as StandardMaterial3D).albedo_color = Color(0.13, 0.13, 0.14) if road and not parts.get("brake_front", "").contains("little_big") else Color(0.72, 0.08, 0.06)
+	var brakes := String(parts.get("brake_front", ""))
+	(_mats[&"caliper"] as StandardMaterial3D).albedo_color = Color(0.13, 0.13, 0.14) if road and not (brakes.contains("little_big") or brakes.contains("big_brake")) else Color(0.72, 0.08, 0.06)
+	_cockpit.seat.visible = not parts.has("driver_seat")
 	_drop = Vector2(float(look.get("drop_front", 0.0)), float(look.get("drop_rear", 0.0)))
 	driver_eye = EYE_ESTIMATED + Vector3(0, lerpf(_drop.x, _drop.y, 0.85), 0)
 	bonnet_eye = BONNET_MOUNT + Vector3(0, _drop.x, 0)
@@ -123,12 +126,13 @@ func set_look(to: Dictionary) -> void:
 		_add_mesh(_extras, k, "Parts")
 		if not road:
 			_add_numbers(_extras)
-	if was.is_empty() or (was.get("parts", {}) as Dictionary).get("wheels", "") != parts.get("wheels", ""):
+	var before: Dictionary = was.get("parts", {})
+	if was.is_empty() or before.get("wheels", "") != parts.get("wheels", "") or before.get("brake_front", "") != parts.get("brake_front", ""):
 		for n in _wheel_nodes:
 			n.queue_free()
 		_wheel_nodes.clear()
 		for i in VehicleState.WHEEL_COUNT:
-			_build_mx5_wheel(i, style)
+			_build_mx5_wheel(i, style, brakes)
 	_place_wheels_static()
 
 
@@ -215,6 +219,7 @@ func _make_materials() -> void:
 	_mats[&"rim"] = _mat(Color(0.60, 0.61, 0.64), 0.35, 0.65)
 	_mats[&"lip"] = _mat(Color(0.80, 0.81, 0.83), 0.16, 0.95)
 	_mats[&"satin"] = _mat(Color(0.045, 0.045, 0.05), 0.45, 0.2)
+	_mats[&"gloss"] = _mat(Color(0.012, 0.012, 0.015), 0.18)
 	_mats[&"cloth"] = _mat(Color(0.035, 0.035, 0.04), 1.0)
 	_mats[&"plate_front"] = _mat(Color(0.88, 0.88, 0.86), 0.5)
 	_mats[&"plate_rear"] = _mat(Color(0.90, 0.70, 0.08), 0.5)
@@ -667,7 +672,7 @@ func _build_corner(i: int) -> void:
 	_spin.append(spin)
 
 
-func _build_mx5_wheel(i: int, style: Dictionary) -> void:
+func _build_mx5_wheel(i: int, style: Dictionary, brakes: String) -> void:
 	var left := i % 2 == 0
 	var corner := _corner[i]
 	var holder := Node3D.new()
@@ -688,14 +693,63 @@ func _build_mx5_wheel(i: int, style: Dictionary) -> void:
 	k.lathe(&"tyre", section, 48)
 	CarWheelStyles.build(k, style, RIM_RADIUS)
 	# Brake disc and hat, inboard of the spokes.
-	k.cylinder(&"disc", DISC_RADIUS, 0.025, 32, Transform3D(Basis.IDENTITY, Vector3(-0.02, 0, 0)))
-	k.cylinder(&"disc", 0.075, 0.03, 20, Transform3D(Basis.IDENTITY, Vector3(0.0, 0, 0)))
+	var big := brakes.contains("big_brake") and not brakes.contains("little")
+	if big and i < 2:
+		_big_disc(k)
+	else:
+		k.cylinder(&"disc", DISC_RADIUS, 0.025, 32, Transform3D(Basis.IDENTITY, Vector3(-0.02, 0, 0)))
+		k.cylinder(&"disc", 0.075, 0.03, 20, Transform3D(Basis.IDENTITY, Vector3(0.0, 0, 0)))
 	_add_mesh(holder, k, "Wheel")
 	# Caliper: on the upright (steers, does not spin), behind the axle.
 	var ck := _kit()
 	var phi := deg_to_rad(35.0)
-	var key := &"caliper" if i < 2 else &"caliper_rear"
+	var key := &"caliper" if i < 2 or big else &"caliper_rear"
 	var cx := (0.02 if left else -0.02)
-	ck.box(key, Vector3(0.06, 0.13 if i < 2 else 0.09, 0.05),
-		Transform3D(Basis(Vector3.RIGHT, -phi), Vector3(cx, (DISC_RADIUS - 0.02) * sin(phi), (DISC_RADIUS - 0.02) * cos(phi))))
+	if big:
+		_piston_caliper(ck, key, BIG_DISC_RADIUS if i < 2 else DISC_RADIUS, cx, -1.0 if left else 1.0, phi, 2 if i < 2 else 1)
+	elif brakes.contains("little_big") and i < 2:
+		_piston_caliper(ck, key, DISC_RADIUS, cx, -1.0 if left else 1.0, phi, 2)
+	else:
+		ck.box(key, Vector3(0.06, 0.13 if i < 2 else 0.09, 0.05),
+			Transform3D(Basis(Vector3.RIGHT, -phi), Vector3(cx, (DISC_RADIUS - 0.02) * sin(phi), (DISC_RADIUS - 0.02) * cos(phi))))
 	_wheel_nodes.append_array([holder, _add_mesh(corner, ck, "Caliper")])
+
+
+## Slotted two-piece front disc: larger friction ring on a black bell with its bolts.
+func _big_disc(k: CarMeshKit) -> void:
+	k.cylinder(&"disc", BIG_DISC_RADIUS, 0.028, 48, Transform3D(Basis.IDENTITY, Vector3(-0.022, 0, 0)))
+	k.cylinder(&"satin", 0.092, 0.012, 32, Transform3D(Basis.IDENTITY, Vector3(-0.003, 0, 0)))
+	k.cylinder(&"satin", 0.066, 0.030, 24, Transform3D(Basis.IDENTITY, Vector3(0.004, 0, 0)))
+	for n in 10:
+		var b := Basis(Vector3.RIGHT, TAU * n / 10.0)
+		k.cylinder(&"alu", 0.0065, 0.006, 8, Transform3D(b, b * Vector3(0.004, 0.081, 0)))
+		k.box(&"under", Vector3(0.002, 0.052, 0.006), Transform3D(b * Basis(Vector3.RIGHT, 0.55), b * Vector3(-0.0075, 0.124, 0.006)))
+
+
+## Curved caliper straddling the disc edge. disc_r: disc radius; cx: caliper centre; out: +1 or -1, the wheel's
+## outer side in x; pistons: bosses shown per side.
+func _piston_caliper(ck: CarMeshKit, key: StringName, disc_r: float, cx: float, out: float, phi: float, pistons: int) -> void:
+	var half := 0.40 if pistons > 1 else 0.28          # half the arc [rad]
+	var section := [Vector2(-0.042, -0.030), Vector2(-0.042, 0.020), Vector2(-0.030, 0.032), Vector2(0.006, 0.034), Vector2(0.019, 0.022), Vector2(0.019, -0.022), Vector2(0.006, -0.032)]
+	var rings := []
+	for s in 11:
+		var t := s / 10.0
+		var a := phi + lerpf(-half, half, t)
+		var taper := 1.0 - 0.45 * pow(absf(2.0 * t - 1.0), 4.0)
+		var ring := PackedVector3Array()
+		for p: Vector2 in section:        # (radius from the disc edge, x towards the wheel face)
+			var r := disc_r - 0.012 + (p.x + 0.012) * taper
+			ring.append(Vector3(cx + p.y * out, r * sin(a), r * cos(a)))
+		rings.append(ring)
+	for j in section.size():
+		var rows := []
+		for r: PackedVector3Array in rings:
+			rows.append(PackedVector3Array([r[j], r[(j + 1) % section.size()]]))
+		ck.grid(key, rows)
+	ck.cap(key, rings[0], Vector3(0, -cos(phi - half), sin(phi - half)))
+	ck.cap(key, rings[10], Vector3(0, cos(phi + half), -sin(phi + half)))
+	for n in pistons:
+		var a := phi + (0.0 if pistons == 1 else lerpf(-0.18, 0.18, float(n)))
+		var at := Vector3(cx + 0.034 * out, (disc_r - 0.018) * sin(a), (disc_r - 0.018) * cos(a))
+		ck.cylinder(key, 0.019, 0.008, 14, Transform3D(Basis.IDENTITY, at))
+		ck.cylinder(&"alu", 0.006, 0.012, 8, Transform3D(Basis.IDENTITY, at))

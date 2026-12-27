@@ -204,6 +204,48 @@
       "title": "Roll bar",
       "layer": 52,
       "default": {}
+    },
+    "canards": {
+      "category": "aerodynamics",
+      "title": "Front canards",
+      "layer": 56,
+      "default": {}
+    },
+    "side_skirts": {
+      "category": "aerodynamics",
+      "title": "Side skirts",
+      "layer": 57,
+      "default": {}
+    },
+    "rear_diffuser": {
+      "category": "aerodynamics",
+      "title": "Rear diffuser",
+      "layer": 58,
+      "default": {}
+    },
+    "exhaust_tip": {
+      "category": "intake_exhaust",
+      "title": "Exhaust tip",
+      "layer": 21,
+      "default": {}
+    },
+    "tow_hook": {
+      "category": "chassis",
+      "title": "Tow hook",
+      "layer": 53,
+      "default": {}
+    },
+    "driver_seat": {
+      "category": "chassis",
+      "title": "Driver's seat",
+      "layer": 54,
+      "default": {}
+    },
+    "harness": {
+      "category": "chassis",
+      "title": "Harness",
+      "layer": 55,
+      "default": {}
     }
   }
 }

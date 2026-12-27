@@ -17,6 +17,7 @@ const TO_Z := Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0))   ## 
 
 var rev_limit_rpm := 7500.0                   ## overwritten from the sim
 var tri_count := 0
+var seat: MeshInstance3D                      ## the standard driver's seat
 
 var _mats := {}
 var _wheel: Node3D
@@ -35,13 +36,15 @@ func build(car: Node3D, mats: Dictionary) -> void:
 	_centre(k)
 	for sgn: float in [-1.0, 1.0]:
 		_door(k, sgn)
-	_seat(k)
 	_pedals(k)
 	# Interior mirror under the header, above the horizon from the driver's eye.
 	k.rbox(&"black", Vector3(0.21, 0.052, 0.022), 0.010, Transform3D(Basis.from_euler(Vector3(0.05, -0.30, 0)), Vector3(0, 1.082, 0.215)))
 	k.rbox(&"mirror", Vector3(0.195, 0.040, 0.004), 0.002, Transform3D(Basis.from_euler(Vector3(0.05, -0.30, 0)), Vector3(-0.0035, 1.0815, 0.2262)))
 	k.tube(&"black", PackedVector3Array([Vector3(0, 1.13, 0.185), Vector3(0, 1.085, 0.208)]), 0.008, 6)
 	_commit(car, k, "Interior")
+	var chair := _kit()                        # its own mesh: a fitted bucket seat replaces it
+	_seat(chair)
+	seat = _commit(car, chair, "Seat")
 	_display(car)
 	_steering(car)
 
@@ -69,12 +72,13 @@ func _kit() -> CarMeshKit:
 	return k
 
 
-func _commit(parent: Node3D, k: CarMeshKit, node_name: String) -> void:
+func _commit(parent: Node3D, k: CarMeshKit, node_name: String) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
 	mi.mesh = k.commit()
 	parent.add_child(mi)
 	tri_count += k.triangle_count()
+	return mi
 
 
 # ----------------------------------------------------------------------- dash --

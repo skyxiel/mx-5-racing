@@ -1,0 +1,48 @@
+{
+  "schema": "mx5-component/2",
+  "id": "aerodynamics.verus_rear_diffuser",
+  "name": "Rear diffuser (Verus)",
+  "description": "Black-coated aluminium panel with strakes under the rear bumper.",
+  "category": "aerodynamics",
+  "slot": "rear_diffuser",
+  "compatible": {
+    "bases": [
+      "cup_2026",
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 863.85,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-212"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": "Some aftermarket exhausts need the diffuser trimmed."
+  },
+  "performance_implications": {
+    "text": "Changes the look of the tail.",
+    "affects": [],
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Looks only: the simulator has no downforce or drag change for this part. Its weight is not published.",
+  "metadata": {
+    "research_id": "AER-029",
+    "source": "https://www.tegiwa.com/products/verus-engineering-rear-diffuser-mazda-mx5-mk4-nd",
+    "looks_only": "true"
+  }
+}

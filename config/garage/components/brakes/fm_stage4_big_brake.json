@@ -1,0 +1,48 @@
+{
+  "schema": "mx5-component/2",
+  "id": "brakes.fm_stage4_big_brake",
+  "name": "Big brake kit (Flyin' Miata Stage 4)",
+  "description": "12.19 in slotted two-piece front rotors, red 4-piston calipers front and rear; fits under 17 in wheels.",
+  "category": "brakes",
+  "slot": "brake_front",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 2413.96,
+    "currency": "USD",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-217"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Larger front discs and red calipers.",
+    "affects": [],
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Looks only: brake torque, fade and weight change are not published, so braking is the same.",
+  "metadata": {
+    "research_id": "BRK-025",
+    "source": "https://flyinmiata.com/products/nd-stage-4-big-brake-kit",
+    "fitment": "2016-26 ND. Rear rotors stay standard.",
+    "looks_only": "true"
+  }
+}

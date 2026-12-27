@@ -13,6 +13,8 @@ const STYLES := {
 	"te37_17x75": {"title": "Forged six-spoke", "spokes": 6, "pair": 0.0, "hub_w": 0.026, "rim_w": 0.034, "dish": 0.022, "width": 7.5, "color": Color(0.42, 0.27, 0.12), "metal": 0.75, "rough": 0.38},
 	"wheels.kogeki_17x8": {"title": "Mesh seven-spoke", "spokes": 7, "pair": 0.20, "hub_w": 0.010, "rim_w": 0.010, "dish": 0.028, "width": 8.0, "color": Color(0.17, 0.18, 0.20), "metal": 0.7, "rough": 0.4, "cross": true},
 	"wheels.kogeki_17x9": {"title": "Deep nine-spoke", "spokes": 9, "pair": 0.0, "hub_w": 0.014, "rim_w": 0.016, "dish": 0.052, "width": 9.0, "color": Color(0.05, 0.05, 0.055), "metal": 0.5, "rough": 0.35, "lip": true},
+	"wheels.evolver_17x8": {"title": "Five-spoke", "spokes": 5, "pair": 0.0, "hub_w": 0.021, "rim_w": 0.030, "dish": 0.040, "width": 8.0, "color": Color(0.80, 0.81, 0.82), "metal": 0.15, "rough": 0.25},
+	"wheels.konig_hypergram_17x8": {"title": "Twelve-spoke", "spokes": 12, "pair": 0.0, "hub_w": 0.0075, "rim_w": 0.0095, "dish": 0.034, "width": 8.0, "color": Color(0.50, 0.37, 0.17), "metal": 0.75, "rough": 0.42},
 }
 
 
