@@ -11,5 +11,24 @@
  "cell_m": 6.0,
  "nx": 316,
  "ny": 175,
- "skirt_m": 2500.0
+ "far": {
+  "file": "uk_donington_far_ground.f32",
+  "x0_m": -3184.0,
+  "y0_m": -2998.0,
+  "cell_m": 80.0,
+  "nx": 89,
+  "ny": 79
+ },
+ "cover": {
+  "file": "uk_donington_cover.bin",
+  "cell_m": 2.0,
+  "bands": [
+   "tarmac",
+   "gravel",
+   "wood",
+   "mown"
+  ],
+  "zero": 128,
+  "per_m": 15.875
+ }
 }

@@ -11,5 +11,24 @@
  "cell_m": 6.0,
  "nx": 297,
  "ny": 161,
- "skirt_m": 2500.0
+ "far": {
+  "file": "uk_snetterton_far_ground.f32",
+  "x0_m": -3292.0,
+  "y0_m": -2872.0,
+  "cell_m": 80.0,
+  "nx": 88,
+  "ny": 77
+ },
+ "cover": {
+  "file": "uk_snetterton_cover.bin",
+  "cell_m": 2.0,
+  "bands": [
+   "tarmac",
+   "gravel",
+   "wood",
+   "mown"
+  ],
+  "zero": 128,
+  "per_m": 15.875
+ }
 }

@@ -11,5 +11,24 @@
  "cell_m": 6.0,
  "nx": 228,
  "ny": 221,
- "skirt_m": 2500.0
+ "far": {
+  "file": "uk_croft_far_ground.f32",
+  "x0_m": -3400.0,
+  "y0_m": -3226.0,
+  "cell_m": 80.0,
+  "nx": 83,
+  "ny": 82
+ },
+ "cover": {
+  "file": "uk_croft_cover.bin",
+  "cell_m": 2.0,
+  "bands": [
+   "tarmac",
+   "gravel",
+   "wood",
+   "mown"
+  ],
+  "zero": 128,
+  "per_m": 15.875
+ }
 }

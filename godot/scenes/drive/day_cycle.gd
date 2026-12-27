@@ -151,9 +151,10 @@ func _weathered(k: String, e: float, b: float) -> Color:
 
 ## Real light under the lamp posts and over the doors (the lamp heads themselves glow in their shader).
 func _make_lamps() -> void:
-	if drive.vale == null:
+	var place: Node3D = drive.vale if drive.vale != null else drive.circuit_buildings
+	if place == null:
 		return
-	for p: Vector4 in drive.vale.LampPoints:
+	for p: Vector4 in place.LampPoints:
 		var s := SpotLight3D.new()
 		s.position = Vector3(p.x, p.y, p.z)
 		s.rotation.x = -PI / 2

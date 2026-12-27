@@ -11,5 +11,24 @@
  "cell_m": 6.0,
  "nx": 213,
  "ny": 326,
- "skirt_m": 2500.0
+ "far": {
+  "file": "uk_oulton_far_ground.f32",
+  "x0_m": -3412.0,
+  "y0_m": -3916.0,
+  "cell_m": 80.0,
+  "nx": 81,
+  "ny": 90
+ },
+ "cover": {
+  "file": "uk_oulton_cover.bin",
+  "cell_m": 2.0,
+  "bands": [
+   "tarmac",
+   "gravel",
+   "wood",
+   "mown"
+  ],
+  "zero": 128,
+  "per_m": 15.875
+ }
 }

@@ -11,5 +11,24 @@
  "cell_m": 6.0,
  "nx": 246,
  "ny": 179,
- "skirt_m": 2500.0
+ "far": {
+  "file": "uk_dunsfold_far_ground.f32",
+  "x0_m": -3706.0,
+  "y0_m": -3364.0,
+  "cell_m": 80.0,
+  "nx": 84,
+  "ny": 79
+ },
+ "cover": {
+  "file": "uk_dunsfold_cover.bin",
+  "cell_m": 2.0,
+  "bands": [
+   "tarmac",
+   "gravel",
+   "wood",
+   "mown"
+  ],
+  "zero": 128,
+  "per_m": 15.875
+ }
 }

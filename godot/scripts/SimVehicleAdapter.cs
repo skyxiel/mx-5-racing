@@ -328,7 +328,9 @@ public partial class SimVehicleAdapter : Node
                     }
                 }
             }
-            Mx5.Sim.Surface.ISurfaceProvider verge = new Mx5.Sim.Surface.UniformSurfaceProvider(table.IndexOf("grass"));
+            // British circuits: gravel traps and tarmac run-off where the ground map draws them (ADR-057); grass everywhere on the others.
+            string map = "res://track/terrain/" + System.IO.Path.GetFileNameWithoutExtension(csvAbs) + "_ground.json";
+            Mx5.Sim.Surface.ISurfaceProvider verge = TerrainBuilder.Verges(map, table) ?? new Mx5.Sim.Surface.UniformSurfaceProvider(table.IndexOf("grass"));
             if (PadArea.HasArea())   // ISO x = -z, y = -x
                 verge = new Mx5.Sim.Surface.RectangleSurfaceProvider(-PadArea.End.Y, -PadArea.End.X, -PadArea.Position.Y, -PadArea.Position.X,
                     table.IndexOf("asphalt"), verge, table.TransitionWidthM);

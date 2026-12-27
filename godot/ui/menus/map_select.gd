@@ -54,9 +54,9 @@ func _conditions(col: Node) -> void:
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
-## Every sketched British circuit as a small card.
+## Every British circuit as a small card.
 func _circuits(col: Node) -> void:
-	Ui.para(col, "First sketches: the real layout and hills, plain grass, simple barriers. They will get kerbs, buildings and trees later.", 18)
+	Ui.para(col, "Real layouts and hills, with woods, buildings, stands and gravel traps where the map has them. Lap times are not saved here yet.", 18)
 	var list := Ui.scroll(col, 600)
 	var grid := GridContainer.new()
 	grid.columns = 5

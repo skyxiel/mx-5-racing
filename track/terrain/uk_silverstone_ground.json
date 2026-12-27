@@ -11,5 +11,24 @@
  "cell_m": 6.0,
  "nx": 261,
  "ny": 375,
- "skirt_m": 2500.0
+ "far": {
+  "file": "uk_silverstone_far_ground.f32",
+  "x0_m": -2884.0,
+  "y0_m": -3352.0,
+  "cell_m": 80.0,
+  "nx": 85,
+  "ny": 94
+ },
+ "cover": {
+  "file": "uk_silverstone_cover.bin",
+  "cell_m": 2.0,
+  "bands": [
+   "tarmac",
+   "gravel",
+   "wood",
+   "mown"
+  ],
+  "zero": 128,
+  "per_m": 15.875
+ }
 }

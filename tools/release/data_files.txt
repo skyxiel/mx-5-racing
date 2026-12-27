@@ -7,6 +7,7 @@ track/geometry/*.csv
 track/geometry/*.json
 track/terrain/*_ground.f32
 track/terrain/*_ground.json
+track/terrain/*_cover.bin
 track/terrain/vale_pg_v1_surface.u8
 track/terrain/vale_pg_v1_surface_map.json
 track/terrain/vale_pg_v1_surface_map.pgm

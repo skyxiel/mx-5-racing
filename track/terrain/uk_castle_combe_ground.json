@@ -11,5 +11,24 @@
  "cell_m": 6.0,
  "nx": 250,
  "ny": 236,
- "skirt_m": 2500.0
+ "far": {
+  "file": "uk_castle_combe_far_ground.f32",
+  "x0_m": -2968.0,
+  "y0_m": -3640.0,
+  "cell_m": 80.0,
+  "nx": 84,
+  "ny": 83
+ },
+ "cover": {
+  "file": "uk_castle_combe_cover.bin",
+  "cell_m": 2.0,
+  "bands": [
+   "tarmac",
+   "gravel",
+   "wood",
+   "mown"
+  ],
+  "zero": 128,
+  "per_m": 15.875
+ }
 }

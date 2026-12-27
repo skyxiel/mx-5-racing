@@ -34,13 +34,8 @@ func build_map() -> bool:
 		drive.vale.TimeTrialStartEntered.connect(drive.laps._on_time_trial_start)
 		drive.roads = ValeRoads.load_world(drive.vale.WorldData())
 	else:
+		drive.track_builder.racing = drive._circuit.has("sketch")
 		drive.track_builder.build(drive.track)
-		if drive._circuit.has("sketch"):
-			drive.dressing_obstacles = drive.ObstacleFieldScript.new()
-			var dressing := CircuitDressing.new()
-			dressing.name = "Dressing"
-			drive.add_child(dressing)
-			dressing.build(drive.track, drive.dressing_obstacles)
 	drive.pad.visible = drive._circuit.pad
 	if drive._circuit.terrain != "":
 		drive._progress(0.3, "Terrain")
@@ -53,7 +48,35 @@ func build_map() -> bool:
 			drive._attribution = tb.Attribution
 		else:
 			push_error("Terrain failed to load: %s" % tb.LoadError)
+		if drive._circuit.has("sketch"):
+			await _dress_circuit(tb)
 	return true
+
+
+## A British circuit: buildings, stands, barriers and what stands beside them, trees and hedges.
+func _dress_circuit(ground: Node3D) -> void:
+	drive.dressing_obstacles = drive.ObstacleFieldScript.new()
+	var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(drive._circuit.scene)))
+	drive._progress(0.4, "Buildings and stands")
+	await get_tree().process_frame
+	drive.circuit_buildings = drive.CircuitBuildingsScript.new()
+	drive.circuit_buildings.name = "Buildings"
+	drive.add_child(drive.circuit_buildings)
+	drive.circuit_buildings.Build(scene, ground, drive.dressing_obstacles)
+	drive._progress(0.55, "Barriers and boards")
+	await get_tree().process_frame
+	var dressing := CircuitDressing.new()
+	dressing.name = "Dressing"
+	drive.add_child(dressing)
+	dressing.build(drive.track, drive.dressing_obstacles, ground, drive.circuit_buildings, scene)
+	if not drive._selftest and bool(Game.settings.get_value("graphics", "scenery")):
+		drive._progress(0.65, "Trees and hedges")
+		await get_tree().process_frame
+		var sc := CircuitScenery.new()
+		sc.name = "Scenery"
+		drive.add_child(sc)
+		sc.foliage = String(Game.settings.get_value("graphics", "foliage"))
+		sc.build_circuit(ground, scene, drive.dressing_obstacles)
 
 
 ## The C# sim for this map; falls back to the stand-in if it cannot load.

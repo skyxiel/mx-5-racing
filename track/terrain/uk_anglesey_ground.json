@@ -11,5 +11,25 @@
  "cell_m": 6.0,
  "nx": 211,
  "ny": 183,
- "skirt_m": 2500.0
+ "far": {
+  "file": "uk_anglesey_far_ground.f32",
+  "x0_m": -3298.0,
+  "y0_m": -2914.0,
+  "cell_m": 80.0,
+  "nx": 81,
+  "ny": 79
+ },
+ "cover": {
+  "file": "uk_anglesey_cover.bin",
+  "cell_m": 2.0,
+  "bands": [
+   "tarmac",
+   "gravel",
+   "wood",
+   "mown"
+  ],
+  "zero": 128,
+  "per_m": 15.875
+ },
+ "sea_level_m": -13.65
 }

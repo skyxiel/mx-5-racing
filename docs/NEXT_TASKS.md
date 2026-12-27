@@ -14,7 +14,7 @@ Each stage ends with a report and waits for the owner's approval.
 **Extra, asked for by the owner:** rally stage on the dirt trails, done (ADR-051). Waiting for the owner to drive it. About 1.1 km of western trails are still free for a second stage.
 
 **Now, in the owner's order (2026-12-27):**
-1. British circuits, first sketches: done (ADR-055). Later, per circuit: laser heights, real widths and kerbs, pit lane, run-off, buildings and trees, saved lap times.
+1. British circuits: done to Vale's level (ADR-055, ADR-057). Later, per circuit: laser heights, real widths, open pit lanes, raised kerbs, saved lap times.
 2. **Caterham Seven:** done (ADR-056, KL-072). Waiting for the owner to drive it.
 3. **Vale polish:** done. Waiting for the owner to look at it.
 

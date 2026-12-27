@@ -11,5 +11,24 @@
  "cell_m": 6.0,
  "nx": 313,
  "ny": 245,
- "skirt_m": 2500.0
+ "far": {
+  "file": "uk_thruxton_far_ground.f32",
+  "x0_m": -2860.0,
+  "y0_m": -3022.0,
+  "cell_m": 80.0,
+  "nx": 89,
+  "ny": 84
+ },
+ "cover": {
+  "file": "uk_thruxton_cover.bin",
+  "cell_m": 2.0,
+  "bands": [
+   "tarmac",
+   "gravel",
+   "wood",
+   "mown"
+  ],
+  "zero": 128,
+  "per_m": 15.875
+ }
 }

@@ -2,6 +2,11 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-27: British circuits at Vale's level (ADR-057)
+- Self-test parts uk1, uk2, uk3: no failures. All 13 load with their buildings, are lapped by the autopilot without touching a barrier, and the land never shows through the road. Gravel traps are gravel for the car (Brands Hatch); a barrier stops the car flat out (Goodwood).
+- Pictures looked at in the game's own renderer: two or three places on every circuit, Silverstone at night, Brands Hatch in rain.
+- Speed on a real graphics card not measured.
+
 ## 2026-12-27: Vale polish (ADR-054)
 - Self-test (full, and the British circuits part): no failures. New checks: test pad drives like tarmac, smoke and marks made by spinning wheels, night, headlights, passing time, bushes off the road, solid arch legs and boards.
 - Physics filters touched by this work: 286 of 286 pass.

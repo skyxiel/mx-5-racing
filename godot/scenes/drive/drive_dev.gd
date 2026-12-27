@@ -31,6 +31,8 @@ func apply_args() -> void:
 			var i := drive._index_at_s(fposmod(float(a.trim_prefix("--spawn-s=")), drive.track.length))
 			drive.spawner._place(drive.track.points[i], drive.track.tangents[i])
 			spawned = true
+		elif a.begins_with("--tour="):
+			_tour.call_deferred(a.trim_prefix("--tour="))
 		elif a == "--ffb-panel":
 			drive.ffb_panel.toggle.call_deferred()
 		elif a.begins_with("--shot="):
@@ -83,6 +85,19 @@ func _still_and_quit(path: String) -> void:
 	await get_tree().create_timer(3.0).timeout
 	get_viewport().get_texture().get_image().save_png(path)
 	print("screenshot saved: " + path)
+	get_tree().quit()
+
+
+## Dev: `-- --tour=FOLDER,s1,s2,...`: puts the car at each distance [m] along the lap, saves a picture of each, quits.
+func _tour(list: String) -> void:
+	var a := list.split(",")
+	for k in range(1, a.size()):
+		var i := drive._index_at_s(fposmod(float(a[k]), drive.track.length))
+		drive.spawner._place(drive.track.points[i], drive.track.tangents[i])
+		await get_tree().create_timer(1.0).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [a[0], drive.circuit, a[k]])
+	print("tour saved")
 	get_tree().quit()
 
 

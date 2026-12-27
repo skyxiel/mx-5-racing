@@ -45,6 +45,7 @@ const ValeWorldScript := preload("res://godot/scripts/track/ValeWorld.cs")
 const ObstacleFieldScript := preload("res://godot/scripts/track/ObstacleField.cs")
 const PAD_KEY := KEY_T                               ## self-test: the default test-pad key
 const TerrainBuilderScript := preload("res://godot/scripts/track/TerrainBuilder.cs")
+const CircuitBuildingsScript := preload("res://godot/scripts/track/CircuitBuildings.cs")
 const SimAdapter := preload("res://godot/scripts/SimVehicleAdapter.cs")
 const WheelEffectsScript := preload("res://godot/scripts/effects/WheelEffects.cs")
 const CarAudioScript := preload("res://godot/scripts/audio/CarAudio.cs")
@@ -93,7 +94,8 @@ var _attribution := ""
 var ffb: Node = null                  ## ForceFeedback (Game's) when use_sim_physics
 var ffb_panel: FfbPanel
 var paused := false
-var dressing_obstacles: RefCounted = null   ## barriers of a sketched circuit
+var dressing_obstacles: RefCounted = null   ## what stops the car on a British circuit
+var circuit_buildings: Node3D = null  ## CircuitBuildings of a British circuit
 var vale: Node3D = null               ## ValeWorld when circuit == "vale"
 var tt: TimeTrial = null              ## timed runs on the Vale course
 var course: Dictionary = Courses.TIME_TRIAL   ## the timed course on Vale (its id names the saved times)

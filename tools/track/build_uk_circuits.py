@@ -1,18 +1,20 @@
-"""First sketches of 13 British circuits: centre line, corner names, start line, land heights.
+"""13 British circuits: centre line, corner names, start line, land heights, and what lies and stands round them.
 
 Usage:  python tools/track/build_uk_circuits.py [--extract OSM_DIR] [--tiles CACHE_DIR] [name ...]
 
 --extract  read <OSM_DIR>/<name>.osm (OSM API 0.6 `map` calls round each site, not kept in the repository), pick the lap
            out of the race-track pieces and write track/source/osm/uk_circuits_osm.json. Only needed to refresh the shapes.
 Then, for every circuit: track/geometry/uk_<name>.csv/.json, track/terrain/uk_<name>_ground.f32/.json and the list the
-menus read, track/geometry/uk_circuits.json. The same input always gives the same bytes.
+menus read, track/geometry/uk_circuits.json; the ground cover (track/terrain/uk_<name>_cover.bin, a PNG that Godot must not
+import), the far hills and track/geometry/uk_<name>_scene.json come from uk_scenery.py. The same input always gives the same bytes.
 
 Sources   Shapes, names, start lines: (c) OpenStreetMap contributors, ODbL 1.0 (the derived file above stays under it).
           Heights: Terrain Tiles (Mapzen/Tilezen, Terrarium format, zoom 15) from the AWS open data registry; see HEIGHTS_BY.
           Lap lengths to compare with: Wikipedia articles, read 2026-12-27.
-ASSUMED   Road widths (one per circuit), no banking, no camber, kerbs and barriers. Not a survey: a first sketch.
+ASSUMED   Road widths (one per circuit), no banking, no camber, kerbs and barriers. Not a survey.
 """
 import argparse
+import gzip
 import heapq
 import io
 import json
@@ -28,13 +30,17 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter1d, map_coordinates
 from scipy.spatial import cKDTree
 
+from uk_scenery import Scenery, extract_site
+
 ROOT = Path(__file__).resolve().parents[2]
 OSM_JSON = ROOT / "track/source/osm/uk_circuits_osm.json"
+SCENE_JSON = ROOT / "track/source/osm/uk_scenery_osm.json.gz"
+FAR_ZOOM, FAR_CELL, FAR_REACH = 12, 80.0, 2560.0
 OSM_BY = "Track shape and corner names © OpenStreetMap contributors (ODbL 1.0)."
 HEIGHTS_BY = ("Heights: Terrain Tiles by Mapzen, from the AWS open data registry. United Kingdom terrain data © Environment Agency copyright and/or "
               "database right 2015, all rights reserved. Europe terrain data produced using Copernicus data and information funded by the European Union "
               "(EU-DEM layers). Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.")
-ZOOM, DS, CELL, MARGIN, BLEND, SHOULDER, SINK, BARRIER = 15, 2.0, 6.0, 260.0, 30.0, 6.0, 0.45, 9.0
+ZOOM, DS, CELL, MARGIN, BLEND, SHOULDER, SINK, BARRIER = 15, 2.0, 6.0, 260.0, 30.0, 6.0, 0.45, 12.0
 
 # name: title, layout, published lap [m], assumed width [m], corners the lap must take (chicanes the race layout uses)
 SITES = {
@@ -171,28 +177,30 @@ def extract(folder):
         out["circuits"][name] = {"way_ids": [int(p[2]) for p in lap], "start_index": start, "start_basis": how, "corners": corners,
                                  "lon_lat": [[round(a, 7), round(b, 7)] for a, b in pts]}
         print(f"{name}: {len(pts)} points, start: {how}")
+    sites = {"attribution": OSM_BY, "licence": out["licence"], "circuits": {n: extract_site(Path(folder) / f"{n}.osm") for n in SITES}}
+    SCENE_JSON.write_bytes(gzip.compress(json.dumps(sites, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0))
     OSM_JSON.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 # ----------------------------------------------------------------------------------------------------- heights --
 
 class Heights:
-    def __init__(self, cache):
-        self.cache, self.tiles = Path(cache), {}
+    def __init__(self, cache, zoom=ZOOM):
+        self.cache, self.tiles, self.zoom = Path(cache), {}, zoom
 
     def tile(self, x, y):
         if (x, y) not in self.tiles:
-            f = self.cache / f"{ZOOM}_{x}_{y}.png"
+            f = self.cache / f"{self.zoom}_{x}_{y}.png"
             if not f.exists():
                 self.cache.mkdir(parents=True, exist_ok=True)
-                with urllib.request.urlopen(f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{ZOOM}/{x}/{y}.png", timeout=30) as r:
+                with urllib.request.urlopen(f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{self.zoom}/{x}/{y}.png", timeout=30) as r:
                     f.write_bytes(r.read())
             a = np.asarray(Image.open(io.BytesIO(f.read_bytes())).convert("RGB"), dtype=np.float64)
             self.tiles[(x, y)] = a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
         return self.tiles[(x, y)]
 
     def at(self, lon, lat):
-        n = 2 ** ZOOM * 256
+        n = 2 ** self.zoom * 256
         u = (np.asarray(lon) + 180) / 360 * n - 0.5
         v = (1 - np.arcsinh(np.tan(np.radians(lat))) / math.pi) / 2 * n - 0.5
         x0, y0 = int(u.min()) // 256, int(v.min()) // 256
@@ -234,7 +242,7 @@ def lap_length(p):
     return float(np.hypot(*(np.roll(p, -1, axis=0) - p).T).sum())
 
 
-def build(name, src, heights):
+def build(name, src, heights, far_heights, sites):
     title, layout, published, width, _ = SITES[name]
     c = src["circuits"][name]
     ll = np.array(c["lon_lat"])
@@ -275,22 +283,15 @@ def build(name, src, heights):
         for i in range(n):
             f.write(f"{s[i]:.3f},{p[i, 0]:.3f},{p[i, 1]:.3f},{z[i]:.3f},{width / 2:.2f},{width / 2:.2f},0.0\n")
     tree = cKDTree(p)
-    # Barriers: BARRIER m outside each edge every other sample; halfway where another stretch is close; 0 = none.
+    # Barriers: at least BARRIER m outside each edge, past the run-off; closer where something else is close; 0 = none.
     left = np.c_[-d1[:, 1], d1[:, 0]]
-    fence = {}
-    for side, sign in (("left", 1), ("right", -1)):
-        row = []
-        for i in range(0, n, 2):
-            o = 0.0
-            for want in (np.arange(BARRIER, 1.4, -0.5) if name != "dunsfold" else []):    # an airfield has none
-                q = p[i] + sign * left[i] * (width / 2 + want)
-                near = np.array(tree.query_ball_point(q, width / 2 + want + 1.0))
-                far = near[np.minimum(abs(near - i), n - abs(near - i)) > 30 / ds] if near.size else near
-                if not far.size and np.hypot(*(p[near] - q).T).min() > width / 2 + want - 0.4:
-                    o = float(want)
-                    break
-            row.append(round(o, 1))
-        fence[side] = row
+    x0, y0 = np.floor((p.min(axis=0) - MARGIN) / CELL) * CELL
+    nx, ny = (np.ceil((p.max(axis=0) + MARGIN - [x0, y0]) / CELL).astype(int) + 1).tolist()
+    rect = (x0, y0, x0 + (nx - 1) * CELL, y0 + (ny - 1) * CELL)
+    to_xy = lambda q: (np.array(q) - [lon0, lat0]) * [mx, my]
+    scene = Scenery(sites["circuits"][name], to_xy, rect, p, width / 2, left, ds, name == "dunsfold")
+    verge = {"left": scene.reach(1, BARRIER), "right": scene.reach(-1, BARRIER)}
+    fence = verge if name != "dunsfold" else {k: [0.0] * len(v) for k, v in verge.items()}      # an airfield has none
     corners = []
     for q in c["corners"]:
         ids = [(q["from"] + i - k) % len(xy) for i in range(q["count"] + 1)]
@@ -305,17 +306,16 @@ def build(name, src, heights):
         if q["name"] not in seen:
             seen[q["name"]] = q
     meta = {"schema_version": 1, "name": title, "layout": layout,
-            "_note": "First sketch, generated by tools/track/build_uk_circuits.py; edit that, not this file. Not a survey and not endorsed by the circuit.",
+            "_note": "Generated by tools/track/build_uk_circuits.py; edit that, not this file. Not a survey and not endorsed by the circuit.",
             "attribution": f"{OSM_BY} {HEIGHTS_BY}", "frame": "ISO 8855 earth frame: x east, y north, z up; metres; origin on the start line",
             "origin_lon": lon0, "origin_lat": lat0, "origin_height_m": round(z0, 2), "closed": True, "length_m": round(L, 3), "published_length_m": published,
             "sample_spacing_m": round(ds, 6), "sector_start_s_m": [0.0, round(L / 3, 3), round(2 * L / 3, 3)], "start_basis": c["start_basis"],
             "min_radius_m": round(rmin, 2), "width_m": width, "width_status": "ASSUMED", "bank_status": "ASSUMED (flat, 0 rad)",
-            "height_range_m": round(float(np.ptp(z)), 1), "max_grade_pct": round(float(grade), 1), "corners": list(seen.values()), "barrier_every": 2, "barrier_left_m": fence["left"], "barrier_right_m": fence["right"]}
+            "height_range_m": round(float(np.ptp(z)), 1), "max_grade_pct": round(float(grade), 1), "corners": list(seen.values()), "barrier_every": 2, "barrier_left_m": fence["left"], "barrier_right_m": fence["right"],
+            "verge_left_m": verge["left"], "verge_right_m": verge["right"]}
     (geo / f"uk_{name}.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
     # Ground: the land, brought to under the road and its grass verge (CircuitDressing draws the verge itself). Between two stretches the nearer one wins.
-    x0, y0 = np.floor((p.min(axis=0) - MARGIN) / CELL) * CELL
-    nx, ny = (np.ceil((p.max(axis=0) + MARGIN - [x0, y0]) / CELL).astype(int) + 1).tolist()
     gx, gy = np.meshgrid(x0 + CELL * np.arange(nx), y0 + CELL * np.arange(ny))
     q = np.c_[gx.ravel(), gy.ravel()]
     land = heights.at(lon0 + q[:, 0] / mx, lat0 + q[:, 1] / my) - z0
@@ -323,16 +323,32 @@ def build(name, src, heights):
     dist, j = tree.query(q, k=12)
     weight = 1 / np.maximum(dist, 0.5) ** 4
     road = (z[j] * weight).sum(axis=1) / weight.sum(axis=1) - SINK
-    edge = np.maximum(dist[:, 0] - width / 2 - SHOULDER, 0) / BLEND
+    # The level strip reaches just past the barrier on each side.
+    side = np.sum((q - p[j[:, 0]]) * left[j[:, 0]], axis=1) > 0
+    k2 = (j[:, 0] // 2) % len(verge["left"])
+    flat = np.where(side, np.array(verge["left"])[k2], np.array(verge["right"])[k2])
+    edge = np.maximum(dist[:, 0] - width / 2 - np.maximum(flat + 2.0, SHOULDER), 0) / BLEND
     m = np.clip(edge, 0, 1) ** 2 * (3 - 2 * np.clip(edge, 0, 1))
     g = (road * (1 - m) + (land - off) * m).astype("<f4")
     (ter / f"uk_{name}_ground.f32").write_bytes(g.tobytes())
+    # The hills beyond, coarse: only the horizon.
+    fx, fy = np.arange(rect[0] - FAR_REACH, rect[2] + FAR_REACH + FAR_CELL, FAR_CELL), np.arange(rect[1] - FAR_REACH, rect[3] + FAR_REACH + FAR_CELL, FAR_CELL)
+    hx, hy = np.meshgrid(fx, fy)
+    far = (far_heights.at(lon0 + hx.ravel() / mx, lat0 + hy.ravel() / my) - z0 - off).astype("<f4")
+    (ter / f"uk_{name}_far_ground.f32").write_bytes(far.tobytes())
+    scene.cover(verge["left"], verge["right"]).save(ter / f"uk_{name}_cover.bin", format="PNG", optimize=True)
+    things = scene.things(verge["left"], verge["right"])
+    things = {"_note": "Generated by tools/track/build_uk_circuits.py (uk_scenery.py). ISO x, y [m] from the start line.", "attribution": OSM_BY, **things}
+    (geo / f"uk_{name}_scene.json").write_text(json.dumps(things, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     head = {"schema_version": 1, "_note": "Generated by tools/track/build_uk_circuits.py; edit that, not this file.", "attribution": meta["attribution"], "frame": meta["frame"],
             "track": f"track/geometry/uk_{name}.csv", "heights_file": f"uk_{name}_ground.f32",
-            "format": "float32 little-endian, row-major [iy][ix]; node (ix, iy) at (x0 + ix*cell, y0 + iy*cell)", "x0_m": float(x0), "y0_m": float(y0), "cell_m": CELL, "nx": nx, "ny": ny, "skirt_m": 2500.0}
+            "format": "float32 little-endian, row-major [iy][ix]; node (ix, iy) at (x0 + ix*cell, y0 + iy*cell)", "x0_m": float(x0), "y0_m": float(y0), "cell_m": CELL, "nx": nx, "ny": ny, 
+            "far": {"file": f"uk_{name}_far_ground.f32", "x0_m": float(fx[0]), "y0_m": float(fy[0]), "cell_m": FAR_CELL, "nx": len(fx), "ny": len(fy)},
+            "cover": {"file": f"uk_{name}_cover.bin", "cell_m": 2.0, "bands": ["tarmac", "gravel", "wood", "mown"], "zero": 128, "per_m": 127 / 8},
+            **({"sea_level_m": round(-z0 - off, 2)} if sites["circuits"][name].get("coast") else {})}
     (ter / f"uk_{name}_ground.json").write_text(json.dumps(head, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     area = 0.5 * float(np.sum(p[:, 0] * np.roll(p[:, 1], -1) - np.roll(p[:, 0], -1) * p[:, 1]))
-    print(f"{name:13s} {L:6.0f} m ({100 * (L / published - 1):+.1f} %)  rmin {rmin:5.1f}  height {np.ptp(z):5.1f} m  steepest {grade:4.1f} %  {'clockwise' if area < 0 else 'ANTICLOCKWISE'}  ground {nx}x{ny}  corners {len(seen)}")
+    print(f"{name:13s} {L:6.0f} m ({100 * (L / published - 1):+.1f} %)  rmin {rmin:5.1f}  height {np.ptp(z):5.1f} m  steepest {grade:4.1f} %  {'clockwise' if area < 0 else 'ANTICLOCKWISE'}  ground {nx}x{ny}  corners {len(seen)}  " + "  ".join(f"{k} {len(v)}" for k, v in things.items() if isinstance(v, list)) + f"  widest run-off {max(verge['left'] + verge['right'])}")
     return {"id": name, "title": title, "layout": layout, "length_m": round(L), "height_range_m": meta["height_range_m"], "corners": len(seen)}
 
 
@@ -345,8 +361,9 @@ def main():
     if a.extract:
         extract(a.extract)
     src = json.loads(OSM_JSON.read_text(encoding="utf-8"))
-    h = Heights(a.tiles)
-    rows = [build(n, src, h) for n in (a.names or SITES)]
+    h, far = Heights(a.tiles), Heights(a.tiles, FAR_ZOOM)
+    sites = json.loads(gzip.decompress(SCENE_JSON.read_bytes()))
+    rows = [build(n, src, h, far, sites) for n in (a.names or SITES)]
     if not a.names:
         (ROOT / "track/geometry/uk_circuits.json").write_text(json.dumps({"_note": "Menu list, generated by tools/track/build_uk_circuits.py.", "circuits": rows}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 

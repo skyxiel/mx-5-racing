@@ -67,10 +67,10 @@ public partial class ValeWorld
         return best;
     }
 
-    private static Color Shade(Color c, float f) => new(c.R * f, c.G * f, c.B * f);
+    internal static Color Shade(Color c, float f) => new(c.R * f, c.G * f, c.B * f);
 
     /// <summary>Walls, base, corner trims, gutters with downpipes, and a low-pitch roof with ridge and rooflights.</summary>
-    private void Shell(BuildingKit k, float lo, float eave, float baseTop, Color wall, Mat wallMat, Color roof, Color trim, float pitch, bool rooflights)
+    internal static void Shell(BuildingKit k, float lo, float eave, float baseTop, Color wall, Mat wallMat, Color roof, Color trim, float pitch, bool rooflights)
     {
         float hl = k.Len / 2, hw = k.Wid / 2, bottom = lo - 1f;
         k.Box(new Vector3(-hl, -hw, bottom), new Vector3(hl, hw, eave), wall, wallMat, top: false);
@@ -111,7 +111,7 @@ public partial class ValeWorld
         k.Box(new Vector3(-hl - 0.45f, -0.22f, eave + pitch + 0.05f), new Vector3(hl + 0.45f, 0.22f, eave + pitch + 0.24f), trim);
     }
 
-    private void Window(BuildingKit k, int side, float t, float w, float z, float h, bool lit)
+    internal static void Window(BuildingKit k, int side, float t, float w, float z, float h, bool lit)
     {
         k.Panel(side, t, w + 0.16f, z - 0.08f, z + h + 0.08f, 0.07f, Frame);
         k.Panel(side, t, w, z, z + h, 0.09f, Pane, lit ? Mat.LitGlass : Mat.Glass);
@@ -141,7 +141,7 @@ public partial class ValeWorld
     }
 
     /// <summary>Door for people: frame, leaf with a small pane, step, canopy.</summary>
-    private void Door(BuildingKit k, int side, float t, float z, Color col)
+    internal static void Door(BuildingKit k, int side, float t, float z, Color col)
     {
         k.Panel(side, t, 1.2f, z - 0.4f, z + 2.2f, 0.06f, Frame);
         k.Panel(side, t, 0.98f, z - 0.4f, z + 2.08f, 0.10f, col);

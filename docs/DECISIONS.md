@@ -901,3 +901,13 @@ Owner: "start modeling a Caterham 7" and "make sure that is the same level detai
 6. **Moving parts:** front wings steer and rise with the wheels, wishbones, dampers and de Dion tube follow them, dials and gear lever are live. The four small dials stay at rest because oil, water, fuel and battery are not simulated.
 7. **Collision size** and **sound** follow the car: shorter, sharper exhaust echo, louder engine and more wind in the open cockpit. By judgement, not from a recording.
 8. **Names:** the car is named to say what it represents. No badges or logos. A paid or official release needs the maker's permission first.
+
+## ADR-057 British circuits brought up to Vale's level (2026-12-27)
+Owner: "Now improve all tracks to the same level as Valley."
+1. **Real surroundings, not invented ones.** `tools/track/uk_scenery.py` takes woods, buildings, stands, hedges, fences, water, other tarmac, gravel traps and bridges from OpenStreetMap (derived data `track/source/osm/uk_scenery_osm.json.gz`, ODbL). Where the map has nothing, nothing is claimed; see KL-071.
+2. **One ground map per circuit** (`uk_*_cover.bin`, signed distances at 2 m) is used three times: the ground shader paints from it, the scenery plants by it, and the sim reads gravel and tarmac beside the road from it. So a gravel trap that is drawn is a gravel trap for the car.
+3. **Barriers** stand past the run-off (12 m by default, up to 48 m) and never closer than another road or building allows. The land is level out to them, as the physics has it.
+4. **Road files are unchanged**, so lengths, lines and driving on the road are as before. Off the road it differs where there is gravel or tarmac.
+5. **Vale's own parts are reused:** trees, bushes, hedges, grass, building details and lamps. New: `CircuitBuildings`, `CircuitScenery`, `circuit_ground.gdshader`.
+6. **No sponsors or logos.** Stands appear here because the real places have them; Vale stays without.
+7. **Cost:** 945 to 1,064 draw calls and 1.7 to 2.5 million primitives in the pictures measured, against 1,344 and 3.1 million on Vale.
