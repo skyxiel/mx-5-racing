@@ -42,6 +42,7 @@ var colours := {"road": {"paint": "", "rims": ""}, "cup": {"paint": "", "rims": 
 var garage_info: Dictionary = {}        ## GarageBridge.Evaluate(garage_selection)
 var map_id := "vale"
 var mode := "drive"             ## "drive" | "time_trial"
+var _speed_test := {}           ## {short, quit} while a speed test waits for the map
 var selftest := false
 var drive: Node = null          ## the drive scene while driving
 var paused := false
@@ -97,7 +98,8 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		if drive != null and not paused and loading == null and bool(settings.get_value("gameplay", "auto_pause")) and not selftest:
+		if drive != null and not paused and loading == null and bool(settings.get_value("gameplay", "auto_pause")) and not selftest \
+				and not drive.speed_test_running():
 			open_pause()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if ffb != null:
@@ -177,6 +179,10 @@ func on_menu_scene_ready() -> void:
 			push_screen(MainMenu.new())
 			run_ui_shots.call_deferred(a.trim_prefix("--ui-shots="))
 			return
+	for a in args:   # `-- --speed-test[=short]`: run it, print the result and quit
+		if a == "--speed-test" or a.begins_with("--speed-test="):
+			start_speed_test(a == "--speed-test=short", true)
+			return
 	# Dev options that drive straight away (no menus): see drive_test.gd.
 	for a in args:
 		for p: String in ["--perf", "--shot=", "--shot-still=", "--spawn=", "--spawn-s=", "--circuit=", "--topcam=", "--tt", "--drive", "--camera="]:
@@ -211,6 +217,7 @@ func quit_game() -> void:
 # ------------------------------------------------------------------ driving --
 
 func start_drive(map: String, drive_mode: String) -> void:
+	_speed_test = {}
 	map_id = map
 	mode = drive_mode if map == "vale" else "drive"
 	ffb.Paused = true
@@ -225,6 +232,12 @@ func start_drive(map: String, drive_mode: String) -> void:
 	loading.setup(_map_card(map))
 	_ui.add_child(loading)
 	_load_and_go(map)
+
+
+## Loads the Vale map as for a normal drive, then runs the speed test (godot/scenes/drive/speed_test.gd).
+func start_speed_test(short := false, quit_after := false) -> void:
+	start_drive("vale", "drive")
+	_speed_test = {"short": short, "quit": quit_after}
 
 
 func _map_card(map: String) -> Dictionary:
@@ -275,6 +288,9 @@ func drive_ready(scene: Node) -> void:
 		loading = null
 		(l as LoadingScreen).finish()
 	ffb.Paused = false
+	if not _speed_test.is_empty():
+		drive.start_speed_test.call_deferred(_speed_test.short, _speed_test.quit)
+		_speed_test = {}
 
 
 func restart_session() -> void:

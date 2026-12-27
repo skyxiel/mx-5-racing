@@ -62,6 +62,25 @@ func _run_selftest() -> void:
 		_autopilot_custom_lap()
 		_check_reverse()
 		_selftest_vale()
+	_check_speed_stats()
 	_failures.append_array(Game.flow_failures)   # menus/flow checks run before this scene (Game.run_flow_selftest)
 	print("SELFTEST %s (%d failures)" % ["PASSED" if _failures.is_empty() else "FAILED", _failures.size()])
 	get_tree().quit(0 if _failures.is_empty() else 1)
+
+
+## Speed-test maths on known frame times (no rendering needed).
+func _check_speed_stats() -> void:
+	var ms := PackedFloat64Array()
+	ms.resize(99)
+	ms.fill(10.0)
+	ms.append(100.0)
+	var a := SpeedStats.summarise(ms)   # 100 frames, 1090 ms; slowest 1 % = the 100 ms frame
+	_check(a.frames == 100 and is_equal_approx(a.avg_ms, 10.9) and is_equal_approx(a.avg_fps, 100000.0 / 1090.0)
+		and is_equal_approx(a.low1_fps, 10.0) and is_equal_approx(a.p99_ms, 10.0),
+		"speed test stats: 99 x 10 ms + 1 x 100 ms = %.2f fps average, %.1f fps 1 %% low, %.1f ms 99th percentile" % [a.avg_fps, a.low1_fps, a.p99_ms])
+	ms.resize(198)
+	ms.fill(10.0)
+	ms.append_array(PackedFloat64Array([40.0, 40.0]))
+	var b := SpeedStats.summarise(ms)
+	_check(is_equal_approx(b.low1_fps, 25.0) and SpeedStats.mean_given(PackedFloat64Array([0.0, 0.0])) == null
+		and SpeedStats.show(null) == "not available", "speed test stats: slowest 2 of 200 frames = %.1f fps; no driver value = not available" % b.low1_fps)

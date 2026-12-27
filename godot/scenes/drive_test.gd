@@ -102,6 +102,7 @@ var display: DriveDisplay
 var dev: DriveDev
 var builder: DriveWorld
 var standin: DriveStandIn
+var speed: SpeedTest = null           ## while a speed test runs or after it
 
 func _ready() -> void:
 	_selftest = "--selftest" in OS.get_cmdline_user_args()
@@ -208,6 +209,9 @@ func _physics_process(delta: float) -> void:
 	if not _ready_done or timer == null or not use_sim_physics or paused:
 		return
 	_controls = mapper.update(delta)
+	if speed_test_running():   # the car stays parked
+		_controls = VehicleControls.new()
+		_controls.brake = 1.0
 	var shift := 1 if _controls.gear_up else (-1 if _controls.gear_down else 0)
 	previous = current
 	car.on_grass = not _on_asphalt(current.position)   # shown on the HUD only: stage 1 has one grip level
@@ -225,7 +229,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if not _ready_done or timer == null:
+	if not _ready_done or timer == null or speed_test_running():   # SpeedTest draws its own frames
 		return
 	if not _selftest:
 		var menu := Game.menu_open()
@@ -255,7 +259,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _ready_done or Game.menu_open():
+	if not _ready_done or Game.menu_open() or speed_test_running():
 		return
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo:
@@ -376,6 +380,15 @@ func teleport_targets() -> Array:
 
 func teleport(id: String) -> void:
 	spawner.teleport(id)
+
+
+func start_speed_test(short: bool, quit_after: bool) -> void:
+	speed = SpeedTest.new(self, short, quit_after)
+	add_child(speed)
+
+
+func speed_test_running() -> bool:
+	return speed != null and speed.running
 
 
 func can_apply_garage() -> bool:
