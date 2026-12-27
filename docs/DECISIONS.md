@@ -783,6 +783,11 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 3. **Left out of the 24 candidates:** ENG-076, 112, 113 (other engines); ENG-192 (no torque curve); SUS-009, SUS-027 (already in the garage); SUS-044, 045 (front bar wall thickness not published); WHT-006 (needs a 16 in tyre); WHT-025 (spacers need their own slot and scrub model); DRV-040 (the garage cannot set a new list of gear ratios yet).
 4. The hand-calculation launch model now shifts 50 rpm below the car's own limit when that is lower than 7450 rpm. Stock results are unchanged.
 
+## ADR-048 — Eleven more visible parts (2026-12-27)
+1. Canards, side skirts, rear diffuser, ducktail, twin exhaust tip, front tow hook, big brake kit, bucket seat, harness and two wheels (RR-212...222), each drawn as our own shape in the style of the real part.
+2. **Looks only, except the Evolver wheel**, which has a published weight. The big brake kit does not brake harder: no torque, fade or weight figure is published. Each part says so.
+3. The bucket seat's weight is published but the standard seat's is not, so no weight change is claimed.
+
 ## ADR-046 — Handbrake control and control presets (2026-12-27)
 1. The handbrake is a normal analogue channel, 0 to 1, from a key, a button or a lever on its own axis or device. It only feeds the existing physics input (PM §7.13): torque on the rear wheels, past ABS and brake distribution. The game adds no steering, slowing or slide of its own.
 2. Fitted only by the hydraulic handbrake part. **The road car can now have it.** Its strength, 1200 N·m per rear wheel, is ESTIMATED from the Cup rear brake (RR-099, RR-005), the same figure the road car's data already uses for its rear brake. The stock mechanical handbrake stays unmodelled because no capacity is published; the HUD says so if the control is used without the part. `handbrake_torque_max_per_wheel` = 0 (identity) was added to the road car's data to allow this.

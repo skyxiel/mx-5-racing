@@ -18,6 +18,13 @@ const VIEWS := {
 	"intake_exhaust": [338.0, 6.0, 4.2, Vector3(0, 0.40, 1.5)],
 	"roof": [304.0, 20.0, 5.6, Vector3(0, 0.75, 0.6)],
 	"roll_bar": [304.0, 20.0, 4.6, Vector3(0, 0.85, 0.9)],
+	"canards": [220.0, 8.0, 4.2, Vector3(-0.5, 0.35, -1.6)],
+	"side_skirts": [262.0, 4.0, 5.2, Vector3(-0.8, 0.2, 0)],
+	"rear_diffuser": [350.0, 3.0, 4.0, Vector3(0, 0.2, 1.8)],
+	"exhaust_tip": [20.0, 8.0, 3.2, Vector3(0.24, 0.2, 1.9)],
+	"tow_hook": [150.0, 8.0, 3.6, Vector3(0.5, 0.3, -1.9)],
+	"driver_seat": [290.0, 38.0, 3.4, Vector3(-0.36, 0.65, 0.8)],
+	"harness": [290.0, 38.0, 3.4, Vector3(-0.36, 0.65, 0.8)],
 }
 
 var car: Mx5Car
