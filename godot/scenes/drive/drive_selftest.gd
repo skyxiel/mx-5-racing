@@ -1,0 +1,67 @@
+class_name DriveSelftest
+extends DriveSelftestVale
+## Self-test runner (`-- --selftest`): the scripted checks, in order; exit 0 / 1.
+
+
+func _run_selftest() -> void:
+	_check(drive.track.is_valid() and drive.track.size() > 100, "track loaded (%d samples, %.1f m)" % [drive.track.size(), drive.track.length])
+	_check(drive.track_builder.get_child_count() >= 5, "road mesh and markings built")
+	_check(drive._on_asphalt(drive.current.position), "grid spawn is on the road")
+	_check(drive.rig.cameras.size() == 5, "5 cameras (Driver, Bonnet, Chase, FarChase, Replay)")   # car model + cameras
+	if drive.use_sim_physics:
+		var ax: String = drive.SimAdapter.AxisSelfCheck()
+		_check(ax == "", "T-AX-1..3 axis conversion checks %s" % ax)
+		_check(Engine.physics_ticks_per_second == drive.sim.TickRateHz, "physics tick %d Hz = sim tick" % Engine.physics_ticks_per_second)
+
+	# Through the real input path: keyboard actions -> InputMapper -> stand-in.
+	var x0 := drive.current.position
+	Input.action_press(&"throttle")
+	await _wait(1.5)
+	_check(drive.current.speed > 2.0, "throttle action accelerates the car (%.1f m/s)" % drive.current.speed)
+	_check(drive.current.position.distance_to(x0) > 1.0, "car moved forward")
+	var g0 := drive.current.gear
+	Input.action_press(&"gear_up")
+	await _frames(3)
+	Input.action_release(&"gear_up")
+	await _frames(3)
+	await _wait(0.15)   # sim: shift takes 0.06 s (DB) before the new gear engages
+	_check(drive.current.gear == g0 + 1, "gear_up press shifts once (%d -> %d)" % [g0, drive.current.gear])
+	var yaw0 := drive.current.orientation.get_euler().y
+	Input.action_press(&"steer_left")
+	await _wait(0.5)
+	if drive.use_sim_physics:
+		_check_ffb_while_steering_left()
+	Input.action_release(&"steer_left")
+	_check(drive.current.orientation.get_euler().y > yaw0, "steer_left turns the car left")
+	if drive.use_sim_physics:
+		_check_wheels_follow_sim()   # car model + cameras
+	Input.action_release(&"throttle")
+	Input.action_press(&"brake")
+	await _wait(2.5)
+	Input.action_release(&"brake")
+	_check(drive.current.speed < 0.5, "brake stops the car (%.2f m/s)" % drive.current.speed)
+	_check(drive.hud.input_box.get_parent().visible, "HUD input panel shown")
+
+	# Reset buttons through _unhandled_input.
+	var ev := InputEventKey.new()
+	ev.physical_keycode = drive.PAD_KEY
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await _frames(3)
+	_check(drive.pad.contains(drive.current.position), "T teleports to the test pad")
+	_check_commands()
+	await _frames(3)
+	_check(drive.track.is_on_track(drive.current.position, drive.track.nearest_index(drive.current.position)), "reset_car command puts the car back on the road")
+	await _check_menus_flow()
+	if drive.use_sim_physics:
+		await _check_pause_and_lock()
+	await _check_cameras()   # car model + cameras
+
+	_autopilot_laps()
+	if drive.use_sim_physics:
+		_autopilot_custom_lap()
+		_check_reverse()
+		_selftest_vale()
+	_failures.append_array(Game.flow_failures)   # menus/flow checks run before this scene (Game.run_flow_selftest)
+	print("SELFTEST %s (%d failures)" % ["PASSED" if _failures.is_empty() else "FAILED", _failures.size()])
+	get_tree().quit(0 if _failures.is_empty() else 1)

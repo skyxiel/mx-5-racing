@@ -1,0 +1,110 @@
+class_name DriveDev
+extends Node
+## Developer options of the drive scene: screenshots, top camera, perf print.
+
+var drive: DriveScene
+
+
+func _init(scene: DriveScene) -> void:
+	drive = scene
+
+
+## `-- --camera=... --spawn=... --shot=...`: see the list at the top of drive_test.gd.
+func apply_args() -> void:
+	var spawned := false
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--camera="):
+			# >>> car model + cameras: dev option, never overwrites the saved camera
+			drive.rig.persist = false
+			drive.rig.select(maxi(drive.rig.index_of(a.trim_prefix("--camera=")), 0))
+			# <<< car model + cameras
+		elif a.begins_with("--spawn=") and drive.vale != null:
+			drive.spawner._spawn_vale(a.trim_prefix("--spawn="))
+			spawned = true
+		elif a == "--perf":
+			_print_perf.call_deferred()
+		elif a.begins_with("--shot-still="):
+			_still_and_quit.call_deferred(a.trim_prefix("--shot-still="))
+		elif a.begins_with("--topcam="):
+			_top_camera(a.trim_prefix("--topcam="))
+		elif a.begins_with("--spawn-s="):
+			var i := drive._index_at_s(fposmod(float(a.trim_prefix("--spawn-s=")), drive.track.length))
+			drive.spawner._place(drive.track.points[i], drive.track.tangents[i])
+			spawned = true
+		elif a == "--ffb-panel":
+			drive.ffb_panel.toggle.call_deferred()
+		elif a.begins_with("--shot="):
+			# Known trap (fixed 2026-12-19): from the Vale garage spawn the 4 s gentle-left drive hit the
+			# workshop. Without an explicit spawn, --shot now starts on bowl lane 3 (open road ahead).
+			if drive.vale != null and not spawned:
+				drive.spawner._spawn_vale("bowl")
+			_screenshot_and_quit.call_deferred(a.trim_prefix("--shot="))
+
+
+## Dev: `-- --shot=C:/path/file.png` drives gently left for 4 s, saves the window and quits.
+func _screenshot_and_quit(path: String) -> void:
+	Input.action_press(&"throttle")
+	await get_tree().create_timer(2.5).timeout
+	Input.action_press(&"steer_left")
+	await get_tree().create_timer(0.15).timeout
+	Input.action_release(&"steer_left")
+	await get_tree().create_timer(1.5).timeout
+	# car model + cameras: frame time and primitives for the report
+	print("camera %s at car-local %s: %.2f ms/frame (%.0f fps), %d primitives in frame" % [drive.rig.active_camera_name(),
+		drive.car_visual.global_transform.affine_inverse() * drive.rig.active_camera().global_position,
+		1000.0 / maxf(Engine.get_frames_per_second(), 1.0), Engine.get_frames_per_second(),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+	get_viewport().get_texture().get_image().save_png(path)
+	print("screenshot saved: " + path)
+	get_tree().quit()
+
+
+## Dev: `-- --shot-still=C:/path.png` waits 3 s (car at rest), saves the window and quits.
+func _still_and_quit(path: String) -> void:
+	await get_tree().create_timer(3.0).timeout
+	get_viewport().get_texture().get_image().save_png(path)
+	print("screenshot saved: " + path)
+	get_tree().quit()
+
+
+## Dev: `-- --topcam=x,y,height,look_x,look_y` (ISO metres) adds a fixed camera for overview screenshots.
+func _top_camera(spec: String) -> void:
+	var v := spec.split_floats(",")
+	var cam := Camera3D.new()
+	cam.far = 4000.0
+	drive.add_child(cam)
+	var at := TrackGeometry.iso_to_godot(Vector3(v[0], v[1], v[2]))
+	var look := TrackGeometry.iso_to_godot(Vector3(v[3], v[4], 0.0))
+	if drive.sim != null and drive.vale != null:
+		look.y = drive.sim.FieldHeightAt(look)
+	cam.look_at_from_position(at, look)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	cam.make_current()
+	drive.hud.visible = false
+
+
+## Dev: `-- --perf` prints frame time, our own script time and draw calls after 5 s of rendering.
+func _print_perf() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)   # dev measurement only; settings untouched
+	Engine.max_fps = 0
+	await get_tree().create_timer(5.0).timeout
+	var prims := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+	var draws := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	# Our own per-frame work, timed directly (the engine's process monitor also contains the render sync wait).
+	var t0 := Time.get_ticks_usec()
+	for k in 20:
+		drive._process(1.0 / 60.0)
+	var ours := (Time.get_ticks_usec() - t0) / 20.0 / 1000.0
+	var t1 := Time.get_ticks_usec()
+	var frames := 0
+	while Time.get_ticks_usec() - t1 < 2000000:
+		await get_tree().process_frame
+		frames += 1
+	var mean := (Time.get_ticks_usec() - t1) / 1000.0 / frames
+	print("PERF fps %.0f, frame %.2f ms (mean over 2 s %.2f ms), process monitor %.2f ms, physics monitor %.2f ms, drive-scene _process %.2f ms, primitives in frame %d, draw calls %d, vsync %s%s" % [
+		Engine.get_frames_per_second(), 1000.0 / maxf(Engine.get_frames_per_second(), 1.0), mean,
+		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+		ours, prims, draws, DisplayServer.window_get_vsync_mode(),
+		(", world triangles %d (terrain near LOD %d), roads %d" % [drive.vale.TriangleCount, drive.vale.TerrainTriangleCount, drive.vale.RoadCount]) if drive.vale != null else ""])
+	get_tree().quit()
