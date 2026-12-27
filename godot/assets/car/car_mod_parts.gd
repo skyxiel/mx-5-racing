@@ -1,7 +1,7 @@
 class_name CarModParts
 extends RefCounted
 ## Bolt-on parts that each have their own slot: canards, side skirts, rear diffuser, ducktail, tow hook, exhaust
-## tip, bucket seat and harness. Product names are real; shapes and positions are ours, judged by eye. Display only.
+## tip, bucket seat, harness and the rally parts. Product names are real; shapes and positions are ours, judged by eye. Display only.
 
 var car: Mx5Car
 var k: CarMeshKit
@@ -26,6 +26,12 @@ func build(parts: Dictionary) -> void:
 		_ducktail()
 	if parts.has("tow_hook"):
 		_tow_hook()
+	if parts.has("sump_guard"):
+		_sump_guard()
+	if parts.has("light_pod"):
+		_light_pod()
+	if parts.has("mud_flaps"):
+		_mud_flaps()
 	if parts.has("driver_seat"):
 		_bucket_seat()
 	if parts.has("harness"):
@@ -185,6 +191,58 @@ func _tow_hook() -> void:
 	k.cylinder(&"alu", 0.024, 0.008, 16, Transform3D(along_z, Vector3(0.52, 0.30, z - 0.002)))
 	k.cylinder(&"alu", 0.012, 0.056, 12, Transform3D(along_z, Vector3(0.52, 0.30, z - 0.024)))
 	k.arc(&"alu", 0.033, 0.0095, 0.0, TAU, 24, 8, Transform3D(along_z, Vector3(0.52, 0.30, z - 0.082)))
+
+
+# ------------------------------------------------------------------------- rally --
+
+## Plate that follows the chin back under the engine, with ribs and two rows of bolts.
+func _sump_guard() -> void:
+	var rows := []
+	var under := []
+	for q: Array in [[0.0, 0.215, 0.36], [0.045, 0.150, 0.40], [0.16, 0.112, 0.43], [0.75, 0.104, 0.43], [0.95, 0.120, 0.42]]:
+		var row := PackedVector3Array()
+		for i in 7:
+			var x := lerpf(-1.0, 1.0, i / 6.0) * float(q[2])
+			row.append(Vector3(x, q[1], car._end_z(absf(x), 0.21, true) - 0.012 + float(q[0])))
+		rows.append(row)
+		var low := row.duplicate()
+		for i in low.size():
+			low[i] += Vector3(0, -0.006, -0.004)
+		under.append(low)
+	k.grid(&"alu", under)
+	k.grid(&"alu", rows)
+	for x: float in [-0.27, 0.0, 0.27]:
+		var rib := PackedVector3Array()
+		for q: Array in [[0.03, 0.160], [0.16, 0.104], [0.75, 0.096]]:
+			rib.append(Vector3(x, q[1], car._end_z(absf(x), 0.21, true) - 0.014 + float(q[0])))
+		k.tube(&"alu", rib, 0.007, 6)
+	for x: float in [-0.36, -0.13, 0.13, 0.36]:
+		k.cylinder(&"black", 0.010, 0.008, 8, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(x, 0.099, car._end_z(absf(x), 0.21, true) + 0.22)))
+
+
+## Four round lamps on a bar that stands on the nose of the bonnet.
+func _light_pod() -> void:
+	const Z := -1.70
+	const Y := 0.80
+	var bar := PackedVector3Array()
+	for i in 9:
+		var u := lerpf(-1.0, 1.0, i / 8.0)
+		bar.append(Vector3(u * 0.46, Y - 0.075 - 0.02 * u * u, Z + 0.05 + 0.05 * u * u))
+	k.tube(&"black", bar, 0.013, 8)
+	for x: float in [-0.36, -0.12, 0.12, 0.36]:
+		var z := Z + 0.05 * pow(x / 0.46, 2.0)
+		k.tube(&"black", PackedVector3Array([Vector3(x, car.skin_y(x, z + 0.05) - 0.01, z + 0.05), Vector3(x, Y - 0.07, z + 0.05)]), 0.010, 6)
+		var fwd := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x, Y, z))      # lathe axis X -> -Z (forward)
+		k.lathe(&"black", PackedVector2Array([Vector2(0.0, -0.080), Vector2(0.045, -0.074), Vector2(0.080, -0.040), Vector2(0.092, 0.006), Vector2(0.092, 0.022), Vector2(0.084, 0.022), Vector2(0.080, 0.010)]), 24, fwd)
+		k.lathe(&"head", PackedVector2Array([Vector2(0.081, 0.010), Vector2(0.050, 0.018), Vector2(0.0, 0.021)]), 24, fwd)
+
+
+## Flaps hung from the rear edge of each wheel arch.
+func _mud_flaps() -> void:
+	for sgn: float in [-1.0, 1.0]:
+		for z: float in [Mx5Car.FRONT_AXLE_Z + 0.400, Mx5Car.REAR_AXLE_Z + 0.400]:
+			k.rbox(&"accent", Vector3(0.225, 0.235, 0.008), 0.003, Transform3D(Basis(Vector3.RIGHT, -0.10), Vector3(0.735 * sgn, 0.185, z)))
+			k.box(&"black", Vector3(0.225, 0.022, 0.014), Transform3D(Basis(Vector3.RIGHT, -0.10), Vector3(0.735 * sgn, 0.292, z - 0.010)))
 
 
 # -------------------------------------------------------------------------- seat --

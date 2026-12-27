@@ -66,7 +66,22 @@ func _course_card(row: Node) -> void:
 				"Red and white tape closes the trails that are not part of the stage."]:
 			Ui.para(side, line, 18, Ui.TEXT)
 		Ui.section(side, "Car")
-		Ui.para(side, "Any car can run it. Gravel rally tyres are made for this ground, and a handbrake helps in the hairpins. Both are under Mods and garage.", 18, Ui.TEXT)
+		Ui.para(side, "Any car can run it, but the rally car is built for it: gravel tyres, long suspension and a handbrake for the hairpins. The turbo one is faster and harder to hold.", 18, Ui.TEXT)
+		if Game.garage_ok:
+			var cars := Ui.hbox(side, 14)
+			for c2: Array in [["rally_car", "Use the rally car"], ["rally_car_turbo", "Use the turbo rally car"]]:
+				var b := Ui.button(cars, c2[1], func() -> void: _take(c2[0]), 280)
+				b.disabled = Game.garage.SetupId(Game.garage.Preset(c2[0])) == String(Game.garage_info.get("setup_id", ""))
+
+
+func _take(id: String) -> void:
+	var err := Game.use_preset(id)
+	if err != "":
+		Game.toast("Not changed: " + err, 4.0, Ui.BAD)
+		return
+	on_return()
+	if _first != null:
+		_first.grab_focus.call_deferred()
 
 
 func on_return() -> void:

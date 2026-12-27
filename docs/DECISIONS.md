@@ -854,3 +854,12 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 2. Part states come from `GarageService.CatalogueFor`; reasons are written for the player. Tags, ranges and RR ids are under "Engineering detail".
 3. Figures come from `BuildAnalyzer`: hand calculations, plus test drives with the same `Vehicle` as the game. **Not built:** uncertainty bands on the figures (architecture §11.1), so a small difference may be within the error of an estimated part.
 4. Three ready-made builds added: Fast road ND2, Open-class race car, Drift starter. The drift build has not been shown to hold a drift.
+
+## ADR-052 Rally car (2026-12-27)
+Owner: "focus on making a rally car then and doing everything for that". Two ready-made builds on the Cup car in open class (`rally_car`, `rally_car_turbo`), because it already has the cage and sequential gearbox a real two-wheel-drive rally car has. Reference idea: Abarth 124 Rally (same platform); its figures were only seen in search excerpts, so none are used.
+1. New parts: long-travel suspension (RR-237), 15-inch gravel wheels, sump guard (RR-238), light pod, mud flaps, hardtop. The last three are looks only and say so.
+2. **Taller tyre:** an "add" on `tyre.radius_unloaded` lifts the body and centre of gravity by the same amount, without changing bump travel (`SuspensionSetup.TyreLift`). No older part changes the radius, so no older build changes.
+3. Damping for this kit is ASSUMED (0.40 bump, 0.65 rebound).
+4. The Rally stage screen can put either build in use. An unsaved car is first saved as "My build", so nothing is lost.
+5. Paint has a design choice (standard, plain, stripes, rally). Our own artwork.
+6. Not done: slick tyres still grip dirt about as well as gravel tyres (KL-064). Correcting that changes saved builds, so it waits for the owner.

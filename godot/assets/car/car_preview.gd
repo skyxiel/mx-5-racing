@@ -86,7 +86,9 @@ func _run(out: String) -> void:
 
 ## `--looks`: a few builds from three sides, to check fitted parts.
 func _looks(out: String) -> void:
+	var rally := {"springs": "suspension.rally_long_travel", "wheels": "wheels.rally_15x7", "roof": "chassis.rally_hardtop", "sump_guard": "x", "light_pod": "x", "mud_flaps": "x", "brake_front": "brakes.brembo_cup_front"}
 	var sets := {
+		"rally": {"road": false, "drop_front": 0.0658, "drop_rear": 0.0658, "parts": rally},
 		"road_standard": {"road": true, "parts": {"wheels": "oem_17x7"}},
 		"road_fast": {"road": true, "paint": "#1f4f8f", "drop_front": -0.04, "drop_rear": -0.035, "parts": {"wheels": "wheels.kogeki_17x9", "roll_bar": "x", "front_splitter": "aerodynamics.verus_splitter", "rear_wing": "aerodynamics.apr_gtc200", "bonnet": "x", "engine": "turbo", "intake_exhaust": "roadstersport"}},
 		"road_rf": {"road": true, "paint": "#8a8d91", "drop_front": -0.02, "drop_rear": -0.02, "parts": {"roof": "rf", "wheels": "te37_17x75", "front_splitter": "aerodynamics.maxton_lip", "rear_wing": "aerodynamics.maxton_spoiler"}},

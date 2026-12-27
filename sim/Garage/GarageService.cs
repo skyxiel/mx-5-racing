@@ -480,6 +480,12 @@ public sealed partial class GarageService
                 SuspensionSetup.CheckRideHeight(effectiveDb, rideHeight, sel.Mode);
                 mass = SuspensionSetup.RaiseSprungMass(mass ?? CarSpecAssembler.BaseMassProperties(effectiveDb), effectiveDb, rideHeight);
             }
+            double tyreLift = SuspensionSetup.TyreLift(nonDefault);   // taller tyre: body and wheels rise, bump travel stays
+            if (tyreLift != 0)
+            {
+                mass ??= CarSpecAssembler.BaseMassProperties(effectiveDb);
+                mass = mass with { CgHeightM = mass.CgHeightM + tyreLift };
+            }
             var rearDb = rearSlot ? baseDb.WithOverrides(currentRear.Values) : null;
             spec = CarSpecAssembler.Assemble(effectiveDb, _settings, mass, rearDb);
             spec = SuspensionSetup.ShiftBumpStops(spec, rideHeight);

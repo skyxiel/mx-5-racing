@@ -52,6 +52,7 @@ const Cockpit := preload("res://godot/assets/car/car_cockpit.gd")
 const LIVERY_NUMBER := "42"
 ## Paint for {paint: ""}: the race car's livery white, the road car's red.
 const PAINT_CUP := Color(0.90, 0.91, 0.93)
+const LIVERIES := ["plain", "race", "rally"]
 const PAINT_ROAD := Color(0.42, 0.015, 0.025)
 
 ## What is fitted and its colours: GarageBridge.Look() + {paint, rims} as "#rrggbb" or "" (the standard colour).
@@ -71,6 +72,7 @@ var _tail_mat: StandardMaterial3D
 var _mats := {}
 var _extras: Node3D                          ## cage, roof, splitter ... (CarBodyParts) and race numbers
 var _wheel_nodes: Array[Node] = []           ## wheel and caliper meshes, rebuilt with the wheel style
+var _from_sim := false                       ## wheel size comes from the running sim, not from the look
 var _drop := Vector2.ZERO                    ## ride-height change front, rear [m], drawn only
 
 
@@ -102,8 +104,10 @@ func set_look(to: Dictionary) -> void:
 	var paint := String(look.get("paint", ""))
 	var body: ShaderMaterial = _mats[&"body"]
 	body.set_shader_parameter(&"base_color", Color(paint) if paint != "" else (PAINT_ROAD if road else PAINT_CUP))
-	body.set_shader_parameter(&"race", 0.0 if road else 1.0)
+	body.set_shader_parameter(&"livery", livery_of(look))
 	var style := CarWheelStyles.of(String(parts.get("wheels", "")))
+	if not _from_sim:
+		wheel_radius = float(style.get("tyre_r", WHEEL_RADIUS))
 	var rims := String(look.get("rims", ""))
 	var rim: StandardMaterial3D = _mats[&"rim"]
 	rim.albedo_color = Color(rims) if rims != "" else style.color
@@ -136,6 +140,17 @@ func set_look(to: Dictionary) -> void:
 	_place_wheels_static()
 
 
+## Livery number for the shader: 0 plain, 1 race stripes, 2 rally. "" = the car's own: plain on the road car, stripes on
+## the race car, rally once the gravel suspension is on it.
+static func livery_of(l: Dictionary) -> int:
+	var i := LIVERIES.find(String(l.get("livery", "")))
+	if i >= 0:
+		return i
+	if bool(l.get("road", false)):
+		return 0
+	return 2 if String((l.get("parts", {}) as Dictionary).get("springs", "")) == "suspension.rally_long_travel" else 1
+
+
 ## The body sits lower on its springs: the car moves down and the wheels up by the same amount, so they stay on the road.
 func _lowered() -> Transform3D:
 	if _drop == Vector2.ZERO:
@@ -151,6 +166,7 @@ func configure_from_sim(sim: Node) -> void:
 	for i in VehicleState.WHEEL_COUNT:
 		_corner_base[i] = c[i]
 	wheel_radius = sim.UnloadedRadiusM
+	_from_sim = true
 	steering_ratio = sim.SteeringRatio
 	_cockpit.rev_limit_rpm = sim.RevLimitRpm
 	_place_wheels_static()
@@ -679,11 +695,13 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String) -> void:
 	holder.rotation.y = PI if left else 0.0   # outer face of the wheel to the outside
 	_spin[i].add_child(holder)
 	var k := _kit()
-	var r := WHEEL_RADIUS
+	var r := float(style.get("tyre_r", WHEEL_RADIUS))
+	var rim_r := float(style.get("rim_r", RIM_RADIUS))
 	var hw := WHEEL_WIDTH * 0.5
 	var bead: float = float(style.width) * 0.0254 * 0.5   # the sidewall meets the rim: a wide rim stretches it
 	# Tyre section (radius, x), outer side +X, with two grooves.
-	var half := [Vector2(RIM_RADIUS + 0.002, bead - 0.004), Vector2(0.245, lerpf(bead, hw, 0.55) + 0.003), Vector2(0.272, hw + 0.002),
+	var wall := r - rim_r
+	var half := [Vector2(rim_r + 0.002, bead - 0.004), Vector2(rim_r + wall * 0.33, lerpf(bead, hw, 0.55) + 0.003), Vector2(rim_r + wall * 0.63, hw + 0.002),
 		Vector2(r - 0.013, hw), Vector2(r - 0.003, hw - 0.012), Vector2(r, hw - 0.028), Vector2(r, 0.030), Vector2(r - 0.006, 0.027), Vector2(r - 0.006, 0.019), Vector2(r, 0.016)]
 	var section := PackedVector2Array()
 	for p: Vector2 in half:
@@ -691,7 +709,12 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String) -> void:
 	for n in range(half.size() - 1, -1, -1):
 		section.append(half[n])
 	k.lathe(&"tyre", section, 48)
-	CarWheelStyles.build(k, style, RIM_RADIUS)
+	if style.has("blocks"):
+		for n in 30:                          # open tread: staggered blocks standing 7 mm proud
+			for row in 3:
+				var b := Basis(Vector3.RIGHT, TAU * (n + 0.5 * (row % 2)) / 30.0)
+				k.box(&"tyre", Vector3(0.050, 0.014, 0.040), Transform3D(b, b * Vector3((row - 1) * 0.064, r - 0.001, 0)))
+	CarWheelStyles.build(k, style, rim_r)
 	# Brake disc and hat, inboard of the spokes.
 	var big := brakes.contains("big_brake") and not brakes.contains("little")
 	if big and i < 2:

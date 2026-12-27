@@ -370,3 +370,6 @@ Differences in stiffness, fall-off and loose-ground grip are ASSUMED, and the dr
 
 ### KL-066 Rally stage: simple ground, boards you can drive through
 The trails have one dirt surface: no ruts, loose stones or change in grip during a run, and no dust. Arches, boards and tape have no collision. The steepest climbs are about 28 %: a car stopped there needs full throttle to pull away.
+
+### KL-067 Rally car: estimates and missing effects
+Spring rates come from a search excerpt and damping is ASSUMED. The simulator has no floor contact, wheel droop limit, stone damage or dust, so the sump guard only adds weight. Whether the Cup front brakes fit inside a 15-inch wheel is not known. The scripted driver takes the stage gently (at most 17 m/s), so its times do not rank the cars.

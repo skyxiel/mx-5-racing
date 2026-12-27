@@ -246,6 +246,24 @@
       "title": "Harness",
       "layer": 55,
       "default": {}
+    },
+    "sump_guard": {
+      "category": "chassis",
+      "title": "Sump guard",
+      "layer": 53,
+      "default": {}
+    },
+    "light_pod": {
+      "category": "chassis",
+      "title": "Light pod",
+      "layer": 54,
+      "default": {}
+    },
+    "mud_flaps": {
+      "category": "chassis",
+      "title": "Mud flaps",
+      "layer": 55,
+      "default": {}
     }
   }
 }

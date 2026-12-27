@@ -1,0 +1,44 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.rally_light_pod",
+  "name": "Bonnet light pod, four lamps",
+  "description": "Four round lamps on a bar ahead of the bonnet.",
+  "category": "chassis",
+  "slot": "light_pod",
+  "compatible": {
+    "bases": [
+      "cup_2026",
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Rally looks.",
+    "affects": [],
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Looks only: no weight was found, and lamps do not light the road.",
+  "metadata": {}
+}

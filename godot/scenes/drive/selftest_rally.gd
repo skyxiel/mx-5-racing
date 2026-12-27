@@ -41,6 +41,10 @@ func _selftest_rally(s2: Node, w: Node3D) -> void:
 	_check(dress.placed_boards >= 15 and in_way == 0, "rally: %d corner boards, nothing standing on the stage (%d)" % [dress.placed_boards, in_way])
 	dress.queue_free()
 	_rally_run(s2, w, t)
+	for id: String in ["rally_car", "rally_car_turbo"]:
+		var err := String(Game.garage.ApplyTo(s2, Game.garage.Preset(id)))
+		_check(err == "", "rally car: %s goes on the car %s" % [id, err])
+		_rally_run(s2, w, t, id)
 
 
 func _at(t: TrackGeometry, s: float, side := 0.0) -> Vector3:
@@ -87,7 +91,7 @@ func _rally_timer_rules(t: TrackGeometry) -> void:
 
 
 ## A full run on the sim with the trees in place, with the same session code as the game: times, splits, reference run.
-func _rally_run(s2: Node, w: Node3D, t: TrackGeometry) -> void:
+func _rally_run(s2: Node, w: Node3D, t: TrackGeometry, car := "race car") -> void:
 	const LOG := "user://rally_selftest.json"
 	SaveStore.remove(LOG)
 	var lt := StageTimer.new(t)
@@ -142,8 +146,8 @@ func _rally_run(s2: Node, w: Node3D, t: TrackGeometry) -> void:
 		if stuck > 6.0:
 			break
 		ticks += 1
-	print("INFO  rally autopilot: s %.0f of %.0f m, %.1f s, top %.1f m/s, up to %.1f m past the edge" % [lt.s, t.finish_s, ticks / 240.0, top, wide])
-	_check(lt.state == StageTimer.State.FINISHED and lt.last_lap_valid, "rally: autopilot finishes the stage, run counts (%.1f s, average %.0f km/h)" % [lt.last_lap_time, 3.6 * t.finish_s / maxf(lt.last_lap_time, 1.0)])
+	print("INFO  rally autopilot, " + car + ": s %.0f of %.0f m, %.1f s, top %.1f m/s, up to %.1f m past the edge" % [lt.s, t.finish_s, ticks / 240.0, top, wide])
+	_check(lt.state == StageTimer.State.FINISHED and lt.last_lap_valid, "rally: autopilot finishes the stage in the %s, run counts (%.1f s, average %.0f km/h)" % [car, lt.last_lap_time, 3.6 * t.finish_s / maxf(lt.last_lap_time, 1.0)])
 	_check(s2.ObstacleContactTicks == 0, "rally: no tree or hedge touched on the way (%d contact ticks)" % s2.ObstacleContactTicks)
 	var runs: Array = TimeTrial.laps(Courses.RALLY.id, LOG)
 	var sum := 0.0

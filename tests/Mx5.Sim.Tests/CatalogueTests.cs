@@ -18,7 +18,7 @@ namespace Mx5.Sim.Tests;
 public class CatalogueTests(ITestOutputHelper output)
 {
     private static GarageService? _garage;
-    private static GarageService G => _garage ??= GarageService.LoadDefault();
+    internal static GarageService G => _garage ??= GarageService.LoadDefault();
 
     /// <summary>Each compatible (base, class, slot) where the component is not the default, as a build with it fitted.</summary>
     private static IEnumerable<(string Base, GarageMode Mode, string Slot, Build Build)> Fits(GarageService g, ComponentInfo c)

@@ -1,0 +1,81 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.rally_sump_guard",
+  "name": "Sump guard, 6 mm aluminium",
+  "description": "Plate under the engine that takes the hits from stones.",
+  "category": "chassis",
+  "slot": "sump_guard",
+  "compatible": {
+    "bases": [
+      "cup_2026",
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "mass_composition_v1"
+  ],
+  "effects": [],
+  "mass_items": [
+    {
+      "name": "sump guard",
+      "mass": 10.0,
+      "mass_unit": "kg",
+      "mass_class": "sprung",
+      "corner": null,
+      "position": [
+        -0.1,
+        0.0,
+        0.17
+      ],
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ESTIMATED",
+      "position_status": "ESTIMATED",
+      "range": [
+        7,
+        14
+      ],
+      "ref": "RR-238",
+      "notes": "10 kg is a seller's figure for another car's 6 mm guard (search excerpt). Placed under the engine."
+    }
+  ],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "10 kg low down at the front.",
+    "affects": [
+      "MassKg",
+      "Cg",
+      "Inertia",
+      "Static",
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "mass": "+",
+        "front_fraction": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Only its weight is simulated: the simulator has no contact between the floor and the ground, and no damage.",
+  "metadata": {}
+}

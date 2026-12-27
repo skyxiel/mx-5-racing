@@ -38,7 +38,7 @@ var ffb: Node = null            ## ForceFeedback (C#), lives for the whole run
 var garage: Node = null         ## GarageBridge (C#)
 var garage_ok := false
 var garage_selection: Dictionary = {}   ## applied selection {base, mode, options}
-var colours := {"road": {"paint": "", "rims": ""}, "cup": {"paint": "", "rims": ""}}   ## "#rrggbb" or "" = standard; per car, looks only
+var colours := {"road": {"paint": "", "rims": "", "livery": ""}, "cup": {"paint": "", "rims": "", "livery": ""}}   ## "#rrggbb", a Mx5Car.LIVERIES name, or "" = standard; per car, looks only
 var garage_info: Dictionary = {}        ## GarageBridge.Evaluate(garage_selection)
 var map_id := "vale"
 var mode := "drive"             ## "drive" | "time_trial" | "rally"
@@ -354,7 +354,7 @@ func _load_garage_current() -> void:
 		for k: String in colours:
 			for f: String in colours[k]:
 				var v := String((c.get(k, {}) as Dictionary).get(f, "")) if c.get(k, {}) is Dictionary else ""
-				colours[k][f] = v if Color.html_is_valid(v) else ""
+				colours[k][f] = v if (v in Mx5Car.LIVERIES if f == "livery" else Color.html_is_valid(v)) else ""
 
 
 ## Makes sel the car for the next (or current) drive. Returns "" or why not.
@@ -383,6 +383,21 @@ func set_colours(c: Dictionary) -> void:
 	if selftest:
 		return
 	SaveStore.write(COLOURS, colours)
+
+
+## Puts a ready-made build in use from a menu. A car that was never saved is kept as a build of its own first.
+## Returns "" or why not.
+func use_preset(id: String) -> String:
+	var kept := ""
+	if setup_name().begins_with("Unsaved ") and not selftest:
+		kept = garage.FreeBuildName("My build")
+		var e: String = garage.SaveSetup(kept, garage_selection)
+		if e != "":
+			return "Your unsaved car could not be kept: " + e
+	var err := set_garage_selection(garage.Preset(id))
+	if err == "":
+		toast("Car ready: %s%s" % [setup_name(), "" if kept == "" else ". Your other car is saved as " + kept], 4.0)
+	return err
 
 
 func setup_name() -> String:

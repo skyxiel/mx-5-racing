@@ -47,9 +47,10 @@ public sealed partial class GarageService
     {
         var on = Categories.Select(c => (c.Id, Option: ActiveOption(selection, c.Id))).Where(x => x.Option != null).ToList();
         var ids = on.Where(x => x.Option!.Component != null).Select(x => x.Option!.Component!.Id).ToHashSet(StringComparer.Ordinal);
-        var used = on.Where(x => _categories[x.Id] is var c && (!c.IsSetup || IsExposed(c.ExposedBy, ids))).Select(x => x.Option!);
+        var used = on.Where(x => _categories[x.Id] is var c && (!c.IsSetup || IsExposed(c.ExposedBy, ids))).Select(x => x.Option!).ToList();
         var (f, r) = SuspensionSetup.RideHeightDelta(used);
-        return (on.ToDictionary(x => x.Id, x => x.Option!.Id), f, r);
+        double lift = SuspensionSetup.TyreLift(used);
+        return (on.ToDictionary(x => x.Id, x => x.Option!.Id), f + lift, r + lift);
     }
 
     /// <summary>A rule's sentence in the player's words. An unknown sentence is passed on unchanged.</summary>

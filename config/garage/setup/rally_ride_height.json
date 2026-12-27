@@ -1,0 +1,110 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "rally_ride_height",
+  "label": "Gravel ride height",
+  "category": "setup",
+  "layer": 75,
+  "exposed_by": [
+    "suspension.rally_long_travel"
+  ],
+  "requires_capability": "ride_height_v1",
+  "kind": "discrete",
+  "unit_si": "m",
+  "unit_display": "mm",
+  "maps_to": [
+    {
+      "model_input": "ride_height_delta_front"
+    }
+  ],
+  "options": [
+    {
+      "id": "up25",
+      "title": "25 mm higher, rough stages",
+      "bases": [
+        "cup_2026",
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": 25,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-237",
+          "range": [
+            25,
+            25
+          ]
+        },
+        "ride_height_delta_rear": {
+          "value": 25,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-237",
+          "range": [
+            25,
+            25
+          ]
+        }
+      },
+      "caveat": "Moves the centre of gravity and the travel left before the bump stop. The change in wheel angles is not simulated."
+    },
+    {
+      "id": "base",
+      "title": "As fitted",
+      "bases": [
+        "cup_2026",
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "cup_2026",
+        "road_nd2_club"
+      ],
+      "entries": []
+    },
+    {
+      "id": "down25",
+      "title": "25 mm lower, smooth stages",
+      "bases": [
+        "cup_2026",
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": -25,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-237",
+          "range": [
+            -25,
+            -25
+          ]
+        },
+        "ride_height_delta_rear": {
+          "value": -25,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-237",
+          "range": [
+            -25,
+            -25
+          ]
+        }
+      },
+      "caveat": "Moves the centre of gravity and the travel left before the bump stop. The change in wheel angles is not simulated."
+    }
+  ],
+  "range_basis": "The seller's 1 to 3 inch lift (RR-237), as fitted in the middle."
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "mx5-component/2",
+  "id": "wheels.rally_15x7",
+  "name": "15-inch gravel wheels, 205/65 R15",
+  "description": "Small, closed wheels with a tall tyre that stones cannot reach past easily.",
+  "category": "wheels",
+  "slot": "wheels",
+  "compatible": {
+    "bases": [
+      "cup_2026",
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [
+    "tyres.gravel_rally"
+  ],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "tyre.radius_unloaded",
+      "op": "add",
+      "value": 0.0158,
+      "range": [
+        0.014,
+        0.019
+      ],
+      "unit": "m",
+      "status": "ESTIMATED",
+      "ref": "RR-235",
+      "confidence": "low",
+      "notes": "205/65 R15 by its size code: 7.5 in + 0.65 x 205 mm = 323.75 mm, less the standard tyre's 308 mm (305 mm on the race car, where the true gain is 3 mm more)."
+    },
+    {
+      "key": "tyre.radius_effective_rolling",
+      "op": "add",
+      "value": 0.0158,
+      "range": [
+        0.014,
+        0.019
+      ],
+      "unit": "m",
+      "status": "ESTIMATED",
+      "ref": "RR-235",
+      "confidence": "low",
+      "notes": "Same increase as the unloaded radius."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Lifts the whole car 16 mm and makes every gear about 5 % longer.",
+    "affects": [
+      "Tyre.UnloadedRadiusM",
+      "Tyre.RollingRadiusM",
+      "CgHeightM"
+    ],
+    "direction": {
+      "*": {
+        "cg_height": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Size only. No weight was found for wheel or tyre, so weight, inertia and sidewall softness stay as standard. Whether the race car's front brakes fit inside a 15-inch wheel is not known.",
+  "metadata": {
+    "real_size": "205/65 R15"
+  }
+}

@@ -397,7 +397,14 @@ func _draw_paint() -> void:
 	var road := String(_sel.base).begins_with("road")
 	_swatches(col, "Body colour", "paint", PAINTS, "Standard red" if road else "Race white")
 	_swatches(col, "Wheel colour", "rims", RIMS, "As supplied")
-	Ui.para(col, "Colours only change the look. Each car keeps its own, whichever build is loaded." + ("" if road else " The race car keeps its stripes and number."), 17)
+	var car_key := "road" if road else "cup"
+	Ui.label(col, "Design", 22, Ui.ACCENT)
+	var designs := Ui.hbox(col, 12)
+	for d: Array in [["Standard", ""], ["Plain", "plain"], ["Race stripes", "race"], ["Rally", "rally"]]:
+		_keyed(_toggle(designs, d[0], _colours[car_key].livery == d[1], func() -> void:
+			_colours[car_key].livery = d[1]
+			refresh("livery/" + String(d[0]))), "livery/" + String(d[0]))
+	Ui.para(col, "Colours only change the look. Each car keeps its own, whichever build is loaded." + ("" if road else " Standard means stripes on the race car and the rally design once gravel suspension is fitted. The number always stays."), 17)
 	Ui.para(_side, "Wheels, lip, splitter, spoiler, wing, bonnet, roof and roll bar are on the Parts tab, under Wheels, Aerodynamics and Body.", 18)
 
 

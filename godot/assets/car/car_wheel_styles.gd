@@ -5,6 +5,7 @@ extends RefCounted
 ##   spokes, pair: spoke count; pair > 0 splits each into two, that far apart [rad]
 ##   hub_w, rim_w: half width of a spoke at the hub and at the rim [m]; dish: how far the hub sits behind the rim [m]
 ##   width: rim width [in]; color, metal, rough: the finish it comes in; lip: polished lip
+##   rim_r, tyre_r: radii [m] when not 17 in and the standard tyre; blocks: open gravel tread
 
 const DEFAULT := "rays_17x75_cup"
 const STYLES := {
@@ -15,6 +16,8 @@ const STYLES := {
 	"wheels.kogeki_17x9": {"title": "Deep nine-spoke", "spokes": 9, "pair": 0.0, "hub_w": 0.014, "rim_w": 0.016, "dish": 0.052, "width": 9.0, "color": Color(0.05, 0.05, 0.055), "metal": 0.5, "rough": 0.35, "lip": true},
 	"wheels.evolver_17x8": {"title": "Five-spoke", "spokes": 5, "pair": 0.0, "hub_w": 0.021, "rim_w": 0.030, "dish": 0.040, "width": 8.0, "color": Color(0.80, 0.81, 0.82), "metal": 0.15, "rough": 0.25},
 	"wheels.konig_hypergram_17x8": {"title": "Twelve-spoke", "spokes": 12, "pair": 0.0, "hub_w": 0.0075, "rim_w": 0.0095, "dish": 0.034, "width": 8.0, "color": Color(0.50, 0.37, 0.17), "metal": 0.75, "rough": 0.42},
+	"wheels.rally_15x7": {"title": "Closed eight-spoke gravel wheel", "spokes": 8, "pair": 0.0, "hub_w": 0.020, "rim_w": 0.040, "dish": 0.010, "width": 7.0, "color": Color(0.86, 0.86, 0.84), "metal": 0.05, "rough": 0.45,
+		"rim_r": 0.1905, "tyre_r": 0.3238, "blocks": true},
 }
 
 
