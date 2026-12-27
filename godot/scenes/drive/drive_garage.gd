@@ -1,0 +1,81 @@
+class_name DriveGarage
+extends Node
+## Garage in the drive scene: applying a setup, the Vale garage bay, the setup badge.
+
+var drive: DriveScene
+
+var _in_bay_still := 0.0
+var _garage_shown := false
+
+
+func _init(scene: DriveScene) -> void:
+	drive = scene
+
+
+# -------------------------------------------------------------------- garage --
+
+## In-game garage changes only when the car is stopped in the Vale garage bay.
+func can_apply_garage() -> bool:
+	return drive.vale != null and drive.vale.InGarageBay and drive.current != null and drive.current.speed < 0.5
+
+
+## Rebuilds the car from Game.garage_selection. Not in the bay: moves the car to the garage (Vale) or the start.
+func apply_garage() -> String:
+	if drive.sim == null:
+		return "no sim"
+	var here := can_apply_garage()
+	var err: String = Game.garage.ApplyTo(drive.sim, Game.garage_selection)
+	if err != "":
+		return err
+	(drive.car_visual as Mx5Car).set_look(Game.car_look())
+	(drive.car_visual as Mx5Car).configure_from_sim(drive.sim)
+	drive.hud.set_rev_limit(drive.sim.RevLimitRpm)
+	_update_tt_setup()
+	_update_setup_badge()
+	if here:
+		drive.spawner._place_yaw(drive.current.position, Basis(drive.current.orientation).get_euler().y)
+	else:
+		drive.spawner.reset_to_grid()
+	return ""
+
+
+func _apply_garage_at_load() -> void:
+	if not Game.garage_ok:
+		return
+	var sel := Game.garage_selection
+	if bool(Game.garage_info.get("modified", false)) or String(sel.get("base", "cup_2026")) != "cup_2026":
+		var err: String = Game.garage.ApplyTo(drive.sim, sel)
+		if err != "":
+			push_error("Garage setup not applied: " + err)
+			Game.toast("Garage setup not applied: " + err, 5.0, Ui.BAD)
+
+
+func _update_tt_setup() -> void:
+	if drive.tt != null and Game.garage_ok:
+		drive.tt.setup_id = String(Game.garage_info.get("setup_id", "base"))
+		drive.tt.setup_name = Game.setup_name()
+
+
+func _update_setup_badge() -> void:
+	var flag := String(Game.garage_info.get("hud_flag", ""))
+	drive.hud.set_setup(("%s · %s" % [String(Game.garage_info.get("badge", "")), flag]) if flag != "" else "")
+
+
+func _on_garage_entered() -> void:
+	_garage_shown = false
+	_in_bay_still = 0.0
+	drive.hud.show_message("Garage bay: stop here to open the garage", 3.0)
+
+
+func _on_garage_exited() -> void:
+	_garage_shown = false
+	drive.hud.show_message("", 0.0)
+
+
+func _garage_stop_check(delta: float) -> void:
+	if drive._selftest or _garage_shown or not drive.vale.InGarageBay:
+		return
+	_in_bay_still = _in_bay_still + delta if drive.current.speed < 0.3 else 0.0
+	if _in_bay_still >= drive.GARAGE_STOP_S:
+		_garage_shown = true
+		Game.open_garage.call_deferred("drive")
