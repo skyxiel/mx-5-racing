@@ -43,7 +43,8 @@ func build(look: Dictionary) -> void:
 		_carbon_bonnet()
 	if String(parts.get("engine", "")).contains("turbo"):
 		_intercooler()
-	_exhaust(String(parts.get("intake_exhaust", "")).contains("roadstersport") or String(parts.get("intake_exhaust", "")).contains("catback"))
+	_exhaust(String(parts.get("intake_exhaust", "")).contains("roadstersport") or String(parts.get("intake_exhaust", "")).contains("catback"), parts.has("exhaust_tip"))
+	CarModParts.new(car, k).build(parts)
 
 
 # ---------------------------------------------------------------- behind the seats --
@@ -313,9 +314,24 @@ func _intercooler() -> void:
 
 
 ## Tail pipes: two plain ones, or two larger polished ones for a sports silencer.
-func _exhaust(sport: bool) -> void:
+func _exhaust(sport: bool, twin_tip := false) -> void:
 	for sgn: float in [-1.0, 1.0]:
+		if twin_tip and sgn > 0.0:
+			_twin_tip()
+			continue
 		var at := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3((0.24 if sport else 0.22) * sgn, 0.20, Mx5Car.Z_TAIL - 0.03))
 		var r := 0.048 if sport else 0.035
 		k.lathe(&"lip" if sport else &"alu", PackedVector2Array([Vector2(r - 0.004, 0.06), Vector2(r - 0.004, -0.075), Vector2(r, -0.080), Vector2(r + 0.002, -0.074), Vector2(r, 0.09)]), 24, at)
 		k.cylinder(&"under", r - 0.004, 0.01, 20, at)
+
+
+## Slip-on stainless tip: two staggered outlets from one collar, on the right.
+func _twin_tip() -> void:
+	var along_z := Basis(Vector3.UP, PI * 0.5)
+	for o: Array in [[0.200, 0.012], [0.286, -0.012]]:
+		var at := Transform3D(along_z, Vector3(o[0], 0.20, Mx5Car.Z_TAIL - 0.02 + o[1]))
+		var r := 0.039
+		# The lathe's local x runs towards the car's front: the mouth is at negative x.
+		k.lathe(&"lip", PackedVector2Array([Vector2(r - 0.005, 0.04), Vector2(r - 0.005, -0.068), Vector2(r - 0.001, -0.074), Vector2(r + 0.002, -0.068), Vector2(r, 0.07), Vector2(0.024, 0.10)]), 24, at)
+		k.cylinder(&"under", r - 0.005, 0.01, 20, at * Transform3D(Basis.IDENTITY, Vector3(-0.01, 0, 0)))
+	k.rbox(&"lip", Vector3(0.09, 0.040, 0.05), 0.016, Transform3D(Basis.IDENTITY, Vector3(0.243, 0.20, Mx5Car.Z_TAIL - 0.10)))

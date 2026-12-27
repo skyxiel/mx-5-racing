@@ -1,0 +1,47 @@
+{
+  "schema": "mx5-component/2",
+  "id": "intake_exhaust.jass_dual_tip",
+  "name": "Twin exhaust tip (Jass, stainless)",
+  "description": "Slip-on stainless dual tip on the right-hand side.",
+  "category": "intake_exhaust",
+  "slot": "exhaust_tip",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 77.99,
+    "currency": "USD",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-216"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Two polished outlets on the right.",
+    "affects": [],
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Looks only: sound and power are unchanged. Its weight and tip size are not published.",
+  "metadata": {
+    "source": "https://mossmiata.com/903-336-double-stainless-steel-exhaust-tip-by-jass-performance",
+    "fitment": "2016-26 ND.",
+    "looks_only": "true"
+  }
+}

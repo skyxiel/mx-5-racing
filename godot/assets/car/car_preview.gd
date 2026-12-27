@@ -90,8 +90,18 @@ func _looks(out: String) -> void:
 		"road_standard": {"road": true, "parts": {"wheels": "oem_17x7"}},
 		"road_fast": {"road": true, "paint": "#1f4f8f", "drop_front": -0.04, "drop_rear": -0.035, "parts": {"wheels": "wheels.kogeki_17x9", "roll_bar": "x", "front_splitter": "aerodynamics.verus_splitter", "rear_wing": "aerodynamics.apr_gtc200", "bonnet": "x", "engine": "turbo", "intake_exhaust": "roadstersport"}},
 		"road_rf": {"road": true, "paint": "#8a8d91", "drop_front": -0.02, "drop_rear": -0.02, "parts": {"roof": "rf", "wheels": "te37_17x75", "front_splitter": "aerodynamics.maxton_lip", "rear_wing": "aerodynamics.maxton_spoiler"}},
-		"cup": {"road": false, "parts": {"wheels": "wheels.kogeki_17x8"}}}
+		"cup": {"road": false, "parts": {"wheels": "wheels.kogeki_17x8"}},
+		"cup_standard": {"road": false, "parts": {"wheels": "rays_17x75_cup", "brake_front": "brakes.brembo_cup_front"}}}
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--mods"):
+			await _mods(out)
+			return
+		if a.begins_with("--only="):
+			only = a.trim_prefix("--only=")
 	for n: String in sets:
+		if only != "" and n != only:
+			continue
 		var t0 := Time.get_ticks_msec()
 		car.set_look(sets[n])
 		car.stand()
@@ -106,3 +116,48 @@ func _looks(out: String) -> void:
 		cam.transform = car.transform * Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(4.0)), car.driver_eye)
 		await _shot("%s/%s_driver.png" % [out, n])
 		cam.near = 0.05
+
+
+## `--looks --mods[=a,b]`: each bolt-on part close up from two angles (canards, skirts and diffuser on a lowered car).
+func _mods(out: String) -> void:
+	const R := {"wheels": "oem_17x7", "brake_front": "brakes.oem_road_front"}
+	var shots := [
+		["canards", {"canards": "aerodynamics.verus_canards"}, true, [Vector3(-2.2, 0.8, -3.2), Vector3(-2.4, 0.5, -1.5)], Vector3(-0.7, 0.38, -1.75)],
+		["skirts", {"side_skirts": "aerodynamics.maxton_side_skirts"}, true, [Vector3(-3.4, 0.6, -1.2), Vector3(-2.2, 0.35, 1.9)], Vector3(-0.8, 0.18, 0.1)],
+		["diffuser", {"rear_diffuser": "aerodynamics.verus_rear_diffuser"}, true, [Vector3(0.3, 0.35, 4.0), Vector3(2.2, 0.55, 3.3)], Vector3(0.0, 0.2, 1.8)],
+		["ducktail", {"rear_wing": "aerodynamics.carbonmiata_ducktail"}, true, [Vector3(2.4, 1.5, 3.4), Vector3(-3.6, 1.0, 1.6)], Vector3(0.0, 0.85, 1.7)],
+		["tip", {"exhaust_tip": "intake_exhaust.jass_dual_tip"}, true, [Vector3(0.6, 0.4, 3.3), Vector3(1.7, 0.5, 2.9)], Vector3(0.22, 0.2, 1.9)],
+		["tow", {"tow_hook": "chassis.fm_front_tow_hook"}, true, [Vector3(0.9, 0.65, -3.4), Vector3(2.1, 0.45, -2.6)], Vector3(0.5, 0.3, -1.95)],
+		["seat", {"driver_seat": "chassis.omp_wrc_xl_seat"}, true, [Vector3(-1.5, 1.7, -0.3), Vector3(0.55, 1.6, -0.05)], Vector3(-0.36, 0.65, 0.85)],
+		["harness", {"driver_seat": "chassis.omp_wrc_xl_seat", "harness": "chassis.omp_first_harness"}, true, [Vector3(-1.4, 1.7, -0.25), Vector3(0.45, 1.55, -0.1)], Vector3(-0.36, 0.6, 0.85)],
+		["seat_back", {"driver_seat": "chassis.omp_wrc_xl_seat", "harness": "chassis.omp_first_harness"}, true, [Vector3(-2.0, 1.6, 2.4), Vector3(-3.0, 1.2, 0.6)], Vector3(-0.36, 0.8, 0.9)],
+		["brake_std", {}, true, [Vector3(-2.3, 0.45, -1.2), Vector3(-1.9, 0.6, -2.2)], Vector3(-0.75, 0.31, -1.155)],
+		["brake_little", {"brake_front": "brakes.fm_little_big_brake_front", "wheels": "wheels.evolver_17x8"}, true, [Vector3(-2.3, 0.45, -1.2), Vector3(-1.9, 0.6, -2.2)], Vector3(-0.75, 0.31, -1.155)],
+		["brake_big", {"brake_front": "brakes.fm_stage4_big_brake", "wheels": "wheels.evolver_17x8"}, true, [Vector3(-2.3, 0.45, -1.2), Vector3(-1.9, 0.6, -2.2)], Vector3(-0.75, 0.31, -1.155)],
+		["brake_big_rear", {"brake_front": "brakes.fm_stage4_big_brake", "wheels": "wheels.konig_hypergram_17x8"}, true, [Vector3(-2.3, 0.45, 1.2), Vector3(-1.9, 0.6, 2.2)], Vector3(-0.75, 0.31, 1.155)],
+		["wheel_hypergram", {"wheels": "wheels.konig_hypergram_17x8"}, true, [Vector3(-2.5, 0.4, -1.155), Vector3(-1.9, 0.6, -2.2)], Vector3(-0.75, 0.31, -1.155)],
+		["wheel_evolver", {"wheels": "wheels.evolver_17x8"}, true, [Vector3(-2.5, 0.4, -1.155), Vector3(-1.9, 0.6, -2.2)], Vector3(-0.75, 0.31, -1.155)],
+		["all_road", {"canards": "x", "side_skirts": "x", "rear_diffuser": "x", "rear_wing": "aerodynamics.carbonmiata_ducktail", "tow_hook": "x", "exhaust_tip": "x", "driver_seat": "x", "harness": "x", "front_splitter": "aerodynamics.maxton_lip", "brake_front": "brakes.fm_stage4_big_brake", "wheels": "wheels.evolver_17x8"}, true, [Vector3(-4.6, 1.6, -5.0), Vector3(4.4, 1.7, 5.0)], Vector3(0, 0.45, 0)],
+		["all_cup", {"canards": "x", "side_skirts": "x", "rear_diffuser": "x", "rear_wing": "aerodynamics.carbonmiata_ducktail", "tow_hook": "x", "wheels": "rays_17x75_cup", "brake_front": "brakes.brembo_cup_front"}, false, [Vector3(-4.6, 1.6, -5.0), Vector3(4.4, 1.7, 5.0)], Vector3(0, 0.45, 0)]]
+	shots.append(["cup_ducktail", {"rear_wing": "aerodynamics.carbonmiata_ducktail"}, false, [Vector3(2.4, 1.5, 3.4), Vector3(-3.6, 1.0, 1.6)], Vector3(0.0, 0.85, 1.7)])
+	shots.append(["cup_front", {"canards": "x", "tow_hook": "x", "side_skirts": "x"}, false, [Vector3(-2.2, 0.8, -3.2), Vector3(-3.4, 0.7, -0.8)], Vector3(-0.6, 0.3, -1.4)])
+	shots.append(["harness_stock", {"harness": "chassis.omp_first_harness"}, true, [Vector3(-1.4, 1.7, -0.25), Vector3(0.45, 1.55, -0.1)], Vector3(-0.36, 0.6, 0.85)])
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--mods="):
+			only = a.trim_prefix("--mods=")
+	for s: Array in shots:
+		if only != "" and not only.split(",").has(s[0]):
+			continue
+		var parts: Dictionary = R.duplicate()
+		parts.merge(s[1], true)
+		var low: bool = String(s[0]) in ["skirts", "diffuser", "all_road", "canards"]
+		car.set_look({"road": s[2], "paint": "#2f6fb0" if s[2] else "", "drop_front": -0.04 if low else 0.0, "drop_rear": -0.035 if low else 0.0, "parts": parts})
+		car.stand()
+		print("MOD %s: %d triangles" % [s[0], car.tri_count])
+		cam.fov = 30.0
+		for v in 2:
+			cam.position = s[3][v]
+			cam.look_at(s[4])
+			await _shot("%s/%s_%d.png" % [out, s[0], v])
+
