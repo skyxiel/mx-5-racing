@@ -37,6 +37,8 @@
     "tyres.r_compound":            { "low": 55, "high": 110, "loss_at_30": 0.11, "wet": 0.78, "status": "ASSUMED" },
     "tyres.autocross_soft":        { "low": 35, "high": 85,  "loss_at_30": 0.12, "wet": 0.75, "status": "ASSUMED" },
     "tyres.cup_slick_h":           { "low": 60, "high": 115, "loss_at_30": 0.12, "wet": 0.62, "status": "ASSUMED" },
-    "tyres.gravel_rally":          { "low": 10, "high": 85,  "loss_at_30": 0.07, "wet": 1.0,  "status": "ASSUMED" }
+    "tyres.gravel_rally":          { "low": 10, "high": 85,  "loss_at_30": 0.07, "wet": 1.0,  "status": "ASSUMED" },
+    "tyres.seven_zzs":             { "low": 45, "high": 108, "loss_at_30": 0.095, "wet": 0.85, "standard_pressure": 165474, "status": "ASSUMED", "ref": "RR-245", "basis": "Halfway between 200TW and R-compound. 24 psi warm: 18 psi cold is the maker's figure, the rise is assumed." },
+    "tyres.seven_r888r":           { "low": 55, "high": 110, "loss_at_30": 0.11, "wet": 0.78, "standard_pressure": 165474, "status": "ASSUMED", "ref": "RR-245", "basis": "As r_compound; pressure as the ZZS." }
   }
 }

@@ -30,6 +30,19 @@ const VIEWS := {
 	"harness": [290.0, 38.0, 3.4, Vector3(-0.36, 0.65, 0.8)],
 }
 
+## The same for the Seven, where its parts sit elsewhere.
+const VIEWS_SEVEN := {
+	"": [218.0, 11.0, 6.2, Vector3(0, 0.45, 0)],
+	"wheels": [246.0, 6.0, 3.6, Vector3(-0.40, 0.32, -0.75)],
+	"tyres": [246.0, 6.0, 3.6, Vector3(-0.40, 0.32, -0.75)],
+	"springs": [212.0, 16.0, 3.2, Vector3(-0.35, 0.36, -1.05)],
+	"suspension": [212.0, 16.0, 3.2, Vector3(-0.35, 0.36, -1.05)],
+	"gearbox": [330.0, 44.0, 3.2, Vector3(0, 0.45, 0.2)],
+	"roof": [222.0, 18.0, 4.2, Vector3(0, 0.75, -0.1)],
+	"roll_bar": [304.0, 20.0, 4.4, Vector3(0, 0.75, 0.5)],
+	"engine": [205.0, 24.0, 4.2, Vector3(0, 0.50, -0.7)],
+}
+
 var car: Mx5Car
 var _cam: Camera3D
 var _now := [218.0, 11.0, 7.2, Vector3(0, 0.55, 0)]
@@ -72,9 +85,10 @@ func show_look(look: Dictionary) -> void:
 
 ## key: a slot or shelf id of VIEWS; unknown = the whole car.
 func look_at_part(key: String) -> void:
-	_want = (VIEWS.get(key, VIEWS[""]) as Array).duplicate()
+	var views := VIEWS_SEVEN if car.is_seven() else VIEWS
+	_want = (views.get(key, views[""]) as Array).duplicate()
 	_want[0] = _now[0] + wrapf(float(_want[0]) - float(_now[0]), -180.0, 180.0)   # the short way round
-	_idle = not VIEWS.has(key) or key == ""
+	_idle = not views.has(key) or key == ""
 
 
 func _process(delta: float) -> void:

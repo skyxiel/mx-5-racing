@@ -2,6 +2,14 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-27: Caterham Seven 420R (ADR-056)
+- `dotnet test`: **545 of 547 pass**; the two failures are the known T-NUM-9 (slow full lock) and T-NUM-11.
+- Self-test: no failures, with new checks (the Seven drives, wheels follow the physics within 1 cm, own body, wings, lamps and driver position, its own parts only, every Mods tab, back to the MX-5). Input layer: 140 checks, none failed.
+- `CaterhamTests`: 0-60 mph 3.84 s (claim 3.8), 0-100 mph 10.22 s (10.3, excerpt), top speed 135.9 mph (drag was derived from 136), 1.11 g on the skid pad, 60-0 mph in 32.3 m, front wheels lock first, ride 1.55 and 1.59 Hz. The last four have no measured figure to compare with.
+- Sound: inside the car, flat out, 2.6 dB louder than the MX-5.
+- Pictures looked at: both screens, cage, cockpit, dials, driver and bonnet views, night, Mods screen.
+- **Not tested:** by a person on a wheel; frame rate on the owner's PC (about 91,000 triangles including the hidden MX-5 body).
+
 ## 2026-12-27: Vale improvements, 13 British circuits (ADR-054, ADR-055)
 Cloud container, Linux, software rendering.
 - Physics tests in three parts: all pass except the same 2 known failures (KL-020, KL-022). New: 5 tests of the worn trails.

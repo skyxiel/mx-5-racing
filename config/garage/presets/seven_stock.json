@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "seven_stock",
+  "name": "Caterham Seven 420R",
+  "base": "caterham_420r",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "As sold: 210 bhp and 560 kg."
+}

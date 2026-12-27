@@ -51,9 +51,7 @@ func _info_panel() -> void:
 	Ui.label(car, "Your car", Ui.SIZE_SMALL, Ui.DIM)
 	Ui.para(car, Game.setup_name(), Ui.SIZE_HEADING, Ui.TEXT)
 	if Game.garage_ok:
-		var road := String(Game.garage_selection.get("base", "")).begins_with("road")
-		var rules := "Road car" if road else ("Cup race car, race rules" if String(Game.garage_selection.get("mode", "")) == "cup" else "Cup race car, open class")
-		Ui.label(car, rules, Ui.SIZE_SMALL, Ui.DIM)
+		Ui.label(car, Game.car_title(Game.garage_selection, true), Ui.SIZE_SMALL, Ui.DIM)
 		var changes := (Game.garage_selection.get("options", {}) as Dictionary).size()
 		Ui.stat(row, "Changes from standard", str(changes))
 		var estimates := int((Game.garage.Status(Game.garage_selection) as Dictionary).get("estimates", 0))

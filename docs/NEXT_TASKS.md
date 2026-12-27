@@ -15,7 +15,7 @@ Each stage ends with a report and waits for the owner's approval.
 
 **Now, in the owner's order (2026-12-27):**
 1. British circuits, first sketches: done (ADR-055). Later, per circuit: laser heights, real widths and kerbs, pit lane, run-off, buildings and trees, saved lap times.
-2. **Caterham Seven**, same level of detail as the MX-5: sourced figures, model, physics, sound, choice in the menu (ADR-056).
+2. **Caterham Seven:** done (ADR-056, KL-072). Waiting for the owner to drive it.
 3. **Vale polish** (ADR-054): look at dust, spray, smoke, marks and sunrise in pictures; small dark triangles in hedges at night; checks for the new parts.
 
 ## Week 2

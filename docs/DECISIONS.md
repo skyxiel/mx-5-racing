@@ -890,3 +890,14 @@ Owner: 12 real circuits, with Castle Combe and Goodwood, plus the Top Gear test 
 5. **Names:** the circuits' names are used to say what the sketch is of. No logos, and the loading screen says it is not connected with the circuit. A paid or official release needs the circuits' permission first.
 6. Alternative rejected: laser height data (1 m) for all 13. Better hills, but hundreds of MB to fetch and Knockhill and Anglesey need other sources. Good next step per circuit.
 7. The circuit ground was lit from below, on the custom circuit too. Fixed, with a darker grass colour.
+
+## ADR-056 Caterham Seven 420R as a third car (2026-12-27)
+Owner: "start modeling a Caterham 7" and "make sure that is the same level detail as the MX5". This lifts ADR-010's one-car limit.
+1. **Version:** Seven 420R, S3 chassis, five-speed. It has the most published figures (maker's handbook, RR-245) and a race version. Data: `config/vehicle/caterham/seven_420r.json`, 36 VERIFIED, 6 PUBLISHED-INCOMPLETE, 15 ESTIMATED, 81 ASSUMED, 13 UNKNOWN. The MX-5 database is untouched.
+2. **Same physics code.** The car is only data, as a garage base (`caterham_420r`) with its own tyres, springs, wheels, gearbox, screens, cage and three ready-made builds. MX-5 parts do not fit it and its parts do not fit the MX-5.
+3. **Not tuned to the claims.** Drag is derived from the maker's top speed, so top speed proves nothing. 0-60 mph is a real check: 3.84 s simulated, 3.8 s claimed.
+4. **Garage data:** an overlay entry can now `set` a list (`values`), needed for gear ratios. A tyre may name its own standard pressure (24 psi for the Seven's).
+5. **Model:** `Mx5Car` stays the one car node; `seven/seven_body.gd` and `seven/seven_cockpit.gd` hold the Seven's shapes. Cameras, lamps, ghost, menus and tests therefore work for both. Overall sizes are the maker's; shapes between them are by eye. Right-hand drive is ASSUMED.
+6. **Moving parts:** front wings steer and rise with the wheels, wishbones, dampers and de Dion tube follow them, dials and gear lever are live. The four small dials stay at rest because oil, water, fuel and battery are not simulated.
+7. **Collision size** and **sound** follow the car: shorter, sharper exhaust echo, louder engine and more wind in the open cockpit. By judgement, not from a recording.
+8. **Names:** the car is named to say what it represents. No badges or logos. A paid or official release needs the maker's permission first.

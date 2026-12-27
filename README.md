@@ -10,7 +10,7 @@ A Mazda MX-5 driving simulator for Windows, built in Godot 4.8 with its own phys
 
 ## What you can do in it
 
-- Drive the MX-5 Cup race car or an ND2 road car with a wheel, controller or keyboard.
+- Drive the MX-5 Cup race car, an ND2 road car or a **Caterham Seven 420R** with a wheel, controller or keyboard.
 - Feel the front tyres through the steering wheel (force feedback).
 - Drive first sketches of **13 British circuits**, from Silverstone to Knockhill.
 - Explore the **Vale Proving Ground**, an open map with 173 roads: banked bowl, hill routes, town, skid pad, dirt and gravel trails.
@@ -25,6 +25,7 @@ A Mazda MX-5 driving simulator for Windows, built in Godot 4.8 with its own phys
 | | |
 |---|---|
 | ![Main menu](docs/screenshots/readme/menu.png) Main menu | ![Driving](docs/screenshots/readme/driving.png) Driving, with the HUD |
+| ![Caterham Seven](docs/screenshots/readme/seven.png) Caterham Seven 420R | ![Seven cockpit](docs/screenshots/readme/seven_cockpit.png) Its cockpit |
 | ![Paint](docs/screenshots/readme/paint.png) Paint | ![Setup](docs/screenshots/readme/setup.png) Vehicle setup |
 
 All taken from the current version of the game.
@@ -41,10 +42,11 @@ All taken from the current version of the game.
 | Sound, weather, tyre temperature and pressure | Working; most tyre and weather figures are estimates |
 | Handbrake, control presets, speed test | Working. Not yet tried on real hardware |
 | Lap graphs, HUD layouts | Planned |
-| Sound, rain, day and night | Not started |
-| Other cars, real circuits, opponents | Later |
+| Caterham Seven 420R | Working. Size, gears and power are published figures; grip and dampers are estimates |
+| British circuits | First sketches: real layouts, plain surroundings |
+| Opponents | Later |
 
-**Last recorded test run** (27 December): 461 of 463 physics tests pass, and the game's own self-test has no failures. The two failures are known and written up: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022).
+**Last recorded test run** (27 December): 545 of 547 physics tests pass, and the game's own self-test has no failures. The two failures are known and written up: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022).
 
 ### Simulated car against the real one
 

@@ -10,7 +10,8 @@
       "always_listed": true,
       "default": {
         "cup_2026": "tyres.cup_slick_h",
-        "road_nd2_club": "tyres.oe_road_summer"
+        "road_nd2_club": "tyres.oe_road_summer",
+        "caterham_420r": "tyres.seven_zzs"
       }
     },
     "tyre_rear": {
@@ -90,7 +91,8 @@
       "layer": 40,
       "default": {
         "cup_2026": "suspension.cup_penske_eibach",
-        "road_nd2_club": "suspension.springs_oem"
+        "road_nd2_club": "suspension.springs_oem",
+        "caterham_420r": "suspension.seven_road"
       }
     },
     "sway_bars": {
@@ -108,7 +110,8 @@
       "layer": 42,
       "default": {
         "cup_2026": "wheels.rays_17x75_cup",
-        "road_nd2_club": "wheels.oem_17x7"
+        "road_nd2_club": "wheels.oem_17x7",
+        "caterham_420r": "wheels.seven_orcus_15"
       }
     },
     "ecu": {
@@ -141,7 +144,8 @@
       "layer": 50,
       "default": {
         "cup_2026": "chassis.cup_cage_hardtop",
-        "road_nd2_club": "chassis.soft_top"
+        "road_nd2_club": "chassis.soft_top",
+        "caterham_420r": "chassis.seven_windscreen"
       }
     },
     "aero": {

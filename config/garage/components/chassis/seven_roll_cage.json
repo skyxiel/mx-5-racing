@@ -1,0 +1,42 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.seven_roll_cage",
+  "name": "Sports roll cage",
+  "description": "Side bars and a front hoop joined to the roll bar.",
+  "category": "chassis",
+  "slot": "roll_bar",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Safety for track days.",
+    "affects": []
+  },
+  "caveat": "Looks only. Its weight was not found, so the car drives the same.",
+  "metadata": {}
+}

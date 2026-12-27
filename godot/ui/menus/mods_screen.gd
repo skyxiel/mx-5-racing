@@ -131,9 +131,11 @@ func _keyed(c: Control, key: String) -> Control:
 
 func _draw_head() -> void:
 	_clear(_head)
-	for b: Dictionary in Game.garage.Bases():
+	var bases: Array = Game.garage.Bases()
+	bases.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Mx5Car.CAR_KEYS.find(Game.car_key_of({"base": a.id})) < Mx5Car.CAR_KEYS.find(Game.car_key_of({"base": b.id})))
+	for b: Dictionary in bases:
 		var on := String(b.id) == String(_sel.base)
-		var t := _toggle(_head, "Road car" if String(b.id).begins_with("road") else "Cup race car", on, func() -> void:
+		var t := _toggle(_head, Game.car_title({"base": b.id}), on, func() -> void:
 			if not on:
 				_sel = Game.garage.DefaultSelection(String(b.id), String(b.modes[0]))
 				_name = ""
@@ -392,24 +394,26 @@ static func detail_lines(parent: Node, lines: Array) -> void:
 # --------------------------------------------------------------------- paint --
 
 func _draw_paint() -> void:
+	var car_key: String = Game.car_key_of(_sel)
 	_view.look_at_part("")
 	var col := _column(_body, 900, true)
-	var road := String(_sel.base).begins_with("road")
-	_swatches(col, "Body colour", "paint", PAINTS, "Standard red" if road else "Race white")
+	_swatches(col, "Body colour", "paint", PAINTS, {"road": "Standard red", "cup": "Race white", "seven": "Standard green"}[car_key])
 	_swatches(col, "Wheel colour", "rims", RIMS, "As supplied")
-	var car_key := "road" if road else "cup"
 	Ui.label(col, "Design", 22, Ui.ACCENT)
 	var designs := Ui.hbox(col, 12)
-	for d: Array in [["Standard", ""], ["Plain", "plain"], ["Race stripes", "race"], ["Rally", "rally"]]:
+	var choices := [["Standard", ""], ["Plain", "plain"], ["Race stripes", "race"], ["Rally", "rally"]]
+	if car_key == "seven":
+		choices = [["Bare aluminium", ""], ["All painted", "plain"], ["Race stripes", "race"]]
+	for d: Array in choices:
 		_keyed(_toggle(designs, d[0], _colours[car_key].livery == d[1], func() -> void:
 			_colours[car_key].livery = d[1]
 			refresh("livery/" + String(d[0]))), "livery/" + String(d[0]))
-	Ui.para(col, "Colours only change the look. Each car keeps its own, whichever build is loaded." + ("" if road else " Standard means stripes on the race car and the rally design once gravel suspension is fitted. The number always stays."), 17)
-	Ui.para(_side, "Wheels, lip, splitter, spoiler, wing, bonnet, roof and roll bar are on the Parts tab, under Wheels, Aerodynamics and Body.", 18)
+	Ui.para(col, "Colours only change the look. Each car keeps its own, whichever build is loaded." + {"road": "", "cup": " Standard means stripes on the race car and the rally design once gravel suspension is fitted. The number always stays.", "seven": " Bare aluminium leaves the bonnet, sides and tail unpainted and colours the nose and wings."}[car_key], 17)
+	Ui.para(_side, "The windscreen, aero screen and roll cage are on the Parts tab, under Body." if car_key == "seven" else "Wheels, lip, splitter, spoiler, wing, bonnet, roof and roll bar are on the Parts tab, under Wheels, Aerodynamics and Body.", 18)
 
 
 func _swatches(parent: Node, title: String, field: String, list: Array, standard: String) -> void:
-	var car_key := "road" if String(_sel.base).begins_with("road") else "cup"
+	var car_key: String = Game.car_key_of(_sel)
 	Ui.label(parent, title, 22, Ui.ACCENT)
 	var g := GridContainer.new()
 	g.columns = 4
@@ -425,7 +429,7 @@ func _swatches(parent: Node, title: String, field: String, list: Array, standard
 		b.custom_minimum_size = Vector2(212, 54)
 		_keyed(b, "%s/%s" % [field, c[0]])
 		var chip := Panel.new()
-		var fill: Color = Color(c[1]) if c[1] != "" else (Mx5Car.PAINT_ROAD if car_key == "road" else Mx5Car.PAINT_CUP) if field == "paint" else CarWheelStyles.of(String(Game.garage.Look(_sel).parts.get("wheels", ""))).color
+		var fill: Color = Color(c[1]) if c[1] != "" else Mx5Car.standard_paint(car_key) if field == "paint" else CarWheelStyles.of(String(Game.garage.Look(_sel).parts.get("wheels", ""))).color
 		chip.add_theme_stylebox_override("panel", Ui.box(fill, 15, 0, Ui.CHIP_EDGE))
 		chip.position = Vector2(12, 12)
 		chip.size = Vector2(30, 30)
@@ -522,7 +526,7 @@ func _build_card(parent: Node, b: Dictionary, edit: LineEdit) -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Ui.para(v, n, 20, Ui.TEXT)
 	var count := (sel.options as Dictionary).size()
-	var kind := "Road car" if String(sel.base).begins_with("road") else ("Cup race car, race rules" if sel.mode == "cup" else "Cup race car, open class")
+	var kind: String = Game.car_title(sel, true)
 	Ui.para(v, "%s  ·  %s%s" % [kind, "standard" if count == 0 else "%d change%s" % [count, "" if count == 1 else "s"], "" if String(b.notes) == "" else "\n" + String(b.notes)], 17)
 	if bool(b.changed):
 		Ui.para(v, "The data behind a part has changed since you saved this, so old lap times do not compare.", 16, Ui.WARN)

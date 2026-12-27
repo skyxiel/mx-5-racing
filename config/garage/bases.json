@@ -27,6 +27,15 @@
         "open"
       ],
       "minimum_mass": null
+    },
+    "caterham_420r": {
+      "title": "Caterham Seven 420R",
+      "database": "config/vehicle/caterham/seven_420r.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
     }
   }
 }

@@ -1,0 +1,79 @@
+{
+  "schema": "mx5-component/2",
+  "id": "suspension.seven_track",
+  "name": "Track springs, 250 and 150 lb/in",
+  "description": "A specialist's advice for track days.",
+  "category": "suspension",
+  "slot": "springs",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "suspension.spring_rate_front",
+      "op": "set",
+      "value": 250,
+      "range": [
+        250,
+        250
+      ],
+      "unit": "lbf/in",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-249",
+      "confidence": "low",
+      "notes": "Rate a UK Caterham specialist gave an owner. Owners' forum, read."
+    },
+    {
+      "key": "suspension.spring_rate_rear",
+      "op": "set",
+      "value": 150,
+      "range": [
+        150,
+        150
+      ],
+      "unit": "lbf/in",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-249",
+      "confidence": "low",
+      "notes": "Rate a UK Caterham specialist gave an owner. Owners' forum, read."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Less roll and dive, a firmer ride.",
+    "affects": [
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "roll_stiffness": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "Rates quoted by owners, not confirmed by Caterham. The dampers stay as they are, so the ride is less well controlled than with a matched set.",
+  "metadata": {}
+}

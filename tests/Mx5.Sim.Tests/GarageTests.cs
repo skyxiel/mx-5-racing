@@ -92,7 +92,8 @@ public class GarageTests(ITestOutputHelper output)
         ["model:ride_height_delta_front"] = RideHeightFields, ["model:ride_height_delta_rear"] = RideHeightFields,
         // Powertrain parts (§7.10-7.12).
         ["model:engine_curve"] = @"^Engine\.Wot(SpeedRadS|TorqueNm)",
-        ["transmission.gear_ratios_1st_to_6th"] = @"^Drivetrain\.(GearRatios|ReverseGearRatio$)",
+        ["transmission.gear_ratios_1st_to_6th"] = @"^Drivetrain\.(GearRatios|GearCount$|ReverseGearRatio$)",
+        ["transmission.reverse_gear_ratio"] = @"^Drivetrain\.ReverseGearRatio$",
         ["transmission.ring_and_pinion"] = @"^Drivetrain\.FinalDriveRatio$",
         ["transmission.shift_time_up"] = @"^Drivetrain\.ShiftTimeUpS$",
         ["transmission.shift_time_down"] = @"^Drivetrain\.ShiftTimeDownS$",

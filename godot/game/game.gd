@@ -38,7 +38,8 @@ var ffb: Node = null            ## ForceFeedback (C#), lives for the whole run
 var garage: Node = null         ## GarageBridge (C#)
 var garage_ok := false
 var garage_selection: Dictionary = {}   ## applied selection {base, mode, options}
-var colours := {"road": {"paint": "", "rims": "", "livery": ""}, "cup": {"paint": "", "rims": "", "livery": ""}}   ## "#rrggbb", a Mx5Car.LIVERIES name, or "" = standard; per car, looks only
+var colours := {"road": {"paint": "", "rims": "", "livery": ""}, "cup": {"paint": "", "rims": "", "livery": ""},
+	"seven": {"paint": "", "rims": "", "livery": ""}}   ## "#rrggbb", a Mx5Car.LIVERIES name, or "" = standard; per car, looks only
 var garage_info: Dictionary = {}        ## GarageBridge.Evaluate(garage_selection)
 var map_id := "vale"
 var mode := "drive"             ## "drive" | "time_trial" | "rally"
@@ -355,6 +356,13 @@ func _load_garage_current() -> void:
 		info = garage.Evaluate(sel)
 	garage_selection = sel
 	garage_info = info
+	for a in OS.get_cmdline_user_args():   # dev: `-- --car=seven_track` uses a ready-made build for this run, nothing saved
+		if a.begins_with("--car="):
+			var built: Dictionary = garage.Preset(a.trim_prefix("--car="))
+			var got: Dictionary = garage.Evaluate(built)
+			if bool(got.get("ok", false)):
+				garage_selection = built
+				garage_info = got
 	if not selftest:
 		var c := SaveStore.read(COLOURS)
 		for k: String in colours:
@@ -380,7 +388,7 @@ func car_look(sel := {}, cols := {}) -> Dictionary:
 	if not garage_ok:
 		return {"road": false, "parts": {}}
 	var l: Dictionary = garage.Look(garage_selection if sel.is_empty() else sel)
-	l.merge((colours if cols.is_empty() else cols)["road" if l.road else "cup"])
+	l.merge((colours if cols.is_empty() else cols)[Mx5Car.car_key(l)])
 	return l
 
 
@@ -406,6 +414,20 @@ func use_preset(id: String) -> String:
 	return err
 
 
+## Which car a selection is: "road", "cup" or "seven" (the colour sets).
+static func car_key_of(sel: Dictionary) -> String:
+	var b := String(sel.get("base", ""))
+	return "seven" if b.begins_with("caterham") else ("road" if b.begins_with("road") else "cup")
+
+
+## The car's name for menus; with_rules adds the race car's rule set.
+static func car_title(sel: Dictionary, with_rules := false) -> String:
+	match car_key_of(sel):
+		"seven": return "Caterham Seven 420R"
+		"road": return "Road car"
+	return "Cup race car" if not with_rules else ("Cup race car, race rules" if String(sel.get("mode", "")) == "cup" else "Cup race car, open class")
+
+
 func setup_name() -> String:
 	if not garage_ok:
 		return "base"
@@ -414,7 +436,7 @@ func setup_name() -> String:
 	if n != id:
 		return n
 	# Not saved under a name: say what it is. The end of the id keeps two such builds apart in the records.
-	return "Unsaved %s build %s" % ["road car" if id.begins_with("road") else "race car", id.right(4)]
+	return "Unsaved %s build %s" % [{"road": "road car", "cup": "race car", "seven": "Seven"}[car_key_of(garage_selection)], id.right(4)]
 
 
 # ------------------------------------------------------------- QoL helpers --
@@ -584,6 +606,27 @@ func _selftest_mods() -> void:
 	m._colours.road.paint = "#123f8c"
 	m.refresh()
 	flow_check(m._view.car.look.parts.has("rear_wing") and m._view.car.look.paint == "#123f8c" and is_equal_approx(m._view.car.wheel_centre_global(0).y, m._view.car.wheel_radius), "mods: wing and paint show, wheels stay on the ground")
+	m._sel = garage.Preset("seven_track")
+	m.refresh()
+	var seven := m._view.car
+	flow_check(seven.is_seven() and seven.look.car == "seven" and is_equal_approx(seven.wheel_radius, 0.288) and is_equal_approx(seven.wheel_centre_global(0).y, 0.288)
+		and is_equal_approx(seven.wheel_centre_global(3).z - seven.wheel_centre_global(1).z, 2.225), "mods: the Seven shows on its own 15 in wheels and 2.225 m wheelbase")
+	var shared := 0
+	var own := 0
+	for s: Dictionary in garage.ModShelves(garage.DefaultSelection("caterham_420r", "open")):
+		for it: Dictionary in s.items:
+			own += 1 if String(it.id).contains("seven") else 0
+			shared += 1 if not String(it.id).contains("seven") else 0
+	flow_check(own >= 10 and shared == 0, "mods: the Seven lists only its own parts (%d, %d from the MX-5)" % [own, shared])
+	for i in ModsScreen.TABS.size():
+		m._tab = i
+		m.refresh()
+		await get_tree().process_frame
+		flow_check(m._body.get_child_count() > 0, "mods: %s tab builds for the Seven" % ModsScreen.TABS[i])
+	m._sel = garage.DefaultSelection("cup_2026", "cup")
+	m.refresh()
+	flow_check(not m._view.car.is_seven() and is_equal_approx(m._view.car.wheel_centre_global(3).z - m._view.car.wheel_centre_global(1).z, 2.310), "mods: back to the MX-5")
+	m._sel = fitted
 	m.back()
 	await get_tree().process_frame
 	flow_check(top_screen() == m and m._asking, "mods: leaving with changes asks first")
@@ -651,6 +694,19 @@ func _mods_shots(shot: Callable) -> void:
 	m.refresh("part/wheels/wheels.kogeki_17x8")
 	await get_tree().create_timer(1.0).timeout
 	await shot.call("06c_mods_wheels")
+	var road_sel: Dictionary = m._sel
+	m._sel = garage.DefaultSelection("caterham_420r", "open")
+	m._shelf = "suspension"
+	m.refresh("part/springs/suspension.seven_track")
+	await get_tree().create_timer(1.0).timeout
+	await shot.call("06e_mods_seven")
+	m._sel = garage.Preset("seven_race")
+	m._shelf = "chassis"
+	m._tab = 1
+	m.refresh("livery/Bare aluminium")
+	await get_tree().create_timer(1.0).timeout
+	await shot.call("06f_mods_seven_paint")
+	m._sel = road_sel
 	m._tab = 1
 	m.refresh("paint/Blue")
 	await get_tree().create_timer(1.0).timeout

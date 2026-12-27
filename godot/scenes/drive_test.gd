@@ -307,10 +307,11 @@ func apply_sound() -> void:
 	var parts: Dictionary = l.get("parts", {})
 	var exhaust := String(parts.get("intake_exhaust", ""))
 	sound.Turbo = String(parts.get("engine", "")).contains("turbo")
-	sound.StraightCut = String(parts.get("gearbox", "")).contains("sadev")
+	sound.StraightCut = String(parts.get("gearbox", "")).contains("sadev") or String(parts.get("gearbox", "")).contains("sequential")
 	sound.Rain = float(Conditions.row(weather.id).rain) if weather != null else 0.0
 	sound.Wet = float(Conditions.row(weather.id).wetness) if weather != null else 0.0
-	sound.OpenExhaust = not bool(l.get("road", false)) or exhaust.contains("roadstersport") or exhaust.contains("catback")
+	sound.OpenCar = Mx5Car.car_key(l) == "seven"
+	sound.OpenExhaust = Mx5Car.car_key(l) == "cup" or exhaust.contains("roadstersport") or exhaust.contains("catback")
 
 
 func _process(delta: float) -> void:

@@ -58,8 +58,11 @@ public class CarSoundTests(ITestOutputHelper output)
         Assert.True(idle < cruise - 1 && cruise < flat - 2);
         Assert.True(off < -80);
         Assert.True(squeal > rollOnly + 6 && gravel > rollOnly + 6);
+        double seven = Db(full with { OpenCar = true, InCar = true }), closed = Db(full with { InCar = true });
+        output.WriteLine($"inside, flat out: MX-5 {closed:F1}, Seven {seven:F1}");
+        Assert.True(seven > closed + 2);
         var s = new CarSoundSynth();
-        var everything = full with { Squeal = 1, Scrub = 1, Loose = 1, Impact = 1, Wet = 1, Rain = 1, Turbo = true, StraightCut = true, OpenExhaust = true };
+        var everything = full with { Squeal = 1, Scrub = 1, Loose = 1, Impact = 1, Wet = 1, Rain = 1, Turbo = true, StraightCut = true, OpenExhaust = true, OpenCar = true, InCar = true };
         var x = Render(s, everything, 2);
         Assert.All(x, v => Assert.True(float.IsFinite(v) && Math.Abs(v) < 0.98f));
         Assert.True(Rms(Render(s, everything with { Squeal = float.NaN }, 0.2)) > 0.01);   // a bad frame is dropped, not kept

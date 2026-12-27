@@ -385,3 +385,6 @@ Heat capacities, working ranges, wet factors per tyre and pressure effects are A
 
 ### KL-071 British circuits are sketches: OPEN
 Road width is one assumed value per circuit; no banking or camber; heights are smoothed from tiles made from about 2 to 30 m data, so short crests and dips (the Mountain at Cadwell, Deer Leap at Oulton) are softer than the real ones. Croft measures 3.7 % and Anglesey 2.6 % shorter than published, the other eleven are within 1.2 %. No pit lanes, gravel, real kerbs or trackside. Lap times are not saved there yet. Beyond the barriers the drawn land and the physics ground differ.
+
+### KL-072 Caterham Seven is mostly estimated where it handles: OPEN
+Size, tyres, gears, power, steering and brakes are published. Tyre grip, dampers, suspension geometry, centre of gravity height, inertia and brake balance are ASSUMED or ESTIMATED; no measured data was found. The de Dion rear axle uses the same independent-corner model as the MX-5, so the wheels' shared camber and mass are not represented. Drag is derived from the claimed top speed. Lift at speed is not modelled (no figure found).

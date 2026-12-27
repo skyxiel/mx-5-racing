@@ -1,0 +1,18 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "seven_track",
+  "name": "Caterham Seven, track day",
+  "base": "caterham_420r",
+  "class": "open",
+  "components": {
+    "tyre": "tyres.seven_r888r",
+    "springs": "suspension.seven_race",
+    "roof": "chassis.seven_aero_screen",
+    "roll_bar": "chassis.seven_roll_cage"
+  },
+  "setup": {
+    "seven_rear_arb": "hole2"
+  },
+  "notes": "Race springs, stickier tyres, aero screen and cage."
+}

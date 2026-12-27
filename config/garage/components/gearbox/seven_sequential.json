@@ -1,0 +1,137 @@
+{
+  "schema": "mx5-component/2",
+  "id": "gearbox.seven_sequential",
+  "name": "SADEV 6-speed sequential",
+  "description": "The gearbox of the 420R race car, with its own final drive. Quick changes and six close gears.",
+  "category": "gearbox",
+  "slot": "gearbox",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "gearsets_v1"
+  ],
+  "reference_base": "cup_2026",
+  "effects": [
+    {
+      "key": "transmission.gear_ratios_1st_to_6th",
+      "op": "set",
+      "values": [
+        2.07,
+        1.6,
+        1.3,
+        1.09,
+        0.95,
+        0.83
+      ],
+      "range": [
+        0.83,
+        2.07
+      ],
+      "unit": "none",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-245, RR-248",
+      "confidence": "medium",
+      "notes": "Handbook p. 23, listed for the 620R's sequential box. The 420R race car uses a SADEV six-speed too; the same ratios are taken."
+    },
+    {
+      "key": "transmission.ring_and_pinion",
+      "op": "set",
+      "value": 3.62,
+      "range": [
+        3.62,
+        3.62
+      ],
+      "unit": "none",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-245",
+      "confidence": "medium",
+      "notes": "Handbook p. 23, final drive for the sequential six-speed."
+    },
+    {
+      "key": "transmission.reverse_gear_ratio",
+      "op": "set",
+      "value": 2.07,
+      "range": [
+        2.07,
+        2.07
+      ],
+      "unit": "none",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-245",
+      "confidence": "medium",
+      "notes": "Handbook p. 23."
+    },
+    {
+      "key": "transmission.shift_time_up",
+      "op": "scale",
+      "value": 1.0,
+      "range": [
+        1.0,
+        1.0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-011",
+      "confidence": "low",
+      "notes": "The MX-5 Cup's SADEV shift time; none is published for the Seven."
+    },
+    {
+      "key": "transmission.shift_time_down",
+      "op": "scale",
+      "value": 1.0,
+      "range": [
+        1.0,
+        1.0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-011",
+      "confidence": "low",
+      "notes": "As above."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Very quick changes and close ratios, with a much taller first gear.",
+    "affects": [
+      "Drivetrain.GearRatios",
+      "Drivetrain.GearCount",
+      "Drivetrain.FinalDriveRatio",
+      "Drivetrain.ReverseGearRatio",
+      "Drivetrain.ShiftTimeUpS",
+      "Drivetrain.ShiftTimeDownS"
+    ],
+    "direction": {
+      "*": {
+        "first_gear": "-",
+        "shift_time": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "Weight difference not found, so none is used.",
+  "metadata": {}
+}

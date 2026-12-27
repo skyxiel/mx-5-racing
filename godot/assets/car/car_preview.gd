@@ -88,6 +88,8 @@ func _run(out: String) -> void:
 func _looks(out: String) -> void:
 	var rally := {"springs": "suspension.rally_long_travel", "wheels": "wheels.rally_15x7", "roof": "chassis.rally_hardtop", "sump_guard": "x", "light_pod": "x", "mud_flaps": "x", "brake_front": "brakes.brembo_cup_front"}
 	var sets := {
+		"seven": {"car": "seven", "road": false, "parts": {"wheels": "wheels.seven_orcus_15", "roof": "chassis.seven_windscreen"}},
+		"seven_track": {"car": "seven", "road": false, "paint": "#e07a10", "livery": "plain", "parts": {"wheels": "wheels.seven_orcus_15", "roof": "chassis.seven_aero_screen", "roll_bar": "chassis.seven_roll_cage"}},
 		"rally": {"road": false, "drop_front": 0.0658, "drop_rear": 0.0658, "parts": rally},
 		"road_standard": {"road": true, "parts": {"wheels": "oem_17x7"}},
 		"road_fast": {"road": true, "paint": "#1f4f8f", "drop_front": -0.04, "drop_rear": -0.035, "parts": {"wheels": "wheels.kogeki_17x9", "roll_bar": "x", "front_splitter": "aerodynamics.verus_splitter", "rear_wing": "aerodynamics.apr_gtc200", "bonnet": "x", "engine": "turbo", "intake_exhaust": "roadstersport"}},
@@ -117,6 +119,12 @@ func _looks(out: String) -> void:
 		cam.near = 0.02
 		cam.transform = car.transform * Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(4.0)), car.driver_eye)
 		await _shot("%s/%s_driver.png" % [out, n])
+		if n.begins_with("seven"):               # open cockpit and suspension, close up
+			cam.fov = 45.0
+			for v: Array in [["cockpit", Vector3(-0.75, 1.75, 1.15), Vector3(0.05, 0.5, 0.15)], ["dials", Vector3(0.20, 0.86, 0.32), Vector3(0.16, 0.62, -0.07)], ["susp", Vector3(-1.35, 0.75, -2.05), Vector3(-0.35, 0.33, -1.1)], ["nose", Vector3(-0.6, 0.65, -2.9), Vector3(0, 0.4, -1.3)], ["back", Vector3(-1.5, 1.2, 2.7), Vector3(0, 0.45, 1.1)]]:
+				cam.position = v[1]
+				cam.look_at(v[2])
+				await _shot("%s/%s_%s.png" % [out, n, v[0]])
 		cam.near = 0.05
 
 

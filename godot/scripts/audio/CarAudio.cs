@@ -19,6 +19,7 @@ public partial class CarAudio : Node
     public bool Turbo { get; set; }
     public bool StraightCut { get; set; }
     public bool OpenExhaust { get; set; }
+    public bool OpenCar { get; set; }
     /// <summary>Times the mixer ran dry since the start (a heard gap).</summary>
     public int Gaps => _play?.GetSkips() ?? 0;
 
@@ -75,7 +76,7 @@ public partial class CarAudio : Node
         {
             Rpm = (float)(s.EngineSpeed * 60 / (2 * Math.PI)), Throttle = (float)Math.Clamp(s.ThrottleEff, 0, 1), SpeedMs = (float)s.VelocityE.Length,
             Cut = s.LimiterCut, Running = !s.Stalled, Gear = s.Gear, Wet = Wet, Rain = Rain, Turbo = Turbo, StraightCut = StraightCut,
-            OpenExhaust = OpenExhaust, InCar = InCar, Audible = Active,
+            OpenExhaust = OpenExhaust, OpenCar = OpenCar, InCar = InCar, Audible = Active,
         };
         for (int i = 0; i < 4; i++)
         {

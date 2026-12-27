@@ -68,6 +68,7 @@ func _check_menus_flow() -> void:
 			_check(err3 == "" and err4 == "" and bool(shown.road) and float(shown.drop_front) < 0.0, "car on track is the lowered road car (%s%s)" % [err3, err4])
 			_check_wheels_follow_sim()
 			await _check_handbrake(base)
+			await _check_seven()
 			Game.set_garage_selection(base)
 			drive.garage.apply_garage()
 			_check(not bool(Game.garage_info.modified) and drive.hud.setup_label.text == "", "garage: back to Cup-spec, HUD flag cleared")
@@ -93,6 +94,30 @@ func _check_wheels_follow_sim() -> void:
 		worst * 1000.0, travel[0] * 1000.0, travel[1] * 1000.0, travel[2] * 1000.0, travel[3] * 1000.0, rad_to_deg(drive.current.steering_angle)])
 	var fl := (drive.car_visual as Mx5Car).get_node("WheelFL") as Node3D
 	_check(is_equal_approx(fl.rotation.y, drive.current.steering_angle), "front wheel mesh steers with the sim road-wheel angle")
+
+
+## The Caterham Seven on track: right body, wheels on the simulated ones, wings and links follow, it drives, cameras fit.
+func _check_seven() -> void:
+	var e1 := Game.set_garage_selection(Game.garage.Preset("seven_stock"))
+	var e2 := drive.garage.apply_garage()
+	drive.spawner.reset_to_grid()
+	var car := drive.car_visual as Mx5Car
+	_check(e1 == "" and e2 == "" and car.is_seven(), "Seven: on track (%s%s)" % [e1, e2])
+	await _wait(1.0)
+	_check(drive.current.speed < 0.3 and drive.sim.StateFinite(), "Seven: stands still at the start (%.2f m/s)" % drive.current.speed)
+	Input.action_press(&"throttle")
+	await _wait(1.5)
+	Input.action_press(&"steer_left", 0.4)
+	await _wait(0.3)
+	_check(drive.sim.StateFinite() and drive.current.speed > 4.0, "Seven: drives off (%.1f m/s after 1.8 s)" % drive.current.speed)
+	_check_wheels_follow_sim()
+	var fl := car.get_node("WheelFL") as Node3D
+	_check(fl.get_node_or_null("Wing") != null and car.get_node("Seven").visible and not (car.get_node("Seat") as Node3D).visible, "Seven: cycle wings ride on the wheels, the MX-5 body is hidden")
+	Input.action_release(&"throttle")
+	Input.action_release(&"steer_left")
+	_check(is_equal_approx(car.driver_eye.x, SevenBody.EYE.x) and absf(car.driver_eye.y - SevenBody.EYE.y) < 0.05, "Seven: driver camera sits on the right, at %s" % car.driver_eye)
+	_check(car.lamp_points()[0].is_equal_approx(SevenBody.LAMPS[0]), "Seven: beams come from its own lamps")
+	drive.spawner.reset_to_grid()
 
 
 ## Every camera can be selected, renders, and is attached to the car (also

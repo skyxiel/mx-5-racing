@@ -36,7 +36,11 @@ public static class StatusTag
 /// <param name="Range">Uncertainty band of <see cref="Value"/>, same unit (shown in the UI, used for sensitivity runs).</param>
 public sealed record OverlayEntry(
     string Key, string Op, double Value, int? Column, double[] Range, string Unit,
-    string Status, string? Ref, string? Confidence, string? Notes);
+    string Status, string? Ref, string? Confidence, string? Notes)
+{
+    /// <summary>A whole new list for 'set' (gear ratios); Value is then its first number, for display.</summary>
+    public double[]? Values { get; init; }
+}
 
 /// <summary>One selectable item of a category (a tyre, an ARB hole, a spring set …).</summary>
 public sealed record GarageOption(

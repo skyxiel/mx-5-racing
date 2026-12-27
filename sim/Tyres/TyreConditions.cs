@@ -10,6 +10,8 @@ namespace Mx5.Sim.Tyres;
 /// <summary>Working range and wet grip of one tyre (component id, or the garage option's short name): full grip between Low and High [deg C]. LossAt30: grip lost 30 deg C outside.</summary>
 public sealed record TyreCompound(string Id, double LowC, double HighC, double LossAt30, double Wet)
 {
+    /// <summary>Best warm pressure of this tyre on its car [Pa]; 0 = the shared standard.</summary>
+    public double StandardPa { get; init; }
     /// <summary>Temperature the tyre starts at when it is warm: a third of the way into its range.</summary>
     public double WarmC => LowC + (HighC - LowC) / 3;
     /// <summary>1 inside the range, falling with the square of the distance outside it, never below 0.6.</summary>
@@ -35,7 +37,8 @@ public sealed record TyreConditionData(
         double V(string group, string key) => doc.RootElement.GetProperty(group).GetProperty(key).GetProperty("value").GetDouble();
         var comp = new Dictionary<string, TyreCompound>();
         foreach (var c in doc.RootElement.GetProperty("compounds").EnumerateObject())
-            comp[c.Name] = new(c.Name, c.Value.GetProperty("low").GetDouble(), c.Value.GetProperty("high").GetDouble(), c.Value.GetProperty("loss_at_30").GetDouble(), c.Value.GetProperty("wet").GetDouble());
+            comp[c.Name] = new(c.Name, c.Value.GetProperty("low").GetDouble(), c.Value.GetProperty("high").GetDouble(), c.Value.GetProperty("loss_at_30").GetDouble(), c.Value.GetProperty("wet").GetDouble())
+                { StandardPa = c.Value.TryGetProperty("standard_pressure", out var sp) ? sp.GetDouble() : 0 };
         const string t = "thermal", p = "pressure", w = "wet";
         return new(V(t, "surface_heat_capacity"), V(t, "core_heat_capacity"), V(t, "surface_core_conductance"), V(t, "road_conductance"), V(t, "wet_road_conductance"),
             V(t, "air_conductance"), V(t, "air_conductance_per_speed"), V(t, "slip_heat_share"), V(t, "slip_heat_share_loose"), V(t, "rolling_heat_share"),
@@ -67,6 +70,7 @@ public sealed class TyreConditions
     public bool Thermal { get; }
     public bool StartCold { get; }
     public TyreCompound Compound(int wheel) => _c[wheel];
+    private double StandardPa(int i) => _c[i].StandardPa > 0 ? _c[i].StandardPa : _d.StandardPa;
     /// <summary>Grip left by temperature alone, 0.6..1.</summary>
     public double TemperatureGrip(int i) => Thermal ? _c[i].GripAt(SurfaceC[i]) : 1;
 
@@ -77,7 +81,7 @@ public sealed class TyreConditions
         for (int i = 0; i < 4; i++)
         {
             _c[i] = data.For(i < 2 ? frontTyre : rearTyre ?? frontTyre);
-            _setPa[i] = data.StandardPa + (i < 2 ? pressureDeltaFrontPa : pressureDeltaRearPa);
+            _setPa[i] = StandardPa(i) + (i < 2 ? pressureDeltaFrontPa : pressureDeltaRearPa);
             if (_setPa[i] < 60000) throw new FormatException("Tyre pressure too low.");
         }
         Reset();
@@ -92,7 +96,7 @@ public sealed class TyreConditions
     private void Update(int i)
     {
         PressurePa[i] = (_setPa[i] + AtmPa) * (CoreC[i] + Kelvin) / (_c[i].WarmC + Kelvin) - AtmPa;
-        double ratio = PressurePa[i] / _d.StandardPa, off = Math.Max(0, Math.Abs(ratio - 1) - _d.DeadBand);
+        double ratio = PressurePa[i] / StandardPa(i), off = Math.Max(0, Math.Abs(ratio - 1) - _d.DeadBand);
         double band = Math.Max(0.30 - _d.DeadBand, 0.01);
         double grip = Math.Max(0.7, 1 - _d.LossAt30Pct * off * off / (band * band));
         _muF[i] = grip * TemperatureGrip(i);

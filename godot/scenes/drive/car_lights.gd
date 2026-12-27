@@ -14,7 +14,7 @@ func _init(car: Mx5Car) -> void:
 	name = "CarLights"
 	for side: float in [-1.0, 1.0]:
 		var s := SpotLight3D.new()
-		s.position = Vector3(0.64 * side, 0.55, -2.02)
+		s.position = car.lamp_points()[0 if side < 0.0 else 1] + Vector3(0, 0, -0.02)
 		s.rotation = Vector3(deg_to_rad(-3.2), deg_to_rad(-1.5 * side), 0.0)
 		s.spot_range = 75.0
 		s.spot_angle = 27.0
@@ -31,6 +31,8 @@ func _init(car: Mx5Car) -> void:
 ## dark 0..1; raining turns them on as well.
 func update(dark: float, raining: bool) -> void:
 	var want := mode == "on" or (mode == "auto" and (dark > 0.3 or raining))
+	for i in _beams.size():
+		_beams[i].position = _car.lamp_points()[i] + Vector3(0, 0, -0.02)
 	if want != on:
 		on = want
 		for b in _beams:

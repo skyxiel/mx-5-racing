@@ -499,14 +499,17 @@ public partial class SimVehicleAdapter : Node
     /// <summary>Ticks with an obstacle contact, and the largest closing speed seen [m/s] (HUD/self-test).</summary>
     public int ObstacleContactTicks { get; private set; }
     public double ObstacleMaxImpactMs { get; private set; }
+    private string _bodyDb = "config/vehicle/mx5_cup_2026.json";
+    /// <summary>The database of the car in use: its length and width are the shape that hits things.</summary>
+    public void UseBody(string database) { _bodyDb = database; _bodyHl = double.NaN; }
     private double _bodyHl = double.NaN, _bodyHw, _obsE, _obsMu;
     private readonly System.Collections.Generic.List<int> _near = [];
 
     /// <summary>Contact parameters and the body rectangle (parameter DB length_max/width_max_outer_rim, RR-001).</summary>
-    public static (double hl, double hw, double e, double mu, double trunkR, double hedgeHw) ObstacleParams()
+    public static (double hl, double hw, double e, double mu, double trunkR, double hedgeHw) ObstacleParams(string database = "config/vehicle/mx5_cup_2026.json")
     {
         string root = DataPaths.Root;
-        using var db = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "config/vehicle/mx5_cup_2026.json")));
+        using var db = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, database)));
         var dm = db.RootElement.GetProperty("parameters").GetProperty("dimensions_mass");
         using var oc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "config/world/obstacle_contact.json")));
         double V(System.Text.Json.JsonElement e, string k) => e.GetProperty(k).GetProperty("value").GetDouble();
@@ -526,7 +529,7 @@ public partial class SimVehicleAdapter : Node
         var v = Vehicle;
         if (double.IsNaN(_bodyHl))
         {
-            try { (_bodyHl, _bodyHw, _obsE, _obsMu, _, _) = ObstacleParams(); }
+            try { (_bodyHl, _bodyHw, _obsE, _obsMu, _, _) = ObstacleParams(_bodyDb); }
             catch (Exception e) { GD.PushError("obstacle contact disabled: " + e.Message); Obstacles = null; return; }
         }
         var st = v.State;

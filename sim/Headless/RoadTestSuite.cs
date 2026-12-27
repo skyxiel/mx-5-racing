@@ -10,11 +10,11 @@ namespace Mx5.Sim.Headless;
 /// <summary>Runs every launch of a road-test scenario (sweep + auto-clutch) and picks the best, as magazines report best runs.</summary>
 public static class RoadTestSuite
 {
-    /// <summary>The CarSpec for a road-test base: Cup DB + stage-1 test values, or the road ND2 base through the garage (open mode, stock).</summary>
+    /// <summary>The CarSpec for a road-test base: Cup DB + stage-1 test values, or a road base (ND2, Seven) through the garage (open mode, stock).</summary>
     public static CarSpec SpecFor(string baseId, string? start = null) => baseId switch
     {
         "cup_2026" => CarSpec.LoadDefault(start),
-        "road_nd2_club" => GarageService.LoadDefault(start).Apply(GarageService.LoadDefault(start).DefaultSelection("road_nd2_club", GarageMode.Open)).Spec,
+        "road_nd2_club" or "caterham_420r" => GarageService.LoadDefault(start).Apply(GarageService.LoadDefault(start).DefaultSelection(baseId, GarageMode.Open)).Spec,
         _ => throw new ArgumentException($"Unknown road-test base '{baseId}'"),
     };
 

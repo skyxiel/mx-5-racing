@@ -1,0 +1,23 @@
+{
+  "name": "seven_top_speed",
+  "description": "Caterham Seven 420R top speed on a flat road (ADR-056). The drag area was set from the published 136 mph, so this checks the sums, not the car.",
+  "duration_s": 120,
+  "initial": {
+    "x_m": 0,
+    "y_m": 0,
+    "yaw_deg": 0,
+    "speed_ms": 40,
+    "gear": 4
+  },
+  "road_test": {
+    "check_id": "SV-2",
+    "base": "caterham_420r",
+    "launch_sweep_rpm": [],
+    "include_auto_clutch_launch": true,
+    "shift_up_rpm": 7550,
+    "end_conditions": {
+      "steady_accel_ms2": 0.01,
+      "steady_hold_s": 5
+    }
+  }
+}

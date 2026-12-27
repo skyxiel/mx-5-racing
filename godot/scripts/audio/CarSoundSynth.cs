@@ -12,6 +12,7 @@ public struct CarSoundState
     public float Impact;                      // 0..1: suspension hit since the last frame
     public float Wet, Rain;                   // 0..1
     public bool Turbo, StraightCut, OpenExhaust, InCar;
+    public bool OpenCar;                      // no roof, doors or sound deadening; side exhaust beside the driver
     public bool Audible;                      // false = fade out (paused, menus)
 }
 
@@ -29,7 +30,7 @@ public sealed class CarSoundSynth
     public float EngineVolume = 1, TyreVolume = 1, WindVolume = 1;
 
     private CarSoundState _to;
-    private float _rpm = 900, _load, _speed, _squeal, _scrub, _loose, _wet, _rain, _level, _in;
+    private float _rpm = 900, _load, _speed, _squeal, _scrub, _loose, _wet, _rain, _level, _in, _open;
     private float _cycle, _gearPhase, _whistlePhase, _squealPhase, _boost, _thump, _thumpPhase, _clunk, _pop, _beepLeft, _beepHz, _beepPhase;
     private int _gear;
     private float _cylGain = 1;
@@ -93,6 +94,7 @@ public sealed class CarSoundSynth
             _wet += (_to.Wet - _wet) * kSlow;
             _rain += (_to.Rain - _rain) * kSlow;
             _in += ((_to.InCar ? 1f : 0f) - _in) * kSlow;
+            _open += ((_to.OpenCar ? 1f : 0f) - _open) * kSlow;
             _level += ((_to.Audible ? 1f : 0f) - _level) * kSlow * 3;
 
             float white = Noise();
@@ -131,7 +133,7 @@ public sealed class CarSoundSynth
 
             // ---- wind, rain, knocks
             _lpWind += (white - _lpWind) * (0.02f + 0.10f * roll);
-            float wind = _lpWind * _speed * _speed / 2500f * 0.42f;
+            float wind = _lpWind * _speed * _speed / 2500f * 0.42f * (1f + 0.9f * _open * _in);     // the head sits in the wind of an open car
             float rain = _rainHi.Step(white, 4200f, 1.2f) * _rain * 0.09f;
             _lpRumble += (white - _lpRumble) * 0.004f;
             float knock = 0;
@@ -145,7 +147,7 @@ public sealed class CarSoundSynth
             float eng = (engine + gears) * EngineVolume, tyre = (tyres + knock) * TyreVolume, air = (wind + rain + spray) * WindVolume;
             float l = eng + tyre + _stoneL * white * TyreVolume + air, r = eng + tyre + _stoneR * white * TyreVolume + air * 0.96f;
             // Inside the car the high notes are dulled and the engine sits a little further back.
-            float cab = 1f - 0.62f * _in;
+            float cab = 1f - 0.62f * _in * (1f - 0.75f * _open);
             _cabL += (l - _cabL) * cab; _cabR += (r - _cabR) * cab;
             float beep = 0;
             if (_beepLeft > 0)
@@ -177,6 +179,7 @@ public sealed class CarSoundSynth
         }
         if (_pop > 0) _pop -= Dt;
         float t = x4 - cyl;
+        // The side exhaust is one short pipe: its echo is quicker and sharper than the MX-5's full-length system.
         float load = 0.22f + 0.78f * _load;
         // Exhaust pulse: sharp rise, slower fall; more load makes it sharper and louder.
         float pulse = (1f - MathF.Exp(-t * 38f)) * MathF.Exp(-t * (4.2f + 2.5f * _load)) * _cylGain;
@@ -184,7 +187,7 @@ public sealed class CarSoundSynth
         float bright = 0.10f + 0.42f * load * Clamp01(_rpm / 6500f);
         _lpPulse += (pulse - _lpPulse) * bright;
         // Exhaust pipe: a reflection that comes back after about 6 ms, duller each time.
-        int delay = 190;
+        int delay = _to.OpenCar ? 118 : 190;
         float back = _pipe[(_pipeAt - delay + _pipe.Length) % _pipe.Length];
         _lpPipe += (back - _lpPipe) * 0.45f;
         float inPipe = _lpPulse - 0.48f * _lpPipe;
@@ -193,9 +196,9 @@ public sealed class CarSoundSynth
         // Block out the steady part, then three broad body resonances.
         _dcY = inPipe - _dcX + 0.995f * _dcY; _dcX = inPipe;
         float y = _dcY * 0.75f + _b1.Step(_dcY, 125f, 0.55f) * 0.55f + _b2.Step(_dcY, 310f, 0.6f) * 0.40f + _b3.Step(_dcY, 1050f, 0.8f) * 0.30f * load;
-        float intake = _intake.Step(white * pulse, 420f + 0.06f * _rpm, 0.5f) * _load * 0.55f;
+        float intake = _intake.Step(white * pulse, 420f + 0.06f * _rpm, 0.5f) * _load * (0.55f + 0.30f * _open);
         float mech = white * 0.010f * Clamp01(_rpm / 7000f);
-        float level = (0.30f + 0.70f * load) * (0.55f + 0.45f * Clamp01(_rpm / 6000f)) * (_to.OpenExhaust ? 1.15f : 0.75f);
+        float level = (0.30f + 0.70f * load) * (0.55f + 0.45f * Clamp01(_rpm / 6000f)) * (_to.OpenExhaust ? 1.15f : 0.75f + 0.45f * _open);
         float outv = MathF.Tanh((y + intake) * (1.2f + 1.3f * load)) * level * 0.42f + mech;
         if (_to.Turbo)
         {

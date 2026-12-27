@@ -159,7 +159,9 @@ public partial class GarageBridge : Node
         if (adapter is not SimVehicleAdapter a) return "no sim adapter";
         try
         {
-            var r = Svc.Apply(ToSelection(sel));
+            var chosen = ToSelection(sel);
+            var r = Svc.Apply(chosen);
+            a.UseBody(Svc.Bases.First(b => b.Id == chosen.BaseId).DatabasePath);
             return a.UseSpec(r.Spec) ? "" : a.LoadError;
         }
         catch (GarageRuleException e) { return string.Join(" ", e.Reasons); }
@@ -205,7 +207,7 @@ public partial class GarageBridge : Node
         if (id == "" || id == "base") return "Cup race car (standard)";
         foreach (var b in Svc.Bases)
             foreach (var m in b.Modes)
-                if (SetupId(FromSelection(Svc.DefaultSelection(b.Id, m))) == id) return b.Id.StartsWith("road") ? "Road car (standard)" : "Cup race car (standard)";
+                if (SetupId(FromSelection(Svc.DefaultSelection(b.Id, m))) == id) return b.Id.StartsWith("road") ? "Road car (standard)" : b.Id.StartsWith("cup") ? "Cup race car (standard)" : b.Title + " (standard)";
         try
         {
             foreach (var s in GarageSetupStore.LoadAll(SetupsPath))

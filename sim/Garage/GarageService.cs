@@ -674,6 +674,13 @@ public sealed partial class GarageService
             {
                 if (table) throw new FormatException($"'{e.Key}': 'set' on a table is not supported.");
                 CheckSameDimension(e, unit);
+                if (e.Values != null)
+                {
+                    if (before.Value.ValueKind != JsonValueKind.Array || e.Unit != unit) throw new FormatException($"'{e.Key}': a list can only replace a list in the same unit.");
+                    value = JsonSerializer.SerializeToElement(e.Values);
+                    status = e.Status;
+                    break;
+                }
                 Number(before, e.Key);
                 value = JsonSerializer.SerializeToElement(Units.FromSi(Units.ToSi(e.Value, e.Unit, e.Key), unit));
                 status = e.Status; // the base value is replaced, so its tag no longer applies
@@ -873,10 +880,11 @@ public sealed partial class GarageService
     private static IEnumerable<OverlayEntry> ReadEntries(JsonElement o, string name, string file) =>
         o.TryGetProperty(name, out var es) && es.ValueKind == JsonValueKind.Array
             ? es.EnumerateArray().Select(x => new OverlayEntry(
-                Req(x, "key", file), Req(x, "op", file), x.GetProperty("value").GetDouble(),
+                Req(x, "key", file), Req(x, "op", file), x.TryGetProperty("values", out var vs) ? vs[0].GetDouble() : x.GetProperty("value").GetDouble(),
                 x.TryGetProperty("column", out var c) && c.ValueKind == JsonValueKind.Number ? c.GetInt32() : null,
                 x.TryGetProperty("range", out var r) && r.ValueKind == JsonValueKind.Array ? r.EnumerateArray().Select(y => y.GetDouble()).ToArray() : [],
-                Req(x, "unit", file), Req(x, "status", file), Str(x, "ref"), Str(x, "confidence"), Str(x, "notes"))).ToArray()
+                Req(x, "unit", file), Req(x, "status", file), Str(x, "ref"), Str(x, "confidence"), Str(x, "notes"))
+            { Values = x.TryGetProperty("values", out var l) ? l.EnumerateArray().Select(y => y.GetDouble()).ToArray() : null }).ToArray()
             : [];
 
     private static MassItem ParseMassItem(JsonElement x, string file)

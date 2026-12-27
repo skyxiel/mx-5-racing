@@ -18,6 +18,8 @@ const STYLES := {
 	"wheels.konig_hypergram_17x8": {"title": "Twelve-spoke", "spokes": 12, "pair": 0.0, "hub_w": 0.0075, "rim_w": 0.0095, "dish": 0.034, "width": 8.0, "color": Color(0.50, 0.37, 0.17), "metal": 0.75, "rough": 0.42},
 	"wheels.rally_15x7": {"title": "Closed eight-spoke gravel wheel", "spokes": 8, "pair": 0.0, "hub_w": 0.020, "rim_w": 0.040, "dish": 0.010, "width": 7.0, "color": Color(0.86, 0.86, 0.84), "metal": 0.05, "rough": 0.45,
 		"rim_r": 0.1905, "tyre_r": 0.3238, "blocks": true},
+	"wheels.seven_orcus_15": {"title": "Seven eight-spoke", "spokes": 8, "pair": 0.0, "hub_w": 0.013, "rim_w": 0.017, "dish": 0.018, "width": 6.5, "color": Color(0.07, 0.07, 0.075), "metal": 0.55, "rough": 0.35,
+		"rim_r": 0.1905, "tyre_r": 0.288, "disc_r": 0.127},
 }
 
 
