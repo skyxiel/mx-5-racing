@@ -2,6 +2,9 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: career (ADR-080)
+Race part of the self-test passed, with 11 new career checks: what is open at first, fourth and third place, a new and a worse season, the British title, and saves from before the career. Pad menu tests: 70 checks, 0 failed. The way back from a race to the season was checked in the running game. Nobody has driven a whole season to the end by hand.
+
 ## 2026-12-28: race flags and penalties (ADR-071)
 - Physics suite: 712 of 714 pass; the two known failures (KL-020, KL-022) are unchanged. The car model was not touched.
 - Two-lap races between computer drivers: Knockhill (12 cars, 12 touches), Brands Hatch (12 cars) and Oulton (8 cars, 1 warning): no red flag, and at most one driver in two blamed for a contact.

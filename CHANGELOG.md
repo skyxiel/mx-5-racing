@@ -2,6 +2,17 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Unreleased
+
+### New
+- **Career:** rally, drifting, hill climb and circuit racing, each from Club to National to British level. Circuit racing can be driven now: finish a season in the top three to open the next championship. It replaces "Race series" in the main menu, and seasons you already started carry on
+
+### Changed
+- Rivals in the Club road car trophy are easier
+
+### Fixed
+- The button after a season race takes you to the season instead of the main menu
+
 ## 0.2.0-alpha (2026-12-28): a launcher, races, British circuits and full controller support
 
 ### New

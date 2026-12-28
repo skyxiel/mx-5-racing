@@ -150,6 +150,8 @@ func _red_flag(r: RaceSession) -> void:
 func _series_rules() -> void:
 	RaceSeries.path = "user://series_selftest.json"
 	SaveStore.remove(RaceSeries.path)
+	Career.path = "user://career_selftest.json"
+	SaveStore.remove(Career.path)
 	for s: Dictionary in RaceSeries.all():
 		_check((s.rounds as Array).all(func(c: String) -> bool: return UkCircuits.has(c)) and Game.car_key_of(Game.garage.Preset(s.preset)) == s.car
 			and RaceSession.CAR_SETS.has(s.cars), "series: %s, %d rounds on circuits we have, with a car for it" % [s.title, (s.rounds as Array).size()])
@@ -169,12 +171,63 @@ func _series_rules() -> void:
 	_check(RaceSeries.done(id), "series: over after the last round")
 	RaceSeries.reset(id)
 	_check(int(RaceSeries.progress(id).round) == 0, "series: a new season starts from nothing")
+	_career_rules()
 	var scr := SeriesScreen.new()
 	drive.add_child(scr)
 	_check(scr.find_children("*", "Button", true, false).size() >= 7, "series: the screen builds")
 	scr.queue_free()
 	SaveStore.remove(RaceSeries.path)
 	RaceSeries.path = RaceSeries.PATH
+	SaveStore.remove(Career.path)
+	Career.path = Career.PATH
+
+
+## Tiers: what opens the next championship, on files of its own.
+func _career_rules() -> void:
+	SaveStore.remove(RaceSeries.path)
+	SaveStore.remove(Career.path)
+	var ids := []
+	for d: Dictionary in Career.divisions():
+		ids.append_array(Career.series_of(d))
+	_check(ids.size() == RaceSeries.all().size() and RaceSeries.all().all(func(s: Dictionary) -> bool: return s.id in ids), "career: every season has its place")
+	var open := func() -> Array: return ids.filter(Career.is_open)
+	_check(open.call() == ["road_club", "seven_newcomers"] and Career.next() == "road_club", "career: only the club seasons are open at first (%s)" % [open.call()])
+	_drive_season("road_club", 4)
+	_check(Career.best("road_club") == 4 and not Career.is_open("mx5_cup"), "career: fourth does not open the next championship")
+	RaceSeries.reset("road_club")
+	_drive_season("road_club", 3)
+	_check(Career.best("road_club") == 3 and Career.is_open("mx5_cup") and not Career.is_open("seven_cup"), "career: third opens the next one, and only that")
+	RaceSeries.reset("road_club")
+	_check(Career.best("road_club") == 3 and Career.is_open("mx5_cup") and Career.next() == "mx5_cup", "career: it stays open when a new season starts")
+	_drive_season("road_club", 6)
+	_check(Career.best("road_club") == 3 and Career.is_open("mx5_cup"), "career: a worse season later takes nothing away")
+	_drive_season("mx5_cup", 1)
+	_drive_season("seven_cup", 1)
+	_check(Career.titles() == 1 and Career.status("seven_cup") == "Champion", "career: winning the highest tier is a British title")
+	SaveStore.remove(Career.path)
+	SaveStore.remove(RaceSeries.path)
+	var old := {"mx5_cup": {"round": 1, "points": {"You": 25}, "places": [1]}}
+	SaveStore.write(RaceSeries.path, old)
+	_check(Career.is_open("mx5_cup") and not Career.is_open("seven_cup"), "career: a season started before the career can be finished")
+	var full := (RaceSeries.of("road_club").rounds as Array).size()
+	SaveStore.write(RaceSeries.path, {"road_club": {"round": full, "points": {"You": 150}, "places": []}})
+	_check(Career.is_open("mx5_cup"), "career: a season finished before the career counts")
+	RaceSeries.reset("road_club")
+	_check(Career.is_open("mx5_cup"), "career: also after it is started again")
+	var scr := CareerScreen.new()
+	drive.add_child(scr)
+	_check(scr.find_children("*", "Button", true, false).size() == 9, "career: the screen builds")
+	scr.queue_free()
+	SaveStore.remove(Career.path)
+	SaveStore.remove(RaceSeries.path)
+
+
+## A whole season with the player in the same place every round.
+func _drive_season(id: String, place: int) -> void:
+	for n in (RaceSeries.of(id).rounds as Array).size():
+		var rows := RaceSeries.rivals(RaceSeries.of(id)).map(func(r: Array) -> Dictionary: return {"name": r[0], "player": false, "best": 61.0})
+		rows.insert(place - 1, {"name": "You", "player": true, "best": 62.0})
+		RaceSeries.add_result(id, n, rows)
 
 
 ## The computer's fastest lap in the player's car: found beside the game, kept, and used as the ghost and the time to beat.
