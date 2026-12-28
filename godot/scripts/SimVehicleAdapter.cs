@@ -600,14 +600,16 @@ public partial class SimVehicleAdapter : Node
     /// <summary>Ticks with an obstacle contact, and the largest closing speed seen [m/s] (HUD/self-test).</summary>
     public int ObstacleContactTicks { get; private set; }
     public double ObstacleMaxImpactMs { get; private set; }
-    private string _bodyDb = "config/vehicle/mx5_cup_2026.json";
+    private const string CupDatabase = "config/vehicle/mx5_cup_2026.json";
+    private string _bodyDb = CupDatabase;
     /// <summary>The database of the car in use: its length and width are the shape that hits things.</summary>
     public void UseBody(string database) { _bodyDb = database; _bodyHl = double.NaN; }
     private double _bodyHl = double.NaN, _bodyHw, _obsE, _obsMu;
     private readonly System.Collections.Generic.List<int> _near = [];
 
     /// <summary>Contact parameters and the body rectangle (parameter DB length_max/width_max_outer_rim, RR-001).</summary>
-    public static (double hl, double hw, double e, double mu, double trunkR, double hedgeHw) ObstacleParams(string database = "config/vehicle/mx5_cup_2026.json")
+    /// <remarks>The road MX-5's database has neither. It has the Cup car's ND body, so it uses the Cup car's sizes (ASSUMED).</remarks>
+    public static (double hl, double hw, double e, double mu, double trunkR, double hedgeHw) ObstacleParams(string database = CupDatabase)
     {
         string root = DataPaths.Root;
         using var db = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, database)));
@@ -615,7 +617,12 @@ public partial class SimVehicleAdapter : Node
         using var oc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "config/world/obstacle_contact.json")));
         double V(System.Text.Json.JsonElement e, string k) => e.GetProperty(k).GetProperty("value").GetDouble();
         var o = oc.RootElement;
-        return (V(dm, "length_max") / 2, V(dm, "width_max_outer_rim") / 2, V(o, "restitution"), V(o, "friction"),
+        double hl, hw;
+        if (dm.TryGetProperty("length_max", out _) && dm.TryGetProperty("width_max_outer_rim", out _))
+            (hl, hw) = (V(dm, "length_max") / 2, V(dm, "width_max_outer_rim") / 2);
+        else if (database != CupDatabase) (hl, hw, _, _, _, _) = ObstacleParams();
+        else throw new System.IO.InvalidDataException(database + " has no length_max or width_max_outer_rim");
+        return (hl, hw, V(o, "restitution"), V(o, "friction"),
                 V(o, "tree_trunk_radius_m"), V(o, "hedge_half_width_m"));
     }
 

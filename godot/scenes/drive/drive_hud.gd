@@ -78,7 +78,7 @@ func _status_text() -> String:
 	if drive.tt != null:
 		text += "\n" + drive.laps._tt_text()
 	if drive._attribution != "":
-		text += "\nTerrain: " + (drive._attribution if not drive._circuit.has("sketch") else "track © OpenStreetMap contributors, ODbL. Heights: Mapzen Terrain Tiles. See CREDITS.md")
+		text += "\nTerrain: " + (drive._attribution if not (drive._circuit.has("sketch") or drive._circuit.has("stage")) else "track © OpenStreetMap contributors, ODbL. Heights: Mapzen Terrain Tiles. See CREDITS.md")
 	if drive.ffb != null:
 		text += "\nFFB latency " + drive.ffb.LatencyText()
 	return text
@@ -104,10 +104,10 @@ func _setup_minimap() -> void:
 		var c := PackedVector2Array()
 		for p in drive.track.points:
 			c.append(Vector2(p.x, p.z))
-		if drive.track.points.size() > 0:
+		if drive.track.closed and drive.track.points.size() > 0:
 			c.append(Vector2(drive.track.points[0].x, drive.track.points[0].z))
-		lines.append([c, 8.0 if drive.circuit == "mini" else 14.0, Color(0.85, 0.87, 0.9, 0.9)])
-		across = (240.0 if drive.circuit == "mini" else 1000.0) * (2.5 if _minimap_far else 1.0)
+		lines.append([c, 8.0 if drive.circuit == "mini" or not drive.track.closed else 14.0, Color(0.85, 0.87, 0.9, 0.9)])
+		across = (240.0 if drive.circuit == "mini" else (1000.0 if drive.track.closed else 420.0)) * (2.5 if _minimap_far else 1.0)
 	drive.hud.minimap.rotate_with_car = bool(Game.settings.data.get("minimap_rotate", true))
 	drive.hud.minimap.set_lines(lines, across)
 

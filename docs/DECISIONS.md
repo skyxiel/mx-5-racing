@@ -1056,3 +1056,16 @@ Owner: "adding more different types of nature features ... to make the world loo
 2. **Ponds stand in natural hollows** of the height data, found by `tools/track/find_vale_ponds.py` and kept in `track/geometry/vale_ponds.json`: level water, under 0.8 m deep, 9 m or more from roads and buildings.
 3. **Cheap by design**, because the owner's graphics card is the limit. Small plants are drawn within 55 to 130 m only; beyond that a drift is a colour on the ground. Single trees and rocks have one simple mesh. Measured at 18 places: 1.6 to 4 % more primitives and 34 to 119 more draw calls. The foliage setting thins it out; "low" has no flowers or ferns.
 4. Trunks, rocks, logs and stumps are solid. Ponds are looks only (KL-085). Existing woods keep their pattern, but single trees moved a little, because nothing is planted in the ponds.
+
+## ADR-084 British hill climbs and rally stages on real roads (2026-12-28)
+Owner: "Start out by building more rally tracks and hill climb tracks that are in the UK."
+1. **Eleven courses.** Hill climbs: Shelsley Walsh, Craigantlet, Cairncastle, Rest and Be Thankful, Goodwood. Rally stages: Great Orme and Mishnish Lochs (tarmac), Myherin, Sweet Lamb, Grizedale and Kielder (gravel). 46 km in all.
+2. **What is real:** the line of the road, the hills, woods, walls, buildings and water (OpenStreetMap through Overture Maps; Terrain Tiles heights). The hill climbs and Great Orme have the published length. **What is ours:** the exact start (and so the finish), road widths, no camber, what stands along the edge, and the route of the four forest stages, which are not past stages. Each course says so in `basis` in its json.
+3. **Heights.** The map's heights beside a cliff or a cutting are not the road's. The road is smoothed and never steeper than 1 in 6.24, the published steepest part of Shelsley (ASSUMED for the others). Shelsley then climbs 99 m (published 100 m) and Rest and Be Thankful 118 m (published "over 400 ft", 122 m).
+4. **Roads from A to B.** `RoadSurface` reads `"closed": false`: natural splines, no wrap, straight on past the ends. Closed roads are calculated as before.
+5. **A solid edge all the way.** The physics keeps the road's height beside the road, so there is a level verge and then a bank, wall, hedge or straw bales, one kind for each course (`stage_dressing.gd`). Side roads are closed with red and white blocks.
+6. **Same rules as Vale's stages** (ADR-051): countdown, pace notes, two splits, ghost, 10 s for being put back. The menu entry is now "Rally and hill climb".
+7. **Cheap to draw.** The land is drawn in squares and throws no shadow on the stages, and woods thin out with distance. Myherin and Kielder went from 4.4 to about 1.1 to 1.2 million primitives.
+8. **Found on the way:** cars built on the road MX-5 (road car, drift starter, three rally cars) went through every barrier, tree and building, because the road car's data has no outside size and the contact switched itself off. They now use the Cup car's size, the same ND body (ASSUMED).
+
+Files: `tools/track/uk_stage_source.py` (map extract), `tools/track/build_uk_stages.py`, `godot/scripts/track/uk_stages.gd`, `stage_dressing.gd`, `stage_scenery.gd`. Test: `--selftest --part=stages`.

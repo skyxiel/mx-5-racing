@@ -15,10 +15,13 @@ var _solid: RefCounted
 var solids := 0                 ## legs and posts the car can hit
 var _mats := {}
 var placed_boards := 0
+var _stage: StageDressing        ## the edges of a British stage; null on Vale
 
 
-func build(track: TrackGeometry, sim: Node, obstacles: RefCounted = null) -> void:
+## stage: the edges of a British stage; its boards then stand behind them, where nobody can hit them.
+func build(track: TrackGeometry, sim: Node, obstacles: RefCounted = null, stage: StageDressing = null) -> void:
 	_track = track
+	_stage = stage
 	_solid = obstacles
 	_sim = sim
 	name = "RallyDressing"
@@ -88,7 +91,7 @@ func _text(parent: Node3D, text: String, at: Vector3, height: float, col: Color)
 func _arch(s: float, text: String, col: Color) -> void:
 	var i := _index(s)
 	var n := _stand(_track.points[i], _track.tangents[i])
-	var half := _track.half_width_left[i] + 1.3
+	var half := _track.half_width_left[i] + (1.3 if _stage == null else maxf(_stage.verge_at(i, 1.0), _stage.verge_at(i, -1.0)) + 0.5)
 	for side: float in [-1.0, 1.0]:
 		var foot := _ground(n.to_global(Vector3(side * half, 0, 0))).y - n.position.y
 		_box(n, Vector3(0.5, 4.6 - foot, 0.5), Vector3(side * half, (4.6 + foot) * 0.5, 0), col)
@@ -143,6 +146,12 @@ func _posts(n: Node3D) -> void:
 
 ## A place beside sample i on grass, on the side `out` points to, clear of every part of the stage.
 func _free_side(i: int, out: Vector3) -> Vector3:
+	if _stage != null:
+		var beside := _stage.verge_at(i, signf(out.dot(_track.left_normal(i)))) + 1.0
+		var at := _track.points[i] + out * (_track.half_width_left[i] + beside)
+		var near := _track.nearest_index(at)
+		var gap := Vector2(at.x - _track.points[near].x, at.z - _track.points[near].z).length()
+		return at + Vector3.UP * (_stage.tall() - 0.75) if gap > _track.half_width_left[near] + 0.9 else Vector3.INF
 	for off: float in [1.8, 2.6, 3.6, 5.0]:
 		var p := _track.points[i] + out * (_track.half_width_left[i] + off)
 		if _sim != null and int(_sim.FieldSurfaceAt(p)) != 1:

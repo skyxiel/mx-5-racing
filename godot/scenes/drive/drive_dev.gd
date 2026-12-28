@@ -28,7 +28,7 @@ func apply_args() -> void:
 		elif a.begins_with("--topcam="):
 			_top_camera(a.trim_prefix("--topcam="))
 		elif a.begins_with("--spawn-s="):
-			var i := drive._index_at_s(fposmod(float(a.trim_prefix("--spawn-s=")), drive.track.length))
+			var i := drive._index_at_s(fposmod(float(a.trim_prefix("--spawn-s=")), drive.track.length) if drive.track.closed else float(a.trim_prefix("--spawn-s=")))
 			drive.spawner._place(drive.track.points[i], drive.track.tangents[i])
 			spawned = true
 		elif a.begins_with("--tour="):

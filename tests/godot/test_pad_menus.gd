@@ -108,6 +108,12 @@ func _reach_all() -> void:
 		game.push_screen(c)
 		await _check_screen(" ".join(PackedStringArray([s[0]] + (s[1] if s.size() > 1 else []))), c)
 		game.clear_screens()
+	for list: String in ["rally", "hill"]:           # the British stages and hill climbs
+		var maps := _new("map_select", ["rally"])
+		maps.tab = list
+		game.push_screen(maps)
+		await _check_screen("map_select rally: " + list, maps)
+		game.clear_screens()
 	var set_screen := _new("settings_screen")
 	game.push_screen(set_screen)
 	await process_frame

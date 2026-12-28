@@ -2,6 +2,15 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Not released yet
+
+### New
+- **Five British hill climbs:** Shelsley Walsh, Craigantlet, Cairncastle, Rest and Be Thankful and Goodwood
+- **Six British rally stages:** Great Orme and Mishnish Lochs on tarmac, Myherin, Sweet Lamb, Grizedale and Kielder on gravel. Real roads and hills, with pace notes, splits, saved runs and a ghost
+
+### Fixed
+- The road car, drift starter and gravel rally cars went straight through barriers, trees and buildings. They now hit them like the race car
+
 ## 0.2.0-alpha (2026-12-28): a launcher, races, British circuits and full controller support
 
 ### New

@@ -1,5 +1,5 @@
 class_name DriveSelftestRace
-extends DriveSelftestCircuits
+extends DriveSelftestStages
 ## Self-test part "race": a two-lap race at Knockhill started as the menu does it, with the computer in the player's car.
 
 const SETUP := {"laps": 2, "rivals": 5, "level": "hard", "start": "back", "cars": "mixed", "seed": 7}
