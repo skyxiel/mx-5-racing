@@ -21,6 +21,8 @@ func _selftest_race() -> void:
 	_check(gaps > 5.0, "race: the cars stand apart on the grid (%.1f m)" % gaps)
 	var others := r._rivals.filter(func(x: Variant) -> bool: return x != null)
 	var k := r._rivals.find(others[-1])
+	var tb := drive.track_builder
+	_check(tb.kerb_left.size() == drive.track.size() and tb.kerb_right.size() == drive.track.size() and 1 in tb.kerb_left and 1 in tb.kerb_right, "race: the sound knows where the kerbs are")
 	var dry: float = r.grid.SlowestPlanned(k)
 	r.set_wetness(1.0)
 	for i in 6:

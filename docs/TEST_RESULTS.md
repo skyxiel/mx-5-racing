@@ -2,6 +2,12 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: sound, second pass (ADR-053)
+- Physics suite: 709 of 711 pass; the two known failures (KL-020, KL-022) are unchanged. New sound tests: sides, front and rear pitch, hits, pops at 30, 75 and 240 fps, rival loops.
+- The same computer-driven race at Knockhill (12 cars, driver's view) recorded from the old and new game: samples cut off at full scale 297 before, 0 after; average level -12.0 and -12.7 dB; difference between the ears 7 dB larger. Kerbs and two car contacts were picked up. Cost 0.22 ms per frame (0.25 before).
+- Self-test: all parts, no failures, no script errors; input 140.
+- **Not tested:** nobody has listened to it. Wall hits and scraping were tested in the sound itself, not by driving into a wall. Frame rate on the owner's PC.
+
 ## 2026-12-28: rivals' fuel, puddles, uneven wear (ADR-070)
 - Physics suite: 702 of 704 pass; the two known failures (KL-020, KL-022) are unchanged. With wear off and no puddles, 34 car and surface runs are bit-identical to the last version.
 - Best lap of a six-car wet race without / with puddles: Brands Hatch 131.7 / 131.7 s, Knockhill 72.5 / 72.6, Croft 118.6 / 121.2, Snetterton 162.6 / 167.2. No car had to be rescued.

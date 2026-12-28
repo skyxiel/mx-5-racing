@@ -207,6 +207,7 @@ public partial class RaceGrid : Node
     }
 
     public Vector3 PositionOf(int k) => _cars[k].Pose().P;
+    public float ThrottleOf(int k) => (float)_cars[k].Vehicle.State.ThrottleEff;
     public float BrakeOf(int k) => (float)_field!.Entries[k].Braking;
 
     // ------------------------------------------------------------ what the screens show --

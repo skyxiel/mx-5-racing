@@ -874,6 +874,14 @@ Owner: "sound and focus on weather and tire pressures and stuff like that".
 6. **Times** in damp and rain are saved under their own course name (`<course>@rain`), so older dry times stay valid. Tyre temperature choices share one table.
 7. The self-test and the speed test's driving route keep the plain dry car; one self-test block switches the new parts on.
 
+**Sound, second pass (2026-12-28).** Owner: "just try and improve audio". Still generated, still by judgement, still read-only.
+1. **Engine:** unequal manifold pipes, suction behind each pulse, intake roar from the seat, burble on the overrun, echoes that differ between the ears. Turbo cars blow off when the throttle closes.
+2. **Tyres** howl per axle (rear lower than front) and on their own side, and scrub before they howl, so the limit can be heard coming.
+3. **Kerbs** come from where they are drawn on circuits and from the surface map in Vale. The physics kerbs stay flat; the ridge spacing is made up.
+4. **Hits** are read from what they do to the car: a jump in its ground speed beyond 25 m/s² plus 0.25 m/s. This covers walls, trees and cars alike without the physics reporting them. Scraping uses the obstacle contact count.
+5. **Rivals** use two loops made by the player's own engine sound, pulling and coasting, in step and faded with their throttle.
+6. **Faults fixed:** exhaust pops could never fire (they waited for the throttle to shut within one frame); cars running alongside were pitched as if the listener stood still; a full grid clipped the output, which now has a limiter.
+
 ## ADR-054 Vale: buildings, day and night, dust, tyre marks, worn trails (2026-12-27)
 Owner: improve the current map, more building detail, more trees and bushes, a day and night cycle, tyre marks. Damage is off the list. **Status:** built and polished. Judge colours only in the Forward+ renderer: the simpler one used for quick pictures draws dark browns nearly black.
 1. **Worn trails** (`sim/Surface/TrailWear.cs`, `trail_wear` in `config/sim/surfaces.json`, RR-241) give loose trails shallow ruts and patchy grip in the physics itself. All ASSUMED. Asphalt is bit-identical. Saved rally times are kept: the scripted runs moved by at most 0.3 s in 330.
