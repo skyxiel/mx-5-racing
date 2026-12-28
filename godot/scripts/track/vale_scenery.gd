@@ -206,6 +206,12 @@ func _plant(sim: Node, p: Vector3, kind: String, s: float, rng: RandomNumberGene
 	p.y = float(sim.FieldHeightAt(p)) - 0.12
 	var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.2), s)), p)
 	var col := Color.from_hsv(rng.randf_range(0.20, 0.31), rng.randf_range(0.10, 0.30), rng.randf_range(0.82, 1.0))
+	if kind == "round":     # a few warm crowns among the greens (docs/STYLE_GUIDE.md); not birches, whose white trunk would turn too. From the place, not from rng: that would move every solid trunk after it
+		var turn := absi(hash(Vector2i(roundi(p.x * 10.0), roundi(p.z * 10.0)))) % 1000 / 1000.0
+		if turn < 0.09:
+			col = Color(1.50, 0.94, 0.50)      # gold
+		elif turn < 0.13:
+			col = Color(1.30, 0.62, 0.60)      # copper
 	if kind == "rock":
 		col = Color(1, 1, 1).darkened(rng.randf_range(0.0, 0.2))
 	if kind == "bush":                      # two of the four sorts in each chunk: they grow in drifts, and it halves the draws
@@ -382,6 +388,7 @@ static func _foliage_material() -> StandardMaterial3D:
 		_mat.vertex_color_use_as_albedo = true
 		_mat.vertex_color_is_srgb = true
 		_mat.roughness = 1.0
+		_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP   # soft light round the crowns, no black sides
 		_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	return _mat
 

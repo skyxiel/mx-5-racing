@@ -2,6 +2,11 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## 0.2.1-alpha (not published yet)
+
+### Better
+- **A new look:** warm low sun, cool shade, soft haze, a teal sky with a few flat clouds, fresher greens and some gold and copper trees
+
 ## 0.2.0-alpha (2026-12-28): a launcher, races, British circuits and full controller support
 
 ### New
