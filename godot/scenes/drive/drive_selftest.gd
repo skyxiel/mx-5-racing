@@ -1,7 +1,7 @@
 class_name DriveSelftest
-extends DriveSelftestCircuits
+extends DriveSelftestRace
 ## Self-test runner (`-- --selftest`): the scripted checks, in order; exit 0 / 1.
-## `--part=drive|vale|rally|uk` runs one part, so that they can run side by side; without it, all but the British circuits
+## `--part=drive|vale|rally|race|uk` runs one part, so that they can run side by side; without it, all but the British circuits
 ## (uk, or uk1, uk2 and uk3 for a third each), which have their own step in the checks.
 
 
@@ -11,6 +11,8 @@ func _run_selftest() -> void:
 			_selftest_vale(false)
 		"rally":
 			_selftest_rally_alone()
+		"race":
+			_selftest_race()
 		"uk", "uk1", "uk2", "uk3":
 			_selftest_circuits()
 		"drive":

@@ -1,0 +1,11 @@
+{
+  "_note": "AI drivers (ADR-062). All ASSUMED: chosen so races are close, not measured from people. 'pace' scales the cornering and braking the driver plans with, as a fraction of what the tyres give on paper.",
+  "levels": {
+    "easy":   { "title": "Easy",   "pace": 0.70, "spread": 0.030, "slip": 0.80, "gap_s": 0.60 },
+    "medium": { "title": "Medium", "pace": 0.80, "spread": 0.025, "slip": 0.88, "gap_s": 0.45 },
+    "hard":   { "title": "Hard",   "pace": 0.88, "spread": 0.020, "slip": 0.95, "gap_s": 0.35 },
+    "expert": { "title": "Expert", "pace": 0.94, "spread": 0.012, "slip": 1.00, "gap_s": 0.28 }
+  },
+  "car_contact": { "restitution": 0.15, "friction": 0.35, "status": "ASSUMED" },
+  "names": ["R. Ashdown", "J. Birkett", "T. Calloway", "M. Dunmore", "S. Elstree", "K. Fenwick", "P. Garside", "L. Hartnell", "D. Inglewood", "C. Jessop", "N. Kirkby", "A. Lomax", "W. Mossley", "E. Norbury", "G. Oakham", "B. Penrose", "H. Quarmby", "F. Rushton", "V. Selwood", "O. Thirsk"]
+}

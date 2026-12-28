@@ -52,6 +52,7 @@ const DEFAULTS := {
 	"conditions": {"weather": "dry", "tyre_temp": "warm", "time": "day", "time_pass": "off", "headlights": "auto"},
 	"sound": {"master": 0.8, "engine": 1.0, "tyres": 1.0, "wind": 1.0},
 	"gameplay": {"auto_pause": true, "ghost": true, "fuel_rate": 1.0, "pit_limiter": true},
+	"race": {"laps": 5, "rivals": 11, "level": "medium", "start": "back", "cars": "same"},
 	"ui": {"reduce_motion": false},
 	"controls": {"profile": "auto"},
 	"keys": {},

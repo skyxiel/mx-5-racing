@@ -392,3 +392,6 @@ Only peak engine figures, ratios, sizes and prices are published (ADR-058). Tyre
 
 ### KL-074 Fuel and pit lanes: what is guessed: OPEN
 Burn rate, refuelling speed and the Cup car's tank size are assumed (ADR-061); no measured consumption was found. Fuel sits at the centre of gravity, so a full tank changes the weight but not the balance. There is no fuel surge. Pit lane widths, box places and the speed limit are not the real ones. There are no pit crew, tyre change or speeding penalties. A strip of grass can show between the pit lane and the garages.
+
+### KL-075 Racing: what is simple or missing: OPEN
+Rivals (ADR-062) burn no fuel, do not use the pits and have tyres that are always at their best temperature. No slipstream, flags, penalties or damage; short cuts are not punished in a race. The cars still touch: about one to four touches per car in a two-lap race with twelve cars, most of them light, the hardest seen 13 m/s (Castle Combe). At Cadwell Park the "expert" level runs up to 4.5 m wide at two blind downhill corners. Their engine sound is one simple loop. How good the levels feel to a person is not known.

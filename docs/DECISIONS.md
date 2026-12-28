@@ -943,3 +943,14 @@ Owner's order: more realistic tracks, pit lanes that work, fuel.
 3. **A pit stop:** stand still in a box, the menu opens; refuel, or change parts and setup. A limiter holds the speed (can be switched off). A lap through the pits is saved but does not count.
 4. **Race-day dressing is made up** and says so in the data (`made_up`): up to six extra stands, spectators, parked cars and tents, boards with invented firms, flags, cones, and something typical of each place. The map only says where there is room.
 5. A long bent pit building is stored as one box; what would stick out over the pit lane is cut off its front.
+
+## ADR-062 Racing against the computer (2026-12-28)
+Owner's order: "start making racing ai and everything to do with that".
+1. **Rivals are real cars.** Each is a full `Vehicle` on the same road with the same parts data as the player's: no extra grip, power or pull towards the line. They press pedals and turn the wheel (`DriverInputs`), nothing else.
+2. **They run 4 inner steps per tick instead of 8** (`RaceGrid.RivalSubsteps`). Lap times agree to a hundredth or so; twelve cars cost about 0.6 ms of the 4.2 ms tick on four cores. The player's car is unchanged.
+3. **Racing line** (`RaceLine`): smoothed for the least bend between the road's edges (after Coulom's K1999), then a speed plan from the car's own grip, power and brakes, with hills and crests. A driver that runs wide lowers its plan there by 4.5 %.
+4. **How good they are** is the share of the grip they plan with (0.70 / 0.80 / 0.88 / 0.94), the slip they accept and the gap they keep. ASSUMED, `config/race/ai.json`. Names are invented.
+5. **Traffic:** a car next to another keeps to its own strip of road; behind one it brakes for it or picks the freer side.
+6. **Car against car** is a flat rectangle contact with an impulse (`CarContact`): restitution 0.15 and friction 0.35, ASSUMED. No damage.
+7. **Race:** five lights, standing start on the painted 20-place grid, the flag falls when the first car is done and the others finish on their next crossing. A car stuck for five seconds is put back on the road when nobody is near.
+8. Results are kept in `user://race_results.json`. A race lap is also saved to the lap records, like any other lap.

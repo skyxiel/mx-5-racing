@@ -45,6 +45,7 @@ var map_id := "vale"
 var mode := "drive"             ## "drive" | "time_trial" | "rally"
 var _speed_test := {}           ## {short, quit} while a speed test waits for the map
 var selftest := false
+var race_setup := {}                  ## the race to run; {} = as chosen in the race menu
 var drive: Node = null          ## the drive scene while driving
 var paused := false
 var _controllers := {}          ## joypad id -> name: the name is gone once a device is unplugged
@@ -194,7 +195,7 @@ func on_menu_scene_ready() -> void:
 				for b in args:
 					if b.begins_with("--circuit="):
 						map = b.trim_prefix("--circuit=")
-				start_drive(map, "rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive"))
+				start_drive(map, "race" if "--race" in args else ("rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive")))
 				return
 	push_screen(MainMenu.new())
 
@@ -219,10 +220,29 @@ func quit_game() -> void:
 
 # ------------------------------------------------------------------ driving --
 
+## A race on a British circuit. setup: {} = the choices of the race menu, else a round of a series.
+func start_race(circuit: String, setup := {}) -> void:
+	if setup.is_empty() and not selftest:
+		settings.save()
+	start_drive(circuit, "race")
+	race_setup = setup
+
+
+## The race is over for the player.
+func open_results(result: Dictionary) -> void:
+	if drive == null or loading != null:
+		return
+	clear_screens()
+	paused = true
+	drive.set_paused(true)
+	push_screen(RaceResults.new(result))
+
+
 func start_drive(map: String, drive_mode: String) -> void:
 	_speed_test = {}
+	race_setup = {}
 	map_id = map
-	mode = drive_mode if map == "vale" else ("time_trial" if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
+	mode = drive_mode if map == "vale" else (("race" if drive_mode == "race" else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
 	ffb.Paused = true
 	if drive != null and drive.has_method("set_paused"):
 		drive.set_paused(true)
@@ -303,7 +323,9 @@ func drive_ready(scene: Node) -> void:
 
 
 func restart_session() -> void:
+	var again := race_setup
 	start_drive(map_id, mode)
+	race_setup = again
 
 
 # -------------------------------------------------------------------- pause --
@@ -516,6 +538,9 @@ func flow_check(ok: bool, what: String) -> void:
 
 ## Headless flow checks, then the drive scene's self-test through the loading screen.
 func run_flow_selftest() -> void:
+	if DriveSelftest.part() == "race":
+		start_race("uk_knockhill", DriveSelftestRace.SETUP)
+		return
 	if DriveSelftest.part() in ["vale", "rally"]:   # one part only: no menu checks
 		start_drive("mini", "drive")
 		return
@@ -776,6 +801,15 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 		print("UI shot " + name)
 	await get_tree().create_timer(1.5).timeout
 	await shot.call("01_main_menu")
+	push_screen(RaceSetup.new())
+	await shot.call("01b_race_setup")
+	pop_screen()
+	var demo_rows: Array = []
+	for k in 12:
+		demo_rows.append({"name": "You" if k == 3 else RaceSession.RaceGridScript.Names()[k], "car": "DEMO DATA", "player": k == 3, "laps": 5, "best": 61.2 + 0.31 * ((k * 5) % 7), "finish": 318.4 + 2.7 * k, "gap": 2.7 * k, "laps_down": 0})
+	push_screen(RaceResults.new({"place": 4, "cars": 12, "circuit": "uk_knockhill", "laps": 5, "rows": demo_rows}))
+	await shot.call("01c_race_results_demo")
+	pop_screen()
 	push_screen(MapSelect.new("drive"))
 	await shot.call("02_map_select")
 	pop_screen()

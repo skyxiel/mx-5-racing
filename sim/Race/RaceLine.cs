@@ -1,0 +1,206 @@
+using System;
+
+namespace Mx5.Sim.Race;
+
+/// <summary>
+/// Racing line and planned speed round a closed circuit (PHYSICS_MODEL §9, ADR-062). ISO earth frame, one row per centre-line sample.
+/// The line is found by relaxation (Coulom's K1999): every point is moved sideways until its curvature is the mean of its
+/// neighbours', first with far-apart points, then closer, inside the road less a margin. The speed plan belongs to a car (<see cref="Plan"/>).
+/// </summary>
+public sealed class RaceLine
+{
+    public const double MarginM = 1.25;                      // car centre to the road edge at the least
+    public int Count { get; }
+    public double StepM { get; }
+    public double LengthM { get; }
+    public double[] X { get; }
+    public double[] Y { get; }
+    public double[] Z { get; }
+    public double[] Nx { get; }                              // unit vector to the left
+    public double[] Ny { get; }
+    public double[] HalfL { get; }
+    public double[] HalfR { get; }
+    /// <summary>Metres left of the centre line.</summary>
+    public double[] Offset { get; }
+    /// <summary>Of the racing line, + = left [1/m], and of the centre line.</summary>
+    public double[] Curvature { get; }
+    public double[] CentreCurvature { get; }
+    /// <summary>Vertical curvature, + = dip [1/m], and climb [rad].</summary>
+    public double[] Dip { get; }
+    public double[] Climb { get; }
+
+    public RaceLine(double[] x, double[] y, double[] z, double[] halfLeft, double[] halfRight)
+    {
+        int n = Count = x.Length;
+        X = x; Y = y; Z = z; HalfL = halfLeft; HalfR = halfRight;
+        Nx = new double[n]; Ny = new double[n]; Offset = new double[n];
+        Curvature = new double[n]; CentreCurvature = new double[n]; Dip = new double[n]; Climb = new double[n];
+        for (int i = 0; i < n; i++)
+        {
+            int a = (i + n - 1) % n, b = (i + 1) % n;
+            LengthM += Math.Sqrt((x[b] - x[i]) * (x[b] - x[i]) + (y[b] - y[i]) * (y[b] - y[i]));
+            double tx = x[b] - x[a], ty = y[b] - y[a], l = Math.Sqrt(tx * tx + ty * ty);
+            Nx[i] = -ty / l; Ny[i] = tx / l;
+        }
+        StepM = LengthM / n;
+        Relax();
+        int w = Math.Max(1, (int)Math.Round(5 / StepM));
+        for (int i = 0; i < n; i++)
+        {
+            int a = Mod(i - w), b = Mod(i + w), f = Mod(i + 3 * w), e = Mod(i - 3 * w);
+            Curvature[i] = Bend(a, i, b);
+            CentreCurvature[i] = Bend3(x[a], y[a], x[i], y[i], x[b], y[b]);
+            double g = 3 * w * StepM;
+            Dip[i] = (z[f] - 2 * z[i] + z[e]) / (g * g);
+            Climb[i] = Math.Atan((z[b] - z[a]) / (2 * w * StepM));
+        }
+        Smooth(Curvature, w);
+        Smooth(CentreCurvature, w);
+    }
+
+    public int Mod(int i) => ((i % Count) + Count) % Count;
+
+    public (double X, double Y) At(int i, double off) => (X[i] + Nx[i] * off, Y[i] + Ny[i] * off);
+
+    private static double Bend3(double ax, double ay, double bx, double by, double cx, double cy)
+    {
+        double ux = bx - ax, uy = by - ay, vx = cx - bx, vy = cy - by, wx = cx - ax, wy = cy - ay;
+        double d = Math.Sqrt((ux * ux + uy * uy) * (vx * vx + vy * vy) * (wx * wx + wy * wy));
+        return d < 1e-9 ? 0 : 2 * (ux * vy - uy * vx) / d;
+    }
+
+    private double Bend(int a, int i, int b)
+    {
+        var (ax, ay) = At(a, Offset[a]); var (px, py) = At(i, Offset[i]); var (cx, cy) = At(b, Offset[b]);
+        return Bend3(ax, ay, px, py, cx, cy);
+    }
+
+    private void Relax()
+    {
+        int n = Count;
+        for (int step = 64; step > 0; step /= 2)
+        {
+            for (int k = 0; k < 100 * (int)Math.Sqrt(step); k++)
+                for (int i = 0; i < n; i += step)
+                {
+                    int p = Prev(i, step), pp = Prev(p, step), q = Next(i, step), qq = Next(q, step);
+                    double before = Bend(pp, p, i), after = Bend(i, q, qq);
+                    double lp = Gap(p, i), ln = Gap(i, q);
+                    double want = (ln * before + lp * after) / (lp + ln);
+                    Move(p, i, q, want, (ln + lp) / 2);
+                }
+            if (step == 1) break;
+            for (int i = 0; i < n; i += step)                       // points in between take the offset between their neighbours
+            {
+                int q = i + step < n ? i + step : n;
+                for (int j = i + 1; j < q; j++)
+                {
+                    double t = (double)(j - i) / (q - i);
+                    Offset[j] = Clamp(j, (1 - t) * Offset[i] + t * Offset[q % n]);
+                }
+            }
+        }
+    }
+
+    private int Prev(int i, int step) => i - step >= 0 ? i - step : (Count - 1) / step * step;
+    private int Next(int i, int step) => i + step < Count ? i + step : 0;
+    private double Gap(int a, int b)
+    {
+        var (ax, ay) = At(a, Offset[a]); var (bx, by) = At(b, Offset[b]);
+        return Math.Sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
+    }
+
+    public double Clamp(int i, double off)
+    {
+        double hi = Math.Max(HalfL[i] - MarginM, 0), lo = -Math.Max(HalfR[i] - MarginM, 0);
+        return Math.Clamp(off, lo, hi);
+    }
+
+    private void Move(int a, int i, int b, double want, double gap)
+    {
+        double old = Offset[i];
+        // On the straight between the neighbours first, then sideways by what the wanted bend needs.
+        var (ax, ay) = At(a, Offset[a]); var (bx, by) = At(b, Offset[b]);
+        double dx = bx - ax, dy = by - ay, den = dx * Ny[i] - dy * Nx[i];
+        if (Math.Abs(den) < 1e-9) return;
+        double flat = (dy * (X[i] - ax) - dx * (Y[i] - ay)) / den;
+        const double d = 0.01;
+        Offset[i] = flat + d;
+        double perM = Bend(a, i, b) / d;
+        if (Math.Abs(perM) < 1e-9 || !double.IsFinite(flat)) { Offset[i] = old; return; }
+        Offset[i] = Clamp(i, flat + want / perM);
+        _ = gap;
+    }
+
+    private void Smooth(double[] v, int w)
+    {
+        int n = v.Length;
+        var o = new double[n];
+        for (int i = 0; i < n; i++)
+        {
+            double s = 0;
+            for (int k = -w; k <= w; k++) s += v[Mod(i + k)];
+            o[i] = s / (2 * w + 1);
+        }
+        Array.Copy(o, v, n);
+    }
+
+    /// <summary>
+    /// Highest speed at every sample: cornering grip with the load a dip or crest adds or takes, then what acceleration and
+    /// braking can reach, with the grip a corner leaves over (friction ellipse).
+    /// </summary>
+    /// <param name="offsets">null = the racing line's own curvature.</param>
+    public double[] Plan(CarLimits car, double pace)
+    {
+        const double g = 9.80665;
+        int n = Count;
+        var v = new double[n];
+        double Load(int i, double speed) => Math.Max(g * Math.Cos(Climb[i]) + Dip[i] * speed * speed + car.LiftPerKg * speed * speed, 0.35 * g);
+        for (int i = 0; i < n; i++)
+        {
+            double k = Math.Max(Math.Abs(Curvature[i]), 1e-5), s = 30;
+            for (int t = 0; t < 12; t++) s = Math.Min(Math.Sqrt(pace * car.MuLat * Load(i, s) / k), car.TopMs);
+            v[i] = s;
+        }
+        for (int pass = 0; pass < 2; pass++)
+        {
+            for (int c = 0; c < n; c++)
+            {
+                int i = c, j = Mod(c + 1);
+                double grip = pace * car.MuLong * Load(i, v[i]), lat = v[i] * v[i] * Math.Abs(Curvature[i]) / (pace * car.MuLat * Load(i, v[i]));
+                double a = Math.Min(grip * 0.6, car.PowerPerKg / Math.Max(v[i], 5)) * Math.Sqrt(Math.Max(1 - lat * lat, 0))
+                    - car.DragPerKg * v[i] * v[i] - g * Math.Sin(Climb[i]);
+                v[j] = Math.Min(v[j], Math.Sqrt(Math.Max(v[i] * v[i] + 2 * a * StepM, 9)));
+            }
+            for (int c = 2 * n - 1; c >= n; c--)
+            {
+                int i = Mod(c), j = Mod(c - 1);
+                double grip = pace * car.MuLong * Load(j, v[i]), lat = v[i] * v[i] * Math.Abs(Curvature[j]) / (pace * car.MuLat * Load(j, v[i]));
+                double a = grip * 0.88 * Math.Max(1 - Math.Pow(Math.Min(lat, 1), 1.6), 0.03) + car.DragPerKg * v[i] * v[i] + g * Math.Sin(Climb[j]);
+                v[j] = Math.Min(v[j], Math.Sqrt(v[i] * v[i] + 2 * Math.Max(a, 0.5) * StepM));
+            }
+        }
+        return v;
+    }
+}
+
+/// <summary>What a car can do, for the speed plan. Everything comes from its <see cref="Parameters.CarSpec"/>.</summary>
+public readonly record struct CarLimits(double MuLat, double MuLong, double PowerPerKg, double DragPerKg, double LiftPerKg, double TopMs)
+{
+    /// <param name="grip">Weather and surface scale on the tyres (1 = dry tarmac).</param>
+    public static CarLimits Of(Model.Vehicle v, double grip = 1)
+    {
+        var sp = v.Spec;
+        double load = sp.MassKg * 9.80665 / 4;
+        // The loaded outside pair carries most of the car in a corner, at the grip that load leaves it.
+        var (fx, fy) = v.Tyre.PeakMuAt(1.6 * load);
+        var (rx, ry) = v.TyreRear.PeakMuAt(1.6 * load);
+        double power = 0;
+        for (int i = 0; i < sp.Engine.WotSpeedRadS.Length; i++) power = Math.Max(power, sp.Engine.WotSpeedRadS[i] * sp.Engine.WotTorqueNm[i]);
+        double rho = sp.Aero.AirDensityKgM3, eta = sp.Drivetrain.Efficiency;
+        double drag = 0.5 * rho * sp.Aero.DragAreaM2 / sp.MassKg;
+        double gearTop = sp.Engine.RevLimitRadS / sp.Drivetrain.OverallRatio(sp.Drivetrain.GearCount) * sp.TyreAt(2).RollingRadiusM;
+        return new CarLimits(grip * Math.Min(fy, ry), grip * Math.Min(fx, rx), 0.92 * eta * power / sp.MassKg, drag,
+            -0.5 * rho * (sp.Aero.LiftAreaFrontM2 + sp.Aero.LiftAreaRearM2) / sp.MassKg, gearTop);
+    }
+}

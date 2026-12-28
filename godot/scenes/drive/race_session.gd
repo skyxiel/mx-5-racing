@@ -1,0 +1,226 @@
+class_name RaceSession
+extends Node
+## A race against other cars on a British circuit (ADR-062): the grid, the start lights, the rivals' cars and sound, the
+## order on screen and the result. The race itself, and who drives how, is sim/Race through RaceGrid.
+
+const RaceGridScript := preload("res://godot/scripts/race/RaceGrid.cs")
+const RESULTS := "user://race_results.json"
+const KEEP := 200                     ## results kept
+const CAR_SETS := {"cup": ["cup_spec"], "road": ["road_stock", "road_fast", "road_track_day"], "seven": ["seven_stock", "seven_track", "seven_cup"]}
+const PAINTS := ["#b3202a", "#1f4fa3", "#e2b714", "#2c7a46", "#e6e7e8", "#d9691e", "#5b2c83", "#1c1d20", "#3fa7c4", "#8b9096", "#7a1f35", "#c9d64a"]
+
+var drive: DriveScene
+var grid: Node
+var rows: Array = []                   ## the last table, best first
+var place := 1
+var over_shown := false
+var auto := false                      ## the computer drives the player's car as well (dev option --race-auto)
+var _setup: Dictionary
+var _rivals: Array = []                ## per grid place: null for the player, else {sim, car, state, sound}
+var _panel: RacePanel
+var _clock := 0.0
+var _lights := -1
+var _finish_wait := 0.0
+var _line: StartLine
+var _green := 0.0
+
+
+func _init(scene: DriveScene) -> void:
+	drive = scene
+	name = "RaceSession"
+
+
+## What was chosen for this race: the player's settings, or a round of a series.
+static func choice() -> Dictionary:
+	if not Game.race_setup.is_empty():
+		return Game.race_setup
+	var c := {}
+	for k: String in GameSettings.DEFAULTS.race:
+		c[k] = Game.settings.get_value("race", k)
+	return c
+
+
+## While loading: racing line, rivals' cars. Needs the player's sim and the circuit's obstacles.
+func build() -> bool:
+	_setup = choice()
+	var seed_ := int(_setup.get("seed", Time.get_ticks_msec()))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	grid = RaceGridScript.new()
+	grid.name = "RaceGrid"
+	add_child(grid)
+	drive._progress(0.78, "Racing line")
+	await get_tree().process_frame
+	if not grid.Prepare(drive._circuit.csv, int(_setup.laps), seed_):
+		return false
+	var count := clampi(int(_setup.rivals), 1, 19) + 1
+	var at: int = {"front": 0, "middle": count / 2}.get(String(_setup.start), count - 1)
+	var names: Array = Array(RaceGridScript.Names())
+	var order: Array = _setup.get("grid", [])        # a series gives [name, talent] per rival, quickest first
+	if order.is_empty():
+		for k in count - 1:
+			order.append([names[k % names.size()], lerpf(1.0, -1.0, float(k) / maxf(count - 2, 1)) * 0.8 + rng.randf_range(-0.2, 0.2)])
+	var r := 0
+	for k in count:
+		if k == at:
+			_rivals.append(null)
+			grid.Add(drive.sim, "You", Game.car_title(Game.garage_selection), "", 0.0)
+			continue
+		drive._progress(0.78 + 0.12 * k / count, "Cars on the grid: %d of %d" % [k + 1, count])
+		await get_tree().process_frame
+		var d: Array = order[r % order.size()]
+		if not _add_rival(String(d[0]), float(d[1]), r, rng):
+			return false
+		r += 1
+	_panel = RacePanel.new()
+	drive.hud._root.add_child(_panel)
+	_line = drive.dressing.start if drive.dressing != null else null
+	return true
+
+
+func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) -> bool:
+	var sel := rival_selection(String(_setup.cars), n)
+	var sim: Node = drive.SimAdapter.new()
+	sim.Substeps = RaceGridScript.RivalSteps()
+	if not sim.Setup():
+		return false
+	add_child(sim)
+	var w := Conditions.row(drive.weather.id if drive.weather != null else "dry")
+	sim.SetWeather(w.wetness, w.air_c, "off")
+	if not sim.UseRoad(drive._circuit.csv):
+		return false
+	var err: String = Game.garage.ApplyTo(sim, sel) if Game.garage_ok else ""
+	if err != "":
+		push_error("Rival's car: " + err)
+		return false
+	var look: Dictionary = Game.garage.Look(sel) if Game.garage_ok else {"road": false, "parts": {}}
+	var parts: Dictionary = look.get("parts", {})
+	sim.SetTyres(String(parts.get("tyre", "")), String(parts.get("tyre_rear", "")))
+	sim.Obstacles = drive.dressing_obstacles
+	look["paint"] = PAINTS[n % PAINTS.size()]
+	var car: Mx5Car = drive.CarScene.instantiate()
+	add_child(car)
+	car.set_look(look)
+	car.configure_from_sim(sim)
+	_lighten(car)
+	var sound := RivalSound.new()
+	car.add_child(sound)
+	grid.Add(sim, who, Game.car_title(sel), String(_setup.level), talent + rng.randf_range(-0.02, 0.02))
+	_rivals.append({"sim": sim, "car": car, "state": VehicleState.new(), "sound": sound})
+	return true
+
+
+## Small parts of a rival are not drawn when far off, and throw no shadow.
+static func _lighten(car: Node) -> void:
+	for m: GeometryInstance3D in car.find_children("*", "GeometryInstance3D", true, false):
+		if m.get_aabb().size.length() < 0.8:
+			m.visibility_range_end = 45.0
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Garage selection of rival n: the player's own build, or a car of the chosen kind.
+static func rival_selection(kind: String, n: int) -> Dictionary:
+	if not Game.garage_ok:
+		return {}
+	if kind == "same" or not (CAR_SETS.has(kind) or kind == "mixed"):
+		return Game.garage_selection.duplicate(true)
+	var ids: Array = CAR_SETS[kind] if kind != "mixed" else (CAR_SETS.cup + CAR_SETS.seven)
+	return Game.garage.Preset(ids[n % ids.size()])
+
+
+## Everyone to the grid, lights on. A restart needs a new race: the drive scene is loaded again for that.
+func start() -> void:
+	var at: Array = grid.PlayerPlace()
+	drive.spawner._place_yaw(at[0], at[1])
+	grid.ToGrid()
+	if auto:
+		grid.DrivePlayer(String(_setup.level))
+	_lights = -1
+	_refresh()
+
+
+## Before the player's car moves: held until the lights go out, and after the flag nothing is held.
+func hold_car(c: VehicleControls) -> void:
+	if not grid.Racing:
+		c.brake = 1.0
+
+
+func step(delta: float) -> void:
+	grid.Step()
+	var on: int = grid.LightsOn
+	if on != _lights:
+		if _line != null:
+			_line.set_lights(on)
+		if on > _lights and on > 0 and drive.sound != null:
+			drive.sound.Beep(660.0, 0.15)
+		if on == 0 and grid.Racing:
+			drive.hud.show_message("GO", 1.2, 110)
+			if drive.sound != null:
+				drive.sound.Beep(1320.0, 0.6)
+		elif on > 0:
+			drive.hud.show_message("●  ".repeat(on).strip_edges(), 1.4, 60)
+		_lights = on
+	if grid.PlayerFinished if grid.Player >= 0 else grid.Over:
+		_finish_wait += delta
+		if _finish_wait > 4.0 and not over_shown and not drive._selftest:
+			_finish()
+
+
+func draw(alpha: float, delta: float) -> void:
+	var here := drive.display_state.position
+	for k in _rivals.size():
+		if _rivals[k] == null:
+			if auto:
+				grid.Draw(k, drive.display_state, alpha)
+				drive.car_visual.apply_state(drive.display_state)
+			continue
+		var r: Dictionary = _rivals[k]
+		grid.Draw(k, r.state, alpha)
+		var car: Mx5Car = r.car
+		car.apply_state(r.state)
+		car.set_brake(grid.BrakeOf(k))
+		(r.sound as RivalSound).update(r.state, here.distance_to((r.state as VehicleState).position))
+	_clock -= delta
+	if _clock <= 0.0:
+		_clock = 0.25
+		_refresh()
+		var dark := drive.day != null and (drive.day.dark > 0.4 or drive.weather.id == "rain")
+		for r: Variant in _rivals:
+			if r != null:
+				(r.car as Mx5Car).set_lamps(dark)
+
+
+func _refresh() -> void:
+	rows = grid.Table()
+	for k in rows.size():
+		if rows[k].player:
+			place = k + 1
+	_panel.show_rows(rows, place, grid.Laps, grid.Racing)
+	var dots := PackedVector2Array()
+	for k in _rivals.size():
+		if _rivals[k] != null:
+			var p: Vector3 = grid.PositionOf(k)
+			dots.append(Vector2(p.x, p.z))
+	drive.hud.minimap.set_rivals(dots)
+
+
+## The flag for the player: cars still out keep the order they have.
+func _finish() -> void:
+	over_shown = true
+	_refresh()
+	var points_row := rows.map(func(r: Dictionary) -> Dictionary: return {"name": r.name, "car": r.car, "player": r.player, "laps": r.laps, "best": r.best, "finish": r.finish, "gap": r.gap, "laps_down": r.laps_down})
+	var result := {"date": Time.get_datetime_string_from_system(), "circuit": drive.circuit, "laps": grid.Laps, "level": String(_setup.level),
+		"place": place, "cars": rows.size(), "touches": grid.PlayerContacts, "setup": Game.setup_name(), "rows": points_row, "series": String(_setup.get("series", ""))}
+	if grid.Player >= 0:
+		save_result(result)
+	Game.open_results(result)
+
+
+static func save_result(result: Dictionary, path := RESULTS) -> void:
+	var d := SaveStore.read(path)
+	var all: Array = d.get("races", [])
+	var short := result.duplicate(true)
+	short.erase("rows")
+	all.append(short)
+	d["races"] = all.slice(maxi(all.size() - KEEP, 0))
+	SaveStore.write(path, d)

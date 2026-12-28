@@ -810,3 +810,11 @@ Optional. `Vehicle.Fuel = null` gives the model without it. Once per tick: dV/dt
 - Weight jacking of the steering axis: KL-030.
 
 Each one becomes a KL entry when the first component touching it is catalogued.
+
+## 9. Racing (ADR-062)
+Code in `sim/Race/`, step 240 Hz. Everything here acts through `DriverInputs` or, for contact, on the state after the tick.
+
+- **Line:** offset n(s) from the centre line, moved point by point so that curvature varies linearly between neighbours (K1999, Coulom 2002), kept a car's width inside the edges.
+- **Plan:** cornering speed from v^2 |k| = mu g_eff p, with g_eff = g cos(grade) + v^2 k_vertical and p the driver's pace; then a backward pass for braking with a_x = 0.88 a_max (1 - (a_y/a_max)^1.6) and a forward pass for engine force less drag. p is ASSUMED per level.
+- **Steering:** aim point ahead on the line (distance grows with speed), curvature to steer angle through wheelbase and understeer, front wheels pointed along the car's motion when it slides.
+- **Contact:** separating-axis test of two rectangles in plan; impulse j = -(1+e) v_n / (1/m_a + 1/m_b + (r_a x n)^2/I_a + (r_b x n)^2/I_b), Coulomb friction along the side, positions parted by the overlap. Momentum is kept (test `ContactKeepsMomentumAndPartsTheCars`).

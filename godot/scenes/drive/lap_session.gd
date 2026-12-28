@@ -127,6 +127,8 @@ func _on_lap_recorded() -> void:
 		lines.append(["Weather: %s (times are kept apart from dry ones)" % Conditions.row(drive.weather.id).title, 15, Ui.DIM])
 	if drive.rally != null:
 		lines.append_array(drive.rally.finish_lines())
+	if drive.race != null:
+		lines = lines.slice(0, 2)
 	drive.hud.show_lap_panel(lines, 6.0 if drive.rally == null else 12.0)
 	Game.toast(what.capitalize() + " saved: %s%s" % [Hud.format_time(lap_time), "" if valid else " (invalid)"])
 	if new_best and _rec_s.size() > 10:
@@ -161,7 +163,7 @@ func _ref_time_at(s: float) -> float:
 
 
 func _update_timing_hud() -> void:
-	if drive.tt == null:
+	if drive.tt == null or drive.race != null:
 		drive.hud.set_timing(NAN, [], drive.timer.best_lap_time, "")
 		return
 	var lapping := drive.tt.armed and drive.timer.lap_number > 0 and _rec_on and (drive.rally == null or drive.rally.timer.running())

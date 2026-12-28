@@ -88,6 +88,12 @@ jobs:
           timeout 900 "$GODOT" --headless --path . -- --selftest --part=uk 2>&1 | tee "$RUNNER_TEMP/uk.log"
           if grep "SCRIPT ERROR" "$RUNNER_TEMP/uk.log"; then echo "::error::Script errors found"; exit 1; fi
           grep -q "SELFTEST PASSED" "$RUNNER_TEMP/uk.log"
+      - name: Race
+        shell: bash
+        run: |
+          timeout 600 "$GODOT" --headless --path . -- --selftest --part=race 2>&1 | tee "$RUNNER_TEMP/race.log"
+          if grep "SCRIPT ERROR" "$RUNNER_TEMP/race.log"; then echo "::error::Script errors found"; exit 1; fi
+          grep -q "SELFTEST PASSED" "$RUNNER_TEMP/race.log"
       - name: Input layer tests
         shell: bash
         run: |

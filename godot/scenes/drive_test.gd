@@ -94,11 +94,13 @@ var _attribution := ""
 var ffb: Node = null                  ## ForceFeedback (Game's) when use_sim_physics
 var ffb_panel: FfbPanel
 var paused := false
+var dressing: CircuitDressing = null   ## start line, signs, stands and pits of a British circuit
 var dressing_obstacles: RefCounted = null   ## what stops the car on a British circuit
 var circuit_buildings: Node3D = null  ## CircuitBuildings of a British circuit
 var vale: Node3D = null               ## ValeWorld when circuit == "vale"
 var tt: TimeTrial = null              ## timed runs on the Vale course or a British circuit
 var course: Dictionary = Courses.TIME_TRIAL   ## the timed course (its id names the saved times)
+var race: RaceSession = null          ## a race against other cars, in mode "race"
 var rally: RallySession = null        ## the rally stage, in mode "rally"
 var roads: ValeRoads = null           ## Vale road centre lines (minimap, teleports, reset)
 var _ready_done := false
@@ -145,11 +147,13 @@ func _setup() -> void:
 			_mode = "time_trial"
 		elif a == "--rally":
 			_mode = "rally"
+		elif a == "--race":
+			_mode = "race"
 	var sketch := UkCircuits.has(circuit)
-	if _selftest or not (CIRCUITS.has(circuit) or sketch):
+	if (_selftest and _mode != "race") or not (CIRCUITS.has(circuit) or sketch):
 		circuit = "mini"
 	if circuit != "vale":
-		_mode = "time_trial" if sketch and not _selftest else "drive"   # laps of a British circuit are always timed
+		_mode = ("race" if _mode == "race" and use_sim_physics else "time_trial") if sketch and (not _selftest or _mode == "race") else "drive"   # laps of a British circuit are always timed
 	_circuit = CIRCUITS[circuit] if CIRCUITS.has(circuit) else UkCircuits.circuit(circuit)
 	if circuit == "vale":
 		course = Courses.for_mode(_mode)
@@ -231,6 +235,14 @@ func _setup() -> void:
 		effects.Sim = sim
 		effects.Wet = float(Conditions.row(weather.id).wetness) if weather != null else 0.0
 		add_child(effects)
+	if _mode == "race":
+		race = RaceSession.new(self)
+		add_child(race)
+		race.auto = "--race-auto" in OS.get_cmdline_user_args()
+		if not await race.build():
+			push_error("The race could not be set up")
+			race.queue_free()
+			race = null
 	await builder.add_scenery()
 	if day != null:
 		day.start($WorldEnvironment as WorldEnvironment, $Sun as DirectionalLight3D)
@@ -266,11 +278,16 @@ func _physics_process(delta: float) -> void:
 		_controls.brake = 1.0
 	if rally != null:
 		rally.hold_car(_controls)
+	if race != null:
+		race.hold_car(_controls)
 	pit.hold(_controls)
 	var shift := 1 if _controls.gear_up else (-1 if _controls.gear_down else 0)
 	previous = current
 	car.on_grass = not _on_asphalt(current.position)   # shown on the HUD only: stage 1 has one grip level
-	sim.StepTick(_controls, shift)
+	if race == null or not race.auto:
+		sim.StepTick(_controls, shift)
+	if race != null:
+		race.step(delta)
 	current = VehicleState.new()
 	sim.FillState(current)
 	if rally != null:
@@ -355,6 +372,8 @@ func _process(delta: float) -> void:
 		car_visual.apply_state(display_state)
 		(car_visual as Mx5Car).set_brake(_controls.brake)   # car model: brake lights
 		hud.apply_state(display_state)
+		if race != null:
+			race.draw(alpha, delta)
 		hud.apply_controls(_controls)
 		hud.apply_tyres(sim.TyreRows())
 		hud.set_fuel(pit.fuel_text())
@@ -426,7 +445,7 @@ func run_command(cmd: StringName) -> void:
 		&"ffb_settings":
 			ffb_panel.toggle()
 		&"garage":
-			if not _selftest:
+			if not _selftest and race == null:
 				Game.open_garage("drive")
 		&"screenshot":
 			Game.screenshot()

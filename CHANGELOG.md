@@ -27,6 +27,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Weather:** dry, damp road or rain. Wet times are kept apart from dry ones
 - **Tyre temperature and pressure:** each tyre has its own working range, shown while driving. Pressures are set in the garage
 - **13 British circuits** with their real layouts, hills, woods, buildings, stands, bridges and gravel traps from open map data. Gravel slows the car
+- **Races against up to 19 computer drivers** on all 13 circuits: standing start with lights, four levels, live order and gaps, and a result table. They drive the same cars with the same physics as you
 - **Pit lanes on all 13 circuits:** stop in a box to refuel or change parts and setup, with a speed limiter
 - **Fuel** burns as you drive and makes the car lighter. The rate is a setting, and can be off
 - **Race day at the circuits:** spectators, more stands, flags, boards, a full paddock, a start gantry with lights, and a numbered grid

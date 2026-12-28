@@ -13,6 +13,9 @@ func reset_to_grid() -> void:
 	if drive.rally != null:
 		drive.rally.start()
 		return
+	if drive.race != null:
+		drive.race.start()
+		return
 	if drive.vale != null:
 		_spawn_vale("carpark")
 		return
@@ -38,7 +41,9 @@ func reset_to_road() -> void:
 
 ## Restart: time trial -> the start box (re-arms); free drive -> the start (Vale car park / circuit grid).
 func restart_lap() -> void:
-	if drive.vale != null and drive._mode == "time_trial":
+	if drive.race != null:
+		Game.restart_session()
+	elif drive.vale != null and drive._mode == "time_trial":
 		_spawn_vale("tt")
 		drive.hud.show_message("Restart: drive through the start box", 2.5)
 	else:
@@ -78,6 +83,8 @@ func _place_yaw(at: Vector3, yaw: float, whole := true) -> void:
 	drive.laps._rec_on = false
 	_move(at, yaw)
 	drive.timer.reset(drive.current.position)
+	if drive.race != null and drive.race.grid.Racing:
+		drive.race.grid.PlayerMoved()
 	drive.pit.placed(whole)
 	drive.timer.write_into(drive.current)
 

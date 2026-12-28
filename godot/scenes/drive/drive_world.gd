@@ -66,6 +66,7 @@ func _dress_circuit(ground: Node3D) -> void:
 	drive._progress(0.55, "Barriers and boards")
 	await get_tree().process_frame
 	var dressing := CircuitDressing.new()
+	drive.dressing = dressing
 	dressing.name = "Dressing"
 	drive.add_child(dressing)
 	dressing.build(drive.track, drive.dressing_obstacles, ground, drive.circuit_buildings, scene)

@@ -66,7 +66,7 @@ public partial class SimVehicleAdapter : Node
         try
         {
             var settings = _vehicle?.Settings ?? SimSettings.LoadDefault(DataPaths.Root);
-            _vehicle = new Vehicle(spec, settings) { Fuel = _tank };
+            _vehicle = new Vehicle(spec, settings, SimInfo.TickRateHz, Substeps) { Fuel = _tank };
             _vehicle.AutoClutch = AutoClutch;
             _table = null; // re-check the surface table against the new tyre
             MakeConditions();
@@ -86,6 +86,9 @@ public partial class SimVehicleAdapter : Node
     }
     // <<< ui-menus
 
+    /// <summary>Inner physics steps per tick. Rivals in a race use fewer (ADR-062). Set before Setup.</summary>
+    public int Substeps { get; set; } = SimInfo.SubstepsPerTick;
+
     /// <summary>Loads CarSpec and settings from the repo (idempotent). Returns false and sets <see cref="LoadError"/> on failure.</summary>
     public bool Setup()
     {
@@ -94,7 +97,7 @@ public partial class SimVehicleAdapter : Node
         {
             string root = DataPaths.Root;
             var settings = SimSettings.LoadDefault(root);
-            _vehicle = new Vehicle(CarSpec.LoadDefault(root), settings);
+            _vehicle = new Vehicle(CarSpec.LoadDefault(root), settings, SimInfo.TickRateHz, Substeps);
             AutoClutch = settings.AutoClutchEnabledDefault;
             _vehicle.AutoClutch = AutoClutch;
             return true;
@@ -589,6 +592,21 @@ public partial class SimVehicleAdapter : Node
 
     /// <summary>Tick-mean steering torque of the last tick (ISO, + = CCW) [N m]: what the FFB receives.</summary>
     public double SteeringTorqueNm => Vehicle.SteeringWheelTorqueTickMeanNm;
+
+    /// <summary>Ground point between the axles and orientation, Godot frame: what <see cref="FillState"/> gives as position and orientation.</summary>
+    public (Vector3 P, Quaternion Q) Pose()
+    {
+        var s = Vehicle.State; var sp = Vehicle.Spec;
+        var r = s.OrientationEB.ToMatrix();
+        return (IsoToGodot(s.PositionE + r * new Vec3((sp.CgToFrontAxleM - sp.CgToRearAxleM) / 2, 0, -sp.CgHeightM)), IsoToGodot(r).GetRotationQuaternion());
+    }
+
+    /// <summary>Half the car's length and width in plan (parameter DB), for contact.</summary>
+    public (double Length, double Width) BodyHalfSize()
+    {
+        var o = ObstacleParams(_bodyDb);
+        return (o.hl, o.hw);
+    }
 
     /// <summary>Writes the display snapshot into a GDScript VehicleState (Godot frame, floats). Lap fields are left alone.</summary>
     public void FillState(GodotObject state)

@@ -2,6 +2,14 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: racing against the computer (ADR-062)
+- `dotnet test` in parts, with six new race tests: all pass except the known T-NUM-9 (KL-020) and T-NUM-11 (KL-022). New: a lone driver laps four circuits without leaving the road and within 12 % of its plan; a race is repeatable to the bit; contact keeps momentum.
+- Self-test parts drive 153, rally 25 and the new race part 14: no failures. The race part runs a two-lap, six-car race at Knockhill through the real game.
+- Whole races outside the game, 12 cars and 2 laps at "hard": Knockhill, Brands Hatch, Donington and Castle Combe finish with 10 to 41 counted touches, hardest 13 m/s.
+- First runs found faults, now fixed: a car right behind another did not brake for it; at Cadwell Park a driver at 0.91 runs up to 1.8 m wide, so that test uses "hard" (0.88) and the rest is in KL-075.
+- Pictures looked at: start, first corners and later laps at Brands Hatch, race menu, result screen (with made-up rows).
+- **Not tested:** racing against a person, how hard the levels feel, sound of the rivals, frame rate on a real graphics card.
+
 ## 2026-12-28: pit lanes, fuel, race-day circuits (ADR-061)
 - `dotnet test` in three parts: **596 of 598 pass**; the two failures are the known T-NUM-9 (KL-020) and T-NUM-11 (KL-022). New: four fuel tests.
 - Self-test parts drive 153, vale 30, rally 25, uk1 123, uk2 111, uk3 109: no failures. New: on all 13 circuits a scripted car drives in, stops in a box, takes fuel and leaves, without touching anything or leaving the tarmac. Input layer: 140 checks, none failed.

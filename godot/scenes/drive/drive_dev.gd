@@ -33,6 +33,8 @@ func apply_args() -> void:
 			spawned = true
 		elif a.begins_with("--tour="):
 			_tour.call_deferred(a.trim_prefix("--tour="))
+		elif a.begins_with("--race-shots=") and drive.race != null:
+			_race_shots.call_deferred(a.trim_prefix("--race-shots="))
 		elif a == "--ffb-panel":
 			drive.ffb_panel.toggle.call_deferred()
 		elif a.begins_with("--shot="):
@@ -85,6 +87,27 @@ func _still_and_quit(path: String) -> void:
 	await get_tree().create_timer(3.0).timeout
 	get_viewport().get_texture().get_image().save_png(path)
 	print("screenshot saved: " + path)
+	get_tree().quit()
+
+
+## Dev: `-- --race --race-auto --race-shots=FOLDER,t1,t2,...`: a race with the computer in every car; saves a picture at
+## each race time [s] ("end" = the result screen) and quits.
+func _race_shots(list: String) -> void:
+	var a := list.split(",")
+	for k in range(1, a.size()):
+		var until := INF if a[k] == "end" else float(a[k]) - 0.5
+		while drive.race.grid.TimeS < until and not drive.race.grid.Over:   # stepped here, not frame by frame: much quicker
+			drive.race.step(1.0 / 240.0)
+		if a[k] == "end":
+			drive.race._finish()
+		for f in 5:
+			var t0 := Time.get_ticks_msec()
+			await get_tree().process_frame
+			print("race shot %s frame %d: %d ms, %d triangles, %d draws" % [a[k], f, Time.get_ticks_msec() - t0,
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/race_%s_%s.png" % [a[0], drive.circuit, a[k]])
+	print("race shots saved")
 	get_tree().quit()
 
 
