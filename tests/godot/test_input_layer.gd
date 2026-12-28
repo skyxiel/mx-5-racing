@@ -23,11 +23,13 @@ func _initialize() -> void:
 	_test_hat_axis()
 	_test_handbrake()
 	_test_presets_and_clashes()
+	_test_pad_layout()
+	_test_pad_choice()
 	# From here on the tree runs, so fake events travel through Input like real ones.
 	await process_frame
 	await _test_wizard_events()
 	await _test_wizard_screen()
-	_true("all 13 test functions ran to the end (no script errors)", _completed == 13)
+	_true("all 15 test functions ran to the end (no script errors)", _completed == 15)
 	print("input layer tests: %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -477,6 +479,101 @@ func _test_handbrake() -> void:
 	var again := ControlsStore.open(s.path)
 	_true("old file: the B button stays on shift up", again.device_binding("gamepad", "handbrake").is_empty() and (again.profile("gamepad").handbrake as Array).size() == 1)
 	SaveStore.remove(s.path)
+	_completed += 1
+
+
+# ------------------------------------------------ pad layout 2 (2026-12-28) --
+
+func _old_pad_store(name: String) -> ControlsStore:
+	var s := _store(name)
+	s.raw.erase("pad_layout")
+	var cmds: Dictionary = s.profile("gamepad").commands
+	for c: String in cmds.keys():
+		if not c.begins_with("menu_") or c.begins_with("menu_tab"):
+			cmds.erase(c)
+	for c: String in ControlsStore.OLD_PAD:
+		s.set_command_binding("gamepad", c, {"type": "joy_button", "device": -1, "index": ControlsStore.OLD_PAD[c]})
+	return s
+
+
+func _pad_index(s: ControlsStore, cmd: String) -> int:
+	return int(s.command_binding("gamepad", cmd).get("index", -1))
+
+
+## A controls file saved with the first pad layout: Start becomes pause, unless the player had made it their own.
+func _test_pad_layout() -> void:
+	var s := _old_pad_store("test_pad_layout")
+	s.set_command_binding("wheel", "pause", _tmx_button(6))
+	s.save()
+	var n := ControlsStore.open(s.path)
+	_true("old pad layout: pause moves to Start", n.upgraded and _pad_index(n, "pause") == 6)
+	_true("old pad layout: the rest follows", _pad_index(n, "headlights") == 12 and _pad_index(n, "look_back") == 2 and n.command_binding("gamepad", "test_pad").is_empty())
+	_true("old pad layout: the wheel is not touched", int(n.command_binding("wheel", "pause").index) == 6)
+	_true("old pad layout: tabs on LB and RB", _pad_index(n, "menu_tab_prev") == 9 and _pad_index(n, "menu_tab_next") == 10)
+	n.save()
+	_true("moved once only", not ControlsStore.open(s.path).upgraded and ControlsConfig.load_file(s.path).problems.is_empty())
+	SaveStore.remove(s.path)
+	s = _old_pad_store("test_pad_own")
+	s.set_command_binding("gamepad", "pause", {"type": "joy_button", "device": -1, "index": 7})
+	s.save()
+	n = ControlsStore.open(s.path)
+	_true("own pad buttons stay", _pad_index(n, "pause") == 7 and _pad_index(n, "test_pad") == 6)
+	_true("free buttons get the new actions, used ones do not", _pad_index(n, "look_back") == 2 and _pad_index(n, "headlights") == 12 and _pad_index(n, "restart_lap") == 14)
+	SaveStore.remove(s.path)
+	s = _old_pad_store("test_pad_start")
+	s.set_device_binding("gamepad", "gear_up", {"type": "joy_button", "device": -1, "index": 6})
+	s.save()
+	n = ControlsStore.open(s.path)
+	_true("Start used for shifting: pause stays where it was", _pad_index(n, "pause") == 12)
+	SaveStore.remove(s.path)
+	_completed += 1
+
+
+## Wheel and pad both plugged in: the pad profile reads the pad, whichever came first.
+func _test_pad_choice() -> void:
+	var raw := RawInputState.new()
+	for d: Array in [[0, TMX], [1, "Xbox Controller"], [2, "Xbox Controller"]]:
+		var j := _pad(d[1])
+		j.id = d[0]
+		raw.joypads.append(j)
+	MenuInput.apply(_store("test_choice"), {0: TMX, 1: "Xbox Controller", 2: "Xbox Controller"})
+	_true("the wheel is passed over", raw.find_joypad(-1, "").id == 1)
+	RawInputState.preferred = 2
+	_true("the pad touched last is used", raw.find_joypad(-1, "").id == 2)
+	RawInputState.preferred = 5
+	_true("one that is gone is not", raw.find_joypad(-1, "").id == 1)
+	RawInputState.preferred = -1
+	RawInputState.wheels = {}
+	# Right stick as a held button.
+	var m := InputMapper.new()
+	m.auto_update = false
+	m.load_config()
+	m.set_profile("gamepad")
+	var one := RawInputState.new()
+	one.joypads.append(_pad("Xbox Controller"))
+	m._snapshot = one
+	m.command_held(&"look_left")
+	one.joypads[0].axes[JOY_AXIS_RIGHT_X] = -0.9
+	_true("right stick to the left looks left", m.command_held(&"look_left") and not m.command_held(&"look_right"))
+	one.joypads[0].axes[JOY_AXIS_LEFT_X] = 0.8
+	one.joypads[0].buttons[JOY_BUTTON_START] = 1
+	_true("Start fires pause", m.commands_from(one) == [&"pause"])
+	_true("LB: name for the screen", PadDevice.label_of({"type": "joy_button", "index": 9}) == "LB" and PadDevice.label_of({"type": "joy_axis", "index": 2, "min": 0.0, "max": -1.0}) == "Right stick left")
+	m.free()
+	# Stick steering: follows at a limited speed, goes back faster, and keeps to the usable range.
+	var p := PadSteering.new()
+	var quarter := p.step(1.0, Vector2.ONE, 1.0, 1.0, 0.1)
+	_near("smoothing: 3 per second", quarter, 0.3)
+	_near("no smoothing: at once", PadSteering.new().step(1.0, Vector2.ONE, 1.0, 0.0, 0.1), 1.0)
+	for k in 200:
+		quarter = p.step(1.0, Vector2(0.5, 0.25), 1.0, 0.5, 0.01)
+	_near("full stick right = the usable range", quarter, 0.25)
+	for k in 200:
+		quarter = p.step(-1.0, Vector2(0.5, 0.25), 1.0, 0.5, 0.01)
+	_near("and to the side of a slide there is more", quarter, -0.5)
+	for k in 200:
+		quarter = p.step(1.0, Vector2(0.5, 0.25), 0.0, 0.5, 0.01)
+	_near("help off: full lock", quarter, 1.0)
 	_completed += 1
 
 

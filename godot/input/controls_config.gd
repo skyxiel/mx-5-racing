@@ -40,6 +40,8 @@ const COMMAND_INFO := [
 	[&"menu_right", "Menu right", Use.MENU],
 	[&"menu_accept", "Menu select", Use.MENU],
 	[&"menu_back", "Menu back", Use.MENU],
+	[&"menu_tab_prev", "Menu previous tab", Use.MENU],
+	[&"menu_tab_next", "Menu next tab", Use.MENU],
 ]
 static var COMMANDS: Array[StringName] = _command_names()
 

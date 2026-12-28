@@ -202,7 +202,7 @@ func _update_timing_hud() -> void:
 		state = drive.rally.state_text()
 	elif drive._mode == "time_trial" or drive.tt.armed:
 		if not drive.tt.armed:
-			state = "Time trial: drive into the yellow start box (%s restart)" % OS.get_keycode_string(Game.settings.key("restart_lap"))
+			state = "Time trial: drive into the yellow start box (%s restart)" % PadDevice.prompt(&"restart_lap")
 		elif drive.timer.lap_number <= 0 or not _rec_on:
 			state = "ARMED: cross the start line" if not drive.tt.always else "Cross the start line to start the clock"
 		else:

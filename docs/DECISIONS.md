@@ -1015,3 +1015,12 @@ Owner's order: "do the rivals fuel, puddles and uneven tyre wear".
 3. **Aquaplaning.** A tyre clears some water (none for slicks, more for rain tyres, less when worn). What is left lifts it with the square of speed, fully at Horne's speed (RR-266, about 91 km/h at 30 psi). Lifted share = less grip and less stiffness alike. Water also drags on the wheel, so one side in a puddle pulls the car that way. Drivers go round a puddle where there is room, else slow to what the bend needs.
 4. **Uneven wear.** Wear is kept for the inner edge, middle and outer edge. Side force and positive camber wear the outer edge, negative camber the inner one, too much pressure the middle, too little both edges. Total wear is as before; grip follows the root mean square, so an uneven tyre is worse. Shown as three bars per tyre, with advice in the pit menu.
 All sizes except Horne's speed are ASSUMED. With wear off and no puddles the cars are bit-identical to before.
+
+## ADR-073 Xbox controller: menus, steering and vibration (2026-12-28)
+Owner's order: the whole game must work with the controller, drive better with it, and vibrate.
+1. **Menus.** `PadMenus` does what all screens share: LB / RB tabs, repeat while held, right-stick scrolling, an on-screen keyboard, never losing the focus, and a strip with the buttons. `tests/godot/test_pad_menus.gd` walks every screen with the D-pad and fails if a control cannot be reached; it is part of the checks.
+2. **Pad layout 2.** Pause moves from D-pad down to Start. Saved controls move over once, only if the player had not changed the pad's game buttons, and never take a button in use (`pad_layout` in the file).
+3. **Automatic profile** follows the controller touched last, only at a standstill or paused. While the pad drives, the wheel gets no force: nobody is holding it. The pad profile no longer reads a wheel that happens to be the first device.
+4. **Steering.** Full stick asks for the road-wheel angle the corner needs at the tyres' grip plus 1.25 times the slip angle of peak grip (from the car's own tyre data), and opens up on the side the front axle slides to. It limits, it never steers. From 30 m/s in the Cup car, full stick now moves the car 17 m sideways in 2 s; full lock 14 m. Pad only: wheel and keyboard are unchanged.
+5. **Vibration** is read from the physics and never written to it. Never sent to a wheel. Every command ends after 0.15 s by itself.
+The factor 1.25, the stick rates and the vibration amounts are comfort values (ASSUMED), not car data.

@@ -37,6 +37,8 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Rivals use fuel** and stop for it when they need to
 - **Tyres wear unevenly** with camber, cornering and pressure; three bars per tyre show it, and the pit menu says what to change
 - **The computer's fastest lap in your own car,** as a ghost, a time to beat and a coloured braking line on the road
+- **Xbox controller:** every menu works with it alone, with tabs on LB / RB, an on-screen keyboard and button help. Pause is now the Menu button
+- **Better driving with a controller:** full stick gives the steering the tyres can use at that speed, and the controller vibrates with the tyres, bumps and hits
 - **Slipstream, track limits and penalties** in races, and spray from the other cars
 - **Tyre wear,** with new tyres in the pits and a setting for how fast
 - **Drift mode** on Vale's round pad and all 13 circuits: points for angle, speed and long drifts, best runs saved, and a second drift car

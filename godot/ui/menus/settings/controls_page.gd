@@ -18,7 +18,7 @@ func page_title() -> String:
 func build() -> void:
 	store = ControlsStore.open()
 	var names := store.profile_names()
-	var items: Array = [["auto", "Automatic (wheel when connected, else pad)"]]
+	var items: Array = [["auto", "Automatic (the wheel or pad you touched last)"]]
 	for n: String in names:
 		items.append([n, n.capitalize()])
 	var wr := Ui.hbox(Ui.card(body), Ui.SPACE_L)
@@ -33,10 +33,16 @@ func build() -> void:
 			_edit_option.select(names.find(edit_profile))
 			rebuild())
 	var cur := String(Game.settings.get_value("controls", "profile"))
-	edit_profile = cur if names.has(cur) else ("wheel" if MenuInput.connected_wheel(store) != "" and names.has("wheel") else ("gamepad" if names.has("gamepad") else names[0]))
+	edit_profile = cur if names.has(cur) else ("wheel" if MenuInput.connected_wheel(store) != "" and names.has("wheel") and not PadDevice.pad_last() else ("gamepad" if names.has("gamepad") else names[0]))
 	_edit_option = Ui.option_row(body, "Edit bindings of", Array(names).map(func(n: String) -> Array: return [n, n.capitalize()]), edit_profile, func(id: Variant) -> void:
 		edit_profile = String(id)
 		rebuild())
+	Ui.section(body, "Driving with a pad")
+	for r: Array in [["pad_help", "Steering help at speed"], ["pad_smooth", "Steering smoothing"], ["vibration", "Vibration"]]:
+		Ui.slider_row(body, r[1], 0.0, 100.0, 5.0, 100.0 * float(Game.settings.get_value("controls", r[0])), "%.0f %%", func(v: float) -> void:
+			Game.settings.set_value("controls", r[0], v / 100.0))
+	Ui.button(body, "Test vibration", func() -> void: PadRumble.buzz(float(Game.settings.get_value("controls", "vibration"))), 200).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	Ui.para(body, "Steering help keeps full stick at the most the front tyres can use, so the car does not run wide at speed. It never steers for you. 0 % = full stick is always full lock.")
 	Ui.section(body, "Test")
 	test = ControlsTest.new(self, wheel_info)
 	body.add_child(test)

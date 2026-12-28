@@ -416,3 +416,8 @@ Its line on the road does not change, only its speeds, so a person can be faster
 - A floating tyre feels no push from the water on the car's body, only on the wheel, so deep water slows the car too little.
 - Wear across the tread uses the set camber; body roll and camber change with steering are left out. Temperature is still one value across the tread, and camber does not change grip.
 - Rivals do not save fuel, and plan their laps without its weight. The computer's fastest lap carries no fuel use.
+
+### KL-080 Xbox controller (ADR-073): OPEN
+- Checked with sent button events and the physics, not with a real controller in the hand: the feel of the steering and the vibration strengths need the owner's opinion.
+- The British circuits have no kerbs in their road data, so kerbs vibrate on Vale only.
+- The triggers have no vibration of their own (Xbox impulse triggers): Godot has no call for them.

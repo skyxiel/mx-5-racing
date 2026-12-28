@@ -265,6 +265,64 @@ func _check_commands() -> void:
 	_check(drive.rig.active_index == (cam0 + 1) % drive.rig.cameras.size(), "camera_next command cycles camera")
 
 
+## Pad: full stick at speed turns the car more than full lock does, parking still has full lock, and the vibration
+## says something when the tyres do. On a flat plane, stepped here.
+func _check_pad() -> void:
+	var sideways := {}
+	for help: float in [0.0, 1.0]:
+		var s2: Node = drive.SimAdapter.new()
+		s2.Setup()
+		s2.ResetCar(Vector3.ZERO, 0.0)
+		var c := VehicleControls.new()
+		var st := VehicleState.new()
+		var p := PadSteering.new()
+		s2.FillState(st)
+		var ahead := -Basis(st.orientation).z
+		var from := st.position
+		if help > 0.0:
+			_check(s2.PadSteerRange() == Vector2.ONE, "pad: full lock at a standstill")
+			_check(p.step(0.0, Vector2(0.2, 0.2), 1.0, 0.5, 1.0) == 0.0, "pad: a centred stick is straight ahead")
+		while st.speed < 30.0 and st.sim_time < 30.0:
+			c.throttle = 1.0
+			s2.StepTick(c, 1 if st.engine_rpm > 6500.0 else 0)
+			s2.FillState(st)
+		c.throttle = 0.3
+		for k in 240:
+			s2.StepTick(c, 0)
+		s2.PadRumble(1.0 / 60.0)
+		var calm := Vector2.ZERO
+		for k in 60:
+			for n in 4:
+				s2.StepTick(c, 0)
+			calm = calm.max(s2.PadRumble(1.0 / 60.0))
+		s2.FillState(st)
+		from = st.position
+		var felt := Vector2.ZERO
+		for k in 480:
+			c.steering = p.step(1.0, s2.PadSteerRange(), help, 0.5, 1.0 / 240.0)
+			s2.StepTick(c, 0)
+			if k % 4 == 3:
+				felt = felt.max(s2.PadRumble(1.0 / 60.0))
+		s2.FillState(st)
+		sideways[help] = (st.position - from).dot(ahead.cross(Vector3.UP))
+		if help > 0.0:
+			_check(calm.x < 0.1 and calm.y < 0.1, "pad: no vibration on a straight, smooth road (%.2f, %.2f)" % [calm.x, calm.y])
+			_check(felt.y > 0.1, "pad: the front tyres at their limit can be felt (%.2f)" % felt.y)
+			var brake := Vector2.ZERO
+			c.steering = 0.0
+			c.throttle = 0.0
+			for k in 240:
+				s2.StepTick(c, 0)
+			c.brake = 1.0
+			for k in 120:
+				s2.StepTick(c, 0)
+				if k % 4 == 3:
+					brake = brake.max(s2.PadRumble(1.0 / 60.0))
+			_check(brake.y > 0.3 and brake.x < 0.9, "pad: hard braking can be felt (%.2f, %.2f)" % [brake.x, brake.y])
+		s2.free()
+	_check(sideways[1.0] > 1.1 * sideways[0.0], "pad: full stick at 30 m/s moves the car %.1f m sideways in 2 s, full lock %.1f m" % [sideways[1.0], sideways[0.0]])
+
+
 ## Pause stops the sim and fades FFB; wheel lock mapping is 1:1 in angle.
 func _check_pause_and_lock() -> void:
 	var t0 := drive.current.sim_time
