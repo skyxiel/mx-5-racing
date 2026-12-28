@@ -87,6 +87,9 @@ func _build_racing() -> void:
 		for k in range(6, 40, 4):
 			ahead = maxf(ahead, absf(curv[(i + k) % n]))
 		shade[i] = tone + (0.07 if ahead > 1.0 / 90.0 and absf(curv[i]) < 1.0 / 200.0 else 0.0)
+	if String(track.meta.get("surface_look", "")) == "concrete":
+		_build_concrete()
+		return
 	const COLS := 10
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -131,6 +134,70 @@ func _build_racing() -> void:
 	kerb_span = Vector2(-1.1, 0.0)
 	for name_: String in ["LeftLine", "RightLine"]:
 		(get_node(name_) as MeshInstance3D).material_override = _road_material()
+
+
+## Brooklands: bare concrete laid in bays, darker where cars run, with tar in the joints, and the dotted line down the middle that
+## drivers had to pass on the outside of. No kerbs, no edge lines. The bankings are lit by their own slope.
+func _build_concrete() -> void:
+	const COLS := 16
+	const BAY := 6                                   # samples: about 12 m
+	var n := track.size()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1907
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var base := 0
+	for bay in ceili(float(n) / BAY):                # bays do not share points, so each keeps its own shade
+		for lane in 4:
+			var tone := Color(0.63, 0.61, 0.56).darkened(rng.randf_range(0.0, 0.11))
+			var first := bay * BAY
+			var last := mini(first + BAY, n)
+			for row in range(first, last + 1):
+				var i := row % n
+				for k in COLS / 4 + 1:
+					var f := 2.0 * (lane * COLS / 4 + k) / COLS - 1.0
+					var off := f * track.half_width_left[i]
+					var worn := 0.10 * exp(-pow((f + 0.25) / 0.45, 2.0))
+					st.set_color(tone.darkened(worn))
+					st.set_normal(_up(i, off))
+					st.set_uv(Vector2(off, (row + 0.5) / n))
+					st.add_vertex(_edge(i, off, ROAD_Y))
+			var wide := COLS / 4 + 1
+			for r in last - first:
+				for k in COLS / 4:
+					var a := base + r * wide + k
+					for v: int in [a, a + 1, a + wide + 1, a, a + wide + 1, a + wide]:
+						st.add_index(v)
+			base += (last - first + 1) * wide
+	_surface("Road", st.commit())
+	var dots := SurfaceTool.new()
+	dots.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in range(0, n, 4):
+		var j := (i + 1) % n
+		for v: Array in [[i, -0.12], [i, 0.12], [j, 0.12], [i, -0.12], [j, 0.12], [j, -0.12]]:
+			dots.set_color(Color(0.10, 0.10, 0.11))
+			dots.set_normal(_up(v[0], v[1]))
+			dots.add_vertex(_edge(v[0], v[1], ROAD_Y + 0.012))
+	for i in range(0, n, BAY):                       # tar in the joints across the track
+		var along := track.tangents[i] * 0.06
+		for k in COLS:
+			var from := (2.0 * k / COLS - 1.0) * track.half_width_left[i]
+			var to := (2.0 * (k + 1) / COLS - 1.0) * track.half_width_left[i]
+			var a := _edge(i, from, ROAD_Y + 0.008)
+			var b := _edge(i, to, ROAD_Y + 0.008)
+			for v: Array in [[a - along, from], [b - along, to], [b + along, to], [a - along, from], [b + along, to], [a + along, from]]:
+				dots.set_color(Color(0.36, 0.35, 0.33))
+				dots.set_normal(_up(i, v[1]))
+				dots.add_vertex(v[0])
+	_surface("FiftyFootLine", dots.commit())
+	kerb_left.resize(n)
+	kerb_right.resize(n)
+
+
+## The way the road's surface faces.
+func _up(i: int, lateral: float) -> Vector3:
+	var across := track.at(i, lateral + 0.5) - track.at(i, lateral - 0.5)
+	return track.tangents[i].cross(-across).normalized() if track.tangents[i].cross(-across).y > 0.0 else track.tangents[i].cross(across).normalized()
 
 
 static func _flags(mask: Array[bool]) -> PackedByteArray:
@@ -256,7 +323,7 @@ func _add_strip(node_name: String, offsets: Array[Vector2], y: float, colour: Ca
 
 
 func _edge(i: int, lateral: float, y: float) -> Vector3:
-	var p := track.points[i] + track.left_normal(i) * lateral
+	var p := track.at(i, lateral)
 	p.y += y
 	return p
 

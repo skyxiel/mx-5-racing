@@ -1,5 +1,5 @@
 class_name UkCircuits
-## The British circuits, made by tools/track/build_uk_circuits.py. The list is a data file, so a new
+## The British circuits, made by tools/track/build_uk_circuits.py and build_brooklands.py. The list is a data file, so a new
 ## circuit needs no code. A circuit's id is "uk_" and its name in the list.
 
 const LIST := "res://track/geometry/uk_circuits.json"
@@ -44,6 +44,6 @@ static func card(id: String) -> Dictionary:
 	for r: Dictionary in rows():
 		if "uk_" + String(r.id) == id:
 			return {"id": id, "title": String(r.title), "tt": false,
-				"desc": "%s, %.2f km, %d m between the lowest and highest point. Woods, buildings and gravel traps are where the map has them." % [
+				"desc": String(r.get("about", "")) if r.has("about") else "%s, %.2f km, %d m between the lowest and highest point. Woods, buildings and gravel traps are where the map has them." % [
 					r.layout, float(r.length_m) / 1000.0, roundi(float(r.height_range_m))]}
 	return {}

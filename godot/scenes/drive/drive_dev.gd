@@ -25,6 +25,8 @@ func apply_args() -> void:
 			_print_perf.call_deferred()
 		elif a.begins_with("--shot-still="):
 			_still_and_quit.call_deferred(a.trim_prefix("--shot-still="))
+		elif a.begins_with("--views="):
+			_views.call_deferred(a.trim_prefix("--views="))
 		elif a.begins_with("--topcam="):
 			_top_camera(a.trim_prefix("--topcam="))
 		elif a.begins_with("--spawn-s="):
@@ -220,6 +222,30 @@ func _tour_stop(folder: String) -> void:
 	await get_tree().create_timer(2.0).timeout
 	Input.action_release(&"throttle")
 	print("PITSTOP held at %.2f m/s, fuel now %.1f L, away at %.1f m/s, menu closed %s" % [held, drive.sim.FuelL, drive.current.speed, Game._stack.is_empty()])
+
+
+## Dev: `-- --views=FOLDER;name,s,left,up,s_look,left_look,up_look;...` saves pictures from places beside a circuit and quits.
+## s = metres along the lap, left = metres left of the centre line, up = metres above the road's surface there.
+func _views(list: String) -> void:
+	var parts := list.split(";")
+	var cam := Camera3D.new()
+	cam.far = 6000.0
+	cam.fov = 60.0
+	drive.add_child(cam)
+	drive.hud.visible = false
+	await get_tree().create_timer(1.5).timeout          # the loading screen fades away first
+	for k in range(1, parts.size()):
+		var v := parts[k].split(",")
+		var p: Array[Vector3] = []
+		for q: int in [1, 4]:
+			p.append(drive.track.at(drive._index_at_s(fposmod(float(v[q]), drive.track.length)), float(v[q + 1])) + Vector3.UP * float(v[q + 2]))
+		cam.look_at_from_position(p[0], p[1])
+		cam.make_current()
+		for f in 4:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(parts[0].path_join(v[0] + ".png"))
+	get_tree().quit()
 
 
 ## Dev: `-- --topcam=x,y,height,look_x,look_y` (ISO metres) adds a fixed camera for overview screenshots.

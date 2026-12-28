@@ -17,6 +17,7 @@ var tangents: PackedVector3Array = []      ## unit direction of travel
 var s_values: PackedFloat64Array = []      ## distance along track [m]
 var half_width_left: PackedFloat32Array = []
 var half_width_right: PackedFloat32Array = []
+var bowl: PackedFloat32Array = []          ## [m] curved banking: how far the high edge rises, + = left; empty = none (RoadSurface.cs)
 var sector_starts: PackedFloat64Array = [] ## [m], first is 0 = start/finish
 var problems := PackedStringArray()
 var closed := true                         ## false: a point-to-point stage
@@ -60,6 +61,8 @@ static func load_files(csv_path: String, json_path: String) -> TrackGeometry:
 		t.points.append(iso_to_godot(Vector3(float(row[col["x_m"]]), float(row[col["y_m"]]), float(row[col["z_m"]]))))
 		t.half_width_left.append(float(row[col["width_left_m"]]))
 		t.half_width_right.append(float(row[col["width_right_m"]]))
+		if col.has("bowl_m"):
+			t.bowl.append(float(row[col["bowl_m"]]))
 	var n := t.points.size()
 	if n < 3:
 		t.problems.append("too few samples")
@@ -85,6 +88,22 @@ func size() -> int:
 ## Unit vector pointing to the driver's left at sample i (Godot frame).
 func left_normal(i: int) -> Vector3:
 	return Vector3.UP.cross(tangents[i]).normalized()
+
+
+## Height of the road's surface against the centre line, `lateral` metres left of it. The same curve as RoadSurface.BowlAt.
+func rise(i: int, lateral: float) -> float:
+	if bowl.is_empty() or bowl[i] == 0.0:
+		return 0.0
+	var high := signf(bowl[i])
+	var low := half_width_right[i] if high > 0.0 else half_width_left[i]
+	var w := half_width_left[i] + half_width_right[i]
+	var u := (low + high * lateral) / w
+	return absf(bowl[i]) * ((0.0 if u <= 0.0 else (u * u if u <= 1.0 else 2.0 * u - 1.0)) - low * low / (w * w))
+
+
+## A point of the road's surface, `lateral` metres left of the centre line.
+func at(i: int, lateral: float) -> Vector3:
+	return points[i] + left_normal(i) * lateral + Vector3.UP * rise(i, lateral)
 
 
 ## Nearest centreline sample to `p`. Searches +/- `window` samples around
@@ -150,10 +169,10 @@ func mesh_height_at(p: Vector3, i: int) -> float:
 	for k in range(-2, 2):
 		var a0 := posmod(i + k, n)
 		var a1 := (a0 + 1) % n
-		var a := points[a0] + left_normal(a0) * -half_width_right[a0]
-		var b := points[a0] + left_normal(a0) * half_width_left[a0]
-		var c := points[a1] + left_normal(a1) * -half_width_right[a1]
-		var d := points[a1] + left_normal(a1) * half_width_left[a1]
+		var a := at(a0, -half_width_right[a0])
+		var b := at(a0, half_width_left[a0])
+		var c := at(a1, -half_width_right[a1])
+		var d := at(a1, half_width_left[a1])
 		for tri in [[a, b, d], [a, d, c]]:
 			var y := _tri_height(p, tri[0], tri[1], tri[2])
 			if not is_nan(y):

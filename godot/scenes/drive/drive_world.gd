@@ -70,6 +70,10 @@ func _dress_circuit(ground: Node3D) -> void:
 	dressing.name = "Dressing"
 	drive.add_child(dressing)
 	dressing.build(drive.track, drive.dressing_obstacles, ground, drive.circuit_buildings, scene)
+	if drive.track.meta.has("finishing_straight"):
+		var extra := BrooklandsWorks.new()
+		drive.add_child(extra)
+		extra.build(drive.track, ground)
 	if not drive._selftest and bool(Game.settings.get_value("graphics", "scenery")):
 		drive._progress(0.65, "Trees and hedges")
 		await get_tree().process_frame
@@ -121,5 +125,6 @@ func replay_mounts() -> PackedVector3Array:
 	var out := PackedVector3Array()
 	var step := maxi(1, int(70.0 / (track.length / track.size())))
 	for i in range(0, track.size(), step):
-		out.append(track.points[i] - track.left_normal(i) * (track.half_width_right[i] + 14.0) + Vector3.UP * 3.0)
+		var side := 1.0 if not track.bowl.is_empty() and track.bowl[i] < 0.0 else -1.0      # from inside a banking, not from behind it
+		out.append(track.at(i, side * (track.half_width_right[i] + 14.0)) + Vector3.UP * 3.0)
 	return out

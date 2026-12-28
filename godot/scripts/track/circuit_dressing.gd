@@ -42,8 +42,8 @@ func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, b
 		if b.k == "stand":
 			_stands.append(Vector3(-float(b.r[1]), 0, -float(b.r[0])))
 	var look: Material = ground.TerrainMaterial if ground != null else null
-	_verge(1.0, look)
-	_verge(-1.0, look)
+	_verge(1.0, look, ground)
+	_verge(-1.0, look, ground)
 	_barrier(1.0, obstacles)
 	_barrier(-1.0, obstacles)
 	_catch_fence(1.0)
@@ -90,7 +90,7 @@ static func curvature(t: TrackGeometry) -> PackedFloat32Array:
 
 func _point(i: int, sign_: float, off: float) -> Vector3:
 	var half := _track.half_width_left[i] if sign_ > 0.0 else _track.half_width_right[i]
-	return _track.points[i] + _track.left_normal(i) * sign_ * (half + off)
+	return _track.at(i, sign_ * (half + off))
 
 
 ## Metres from the road edge to the barrier or the end of the verge at sample i; 0 = none.
@@ -101,7 +101,7 @@ func _offset(i: int, sign_: float, what: String) -> float:
 
 ## Ground from the road edge to just behind the barrier, at the height the physics uses there (level with the road edge),
 ## then down into the land, which is coarser and lies lower.
-func _verge(sign_: float, look: Material) -> void:
+func _verge(sign_: float, look: Material, ground: Node3D = null) -> void:
 	var n := _track.size()
 	var rows: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array(), PackedVector3Array()]
 	for i in n:
@@ -110,7 +110,7 @@ func _verge(sign_: float, look: Material) -> void:
 		var out := _track.left_normal(i) * sign_
 		rows[0].append(_point(i, sign_, -0.3))
 		rows[1].append(p)
-		rows[2].append(p + out * 1.2 + Vector3.DOWN * 0.9)
+		rows[2].append(p + out * 1.2 + Vector3.DOWN * 0.9 if ground == null or not _banked(i, sign_) else _foot(p, out, ground))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in n:
@@ -127,6 +127,19 @@ func _verge(sign_: float, look: Material) -> void:
 	mi.mesh = st.commit()
 	mi.material_override = look if look != null else _paint(GRASS, 1.0)
 	add_child(mi)
+
+
+## The high side of a curved banking.
+func _banked(i: int, sign_: float) -> bool:
+	return not _track.bowl.is_empty() and _track.bowl[i] * sign_ > 0.05
+
+
+## Where the earth behind a banking, sloping at 1 in 1.4, meets the land.
+static func _foot(p: Vector3, out: Vector3, ground: Node3D) -> Vector3:
+	var d := 1.2
+	while d < 30.0 and p.y - 0.7 * d > float(ground.FieldHeightAt(p + out * d)):
+		d += 0.8
+	return p + out * d + Vector3.DOWN * (0.7 * d + 0.5)
 
 
 ## Steel barrier: two ribs on posts, solid for the car.

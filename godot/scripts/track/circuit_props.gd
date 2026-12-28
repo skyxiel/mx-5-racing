@@ -14,7 +14,7 @@ const FIRMS := [["VALE OILS", Color(0.05, 0.20, 0.42), WHITE], ["NORTHGATE TYRES
 const FLAG_OF := {"Knockhill": "scotland", "Anglesey": "wales"}
 const THEMES := {
 	"Silverstone": ["planes"], "Brands Hatch": [], "Donington Park": ["bales"], "Oulton Park": ["sheep"], "Cadwell Park": ["sheep", "bales"], "Snetterton": ["planes", "bales"],
-	"Thruxton": ["planes"], "Knockhill": ["sheep"], "Croft": ["bales", "planes"], "Anglesey": ["sheep", "turbine"], "Castle Combe": ["bales"], "Goodwood": ["planes", "bales"], "Dunsfold": ["airliner"],
+	"Thruxton": ["planes"], "Knockhill": ["sheep"], "Croft": ["bales", "planes"], "Anglesey": ["sheep", "turbine"], "Castle Combe": ["bales"], "Goodwood": ["planes", "bales"], "Dunsfold": ["airliner"], "Brooklands": ["planes"],
 }
 
 var spectators := 0

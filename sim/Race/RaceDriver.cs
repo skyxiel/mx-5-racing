@@ -385,7 +385,7 @@ public sealed class RaceDriver
         if (v > 6)
         {
             // Understeer at speed: more lock until the car turns as fast as the path asks. A sliding tail is caught.
-            double want = Math.Clamp(bend * v, -Pace * _limits.MuLat * 9.81 / v * 1.15, Pace * _limits.MuLat * 9.81 / v * 1.15), err = want - yaw;
+            double turnMost = (Pace * _limits.MuLat * 9.81 * 1.15 + Math.Max(Line.BankPull(Index, Off, bend), 0)) / v, want = Math.Clamp(bend * v, -turnMost, turnMost), err = want - yaw;
             steer += 0.10 * err + 0.004 * Math.Clamp((err - _prevErr) / dt, -8, 8);
             _prevErr = err;
             double rear = Math.Atan2(vy - yaw * sp.CgToRearAxleM, v), limit = sp.TyreAt(2).SlipAngleAtPeakRad;
@@ -410,10 +410,10 @@ public sealed class RaceDriver
             int i = Line.Mod(Index + k * h);
             var c = P(i + h);
             double ux = b.Item1 - a.Item1, uy = b.Item2 - a.Item2, wx = c.Item1 - b.Item1, wy = c.Item2 - b.Item2;
-            double turn = Math.Abs(Math.Atan2(ux * wy - uy * wx, ux * wx + uy * wy)), bend = turn / (0.5 * (Math.Sqrt(ux * ux + uy * uy) + Math.Sqrt(wx * wx + wy * wy)));
-            if (bend > 1.0 / 500)
+            double turn = Math.Atan2(ux * wy - uy * wx, ux * wx + uy * wy), bend = turn / (0.5 * (Math.Sqrt(ux * ux + uy * uy) + Math.Sqrt(wx * wx + wy * wy)));
+            if (Math.Abs(bend) > 1.0 / 500)
             {
-                double c1 = Line.CornerSpeed(i, bend, _limits, Pace);
+                double c1 = Line.CornerSpeed(i, bend, _limits, Pace, Line.Clamp(i, Line.Offset[i] + Lane));
                 best = Math.Min(best, c1 * c1 + 2 * brake * k * h * Line.StepM);
             }
             (a, b) = (b, c);
@@ -437,7 +437,7 @@ public sealed class RaceDriver
         if (miss > 1.2) target *= 1 - Math.Min(0.06 * (miss - 1.2), 0.25);
         target = Math.Min(target, cap);
         double e = target - v;
-        double vy = Math.Abs(s.AngularVelocityB.Z * v) / (_limits.MuLat * 9.81);      // share of the grip the corner uses
+        double vy = Math.Abs(Math.Abs(s.AngularVelocityB.Z * v) - Line.BankPull(Index, Off, s.AngularVelocityB.Z)) / (_limits.MuLat * 9.81);      // share of the grip the corner uses
         double free = Math.Sqrt(Math.Max(1 - Math.Min(vy * vy, 1), 0));
         if (e > -0.4)
         {
