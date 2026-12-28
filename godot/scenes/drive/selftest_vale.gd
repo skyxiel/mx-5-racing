@@ -70,6 +70,7 @@ func _selftest_vale(with_rally: bool) -> void:
 	_check(obs.Count > 1000, "Vale obstacles: garage, sheds, trunks and hedges in the contact field (%d shapes)" % obs.Count)
 	sc.queue_free()
 	_selftest_obstacles(s2, w)
+	_selftest_every_car_hits_walls(w)
 	_selftest_surfaces(s2)
 	if with_rally:
 		_selftest_rally(s2, w)
@@ -169,6 +170,27 @@ func _selftest_obstacles(s2: Node, w: Node) -> void:
 			"obstacle contact (%s): impact %.1f m/s, car front reached %.2f m (face at %.2f), end speed %.2f m/s, %d contact ticks" % [
 				case[0], s2.ObstacleMaxImpactMs, reach, face, st.speed, s2.ObstacleContactTicks])
 	s2.Obstacles = null
+
+
+## Every ready-made car stops at a wall, whatever its database leaves out (KL-096).
+func _selftest_every_car_hits_walls(w: Node) -> void:
+	var s2: Node = drive.SimAdapter.new()
+	s2.Setup()
+	s2.UseHeightfield(w.GroundJson)
+	var sp: Array = w.SpawnGarage()
+	var yaw: float = sp[1]
+	var to := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var c := VehicleControls.new()
+	for id: String in ["cup_spec", "road_stock", "drift_starter", "rally_road", "rally_car_turbo", "seven_stock"]:
+		var err := String(Game.garage.ApplyTo(s2, Game.garage.Preset(id)))
+		var field := drive.ObstacleFieldScript.new()
+		field.AddBox(sp[0] + to * 4.0, yaw + PI / 2.0, 6.0, 0.5)      # its near side is 3.5 m away
+		s2.Obstacles = field
+		s2.ResetCar(sp[0] + to * 2.0, yaw)                              # any of them reaches at least 1.7 m forward: 0.2 m into it
+		for k in 24:
+			s2.StepTick(c, 0)
+		_check(err == "" and s2.ObstacleContactTicks > 0, "contact: %s hits a wall %s" % [id, err])
+	s2.free()
 
 
 func _selftest_surfaces(s2: Node) -> void:
