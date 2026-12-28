@@ -26,6 +26,15 @@ public partial class SimVehicleAdapter : Node
 
     private Vehicle? _vehicle;
     private readonly double[] _spinAngle = new double[4];
+    private readonly double[] _travel = new double[4];
+
+    /// <summary>GDScript property names, made once: a plain string would make a new StringName on every tick.</summary>
+    private static class Names
+    {
+        public static readonly StringName Steering = "steering", Throttle = "throttle", Brake = "brake", Clutch = "clutch", Handbrake = "handbrake",
+            Position = "position", Orientation = "orientation", Velocity = "velocity", Speed = "speed", EngineRpm = "engine_rpm", Gear = "gear",
+            WheelSpinAngle = "wheel_spin_angle", SuspensionTravel = "suspension_travel", SteeringAngle = "steering_angle", SimTime = "sim_time";
+    }
 
     public Vehicle Vehicle => _vehicle ?? throw new InvalidOperationException("SimVehicleAdapter.Setup() not called");
     public int TickRateHz => SimInfo.TickRateHz;
@@ -275,6 +284,8 @@ public partial class SimVehicleAdapter : Node
             layer.Table = WetSteps[k] ??= Mx5.Sim.Surface.SurfaceTable.LoadDefault(DataPaths.Root).Wet(k / 20.0, ConditionData.WetGravelMu);
     }
 
+    public double WetnessNow() => _vehicle?.Conditions?.Wetness ?? 0;
+
     double _wearRate;
     /// <summary>0 = tyres do not wear, 1 = real, more = faster.</summary>
     public void SetWearRate(double rate)
@@ -498,11 +509,14 @@ public partial class SimVehicleAdapter : Node
     public bool HasHandbrake => Vehicle.Spec.HandbrakeTorqueMaxNm > 0;
 
     /// <summary>One 240 Hz tick. <paramref name="controls"/> is a GDScript VehicleControls; <paramref name="shift"/> +1 up, −1 down, 0 none.</summary>
+    /// <remarks>Lets go of the script object at the end (not the object itself, which the script still owns). Left to the garbage
+    /// collector, thousands pile up, because driving makes no garbage (ADR-066), and the game can crash when it closes.</remarks>
     public void StepTick(GodotObject controls, int shift)
     {
+        using var _ = controls;
         var v = Vehicle;
         v.AutoClutch = AutoClutch;
-        double sIn = (double)controls.Get("steering");
+        double sIn = (double)controls.Get(Names.Steering);
         double lockRad = v.Spec.SteeringWheelLockRad;
         double rotation = Ffb?.WheelRotationDeg ?? WheelRotationDeg;
         double rimRight = WheelMapping ? sIn * rotation / 2 * Math.PI / 180 : sIn * lockRad;
@@ -511,11 +525,11 @@ public partial class SimVehicleAdapter : Node
         var u = new DriverInputs
         {
             SteerCmd = steerCmd,
-            Throttle = (double)controls.Get("throttle"),
-            Brake = (double)controls.Get("brake"),
-            Clutch = (double)controls.Get("clutch"),
+            Throttle = (double)controls.Get(Names.Throttle),
+            Brake = (double)controls.Get(Names.Brake),
+            Clutch = (double)controls.Get(Names.Clutch),
             // Handbrake lever [0, 1] (PHYSICS_MODEL §7.13). A car without a handbrake ignores it in the sim.
-            Handbrake = controls.Get("handbrake") is { VariantType: Variant.Type.Float or Variant.Type.Int } hb ? Math.Clamp((double)hb, 0, 1) : 0,
+            Handbrake = controls.Get(Names.Handbrake) is { VariantType: Variant.Type.Float or Variant.Type.Int } hb ? Math.Clamp((double)hb, 0, 1) : 0,
             GearUp = shift > 0,
             GearDown = shift < 0,
         };
@@ -635,7 +649,16 @@ public partial class SimVehicleAdapter : Node
     }
 
     /// <summary>Writes the display snapshot into a GDScript VehicleState (Godot frame, floats). Lap fields are left alone.</summary>
+    /// <remarks>Lets go of the script object at the end (not the object itself, which the script still owns). Left to the garbage
+    /// collector, thousands pile up, because driving makes no garbage (ADR-066), and the game can crash when it closes.</remarks>
     public void FillState(GodotObject state)
+    {
+        using var _ = state;
+        Fill(state);
+    }
+
+    /// <summary>As <see cref="FillState"/>, for a caller that still needs the object and lets go of it itself.</summary>
+    internal void Fill(GodotObject state)
     {
         var v = Vehicle;
         var s = v.State;
@@ -643,24 +666,24 @@ public partial class SimVehicleAdapter : Node
         double a = v.Spec.CgToFrontAxleM, b = v.Spec.CgToRearAxleM;
         // Body reference point = ground point midway between the axles at the design pose (vehicle_state.gd).
         var p = s.PositionE + r * new Vec3((a - b) / 2, 0, -v.Spec.CgHeightM);
-        var travel = new double[4];
         for (int i = 0; i < 4; i++)
         {
             // WheelAngle is wrapped in the sim; accumulate the increment so the display angle stays unwrapped.
             double d = Math.IEEERemainder(s.WheelAngle[i] - _spinAngle[i] % (2 * Math.PI), 2 * Math.PI);
             _spinAngle[i] += d;
-            travel[i] = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - v.Spec.Corners[i].DesignCompressionM;
+            _travel[i] = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - v.Spec.Corners[i].DesignCompressionM;
         }
-        state.Set("position", IsoToGodot(p));
-        state.Set("orientation", IsoToGodot(r).GetRotationQuaternion());
-        state.Set("velocity", IsoToGodot(s.VelocityE));
-        state.Set("speed", (float)s.VelocityE.Length);
-        state.Set("engine_rpm", (float)(s.EngineSpeed * Units.RadSToRpm));
-        state.Set("gear", s.Gear);
-        state.Set("wheel_spin_angle", (double[])_spinAngle.Clone());
-        state.Set("suspension_travel", travel);
-        state.Set("steering_angle", (float)v.Diag.SteerAngle[0]);
-        state.Set("sim_time", (float)v.SimTimeS);
+        // Godot copies both arrays into the state, so they can be used again.
+        state.Set(Names.Position, IsoToGodot(p));
+        state.Set(Names.Orientation, IsoToGodot(r).GetRotationQuaternion());
+        state.Set(Names.Velocity, IsoToGodot(s.VelocityE));
+        state.Set(Names.Speed, (float)s.VelocityE.Length);
+        state.Set(Names.EngineRpm, (float)(s.EngineSpeed * Units.RadSToRpm));
+        state.Set(Names.Gear, s.Gear);
+        state.Set(Names.WheelSpinAngle, _spinAngle);
+        state.Set(Names.SuspensionTravel, _travel);
+        state.Set(Names.SteeringAngle, (float)v.Diag.SteerAngle[0]);
+        state.Set(Names.SimTime, (float)v.SimTimeS);
     }
 
     // ------------------------------------------------------- T-AX checks --

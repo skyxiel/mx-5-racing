@@ -145,8 +145,9 @@ func start() -> void:
 ## Before the player's car moves: held until the lights go out, and after the flag nothing is held.
 ## Changing weather reaches the rivals too.
 func set_wetness(w: float) -> void:
-	for r: Dictionary in _rivals:
-		r.sim.SetWetness(w)
+	for r: Variant in _rivals:       # null = the player's place
+		if r != null:
+			r.sim.SetWetness(w)
 
 
 func hold_car(c: VehicleControls) -> void:

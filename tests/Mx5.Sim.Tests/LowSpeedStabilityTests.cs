@@ -155,7 +155,7 @@ internal static class Sig
             double[] phi = [y[k - 1], y[k - 2], 1.0];
             for (int a = 0; a < 3; a++) { r[a] += phi[a] * y[k]; for (int b = 0; b < 3; b++) m[a, b] += phi[a] * phi[b]; }
         }
-        var c = Dense.Solve(m, r);
+        var c = Dense.Solve(new Scratch(), m, r);
         return PolesToMode(c[0], c[1], dt);
     }
 

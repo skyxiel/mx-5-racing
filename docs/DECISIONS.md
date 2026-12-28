@@ -978,3 +978,11 @@ Owner's order: "start by making dynamic weather and improving tyre physics".
 3. **Tyre wear** from the work done sliding on sealed ground, faster above the working temperature. Grip falls with the square of wear, 12 % at the end of the tyre's life; tyres with tread lose 25 % more in the wet. All ASSUMED: no measured wear was found. The life is set so that slicks last about an hour of racing.
 4. **A setting** (Off, Real, 3 or 6 times) like fuel use, Real by default. With "Tyre temperature: Off" there is no wear. Without the condition model the car is bit-identical to before.
 5. **New tyres in the pits:** 12 s, at the same time as the fuel. Putting the car back on the road keeps the worn tyres.
+
+## ADR-066 Clean-up and a faster physics step (2026-12-28)
+Owner's order: "if there is any un needed folders or something remove it" and "start optimising".
+1. **Removed:** `physics/` (the old C++ version; ADR-030 item 5, checked in `docs/phase2/Old_Cpp_Folder_Deletion_Proposal.md`), the empty `scripts/`, and the two telemetry files that version wrote. All remain in the Git history.
+2. **Physics step:** work arrays are kept and reused (`sim/Scratch.cs`) instead of made anew in every substep. The arithmetic and its order are unchanged: 17 garage cars on two surfaces, 25 s each, give bit-identical states before and after.
+   Consequence: the garbage collector now hardly runs, so script objects handed to C# every tick must be let go by hand (`SimVehicleAdapter.StepTick`, `FillState`). Without that they piled up and the game sometimes crashed while closing.
+3. **Optimised builds always,** also for the Debug build that the editor and the launcher run.
+4. Kept: the older screenshots in `docs/screenshots`, which the status documents point to as evidence.

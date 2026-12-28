@@ -95,18 +95,21 @@ func nearest_index(p: Vector3, hint: int = -1, window: int = 40) -> int:
 	var best_d := INF
 	if hint < 0:
 		for i in n:
-			var d := _flat_dist2(points[i], p)
+			var q := points[i]
+			var d := Vector2(q.x - p.x, q.z - p.z).length_squared()
 			if d < best_d:
 				best_d = d
 				best = i
 		return best
-	for k in range(-window, window + 1):
+	for k in range(-window, window + 1):   # every tick: no helper calls in here
 		var i := hint + k
 		if closed:
-			i = posmod(i, n)
+			if i < 0 or i >= n:
+				i = posmod(i, n)
 		elif i < 0 or i >= n:
 			continue
-		var d := _flat_dist2(points[i], p)
+		var q := points[i]
+		var d := Vector2(q.x - p.x, q.z - p.z).length_squared()
 		if d < best_d:
 			best_d = d
 			best = i
@@ -137,10 +140,6 @@ func sector_at(s: float) -> int:
 		if s >= sector_starts[j]:
 			k = j
 	return k
-
-
-func _flat_dist2(a: Vector3, b: Vector3) -> float:
-	return Vector2(a.x - b.x, a.z - b.z).length_squared()
 
 
 ## Height of the ROAD MESH that TrackBuilder draws (flat quads between samples i and i+1, edges at the

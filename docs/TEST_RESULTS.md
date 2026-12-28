@@ -2,6 +2,13 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: clean-up and faster physics (ADR-066)
+- Same results: 17 garage cars, two surfaces, 25 s each, bit-identical before and after. A tick of one car took 66 us before and 36 us after; memory made anew per tick 87 kB before, 2 bytes after (this test machine, optimised build).
+- New test: driving makes no garbage. Physics suite: 622 of 624 pass; the two known failures (KL-020, KL-022) are unchanged.
+- Self-test: drive 156, circuits 126 + 114 + 112, Vale 30, rally 43, race 28, drift and weather 19, input 140; no failures.
+- **Found and fixed on the way:** the first version sometimes crashed while the game closed (12 clean runs since); rain did not reach the rivals placed behind the player's slot on the grid (new checks in the race self-test).
+- A five-lap race at Brands Hatch on a drying road, all cars driven by the computer, ran to the end.
+
 ## 2026-12-28: changing weather and tyre wear (ADR-065)
 - Physics: 11 new tests (showers wet the road and it dries, same seed same weather, wear per lap, worn tyres stop longer, wear stays after a reset, drivers slow down on less grip). Whole suite: all pass but the two known ones (TNum9 KL-020, TNum11 KL-022). It also found that the second drift car could not be built; fixed.
 - 100 to 0 km/h on slicks: 36.1 m new, 41.1 m worn out. Slicks lose 2 to 3 % of their life per lap of the Brands Hatch GP circuit.

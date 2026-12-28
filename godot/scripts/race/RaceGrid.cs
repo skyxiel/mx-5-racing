@@ -111,6 +111,9 @@ public partial class RaceGrid : Node
     private static double GripNow(Mx5.Sim.Model.Vehicle v) => v.Conditions is not { } c ? 1
         : Math.Min(c.WetFactor(0, 30) * Math.Min(c.WearGrip(0), c.WearGrip(1)), c.WetFactor(2, 30) * Math.Min(c.WearGrip(2), c.WearGrip(3)));
 
+    /// <summary>Slowest corner in driver k's plan. [m/s]</summary>
+    public double SlowestPlanned(int k) => Enumerable.Range(0, _line!.Count).Min(_field!.Entries[k].Driver.PlannedSpeed);
+
     /// <summary>One driver per call looks at the road and its tyres, and plans the lap again if the grip changed by 2 % or more.</summary>
     public void Regrip()
     {
@@ -160,7 +163,8 @@ public partial class RaceGrid : Node
     /// <summary>Fills rival k's VehicleState for drawing, between its last two ticks.</summary>
     public void Draw(int k, GodotObject state, float alpha)
     {
-        _cars[k].FillState(state);
+        using var _ = state;       // see FillState
+        _cars[k].Fill(state);
         bool jumped = _was[k].P.DistanceSquaredTo(_now[k].P) > 9;
         state.Set("position", jumped ? _now[k].P : _was[k].P.Lerp(_now[k].P, alpha));
         state.Set("orientation", jumped ? _now[k].Q : _was[k].Q.Slerp(_now[k].Q, alpha));
@@ -179,7 +183,7 @@ public partial class RaceGrid : Node
     public bool PlayerFinished => _field!.Entries[_player].Finished;
     public int[] Order() => _field!.Order();
     /// <summary>Hardest touch the player had [m/s], and how many.</summary>
-    public int PlayerContacts => _field!.Entries[_player].Contacts;
+    public int PlayerContacts => _field!.Entries[_slot].Contacts;
 
     /// <summary>One row per car in race order: index, name, car, player, laps, distance [m], gap [s] to the leader, last, best, finish time (-1 = none).</summary>
     public Godot.Collections.Array<Godot.Collections.Dictionary> Table()

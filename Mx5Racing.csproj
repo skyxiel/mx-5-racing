@@ -4,12 +4,14 @@
     <TargetFramework>net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <Nullable>enable</Nullable>
+    <!-- Optimised in Debug builds too: that is what the launcher and the editor run. -->
+    <Optimize>true</Optimize>
     <RootNamespace>Mx5Racing</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="sim/**;tests/**;physics/**;tools/**;build/**" />
-    <None Remove="sim/**;tests/**;physics/**" />
+    <Compile Remove="sim/**;tests/**;tools/**;build/**" />
+    <None Remove="sim/**;tests/**" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="sim/Mx5.Sim.csproj" />

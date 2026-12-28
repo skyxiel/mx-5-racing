@@ -47,7 +47,7 @@ All taken from the current version of the game.
 | British circuits | Real layouts and surroundings from open map data; not surveys |
 | Opponents | Later |
 
-**Last recorded test run** (27 December): 545 of 547 physics tests pass, and the game's own self-test has no failures. The two failures are known and written up: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022).
+**Last recorded test run** (28 December): 622 of 624 physics tests pass, and the game's own self-test has no failures. The two failures are known and written up: T-NUM-11 and T-NUM-9 at slow full lock (KL-020, KL-022).
 
 ### Simulated car against the real one
 
@@ -146,7 +146,6 @@ For the game's own check, run the Godot .NET program with `--headless --path . -
 | `track/`, `tools/track/` | Map data and the scripts that generate it |
 | `tests/` | Physics and game tests |
 | `docs/`, `research/` | Decisions, research, results |
-| `physics/` | Old C++ version, kept for reference only |
 
 ### Rules the project keeps
 

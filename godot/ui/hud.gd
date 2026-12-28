@@ -375,16 +375,22 @@ func set_timing(delta: float, sectors: Array, best: float, state_text: String) -
 		delta_label.text = ""
 	else:
 		delta_label.text = "%+.2f" % delta
-		delta_label.add_theme_color_override("font_color", Ui.GOOD if delta < 0.0 else Ui.BAD)
+		_tint(delta_label, Ui.GOOD if delta < 0.0 else Ui.BAD)
 	for k in sector_cells.size():
 		var c := sector_cells[k]
 		c.visible = _hud("tt") and not sectors.is_empty()
 		if k < sectors.size():
 			var sec: Array = sectors[k]
 			c.text = "S%d %s" % [k + 1, "--" if float(sec[0]) <= 0.0 else "%.2f" % float(sec[0])]
-			c.add_theme_color_override("font_color", sec[1])
+			_tint(c, sec[1])
 	best_label.text = ("Best  " + format_time(best)) if best > 0.0 else ""
 	tt_label.text = state_text
+
+
+## Text colour, set only when it changes: setting it lays the label out again, which is dear once per frame.
+static func _tint(l: Label, col: Color) -> void:
+	if l.get_theme_color(&"font_color") != col:
+		l.add_theme_color_override(&"font_color", col)
 
 
 ## A widget centred at the top, under the short messages' line.

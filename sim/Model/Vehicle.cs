@@ -65,6 +65,21 @@ public sealed class Vehicle
     public bool HorizontalTyreForces { get; set; } = true;
 
     private const int EngineId = 4;
+
+    // Work space of one substep, reused so that driving makes no garbage. Nothing here is state: each substep fills it again.
+    private readonly Scratch _w = new();
+    private readonly Vec3[] _p = new Vec3[4], _vP = new Vec3[4], _nG = new Vec3[4], _xw = new Vec3[4], _yw = new Vec3[4];
+    private readonly TyreSurface[] _sfc = new TyreSurface[4];
+    private readonly WheelKin[] _wk = new WheelKin[4];
+    private readonly Pair[] _brakes = [new(), new(), new(), new()];
+    private readonly Pair _lsd = new(), _clutch = new() { UsesEngine = true };
+    private readonly ClutchContext _clutchContext;
+    private readonly BlockInputs _blk = new();
+    private readonly List<Pair> _pairs = [], _stuck = [];
+    private readonly List<double[]> _rows = [];
+    private static readonly int[][] FrontWheel = [[0], [1]];
+    private static readonly int[] RearWheels = [2, 3], RearWheelsAndEngine = [2, 3, EngineId];
+
     private readonly double[] _cornerMassKg = new double[4];
 
     public Vehicle(CarSpec spec, SimSettings settings, int tickRateHz = SimInfo.TickRateHz, int substepsPerTick = SimInfo.SubstepsPerTick)
@@ -82,6 +97,7 @@ public sealed class Vehicle
         if (Dt * substepsPerTick != TickDtS)
             throw new ArgumentException($"N = {substepsPerTick} substeps of {Dt} s do not make the tick {TickDtS} s exactly.");
         GroundHeightM = settings.GroundHeightM;
+        _clutchContext = new ClutchContext(_clutch);
         for (int i = 0; i < 4; i++) _cornerMassKg[i] = spec.Corners[i].StaticLoadN / Units.StandardGravity;
     }
 
@@ -201,13 +217,19 @@ public sealed class Vehicle
 
     private sealed class Pair
     {
-        public string Name = "";
-        public double[] Row = new double[5];   // relative speed = Row . x (over ids 0..4)
+        public readonly double[] Row = new double[5];   // relative speed = Row . x (over ids 0..4)
         public double Cap;                      // static = kinetic capacity [N m]
         public bool Stuck;
         public int Dir;                         // motion direction while slipping
         public bool UsesEngine;
         public double Lambda;                   // friction torque along Row (stuck) or kinetic value (slipping)
+
+        /// <summary>Ready for a new substep; the caller then fills Row.</summary>
+        public void Set(double cap, bool stuck, int dir)
+        {
+            Cap = cap; Stuck = stuck; Dir = dir; Lambda = 0;
+            Array.Clear(Row);
+        }
     }
 
     private struct WheelKin
@@ -224,9 +246,10 @@ public sealed class Vehicle
         var sp = Spec;
         var dts = sp.Drivetrain;
         double dt = Dt, g = Units.StandardGravity, mass = MassKg, ie = sp.Engine.InertiaKgM2;
+        _w.Reset();
         // Per-axle tyres (§7.2): radius, spin inertia and relaxation lengths per wheel.
-        var reW = new double[4];
-        var iwW = new double[4];
+        var reW = _w.Vector(4);
+        var iwW = _w.Vector(4);
         for (int i = 0; i < 4; i++) { reW[i] = sp.TyreAt(i).RollingRadiusM; iwW[i] = sp.TyreAt(i).WheelSpinInertiaKgM2; }
         var d = Diag;
 
@@ -242,13 +265,12 @@ public sealed class Vehicle
         Mat3 Rt = R.Transposed();
         Vec3 wB = s.AngularVelocityB;
         double steer = Math.Clamp(u.SteerCmd, -1, 1) * sp.RoadWheelLockRad;
-        var wheelAngle = WheelAngles(sp, steer); // per-wheel road-wheel angles (PHYSICS_MODEL §7.4)
-        var P = new Vec3[4];
-        var vP = new Vec3[4];
-        var delta = new double[4];
-        var deltaDot = new double[4];
-        var nG = new Vec3[4];
-        var sfc = new TyreSurface[4];
+        var wheelAngle = _w.Vector(4);
+        WheelAngles(sp, steer, wheelAngle); // per-wheel road-wheel angles (PHYSICS_MODEL §7.4)
+        Vec3[] P = _p, vP = _vP, nG = _nG;
+        var delta = _w.Vector(4);
+        var deltaDot = _w.Vector(4);
+        var sfc = _sfc;
         for (int i = 0; i < 4; i++)
         {
             var r = sp.Corners[i].PositionB;
@@ -279,11 +301,11 @@ public sealed class Vehicle
         }
 
         // 3. Corner elements (§4.3 steps 3-4).
-        var arb = new double[4];
+        var arb = _w.Vector(4);
         arb[0] = sp.ArbFrontNPerM * (delta[0] - delta[1]); arb[1] = -arb[0];
         arb[2] = sp.ArbRearNPerM * (delta[2] - delta[3]); arb[3] = -arb[2];
-        var fn = new double[4];
-        var fSpringCons = new double[4];
+        var fn = _w.Vector(4);
+        var fSpringCons = _w.Vector(4);
         for (int i = 0; i < 4; i++)
         {
             var c = sp.Corners[i];
@@ -299,9 +321,8 @@ public sealed class Vehicle
         }
 
         // Wheel frames and contact velocities; 4. tyres.
-        var wk = new WheelKin[4];
-        var xw = new Vec3[4];
-        var yw = new Vec3[4];
+        var wk = _wk;
+        Vec3[] xw = _xw, yw = _yw;
         for (int i = 0; i < 4; i++)
         {
             double st = wheelAngle[i];
@@ -360,7 +381,7 @@ public sealed class Vehicle
         double tLock = dts.DiffType == DiffType.Spool ? double.PositiveInfinity : dts.LsdPreloadNm + dts.LsdLockingAccel * Math.Max(s.CarrierTorque, 0) + dts.LsdLockingDecel * Math.Max(-s.CarrierTorque, 0);
 
         // Friction pairs (fixed order).
-        var brakes = new Pair[4];
+        var brakes = _brakes;
         for (int i = 0; i < 4; i++)
         {
             d.EbdLimited[i] = false;
@@ -397,29 +418,30 @@ public sealed class Vehicle
             // limits because it bypasses both valves. Skipped at zero so a car without one is unchanged bitwise.
             if (i >= 2 && sp.HandbrakeTorqueMaxNm != 0 && u.Handbrake != 0)
                 cap += Math.Clamp(u.Handbrake, 0, 1) * sp.HandbrakeTorqueMaxNm;
-            brakes[i] = new Pair { Name = "brake" + i, Cap = cap, Stuck = s.BrakeStuck[i], Dir = s.BrakeDir[i] };
+            brakes[i].Set(cap, s.BrakeStuck[i], s.BrakeDir[i]);
             brakes[i].Row[i] = 1;
             if (!brakes[i].Stuck && s.WheelSpin[i] != 0) brakes[i].Dir = Math.Sign(s.WheelSpin[i]);
         }
-        var lsd = new Pair { Name = "lsd", Cap = tLock, Stuck = s.LsdStuck, Dir = s.LsdDir };
+        var lsd = _lsd;
+        lsd.Set(tLock, s.LsdStuck, s.LsdDir);
         lsd.Row[2] = -0.5; lsd.Row[3] = 0.5; // relative speed (Omega_RR - Omega_RL)/2; lambda = T_x (L1)
         double lsdRel = 0.5 * (s.WheelSpin[3] - s.WheelSpin[2]);
         if (!lsd.Stuck && lsdRel != 0) lsd.Dir = Math.Sign(lsdRel);
-        var clutch = new Pair { Name = "clutch", Cap = clutchCap, Stuck = s.ClutchStuck, Dir = s.ClutchDir, UsesEngine = true };
+        var clutch = _clutch;
+        clutch.Set(clutchCap, s.ClutchStuck, s.ClutchDir);
         clutch.Row[EngineId] = 1; clutch.Row[2] = -0.5 * ratio; clutch.Row[3] = -0.5 * ratio;
         double clutchRel = omegaE - ratio * omegaM;
         if (!clutch.Stuck && clutchRel != 0) clutch.Dir = Math.Sign(clutchRel);
 
         // Generalised torques at step k and their slopes, over ids 0..4.
-        var blk = new BlockInputs
+        var blk = _blk;
+        for (int i = 0; i < 4; i++)
         {
-            Inertia = [iwW[0], iwW[1], iwW[2], iwW[3], ie],
-            X = [s.WheelSpin[0], s.WheelSpin[1], s.WheelSpin[2], s.WheelSpin[3], omegaE],
-            Re = reW,
-            SigmaK = [sp.TyreAt(0).RelaxationLengthLongM, sp.TyreAt(1).RelaxationLengthLongM, sp.TyreAt(2).RelaxationLengthLongM, sp.TyreAt(3).RelaxationLengthLongM],
-            Dt = dt,
-            PivotEps = Settings.ImplicitPivotEpsilon,
-        };
+            blk.Inertia[i] = iwW[i]; blk.X[i] = s.WheelSpin[i]; blk.Re[i] = reW[i];
+            blk.SigmaK[i] = sp.TyreAt(i).RelaxationLengthLongM;
+        }
+        blk.Inertia[EngineId] = ie; blk.X[EngineId] = omegaE;
+        blk.Dt = dt; blk.PivotEps = Settings.ImplicitPivotEpsilon;
         for (int i = 0; i < 4; i++)
         {
             blk.Tau[i] = -reW[i] * wk[i].F.Fx + wk[i].F.My;
@@ -434,7 +456,7 @@ public sealed class Vehicle
         blk.DTauDx[EngineId] = dTe * etaS;
 
         // q' (lagged tan alpha) is decoupled from the block: exact linearly implicit scalar update (tyres.md §4.7).
-        var qNew = new double[4];
+        var qNew = _w.Vector(4);
         for (int i = 0; i < 4; i++)
         {
             qNew[i] = Tyres.TyreLag.StepQ(s.SlipQ[i], dt, wk[i].Vcx, wk[i].Vcy, sp.TyreAt(i).RelaxationLengthLatM);
@@ -442,20 +464,29 @@ public sealed class Vehicle
         }
 
         // 7b/7c. Front blocks.
-        var xNew = (double[])blk.X.Clone();
-        var kNew = (double[])blk.Kappa.Clone();
+        var xNew = _w.Copy(blk.X);
+        var kNew = _w.Copy(blk.Kappa);
         for (int i = 0; i < 2; i++)
         {
-            var res = SolveWithStickSlip(blk, [i], [brakes[i]], null, ref s.PivotGuardCount);
+            _pairs.Clear();
+            _pairs.Add(brakes[i]);
+            var res = SolveWithStickSlip(blk, FrontWheel[i], null, ref s.PivotGuardCount);
             xNew[i] = res.X[i]; kNew[i] = res.Kappa[i];
         }
 
         // Rear block: RL, RR (+ engine when the clutch is STUCK and the gear path is closed).
         double tCl;
         {
-            var pairs = new List<Pair> { brakes[2], brakes[3], lsd };
-            ClutchContext? cc = pathOpen ? null : new ClutchContext(clutch, te, ratio, etaS, eta);
-            var res = SolveWithStickSlip(blk, [2, 3], pairs, cc, ref s.PivotGuardCount);
+            _pairs.Clear();
+            _pairs.Add(brakes[2]); _pairs.Add(brakes[3]); _pairs.Add(lsd);
+            ClutchContext? cc = null;
+            if (!pathOpen)
+            {
+                _pairs.Add(clutch);
+                cc = _clutchContext;
+                cc.EngineTorque = te; cc.Ratio = ratio; cc.EtaS = etaS; cc.Eta = eta;
+            }
+            var res = SolveWithStickSlip(blk, RearWheels, cc, ref s.PivotGuardCount);
             xNew[2] = res.X[2]; xNew[3] = res.X[3]; kNew[2] = res.Kappa[2]; kNew[3] = res.Kappa[3];
             if (pathOpen)
             {
@@ -479,7 +510,7 @@ public sealed class Vehicle
         // start-of-step value. The body speed is updated after the wheel block, so the start-of-step value carries a slip
         // speed jump of a dt every substep (first-order bias c_xd a dt; T-NUM-2 braking 0.009 % -> 0.21 % without this).
         // Zero in steady state like the damper itself; not applied when the force was scaled back to the friction limit.
-        var fxBody = new double[4];
+        var fxBody = _w.Vector(4);
         for (int i = 0; i < 4; i++)
         {
             fxBody[i] = wk[i].F.Fx;
@@ -703,24 +734,27 @@ public sealed class Vehicle
         public double Dt, PivotEps;
     }
 
-    private sealed record ClutchContext(Pair Clutch, double EngineTorque, double Ratio, double EtaS, double Eta);
-
-    private sealed class BlockResult
+    private sealed class ClutchContext(Pair clutch)
     {
-        public double[] X = new double[5];
-        public double[] Kappa = new double[4];
+        public readonly Pair Clutch = clutch;
+        public double EngineTorque, Ratio, EtaS, Eta;
+    }
+
+    private struct BlockResult
+    {
+        public double[] X;      // speeds, ids 0..4
+        public double[] Kappa;
         public double ClutchTorque;
     }
 
     /// <summary>
     /// Solves one block with the stick/slip rules of §2.2.1 item 2: release checks for STUCK pairs from the step-k
     /// torques, one linearly implicit solve, then for SLIPPING pairs whose relative speed reversed, a re-solve with
-    /// that pair constrained, kept only if the required torque is within capacity.
+    /// that pair constrained, kept only if the required torque is within capacity. The block's pairs are in _pairs, the clutch last.
     /// </summary>
-    private BlockResult SolveWithStickSlip(BlockInputs b, int[] wheels, IList<Pair> pairs, ClutchContext? cc, ref long guard)
+    private BlockResult SolveWithStickSlip(BlockInputs b, int[] wheels, ClutchContext? cc, ref long guard)
     {
-        var all = new List<Pair>(pairs);
-        if (cc != null) all.Add(cc.Clutch);
+        var all = _pairs;
         // The locked block puts the gearbox loss on the engine torque (eta^s T_e), so its clutch multiplier is the torque
         // after losses. The plates carry the torque before them: that is what the rating is compared with (PM §7.12).
         double Held(Pair p, double lambda) => cc != null && ReferenceEquals(p, cc.Clutch) ? lambda - cc.EngineTorque * (1 - cc.EtaS) : lambda;
@@ -728,10 +762,12 @@ public sealed class Vehicle
         // Release checks (stuck pairs, step-k torques), worst first, repeated until consistent.
         while (true)
         {
-            var stuck = all.FindAll(p => p.Stuck);
+            var stuck = _stuck;
+            stuck.Clear();
+            foreach (var p in all) if (p.Stuck) stuck.Add(p);
             if (stuck.Count == 0) break;
             var coords = Coords(wheels, cc != null && cc.Clutch.Stuck);
-            var ext = ExternalTorques(b, all, cc, coords);
+            var ext = ExternalTorques(all, cc);
             var lam = ExplicitConstraintTorques(b, coords, stuck, ext);
             int worst = -1;
             double worstRatio = 1.0;
@@ -778,19 +814,13 @@ public sealed class Vehicle
         return result;
     }
 
-    private static int[] Coords(int[] wheels, bool withEngine)
-    {
-        if (!withEngine) return wheels;
-        var c = new int[wheels.Length + 1];
-        wheels.CopyTo(c, 0);
-        c[^1] = EngineId;
-        return c;
-    }
+    /// <summary>Ids of the block's unknown speeds. Only the rear block can hold the engine.</summary>
+    private static int[] Coords(int[] wheels, bool withEngine) => withEngine ? RearWheelsAndEngine : wheels;
 
     /// <summary>Constant torques this step over ids 0..4: kinetic friction of slipping pairs, slipping clutch.</summary>
-    private static double[] ExternalTorques(BlockInputs b, List<Pair> all, ClutchContext? cc, int[] coords)
+    private double[] ExternalTorques(List<Pair> all, ClutchContext? cc)
     {
-        var ext = new double[5];
+        var ext = _w.Vector(5);
         foreach (var p in all)
         {
             if (p.Stuck) continue;
@@ -813,19 +843,20 @@ public sealed class Vehicle
     }
 
     /// <summary>Constraint torques lambda from the step-k accelerations: lambda = -(C M^-1 C^T)^-1 C M^-1 tau.</summary>
-    private static double[] ExplicitConstraintTorques(BlockInputs b, int[] coords, List<Pair> stuck, double[] ext)
+    private double[] ExplicitConstraintTorques(BlockInputs b, int[] coords, List<Pair> stuck, double[] ext)
     {
         int n = coords.Length;
-        var rows = new List<double[]>();
+        var rows = _rows;
+        rows.Clear();
         foreach (var p in stuck) rows.Add(Restrict(p.Row, coords));
-        Dense.NullSpace(rows, n, out var kept);
-        var lam = new double[stuck.Count];
+        Dense.NullSpace(_w, rows, n, out var kept);
+        var lam = _w.Vector(stuck.Count);
         if (kept.Count == 0) return lam;
-        var tau = new double[n];
+        var tau = _w.Vector(n);
         for (int a = 0; a < n; a++) tau[a] = b.Tau[coords[a]] + ext[coords[a]];
         int m = kept.Count;
-        var cmc = new double[m, m];
-        var rhs = new double[m];
+        var cmc = _w.Matrix(m, m);
+        var rhs = _w.Vector(m);
         for (int i = 0; i < m; i++)
         {
             var ri = rows[kept[i]];
@@ -838,14 +869,14 @@ public sealed class Vehicle
                 cmc[i, j] = sum;
             }
         }
-        var l = Dense.Solve(cmc, rhs);
+        var l = Dense.Solve(_w, cmc, rhs);
         for (int i = 0; i < m; i++) lam[kept[i]] = l[i];
         return lam;
     }
 
-    private static double[] Restrict(double[] row, int[] coords)
+    private double[] Restrict(double[] row, int[] coords)
     {
-        var r = new double[coords.Length];
+        var r = _w.Vector(coords.Length);
         for (int a = 0; a < coords.Length; a++) r[a] = row[coords[a]];
         return r;
     }
@@ -861,16 +892,19 @@ public sealed class Vehicle
         var coords = Coords(wheels, engineIn);
         int n = coords.Length, w = wheels.Length;
         double dt = b.Dt;
-        var ext = ExternalTorques(b, all, cc, coords);
-        var stuck = all.FindAll(p => p.Stuck && (!p.UsesEngine || engineIn));
-        var rows = new List<double[]>();
+        var ext = ExternalTorques(all, cc);
+        var stuck = _stuck;
+        stuck.Clear();
+        foreach (var p in all) if (p.Stuck && (!p.UsesEngine || engineIn)) stuck.Add(p);
+        var rows = _rows;
+        rows.Clear();
         foreach (var p in stuck) rows.Add(Restrict(p.Row, coords));
-        var N = Dense.NullSpace(rows, n, out var kept);
+        var N = Dense.NullSpace(_w, rows, n, out var kept);
         int r = N.GetLength(1);
 
-        var M = new double[n, n];
-        var xk = new double[n];
-        var tau0 = new double[n];
+        var M = _w.Matrix(n, n);
+        var xk = _w.Vector(n);
+        var tau0 = _w.Vector(n);
         for (int a = 0; a < n; a++)
         {
             int id = coords[a];
@@ -878,36 +912,36 @@ public sealed class Vehicle
             xk[a] = b.X[id];
             tau0[a] = b.Tau[id] + ext[id];
         }
-        var Nt = Dense.T(N);
-        var A = Dense.Mul(Dense.Mul(Nt, M), N);
-        var Ainv = Dense.Inverse(A);
-        var AinvNt = Dense.Mul(Ainv, Nt);
-        var uk = Dense.Mul(Dense.Mul(AinvNt, M), xk);  // mass-weighted projection (plastic impact if a constraint is new)
-        var xProj = Dense.Mul(N, uk);
-        var fu = Dense.Mul(AinvNt, tau0);
+        var Nt = Dense.T(_w, N);
+        var A = Dense.Mul(_w, Dense.Mul(_w, Nt, M), N);
+        var Ainv = Dense.Inverse(_w, A);
+        var AinvNt = Dense.Mul(_w, Ainv, Nt);
+        var uk = Dense.Mul(_w, Dense.Mul(_w, AinvNt, M), xk);  // mass-weighted projection (plastic impact if a constraint is new)
+        var xProj = Dense.Mul(_w, N, uk);
+        var fu = Dense.Mul(_w, AinvNt, tau0);
 
-        double[] slopeX = new double[n];
-        double[] slopeK = new double[w];
+        double[] slopeX = _w.Vector(n);
+        double[] slopeK = _w.Vector(w);
         for (int a = 0; a < n; a++) slopeX[a] = b.DTauDx[coords[a]];
         for (int j = 0; j < w; j++) slopeK[j] = b.DTauDk[wheels[j]];
 
         double[] z = [];
         for (int attempt = 0; attempt < 2; attempt++)
         {
-            var dxx = new double[n, n];
-            var dxk = new double[n, w];
-            var dxq = new double[n, w];
+            var dxx = _w.Matrix(n, n);
+            var dxk = _w.Matrix(n, w);
+            var dxq = _w.Matrix(n, w);
             for (int a = 0; a < n; a++) dxx[a, a] = slopeX[a];
             for (int j = 0; j < w; j++) { dxk[j, j] = slopeK[j]; dxq[j, j] = b.DTauDq[wheels[j]]; }
-            var Juu = Dense.Mul(Dense.Mul(AinvNt, dxx), N);
-            var Juk = Dense.Mul(AinvNt, dxk);
-            var Juq = Dense.Mul(AinvNt, dxq);
+            var Juu = Dense.Mul(_w, Dense.Mul(_w, AinvNt, dxx), N);
+            var Juk = Dense.Mul(_w, AinvNt, dxk);
+            var Juq = Dense.Mul(_w, AinvNt, dxq);
             int dim = r + w;
-            var J = new double[dim, dim];
-            var f = new double[dim];
-            var dq = new double[w];
+            var J = _w.Matrix(dim, dim);
+            var f = _w.Vector(dim);
+            var dq = _w.Vector(w);
             for (int j = 0; j < w; j++) dq[j] = b.DQ[wheels[j]];
-            var juqdq = Dense.Mul(Juq, dq);
+            var juqdq = Dense.Mul(_w, Juq, dq);
             for (int i = 0; i < r; i++)
             {
                 f[i] = fu[i] + juqdq[i];
@@ -923,14 +957,14 @@ public sealed class Vehicle
                 for (int k = 0; k < r; k++) J[r + j, k] = b.Re[id] / b.SigmaK[id] * N[j, k];
                 J[r + j, r + j] = -av / b.SigmaK[id];
             }
-            var mat = new double[dim, dim];
-            var rhs = new double[dim];
+            var mat = _w.Matrix(dim, dim);
+            var rhs = _w.Vector(dim);
             for (int i = 0; i < dim; i++)
             {
                 rhs[i] = dt * f[i];
                 for (int k = 0; k < dim; k++) mat[i, k] = (i == k ? 1.0 : 0.0) - dt * J[i, k];
             }
-            z = Dense.SolveFixedOrder(mat, rhs, out double minPivot);
+            z = Dense.SolveFixedOrder(_w, mat, rhs, out double minPivot);
             if (minPivot >= b.PivotEps || attempt == 1) break;
             // Pivot guard: drop the positive-slope (unstable) terms for this step and count it.
             guard++;
@@ -938,21 +972,19 @@ public sealed class Vehicle
             for (int j = 0; j < w; j++) slopeK[j] = Math.Min(slopeK[j], 0);
         }
 
-        var res = new BlockResult();
-        Array.Copy(b.X, res.X, 5);
-        Array.Copy(b.Kappa, res.Kappa, 4);
-        var uNew = new double[r];
+        var res = new BlockResult { X = _w.Copy(b.X), Kappa = _w.Copy(b.Kappa) };
+        var uNew = _w.Vector(r);
         for (int i = 0; i < r; i++) uNew[i] = uk[i] + z[i];
-        var xNew = Dense.Mul(N, uNew);
+        var xNew = Dense.Mul(_w, N, uNew);
         for (int a = 0; a < n; a++) res.X[coords[a]] = xNew[a];
-        var dk = new double[w];
+        var dk = _w.Vector(w);
         for (int j = 0; j < w; j++) { dk[j] = z[r + j]; res.Kappa[wheels[j]] = b.Kappa[wheels[j]] + dk[j]; }
 
         // Constraint torques actually applied: C^T lambda = M (x_{k+1} - x_k)/dt - tau_lin.
         foreach (var p in all) if (p.Stuck) p.Lambda = 0;
         if (kept.Count > 0)
         {
-            var resid = new double[n];
+            var resid = _w.Vector(n);
             for (int a = 0; a < n; a++)
             {
                 double dx = xNew[a] - xk[a];
@@ -961,8 +993,8 @@ public sealed class Vehicle
                 resid[a] = M[a, a] * dx / dt - tl;
             }
             int m = kept.Count;
-            var cmc = new double[m, m];
-            var rr = new double[m];
+            var cmc = _w.Matrix(m, m);
+            var rr = _w.Vector(m);
             for (int i = 0; i < m; i++)
             {
                 var ri = rows[kept[i]];
@@ -975,7 +1007,7 @@ public sealed class Vehicle
                     cmc[i, j] = sum;
                 }
             }
-            var lam = Dense.Solve(cmc, rr);
+            var lam = Dense.Solve(_w, cmc, rr);
             for (int i = 0; i < m; i++) stuck[kept[i]].Lambda = lam[i];
         }
 
@@ -1006,13 +1038,19 @@ public sealed class Vehicle
     /// </summary>
     public static double[] WheelAngles(CarSpec sp, double deltaRef)
     {
+        var d = new double[4];
+        WheelAngles(sp, deltaRef, d);
+        return d;
+    }
+
+    private static void WheelAngles(CarSpec sp, double deltaRef, double[] d)
+    {
         deltaRef = SteeringGeometry.LimitReference(deltaRef, sp.AckermannFraction, sp.WheelbaseM, sp.KingpinTrackM, sp.InnerWheelLockRad);
         var (fl, fr) = SteeringGeometry.FrontAngles(deltaRef, sp.AckermannFraction, sp.WheelbaseM, sp.KingpinTrackM);
-        var d = new double[] { fl, fr, 0.0, 0.0 };
+        d[0] = fl; d[1] = fr; d[2] = 0.0; d[3] = 0.0;
         var toe = sp.ToeRad;
         for (int i = 0; i < 4; i++)
             if (toe[i] != 0) d[i] += (i % 2 == 1 ? 1.0 : -1.0) * toe[i];
-        return d;
     }
 
     public static double DragForceN(double cdaM2, double rhoKgM3, double vxMs) => -0.5 * rhoKgM3 * cdaM2 * Math.Abs(vxMs) * vxMs;

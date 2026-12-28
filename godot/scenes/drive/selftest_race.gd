@@ -19,6 +19,18 @@ func _selftest_race() -> void:
 		for j in i:
 			gaps = minf(gaps, r.grid.PositionOf(i).distance_to(r.grid.PositionOf(j)))
 	_check(gaps > 5.0, "race: the cars stand apart on the grid (%.1f m)" % gaps)
+	var others := r._rivals.filter(func(x: Variant) -> bool: return x != null)
+	var k := r._rivals.find(others[-1])
+	var dry: float = r.grid.SlowestPlanned(k)
+	r.set_wetness(1.0)
+	for i in 6:
+		r.grid.Regrip()
+	_check(others.size() == 5 and others.all(func(x: Dictionary) -> bool: return x.sim.WetnessNow() == 1.0), "race: rain reaches all five rivals")
+	_check(r.grid.SlowestPlanned(k) < dry * 0.92, "race: and they plan slower corners (%.1f instead of %.1f m/s)" % [r.grid.SlowestPlanned(k), dry])
+	r.set_wetness(0.0)
+	for i in 6:
+		r.grid.Regrip()
+	_check(is_equal_approx(r.grid.SlowestPlanned(k), dry), "race: back to normal on a dry road")
 	var held := VehicleControls.new()
 	r.hold_car(held)
 	_check(held.brake == 1.0, "race: the player is held until the lights go out")

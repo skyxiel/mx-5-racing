@@ -3,6 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
+    <!-- Optimised in Debug builds too: that is what the launcher and the editor run. -->
+    <Optimize>true</Optimize>
     <RootNamespace>Mx5.Sim</RootNamespace>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>

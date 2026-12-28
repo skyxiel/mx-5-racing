@@ -3,16 +3,15 @@ using System.Collections.Generic;
 
 namespace Mx5.Sim;
 
-/// <summary>Tiny dense linear algebra for the implicit wheel blocks (at most 5x5). Fixed operation order (determinism, §2.6).</summary>
+/// <summary>Tiny dense linear algebra for the implicit wheel blocks (at most 5x5). Fixed operation order (determinism, §2.6).
+/// Results live in the caller's <see cref="Scratch"/>.</summary>
 public static class Dense
 {
-    public static double[,] Zeros(int r, int c) => new double[r, c];
-
-    public static double[,] Mul(double[,] a, double[,] b)
+    public static double[,] Mul(Scratch w, double[,] a, double[,] b)
     {
         int n = a.GetLength(0), m = a.GetLength(1), p = b.GetLength(1);
         if (b.GetLength(0) != m) throw new ArgumentException("shape");
-        var r = new double[n, p];
+        var r = w.Matrix(n, p);
         for (int i = 0; i < n; i++)
             for (int j = 0; j < p; j++)
             {
@@ -23,10 +22,10 @@ public static class Dense
         return r;
     }
 
-    public static double[] Mul(double[,] a, double[] x)
+    public static double[] Mul(Scratch w, double[,] a, double[] x)
     {
         int n = a.GetLength(0), m = a.GetLength(1);
-        var r = new double[n];
+        var r = w.Vector(n);
         for (int i = 0; i < n; i++)
         {
             double s = 0;
@@ -36,10 +35,10 @@ public static class Dense
         return r;
     }
 
-    public static double[,] T(double[,] a)
+    public static double[,] T(Scratch w, double[,] a)
     {
         int n = a.GetLength(0), m = a.GetLength(1);
-        var r = new double[m, n];
+        var r = w.Matrix(m, n);
         for (int i = 0; i < n; i++)
             for (int j = 0; j < m; j++) r[j, i] = a[i, j];
         return r;
@@ -49,11 +48,11 @@ public static class Dense
     /// Solves A x = b by Gaussian elimination in fixed order (no pivoting, PHYSICS_MODEL §2.2.1 item 1)
     /// and returns the smallest absolute pivot. A and b are not modified.
     /// </summary>
-    public static double[] SolveFixedOrder(double[,] a, double[] b, out double minPivot)
+    public static double[] SolveFixedOrder(Scratch w, double[,] a, double[] b, out double minPivot)
     {
         int n = b.Length;
-        var m = (double[,])a.Clone();
-        var x = (double[])b.Clone();
+        var m = w.Copy(a);
+        var x = w.Copy(b);
         minPivot = double.PositiveInfinity;
         for (int k = 0; k < n; k++)
         {
@@ -78,11 +77,11 @@ public static class Dense
     }
 
     /// <summary>Solves a symmetric positive-definite system (Gauss with partial pivoting; deterministic).</summary>
-    public static double[] Solve(double[,] a, double[] b)
+    public static double[] Solve(Scratch w, double[,] a, double[] b)
     {
         int n = b.Length;
-        var m = (double[,])a.Clone();
-        var x = (double[])b.Clone();
+        var m = w.Copy(a);
+        var x = w.Copy(b);
         for (int k = 0; k < n; k++)
         {
             int p = k;
@@ -110,15 +109,15 @@ public static class Dense
         return x;
     }
 
-    public static double[,] Inverse(double[,] a)
+    public static double[,] Inverse(Scratch w, double[,] a)
     {
         int n = a.GetLength(0);
-        var r = new double[n, n];
+        var r = w.Matrix(n, n);
         for (int j = 0; j < n; j++)
         {
-            var e = new double[n];
+            var e = w.Vector(n);
             e[j] = 1;
-            var c = Solve(a, e);
+            var c = Solve(w, a, e);
             for (int i = 0; i < n; i++) r[i, j] = c[i];
         }
         return r;
@@ -127,16 +126,18 @@ public static class Dense
     /// <summary>
     /// Keeps the rows of C (in order) that are linearly independent of earlier ones, and returns a basis N of
     /// the null space of the kept rows (columns of N), so that x = N u satisfies C x = 0. <paramref name="kept"/>
-    /// lists the indices of the kept rows.
+    /// lists the indices of the kept rows and is reused by the next call.
     /// </summary>
-    public static double[,] NullSpace(IReadOnlyList<double[]> rows, int n, out List<int> kept)
+    public static double[,] NullSpace(Scratch w, List<double[]> rows, int n, out List<int> kept)
     {
-        kept = [];
-        var reduced = new List<double[]>();
-        var pivots = new List<int>();
+        kept = w.Kept;
+        var reduced = w.Reduced;
+        var pivots = w.Pivots;
+        var free = w.Free;
+        kept.Clear(); reduced.Clear(); pivots.Clear(); free.Clear();
         for (int ri = 0; ri < rows.Count; ri++)
         {
-            var v = (double[])rows[ri].Clone();
+            var v = w.Copy(rows[ri]);
             double scale = 0;
             for (int j = 0; j < n; j++) scale = Math.Max(scale, Math.Abs(v[j]));
             for (int k = 0; k < reduced.Count; k++)
@@ -159,9 +160,8 @@ public static class Dense
             pivots.Add(p);
             kept.Add(ri);
         }
-        var free = new List<int>();
         for (int j = 0; j < n; j++) if (!pivots.Contains(j)) free.Add(j);
-        var nmat = new double[n, free.Count];
+        var nmat = w.Matrix(n, free.Count);
         for (int c = 0; c < free.Count; c++)
         {
             int f = free[c];
