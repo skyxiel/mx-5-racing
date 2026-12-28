@@ -16,6 +16,9 @@ func reset_to_grid() -> void:
 	if drive.race != null:
 		drive.race.start()
 		return
+	if drive.event != null:
+		drive.event.start()
+		return
 	if drive.drift != null:
 		drive.drift.start()
 		return
@@ -30,6 +33,9 @@ func reset_to_grid() -> void:
 ## closest to the car's heading, one-way roads their own way; circuits: the race direction).
 func reset_to_road() -> void:
 	if drive.rally != null and drive.rally.recover():
+		drive.pit.placed(false)
+		return
+	if drive.event != null and drive.event.recover():
 		drive.pit.placed(false)
 		return
 	var fwd := -Basis(drive.current.orientation).z
@@ -83,6 +89,8 @@ func _place_yaw(at: Vector3, yaw: float, whole := true) -> void:
 		drive.tt.on_reset()
 	if drive.rally != null:
 		drive.rally.cancel()
+	if drive.event != null:
+		drive.event.moved()
 	drive.laps._rec_on = false
 	_move(at, yaw)
 	drive.timer.reset(drive.current.position)

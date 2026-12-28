@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://godot/scenes/drive_test.gd" id="1_root"]
 [ext_resource type="PackedScene" path="res://godot/assets/car/mx5_car.tscn" id="2_car"]
@@ -18,13 +18,20 @@ shader = ExtResource("11_sky")
 [sub_resource type="Sky" id="sky"]
 sky_material = SubResource("sky_mat")
 
+[sub_resource type="Gradient" id="grade"]
+offsets = PackedFloat32Array(0, 0.25, 0.6, 1)
+colors = PackedColorArray(0.02, 0.024, 0.045, 1, 0.244, 0.25, 0.264, 1, 0.612, 0.605, 0.598, 1, 1, 0.99, 0.965, 1)
+
+[sub_resource type="GradientTexture1D" id="grade_tex"]
+gradient = SubResource("grade")
+
 [sub_resource type="Environment" id="env"]
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 3
-ambient_light_color = Color(0.86, 0.88, 0.86, 1)
-ambient_light_sky_contribution = 0.6
-ambient_light_energy = 0.9
+ambient_light_color = Color(0.76, 0.81, 0.93, 1)
+ambient_light_sky_contribution = 0.35
+ambient_light_energy = 0.88
 tonemap_mode = 3
 tonemap_white = 5.0
 ssao_enabled = true
@@ -34,13 +41,14 @@ glow_enabled = true
 glow_intensity = 0.25
 glow_bloom = 0.0
 fog_enabled = true
-fog_light_color = Color(0.70, 0.80, 0.89, 1)
-fog_density = 0.00032
-fog_aerial_perspective = 0.35
+fog_light_color = Color(0.78, 0.87, 0.87, 1)
+fog_density = 0.00065
+fog_aerial_perspective = 0.3
 fog_sky_affect = 0.0
 adjustment_enabled = true
-adjustment_contrast = 1.03
-adjustment_saturation = 1.08
+adjustment_contrast = 1.04
+adjustment_saturation = 1.12
+adjustment_color_correction = SubResource("grade_tex")
 
 [sub_resource type="Shader" id="grass_shader"]
 code = "shader_type spatial;
@@ -70,9 +78,9 @@ script = ExtResource("1_root")
 environment = SubResource("env")
 
 [node name="Sun" type="DirectionalLight3D" parent="." groups=["sun"]]
-transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 20, 0)
-light_color = Color(1, 0.95, 0.86, 1)
-light_energy = 1.25
+transform = Transform3D(0.866025, -0.27232, 0.41934, 0, 0.83867, 0.54464, -0.5, -0.47167, 0.72632, 0, 20, 0)
+light_color = Color(1, 0.9, 0.74, 1)
+light_energy = 1.5
 shadow_enabled = true
 shadow_blur = 1.0
 directional_shadow_blend_splits = true

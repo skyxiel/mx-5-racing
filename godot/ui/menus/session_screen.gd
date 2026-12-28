@@ -6,7 +6,7 @@ extends MenuScreen
 const TITLES := {"drive": ["Free drive", "No clock and no rivals on Vale. The British circuits time every lap."],
 	"time_trial": ["Time trial", "Every lap is saved with its splits. Your best one drives along as a ghost."],
 	"race": ["Race", "From a standing start, against cars with the same physics as yours."],
-	"rally": ["Rally", "One car at a time against the clock, from the start line to the finish arch."],
+	"rally": ["Rally and hill climb", "One car at a time against the clock, from the start line to the finish arch."],
 	"drift": ["Drift", "Slide for points. More angle, more speed and longer drifts give more; a spin loses the drift."]}
 const CARD := Vector2(486, 540)
 const PICTURE_H := 360.0
@@ -35,7 +35,7 @@ func build() -> void:
 	Ui.gap(col, Ui.SPACE_XS)
 	match mode:
 		"race": _race_rows(col)
-		"rally": _suited(col, "The rally cars have gravel tyres, long suspension and a handbrake. The tarmac car belongs on tarmac stages.")
+		"rally": _suited(col, "The rally cars have gravel tyres, long suspension and a handbrake. On tarmac stages and hill climbs take the tarmac car.")
 		"drift": _suited(col, "Any car slides, but the drift cars have the steering angle, handbrake and locking differential to hold it.")
 	if mode == "drift":
 		_drift_best(col, String(p.id))

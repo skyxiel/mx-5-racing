@@ -27,17 +27,18 @@ static func entries() -> Array:
 		["drive", "wheel", "Free drive", func() -> Control: return SessionScreen.new("drive")],
 		["time_trial", "watch", "Time trial", func() -> Control: return SessionScreen.new("time_trial")],
 		["race", "flag", "Race", func() -> Control: return SessionScreen.new("race")],
-		["rally", "rally", "Rally", func() -> Control: return SessionScreen.new("rally")],
+		["rally", "rally", "Rally and hill climb", func() -> Control: return SessionScreen.new("rally")],
 		["drift", "drift", "Drift", func() -> Control: return SessionScreen.new("drift")],
-		["series", "trophy", "Race series", func() -> Control: return SeriesScreen.new()],
+		["events", "list", "Events", func() -> Control: return EventsScreen.new()],
+		["career", "trophy", "Career", func() -> Control: return CareerScreen.new()],
 		["Car"],
 		["garage", "wrench", "Parts and paint", func() -> Control: return ModsScreen.new("menu")],
 		["setup", "sliders", "Setup", func() -> Control: return SetupScreen.new("menu")],
 		["More"],
-		["records", "list", "Records", func() -> Control: return ResultsScreen.new()],
+		["records", "podium", "Records", func() -> Control: return ResultsScreen.new()],
 		["settings", "gear", "Settings", func() -> Control: return SettingsScreen.new()],
 		["credits", "info", "Credits", func() -> Control: return CreditsScreen.new()],
-	]
+	] + ([["debug", "bug", "Debug menu", func() -> Control: return DebugMenu.new()]] if bool(Game.settings.get_value("gameplay", "debug_menu")) else [])
 
 
 func _fill(here: String) -> void:

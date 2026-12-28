@@ -5,7 +5,6 @@ extends Node3D
 
 const OVERALLS := Color(0.90, 0.42, 0.08)
 const DARK := Color(0.12, 0.12, 0.13)
-const SKIN := Color(0.72, 0.52, 0.40)
 const SIZE := Vector2(1.5, 1.05)       ## [m] larger than a real one, to be seen from a car
 
 var _posts: Array[Dictionary] = []      ## {i: lap sample, starter, arm: Node3D, cloth: MeshInstance3D, kind}
@@ -15,23 +14,19 @@ var _clock := 0.0
 
 func build(track: TrackGeometry, dressing: CircuitDressing) -> void:
 	name = "FlagMarshals"
-	var people := TrackMesh.new()
+	var people: Array = []
 	_stand(people, track, 0, dressing.start.rostrum, true)
 	for p: Array in dressing.marshal_at:
 		_stand(people, track, p[0], p[1], false)
-	people.finish(self, "Marshals")
+	PropMesh.spread(self, TracksideModels.person(TracksideModels.Pose.STANDING, true, true), TracksideModels.person(TracksideModels.Pose.STANDING, false, true), people, 100.0, 700.0)
 
 
-func _stand(t: TrackMesh, track: TrackGeometry, i: int, at: Vector3, starter: bool) -> void:
-	t.stand(at, -track.tangents[i])      # looks at the cars coming
-	for x: float in [-0.11, 0.11]:
-		t.box(Vector3(0.17, 0.85, 0.20), Vector3(x, 0.42, 0), OVERALLS)
-	t.box(Vector3(0.46, 0.62, 0.26), Vector3(0, 1.15, 0), OVERALLS, true)
-	t.box(Vector3(0.48, 0.07, 0.28), Vector3(0, 1.12, 0), Color(0.93, 0.93, 0.92))
-	t.box(Vector3(0.20, 0.24, 0.22), Vector3(0, 1.60, 0), SKIN, true)
-	t.box(Vector3(0.24, 0.08, 0.30), Vector3(0, 1.74, 0.03), DARK, true)
+func _stand(people: Array, track: TrackGeometry, i: int, at: Vector3, starter: bool) -> void:
+	var face := -track.tangents[i]       # looks at the cars coming
+	var stand := Transform3D(Basis(Vector3.UP, atan2(face.x, face.z)), at)
+	people.append([stand, OVERALLS])
 	var arm := Node3D.new()
-	arm.transform = t.at * Transform3D(Basis(), Vector3(0.26, 1.35, 0.12))
+	arm.transform = stand * Transform3D(Basis(), Vector3(0.26, 1.35, 0.12))
 	add_child(arm)
 	var swing := Node3D.new()
 	arm.add_child(swing)

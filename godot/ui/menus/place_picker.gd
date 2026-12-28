@@ -16,7 +16,7 @@ func build() -> void:
 	if _tab == "":
 		_tab = String(Session.find(_mode, now).group)
 	var col := page(_mode)
-	Ui.title(col, "Choose a stage" if _mode == "rally" else "Choose a track")
+	Ui.title(col, "Choose a stage or hill climb" if _mode == "rally" else "Choose a track")
 	tab_row(col, Session.groups(_mode), _tab, func(id: String) -> void: _show(id))
 	var grid := tile_grid(col, 4)
 	for p: Dictionary in Session.places(_mode):

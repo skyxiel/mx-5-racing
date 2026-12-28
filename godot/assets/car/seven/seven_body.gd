@@ -11,6 +11,9 @@ extends Node3D
 
 const HALF_BASE := 2.225 * 0.5
 const HALF_TRACK := 1.336 * 0.5
+const HALF_WIDTH_ALL := 0.844                ## over the rear wings
+## Lowest points of the body from nose to tail, right side; measured on the finished mesh.
+const UNDERSIDE: Array[Vector3] = [Vector3(0.32, 0.145, -0.80), Vector3(0.47, 0.132, -0.12), Vector3(0.465, 0.132, 0.90), Vector3(0.22, 0.163, 1.964)]
 const HALF_WIDTH := 1.575 * 0.5
 const TOP := 0.985
 const Z_NOSE := -1.60

@@ -11,6 +11,10 @@ namespace Mx5Racing;
 /// </summary>
 public partial class TerrainBuilder : Node3D
 {
+    private const int ChunkCells = 64;
+    /// <summary>Whether the land itself throws shadows. Off for the stages, whose land is several times larger; it shows only with a low sun.</summary>
+    public bool Shadows { get; set; } = true;
+
     public string Attribution { get; private set; } = "";
     public int Nx { get; private set; }
     public int Ny { get; private set; }
@@ -60,23 +64,6 @@ public partial class TerrainBuilder : Node3D
                     float steep = Mathf.Clamp((float)Math.Sqrt(gx * gx + gy * gy) / 0.8f, 0, 1);
                     colours[k] = new Color(0.17f, 0.27f, 0.10f).Lerp(new Color(0.30f, 0.26f, 0.17f), steep);
                 }
-            var idx = new int[(nx - 1) * (ny - 1) * 6];
-            int t = 0;
-            for (int iy = 0; iy + 1 < ny; iy++)
-                for (int ix = 0; ix + 1 < nx; ix++)
-                {
-                    int a = iy * nx + ix, b = a + 1, c = a + nx, d = c + 1;
-                    idx[t++] = a; idx[t++] = d; idx[t++] = b;
-                    idx[t++] = a; idx[t++] = c; idx[t++] = d;
-                }
-            var arrays = new Godot.Collections.Array();
-            arrays.Resize((int)Mesh.ArrayType.Max);
-            arrays[(int)Mesh.ArrayType.Vertex] = verts;
-            arrays[(int)Mesh.ArrayType.Normal] = normals;
-            arrays[(int)Mesh.ArrayType.Color] = colours;
-            arrays[(int)Mesh.ArrayType.Index] = idx;
-            var mesh = new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
             Material mat = TerrainMaterial != null ? TerrainMaterial : new StandardMaterial3D
             {
                 VertexColorUseAsAlbedo = true,
@@ -84,7 +71,38 @@ public partial class TerrainBuilder : Node3D
                 CullMode = BaseMaterial3D.CullModeEnum.Disabled,
                 Roughness = 1.0f,
             };
-            AddChild(new MeshInstance3D { Name = "GroundMesh", Mesh = mesh, MaterialOverride = mat });
+            // In squares, so that what is behind the camera or out of reach of the shadows is not drawn.
+            for (int y0c = 0; y0c + 1 < ny; y0c += ChunkCells)
+                for (int x0c = 0; x0c + 1 < nx; x0c += ChunkCells)
+                {
+                    int cols = Math.Min(ChunkCells, nx - 1 - x0c) + 1, rows = Math.Min(ChunkCells, ny - 1 - y0c) + 1;
+                    var cv = new Vector3[cols * rows]; var cn = new Vector3[cols * rows]; var cc = new Color[cols * rows];
+                    for (int r = 0; r < rows; r++)
+                    {
+                        int from = (y0c + r) * nx + x0c;
+                        Array.Copy(verts, from, cv, r * cols, cols);
+                        Array.Copy(normals, from, cn, r * cols, cols);
+                        Array.Copy(colours, from, cc, r * cols, cols);
+                    }
+                    var idx = new int[(cols - 1) * (rows - 1) * 6];
+                    int t = 0;
+                    for (int r = 0; r + 1 < rows; r++)
+                        for (int k = 0; k + 1 < cols; k++)
+                        {
+                            int a = r * cols + k, b = a + 1, c = a + cols, d = c + 1;
+                            idx[t++] = a; idx[t++] = d; idx[t++] = b;
+                            idx[t++] = a; idx[t++] = c; idx[t++] = d;
+                        }
+                    var arrays = new Godot.Collections.Array();
+                    arrays.Resize((int)Mesh.ArrayType.Max);
+                    arrays[(int)Mesh.ArrayType.Vertex] = cv;
+                    arrays[(int)Mesh.ArrayType.Normal] = cn;
+                    arrays[(int)Mesh.ArrayType.Color] = cc;
+                    arrays[(int)Mesh.ArrayType.Index] = idx;
+                    var mesh = new ArrayMesh();
+                    mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+                    AddChild(new MeshInstance3D { Name = $"Ground_{x0c}_{y0c}", Mesh = mesh, MaterialOverride = mat, CastShadow = Shadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off });
+                }
             if (header.ContainsKey("far")) BuildFar((Godot.Collections.Dictionary)header["far"], dir);
             return true;
         }
@@ -106,6 +124,7 @@ public partial class TerrainBuilder : Node3D
         _cw = img.GetWidth(); _ch = img.GetHeight(); _cc = (double)c["cell_m"]; _cover = img.GetData();
         if (header.ContainsKey("sea_level_m")) SeaLevel = (float)header["sea_level_m"];
         TerrainMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://godot/assets/track/circuit_ground.gdshader") };
+        TerrainMaterial.SetShaderParameter("detail", GD.Load<Texture2D>("res://godot/assets/track/road_detail.png"));
         TerrainMaterial.SetShaderParameter("cover", ImageTexture.CreateFromImage(img));
         TerrainMaterial.SetShaderParameter("cover_rect", new Vector4((float)_x0, (float)_y0, (float)(_cw * _cc), (float)(_ch * _cc)));
         TerrainMaterial.SetShaderParameter("sea_level", SeaLevel);

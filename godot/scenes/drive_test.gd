@@ -26,7 +26,7 @@ extends Node3D
 ## This script is the coordinator; the parts are in godot/scenes/drive/: DriveSpawn (start,
 ## reset, teleport), DriveGarage, LapSession (time trial, ghost, timing HUD), DriveDisplay
 ## (profile, hint, status, minimap), DriveDev (dev options), DriveSelftest*.
-## Dev options (skip the menus): --circuit=vale|mini|custom|uk_<name> --tt --camera=Driver
+## Dev options (skip the menus): --circuit=vale|mini|custom|uk_<name>|uks_<name> --tt --camera=Driver
 ## --spawn=garage|tt|bowl --spawn-s=1900 --perf --shot=FILE --shot-still=FILE --topcam=...
 
 ## Road data files; the sim reads the SAME csv the road mesh is built from.
@@ -94,7 +94,7 @@ var _attribution := ""
 var ffb: Node = null                  ## ForceFeedback (Game's) when use_sim_physics
 var ffb_panel: FfbPanel
 var paused := false
-var dressing: CircuitDressing = null   ## start line, signs, stands and pits of a British circuit
+var dressing: CircuitDressing = null   ## start line, signs, stands and pits of a British circuit, or the edges of a stage
 var dressing_obstacles: RefCounted = null   ## what stops the car on a British circuit
 var circuit_buildings: Node3D = null  ## CircuitBuildings of a British circuit
 var vale: Node3D = null               ## ValeWorld when circuit == "vale"
@@ -102,6 +102,7 @@ var tt: TimeTrial = null              ## timed runs on the Vale course or a Brit
 var course: Dictionary = Courses.TIME_TRIAL   ## the timed course (its id names the saved times)
 var drift: DriftSession = null        ## points for sliding, in mode "drift"
 var race: RaceSession = null          ## a race against other cars, in mode "race"
+var event: EventSession = null        ## a motorsport event, in mode "event" (ADR-090)
 var rally: RallySession = null        ## the rally stage, in mode "rally"
 var roads: ValeRoads = null           ## Vale road centre lines (minimap, teleports, reset)
 var _ready_done := false
@@ -114,6 +115,7 @@ var display: DriveDisplay
 var dev: DriveDev
 var builder: DriveWorld
 var standin: DriveStandIn
+var seat: DriveSeat                   ## stands the drawn cars on the drawn road
 var pit: PitStop                      ## fuel and the pit lane
 var pad_steering := PadSteering.new()
 var speed: SpeedTest = null           ## while a speed test runs or after it
@@ -128,6 +130,7 @@ func _ready() -> void:
 	builder = DriveWorld.new(self)
 	standin = DriveStandIn.new(self)
 	pit = PitStop.new(self)
+	seat = DriveSeat.new(self)
 	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit, PadRumble.new(self)]:
 		add_child(part)
 	_setup()
@@ -154,15 +157,19 @@ func _setup() -> void:
 		elif a == "--race":
 			_mode = "race"
 	var sketch := UkCircuits.has(circuit)
-	if (_selftest and _mode not in ["race", "drift"]) or not (CIRCUITS.has(circuit) or sketch):
+	if (_selftest and _mode not in Game.OWN_MODES) or not (CIRCUITS.has(circuit) or sketch or UkStages.has(circuit)):
 		circuit = "mini"
 	if circuit != "vale":
-		_mode = (_mode if _mode in ["race", "drift"] and use_sim_physics else "time_trial") if sketch and (not _selftest or _mode in ["race", "drift"]) else "drive"   # laps of a British circuit are always timed
-	_circuit = CIRCUITS[circuit] if CIRCUITS.has(circuit) else UkCircuits.circuit(circuit)
+		_mode = (_mode if _mode in Game.OWN_MODES and use_sim_physics else "time_trial") if sketch and (not _selftest or _mode in Game.OWN_MODES) else "drive"   # laps of a British circuit are always timed
+	if UkStages.has(circuit):
+		_mode = "rally"                   # a hill climb or a stage is always run against the clock
+	_circuit = CIRCUITS[circuit] if CIRCUITS.has(circuit) else (UkStages.circuit(circuit) if UkStages.has(circuit) else UkCircuits.circuit(circuit))
 	if circuit == "vale":
 		course = Courses.for_mode(_mode)
 	elif UkCircuits.has(circuit):
 		course = Courses.for_circuit(circuit)
+	elif UkStages.has(circuit):
+		course = Courses.for_stage(circuit)
 	hud.settings = Game.settings
 	_progress(0.02, "Track data")
 	track = TrackGeometry.load_files(course.csv if circuit == "vale" else _circuit.csv, course.json if circuit == "vale" else _circuit.json)
@@ -199,17 +206,24 @@ func _setup() -> void:
 		ffb = Game.ffb
 		sim.Ffb = ffb
 		garage._apply_garage_at_load()
-	timer = LapTimer.new(track) if track.closed else StageTimer.new(track)
+	if _mode == "event" and sim != null:
+		event = EventSession.create(self)
+	if event != null:
+		event.prepare()
+		add_child(event)
+		timer = event.make_timer()
+	if timer == null:
+		timer = LapTimer.new(track) if track.closed else StageTimer.new(track)
 	timer.pit = pit.lane
 	if _mode == "drift" and sim != null:
 		drift = DriftSession.new(self)
 		add_child(drift)
-	if vale != null and _mode == "rally":
+	if _mode == "rally":
 		rally = RallySession.new(self)
 		add_child(rally)
-	if vale != null or _circuit.has("sketch"):
+	if (vale != null or _circuit.has("sketch") or _circuit.has("stage")) and (event == null or event.uses_time_trial()):
 		tt = TimeTrial.new(timer, Conditions.course_key(course.id, weather.id if weather != null else "dry"))
-		tt.always = vale == null
+		tt.always = _circuit.has("sketch")
 		laps.computer = ComputerLap.new(self)
 		add_child(laps.computer)
 		laps._load_reference()
@@ -225,6 +239,7 @@ func _setup() -> void:
 	if sim != null:
 		(car_visual as Mx5Car).set_look(Game.car_look())
 		(car_visual as Mx5Car).configure_from_sim(sim)
+		garage.fit_body()
 	if _selftest:
 		rig.persist = false   # the self-test never changes the saved camera
 	# <<< car model + cameras
@@ -263,6 +278,8 @@ func _setup() -> void:
 	display._setup_minimap()
 	Game.settings.apply_scene(get_tree())
 	Game.settings_changed.connect(_on_settings_changed)
+	if event != null:
+		event.ready_to_drive()
 	spawner.reset_to_grid()
 	if _mode == "time_trial" and vale != null:
 		spawner._spawn_vale("tt")
@@ -291,6 +308,8 @@ func _physics_process(delta: float) -> void:
 		rally.hold_car(_controls)
 	if race != null:
 		race.hold_car(_controls)
+	if event != null:
+		event.hold_car(_controls)
 	pit.hold(_controls)
 	var shift := 1 if _controls.gear_up else (-1 if _controls.gear_down else 0)
 	previous = current
@@ -309,6 +328,8 @@ func _physics_process(delta: float) -> void:
 	if tt != null:
 		tt.observe(delta)
 		laps._record_trace()
+	if event != null:
+		event.step(delta)
 	timer.write_into(current)
 	pit.step(delta)
 	if drift != null:
@@ -409,6 +430,7 @@ func _process(delta: float) -> void:
 	if use_sim_physics:
 		alpha = 1.0 if paused else Engine.get_physics_interpolation_fraction()
 		display_state = VehicleState.interpolate(previous, current, alpha)
+		seat.settle(car_visual as Mx5Car, display_state, delta)
 		car_visual.apply_state(display_state)
 		(car_visual as Mx5Car).set_brake(_controls.brake)   # car model: brake lights
 		hud.apply_state(display_state)
@@ -416,6 +438,8 @@ func _process(delta: float) -> void:
 			race.draw(alpha, delta)
 		if drift != null:
 			drift.draw()
+		if event != null:
+			event.draw(alpha, delta)
 		hud.apply_controls(_controls)
 		hud.apply_tyres(sim.TyreRows())
 		hud.set_fuel(pit.fuel_text())
@@ -487,12 +511,14 @@ func run_command(cmd: StringName) -> void:
 		&"ffb_settings":
 			ffb_panel.toggle()
 		&"garage":
-			if not _selftest and race == null:
+			if not _selftest and race == null and event == null:
 				Game.open_garage("drive")
 		&"screenshot":
 			Game.screenshot()
 		&"debug_overlay":
 			hud.toggle_debug()
+		&"fps_counter":
+			FpsCounter.cycle()
 		&"look_minimap_zoom":
 			display._minimap_far = not display._minimap_far
 			display._setup_minimap()

@@ -1,10 +1,12 @@
 class_name UkCircuits
-## The British circuits, made by tools/track/build_uk_circuits.py. The list is a data file, so a new
+## The British circuits, made by tools/track/build_uk_circuits.py and build_brooklands.py. The list is a data file, so a new
 ## circuit needs no code. A circuit's id is "uk_" and its name in the list.
 
 const LIST := "res://track/geometry/uk_circuits.json"
+const RALLYCROSS := "res://track/geometry/rx_circuits.json"   ## our own, for the rallycross events only: not in the menus' list
 
 static var _rows: Array = []
+static var _rx: Array = []
 
 
 ## [{id, title, layout, length_m, height_range_m, corners}]
@@ -26,7 +28,16 @@ static func ids() -> Array[String]:
 
 
 static func has(id: String) -> bool:
-	return id in ids()
+	return id in ids() or not _rallycross(id).is_empty()
+
+
+static func _rallycross(id: String) -> Dictionary:
+	if _rx.is_empty():
+		_rx = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(RALLYCROSS))).circuits
+	for r: Dictionary in _rx:
+		if "rx_" + String(r.id) == id:
+			return r
+	return {}
 
 
 static func csv(id: String) -> String:
@@ -41,9 +52,13 @@ static func circuit(id: String) -> Dictionary:
 
 ## Title and text for the map list and the loading screen; {} if unknown.
 static func card(id: String) -> Dictionary:
+	var rx := _rallycross(id)
+	if not rx.is_empty():
+		return {"id": id, "title": String(rx.title), "tt": false,
+			"desc": "Rallycross, %d m, %d %% of it dirt. Our own circuit." % [int(rx.length_m), roundi(100.0 * float(rx.dirt_share))]}
 	for r: Dictionary in rows():
 		if "uk_" + String(r.id) == id:
 			return {"id": id, "title": String(r.title), "tt": false,
-				"desc": "%s, %.2f km, %d m between the lowest and highest point. Woods, buildings and gravel traps are where the map has them." % [
+				"desc": String(r.get("about", "")) if r.has("about") else "%s, %.2f km, %d m between the lowest and highest point. Woods, buildings and gravel traps are where the map has them." % [
 					r.layout, float(r.length_m) / 1000.0, roundi(float(r.height_range_m))]}
 	return {}

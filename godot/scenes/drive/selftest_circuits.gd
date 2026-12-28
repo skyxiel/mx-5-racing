@@ -12,7 +12,7 @@ static func part() -> String:
 
 
 func _selftest_circuits() -> void:
-	_check(UkCircuits.ids().size() == 13, "British circuits: 13 in the list (%d)" % UkCircuits.ids().size())
+	_check(UkCircuits.ids().size() == 14, "British circuits: 14 in the list (%d)" % UkCircuits.ids().size())
 	var third := int(part().trim_prefix("uk"))              # 0 = all
 	for k in UkCircuits.ids().size():
 		if third > 0 and k % 3 != third - 1:
@@ -28,7 +28,7 @@ func _selftest_circuits() -> void:
 		_check(absf(t.length / published - 1.0) < 0.04, "%s: %.0f m long, published %.0f m" % [card.title, t.length, published])
 		_check(t.points[0].distance_to(t.points[t.size() - 1]) < 3.0 and absf(t.points[0].y) < 0.01, "%s: a closed loop from its start line" % card.title)
 		var ground: Node3D = drive.TerrainBuilderScript.new()
-		_check(ground.Build(cc.terrain) and String(ground.Attribution).contains("OpenStreetMap"), "%s: ground loads with its credits" % card.title)
+		_check(ground.Build(cc.terrain) and String(ground.Attribution).contains("OpenStreetMap" if id != "uk_brooklands" else "published dimensions"), "%s: ground loads with its credits" % card.title)
 		var field: RefCounted = drive.ObstacleFieldScript.new()
 		var dressing := CircuitDressing.new()
 		var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(cc.scene)))
@@ -105,7 +105,7 @@ func _surroundings_clear(t: TrackGeometry, ground: Node3D, title: String) -> voi
 	var poking := 0
 	for i in range(0, t.size(), 3):
 		for f: float in [-0.9, -0.45, 0.0, 0.45, 0.9]:
-			var p := t.points[i] + t.left_normal(i) * f * t.half_width_left[i]
+			var p := t.at(i, f * t.half_width_left[i])
 			if float(ground.FieldHeightAt(p)) > p.y + 0.01:
 				poking += 1
 	_check(poking == 0, "%s: the land stays under the road (%d spots above it)" % [title, poking])

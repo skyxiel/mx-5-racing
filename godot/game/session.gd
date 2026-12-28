@@ -29,7 +29,7 @@ static func groups(in_mode: String) -> Array:
 	match in_mode:
 		"drive": return [["vale", "Vale and test tracks"], ["uk", "British circuits"]]
 		"time_trial", "drift": return [["vale", "Vale"], ["uk", "British circuits"]]
-		"rally": return [["vale", "Vale stages"]]
+		"rally": return [["vale", "Vale stages"], ["rally", "British rally stages"], ["hill", "British hill climbs"]]
 	return [["uk", "British circuits"]]
 
 
@@ -53,6 +53,12 @@ static func places(in_mode: String) -> Array:
 				var p := _place(s.id, "vale", String(s.title), "Vale Proving Ground", VALE_ROADS, "Standing start, two splits. Your best run drives along as a ghost.", _facts(s.json))
 				p.course = s.csv
 				p.best_key = s.id
+				out.append(p)
+			for r: Dictionary in UkStages.rows():
+				var id := "uks_" + String(r.id)
+				var p := _place(id, String(r.kind), String(r.title), String(r.area), UkStages.csv(id), String(UkStages.card(id).facts), [["length", "%.1f km" % (float(r.length_m) / 1000.0)],
+					["hill", "%+d m" % roundi(float(r.rise_m))], ["rally", String(UkStages.GROUND.get(r.surface, r.surface)).capitalize()]])
+				p.best_key = Courses.for_stage(id).id
 				out.append(p)
 		"drift":
 			out.append(_place("vale", "vale", "Vale round pad", "Vale Proving Ground", VALE_ROADS, "A wide flat pad with cones in the middle.", [["watch", "%d s" % int(DriftSession.PAD_S)]]))
@@ -107,6 +113,6 @@ static func start(in_mode: String) -> void:
 			for k in Courses.STAGES.size():
 				if Courses.STAGES[k].id == id:
 					Courses.stage = k
-			Game.start_drive("vale", "rally")
+			Game.start_drive(id if UkStages.has(id) else "vale", "rally")
 		_:
 			Game.start_drive(id, in_mode)

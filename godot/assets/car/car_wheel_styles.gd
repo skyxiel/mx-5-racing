@@ -10,7 +10,7 @@ extends RefCounted
 
 const DEFAULT := "rays_17x75_cup"
 const STYLES := {
-	"rays_17x75_cup": {"title": "Twin five-spoke", "spokes": 5, "pair": 0.17, "hub_w": 0.013, "rim_w": 0.014, "dish": 0.016, "width": 7.5, "color": Color(0.60, 0.61, 0.64), "metal": 0.65, "rough": 0.35},
+	"rays_17x75_cup": {"title": "Twin five-spoke", "spokes": 5, "pair": 0.17, "hub_w": 0.013, "rim_w": 0.014, "dish": 0.016, "width": 7.5, "color": Color(0.055, 0.055, 0.06), "metal": 0.5, "rough": 0.35},
 	"oem_17x7": {"title": "Factory ten-spoke", "spokes": 10, "pair": 0.0, "hub_w": 0.012, "rim_w": 0.018, "dish": 0.004, "width": 7.0, "color": Color(0.30, 0.31, 0.34), "metal": 0.7, "rough": 0.32},
 	"te37_17x75": {"title": "Forged six-spoke", "spokes": 6, "pair": 0.0, "hub_w": 0.026, "rim_w": 0.034, "dish": 0.022, "width": 7.5, "color": Color(0.42, 0.27, 0.12), "metal": 0.75, "rough": 0.38},
 	"wheels.kogeki_17x8": {"title": "Mesh seven-spoke", "spokes": 7, "pair": 0.20, "hub_w": 0.010, "rim_w": 0.010, "dish": 0.028, "width": 8.0, "color": Color(0.17, 0.18, 0.20), "metal": 0.7, "rough": 0.4, "cross": true},

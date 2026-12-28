@@ -1,11 +1,11 @@
 class_name ModsScreen
 extends MenuScreen
-## Mods and garage: choose parts, adjust the car, keep builds and compare them (MODIFICATION_BRIEF §E, §G, §H).
+## Parts and paint: choose parts and colours, keep builds and compare them (MODIFICATION_BRIEF §E, §G, §H).
 ## Works on a copy of Game.garage_selection; Apply makes it the car. While driving, Apply rebuilds the car when it
 ## is stopped in the Vale garage bay and otherwise moves it there first.
 ## Every number comes from GarageBridge; none are written here.
 
-const TABS := ["Parts", "Paint", "Setup", "Builds", "Compare"]
+const TABS := ["Parts", "Paint", "Builds", "Compare"]
 ## Paint and wheel colours: our own mixes with plain names.
 const PAINTS := [["Deep red", "#6b0a10"], ["Bright red", "#b3121a"], ["Orange", "#c4500a"], ["Yellow", "#d1a106"], ["Racing green", "#0c3b24"], ["Teal", "#0b5a5c"], ["Sky blue", "#4f8fc0"],
 	["Blue", "#123f8c"], ["Navy", "#0c1a38"], ["Purple", "#3a1650"], ["White", "#e4e6ea"], ["Silver", "#9a9ea5"], ["Grey", "#3f444c"], ["Sand", "#a08d6c"], ["Black", "#0b0c0e"]]
@@ -42,7 +42,7 @@ func _init(context := "menu") -> void:
 
 func build() -> void:
 	var col := Ui.screen(self, 1780)
-	Ui.title(col, "Mods and garage")
+	Ui.title(col, "Parts and paint")
 	if not Game.garage_ok:
 		Ui.para(col, "The parts data did not load: " + String(Game.garage.LoadError), 20, Ui.BAD)
 		_first = back_button(col)
@@ -52,7 +52,7 @@ func build() -> void:
 	_name = Game.setup_name()
 	_head = Ui.hbox(col, 14)
 	_warn = Ui.vbox(col, 4)
-	_tabs = Ui.hbox(col, 8)
+	_tabs = Ui.hbox(col, Ui.SPACE_XS)
 	var mid := Ui.hbox(col, 18)
 	mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body = Ui.hbox(mid, 18)
@@ -92,7 +92,6 @@ func refresh(focus_key := "") -> void:
 	match TABS[_tab]:
 		"Parts": _draw_parts()
 		"Paint": _draw_paint()
-		"Setup": _draw_setup()
 		"Builds": _draw_builds()
 		"Compare": _body.add_child(ModsCompare.new(_sel))
 	_draw_foot()
@@ -200,10 +199,10 @@ func _draw_head() -> void:
 func _draw_tabs() -> void:
 	_clear(_tabs)
 	for i in TABS.size():
-		var b := _toggle(_tabs, TABS[i], i == _tab, func() -> void:
+		var b := Ui.button(_tabs, TABS[i], func() -> void:
 			_tab = i
-			refresh("tab/%d" % i))
-		b.custom_minimum_size.x = 150
+			refresh("tab/%d" % i), 150)
+		UiStyle.tab_button(b, i == _tab)
 		_keyed(b, "tab/%d" % i)
 
 
@@ -436,7 +435,7 @@ func _draw_paint() -> void:
 	var car_key: String = Game.car_key_of(_sel)
 	_view.look_at_part("")
 	var col := _column(_body, 900, true)
-	_swatches(col, "Body colour", "paint", PAINTS, {"road": "Standard red", "cup": "Race white", "seven": "Standard green"}[car_key])
+	_swatches(col, "Body colour", "paint", PAINTS, {"road": "Standard red", "cup": "Race red", "seven": "Standard green"}[car_key])
 	_swatches(col, "Wheel colour", "rims", RIMS, "As supplied")
 	Ui.label(col, "Design", 22, Ui.ACCENT)
 	var designs := Ui.hbox(col, 12)
@@ -474,54 +473,6 @@ func _swatches(parent: Node, title: String, field: String, list: Array, standard
 		chip.size = Vector2(30, 30)
 		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(chip)
-
-
-# --------------------------------------------------------------------- setup --
-
-func _draw_setup() -> void:
-	var list := _column(_body, 900, true)
-	var rows: Array = Game.garage.SetupRows(_sel)
-	if rows.is_empty():
-		Ui.para(list, "The parts on this car have nothing to adjust. The Cup race car has adjustable dampers, ride height, toe, anti-roll bars, fuel and ballast.", 20)
-	for r: Dictionary in rows:
-		var row := Ui.hbox(Ui.panel(list, Ui.PANEL_LIGHT), 14)
-		var t := Ui.para(row, String(r.title), 19, Ui.TEXT)
-		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		var opts: Array = r.options
-		var o := OptionButton.new()
-		o.custom_minimum_size = Vector2(430, 44)
-		o.clip_text = true
-		var now: Dictionary = {}
-		for i in opts.size():
-			o.add_item(String(opts[i].title) + ("  (standard)" if bool(opts[i].is_default) else ""))
-			o.set_item_disabled(i, not bool(opts[i].allowed))
-			if String(opts[i].reason) != "":
-				o.set_item_tooltip(i, String(opts[i].reason))
-			if opts[i].id == r.value:
-				o.select(i)
-				now = opts[i]
-		row.add_child(o)
-		_keyed(o, "setup/" + String(r.id))
-		o.item_selected.connect(func(i: int) -> void:
-			_sel = Game.garage.Fit(_sel, String(r.id), String(opts[i].id))
-			refresh("setup/" + String(r.id)))
-		o.focus_entered.connect(func() -> void: _setup_side(r, now))
-	_setup_side(rows[0] if not rows.is_empty() else {}, {})
-
-
-func _setup_side(r: Dictionary, now: Dictionary) -> void:
-	_clear(_side)
-	_view.look_at_part("suspension")
-	if not now.is_empty():
-		Ui.para(_side, String(r.title), 24, Ui.TEXT)
-		if String(now.caveat) != "":
-			Ui.para(_side, "Good to know: " + String(now.caveat), 16)
-		detail_lines(_side, now.detail)
-		_side.add_child(HSeparator.new())
-	Ui.label(_side, "Your build against the standard car", 18, Ui.ACCENT)
-	var base: Dictionary = Game.garage.DefaultSelection(String(_sel.base), String(_sel.mode))
-	ModsCompare.changes(_side, Game.garage.Figures(base), Game.garage.Figures(_sel), "Nothing changed yet.")
 
 
 # -------------------------------------------------------------------- builds --

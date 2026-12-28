@@ -325,6 +325,7 @@ common/physics_ticks_per_second=240
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+reflections/reflection_atlas/reflection_count=2
 lights_and_shadows/multi_bounce_occlusion/enabled=true
 
 [shader_globals]
