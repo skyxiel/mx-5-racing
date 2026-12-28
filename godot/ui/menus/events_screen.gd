@@ -15,12 +15,11 @@ func build() -> void:
 	var t := MotorEvents.type_of(type)
 	var col := page("events")
 	Ui.title(col, "Events", String(t.text))
-	var tabs := Ui.hbox(col, 12)
+	var tabs := Ui.hbox(col, Ui.SPACE_XS)
 	tabs.alignment = BoxContainer.ALIGNMENT_BEGIN
 	for x: Dictionary in MotorEvents.types():
 		var b := Ui.button(tabs, String(x.title), _show_type.bind(String(x.id)), 200)
-		b.toggle_mode = true
-		b.set_pressed_no_signal(x.id == type)
+		UiStyle.tab_button(b, x.id == type)
 		if x.id == type:
 			_tab_button = b
 	var body := Ui.hbox(col, 28)

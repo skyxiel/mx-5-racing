@@ -42,12 +42,7 @@ func build() -> void:
 		tab = "race" if "race" in ids else ids[0]
 	var col := page("debug")
 	Ui.title(col, "Debug menu", "Jump straight to what you want to check. Drives changed from here are not saved in your records.")
-	var row := Ui.hbox(col, 12)
-	row.alignment = BoxContainer.ALIGNMENT_BEGIN
-	for t: Array in tabs():
-		var b := Ui.button(row, t[1], func() -> void: _show(t[0]), 240)
-		b.toggle_mode = true
-		b.set_pressed_no_signal(tab == t[0])
+	PlacePicker.tab_row(col, tabs(), tab, _show)
 	var edge := MarginContainer.new()        # room for the ring round the chosen control
 	edge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side: String in ["left", "top", "right", "bottom"]:

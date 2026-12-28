@@ -405,7 +405,7 @@ func close_pause() -> void:
 		drive.set_paused(false)
 
 
-## Mods and garage screen from the menu (context "menu") or from driving ("drive").
+## Parts and paint screen from the menu (context "menu") or from driving ("drive").
 func open_garage(context: String) -> void:
 	if context == "drive":
 		if drive == null:

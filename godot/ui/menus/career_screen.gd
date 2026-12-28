@@ -60,7 +60,7 @@ func _open(id: String) -> void:
 ## Divisions without a season yet: the free mode that is there already.
 func _practise(division: String) -> void:
 	if division == "hill":
-		Session.choose("rally", UkStages.ids("hill")[0])
+		Session.choose("rally", String(Courses.STAGES[-1].id))   # Beacon Hill
 	Game.push_screen(SessionScreen.new("drift" if division == "drift" else "rally"))
 
 
