@@ -5,7 +5,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 ## 0.2.1-alpha (not published yet)
 
 ### Better
-- **Lighter on the graphics card:** about 460 MB less graphics memory, and a fifth to a third fewer triangles on Vale and at Brands Hatch, with the same picture
+- **Lighter on the graphics card:** about 350 MB less graphics memory at 2560x1440, steadier slow moments, and a fifth to a third fewer triangles on Vale and at Brands Hatch, with the same picture
 
 ## 0.2.0-alpha (2026-12-28): a launcher, races, British circuits and full controller support
 

@@ -1072,3 +1072,13 @@ Owner's order: "start optimizing the game". Their speed test on a GTX 1060 3GB a
 | Triangles, Vale car park | 2.84 M | 2.13 M |
 | Triangles, Vale woodland | 3.05 M | 2.08 M |
 | Triangles, 12-car race at Brands Hatch | 3.01 M | 2.43 M |
+
+7. **Timed on the GTX 1060 at 2560x1440** (full speed tests; the new build also holds the other 0.2.0 work, such as more nature):
+
+| | Before (0d197b1, 2 runs) | After (7db0047, 2 runs) |
+|---|---|---|
+| Average fps | 81.8 and 88.1 | 85.0 and 84.1 |
+| 1 % low fps | 47.8 and 57.8 | 72.4 and 69.7 |
+| Game's video memory | 1549 MB | 1204 MB |
+
+So the average is unchanged within the spread, and the slow moments are better. A 12-minute session of races ended at 85 fps.
