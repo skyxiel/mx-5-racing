@@ -8,10 +8,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Five British hill climbs:** Shelsley Walsh, Craigantlet, Cairncastle, Rest and Be Thankful and Goodwood
 - **Six British rally stages:** Great Orme and Mishnish Lochs on tarmac, Myherin, Sweet Lamb, Grizedale and Kielder on gravel. Real roads and hills, with pace notes, splits, saved runs and a ghost
 
-### Fixed
-- The road car, drift starter and gravel rally cars went straight through barriers, trees and buildings. They now hit them like the race car
-
-## 0.2.0-alpha (2026-12-28): a launcher, races, British circuits and full controller support
+## 0.2.0-alpha.2 (2026-12-28): a launcher, races, British circuits and full controller support
 
 ### New
 - **A new launcher:** installs the game, keeps it and itself up to date, shows what is new and starts it, also with the A button of a controller
