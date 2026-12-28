@@ -1015,3 +1015,19 @@ Owner's order: "do the rivals fuel, puddles and uneven tyre wear".
 3. **Aquaplaning.** A tyre clears some water (none for slicks, more for rain tyres, less when worn). What is left lifts it with the square of speed, fully at Horne's speed (RR-266, about 91 km/h at 30 psi). Lifted share = less grip and less stiffness alike. Water also drags on the wheel, so one side in a puddle pulls the car that way. Drivers go round a puddle where there is room, else slow to what the bend needs.
 4. **Uneven wear.** Wear is kept for the inner edge, middle and outer edge. Side force and positive camber wear the outer edge, negative camber the inner one, too much pressure the middle, too little both edges. Total wear is as before; grip follows the root mean square, so an uneven tyre is worse. Shown as three bars per tyre, with advice in the pit menu.
 All sizes except Horne's speed are ASSUMED. With wear off and no puddles the cars are bit-identical to before.
+
+## ADR-080 Less graphics memory and fewer shadow triangles (2026-12-28)
+Owner's order: "start optimizing the game". Their speed test on a GTX 1060 3GB at 2560x1440 gave 23 fps.
+1. **Measured on that PC, fresh start, same settings: 88 fps** (11.0 ms on the graphics card: opaque 4.7, shadows 1.6, glow 1.2, depth 1.0, SSAO 0.9, tonemap 0.8, sky 0.6). The settings do not explain 23 fps; see KL-080.
+2. **Reflection atlas:** `reflection_count` 64 -> 2. The main menu's workshop has one reflection probe. The engine reserved room for 64, about 460 MB, and kept it for as long as the game ran. Each view has its own atlas, so 2 is enough; **raise it before adding a third probe to one view**.
+3. **No shadows from what lies flat on the ground:** roads, paint, kerbs, verges and the car park on Vale, the road strips on the circuits.
+4. **The ground of a circuit is built in squares** of 64 cells, so parts behind the camera and out of reach of the shadows are skipped.
+5. The picture is unchanged: Brands Hatch and the main menu are identical pixel for pixel, and 0.07 % of the pixels differ visibly on Vale.
+6. Tools: `--speed-costs[=quick]` (what each part of the picture costs), `--race --race-perf` (what a race costs), `--soak=` (memory over many maps).
+
+| Counted | Before | After |
+|---|---|---|
+| Video memory in the menu, 320x180 | 577 MB | 112 MB |
+| Triangles, Vale car park | 2.84 M | 2.13 M |
+| Triangles, Vale woodland | 3.05 M | 2.08 M |
+| Triangles, 12-car race at Brands Hatch | 3.01 M | 2.43 M |

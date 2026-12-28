@@ -175,6 +175,14 @@ func on_menu_scene_ready() -> void:
 		return
 	var args := OS.get_cmdline_user_args()
 	for a in args:
+		if a.begins_with("--soak="):         # dev: many maps in a row, for leaks (soak.gd)
+			push_screen(MainMenu.new())
+			if not has_node("Soak"):
+				var soak := Soak.new()
+				soak.name = "Soak"
+				add_child(soak)
+				soak.run.call_deferred(a.trim_prefix("--soak="))
+			return
 		if a.begins_with("--mods-shots="):   # menus only, no driving
 			push_screen(MainMenu.new())
 			run_ui_shots.call_deferred(a.trim_prefix("--mods-shots="), true)

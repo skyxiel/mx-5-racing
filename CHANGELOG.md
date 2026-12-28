@@ -5,6 +5,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 ## 0.2.0-alpha (not published yet): Mods and a normal Windows download
 
 ### New
+- **Lighter on the graphics card:** about 460 MB less graphics memory, and a fifth to a third fewer triangles on Vale and at Brands Hatch, with the same picture
 - **A normal Windows download:** unzip it and run the program. Git, Godot and .NET are no longer needed to play
 - **Mods screen** in place of the old garage: parts, paint, setup, saved builds, and a comparison with the standard car
 - Live 3D car in the Mods screen. Highlighted parts show on the car before you fit them

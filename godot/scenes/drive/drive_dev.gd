@@ -35,6 +35,12 @@ func apply_args() -> void:
 			_tour.call_deferred(a.trim_prefix("--tour="))
 		elif a.begins_with("--race-shots=") and drive.race != null:
 			_race_shots.call_deferred(a.trim_prefix("--race-shots="))
+		elif a.begins_with("--speed-costs") and drive.vale != null:
+			var costs := SpeedCosts.new(drive, a.ends_with("=quick"))
+			drive.add_child(costs)
+			costs.run.call_deferred()
+		elif a == "--race-perf" and drive.race != null:
+			_race_perf.call_deferred()
 		elif a.begins_with("--drift-shot=") and drive.drift != null:
 			_drift_shot.call_deferred(a.trim_prefix("--drift-shot="))
 		elif a == "--ffb-panel":
@@ -125,6 +131,49 @@ func _race_shots(list: String) -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/race_%s_%s.png" % [a[0], drive.circuit, a[k]])
 	print("race shots saved")
+	get_tree().quit()
+
+
+## Dev: `-- --circuit=uk_brands_hatch --race --race-perf`: what a race costs. Mean time of each part of a tick and of a
+## frame on the main thread, then triangles and draw calls of a frame. Works headless, except for the last line.
+func _race_perf() -> void:
+	drive.set_physics_process(false)
+	drive.set_process(false)
+	drive.race.auto = false
+	var c := VehicleControls.new()
+	c.throttle = 0.5
+	while drive.race.grid.TimeS < 6.0:        # off the grid, still close together
+		drive.sim.StepTick(c, 0)
+		drive.race.step(1.0 / 240.0)
+	const N := 1200
+	var parts := {"player's car": drive.sim.StepTick.bind(c, 0), "race.step": drive.race.step.bind(1.0 / 240.0)}
+	for part: String in parts:
+		var f: Callable = parts[part]
+		var each := PackedFloat64Array()
+		for k in N:
+			var t := Time.get_ticks_usec()
+			f.call()
+			each.append(Time.get_ticks_usec() - t)
+		each.sort()
+		var sum := 0.0
+		for v in each:
+			sum += v
+		print("RACEPERF tick %s: mean %.3f ms, median %.3f, 99 %% %.3f" % [part, sum / N / 1000.0, each[N / 2] / 1000.0, each[N * 99 / 100] / 1000.0])
+	drive.set_physics_process(true)
+	for whole: Array in [["whole _physics_process", drive._physics_process, 1.0 / 240.0], ["whole _process", drive._process, 1.0 / 60.0], ["race.draw", drive.race.draw.bind(1.0 / 60.0), 0.5],
+			["effects.Step", drive.effects.Step, 1.0 / 60.0]]:
+		var t := Time.get_ticks_usec()
+		for k in 240:
+			(whole[1] as Callable).call(whole[2])
+		print("RACEPERF %s: mean %.3f ms" % [whole[0], (Time.get_ticks_usec() - t) / 240000.0])
+	drive.set_process(true)
+	for k in 4:
+		await get_tree().process_frame
+	var seen := []
+	for what: Viewport.RenderInfo in [Viewport.RENDER_INFO_PRIMITIVES_IN_FRAME, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME]:
+		for pass_: Viewport.RenderInfoType in [Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_TYPE_SHADOW]:
+			seen.append(get_viewport().get_render_info(pass_, what))
+	print("RACEPERF frame: %d triangles seen + %d in shadows, %d + %d draws" % seen)
 	get_tree().quit()
 
 

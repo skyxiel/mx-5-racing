@@ -62,6 +62,7 @@ The last 20 results are kept in `speed_tests.json`.
 ## Good to know
 
 - The physics always runs at 240 Hz, whatever the frame rate.
+- If the game gets slow after a while, close browsers and other heavy programs, then restart the game. A card with 3 GB fills up quickly.
 - If the PC cannot keep up, the game runs in slow motion. Try lowering the settings above.
 - Camera and field of view options are on the **Camera** tab.
 - Speed units and what the HUD shows are on the **HUD & units** tab.

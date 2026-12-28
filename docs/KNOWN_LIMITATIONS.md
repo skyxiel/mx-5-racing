@@ -416,3 +416,8 @@ Its line on the road does not change, only its speeds, so a person can be faster
 - A floating tyre feels no push from the water on the car's body, only on the wheel, so deep water slows the car too little.
 - Wear across the tread uses the set camber; body roll and camber change with steering are left out. Temperature is still one value across the tread, and camber does not change grip.
 - Rivals do not save fuel, and plan their laps without its weight. The computer's fastest lap carries no fuel use.
+
+### KL-080 The game can get slow after it has been open for a while (ADR-080): OPEN
+- One report: 23 fps after 17 minutes on a GTX 1060 3GB, against 88 fps freshly started with the same settings, triangles and draw calls. Every scene was about four times slower.
+- Suspected, not proven: the card's memory was full. The game used about 1.55 GB and other programs about 1.5 GB of 3 GB. ADR-080 lowers the game's share.
+- Not the cause as far as checked: the engine's memory figures stay level over three races and menus in a row, and a 12-car race takes about 0.3 ms per physics tick on the processor (measured on a server, not on that PC).
