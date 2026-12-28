@@ -140,13 +140,15 @@ public sealed class PeriodicSpline
 /// The centre line x(s), y(s), height z(s) and bank β(s) are periodic cubic splines through the samples (C2 along s,
 /// also across the start/finish wrap); a point-to-point road ("closed": false) has natural splines and runs straight on past its ends. A point (x, y) is projected onto the centre line in plan view (station s,
 /// lateral offset e, + = left); the road height is h = z(s) + e·tan β(s) (bank + = left edge higher) and the normal is
-/// the exact gradient of that surface. Beyond the road edge the same cross-section continues (fallback, KL-025) and
+/// the exact gradient of that surface. A curved banking (optional column <c>bowl_m</c>, ADR-085) adds a parabola across the road:
+/// level at the low edge, the whole rise at the high one, + = left edge high; z(s) stays the height of the centre line. Beyond the road edge the same cross-section continues (a bowl carries on straight at its edge's slope; fallback, KL-025) and
 /// the surface id is <see cref="SurfaceId.OffRoad"/>.
 /// </summary>
 public sealed class RoadSurface : IGround
 {
     private readonly double[] _sk, _xk, _yk, _wl, _wr;
     private readonly PeriodicSpline _x, _y, _z, _tb;
+    private readonly PeriodicSpline? _bowl;                 // null = no curved banking anywhere
     private const int Window = 12;
 
     public string Name { get; }
@@ -157,7 +159,7 @@ public sealed class RoadSurface : IGround
     public int SampleCount => _sk.Length;
     public string SourcePath { get; }
 
-    private RoadSurface(string name, string source, double length, double[] s, double[] x, double[] y, double[] z, double[] bank, double[] wl, double[] wr, bool closed = true)
+    private RoadSurface(string name, string source, double length, double[] s, double[] x, double[] y, double[] z, double[] bank, double[] wl, double[] wr, bool closed = true, double[]? bowl = null)
     {
         Closed = closed;
         Name = name; SourcePath = source; LengthM = length;
@@ -168,11 +170,12 @@ public sealed class RoadSurface : IGround
         var tb = new double[bank.Length];
         for (int i = 0; i < tb.Length; i++) tb[i] = Math.Tan(bank[i]);
         _tb = new PeriodicSpline(s, tb, length, closed);
+        if (bowl != null && Array.Exists(bowl, b => b != 0)) _bowl = new PeriodicSpline(s, bowl, length, closed);
     }
 
     /// <summary>Builds a road from samples (tests and tools). Arrays are per sample; <paramref name="lengthM"/> closes the loop, or is the last station of an open road.</summary>
-    public static RoadSurface FromSamples(string name, double lengthM, double[] s, double[] x, double[] y, double[] z, double[] bankRad, double[] halfWidthLeft, double[] halfWidthRight, bool closed = true) =>
-        new(name, "(in memory)", lengthM, s, x, y, z, bankRad, halfWidthLeft, halfWidthRight, closed);
+    public static RoadSurface FromSamples(string name, double lengthM, double[] s, double[] x, double[] y, double[] z, double[] bankRad, double[] halfWidthLeft, double[] halfWidthRight, bool closed = true, double[]? bowlM = null) =>
+        new(name, "(in memory)", lengthM, s, x, y, z, bankRad, halfWidthLeft, halfWidthRight, closed, bowlM);
 
     /// <summary>Loads <paramref name="csvPath"/> and the JSON beside it (same name, .json).</summary>
     public static RoadSurface Load(string csvPath)
@@ -189,18 +192,18 @@ public sealed class RoadSurface : IGround
         var head = lines[0].Split(',');
         int Col(string c) => Array.IndexOf(head, c) is var i and >= 0 ? i : throw new InvalidDataException($"{csvPath}: column {c} missing");
         int cs = Col("s_m"), cx = Col("x_m"), cy = Col("y_m"), cz = Col("z_m"), cwl = Col("width_left_m"), cwr = Col("width_right_m");
-        int cb = Array.IndexOf(head, "bank_rad");
+        int cb = Array.IndexOf(head, "bank_rad"), co = Array.IndexOf(head, "bowl_m");
         var S = new List<double>(); var X = new List<double>(); var Y = new List<double>(); var Z = new List<double>();
-        var B = new List<double>(); var WL = new List<double>(); var WR = new List<double>();
+        var B = new List<double>(); var WL = new List<double>(); var WR = new List<double>(); var O = new List<double>();
         for (int k = 1; k < lines.Length; k++)
         {
             if (string.IsNullOrWhiteSpace(lines[k])) continue;
             var f = lines[k].Split(',');
             double P(int c) => double.Parse(f[c], CultureInfo.InvariantCulture);
-            S.Add(P(cs)); X.Add(P(cx)); Y.Add(P(cy)); Z.Add(P(cz)); WL.Add(P(cwl)); WR.Add(P(cwr)); B.Add(cb >= 0 ? P(cb) : 0);
+            S.Add(P(cs)); X.Add(P(cx)); Y.Add(P(cy)); Z.Add(P(cz)); WL.Add(P(cwl)); WR.Add(P(cwr)); B.Add(cb >= 0 ? P(cb) : 0); O.Add(co >= 0 ? P(co) : 0);
         }
         if (closed && S[^1] >= length) throw new InvalidDataException($"{csvPath}: last station {S[^1]} must be below length_m {length} on a closed track");
-        return new RoadSurface(name, csvPath, length, [.. S], [.. X], [.. Y], [.. Z], [.. B], [.. WL], [.. WR], closed);
+        return new RoadSurface(name, csvPath, length, [.. S], [.. X], [.. Y], [.. Z], [.. B], [.. WL], [.. WR], closed, [.. O]);
     }
 
     // ----------------------------------------------------------- centre line --
@@ -216,6 +219,17 @@ public sealed class RoadSurface : IGround
         int i = _x.IntervalOf(sw), ip = (i + 1) % _sk.Length;
         double s1 = i + 1 < _sk.Length ? _sk[i + 1] : LengthM, t = (sw - _sk[i]) / (s1 - _sk[i]);
         return (_wl[i] + t * (_wl[ip] - _wl[i]), _wr[i] + t * (_wr[ip] - _wr[i]));
+    }
+
+    /// <summary>
+    /// Curved banking e metres left of the centre line, per metre the high edge rises: height against the centre line, and its slope across.
+    /// high = +1: the left edge is the high one, -1: the right one.
+    /// </summary>
+    public static (double Height, double Slope) BowlAt(double e, double halfLeft, double halfRight, int high)
+    {
+        double low = high > 0 ? halfRight : halfLeft, w = halfLeft + halfRight, u = (low + high * e) / w, mid = low / w;
+        double h = u <= 0 ? 0 : u <= 1 ? u * u : 2 * u - 1, d = u <= 0 ? 0 : 2 * Math.Min(u, 1);
+        return (h - mid * mid, high * d / w);
     }
 
     // ----------------------------------------------------------------- query --
@@ -285,14 +299,20 @@ public sealed class RoadSurface : IGround
         double nx = -yd1 / cl, ny = xd1 / cl;           // left unit normal in plan view
         double qx = x - xs, qy = y - ys;
         double e = qx * nx + qy * ny;
-        double h = z + e * tb;
+        double h = z + e * tb, bend = 0;
+        var (wl, wr) = HalfWidthsAt(s);
+        if (_bowl != null)
+        {
+            var (rise, r1, _) = _bowl.Eval(s);
+            var (bh, bs) = BowlAt(e, wl, wr, Math.Sign(rise));
+            h += Math.Abs(rise) * bh; tb += Math.Abs(rise) * bs; bend = Math.Sign(rise) * r1 * bh;     // the width is taken as constant along s
+        }
         double gpTrue = cl * cl - (qx * xd2 + qy * yd2);
         if (gpTrue < 0.1 * cl * cl) gpTrue = 0.1 * cl * cl;
         double dsdx = xd1 / gpTrue, dsdy = yd1 / gpTrue; // ∂s/∂(x, y)
-        double dhds = zd1 + e * tbd1;
+        double dhds = zd1 + e * tbd1 + bend;
         double gx = dhds * dsdx + tb * nx, gy = dhds * dsdy + tb * ny;
         double norm = Math.Sqrt(gx * gx + gy * gy + 1);
-        var (wl, wr) = HalfWidthsAt(s);
         int surf = e > wl || e < -wr ? SurfaceId.OffRoad : SurfaceId.Road;
         return new GroundSample(h, new Vec3(-gx / norm, -gy / norm, 1 / norm), surf, s, e);
     }

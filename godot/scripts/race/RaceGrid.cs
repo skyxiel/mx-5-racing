@@ -80,9 +80,10 @@ public partial class RaceGrid : Node
     {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var rows = File.ReadLines(csv).Where(l => l.Length > 0 && (char.IsDigit(l[0]) || l[0] == '-'))
-            .Select(l => l.Split(',').Take(6).Select(t => double.Parse(t, inv)).ToArray()).ToArray();
+            .Select(l => l.Split(',').Take(8).Select(t => double.Parse(t, inv)).ToArray()).ToArray();
         double[] C(int k) => [.. rows.Select(r => r[k])];
-        return new RaceLine(C(1), C(2), C(3), C(4), C(5));
+        bool banked = File.ReadLines(csv).First().EndsWith(",bowl_m");
+        return new RaceLine(C(1), C(2), C(3), C(4), C(5), banked ? C(7) : null);
     }
 
     /// <summary>[id, title] of the difficulty levels.</summary>
@@ -168,7 +169,7 @@ public partial class RaceGrid : Node
     {
         var (i, off) = place;
         var (x, y) = _line!.At(i, off);
-        return [SimVehicleAdapter.IsoToGodot(new Vec3(x, y, _line.Z[i])), (float)Math.Atan2(-_line.Nx[i], _line.Ny[i])];
+        return [SimVehicleAdapter.IsoToGodot(new Vec3(x, y, _line.HeightAt(i, off))), (float)Math.Atan2(-_line.Nx[i], _line.Ny[i])];
     }
 
     /// <summary>After the player's car stands on its place.</summary>

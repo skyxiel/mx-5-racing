@@ -26,6 +26,7 @@ PITS = {
     "anglesey": (264840723, 1, -244, 316, -34, 96, 17.0, "lane from OpenStreetMap, entry ramp made up (OpenStreetMap joins it from another layout)"),
     "castle_combe": (36853045, 1, -288, 312, -64, 100, 20.0, REAL),
     "goodwood": (344562248, -1, -206, 30, -130, -46, 13.0, REAL),
+    "brooklands": (None, 1, -214, 238, -64, 84, 23.0, "MADE UP: the Outer Circuit had no pit lane beside the Railway Straight; it stands inside, on the aerodrome's side"),
     "dunsfold": (None, -1, 40, 220, 90, 170, 13.0, "MADE UP: the test track has no pit lane; a service area beside the straight"),
 }
 

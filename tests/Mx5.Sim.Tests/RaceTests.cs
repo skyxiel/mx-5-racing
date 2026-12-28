@@ -23,7 +23,7 @@ public class RaceTests(ITestOutputHelper log)
         var rows = File.ReadLines(Csv(id)).Where(l => l.Length > 0 && (char.IsDigit(l[0]) || l[0] == '-'))
             .Select(l => l.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray()).ToArray();
         double[] C(int k) => rows.Select(r => r[k]).ToArray();
-        return new RaceLine(C(1), C(2), C(3), C(4), C(5));
+        return new RaceLine(C(1), C(2), C(3), C(4), C(5), File.ReadLines(Csv(id)).First().EndsWith(",bowl_m") ? C(7) : null);
     }
 
     private static Vehicle Car(RoadSurface road)
@@ -46,6 +46,7 @@ public class RaceTests(ITestOutputHelper log)
     [InlineData("cadwell", 0.88)]
     [InlineData("silverstone", 0.91)]
     [InlineData("knockhill", 0.70)]
+    [InlineData("brooklands", 0.91)]
     public void ADriverLapsOnTheRoad(string id, double pace)
     {
         var line = LineOf(id);

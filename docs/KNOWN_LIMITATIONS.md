@@ -460,3 +460,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Nobody can run wide: the edge is solid from start to finish, also where the real road has an open drop or a field.
 - No spectators, service park or marshals, no other cars and no computer's lap. Side roads end in coloured blocks.
 - Not driven by a person yet, and frame rate not measured on the owner's PC.
+
+### KL-099 Brooklands: what is guessed (ADR-085): OPEN
+- ASSUMED: buildings, trees, stands, barriers, the pit lane beside the Railway Straight, where the start line is, and how each banking begins and ends (165 m). Two of the four bends (9 and 27 degrees) are inferred: the source's text has lost its decimal points.
+- ESTIMATED: straights, gradients and ground levels, fitted to open height data. The height of the bump at the river (28 cm) is set so that a car just lifts at 130 mph.
+- The concrete is as smooth as any other circuit. The real one was famous for being rough; no measurement was found.
+- An MX-5 is too slow to need the top of the bankings, so computer drivers stay low on them.
+- Not tried: a person driving it, force feedback on the bankings, and the frame rate on the owner's PC.
