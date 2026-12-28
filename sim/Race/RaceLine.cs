@@ -257,6 +257,6 @@ public readonly record struct CarLimits(double MuLat, double MuLong, double Powe
         double drag = 0.5 * rho * sp.Aero.DragAreaM2 / sp.MassKg;
         double gearTop = sp.Engine.RevLimitRadS / sp.Drivetrain.OverallRatio(sp.Drivetrain.GearCount) * sp.TyreAt(2).RollingRadiusM;
         return new CarLimits(grip * Math.Min(fy, ry), grip * Math.Min(fx, rx), 0.92 * eta * power / sp.MassKg, drag,
-            -0.5 * rho * (sp.Aero.LiftAreaFrontM2 + sp.Aero.LiftAreaRearM2) / sp.MassKg, gearTop);
+            0.5 * rho * (sp.Aero.LiftAreaFrontM2 + sp.Aero.LiftAreaRearM2) / sp.MassKg, gearTop);
     }
 }

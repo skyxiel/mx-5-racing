@@ -89,6 +89,12 @@ public static class CarSpecAssembler
             LsdPreloadNm = p.Scalar("transmission.lsd_preload"),
             LsdLockingAccel = p.Scalar("transmission.lsd_locking_coefficient_accel"),
             LsdLockingDecel = p.Scalar("transmission.lsd_locking_coefficient_decel"),
+            // Absent = rear-wheel drive, as every car before ADR-095. 0 rear, 1 front, 2 all.
+            Layout = (DriveLayout)(int)Optional(p, "transmission.driven_axles", 0),
+            FrontLsdPreloadNm = Optional(p, "transmission.front_lsd_preload", 0),
+            FrontLsdLocking = Optional(p, "transmission.front_lsd_locking_coefficient", 0),
+            CentrePreloadNm = Optional(p, "transmission.centre_coupling_preload", 0),
+            CentreLocking = Optional(p, "transmission.centre_coupling_locking_coefficient", 0),
         };
         double driveline = p.Scalar("transmission.driveline_inertias");
 

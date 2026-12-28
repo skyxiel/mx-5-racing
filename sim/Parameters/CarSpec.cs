@@ -151,6 +151,13 @@ public sealed record DrivetrainSpec
     /// <summary>Differential type (PHYSICS_MODEL §7.9): the clutch-pack friction law (covers open, 1/1.5/2-way and Torsen
     /// as parameter sets) or a spool / welded diff (rear wheels rigidly coupled). Default: the stock clutch-pack LSD.</summary>
     public DiffType DiffType { get; init; } = DiffType.ClutchPack;
+    /// <summary>Which axles are driven (ADR-095). The Lsd values belong to the driven axle, with four-wheel drive to the rear one.</summary>
+    public DriveLayout Layout { get; init; } = DriveLayout.Rear;
+    /// <summary>Four-wheel drive only: front differential and centre coupling, friction torque = preload + locking x torque through it.</summary>
+    public double FrontLsdPreloadNm { get; init; }
+    public double FrontLsdLocking { get; init; }
+    public double CentrePreloadNm { get; init; }
+    public double CentreLocking { get; init; }
 
     /// <remarks>Engine speed / carrier speed; negative in reverse (-1). Neutral (0) has no ratio.</remarks>
     public double OverallRatio(int gear) => gear == Reverse ? -ReverseGearRatio * FinalDriveRatio : GearRatios[gear - 1] * FinalDriveRatio;
@@ -159,6 +166,9 @@ public sealed record DrivetrainSpec
 
 /// <summary>Differential types (PHYSICS_MODEL §7.9). Open, 1-, 1.5-, 2-way and Torsen are parameter sets of <see cref="ClutchPack"/>.</summary>
 public enum DiffType { ClutchPack, Spool }
+
+/// <summary>Driven axles. All = a 50:50 centre differential with a friction coupling across it.</summary>
+public enum DriveLayout { Rear, Front, All }
 
 /// <summary>Aerodynamic coefficients (PHYSICS_MODEL §7.7), SI. All zero = no aero.</summary>
 public sealed record AeroSpec
