@@ -16,6 +16,7 @@ uniform vec3 hedge_col : source_color = vec3(0.20, 0.31, 0.13);
 uniform vec3 sea : source_color = vec3(0.20, 0.36, 0.44);
 uniform sampler2D cover : hint_default_black, filter_linear, repeat_disable;
 uniform vec4 cover_rect = vec4(0.0, 0.0, 1.0, 1.0);     // ISO x, y of the corner and size [m]
+uniform sampler2D detail : repeat_enable, filter_linear_mipmap_anisotropic;     // road_detail.png, as on the road
 uniform float sea_level = -10000.0;
 uniform float facet = 0.55;
 uniform float facet_tint = 0.03;
@@ -54,6 +55,8 @@ void vertex() {
 
 void fragment() {
 	float px = max(length(dFdx(wp.xz)), length(dFdy(wp.xz)));
+	vec2 gx = dFdx(wp.xz);                                   // taken here: not allowed inside the branches below
+	vec2 gy = dFdy(wp.xz);
 	float soft = clamp(0.5 * px, 0.06, 4.0);
 	float big = vnoise(wp.xz * 0.011) * 0.65 + vnoise(wp.xz * 0.043 + 31.0) * 0.35;
 	vec3 c = mix(grass_a, grass_b, smoothstep(0.25, 0.75, big));
@@ -80,8 +83,16 @@ void fragment() {
 		float stones = (vnoise(wp.xz * 5.0) - 0.5) * clamp(1.4 - px * 5.0, 0.0, 1.0);
 		c = mix(c, gravel * (0.95 + 0.07 * rake * clamp(1.4 - px * 4.0, 0.0, 1.0) + 0.25 * stones), g);
 		float t = smoothstep(-soft, soft, d.r);
-		float grain = (vnoise(wp.xz * 6.0) - 0.5) * clamp(1.5 - px * 6.0, 0.0, 1.0);
-		c = mix(c, tarmac * (1.0 + 0.10 * grain - 0.10 * smoothstep(0.4, 0.75, vnoise(wp.xz * 0.12))), t);
+		if (t > 0.0) {                                       // paddock and run-off: the road's own surface (world_surface.gdshader)
+			float stone = textureGrad(detail, wp.xz / 1.7, gx / 1.7, gy / 1.7).b - 0.35;
+			float broad = textureGrad(detail, wp.zx / 61.0, gx.yx / 61.0, gy.yx / 61.0).a;
+			float mid = textureGrad(detail, vec2(wp.x + wp.z, wp.z - wp.x) / 27.0, vec2(gx.x + gx.y, gx.y - gx.x) / 27.0, vec2(gy.x + gy.y, gy.y - gy.x) / 27.0).a;
+			float area = 0.8 * broad + 0.2 * mid;
+			float s = 0.03 + 0.02 * px;
+			float tone = 1.0 + 0.16 * smoothstep(0.62 - s, 0.62 + s, area) - 0.13 * (1.0 - smoothstep(0.27 - s, 0.27 + s, area));
+			tone += 0.08 * (mid - 0.5) + 0.2 * stone * clamp(1.3 - px * 14.0, 0.0, 1.0);
+			c = mix(c, tarmac * tone, t);
+		}
 		dry = 1.0 - 0.6 * t;
 	}
 	c *= 1.0 + facet_tint * dry * (2.0 * hash(floor(seed.xz * 0.5 + 0.25)) - 1.0);

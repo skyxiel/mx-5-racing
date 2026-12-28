@@ -1050,6 +1050,13 @@ Owner's order: the whole game must work with the controller, drive better with i
 5. **Vibration** is read from the physics and never written to it. Never sent to a wheel. Every command ends after 0.15 s by itself.
 The factor 1.25, the stick rates and the vibration amounts are comfort values (ASSUMED), not car data.
 
+## ADR-074 Road surface with one small picture (2026-12-28)
+Owner's order: "improve the road textures as they look very flat", with "an Art of Rally type look".
+1. **One repeating picture,** `godot/assets/track/road_detail.png` (512 px, made by `tools/track/build_road_texture.py`), replaces most of the noise worked out per pixel in `world_surface.gdshader`. It is laid flat over the world, so roads that lie over each other at a junction match.
+2. **What it draws:** large areas of older and newer tarmac, small stones close to the car that catch the light, and a few sealed cracks in the oldest parts. Concrete gets 5 m slabs; dirt gets coarser stones. Paddocks and run-off on the British circuits use the same surface.
+3. **Along each road** also square repairs, a middle joint, dusty edges and, on Vale, worn wheel tracks. The meshes say how far the edges are (UV2); at junctions these fade out (COLOR.a).
+4. **Display only.** The physics does not know about repairs, cracks or stones: they are made up and do not change grip. Base colours are unchanged.
+
 ## ADR-075 More nature in Vale (2026-12-28)
 Owner: "adding more different types of nature features ... to make the world look more interesting", "add rocks into Vale", with Art of Rally as the target look. Code: `godot/scripts/track/nature_features.gd`, called by `ValeScenery`.
 1. **New:** 14 ponds with reeds, water lilies and willows; wildflower drifts and verge flowers; bluebells and ferns in the woods; tall rocks and boulders; fallen logs and stumps; oaks, hawthorn in white or pink blossom, dead trees. Which plant stands where is made up.

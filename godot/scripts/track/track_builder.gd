@@ -101,6 +101,7 @@ func _build_racing() -> void:
 			st.set_color(Color(0.36, 0.36, 0.38).darkened(clampf(0.24 * rubber + shade[i], 0.0, 0.5)))
 			st.set_normal(Vector3.UP)
 			st.set_uv(Vector2(f * half, (row + 0.5) / n))          # metres left of the centre, share of the lap: for the drying line
+			st.set_uv2(Vector2(track.half_width_left[i] - f * half, track.half_width_right[i] + f * half))     # metres to each edge
 			st.add_vertex(_edge(i, f * half, ROAD_Y))
 	for i in n:
 		var a := i * (COLS + 1)
@@ -109,6 +110,10 @@ func _build_racing() -> void:
 			for v: int in [a + k, a + k + 1, b + k + 1, a + k, b + k + 1, b + k]:
 				st.add_index(v)
 	_surface("Road", st.commit())
+	var laid := (get_node("Road") as MeshInstance3D).material_override as ShaderMaterial
+	laid.set_shader_parameter("kind", 1)
+	laid.set_shader_parameter("grain_strength", 0.10)
+	laid.set_shader_parameter("lap_length", track.length)
 	for side: float in [1.0, -1.0]:
 		var name_ := "Left" if side > 0.0 else "Right"
 		var ln: Array[Vector2] = []
@@ -209,6 +214,7 @@ func _surface(node_name: String, mesh: Mesh) -> void:
 static func _road_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://godot/assets/track/world_surface.gdshader")
+	m.set_shader_parameter("detail", load("res://godot/assets/track/road_detail.png"))
 	return m
 
 

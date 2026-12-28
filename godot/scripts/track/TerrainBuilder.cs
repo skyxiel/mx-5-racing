@@ -106,6 +106,7 @@ public partial class TerrainBuilder : Node3D
         _cw = img.GetWidth(); _ch = img.GetHeight(); _cc = (double)c["cell_m"]; _cover = img.GetData();
         if (header.ContainsKey("sea_level_m")) SeaLevel = (float)header["sea_level_m"];
         TerrainMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://godot/assets/track/circuit_ground.gdshader") };
+        TerrainMaterial.SetShaderParameter("detail", GD.Load<Texture2D>("res://godot/assets/track/road_detail.png"));
         TerrainMaterial.SetShaderParameter("cover", ImageTexture.CreateFromImage(img));
         TerrainMaterial.SetShaderParameter("cover_rect", new Vector4((float)_x0, (float)_y0, (float)(_cw * _cc), (float)(_ch * _cc)));
         TerrainMaterial.SetShaderParameter("sea_level", SeaLevel);
