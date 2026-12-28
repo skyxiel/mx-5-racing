@@ -3,15 +3,25 @@ extends RefCounted
 ## Builds the shared Theme from the colours and sizes in Ui. Every state differs by shape as well as shade:
 ## hover = bright lower edge, pressed = sunk with a top edge, focus = outer ring, disabled = no fill.
 
-const DIGITS_FONT := ["Segoe UI", "Arial", "Sans-Serif"]
+const BODY_FONT := "res://godot/ui/fonts/barlow-latin-400-normal.woff2"   # loaded when used: a fresh copy of the project has no imported fonts yet
+const HEAD_FONT := "res://godot/ui/fonts/barlow-semi-condensed-latin-600-normal.woff2"
 const MONO_FONT := ["Cascadia Mono", "Consolas", "DejaVu Sans Mono", "monospace"]
 const CLEAR := Color(0, 0, 0, 0)
 
 
-## The UI font with fixed-width digits; a monospace font if the system font cannot do that.
+## Barlow (SIL Open Font License, licenses/Barlow-OFL.txt), so the game looks the same on every PC. Text and headings.
 static func font() -> Font:
+	return _fixed(load(BODY_FONT) as Font)
+
+
+static func head_font() -> Font:
+	return _fixed(load(HEAD_FONT) as Font)
+
+
+## With fixed-width digits, so a running clock does not shake; a monospace font if the font cannot do that.
+static func _fixed(base: Font) -> Font:
 	var f := FontVariation.new()
-	f.base_font = _system(DIGITS_FONT)
+	f.base_font = base
 	f.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("tnum"): 1}
 	return f if digits_fixed(f) else _system(MONO_FONT)
 
@@ -55,14 +65,54 @@ static func primary(b: Button) -> void:
 	states["hover_pressed"] = states.pressed
 	for k: String in states:
 		b.add_theme_stylebox_override(k, states[k])
-	for c: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+	for c: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color",
+			"icon_normal_color", "icon_hover_color", "icon_focus_color", "icon_pressed_color", "icon_hover_pressed_color"]:
 		b.add_theme_color_override(c, Ui.INK)
+
+
+## A card that is one big button: the picture and text inside belong to it. chosen = the one in use.
+static func tile(b: Button, chosen := false) -> void:
+	var fill := Ui.PANEL_LIGHT
+	var edge := Ui.ACCENT if chosen else Ui.LINE
+	var states := {"normal": Ui.box(fill, Ui.RADIUS_CARD, 0, edge), "hover": Ui.box(fill.lightened(0.05), Ui.RADIUS_CARD, 0, Ui.LINE_HI),
+		"pressed": Ui.box(Ui.INSET, Ui.RADIUS_CARD, 0, Ui.LINE_HI), "focus": _ring()}
+	states["hover_pressed"] = states.pressed
+	for k: String in states:
+		b.add_theme_stylebox_override(k, states[k])
+
+
+## One of a row of tabs made of buttons, drawn like the tabs of the settings.
+static func tab_button(b: Button, on: bool) -> void:
+	var here := _tab_box(Ui.PANEL, Ui.ACCENT, 3)
+	var other := _tab_box(CLEAR, Ui.LINE, 1)
+	for k: String in ["normal", "pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(k, here if on else other)
+	b.add_theme_stylebox_override("hover", here if on else _tab_box(Ui.PANEL_LIGHT, Ui.LINE_HI, 2))
+	b.add_theme_color_override("font_color", Ui.TEXT if on else Ui.DIM)
+
+
+## An entry of the side menu: flat, with a bar on its left when it is the page being shown.
+static func nav(b: Button, on: bool) -> void:
+	var plain := Ui.box(CLEAR, Ui.RADIUS, Ui.SPACE_M)
+	var here := Ui.box(Ui.SELECTED_BG, Ui.RADIUS, Ui.SPACE_M, Ui.ACCENT)
+	here.set_border_width_all(0)
+	here.border_width_left = 3
+	var over := Ui.box(Color(1, 1, 1, 0.07), Ui.RADIUS, Ui.SPACE_M)
+	var states := {"normal": here if on else plain, "hover": here if on else over, "pressed": over, "hover_pressed": over, "focus": _ring()}
+	(states.focus as StyleBoxFlat).set_expand_margin_all(0)
+	for k: String in states:
+		b.add_theme_stylebox_override(k, states[k])
+	b.add_theme_color_override("font_color", Ui.TEXT if on else Ui.DIM)
+	for c: String in ["icon_normal_color", "icon_hover_color", "icon_focus_color", "icon_pressed_color"]:
+		b.add_theme_color_override(c, Ui.ACCENT if on else Ui.DIM)
 
 
 static func build() -> Theme:
 	var t := Theme.new()
 	t.default_font = font()
 	t.default_font_size = Ui.SIZE_BODY
+	for c: String in ["Button", "TabContainer", "TabBar"]:
+		t.set_font("font", c, Ui.head_font())
 	for c: String in ["Label", "Button", "CheckBox", "CheckButton", "OptionButton", "LineEdit", "ItemList", "Tree", "PopupMenu", "SpinBox"]:
 		t.set_color("font_color", c, Ui.TEXT)
 	_buttons(t)
@@ -90,6 +140,8 @@ static func _buttons(t: Theme) -> void:
 		t.set_stylebox("disabled", c, _button_box(CLEAR, Color(Ui.LINE, 0.6)))
 		t.set_stylebox("focus", c, _ring())
 		t.set_color("font_disabled_color", c, Color(Ui.DIM, 0.55))
+		t.set_color("icon_disabled_color", c, Color(Ui.DIM, 0.55))
+		t.set_constant("h_separation", c, Ui.SPACE_S + 2)
 		for n: String in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 			t.set_color(n, c, Ui.TEXT)
 

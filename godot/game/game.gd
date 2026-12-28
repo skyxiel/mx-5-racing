@@ -151,6 +151,22 @@ func pop_screen() -> void:
 		close_pause()
 
 
+## From the side menu: the main menu with this page on top of it. No page: the main menu itself.
+func open_page(make: Callable) -> void:
+	if _stack.size() > 1 and _stack.back().has_method("leave") and not _stack.back().leave():
+		return
+	while _stack.size() > 1:
+		(_stack.pop_back() as Control).queue_free()
+	if make.is_valid():
+		push_screen(make.call())
+	elif not _stack.is_empty():
+		var home: Control = _stack.back()
+		home.visible = true
+		if home.has_method("on_return"):
+			home.on_return()
+		home.focus_first.call_deferred()
+
+
 func clear_screens() -> void:
 	for c in _stack:
 		c.queue_free()

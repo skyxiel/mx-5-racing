@@ -248,13 +248,19 @@ func apply_text() -> String:
 
 
 func _apply() -> void:
-	var err := Game.set_garage_selection(_sel)
+	apply_car(_sel, _context, _colours)
+
+
+## Makes sel the car and leaves the screen: straight away from the menu, by way of the garage bay while driving.
+static func apply_car(sel: Dictionary, context: String, cols := {}) -> void:
+	var err := Game.set_garage_selection(sel)
 	if err != "":
 		Game.toast("Not applied: " + err, 4.0, Ui.BAD)
 		return
-	Game.set_colours(_colours)
+	if not cols.is_empty():
+		Game.set_colours(cols)
 	Game.toast("Car ready: " + Game.setup_name())
-	if _context == "drive" and Game.drive != null:
+	if context == "drive" and Game.drive != null:
 		var e2: String = Game.drive.apply_garage()
 		if e2 != "":
 			Game.toast("Car not rebuilt: " + e2, 4.0, Ui.BAD)

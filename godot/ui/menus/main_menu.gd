@@ -1,73 +1,73 @@
 class_name MainMenu
 extends MenuScreen
-## Title screen: the menu on the left, the car on its turntable (main_menu.tscn), and what is known
-## about the car underneath it. The reference layout for the other screens.
-
-const INFO_W := 1040.0
+## Home: the side menu, the car on its turntable (main_menu.tscn), and one press to go on with what was driven last.
 
 
 func build() -> void:
-	var col := Ui.side_menu(self)
-	Ui.gap(col, Ui.SPACE_L)
-	Ui.label(col, "MX-5 RACING", Ui.SIZE_DISPLAY)
-	Ui.label(col, "Vehicle-dynamics driving simulator", Ui.SIZE_BODY, Ui.DIM)
-	Ui.gap(col, Ui.SPACE_XL)
-	_first = Ui.primary(Ui.menu_button(col, "Drive", func() -> void: Game.push_screen(MapSelect.new("drive"))))
-	_first.custom_minimum_size.y = 64
-	_first.add_theme_font_size_override("font_size", Ui.SIZE_HEADING)
-	Ui.menu_button(col, "Time trial", func() -> void: Game.push_screen(MapSelect.new("time_trial")))
-	Ui.menu_button(col, "Race", func() -> void: Game.push_screen(RaceSetup.new()))
-	Ui.menu_button(col, "Race series", func() -> void: Game.push_screen(SeriesScreen.new()))
-	Ui.menu_button(col, "Rally stage", func() -> void: Game.push_screen(MapSelect.new("rally")))
-	Ui.menu_button(col, "Drift", func() -> void: Game.push_screen(DriftSetup.new()))
-	Ui.menu_button(col, "Mods and garage", func() -> void: Game.open_garage("menu"))
-	Ui.gap(col, Ui.SPACE_M)
-	col.add_child(HSeparator.new())
-	Ui.gap(col, Ui.SPACE_M)
-	Ui.menu_button(col, "Records", func() -> void: Game.push_screen(ResultsScreen.new()))
-	Ui.menu_button(col, "Settings", func() -> void: Game.push_screen(SettingsScreen.new()))
-	Ui.menu_button(col, "Credits", func() -> void: Game.push_screen(CreditsScreen.new()))
-	Ui.spring(col)
-	Ui.menu_button(col, "Quit", Game.quit_game)
-	Ui.gap(col, Ui.SPACE_S)
-	var version := FileAccess.get_file_as_string(DataPath.at("res://VERSION")).strip_edges()
-	Ui.para(col, "Mouse, keyboard, pad or wheel.\nVersion %s" % version)
-	_info_panel()
-
-
-## Bottom right, under the car: only what the garage and the lap log hold.
-func _info_panel() -> void:
+	SideNav.add(self, "home")
 	var area := MarginContainer.new()
 	area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	area.offset_left = 500
+	area.offset_left = SideNav.WIDTH
 	area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for side: String in ["left", "right", "bottom"]:
 		area.add_theme_constant_override("margin_" + side, Ui.SPACE_XXL)
 	add_child(area)
-	var card := Ui.card(area)
-	card.size_flags_horizontal = Control.SIZE_SHRINK_END
-	card.size_flags_vertical = Control.SIZE_SHRINK_END
-	card.custom_minimum_size.x = INFO_W
-	var row := Ui.hbox(card, Ui.SPACE_XL)
-	var car := Ui.vbox(row, Ui.SPACE_XS)
-	car.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	Ui.label(car, "Your car", Ui.SIZE_SMALL, Ui.DIM)
-	Ui.para(car, Game.setup_name(), Ui.SIZE_HEADING, Ui.TEXT)
-	if Game.garage_ok:
-		Ui.label(car, Game.car_title(Game.garage_selection, true), Ui.SIZE_SMALL, Ui.DIM)
-		var changes := (Game.garage_selection.get("options", {}) as Dictionary).size()
-		Ui.stat(row, "Changes from standard", str(changes))
-		var estimates := int((Game.garage.Status(Game.garage_selection) as Dictionary).get("estimates", 0))
-		Ui.stat(row, "Estimated values", str(estimates), Ui.WARN if estimates > 0 else Ui.TEXT)
-	for course: Dictionary in [Courses.TIME_TRIAL, Courses.for_mode("rally")]:
-		var best := TimeTrial.best_lap(course.id, TimeTrial.DEFAULT_PATH, Game.car_key_of(Game.garage_selection))
-		if best.is_empty():
-			continue
-		var v := Ui.stat(row, "Best time trial lap" if course == Courses.TIME_TRIAL else "Best rally run", Ui.time(float(best.lap_time_s)), Ui.BEST)
-		Ui.label(v, "Set %s" % String(best.get("date", "")).get_slice("T", 0), Ui.SIZE_SMALL, Ui.DIM)
+	var row := Ui.hbox(area, Ui.SPACE_L)
+	row.size_flags_vertical = Control.SIZE_SHRINK_END
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_go_on(row)
+	_car(row)
 
 
-## The car in use, on the pause menu and the map screen.
+## Last session: what, where, in which weather, and the button that starts it.
+func _go_on(row: Node) -> void:
+	var mode := Session.mode()
+	var p := Session.find(mode, Session.place(mode))
+	var card := Ui.card(row)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_stretch_ratio = 1.55
+	var h := Ui.hbox(card, Ui.SPACE_L)
+	var map := MapPreview.new(p.csv, p.course, p.course != "", true)
+	map.custom_minimum_size = Vector2(230, 168)
+	h.add_child(map)
+	var v := Ui.vbox(h, Ui.SPACE_S)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Ui.label(v, "Go on with", Ui.SIZE_SMALL, Ui.DIM)
+	Ui.label(v, "%s: %s" % [SessionScreen.TITLES[mode][0], p.title], Ui.SIZE_HEADING)
+	var facts := Ui.hbox(v, Ui.SPACE_S)
+	Ui.pill(facts, "sun" if Conditions.weather() == "dry" else "drop", Conditions.row(Conditions.weather()).title)
+	if mode == "race":
+		Ui.pill(facts, "watch", "%d laps" % int(Game.settings.get_value("race", "laps")))
+		Ui.pill(facts, "people", "%d other cars" % int(Game.settings.get_value("race", "rivals")))
+	else:
+		for f: Array in (p.pills as Array).slice(0, 2):
+			Ui.pill(facts, f[0], f[1])
+	Ui.spring(v)
+	var buttons := Ui.hbox(v, Ui.SPACE_M)
+	_first = Ui.primary(Ui.icon_button(buttons, Session.ICONS[mode], Session.START_TEXT[mode], func() -> void: Session.start(mode)))
+	_first.custom_minimum_size.y = 52
+	Ui.icon_button(buttons, "sliders", "Change it", func() -> void: Game.push_screen(SessionScreen.new(mode))).custom_minimum_size.y = 52
+
+
+func _car(row: Node) -> void:
+	var card := Ui.card(row)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := Ui.vbox(card, Ui.SPACE_S)
+	Ui.label(v, "Your car", Ui.SIZE_SMALL, Ui.DIM)
+	Ui.para(v, Game.setup_name(), Ui.SIZE_HEADING, Ui.TEXT)
+	var facts := Ui.hbox(v, Ui.SPACE_S)
+	for f: Array in SessionScreen.car_facts(Game.garage_selection):
+		Ui.pill(facts, f[0], f[1])
+	var n := (Game.garage_selection.get("options", {}) as Dictionary).size()
+	if n > 0:
+		Ui.pill(facts, "wrench", "%d change%s" % [n, "" if n == 1 else "s"])
+	Ui.spring(v)
+	var buttons := Ui.hbox(v, Ui.SPACE_M)
+	Ui.icon_button(buttons, "car", "Change car", func() -> void: Game.push_screen(CarPicker.new())).custom_minimum_size.y = 52
+	Ui.icon_button(buttons, "sliders", "Setup", func() -> void: Game.push_screen(SetupScreen.new("menu"))).custom_minimum_size.y = 52
+
+
+## The car in use, on the pause menu.
 static func car_card(parent: Node) -> void:
 	var v := Ui.vbox(Ui.card(parent), Ui.SPACE_XS)
 	Ui.label(v, "Your car", Ui.SIZE_SMALL, Ui.DIM)
@@ -77,9 +77,10 @@ static func car_card(parent: Node) -> void:
 
 
 func on_return() -> void:
-	if get_tree().current_scene.has_method("show_car"):
+	if get_tree().current_scene != null and get_tree().current_scene.has_method("show_car"):
 		get_tree().current_scene.show_car()
 	for c in get_children():
+		remove_child(c)
 		c.queue_free()
 	build()
 

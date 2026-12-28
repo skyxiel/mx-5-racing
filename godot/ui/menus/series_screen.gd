@@ -12,7 +12,7 @@ func build() -> void:
 	var s := RaceSeries.of(chosen)
 	var p := RaceSeries.progress(chosen)
 	var over := RaceSeries.done(chosen)
-	var col := Ui.screen(self, 1500)
+	var col := page("series")
 	Ui.title(col, "Race series", "A season of races with the same rivals. Points after every round, saved as you go.")
 	var tabs := Ui.hbox(col, 12)
 	tabs.alignment = BoxContainer.ALIGNMENT_BEGIN
