@@ -42,11 +42,23 @@ func _tt_text() -> String:
 
 # --------------------------------------------------------- time-trial live UI --
 
+## Where this car's best lap on this course is kept in the reference file.
+func _ref_key() -> String:
+	return "%s#%s" % [drive.tt.course_id, TimeTrial.car_of(drive.tt.setup_id)]
+
+
 func _load_reference() -> void:
 	_ref = {}
+	if ghost != null:                     # rebuilt as the car now in use
+		ghost.queue_free()
+		ghost = null
 	if not drive._selftest:
 		var d := SaveStore.read(drive.TT_REFERENCE)
-		_ref = d.get(drive.tt.course_id, {})
+		_ref = d.get(_ref_key(), {})
+		if _ref.is_empty():               # saved before best times were per car
+			var old: Dictionary = d.get(drive.tt.course_id, {})
+			if TimeTrial.car_of(String(old.get("setup_id", "base"))) == TimeTrial.car_of(drive.tt.setup_id):
+				_ref = old
 	# Stale (its lap was deleted from the log): drop it.
 	if not _ref.is_empty() and (drive.tt.best_lap_time < 0.0 or float(_ref.get("lap_time", 0.0)) < drive.tt.best_lap_time - 0.002):
 		_ref = {}
@@ -55,9 +67,9 @@ func _load_reference() -> void:
 
 
 func _refresh_best_sectors() -> void:
-	var b := TimeTrial.best_lap(drive.tt.course_id, drive.tt.path)
+	var b := TimeTrial.best_lap(drive.tt.course_id, drive.tt.path, TimeTrial.car_of(drive.tt.setup_id))
 	_best_lap_sectors = b.get("sector_times_s", []) if not b.is_empty() else []
-	_best_sectors = TimeTrial.best_sectors(drive.tt.course_id, drive.tt.path)
+	_best_sectors = TimeTrial.best_sectors(drive.tt.course_id, drive.tt.path, TimeTrial.car_of(drive.tt.setup_id))
 
 
 ## Per physics tick: time-at-distance trace (every 5 m) and ghost samples (10 Hz) of an armed lap.
@@ -93,7 +105,7 @@ func _on_lap_recorded() -> void:
 		return
 	var lap_time := float(l.lap_time_s)
 	var valid := bool(l.valid)
-	var new_best := valid and (_ref.is_empty() or lap_time < float(_ref.get("lap_time", INF)))
+	var new_best := valid and lap_time < drive.tt.best_lap_time + 0.0005   # the best is read back from the file: same time, last digit may differ
 	var lines: Array = []
 	var what := "LAP" if drive.rally == null else "RUN"
 	lines.append(["NEW BEST " + what if new_best else (what + (" COMPLETE" if valid else " INVALID")), 22, Ui.BEST if new_best else (Ui.TEXT if valid else Ui.BAD)])
@@ -108,8 +120,8 @@ func _on_lap_recorded() -> void:
 			d = " (%+.2f)" % drive.tt.last_sector_deltas[k]
 		sl.append("S%d %.2f%s" % [k + 1, float(secs[k]), d])
 	lines.append(["   ".join(sl), 17, Ui.DIM])
-	if not _ref.is_empty() and valid and not new_best:
-		lines.append(["%+.3f to best" % (lap_time - float(_ref.lap_time)), 18, Ui.BAD])
+	if valid and not new_best:
+		lines.append(["%+.3f to best" % (lap_time - drive.tt.best_lap_time), 18, Ui.BAD])
 	lines.append(["Setup: " + drive.tt.setup_name, 15, Ui.DIM])
 	if drive.weather != null and drive.weather.id != "dry":
 		lines.append(["Weather: %s (times are kept apart from dry ones)" % Conditions.row(drive.weather.id).title, 15, Ui.DIM])
@@ -121,7 +133,7 @@ func _on_lap_recorded() -> void:
 		_ref = {"lap_time": lap_time, "setup_id": drive.tt.setup_id, "s": Array(_rec_s), "t": Array(_rec_t), "ghost": _rec_ghost.duplicate()}
 		if not drive._selftest:
 			var all := SaveStore.read(drive.TT_REFERENCE)
-			all[drive.tt.course_id] = _ref
+			all[_ref_key()] = _ref
 			SaveStore.write(drive.TT_REFERENCE, all, "")
 	_refresh_best_sectors()
 

@@ -647,6 +647,14 @@ func _selftest_results_file() -> void:
 	flow_check(is_equal_approx(TimeTrial.theoretical_best("c", p), 98.0), "flow: theoretical best = sum of best sectors (98.000)")
 	flow_check(TimeTrial.delete_lap("c", 1, p) and TimeTrial.laps("c", p).size() == 2 and float(TimeTrial.best_lap("c", p).lap_time_s) == 100.0,
 		"flow: delete lap removes it from the log")
+	data.courses.c.laps[1].setup_id = garage.SetupId(garage.DefaultSelection("caterham_420r", "open"))
+	data.courses.c.laps.append({"lap_time_s": 120.0, "sector_times_s": [40.0, 40.0, 40.0], "setup_id": garage.SetupId(garage.DefaultSelection("road_nd2_club", "open")), "valid": true, "invalid_reason": ""})
+	SaveStore.write(p, data, "")
+	var by_car := ["cup", "seven", "road", ""].map(func(k: String) -> float: return float(TimeTrial.best_times(p, k).get("c", 0.0)))
+	flow_check(by_car == [100.0, 99.0, 120.0, 99.0] and is_equal_approx(TimeTrial.theoretical_best("c", p, "seven"), 99.0), "flow: each car has its own best lap and sectors %s" % [by_car])
+	var trial := TimeTrial.new(LapTimer.new(TrackGeometry.new()), "c", p)
+	trial.set_setup(data.courses.c.laps[1].setup_id, "x")
+	flow_check(trial.best_lap_time == 99.0, "flow: changing the car changes the best lap to beat")
 	SaveStore.remove(p)
 
 

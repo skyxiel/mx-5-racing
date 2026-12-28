@@ -57,8 +57,8 @@ func _apply_garage_at_load() -> void:
 
 func _update_tt_setup() -> void:
 	if drive.tt != null and Game.garage_ok:
-		drive.tt.setup_id = String(Game.garage_info.get("setup_id", "base"))
-		drive.tt.setup_name = Game.setup_name()
+		drive.tt.set_setup(String(Game.garage_info.get("setup_id", "base")), Game.setup_name())
+		drive.laps._load_reference()      # another car has its own best lap and ghost
 
 
 func _update_setup_badge() -> void:

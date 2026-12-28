@@ -926,4 +926,12 @@ Owner: the Caterham should be "at the same level of modification as the MX-5 has
 1. **Always timed:** a British circuit has no separate free drive. The time trial is armed from the start (`TimeTrial.always`), needs no start box, and a reset only ends the lap in progress. Same log, records screen, splits and ghost as the Vale time trial.
 2. **Ids** are `<circuit>_v1` (`Courses.for_circuit`). If a circuit's road changes enough that old times no longer compare, the number goes up and old times stay in the log.
 3. **Leaving the circuit** by more than 8 m now always voids the lap and the clock runs on. Before, the clock stopped out there, on Vale's course too.
-4. One list per circuit and weather for all cars, as on Vale; each lap names its setup. The ghost is drawn as the car now in use.
+4. (Replaced by ADR-060.) One list per circuit and weather for all cars, as on Vale; each lap names its setup. The ghost is drawn as the car now in use.
+
+## ADR-060 Best times per car (2026-12-28)
+Owner's choice. The best lap, best splits, delta and ghost now belong to the car: race car, road car (rally builds included) or Caterham. On every timed course: Vale, the rally stage and the British circuits.
+1. **No new file format.** Each lap already names its setup, and a setup id starts with the car, so old laps sort themselves (`TimeTrial.car_of`). Nothing saved is changed or lost.
+2. **Ghosts** are kept per car from now on. An older ghost is used for the car that drove it; the other cars get one with their next best lap.
+3. **Changing car while driving** ends the lap in progress under the old car, then loads the new car's best and ghost.
+4. Parts do not split the times: a tuned car and a standard one of the same kind share a best. Each lap still shows its setup.
+5. Menus show the times of the car in use. Records can show one car or all.

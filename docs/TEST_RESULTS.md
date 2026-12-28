@@ -2,6 +2,12 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: best times per car (ADR-060)
+- Self-test: 208 checks, uk1 113, uk2 103, uk3 101, no failures. New: each car has its own best lap and sectors, changing car changes the lap to beat. Input layer: 140 checks, none failed.
+- The first run failed one check and found a real fault: a new best was sometimes not recognised because of a rounding difference. Fixed; five faster laps in a row were then all recognised.
+- In the real game on Knockhill, car carried round by a script: race car to Caterham and back, own best and ghost each time, an older ghost file still used, laps from before still listed. Pictures looked at.
+- **Not tested:** by a person driving; the same on Vale and the rally stage outside the self-test.
+
 ## 2026-12-28: timed laps on the British circuits (ADR-059)
 - Self-test: 206 checks, uk1 111, uk2 101, uk3 99, no failures. New: on every circuit the autopilot's lap is saved with three splits that add up; a lap across the grass is saved as invalid and the next one counts. Input layer: 140 checks, none failed.
 - In the real game on Knockhill, with the car carried round the road by a script: laps saved, best lap and ghost shown, restart logged, times on the circuit list and Records screen. Pictures looked at.

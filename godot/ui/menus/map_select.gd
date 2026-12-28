@@ -56,14 +56,14 @@ func _conditions(col: Node) -> void:
 
 ## Every British circuit as a small card.
 func _circuits(col: Node) -> void:
-	Ui.para(col, "Real layouts and hills, with woods, buildings, stands and gravel traps where the map has them. Every lap is timed and saved, and your best one drives along as a ghost.", 18)
+	Ui.para(col, "Real layouts and hills, with woods, buildings, stands and gravel traps where the map has them. Every lap is timed and saved, and your best one drives along as a ghost. Best laps shown: %s." % Game.car_title(Game.garage_selection), 18)
 	var list := Ui.scroll(col, 600)
 	var grid := GridContainer.new()
 	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 14)
 	list.add_child(grid)
-	var best := TimeTrial.best_times()
+	var best := TimeTrial.best_times(TimeTrial.DEFAULT_PATH, Game.car_key_of(Game.garage_selection))
 	for id in UkCircuits.ids():
 		var c := UkCircuits.card(id)
 		var time := float(best.get(Conditions.course_key(Courses.for_circuit(id).id, Conditions.weather()), 0.0))
@@ -112,8 +112,8 @@ func _course_card(row: Node) -> void:
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var facts := Ui.hbox(side, 36)
 	Ui.stat(facts, "Length", "%.1f km" % (t.finish_s / 1000.0))
-	var best := TimeTrial.best_lap(Conditions.course_key(c.id, Conditions.weather()))
-	Ui.stat(facts, "Best run" if rally else "Best lap", Ui.time(float(best.lap_time_s)) if not best.is_empty() else "None yet", Ui.BEST if not best.is_empty() else Ui.DIM)
+	var best := TimeTrial.best_lap(Conditions.course_key(c.id, Conditions.weather()), TimeTrial.DEFAULT_PATH, Game.car_key_of(Game.garage_selection))
+	Ui.stat(facts, "Best run in this car" if rally else "Best lap in this car", Ui.time(float(best.lap_time_s)) if not best.is_empty() else "None yet", Ui.BEST if not best.is_empty() else Ui.DIM)
 	if rally:
 		Ui.section(side, "How it works")
 		for line: String in ["The clock starts on GO and stops at the finish arch.",

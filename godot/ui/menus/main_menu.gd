@@ -57,7 +57,7 @@ func _info_panel() -> void:
 		var estimates := int((Game.garage.Status(Game.garage_selection) as Dictionary).get("estimates", 0))
 		Ui.stat(row, "Estimated values", str(estimates), Ui.WARN if estimates > 0 else Ui.TEXT)
 	for course: Dictionary in [Courses.TIME_TRIAL, Courses.RALLY]:
-		var best := TimeTrial.best_lap(course.id)
+		var best := TimeTrial.best_lap(course.id, TimeTrial.DEFAULT_PATH, Game.car_key_of(Game.garage_selection))
 		if best.is_empty():
 			continue
 		var v := Ui.stat(row, "Best time trial lap" if course == Courses.TIME_TRIAL else "Best rally run", Ui.time(float(best.lap_time_s)), Ui.BEST)

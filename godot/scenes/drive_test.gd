@@ -195,8 +195,8 @@ func _setup() -> void:
 	if vale != null or _circuit.has("sketch"):
 		tt = TimeTrial.new(timer, Conditions.course_key(course.id, weather.id if weather != null else "dry"))
 		tt.always = vale == null
-		garage._update_tt_setup()
 		laps._load_reference()
+		garage._update_tt_setup()
 	ffb_panel = FfbPanel.new()
 	ffb_panel.ffb = ffb
 	hud.add_child(ffb_panel)
