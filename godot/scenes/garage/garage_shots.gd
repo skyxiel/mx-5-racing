@@ -45,5 +45,12 @@ static func run(room: GarageRoom, dir: String) -> void:
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0])
 		if v[5] != "look":
 			ui.back()
+	Game.garage_selection = Game.garage.Preset("road_stock")
+	var up := Game.push_screen(UpgradeScreen.new()) as UpgradeScreen
+	up._change(UpgradeScreen.at_level(up._sel, 99))
+	up._lines[6 if up._lines.size() > 6 else 0].grab_focus()
+	await room.get_tree().create_timer(1.5).timeout
+	await RenderingServer.frame_post_draw
+	room.get_viewport().get_texture().get_image().save_png(dir + "/7_upgrades.png")
 	SaveStore.remove(room.garage.path)
 	room.get_tree().quit()

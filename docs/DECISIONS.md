@@ -1193,6 +1193,9 @@ Owner: "they always take the driving line [at the start] as that's incorrect, as
 7. **Measured** (Cup cars, pace 0.88, 12 cars, 8 circuits, 3 seeds, first 60 s): contacts 117 before, 34 after; harder than 2.5 m/s 74 and 16; time off the road 23 s and 4.5 s. No extra grip or power for anybody. The numbers in the code are ASSUMED, chosen with these races.
 8. **A pass begins** on a straight or under braking, not in a bend, where leaving the line only loses time. Passing on a clear lap is still weak: KL-103.
 
+## ADR-096 Upgrades in steps (2026-12-28)
+Owner: "a garage where you tune and upgrade your cars"; everything is free for now. `UpgradeScreen` sets one area of the car at a time to a step from `config/garage/upgrades.json`, or every area to Street (first step) or Track (last step). A step only names existing parts, so no figure is new and all checks stay with `GarageBridge`. "Parts and paint" still offers every single part, "Setup" the fine adjustment. A race car leaves the Cup rules while an upgrade is on it and returns to them without. A new kind of car gets the page once it has lines in that file. Not included: brakes and wings change the calculated figures only as far as the parts' data do.
+
 ## ADR-095 The player's garage (2026-12-28)
 Owner: "could we get a garage editor so we can place cars that we make in there? And look around."
 1. **A scene of its own** (`godot/scenes/garage/`): `GarageHall` (room), `GarageRoom` (cars and camera), `GaragePlan` (what fits on the floor), with `GarageScreen` for the buttons. Opened with `Game.open_my_garage()`.

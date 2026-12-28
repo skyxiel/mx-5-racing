@@ -410,6 +410,7 @@ func _test_garage() -> void:
 	await _frames(2)
 	_true("garage: only that car has the new paint", mine.colours.paint == "#0c3b24" and room.node_of(mine).look.paint == "#0c3b24" and room.visible
 		and cars.filter(func(c: Dictionary) -> bool: return c.colours.paint == "#0c3b24").size() == 1)
+	await _upgrades(ui, room)
 	ui.open_menu()
 	ui.ask_remove()
 	await _frames(2)
@@ -429,3 +430,44 @@ func _test_garage() -> void:
 	await process_frame
 	saves.call("remove", "user://my_garage_selftest.json")
 	_done += 1
+
+
+## Upgrades: every step of every car fits, also all together, and they end up on the garage car.
+func _upgrades(ui: Control, room: Node3D) -> void:
+	var file := load("res://godot/ui/menus/upgrade_screen.gd") as GDScript
+	for base: String in ["road_nd2_club", "caterham_420r", "cup_2026"]:
+		var plain: Dictionary = game.garage.DefaultSelection(base, "open")
+		var bad: Array = []
+		for a: Dictionary in file.call("areas", plain):
+			for k in (a.steps as Array).size() + 1:
+				var s: Dictionary = file.call("with_step", plain, a, k)
+				if not game.garage.Status(s).ok or file.call("step_of", s, a) != k:
+					bad.append("%s %d %s" % [a.id, k, game.garage.Status(s).errors])
+		for level: int in [0, 1, 99]:
+			var s: Dictionary = file.call("at_level", plain, level)
+			if not game.garage.Status(s).ok:
+				bad.append("level %d %s" % [level, game.garage.Status(s).errors])
+		_true("upgrades of %s all fit: %s" % [base, bad], bad.is_empty() and not (file.call("areas", plain) as Array).is_empty())
+	var e: Dictionary = room.garage.add("Racer", game.garage.DefaultSelection("cup_2026", "cup"))
+	room.show_car(e)
+	room.find_place(e)
+	room.place(e)
+	ui.choose(e)
+	ui._edit(file.new())
+	var up: Control = game.top_screen()
+	await _check_screen("upgrades", up)
+	up._change(game.garage_selection.duplicate(true))   # reaching everything has changed some lines
+	up.focus_first()
+	_press(JOY_BUTTON_DPAD_RIGHT)
+	_true("upgrades: a race car leaves the race rules", up._sel.mode == "open" and up.changed())
+	_press(JOY_BUTTON_DPAD_LEFT)
+	_true("upgrades: and comes back without them", up._sel.mode == "cup" and not up.changed())
+	_press(JOY_BUTTON_DPAD_RIGHT)
+	_press(JOY_BUTTON_B)
+	_true("upgrades: B asks before changes are lost", game.top_screen() == up and up._asking)
+	_press(JOY_BUTTON_A)
+	await _frames(2)
+	_true("upgrades: the garage car has them", game.top_screen() == ui and e.sel.options.has("intake_exhaust"))
+	room.garage.remove(e)
+	room.hide_car(e)
+	ui.choose(room.garage.cars.back())
