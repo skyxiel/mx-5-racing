@@ -1,0 +1,121 @@
+{
+  "schema": "mx5-component/2",
+  "id": "tyres.cup_wet_p2h",
+  "name": "Michelin Pilot Sport Competition 20/61-17 P2H (rain, Cup spec)",
+  "description": "The rain tyre of the MX-5 Cup (MSPN 18613). For a wet track: on a dry one it grips less than the slick and overheats.",
+  "category": "tyres",
+  "slot": "tyre",
+  "slots": [
+    "tyre",
+    "tyre_rear"
+  ],
+  "legacy_option_id": "cup_wet_p2h",
+  "compatible": {
+    "bases": [
+      "cup_2026"
+    ],
+    "classes": [
+      "cup",
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "reference_base": "road_nd2_club",
+  "effects": [
+    {
+      "key": "tyre.mu_y_peak_nominal",
+      "op": "scale",
+      "value": 1.022356,
+      "range": [
+        0.8997,
+        1.0939
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-003",
+      "confidence": "low",
+      "notes": "Dry grip taken as 0.90 of the Cup slick (chain factor 1.136 to the road tyre). No measurement was found."
+    },
+    {
+      "key": "tyre.mu_x_peak_nominal",
+      "op": "scale",
+      "value": 1.022356,
+      "range": [
+        0.8997,
+        1.0939
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-003",
+      "confidence": "low",
+      "notes": "Dry grip taken as 0.90 of the Cup slick (chain factor 1.136 to the road tyre). No measurement was found."
+    },
+    {
+      "key": "tyre.slip_angle_at_peak",
+      "op": "scale",
+      "value": 0.9,
+      "range": [
+        0.79,
+        0.96
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-003",
+      "confidence": "low",
+      "notes": "Follows the grip (brush theory), as for the other tyres."
+    },
+    {
+      "key": "tyre.slip_ratio_at_peak",
+      "op": "scale",
+      "value": 0.9,
+      "range": [
+        0.79,
+        0.96
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-003",
+      "confidence": "low",
+      "notes": "Follows the grip (brush theory), as for the other tyres."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes the MX5-T1 peak friction (and its peak slip) of the axle(s) it is fitted to; stiffness and load sensitivity not scaled (no data).",
+    "affects": [
+      "Tyre.MuX0",
+      "Tyre.MuY0",
+      "Tyre.SlipAngleAtPeakRad",
+      "Tyre.SlipRatioAtPeak"
+    ],
+    "direction": {
+      "cup_2026": {
+        "lateral_grip": "-",
+        "longitudinal_grip": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "The tyre is real; its grip, wet and dry, is ASSUMED.",
+  "metadata": {
+    "mspn": "18613",
+    "ref": "RR-003"
+  }
+}

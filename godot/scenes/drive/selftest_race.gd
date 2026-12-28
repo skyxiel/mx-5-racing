@@ -45,13 +45,21 @@ func _selftest_race() -> void:
 	held.brake = 0.0
 	r.hold_car(held)
 	_check(held.brake == 0.0, "race: the player is let go")
+	r.grid.CallIn(1)                       # two stops, past the real pit wall and buildings
+	r.grid.CallIn(3)
+	var pitted := {}
 	var t0 := Time.get_ticks_msec()
 	var n := 0
 	while not r.grid.Over and n < 240 * 400:
 		r.step(1.0 / 240.0)
 		n += 1
+		if n % 480 == 0:
+			for x: Dictionary in r.grid.Table():
+				if x.pits:
+					pitted[int(x.index)] = true
 	var us := 1000.0 * (Time.get_ticks_msec() - t0) / maxi(n, 1)
 	r._refresh()
+	_check(pitted.keys().size() == 2 and pitted.has(1) and pitted.has(3), "race: two rivals go through the pits (%s; %d cars put back on the road in the race)" % [pitted.keys(), r.grid.Restarts])
 	var home := r.rows.filter(func(x: Dictionary) -> bool: return float(x.finish) > 0.0).size()
 	_check(r.grid.Over and home == 6, "race: all six finish two laps (%d, %.0f s, %.0f us a tick)" % [home, r.grid.TimeS, us])
 	var last := 0.0
@@ -67,6 +75,11 @@ func _selftest_race() -> void:
 	for x: Dictionary in r.rows:
 		hard += int(x.contacts)
 	_check(hard < 25, "race: %d touches between six cars" % hard)
+	for id: String in ["cup_spec", "road_stock", "seven_track"]:
+		var sets: Array = Game.garage.TyreSets(Game.garage.Preset(id))
+		_check(sets.size() == 2 and sets[0].id == "dry" and sets[1].id == "wet" and float(sets[1].dry_front) < 1.0 and float(sets[1].dry_front) > 0.8,
+			"race: %s has dry and rain tyres (%s, %.3f of the dry grip)" % [id, sets[1].front if sets.size() > 1 else "?", float(sets[1].dry_front) if sets.size() > 1 else 0.0])
+	_check(Game.garage.TyreSets(Game.garage.Preset("seven_stock")).size() == 1, "race: the standard Seven only has its own tyres")
 	SaveStore.remove(RESULTS)
 	var res := {"circuit": drive.circuit, "laps": 2, "place": 3, "cars": 6, "level": "hard", "rows": r.rows.duplicate(true)}
 	RaceSession.save_result(res, RESULTS)

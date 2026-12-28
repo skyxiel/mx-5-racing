@@ -10,6 +10,7 @@ public struct Rival
     /// <summary>Nearest sample, metres left of the centre line, and sideways speed.</summary>
     public int Index;
     public double Off, OffRate;
+    public bool InPits;                                         // cars in the pit lane and cars on the road ignore each other
     public bool Out;                                            // parked or not on the circuit: not raced against
 }
 
@@ -32,12 +33,29 @@ public sealed class RaceDriver
     public double Cap { get; set; } = double.PositiveInfinity;
     /// <summary>Metres off the racing line this driver now wants to be, and is.</summary>
     public double Lane { get; private set; }
-    public double StuckS { get; private set; }
+    public double StuckS { get; internal set; }
     /// <summary>Lane being moved to, and the speed the traffic allows (for tests and tuning).</summary>
     public double Want => _want;
     public double CapNow { get; private set; }
 
+    // ---- pit stop
+    public enum PitPhase { None, Called, Lane, Work, Leave }
+    public PitPhase Pit { get; private set; }
+    public PitPath? Path { get; set; }
+    /// <summary>Seconds of work left in the box.</summary>
+    public double WorkS { get; private set; }
+    private int _boxK;
+    private double _wait, _offGrip = 1;
+
+    /// <summary>Come in at the next pit entry, to that box.</summary>
+    public void CallIn(int box, double workS)
+    {
+        if (Path == null || Pit != PitPhase.None) return;
+        _boxK = Path.BoxAt(box); WorkS = workS; Pit = PitPhase.Called; _wait = 0;
+    }
+
     private double[] _plan;
+    private readonly double[] _learnt;
     private CarLimits _limits;
     private double _want, _shiftWait, _lastOff, _prevErr;
     private int _side;                                          // passing: +1 on the left, -1 on the right
@@ -47,6 +65,8 @@ public sealed class RaceDriver
     {
         Car = car; Line = line; Pace = pace;
         _limits = CarLimits.Of(car, grip);
+        _learnt = new double[line.Count];
+        Array.Fill(_learnt, 1);
         _plan = line.Plan(_limits, pace);
         Locate(true);
     }
@@ -54,10 +74,25 @@ public sealed class RaceDriver
     public CarLimits Limits => _limits;
     public double PlannedSpeed(int i) => _plan[Line.Mod(i)];
 
-    public void SetPace(double pace) { Pace = pace; _plan = Line.Plan(_limits, pace); }
+    public void SetPace(double pace) { Pace = pace; Replan(); }
 
-    /// <summary>The road or the tyres changed: plan the lap again for this share of the dry grip on new tyres.</summary>
-    public void SetGrip(double grip) { _limits = CarLimits.Of(Car, grip); _plan = Line.Plan(_limits, Pace); }
+    private void Replan()
+    {
+        _plan = Line.Plan(_limits, Pace);
+        for (int i = 0; i < _plan.Length; i++) _plan[i] *= _learnt[i];
+    }
+
+    /// <summary>What a lap would take on this share of the dry grip. [s]</summary>
+    public double LapTimeAt(double grip)
+    {
+        double t = 0;
+        foreach (double v in Line.Plan(CarLimits.Of(Car, grip), Pace)) t += Line.StepM / Math.Max(v, 3);
+        return t;
+    }
+
+    /// <summary>The road or the tyres changed: plan the lap again for this share of the dry grip on new tyres.
+    /// offLine: grip beside the racing line against on it.</summary>
+    public void SetGrip(double grip, double offLine = 1) { _limits = CarLimits.Of(Car, grip); _offGrip = Math.Min(offLine, 1); Replan(); }
 
     /// <summary>After the car was put somewhere.</summary>
     public void Placed()
@@ -65,6 +100,15 @@ public sealed class RaceDriver
         Locate(true);
         Lane = _want = Off - Line.Offset[Index];
         _side = 0; _hold = 0; StuckS = 0; _shiftWait = 0;
+        Pit = PitPhase.None;
+    }
+
+    /// <summary>Put back on the road by the marshals: a stop that was not finished is still to do.</summary>
+    public void Rescued()
+    {
+        bool still = Pit != PitPhase.None && WorkS > 0;
+        Placed();
+        if (still) Pit = PitPhase.Called;
     }
 
     private void Locate(bool all)
@@ -90,7 +134,7 @@ public sealed class RaceDriver
         double l = Math.Max(Math.Sqrt(f.X * f.X + f.Y * f.Y), 1e-6), rate = (Off - _lastOff) / dt;
         _lastOff = Off;
         return new Rival { X = s.PositionE.X, Y = s.PositionE.Y, Hx = f.X / l, Hy = f.Y / l, Speed = s.VelocityE.X * f.X / l + s.VelocityE.Y * f.Y / l,
-            HalfLen = halfLen, HalfWid = halfWid, Index = Index, Off = Off, OffRate = Math.Clamp(rate, -5, 5) };
+            HalfLen = halfLen, HalfWid = halfWid, Index = Index, InPits = Path?.Holds(Index, Off) ?? false, Off = Off, OffRate = Math.Clamp(rate, -5, 5) };
     }
 
     /// <summary>Once per tick after the car moved: where it now is. Running wide teaches this driver to be slower there next time.</summary>
@@ -98,8 +142,8 @@ public sealed class RaceDriver
     {
         Locate(false);
         bool wide = Off > Line.HalfL[Index] + 0.2 || Off < -Line.HalfR[Index] - 0.2;
-        if (wide && !_wide && Math.Abs(Lane) < 0.8)
-            for (int d = -(int)(110 / Line.StepM); d < (int)(25 / Line.StepM); d++) _plan[Line.Mod(Index + d)] *= 0.955;
+        if (wide && !_wide && Math.Abs(Lane) < 0.8 && (Pit is PitPhase.None or PitPhase.Called))
+            for (int d = -(int)(110 / Line.StepM); d < (int)(25 / Line.StepM); d++) { _plan[Line.Mod(Index + d)] *= 0.955; _learnt[Line.Mod(Index + d)] *= 0.955; }
         _wide = wide;
     }
 
@@ -109,7 +153,10 @@ public sealed class RaceDriver
     /// <summary>Controls for this tick. <paramref name="me"/> is this car's row in <paramref name="all"/>.</summary>
     public DriverInputs Drive(Rival[] all, int count, int me, double dt)
     {
-        double v = Math.Max(all[me].Speed, 0), cap = Math.Min(Race(all, count, me, v, dt), Cap);
+        double v = Math.Max(all[me].Speed, 0);
+        if (Pit is PitPhase.Lane or PitPhase.Work or PitPhase.Leave) return DrivePit(all, count, me, v, dt);
+        double cap = Math.Min(Race(all, count, me, v, dt), Cap);
+        if (Pit == PitPhase.Called) cap = Math.Min(cap, Approach(v));
         CapNow = cap;
         // Sideways moves are gradual: a car changes lane at about a tenth of its speed.
         double rate = Math.Clamp(0.09 * v, 0.4, 3.5) * dt;
@@ -121,6 +168,67 @@ public sealed class RaceDriver
         StuckS = v < 1.5 && Cap > 3 ? StuckS + dt : 0;
         return u;
     }
+
+    /// <summary>On the way to the pit entry: over to the middle of the road, and slow enough for the ramp.</summary>
+    private double Approach(double v)
+    {
+        int k = Path!.At(Index);
+        double left = -k * Line.StepM;
+        if (k is >= 0 and <= 8) { Pit = PitPhase.Lane; return EntryCap(k); }
+        if (left > 260 || left <= 0) return double.PositiveInfinity;
+        if (left < 130 && !_beside) _want = Math.Clamp(Path.Side * 0.5, -Line.HalfR[Index] + RaceLine.MarginM, Line.HalfL[Index] - RaceLine.MarginM) - Line.Offset[Index];
+        return EntryCap(k);
+    }
+
+    private double EntryCap(int k)
+    {
+        double brake = 0.45 * Pace * _limits.MuLong * 9.81, ramp = 1.15 * Path!.LimitMs, on = ramp;
+        if (k < 0) return Math.Sqrt(ramp * ramp + 2 * brake * -k * Line.StepM);
+        double to = Math.Max(Path.WallA - 9 - k, 0) * Line.StepM;
+        return Math.Min(on, Math.Sqrt(Path.LimitMs * Path.LimitMs * 0.93 + 2 * brake * to));
+    }
+
+    private DriverInputs DrivePit(Rival[] all, int count, int me, double v, double dt)
+    {
+        var p = Path!;
+        int k = p.At(Index);
+        if (k >= p.Count - 1 || k < -5)                         // back on the road
+        {
+            Pit = PitPhase.None;
+            Lane = _want = Off - Line.Offset[Index];
+            return Drive(all, count, me, dt);
+        }
+        double cap = k < p.WallA ? EntryCap(k) : k > p.WallB ? 1.5 * p.LimitMs : 0.96 * p.LimitMs;
+        double toBox = (_boxK - k) * Line.StepM;
+        if (Pit == PitPhase.Lane) cap = Math.Min(cap, toBox <= 0.6 ? 0 : Math.Sqrt(2 * 2.5 * toBox));
+        // Behind another car in the lane, but not one standing in its own box.
+        for (int o = 0; o < count; o++)
+        {
+            if (o == me || !all[o].InPits) continue;
+            double ahead = (p.At(all[o].Index) - k) * Line.StepM, len = all[o].HalfLen + all[me].HalfLen;
+            if (ahead > 0 && ahead < 60 && Math.Abs(all[o].Off - p.Offset(p.At(all[o].Index), _boxK)) < all[o].HalfWid + all[me].HalfWid + 0.2)
+                cap = Math.Min(cap, ahead - len < 1.5 ? 0 : Math.Max(all[o].Speed, 0) + 0.8 * (ahead - len - 1.5));
+            if (Pit == PitPhase.Work && WorkS <= 0 && _wait < 15 && ahead < 2 && ahead > -30 && all[o].Speed > 2) cap = 0;
+        }
+        if (Pit == PitPhase.Lane && toBox <= 0.6 && v < 0.3) Pit = PitPhase.Work;
+        if (Pit == PitPhase.Work)
+        {
+            WorkS -= dt;
+            if (WorkS > 0) cap = 0;
+            else if (cap > 0) { Pit = PitPhase.Leave; Serviced = true; }
+            else _wait += dt;
+        }
+        CapNow = cap;
+        StuckS = v < 1.5 && cap > 1 ? StuckS + dt : 0;
+        Lane = _want = p.Offset(k, _boxK) - Line.Offset[Index];
+        _beside = false;
+        var u = new DriverInputs { SteerCmd = Steer(v, dt) };
+        Pedals(ref u, v, cap, dt);
+        return u;
+    }
+
+    /// <summary>Set when the work is done; the race fits the tyres and clears it.</summary>
+    public bool Serviced { get; set; }
 
     /// <summary>Room around other cars. Sets the wanted lane; returns the speed the car in front allows.</summary>
     private double Race(Rival[] all, int count, int me, double v, double dt)
@@ -137,7 +245,7 @@ public sealed class RaceDriver
         double frontGap = double.MaxValue;
         for (int k = 0; k < count; k++)
         {
-            if (k == me || all[k].Out) continue;
+            if (k == me || all[k].Out || all[k].InPits) continue;
             ref var r = ref all[k];
             int di = r.Index - Index;
             if (di > n / 2) di -= n; else if (di < -n / 2) di += n;
@@ -211,6 +319,7 @@ public sealed class RaceDriver
         int j = Line.Mod(Index + (int)Math.Round(look / Line.StepM));
         double way = Line.Clamp(j, Line.Offset[j] + Lane);
         if (_beside) way = Math.Clamp(way, _lo, _hi);
+        if (Pit is PitPhase.Lane or PitPhase.Work or PitPhase.Leave) way = Path!.Offset(Path.At(j), _boxK);
         var (tx, ty) = Line.At(j, way);
         var f = s.OrientationEB.ToMatrix() * Vec3.UnitX;
         double l = Math.Max(Math.Sqrt(f.X * f.X + f.Y * f.Y), 1e-6), hx = f.X / l, hy = f.Y / l;
@@ -236,6 +345,29 @@ public sealed class RaceDriver
         return Math.Clamp(steer / sp.RoadWheelLockRad, -1, 1);
     }
 
+    /// <summary>Beside the racing line the bends ahead are other bends, mostly tighter ones: the speed now that still makes them.</summary>
+    private double OffLine(double v)
+    {
+        int h = Math.Max((int)Math.Round(10 / Line.StepM), 1), n = (int)((25 + v * v / (0.9 * Pace * _limits.MuLong * 9.81)) / (h * Line.StepM));
+        double brake = 0.45 * Pace * _limits.MuLong * 9.81, best = double.PositiveInfinity;
+        (double, double) P(int i) { i = Line.Mod(i); return Line.At(i, Line.Clamp(i, Line.Offset[i] + Lane)); }
+        var (a, b) = (P(Index - h), P(Index));
+        for (int k = 0; k <= n; k++)
+        {
+            int i = Line.Mod(Index + k * h);
+            var c = P(i + h);
+            double ux = b.Item1 - a.Item1, uy = b.Item2 - a.Item2, wx = c.Item1 - b.Item1, wy = c.Item2 - b.Item2;
+            double turn = Math.Abs(Math.Atan2(ux * wy - uy * wx, ux * wx + uy * wy)), bend = turn / (0.5 * (Math.Sqrt(ux * ux + uy * uy) + Math.Sqrt(wx * wx + wy * wy)));
+            if (bend > 1.0 / 500)
+            {
+                double c1 = Line.CornerSpeed(i, bend, _limits, Pace);
+                best = Math.Min(best, c1 * c1 + 2 * brake * k * h * Line.StepM);
+            }
+            (a, b) = (b, c);
+        }
+        return Math.Sqrt(best);
+    }
+
     private void Pedals(ref DriverInputs u, double v, double cap, double dt)
     {
         var s = Car.State;
@@ -243,10 +375,10 @@ public sealed class RaceDriver
         // Speed to have a moment from now, and the one here. Off the racing line the bend is another one.
         int ahead = Line.Mod(Index + (int)Math.Round(v * 0.12 / Line.StepM));
         double target = Math.Min(_plan[ahead], _plan[Index] + 1.5);
-        double tight = Line.Curvature[ahead], off = Lane;
-        double own = Math.Abs(tight) > 1e-4 ? Math.Abs(tight / Math.Clamp(1 - tight * off, 0.6, 1.6)) : 0;
-        if (own > Math.Abs(tight)) target *= Math.Sqrt(Math.Abs(tight) / own);
+        double off = Lane;
+        if (Math.Abs(off) > 0.5) target = Math.Min(target, OffLine(v));
         if (Math.Abs(off) > 0.8) target *= 0.985;
+        if (Math.Abs(off) > 1.5 && _offGrip < 1) target *= Math.Sqrt(_offGrip);      // the wet part of a drying road
         if (_beside) target *= 0.965;                           // two abreast through a bend needs a margin
         double miss = Math.Abs(Off - Line.Offset[Index] - Lane);
         if (miss > 1.2) target *= 1 - Math.Min(0.06 * (miss - 1.2), 0.25);

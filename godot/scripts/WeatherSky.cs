@@ -11,6 +11,7 @@ public partial class WeatherSky : RefCounted
     public double Rain => _c.Rain;
     public double Cloud => _c.Cloud;
     public double Wetness => _c.Wetness;
+    public double LineWetness => _c.LineWetness;
     public bool Showering => _c.Showering;
     public double LeftS => _c.LeftS;
 

@@ -16,6 +16,7 @@ var rows: Array = []                   ## the last table, best first
 var place := 1
 var over_shown := false
 var auto := false                      ## the computer drives the player's car as well (dev option --race-auto)
+var sets: Array[Dictionary] = []       ## tyres the player can change to
 var _setup: Dictionary
 var _rivals: Array = []                ## per grid place: null for the player, else {sim, car, state, sound}
 var _panel: RacePanel
@@ -62,11 +63,12 @@ func build() -> bool:
 	if order.is_empty():
 		for k in count - 1:
 			order.append([names[k % names.size()], lerpf(1.0, -1.0, float(k) / maxf(count - 2, 1)) * 0.8 + rng.randf_range(-0.2, 0.2)])
+	sets = Game.garage.TyreSets(Game.garage_selection) if Game.garage_ok and drive.weather != null else ([] as Array[Dictionary])
 	var r := 0
 	for k in count:
 		if k == at:
 			_rivals.append(null)
-			grid.Add(drive.sim, "You", Game.car_title(Game.garage_selection), "", 0.0)
+			grid.Add(drive.sim, "You", Game.car_title(Game.garage_selection), "", 0.0, sets)
 			continue
 		drive._progress(0.78 + 0.12 * k / count, "Cars on the grid: %d of %d" % [k + 1, count])
 		await get_tree().process_frame
@@ -90,6 +92,8 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	var w := Conditions.row(drive.weather.id if drive.weather != null else "dry")
 	sim.SetWeather(w.wetness, w.air_c, "off")
 	sim.SetWearRate(PitStop.wear_rate() if drive.weather != null else 0.0)
+	if drive.weather != null and drive.weather.changes:
+		sim.SetDryLine(drive._circuit.csv)
 	if not sim.UseRoad(drive._circuit.csv):
 		return false
 	var err: String = Game.garage.ApplyTo(sim, sel) if Game.garage_ok else ""
@@ -108,7 +112,7 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	_lighten(car)
 	var sound := RivalSound.new()
 	car.add_child(sound)
-	grid.Add(sim, who, Game.car_title(sel), String(_setup.level), talent + rng.randf_range(-0.02, 0.02))
+	grid.Add(sim, who, Game.car_title(sel), String(_setup.level), talent + rng.randf_range(-0.02, 0.02), Game.garage.TyreSets(sel) if drive.weather != null else ([] as Array[Dictionary]))
 	_rivals.append({"sim": sim, "car": car, "state": VehicleState.new(), "sound": sound})
 	return true
 
@@ -136,6 +140,10 @@ func start() -> void:
 	var at: Array = grid.PlayerPlace()
 	drive.spawner._place_yaw(at[0], at[1])
 	grid.ToGrid()
+	for k in sets.size():                 # everyone starts on the tyres that suit the road
+		if k > 0 and grid.TyresOf(grid.Player) == String(sets[k].id):
+			drive.pit.fit_set(k)
+			drive.hud.show_message("%s fitted for the start" % String(sets[k].title), 4.0)
 	if auto:
 		grid.DrivePlayer(String(_setup.level))
 	_lights = -1
@@ -144,10 +152,10 @@ func start() -> void:
 
 ## Before the player's car moves: held until the lights go out, and after the flag nothing is held.
 ## Changing weather reaches the rivals too.
-func set_wetness(w: float) -> void:
+func set_wetness(w: float, line := -1.0) -> void:
 	for r: Variant in _rivals:       # null = the player's place
 		if r != null:
-			r.sim.SetWetness(w)
+			r.sim.SetWetness(w, line if line >= 0.0 else w)
 
 
 func hold_car(c: VehicleControls) -> void:
@@ -156,6 +164,7 @@ func hold_car(c: VehicleControls) -> void:
 
 
 func step(delta: float) -> void:
+	grid.PlayerInPits = drive.pit != null and drive.pit.in_lane
 	grid.Step()
 	_regrip += delta
 	if _regrip > 0.25:

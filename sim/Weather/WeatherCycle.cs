@@ -28,6 +28,10 @@ public sealed class WeatherCycle
     public double Cloud { get; private set; }
     /// <summary>0 dry .. 1 wet road.</summary>
     public double Wetness { get; private set; }
+    /// <summary>The racing line, which the cars dry sooner than the rest of the road. 0 dry .. 1 wet.</summary>
+    public double LineWetness { get; private set; }
+    /// <summary>How much faster the line dries. ASSUMED.</summary>
+    public const double LineDrying = 2.5;
     /// <summary>Until the present dry spell or shower ends. [s]</summary>
     public double LeftS => Math.Max(0, _until - TimeS);
     public bool Showering => _shower;
@@ -42,7 +46,7 @@ public sealed class WeatherCycle
     {
         _rnd = new Random(_seed);
         TimeS = 0; _strength = 1; _shower = _startsWet;
-        Rain = _startsWet ? 0.7 : 0; Cloud = _startsWet ? 1 : 0.2; Wetness = _startsWet ? 1 : 0;
+        Rain = _startsWet ? 0.7 : 0; Cloud = _startsWet ? 1 : 0.2; Wetness = LineWetness = _startsWet ? 1 : 0;
         _until = _startsWet ? Between(25, 60) : Between(70, 240);
     }
 
@@ -62,8 +66,11 @@ public sealed class WeatherCycle
         Cloud = Towards(Cloud, cloud, dt / WarningS);
         // Light rain never soaks the road fully; drying slows as the last film goes.
         double soak = Math.Min(1, 1.25 * Rain);
-        Wetness = soak > Wetness ? Math.Min(soak, Wetness + Rain * dt / SoakS) : Math.Max(soak, Wetness - (0.4 + 0.6 * Wetness) * 1.5 * dt / DryS);
+        double Next(double w, double dries) => soak > w ? Math.Min(soak, w + Rain * dt / SoakS) : Math.Max(soak, w - dries * (0.4 + 0.6 * w) * 1.5 * dt / DryS);
+        Wetness = Next(Wetness, 1);
+        LineWetness = Math.Min(Next(LineWetness, LineDrying), Wetness);
         if (Wetness < 1e-3 && Rain == 0) Wetness = 0;
+        if (LineWetness < 1e-3 && Rain == 0) LineWetness = 0;
     }
 
     private static double Towards(double x, double to, double by) => x < to ? Math.Min(to, x + by) : Math.Max(to, x - by);

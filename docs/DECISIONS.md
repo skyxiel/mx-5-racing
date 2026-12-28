@@ -986,3 +986,13 @@ Owner's order: "if there is any un needed folders or something remove it" and "s
    Consequence: the garbage collector now hardly runs, so script objects handed to C# every tick must be let go by hand (`SimVehicleAdapter.StepTick`, `FillState`). Without that they piled up and the game sometimes crashed while closing.
 3. **Optimised builds always,** also for the Debug build that the editor and the launcher run.
 4. Kept: the older screenshots in `docs/screenshots`, which the status documents point to as evidence.
+
+## ADR-067 Racing in the rain: rain tyre, drying line, pit stops of the computer drivers (2026-12-28)
+Owner's order: "do the rain racing improvements".
+1. **Rain tyre:** `tyres.cup_wet_p2h`, the Michelin P2H of the Cup rules (MSPN 18613, RR-003). The tyre is documented, its behaviour is not: dry grip 0.90 of the slick, wet factor 1.15, half the life are ASSUMED. For the other cars no rain tyre was found; they change to the best wet-road tyre in the catalogue that fits their wheels (`config/race/ai.json`, "race_tyres"). A Seven on its road tyre has nothing better.
+2. **Tyres are changed without rebuilding the car** (`TyreConditions.Fit`): compound, plus a factor for its dry grip against the tyres in the car's description. Peak slip follows grip as for temperature. Only offered in a race; elsewhere the garage does it.
+3. **Drying line:** a second wetness, 2.5 times quicker to dry (ASSUMED), within 1.3 m of the racing line, fading out at 2.8 m. Each tyre feels the wetness under it. Only on circuits, only with changing weather. It dries with time, not with the number of cars.
+4. **Pit stops:** 300 m before the pit entry each driver compares the laps left on its tyres with the same laps on each set it could take, less the time of a stop. It knows the road as it is, not the forecast. 12 s for four wheels, as for the player. Cars in the lane and on the road ignore each other. No fuel for rivals yet.
+5. **Everyone starts a race on the tyres that suit the road,** the player too, with a message.
+6. **Beside the racing line a driver plans for its own path,** not for the racing line's bends. On four circuits with eight cars, wet and dry, this took trips wide from 75 to 18 in two laps each; a lap alone is unchanged.
+7. **Fault fixed:** waiting for the lights counted as being stuck, so a car with nobody near was put on the racing line as the race began.

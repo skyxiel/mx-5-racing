@@ -84,17 +84,19 @@ func _build_racing() -> void:
 	const COLS := 10
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in n:
+	for row in n + 1:
+		var i := row % n
 		for k in COLS + 1:
 			var f := 2.0 * k / COLS - 1.0
 			var half := track.half_width_left[i] if f > 0.0 else track.half_width_right[i]
 			var rubber := exp(-pow((f - line[i]) / 0.34, 2.0))
 			st.set_color(Color(0.36, 0.36, 0.38).darkened(clampf(0.24 * rubber + shade[i], 0.0, 0.5)))
 			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(f * half, (row + 0.5) / n))          # metres left of the centre, share of the lap: for the drying line
 			st.add_vertex(_edge(i, f * half, ROAD_Y))
 	for i in n:
 		var a := i * (COLS + 1)
-		var b := ((i + 1) % n) * (COLS + 1)
+		var b := (i + 1) * (COLS + 1)
 		for k in COLS:
 			for v: int in [a + k, a + k + 1, b + k + 1, a + k, b + k + 1, b + k]:
 				st.add_index(v)
@@ -139,6 +141,17 @@ func _kerb(node_name: String, offs: Array[Vector2], mask: Array[bool]) -> void:
 			for v: Vector3 in [r0, l0, l1, r0, l1, r1]:
 				st.add_vertex(v)
 	_surface(node_name, st.commit())
+
+
+## The racing line dries before the rest of the road. offsets: metres left of the centre, per sample.
+func show_line(offsets: PackedFloat32Array) -> void:
+	var road := get_node_or_null("Road") as MeshInstance3D
+	if road == null or offsets.is_empty():
+		return
+	var img := Image.create_from_data(offsets.size(), 1, false, Image.FORMAT_RF, offsets.to_byte_array())
+	var m := road.material_override as ShaderMaterial
+	m.set_shader_parameter("line_at", ImageTexture.create_from_image(img))
+	m.set_shader_parameter("dry_line", true)
 
 
 func _surface(node_name: String, mesh: Mesh) -> void:

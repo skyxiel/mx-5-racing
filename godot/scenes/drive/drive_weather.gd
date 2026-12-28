@@ -1,7 +1,7 @@
 class_name DriveWeather
 extends Node
 ## Weather in the drive scene: hands it to the physics, and shows the sky, the wet road and the rain. An approximation:
-## one wetness for the whole map, no puddles to avoid.
+## one wetness for the whole map and one for the racing line of a circuit, no puddles to avoid.
 ## The two changing weathers (ADR-065) move the same numbers while driving; DayCycle then paints the sky.
 
 const RAIN_SHADER := preload("res://godot/assets/track/rain.gdshader")
@@ -11,6 +11,7 @@ var drive: DriveScene
 var id := "dry"
 var rain := 0.0                      ## now, 0 none .. 1 heavy
 var wetness := 0.0
+var line_wet := 0.0                  ## the racing line, which dries first
 var changes := false
 var _rain: MultiMeshInstance3D
 var _sky: RefCounted
@@ -35,6 +36,7 @@ func _init(scene: DriveScene, weather: String) -> void:
 	var w := Conditions.row(id)
 	rain = w.rain
 	wetness = w.wetness
+	line_wet = w.wetness
 	changes = bool(w.get("changes", false))
 	if changes:
 		_sky = SkyScript.new()
@@ -47,6 +49,7 @@ func _init(scene: DriveScene, weather: String) -> void:
 
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set(&"wetness", 0.0)
+	RenderingServer.global_shader_parameter_set(&"line_wetness", 0.0)
 
 
 ## Before the ground is loaded.
@@ -115,6 +118,9 @@ func start_changes() -> void:
 	if not changes:
 		return
 	_clear = drive.day.looks()
+	if drive._circuit.has("sketch"):
+		drive.sim.SetDryLine(drive._circuit.csv)
+		drive.track_builder.show_line(preload("res://godot/scripts/race/RaceGrid.cs").LineOffsets(drive._circuit.csv))
 	restart()
 
 
@@ -152,10 +158,12 @@ func step(delta: float) -> void:
 func apply() -> void:
 	rain = _sky.Rain
 	wetness = _sky.Wetness
-	drive.sim.SetWetness(wetness)
+	line_wet = _sky.LineWetness if drive._circuit.has("sketch") else wetness
+	drive.sim.SetWetness(wetness, line_wet)
 	if drive.race != null:
-		drive.race.set_wetness(wetness)
+		drive.race.set_wetness(wetness, line_wet)
 	RenderingServer.global_shader_parameter_set(&"wetness", wetness)
+	RenderingServer.global_shader_parameter_set(&"line_wetness", line_wet)
 	if drive.effects != null:
 		drive.effects.Wet = wetness
 	if drive.sound != null:

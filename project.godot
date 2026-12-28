@@ -333,6 +333,10 @@ wetness={
 "type": "float",
 "value": 0.0
 }
+line_wetness={
+"type": "float",
+"value": 0.0
+}
 night={
 "type": "float",
 "value": 0.0

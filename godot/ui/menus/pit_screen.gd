@@ -6,6 +6,7 @@ var _amount: Label
 var _time: Label
 var _litres := 0.0
 var _tyres := false
+var _set := -1
 
 
 func build() -> void:
@@ -35,20 +36,31 @@ func build() -> void:
 		col.add_child(s)
 		s.value = minf(maxf(sim.FuelStartL, sim.FuelL), sim.FuelTankL)
 		_litres = maxf(s.value, sim.FuelL)
-	if sim != null and sim.TyresWear:
+	var sets: Array[Dictionary] = Game.drive.race.sets if Game.drive.race != null else ([] as Array[Dictionary])
+	if sets.size() > 1:
+		var left := " (%d %% tread left)" % roundi(100.0 * maxf(0.0, 1.0 - sim.WorstWear())) if sim.TyresWear else ""
+		var items := [[-1, "Keep the %s%s" % [String(sets[pit.fitted].title).to_lower(), left]]]
+		for k in sets.size():
+			items.append([k, "New " + String(sets[k].title).to_lower()])
+		Ui.label(col, "Tyres. The road is %d %% wet, the racing line %d %%" % [roundi(100.0 * Game.drive.weather.wetness), roundi(100.0 * Game.drive.weather.line_wet)], 20)
+		Ui.option_row(col, "", items, -1, func(k: int) -> void:
+			_set = k
+			_tyres = k >= 0
+			_show(), 0.0)
+	elif sim != null and sim.TyresWear:
 		_tyres = sim.WorstWear() > 0.4
 		Ui.check_row(col, "New tyres (%d %% tread left)" % roundi(100.0 * maxf(0.0, 1.0 - sim.WorstWear())), _tyres, func(on: bool) -> void:
 			_tyres = on
 			_show())
-	if fuel or (sim != null and sim.TyresWear):
+	if fuel or sets.size() > 1 or (sim != null and sim.TyresWear):
 		_time = Ui.label(col, "", 20, Ui.DIM)
 		_show()
 		_first = Ui.primary(Ui.menu_button(col, "Do the work and go", func() -> void:
-			pit.serve(_litres, _tyres)
+			pit.serve(_litres, _tyres, _set)
 			Game.close_pause()))
 	else:
 		_first = Ui.primary(Ui.menu_button(col, "Drive on", Game.close_pause))
-	if Game.mode != "race":
+	if Game.drive.race == null:
 		Ui.menu_button(col, "Change parts and setup", func() -> void: Game.push_screen(ModsScreen.new("drive")))
 	Ui.menu_button(col, "Leave without service", Game.close_pause)
 	Ui.spring(col)

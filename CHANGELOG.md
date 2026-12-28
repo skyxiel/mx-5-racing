@@ -32,6 +32,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Three more rally stages** (the first one backwards, a woodland sprint, tarmac over Beacon Hill) and two more rally cars (clubman, tarmac)
 - Faster physics: a little over half the time per step, and no memory waste while driving
 - **Changing weather:** showers that come and go, a road that gets wet and dries, and rivals who react to it
+- **Racing in the rain:** rain tyres, a racing line that dries first, and computer drivers who come in for the right tyres
 - **Tyre wear,** with new tyres in the pits and a setting for how fast
 - **Drift mode** on Vale's round pad and all 13 circuits: points for angle, speed and long drifts, best runs saved, and a second drift car
 - **Pit lanes on all 13 circuits:** stop in a box to refuel or change parts and setup, with a speed limiter

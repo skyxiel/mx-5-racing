@@ -274,15 +274,37 @@ public partial class SimVehicleAdapter : Node
 
     /// <summary>The road gets wetter or dries while driving. Grass, dirt and gravel follow in steps of 5 %, checked by a test
     /// (WeatherWearTests.EveryStepOfWetnessSuitsTheTyre).</summary>
-    public void SetWetness(double wetness)
+    public void SetWetness(double wetness) => SetWetness(wetness, wetness);
+
+    /// <summary>line: wetness of the racing line, when <see cref="SetDryLine"/> has told where that is.</summary>
+    public void SetWetness(double wetness, double line)
     {
         _wetness = Math.Clamp(wetness, 0, 1);
         if (_vehicle == null) return;
-        _vehicle.Conditions?.SetWetness(_wetness);
+        _vehicle.Conditions?.SetWetness(_wetness, line);
         int k = (int)Math.Round(_wetness * 20);
         if (_vehicle.Surfaces is { } layer)
             layer.Table = WetSteps[k] ??= Mx5.Sim.Surface.SurfaceTable.LoadDefault(DataPaths.Root).Wet(k / 20.0, ConditionData.WetGravelMu);
     }
+
+    Mx5.Sim.Race.RaceLine? _dryLine;
+    /// <summary>The circuit whose racing line dries first (its csv). Slow the first time per circuit.</summary>
+    public void SetDryLine(string csv)
+    {
+        _dryLine = RaceGrid.LineFor(csv);
+        if (_vehicle?.Conditions is { } c) c.DryLine = _dryLine;
+    }
+
+    /// <summary>Changes the tyres without rebuilding the car: a set from GarageBridge.TyreSets. Until the next car or tyre from the garage.</summary>
+    public void FitSet(Godot.Collections.Dictionary set)
+    {
+        using var _ = set;
+        if (_vehicle?.Conditions is { } c)
+            c.Fit(set["front"].AsString(), set["rear"].AsString(), set["dry_front"].AsDouble(), set["dry_rear"].AsDouble());
+    }
+
+    /// <summary>Wetness under the tyres, mean of the four.</summary>
+    public double WetnessHere() => _vehicle?.Conditions is { } c ? (c.WheelWetness[0] + c.WheelWetness[1] + c.WheelWetness[2] + c.WheelWetness[3]) / 4 : 0;
 
     public double WetnessNow() => _vehicle?.Conditions?.Wetness ?? 0;
 
@@ -310,7 +332,7 @@ public partial class SimVehicleAdapter : Node
         if (_vehicle == null || !_conditions) return;
         var s = _vehicle.Spec;
         _vehicle.Conditions = new Mx5.Sim.Tyres.TyreConditions(ConditionData, _tyreFront, _tyreRear == "" ? null : _tyreRear,
-            s.TyrePressureDeltaFrontPa, s.TyrePressureDeltaRearPa, _wetness, _airC, _tyreTemp != "off", _tyreTemp == "cold") { WearRate = _wearRate };
+            s.TyrePressureDeltaFrontPa, s.TyrePressureDeltaRearPa, _wetness, _airC, _tyreTemp != "off", _tyreTemp == "cold") { WearRate = _wearRate, DryLine = _dryLine };
     }
 
     /// <summary>Which entry of tyre_conditions.json the front tyres use ("" = none).</summary>

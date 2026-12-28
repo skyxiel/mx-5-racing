@@ -21,6 +21,14 @@ public sealed class RaceEntry
     public bool Finished => FinishS >= 0;
     public Vehicle Car => Driver.Car;
     internal int WasIndex;
+    /// <summary>Tyres this car can take, the first being its own; and those it is on.</summary>
+    public List<TyreSet> Sets = [];
+    public TyreSet? On;
+    public int Stops, SetSinceLap;
+    /// <summary>Seconds of gain a driver wants before stopping, on top of what the stop costs. Differs per driver.</summary>
+    public double Patience;
+    internal TyreSet? Next;
+    internal bool Decided;
     public double HitAtS = -99;
     internal DriverInputs Input;
     public double Braking => Input.Brake;
@@ -48,6 +56,10 @@ public sealed class RaceField
     public Action<int>? Walls { get; set; }
     public double Restitution { get; set; } = 0.15;
     public double Friction { get; set; } = 0.35;
+
+    public PitPath? Pits { get; set; }
+    /// <summary>Changing four wheels. [s] The same for the player (PitStop.TYRES_S). A game rule.</summary>
+    public double TyreWorkS { get; set; } = 12;
 
     private readonly double _dt;
     private readonly double _hold;
@@ -115,7 +127,8 @@ public sealed class RaceField
         {
             var e = Entries[k];
             e.Driver.Look();
-            if (go) Progress(e);
+            if (go) Progress(e); else e.Driver.StuckS = 0;      // waiting for the lights is not being stuck
+            if (go && !e.Human && Pits != null) Stops(k);
             if (!e.Human && go && e.Driver.StuckS > 5) Rescue(k);
         }
         if (State == Phase.Racing && Entries.All(e => e.Finished)) State = Phase.Finished;
@@ -164,6 +177,47 @@ public sealed class RaceField
         }
     }
 
+    /// <summary>Once a lap, 300 m before the pit entry, each computer driver thinks about new tyres.</summary>
+    private void Stops(int k)
+    {
+        var e = Entries[k];
+        var d = e.Driver;
+        if (d.Serviced)
+        {
+            d.Serviced = false;
+            if (e.Next is { } t && e.Car.Conditions is { } c)
+            {
+                c.Fit(t.Front, t.Rear, t.DryFront, t.DryRear);
+                e.On = t; e.Stops++; e.SetSinceLap = e.Laps;
+                var (grip, off) = GripNow(e);
+                d.SetGrip(grip, off);
+            }
+        }
+        double before = -Pits!.At(d.Index) * Line.StepM;
+        if (before is < 260 or > 320) { e.Decided = false; return; }
+        if (e.Decided || e.Finished || e.Sets.Count == 0 || d.Pit != RaceDriver.PitPhase.None) return;
+        e.Decided = true;
+        bool startInLane = Pits.At(0) >= 0;                      // the lap ends on the way through the pits
+        int left = LapCount - e.Laps - 1;
+        if (e.Car.Conditions is not { } now || left < 1) return;
+        double worst = Math.Max(Math.Max(now.Wear[0], now.Wear[1]), Math.Max(now.Wear[2], now.Wear[3]));
+        double perLap = worst / Math.Max(e.Laps + (startInLane ? 1 : 0.5) - e.SetSinceLap, 0.5);
+        var pick = PitStrategy.Decide(d, e.Sets, e.On ?? e.Sets[0], perLap, left, Pits.LossS(d.PlannedSpeed, TyreWorkS) + e.Patience);
+        if (pick == null) return;
+        e.Next = pick;
+        d.CallIn(k * Pits.Boxes / Entries.Count, TyreWorkS);
+    }
+
+    /// <summary>Grip on the racing line against new dry tyres on a dry road, and beside the line against on it.</summary>
+    public static (double Grip, double Off) GripNow(RaceEntry e)
+    {
+        if (e.Car.Conditions is not { } c) return (1, 1);
+        var on = e.On ?? new TyreSet("", c.Compound(0).Id, c.Compound(2).Id);
+        double worst = Math.Max(Math.Max(c.Wear[0], c.Wear[1]), Math.Max(c.Wear[2], c.Wear[3]));
+        double g = PitStrategy.Grip(c, on, worst, c.LineWetness);
+        return (g, PitStrategy.Grip(c, on, worst, c.Wetness) / g);
+    }
+
     private void Rescue(int k)
     {
         var e = Entries[k];
@@ -177,7 +231,7 @@ public sealed class RaceField
             if (gap * Line.StepM < 4 * Math.Max(_seen[o].Speed, 0)) return;
         }
         Put(e.Car, Line, i, Line.Offset[i]);
-        e.Driver.Placed();
+        e.Driver.Rescued();
         Restarts++;
     }
 

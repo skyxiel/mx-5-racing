@@ -93,14 +93,27 @@ func _still_and_quit(path: String) -> void:
 
 
 ## Dev: `-- --race --race-auto --race-shots=FOLDER,t1,t2,...`: a race with the computer in every car; saves a picture at
-## each race time [s] ("end" = the result screen) and quits.
+## each race time [s] ("end" = the result screen, "pits" = a rival called in, standing in its box, "menu" = the pit menu) and quits.
 func _race_shots(list: String) -> void:
 	var a := list.split(",")
 	for k in range(1, a.size()):
-		var until := INF if a[k] == "end" else float(a[k]) - 0.5
+		var until := INF if a[k] == "end" else 0.0 if a[k] in ["pits", "menu"] else float(a[k]) - 0.5
 		while drive.race.grid.TimeS < until and not drive.race.grid.Over:   # stepped here, not frame by frame: much quicker
 			drive.race.step(1.0 / 240.0)
 			drive.weather.step(1.0 / 240.0)
+		if a[k] == "pits":
+			drive.race.grid.CallIn(1)
+			while not drive.race.grid.AtWork(1) and not drive.race.grid.Over:
+				drive.race.step(1.0 / 240.0)
+				drive.weather.step(1.0 / 240.0)
+			var cam := Camera3D.new()
+			drive.add_child(cam)
+			var at: Vector3 = drive.race.grid.PositionOf(1)
+			var to_road := (drive.track.points[drive.track.nearest_index(at, -1)] - at).slide(Vector3.UP).normalized()
+			cam.look_at_from_position(at + to_road * 7.0 + to_road.rotated(Vector3.UP, 1.3) * 7.0 + Vector3.UP * 3.0, at + Vector3.UP * 0.6)
+			cam.make_current()
+		if a[k] == "menu":
+			Game.push_screen(PitScreen.new())
 		if a[k] == "end":
 			drive.race._finish()
 		print("race at %s s: road %d %% wet, rivals' best %s" % [a[k], roundi(100.0 * drive.weather.wetness), drive.race.rows.map(func(x: Dictionary) -> String: return "%.1f" % float(x.best)).slice(0, 4)])

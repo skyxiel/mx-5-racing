@@ -7,5 +7,11 @@
     "expert": { "title": "Expert", "pace": 0.94, "spread": 0.012, "slip": 1.00, "gap_s": 0.28 }
   },
   "car_contact": { "restitution": 0.15, "friction": 0.35, "status": "ASSUMED" },
+  "race_tyres": {
+    "_note": "What a car can change to in a race stop. The Cup car has a real rain tyre (RR-003); for the others no rain tyre was found, so the best road tyre for a wet road that fits the same wheels is used. A Seven on its road tyre has nothing better.",
+    "cup_2026":       { "dry": "cup_slick_h",    "wet": "cup_wet_p2h" },
+    "road_nd2_club":  { "dry": "oe_road_summer", "wet": "touring_all_season" },
+    "caterham_420r":  { "dry": "tyres.seven_zzs",      "wet": "tyres.seven_zzs" }
+  },
   "names": ["R. Ashdown", "J. Birkett", "T. Calloway", "M. Dunmore", "S. Elstree", "K. Fenwick", "P. Garside", "L. Hartnell", "D. Inglewood", "C. Jessop", "N. Kirkby", "A. Lomax", "W. Mossley", "E. Norbury", "G. Oakham", "B. Penrose", "H. Quarmby", "F. Rushton", "V. Selwood", "O. Thirsk"]
 }

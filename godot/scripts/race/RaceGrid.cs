@@ -36,8 +36,7 @@ public partial class RaceGrid : Node
     {
         try
         {
-            string path = DataPaths.At(csv);
-            if (!Lines.TryGetValue(path, out _line)) Lines[path] = _line = LoadLine(path);
+            _line = LineFor(csv);
             using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(DataPaths.Root, "config/race/ai.json")));
             _cfg = doc.RootElement.Clone();
             var c = _cfg.GetProperty("car_contact");
@@ -46,11 +45,21 @@ public partial class RaceGrid : Node
             {
                 Restitution = c.GetProperty("restitution").GetDouble(), Friction = c.GetProperty("friction").GetDouble(),
                 Walls = k => { if (_cars[k].Obstacles != null) _cars[k].ResolveObstacles(); },
+                Pits = PitPath.Load(_line, Path.ChangeExtension(DataPaths.At(csv), ".json")),
             };
             return true;
         }
         catch (Exception e) { LoadError = e.Message; GD.PushError("RaceGrid: " + e.Message); return false; }
     }
+
+    public static RaceLine LineFor(string csv)
+    {
+        string path = DataPaths.At(csv);
+        return Lines.TryGetValue(path, out var l) ? l : Lines[path] = LoadLine(path);
+    }
+
+    /// <summary>Metres left of the centre line where the racing line runs, per lap sample: for the road's shader.</summary>
+    public static float[] LineOffsets(string csv) => [.. LineFor(csv).Offset.Select(o => (float)o)];
 
     private static RaceLine LoadLine(string csv)
     {
@@ -78,7 +87,8 @@ public partial class RaceGrid : Node
     }
 
     /// <summary>Next grid place to the player (<paramref name="level"/> "") or a rival. <paramref name="talent"/> -1..1 moves its pace within the level.</summary>
-    public void Add(SimVehicleAdapter sim, string name, string carName, string level, double talent)
+    /// <param name="tyreSets">From GarageBridge.TyreSets: what the car can take in the pits. It starts on the best one for the road.</param>
+    public void Add(SimVehicleAdapter sim, string name, string carName, string level, double talent, Godot.Collections.Array<Godot.Collections.Dictionary> tyreSets)
     {
         var v = sim.Vehicle;
         bool human = level == "";
@@ -90,13 +100,27 @@ public partial class RaceGrid : Node
             slip = l.GetProperty("slip").GetDouble(); gap = l.GetProperty("gap_s").GetDouble();
             v.AutoClutch = true;
         }
-        double grip = GripNow(v);
+        List<TyreSet> sets = [];
+        foreach (var t in tyreSets)
+        {
+            using var _ = t;
+            sets.Add(new TyreSet(t["id"].AsString(), t["front"].AsString(), t["rear"].AsString(), t["dry_front"].AsDouble(), t["dry_rear"].AsDouble()));
+        }
+        TyreSet? on = sets.Count > 0 ? sets[0] : null;
+        if (on != null && v.Conditions is { } c)
+        {
+            on = PitStrategy.Best(c, sets, c.LineWetness);
+            if (on != sets[0]) c.Fit(on.Front, on.Rear, on.DryFront, on.DryRear);
+        }
         var (hl, hw) = sim.BodyHalfSize();
         _field!.Entries.Add(new RaceEntry
         {
             Name = name, CarName = carName, Human = human, HalfLen = hl, HalfWid = hw,
-            Driver = new RaceDriver(v, _line!, pace, grip) { SlipUse = slip, GapS = gap },
+            Driver = new RaceDriver(v, _line!, pace) { SlipUse = slip, GapS = gap, Path = _field.Pits },
+            Sets = sets, On = on, Patience = 4 * _rnd.NextDouble(),
         });
+        var grip = RaceField.GripNow(_field.Entries[^1]);
+        if (grip != (1, 1)) _field.Entries[^1].Driver.SetGrip(grip.Grip, grip.Off);
         if (human) _player = _slot = _cars.Count;
         _cars.Add(sim);
         _grip.Add(grip);
@@ -104,12 +128,8 @@ public partial class RaceGrid : Node
         _was.Add(at); _now.Add(at);
     }
 
-    private readonly List<double> _grip = [];
+    private readonly List<(double On, double Off)> _grip = [];
     private int _next;
-
-    /// <summary>Share of the dry grip on new tyres that the road and the wear leave.</summary>
-    private static double GripNow(Mx5.Sim.Model.Vehicle v) => v.Conditions is not { } c ? 1
-        : Math.Min(c.WetFactor(0, 30) * Math.Min(c.WearGrip(0), c.WearGrip(1)), c.WetFactor(2, 30) * Math.Min(c.WearGrip(2), c.WearGrip(3)));
 
     /// <summary>Slowest corner in driver k's plan. [m/s]</summary>
     public double SlowestPlanned(int k) => Enumerable.Range(0, _line!.Count).Min(_field!.Entries[k].Driver.PlannedSpeed);
@@ -119,10 +139,11 @@ public partial class RaceGrid : Node
     {
         if (_field == null || _cars.Count == 0) return;
         _next = (_next + 1) % _cars.Count;
-        double now = GripNow(_cars[_next].Vehicle);
-        if (Math.Abs(now - _grip[_next]) < 0.02) return;
+        var e = _field.Entries[_next];
+        var now = RaceField.GripNow(e);
+        if (Math.Abs(now.Grip - _grip[_next].On) < 0.02 && Math.Abs(now.Off - _grip[_next].Off) < 0.05) return;
         _grip[_next] = now;
-        _field.Entries[_next].Driver.SetGrip(now);
+        e.Driver.SetGrip(now.Grip, now.Off);
     }
 
     /// <summary>Where the player's car belongs on the grid: [ground point, Godot yaw].</summary>
@@ -199,18 +220,38 @@ public partial class RaceGrid : Node
             double gap = e.Finished && first.Finished ? e.FinishS - first.FinishS : behind / Math.Max(first.Finished ? 30 : first.Car.State.VelocityE.Length, 12);
             rows.Add(new Godot.Collections.Dictionary { ["index"] = k, ["name"] = e.Name, ["car"] = e.CarName, ["player"] = k == _slot, ["laps"] = e.Laps, ["distance"] = e.Distance,
                 ["gap"] = gap, ["laps_down"] = e.Finished && first.Finished ? first.Laps >= f.LapCount && e.Laps < f.LapCount ? f.LapCount - e.Laps : 0 : (int)(behind / _line!.LengthM),
-                ["last"] = e.LastLapS, ["best"] = e.BestLapS, ["finish"] = e.FinishS, ["contacts"] = e.Contacts });
+                ["last"] = e.LastLapS, ["best"] = e.BestLapS, ["finish"] = e.FinishS, ["contacts"] = e.Contacts,
+                ["pits"] = k == _player ? PlayerInPits : e.Driver.Pit is RaceDriver.PitPhase.Lane or RaceDriver.PitPhase.Work or RaceDriver.PitPhase.Leave, ["stops"] = e.Stops, ["tyres"] = e.On?.Id ?? "" });
         }
         return rows;
     }
+
+    public bool PlayerInPits { get; set; }
+
+    /// <summary>The player's tyres after a stop.</summary>
+    public void PlayerFitted(string id)
+    {
+        var e = _field!.Entries[_slot];
+        e.On = e.Sets.Find(s => s.Id == id) ?? e.On; e.Stops++;
+    }
+
+    public string TyresOf(int k) => _field!.Entries[k].On?.Id ?? "";
+    /// <summary>Driver k stands in its pit box.</summary>
+    public bool AtWork(int k) => _field!.Entries[k].Driver.Pit == RaceDriver.PitPhase.Work;
+    public int Restarts => _field!.Restarts;
+    public int StopsOf(int k) => _field!.Entries[k].Stops;
+    /// <summary>Self-test: send driver k in at the next chance.</summary>
+    public void CallIn(int k) => _field!.Entries[k].Driver.CallIn(k * _field.Pits!.Boxes / _field.Entries.Count, _field.TyreWorkS);
 
     /// <summary>Self-test and screenshots: let the computer drive the player's place too.</summary>
     public void DrivePlayer(string level)
     {
         var e = _field!.Entries[_player];
         e.Human = false;
-        e.Driver = new RaceDriver(e.Car, _line!, _cfg.GetProperty("levels").GetProperty(level).GetProperty("pace").GetDouble());
+        e.Driver = new RaceDriver(e.Car, _line!, _cfg.GetProperty("levels").GetProperty(level).GetProperty("pace").GetDouble()) { Path = _field.Pits };
         e.Driver.Placed();
+        _grip[_player] = RaceField.GripNow(e);
+        e.Driver.SetGrip(_grip[_player].On, _grip[_player].Off);
         _player = -1;
         Keep(); Keep();
     }

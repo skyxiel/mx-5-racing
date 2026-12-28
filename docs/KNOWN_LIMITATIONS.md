@@ -394,10 +394,16 @@ Only peak engine figures, ratios, sizes and prices are published (ADR-058). Tyre
 Burn rate, refuelling speed and the Cup car's tank size are assumed (ADR-061); no measured consumption was found. Fuel sits at the centre of gravity, so a full tank changes the weight but not the balance. There is no fuel surge. Pit lane widths, box places and the speed limit are not the real ones. There are no pit crew, tyre change or speeding penalties. A strip of grass can show between the pit lane and the garages.
 
 ### KL-075 Racing: what is simple or missing: OPEN
-Rivals (ADR-062) burn no fuel, do not use the pits and have tyres that are always at their best temperature. No slipstream, flags, penalties or damage; short cuts are not punished in a race. The cars still touch: about one to four touches per car in a two-lap race with twelve cars, most of them light, the hardest seen 13 m/s (Castle Combe). At Cadwell Park the "expert" level runs up to 4.5 m wide at two blind downhill corners. Their engine sound is one simple loop. How good the levels feel to a person is not known.
+Rivals (ADR-062) burn no fuel and have tyres that are always at their best temperature. No slipstream, flags, penalties or damage; short cuts are not punished in a race. The cars still touch: about one to four touches per car in a two-lap race with twelve cars, most of them light, the hardest seen 13 m/s (Castle Combe). At Cadwell Park the "expert" level runs up to 4.5 m wide at two blind downhill corners. Their engine sound is one simple loop. How good the levels feel to a person is not known.
 
 ### KL-076 Drift mode, changing weather and tyre wear are partly game rules (ADR-064, ADR-065)
 - The drift score is this game's own; no judged competition works like it, and nobody has compared the car's drift with a real one.
-- The whole map is equally wet: no drying line, no puddles, no aquaplaning. The road does not cool or warm with the weather.
+- One wetness for the map and one for the racing line of a circuit: no puddles, no aquaplaning. The road does not cool or warm with the weather.
 - Tyre wear is one number per tyre: no flat spots, no graining, no uneven wear across the tread. The size of every effect is ASSUMED.
-- Rivals get wear and rain but never stop in the pits, and there is no rain tyre to change to.
+- Rivals change tyres (ADR-067) but burn no fuel.
+
+### KL-077 Racing in the rain: what is assumed (ADR-067): OPEN
+- The Cup rain tyre is real, but no figure for its grip, temperature range or life was found; all are ASSUMED. From 32 % wet it beats the slick in this model. For the MX-5 road car and the Seven no rain tyre was found.
+- The racing line dries with time, the same whether one car laps or twenty.
+- Rivals judge the road as it is now. They do not wait for each other's stops, and in a short race on a drying road they rightly stay out: at Knockhill slicks gain about 2 s a lap and a stop costs about 30 s.
+- A rain tyre looks the same as a slick on the car.

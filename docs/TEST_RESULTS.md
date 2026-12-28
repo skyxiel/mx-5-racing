@@ -2,6 +2,13 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: racing in the rain (ADR-067)
+- Physics suite: 649 of 651 pass; the two known failures (KL-020, KL-022) are unchanged. New: a car grips more on the dry line; rain tyres win from 32 % wet; a driver stops in its box on all 13 circuits, within the speed limit and never closer than 1.4 m to the pit wall; three of eight cars come in out of traffic on four circuits; a field of six changes to slicks as the road dries and to rain tyres as it gets wet; nobody stops without a reason; traffic stays on the road.
+- Self-test: race 33, drive 156, drift and weather 19; no failures. The race part now sends two rivals through the real pit lane, past walls and buildings.
+- Looked at in pictures: Knockhill and Brands Hatch on a drying road, a rival in its box, the pit menu in a race.
+- **Found and fixed:** cars pushed off the racing line took bends at the racing line's speed and ran wide; a lone car was moved as the race began; a car put back on the road forgot its pit stop.
+- Not tested: a person racing in these conditions.
+
 ## 2026-12-28: clean-up and faster physics (ADR-066)
 - Same results: 17 garage cars, two surfaces, 25 s each, bit-identical before and after. A tick of one car took 66 us before and 36 us after; memory made anew per tick 87 kB before, 2 bytes after (this test machine, optimised build).
 - New test: driving makes no garbage. Physics suite: 622 of 624 pass; the two known failures (KL-020, KL-022) are unchanged.

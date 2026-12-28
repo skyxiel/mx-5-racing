@@ -14,6 +14,10 @@ uniform float specular_level = 0.2;
 uniform float depth_pull = 0.0;
 global uniform float wetness;           // 0 dry .. 1 wet (DriveWeather)
 
+global uniform float line_wetness;      // the racing line
+uniform bool dry_line = false;          // UV: metres left of the centre, share of the lap
+uniform sampler2D line_at : repeat_enable, filter_linear;   // where the line runs, metres left of the centre
+
 varying vec3 wp;
 
 float hash(vec2 p) {   // integer hash: no float-precision streaks at large world coordinates
@@ -43,7 +47,14 @@ void fragment() {
 	vec3 base = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2))   /* MSAA can extrapolate below 0: NaN */;
 	base *= (1.0 + grain_strength * grain) * (1.0 - patch_strength * patches);
 	// Wet: darker, and glossy where the water stands (the same patches).
-	float film = wetness * (0.65 + 0.35 * patches);
+	float wet = wetness;
+	if (dry_line) {
+		float off = abs(UV.x - texture(line_at, vec2(UV.y, 0.5)).r) + 0.5 * (vnoise(q * 0.6) - 0.5);   // the middle of the edge in RaceLine.Share, crisper and ragged
+		float on = 1.0 - smoothstep(1.75, 2.3, off);
+		wet = mix(wet, line_wetness, on);
+		base *= 1.0 + 1.5 * on * (wetness - line_wetness);      // pale dry tarmac between wet: it would be lost against the rubber on the line
+	}
+	float film = wet * (0.65 + 0.35 * patches);
 	ALBEDO = base * (1.0 - 0.45 * film);
 	ROUGHNESS = clamp(mix(roughness_base - 0.06 * patches, 0.22, film * film), 0.0, 1.0);
 	SPECULAR = mix(specular_level, 0.5, film);

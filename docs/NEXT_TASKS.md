@@ -24,7 +24,7 @@ Each stage ends with a report and waits for the owner's approval.
 3. **Car modding:** start from what the garage already has (`GARAGE.md`, `MODIFICATION_ARCHITECTURE.md`). Research is written (`research/modifications/`); the first ND parts are in the garage (ADR-040); the Mods screen is built (ADR-041). Still open: uncertainty bands, checking the drift build, ABS on gravel (KL-063), older semi-slicks on gravel (KL-064). Suggested order: `PHYSICS_INTEGRATION.md` section 6.
 4. **Rain, first step:** done 2026-12-27 (ADR-053).
    - Medium effort. Published wet asphalt peak is 0.50-0.70 (RR-140, PUBLISHED-INCOMPLETE); wet tyre data is missing.
-   - Lap records need a wet/dry tag. Standing water, aquaplaning and a drying line are hard: later.
+   - Lap records need a wet/dry tag. The drying line is built (ADR-067); standing water and aquaplaning are open.
 
 5. **Day-night cycle:** built 2026-12-27 (ADR-054). Asked for on 2026-12-25: time-of-day setting (day, sunset, night, sunrise) plus an option for time to pass, through `sky.gdshader` and the sun in `drive_test.tscn`, with working headlights. Display only, separate from physics (PROJECT_BIBLE 12.2).
 

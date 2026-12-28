@@ -7,7 +7,7 @@ namespace Mx5.Sim.Race;
 /// The line is found by relaxation (Coulom's K1999): every point is moved sideways until its curvature is the mean of its
 /// neighbours', first with far-apart points, then closer, inside the road less a margin. The speed plan belongs to a car (<see cref="Plan"/>).
 /// </summary>
-public sealed class RaceLine
+public sealed class RaceLine : Tyres.IDryLine
 {
     public const double MarginM = 1.25;                      // car centre to the road edge at the least
     public int Count { get; }
@@ -56,6 +56,26 @@ public sealed class RaceLine
         }
         Smooth(Curvature, w);
         Smooth(CentreCurvature, w);
+    }
+
+    /// <summary>1 within 1.3 m of the racing line, 0 from 2.8 m: the strip the cars dry. Widths ASSUMED.</summary>
+    public double Share(double x, double y, ref int hint)
+    {
+        double D(int i) => (x - X[i]) * (x - X[i]) + (y - Y[i]) * (y - Y[i]);
+        int best = hint;
+        if (best < 0)
+        {
+            best = 0;
+            for (int i = 1; i < Count; i++) if (D(i) < D(best)) best = i;
+        }
+        for (int n = 0; n < Count; n++)
+        {
+            int a = Mod(best + 1), b = Mod(best - 1);
+            if (D(a) < D(best)) best = a; else if (D(b) < D(best)) best = b; else break;
+        }
+        hint = best;
+        double off = Math.Abs((x - X[best]) * Nx[best] + (y - Y[best]) * Ny[best] - Offset[best]), t = Math.Clamp((2.8 - off) / 1.5, 0, 1);
+        return t * t * (3 - 2 * t);
     }
 
     public int Mod(int i) => ((i % Count) + Count) % Count;
@@ -152,16 +172,10 @@ public sealed class RaceLine
     /// <param name="offsets">null = the racing line's own curvature.</param>
     public double[] Plan(CarLimits car, double pace)
     {
-        const double g = 9.80665;
         int n = Count;
         var v = new double[n];
-        double Load(int i, double speed) => Math.Max(g * Math.Cos(Climb[i]) + Dip[i] * speed * speed + car.LiftPerKg * speed * speed, 0.35 * g);
-        for (int i = 0; i < n; i++)
-        {
-            double k = Math.Max(Math.Abs(Curvature[i]), 1e-5), s = 30;
-            for (int t = 0; t < 12; t++) s = Math.Min(Math.Sqrt(pace * car.MuLat * Load(i, s) / k), car.TopMs);
-            v[i] = s;
-        }
+        double Load(int i, double speed) => PerKg(i, speed, car);
+        for (int i = 0; i < n; i++) v[i] = CornerSpeed(i, Math.Max(Math.Abs(Curvature[i]), 1e-5), car, pace);
         for (int pass = 0; pass < 2; pass++)
         {
             for (int c = 0; c < n; c++)
@@ -181,6 +195,19 @@ public sealed class RaceLine
             }
         }
         return v;
+    }
+
+    private const double g = 9.80665;
+
+    /// <summary>What presses each kilogram of the car on the road at sample i: slope, crests and dips, wings. [N/kg]</summary>
+    private double PerKg(int i, double speed, in CarLimits car) => Math.Max(g * Math.Cos(Climb[i]) + Dip[i] * speed * speed + car.LiftPerKg * speed * speed, 0.35 * g);
+
+    /// <summary>Speed for a bend of this curvature at sample i. [m/s]</summary>
+    public double CornerSpeed(int i, double curvature, in CarLimits car, double pace)
+    {
+        double s = 30;
+        for (int t = 0; t < 12; t++) s = Math.Min(Math.Sqrt(pace * car.MuLat * PerKg(i, s, car) / curvature), car.TopMs);
+        return s;
     }
 }
 
