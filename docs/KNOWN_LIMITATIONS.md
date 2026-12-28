@@ -441,3 +441,6 @@ Compared by eye with photographs of the 2016 Cup car, not with drawings or measu
 - The underside is 8 to 12 points of the standard body: a fitted splitter or diffuser can still dip a few cm into a bank. Rivals have no underside contact, and a car on its roof would still sink in.
 - The chase camera can pass through walls and hills.
 - Kit beside the pit boxes, awnings, pit signs and the start gantry's legs next to a pit lane are not solid.
+
+### KL-092 Trackside models (ADR-078): OPEN
+All shapes and sizes are made up to look right. Nobody moves: the crowd, the flags on poles and the wind turbine stand still. A model changes to its plain version in whole 50 m squares, which can be seen if you look for it. Frame rate not measured on a real graphics card.
