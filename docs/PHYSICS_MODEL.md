@@ -799,6 +799,9 @@ Tyre lift: an "add" on the unloaded radius raises the body by the same amount (�
 - **Data:** k_t UNKNOWN (tyres.md); unsprung masses ASSUMED.
 - **Tests:** the quarter-car eigenfrequencies (T-NUM-10 extended), with energy and convergence at 1/1920 s.
 
+### 7.18 Fuel (`FuelTank`, ADR-061)
+Optional. `Vehicle.Fuel = null` gives the model without it. Once per tick: dV/dt = max(T_engine − T_closed throttle, 0)·ω / (η_i·H_u·ρ), with η_i = 0.37, H_u = 43 MJ/kg, ρ = 0.745 kg/L, all ASSUMED. Mass change (V − V_ref)·ρ at the CG, where V_ref is the level the listed weight belongs to. Empty: closed-throttle torque only.
+
 ### 7.17 Not modelled (stated so the shop never implies otherwise)
 - Chassis torsional stiffness: the body is rigid, so bracing is mass only.
 - Roll centres, anti-dive/squat, camber gain, bump steer: hard points UNKNOWN (S5 path in `suspension.md` §7).

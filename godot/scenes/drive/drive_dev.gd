@@ -88,17 +88,61 @@ func _still_and_quit(path: String) -> void:
 	get_tree().quit()
 
 
-## Dev: `-- --tour=FOLDER,s1,s2,...`: puts the car at each distance [m] along the lap, saves a picture of each, quits.
+## Dev: `-- --tour=FOLDER,s1,s2,...`: puts the car at each distance [m] along the lap ("pit" = its box, "pitmenu" = a whole stop there, "s@o" = o metres to the left), saves a picture of each, quits.
 func _tour(list: String) -> void:
 	var a := list.split(",")
 	for k in range(1, a.size()):
-		var i := drive._index_at_s(fposmod(float(a[k]), drive.track.length))
-		drive.spawner._place(drive.track.points[i], drive.track.tangents[i])
+		var spot := a[k].split("@")
+		var i := drive._index_at_s(fposmod(float(spot[0]), drive.track.length))
+		if a[k] == "pitmenu":
+			await _tour_stop(a[0])
+			continue
+		if a[k] == "pit":
+			drive.spawner.to_pit_box()
+		else:
+			drive.spawner._place(drive.track.points[i] + drive.track.left_normal(i) * (float(spot[1]) if spot.size() > 1 else 0.0), drive.track.tangents[i])
 		await get_tree().create_timer(1.0).timeout
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [a[0], drive.circuit, a[k]])
 	print("tour saved")
 	get_tree().quit()
+
+
+## A pit stop as the player does it: roll in the box, stop, the menu opens, refuel, go.
+func _tour_stop(folder: String) -> void:
+	drive.spawner.to_pit_box()
+	drive.sim.SetFuel(5.0)
+	Input.action_press(&"throttle")
+	var t := 0.0
+	while drive.current.speed < 2.0 and t < 5.0:
+		await get_tree().process_frame
+		t += 0.02
+	Input.action_release(&"throttle")
+	Input.action_press(&"brake")
+	for w in 40:
+		await get_tree().create_timer(0.25).timeout
+		if not Game._stack.is_empty():
+			break
+	print("PITSTOP menu open %s, box %s" % [not Game._stack.is_empty(), drive.pit.in_box()])
+	if Game._stack.is_empty():
+		return
+	await get_tree().create_timer(0.6).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s_pitmenu.png" % [folder, drive.circuit])
+	Input.action_release(&"brake")
+	(Game._stack[-1] as PitScreen)._first.pressed.emit()
+	await get_tree().create_timer(1.0).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s_pitfill.png" % [folder, drive.circuit])
+	var held: float = drive.current.speed
+	for w in 60:
+		await get_tree().create_timer(0.25).timeout
+		if drive.pit.service_left <= 0.0:
+			break
+	Input.action_press(&"throttle")
+	await get_tree().create_timer(2.0).timeout
+	Input.action_release(&"throttle")
+	print("PITSTOP held at %.2f m/s, fuel now %.1f L, away at %.1f m/s, menu closed %s" % [held, drive.sim.FuelL, drive.current.speed, Game._stack.is_empty()])
 
 
 ## Dev: `-- --topcam=x,y,height,look_x,look_y` (ISO metres) adds a fixed camera for overview screenshots.

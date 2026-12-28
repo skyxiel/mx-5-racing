@@ -38,8 +38,11 @@ func _selftest_circuits() -> void:
 		_check(houses.Buildings == (scene.buildings as Array).size() and houses.Buildings > 8, "%s: %d buildings, %d of them stands, %d bridges, %d marshal posts" % [card.title, houses.Buildings, houses.Stands, dressing.bridges, dressing.posts])
 		_surroundings_clear(t, ground, String(card.title))
 		_check((dressing.solids > 300) == (id != "uk_dunsfold"), "%s: %d barrier pieces, %d corner boards" % [card.title, dressing.solids, dressing.boards])
+		_check(dressing.props.vehicles > 60 and dressing.props.spectators > (500 if id != "uk_dunsfold" else -1), "%s: %d spectators, %d parked vehicles and tents, %d trade boards, %d flags" % [
+			card.title, dressing.props.spectators, dressing.props.vehicles, dressing.props.boards, dressing.props.flags])
 		dressing.free()
 		houses.free()
+		_through_the_pits(cc, t, field, String(card.title))
 		var log_path := "user://time_trials_selftest_%s.json" % id
 		SaveStore.remove(log_path)
 		var course := Courses.for_circuit(id)
@@ -147,4 +150,67 @@ func _ram_barrier(cc: Dictionary, t: TrackGeometry, field: RefCounted) -> void:
 		s2.FillState(st)
 		far = maxf(far, (st.position - t.points[20]).dot(out))
 	_check(s2.ObstacleContactTicks > 0 and far < off, "barrier: driven into flat out, the car's middle stops %.1f m short of it" % (off - far))
+	s2.free()
+
+
+## In at the entry, a stop in the middle box, out at the end: on tarmac all the way, nothing touched, the lap counts as a pit lap.
+func _through_the_pits(cc: Dictionary, t: TrackGeometry, field: RefCounted, title: String) -> void:
+	var pit := PitLane.of(t)
+	if pit == null:
+		_check(false, title + ": has a pit lane")
+		return
+	var s2: Node = drive.SimAdapter.new()
+	s2.Setup()
+	s2.UseRoad(cc.csv)
+	s2.Obstacles = field
+	s2.FitTank("cup", 0.0, 1.0)
+	s2.SetFuel(5.0)
+	var lt := LapTimer.new(t)
+	lt.pit = pit
+	var st := VehicleState.new()
+	s2.ResetCar(pit.point(0, 0.0), atan2(-pit.forward(0).x, -pit.forward(0).z))
+	s2.FillState(st)
+	lt.reset(st.position)
+	var c := VehicleControls.new()
+	var stop_k := pit.k_of_s(float(pit.boxes[pit.boxes.size() / 2]))
+	var stopped := false
+	var off := 0
+	var left := 0
+	var shifted := 0
+	var touched_at := -1
+	var pitted := false
+	var k := 0
+	var ds := t.length / t.size()
+	var ticks := 0
+	while k < pit.size() - 8 and ticks < 240 * 100:
+		ticks += 1
+		k = maxi(pit.k_at(lt.index), 0)
+		var ahead := mini(k + 5, pit.size() - 1)
+		var into := smoothstep(28.0, 14.0, absf((stop_k - ahead) * ds))           # swing into the working lane and out again
+		var to := pit.point(ahead, lerpf(pit.mid(ahead), pit.box_offset(ahead), into)) - st.position
+		var fwd := -Basis(st.orientation).z
+		c.steering = clampf(Vector2(fwd.x, fwd.z).angle_to(Vector2(to.x, to.z)) * 2.2, -1.0, 1.0)
+		var gap := (stop_k - k) * ds
+		var want := 14.0 if stopped or gap < -4.0 else minf(14.0, sqrt(maxf(2.0 * 3.0 * (gap - 1.0), 0.0)))
+		c.throttle = clampf((want - st.speed) * 0.3, 0.0, 0.6)
+		c.brake = clampf((st.speed - want) * 0.25, 0.0, 0.8)
+		if not stopped and st.speed < 0.3 and pit.box_of(st.position, lt.index) >= 0 and absf(gap) < 6.0:
+			stopped = true
+			s2.SetFuel(minf(s2.FuelL + 10.0, s2.FuelTankL))
+		s2.StepTick(c, 1 if st.gear < 2 and st.speed > 9.0 and ticks - shifted > 200 else 0)
+		if st.gear < 2 and st.speed > 9.0 and ticks - shifted > 200:
+			shifted = ticks
+		s2.FillState(st)
+		lt.step(1.0 / 240.0, st.position)
+		pitted = pitted or lt.pitted                   # the clock forgets it on crossing the line, which some lanes do
+		if not lt.near_track:
+			left += 1
+		if ticks % 24 == 0 and "grass" in s2.WheelSurfaceNames():
+			off += 1
+		if s2.ObstacleContactTicks > 0 and touched_at < 0:
+			touched_at = k
+			print("  first touch at %s: k %d/%d lat %.1f mid %.1f box %.1f v %.1f pos %s" % [title, k, pit.size(), pit.side * t.lateral_offset(st.position, lt.index), pit.mid(k), pit.box_offset(k), st.speed, field.Near(st.position, 4.0)])
+	_check(k >= pit.size() - 8 and stopped and left == 0 and s2.ObstacleContactTicks == 0 and off < 6 and pitted and s2.FuelL > 14.5,
+		"%s: in, a stop in box %d of %d, and out of the pits in %.0f s (reached %d/%d, stopped %s, touched %d, on grass %d, fuel %.1f L)" % [
+			title, pit.boxes.size() / 2 + 1, pit.boxes.size(), ticks / 240.0, k, pit.size(), stopped, s2.ObstacleContactTicks, off, s2.FuelL])
 	s2.free()

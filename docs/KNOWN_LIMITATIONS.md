@@ -389,3 +389,6 @@ Size, tyres, gears, power, steering and brakes are published. Tyre grip, dampers
 
 ### KL-073 Caterham parts: what is guessed: OPEN
 Only peak engine figures, ratios, sizes and prices are published (ADR-058). Tyre grip steps, the effect of width, damper steps, brake forces, differential locking, flywheel weight and wheel inertia are assumed. The 620's added weight is the whole car's. The 13-inch ZZS and R888R keep the 15-inch pressure settings. Track exhausts do not change the sound. Lowered floors move the driver's weight, not the camera. The rear wing, aero arms, carbon panels, cages and seats are looks only.
+
+### KL-074 Fuel and pit lanes: what is guessed: OPEN
+Burn rate, refuelling speed and the Cup car's tank size are assumed (ADR-061); no measured consumption was found. Fuel sits at the centre of gravity, so a full tank changes the weight but not the balance. There is no fuel surge. Pit lane widths, box places and the speed limit are not the real ones. There are no pit crew, tyre change or speeding penalties. A strip of grass can show between the pit lane and the garages.

@@ -27,6 +27,9 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Weather:** dry, damp road or rain. Wet times are kept apart from dry ones
 - **Tyre temperature and pressure:** each tyre has its own working range, shown while driving. Pressures are set in the garage
 - **13 British circuits** with their real layouts, hills, woods, buildings, stands, bridges and gravel traps from open map data. Gravel slows the car
+- **Pit lanes on all 13 circuits:** stop in a box to refuel or change parts and setup, with a speed limiter
+- **Fuel** burns as you drive and makes the car lighter. The rate is a setting, and can be off
+- **Race day at the circuits:** spectators, more stands, flags, boards, a full paddock, a start gantry with lights, and a numbered grid
 - **Timed laps on every British circuit:** each lap is saved with its splits, and your best one drives along as a ghost. Best times show on the circuit list and the Records screen
 - **Best times per car:** the race car, road car and Caterham each have their own best lap, splits and ghost on every timed course. Old times are sorted by themselves
 - **Caterham Seven 420R:** a second kind of car, with its own handling, sound, cockpit with working dials, open suspension that moves, tyres, springs, wheels, sequential gearbox, aero screen and roll cage. Choose it in the Mods screen

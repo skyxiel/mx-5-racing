@@ -14,6 +14,8 @@ public partial class CircuitBuildings : Node3D
     public Godot.Collections.Array<Vector4> LampPoints { get; } = [];
     public int Buildings { get; private set; }
     public int Stands { get; private set; }
+    /// <summary>Places where spectators sit: Godot position and the way they face (rotation.y).</summary>
+    public Godot.Collections.Array<Vector4> Seated { get; } = [];
     public int Triangles { get; private set; }
 
     private static readonly Color Concrete = new(0.62f, 0.61f, 0.58f), White = new(0.90f, 0.90f, 0.88f), Dark = new(0.16f, 0.17f, 0.19f),
@@ -264,6 +266,13 @@ public partial class CircuitBuildings : Node3D
                 float x0 = -hl + b * k.Len / blocks + 0.6f, x1 = -hl + (b + 1) * k.Len / blocks - 0.6f;
                 float ya = e * (hw - r * deep - 0.42f * deep), yb = e * (hw - r * deep - 0.95f * deep);
                 var col = (b + r / 6) % 3 == 1 ? two : one;
+                for (float x = x0 + 0.4f; x < x1 - 0.2f; x += 0.62f)
+                {
+                    if (rng.NextDouble() > 0.42) continue;
+                    var m = k.Map(x + 0.12f * (float)rng.NextDouble(), 0.5f * (ya + yb));
+                    var to = k.Map(0, e) - k.Map(0, 0);          // ISO direction the seats face
+                    Seated.Add(new Vector4(-m.Y, t + 0.42f, -m.X, Mathf.Atan2(-to.Y, -to.X)));
+                }
                 k.Quad(new Vector3(x0, ya, t + 0.40f), new Vector3(x1, ya, t + 0.40f), new Vector3(x1, yb, t + 0.40f), new Vector3(x0, yb, t + 0.40f), new Vector3(0, 0, 1), col);
                 k.Quad(new Vector3(x0, yb, t + 0.40f), new Vector3(x1, yb, t + 0.40f), new Vector3(x1, yb, t + 0.78f), new Vector3(x0, yb, t + 0.78f), new Vector3(0, e, 0.2f), col);
             }

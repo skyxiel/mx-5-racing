@@ -2,7 +2,7 @@ class_name CircuitDressing
 extends Node3D
 ## Trackside of a British circuit. From the circuit's json: how far out the barriers and the level verge go, corner names,
 ## distances. From its scene file: fences, walls and bridges (map data). Made up: how things look, tyre walls, catch fences,
-## distance boards, marshal posts, the start gantry.
+## distance boards, marshal posts. The start line, the pit lane and the race-day props are in StartLine, PitDressing, CircuitProps.
 ## barrier_*_m / verge_*_m: metres outside the road edge, every `barrier_every` samples, 0 = none.
 
 const HEIGHT := 0.75          ## [m] ASSUMED, like a road-side steel barrier
@@ -20,6 +20,11 @@ var tyre_walls := 0
 var posts := 0
 var bridges := 0
 
+var pit: PitLane
+var start: StartLine
+var props: CircuitProps
+var pits: PitDressing
+
 var _track: TrackGeometry
 var _every := 2
 var _stands: Array[Vector3] = []
@@ -29,6 +34,7 @@ var _curv := PackedFloat32Array()          ## 1/m, + = left
 ## ground: the circuit's TerrainBuilder, buildings: its CircuitBuildings; both may be null (tests, bare road).
 func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, buildings: Node3D = null, scene: Dictionary = {}) -> void:
 	_track = track
+	pit = PitLane.of(track)
 	_every = int(track.meta.get("barrier_every", 2))
 	_curv = curvature(track)
 	for b: Dictionary in scene.get("buildings", []):
@@ -46,7 +52,13 @@ func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, b
 		_board(c)
 	_distance_boards()
 	_marshals(ground)
-	_gantry()
+	start = StartLine.new()
+	add_child(start)
+	start.build(track, pit, obstacles)
+	if pit != null:
+		pits = PitDressing.new()
+		add_child(pits)
+		pits.build(pit, obstacles, ground, String(track.meta.get("name", "")) == "Dunsfold")
 	if ground != null:
 		_lines(scene.get("fence", []), ground, false)
 		_lines(scene.get("wall", []), ground, true)
@@ -57,6 +69,9 @@ func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, b
 			var half := (_track.half_width_left[i] + maxf(_offset(i, 1.0, "barrier"), _offset(i, -1.0, "barrier")) + 2.0) / maxf(across, 0.4)
 			buildings.Bridge(_track.points[i], float(b.yaw), minf(half, 45.0), float(b.w))
 			bridges += 1
+		props = CircuitProps.new()
+		add_child(props)
+		props.build(self, pit, ground, buildings, scene, obstacles)
 
 
 ## Signed bend of the centre line at every sample, smoothed over about 14 m.
@@ -131,16 +146,24 @@ func _barrier(sign_: float, obstacles: RefCounted) -> void:
 		if along.length() < 0.2:
 			continue
 		var out := _away(i, sign_, along)
+		if pit != null and (pit.is_front(i, sign_) or pit.is_front(j, sign_)):       # garages stand here
+			_solid(obstacles, a, b, out)
+			continue
 		_beam(st, a, b, out, 0.22, 0.44, 0.07, GREY)
 		_beam(st, a, b, out, 0.53, HEIGHT, 0.07, GREY)
 		_beam(st, a + out * 0.05, b + out * 0.05, out, 0.44, 0.53, 0.02, GREY.darkened(0.45))
 		_beam(st, a + out * 0.08, a + out * 0.08 + along.normalized() * 0.12, out, -0.4, HEIGHT - 0.04, 0.12, GREY.darkened(0.25))
 		any = true
-		solids += 1
-		if obstacles != null:
-			obstacles.AddBox((a + b) * 0.5 + out * THICK, atan2(along.x, along.z), along.length() * 0.5 + 0.1, THICK)
+		_solid(obstacles, a, b, out)
 	if any:
 		_finish(st, "Barrier", _paint(Color.WHITE, 0.55, 0.3))
+
+
+func _solid(obstacles: RefCounted, a: Vector3, b: Vector3, out: Vector3) -> void:
+	solids += 1
+	if obstacles != null:
+		var along := b - a
+		obstacles.AddBox((a + b) * 0.5 + out * THICK, atan2(along.x, along.z), Vector2(along.x, along.z).length() * 0.5 + 0.1, THICK)
 
 
 func _away(i: int, sign_: float, along: Vector3) -> Vector3:
@@ -165,7 +188,7 @@ func _catch_fence(sign_: float) -> void:
 	for i in range(0, n - _every, _every):
 		var o1 := _offset(i, sign_, "barrier")
 		var o2 := _offset(i + _every, sign_, "barrier")
-		if o1 < 5.0 or o2 < 5.0 or absf(o1 - o2) > 3.0:
+		if o1 < 5.0 or o2 < 5.0 or absf(o1 - o2) > 3.0 or (pit != null and pit.side == sign_ and pit.k_at(i) >= 0):
 			continue
 		var a := _point(i, sign_, o1 + 1.0)
 		var b := _point(i + _every, sign_, o2 + 1.0)
@@ -349,36 +372,6 @@ func _marshals(ground: Node3D) -> void:
 			add_child(hut)
 			posts += 1
 			break
-
-
-## Lights over the start line, and the grid painted behind it.
-func _gantry() -> void:
-	if String(_track.meta.get("name", "")) == "Dunsfold":
-		return
-	var t := _track.tangents[0]
-	var g := Node3D.new()
-	g.name = "Gantry"
-	g.transform = Transform3D(Basis(Vector3.UP, atan2(-t.x, -t.z)), _track.points[0])
-	var half := _track.half_width_left[0] + 2.2
-	for side: float in [-1.0, 1.0]:
-		_part(g, Vector3(0.35, 6.4, 0.35), Vector3(side * half, 2.7, 0), GREY)
-	_part(g, Vector3(half * 2.0 + 0.35, 0.7, 0.4), Vector3(0, 5.6, 0), Color(0.16, 0.17, 0.19))
-	for k in 5:
-		_part(g, Vector3(0.5, 0.95, 0.12), Vector3((k - 2) * 0.75, 5.0, 0.26), DARK)
-		for y: float in [5.2, 4.8]:
-			_part(g, Vector3(0.28, 0.28, 0.06), Vector3((k - 2) * 0.75, y, 0.34), Color(0.40, 0.05, 0.05))
-	add_child(g)
-	var st := _start()
-	var n := _track.size()
-	var ds := _track.length / n
-	for k in 20:
-		var i := posmod(-int((6.0 + 8.0 * k) / ds), n)
-		var f := _track.tangents[i]
-		var l := _track.left_normal(i)
-		var c := _track.points[i] + l * (1.0 if k % 2 == 0 else -1.0) * _track.half_width_left[i] * 0.45 + Vector3.UP * 0.035
-		for bar: Array in [[c - l * 1.1, c + l * 1.1, f * 0.12], [c - l * 1.1, c - l * 1.0, -f * 1.4], [c + l * 1.0, c + l * 1.1, -f * 1.4]]:
-			_quad(st, [bar[0], bar[1], bar[1] + bar[2], bar[0] + bar[2]], Vector3.UP, WHITE)
-	_finish(st, "Grid", _paint(Color.WHITE, 0.8), 400.0, false)
 
 
 ## Fences (three rails on posts) and low walls where the map has them.

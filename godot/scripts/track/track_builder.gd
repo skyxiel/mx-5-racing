@@ -65,6 +65,22 @@ func _build_racing() -> void:
 		var was := line.duplicate()
 		for i in n:
 			line[i] = (was[posmod(i - 5, n)] + 2.0 * was[i] + was[(i + 5) % n]) / 4.0
+	# The surface was laid in lengths of different age, and it is blacker where everyone brakes.
+	var shade := PackedFloat32Array()
+	shade.resize(n)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = n
+	var tone := 0.0
+	var left := 0
+	for i in n:
+		if left == 0:
+			tone = rng.randf_range(-0.03, 0.07)
+			left = rng.randi_range(20, 130)
+		left -= 1
+		var ahead := 0.0
+		for k in range(6, 40, 4):
+			ahead = maxf(ahead, absf(curv[(i + k) % n]))
+		shade[i] = tone + (0.07 if ahead > 1.0 / 90.0 and absf(curv[i]) < 1.0 / 200.0 else 0.0)
 	const COLS := 10
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -73,7 +89,7 @@ func _build_racing() -> void:
 			var f := 2.0 * k / COLS - 1.0
 			var half := track.half_width_left[i] if f > 0.0 else track.half_width_right[i]
 			var rubber := exp(-pow((f - line[i]) / 0.34, 2.0))
-			st.set_color(Color(0.36, 0.36, 0.38).darkened(0.24 * rubber))
+			st.set_color(Color(0.36, 0.36, 0.38).darkened(clampf(0.24 * rubber + shade[i], 0.0, 0.5)))
 			st.set_normal(Vector3.UP)
 			st.add_vertex(_edge(i, f * half, ROAD_Y))
 	for i in n:
@@ -102,14 +118,6 @@ func _build_racing() -> void:
 		_kerb(name_ + "Kerb", kb, mask)
 	for name_: String in ["LeftLine", "RightLine"]:
 		(get_node(name_) as MeshInstance3D).material_override = _road_material()
-	var start := MeshInstance3D.new()
-	var lm := BoxMesh.new()
-	lm.size = Vector3(track.half_width_left[0] + track.half_width_right[0], 0.01, 0.6)
-	start.mesh = lm
-	start.name = "StartLine"
-	start.material_override = _mat(Color(0.95, 0.95, 0.95))
-	start.transform = Transform3D(Basis.looking_at(track.tangents[0], Vector3.UP), track.points[0] + Vector3.UP * (ROAD_Y + 0.008))
-	add_child(start)
 
 
 ## Red and white blocks, one sample (2 m) for each pair.

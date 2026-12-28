@@ -16,7 +16,7 @@ func build() -> void:
 	var sim: Node = Game.drive.sim
 	Ui.gap(col, 30)
 	Ui.label(col, "Pit stop", 46)
-	Ui.label(col, String(Game._map_card(Game.map_id).title), 18, Ui.DIM)
+	Ui.label(col, String(Game.drive.track.meta.get("name", "")), 18, Ui.DIM)
 	Ui.gap(col, 26)
 	if sim != null and sim.HasFuel:
 		_litres = sim.FuelL

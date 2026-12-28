@@ -2,6 +2,13 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: pit lanes, fuel, race-day circuits (ADR-061)
+- `dotnet test` in three parts: **596 of 598 pass**; the two failures are the known T-NUM-9 (KL-020) and T-NUM-11 (KL-022). New: four fuel tests.
+- Self-test parts drive 153, vale 30, rally 25, uk1 123, uk2 111, uk3 109: no failures. New: on all 13 circuits a scripted car drives in, stops in a box, takes fuel and leaves, without touching anything or leaving the tarmac. Input layer: 140 checks, none failed.
+- That check found real faults first: long pit buildings stuck out over the lane at Silverstone and Donington, and a sliver of grass lay where every lane leaves the road. Both fixed.
+- In the real game at Brands Hatch: rolled into a box, menu opened, refuelled from 5 to 23 litres while held, drove off. Pictures looked at: Brands Hatch, Silverstone, Castle Combe, Anglesey, Cadwell Park, Dunsfold.
+- **Not tested:** driven by a person; changing parts from the pit menu; the other seven circuits by eye; frame rate on a real graphics card.
+
 ## 2026-12-28: best times per car (ADR-060)
 - Self-test: 208 checks, uk1 113, uk2 103, uk3 101, no failures. New: each car has its own best lap and sectors, changing car changes the lap to beat. Input layer: 140 checks, none failed.
 - The first run failed one check and found a real fault: a new best was sometimes not recognised because of a rounding difference. Fixed; five faster laps in a row were then all recognised.

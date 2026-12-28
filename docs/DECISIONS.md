@@ -935,3 +935,11 @@ Owner's choice. The best lap, best splits, delta and ghost now belong to the car
 3. **Changing car while driving** ends the lap in progress under the old car, then loads the new car's best and ghost.
 4. Parts do not split the times: a tuned car and a standard one of the same kind share a best. Each lap still shows its setup.
 5. Menus show the times of the car in use. Records can show one car or all.
+
+## ADR-061 Fuel, pit lanes and race-day circuits (2026-12-28)
+Owner's order: more realistic tracks, pit lanes that work, fuel.
+1. **Fuel burns from engine work**, not from a made-up litres-per-lap figure: work on the pistons / (efficiency x heating value). The numbers are ASSUMED (`config/sim/fuel.json`); only the road and Caterham tank sizes have a source. The car's listed weight belongs to a half-full tank, so a car without a `FuelTank` is unchanged to the last bit.
+2. **Pit lanes** follow the lane in OpenStreetMap, squeezed between road and garages. Silverstone's ramps and Brands Hatch's entry are shortened, Anglesey's entry ramp and all of Dunsfold are made up. Widths, box places and the 60 km/h limit are ASSUMED everywhere.
+3. **A pit stop:** stand still in a box, the menu opens; refuel, or change parts and setup. A limiter holds the speed (can be switched off). A lap through the pits is saved but does not count.
+4. **Race-day dressing is made up** and says so in the data (`made_up`): up to six extra stands, spectators, parked cars and tents, boards with invented firms, flags, cones, and something typical of each place. The map only says where there is room.
+5. A long bent pit building is stored as one box; what would stick out over the pit lane is cut off its front.

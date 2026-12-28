@@ -234,11 +234,14 @@ class Scenery:
             best = np.minimum(best, np.minimum(np.roll(ext, k), np.roll(ext, -k)) + k * step)
         return [round(float(b), 1) if a > 0 else 0.0 for a, b in zip(o, best)]
 
-    def add_pit(self, poly):
+    def add_pit(self, poly, side, first, count):
         """The pit lane is tarmac, whatever the map has there."""
+        self.pit = (side, first, count)
         im = Image.new("1", self.size)
         ImageDraw.Draw(im).polygon(self._pix(poly), fill=1)
         lane = np.array(im, dtype=bool)
+        self.lane = lane
+        self.lane_poly = np.array(poly, dtype=float)
         self.paved |= lane
         self.gravel &= ~lane
         self.wood &= ~lane
@@ -257,7 +260,9 @@ class Scenery:
         self.zone = np.array(poly, dtype=bool)
         own = self._from_road() < self.half
         bands = []
-        for m in (self.paved & ~own, self.gravel, self.wood & ~self.zone, self.zone | own):
+        # Where the pit lane leaves and joins, its tarmac runs on under the road: no sliver of grass in between.
+        joint = own & (distance_transform_edt(~self.lane) * self.px < 4.0)
+        for m in ((self.paved & ~own) | joint, self.gravel, self.wood & ~self.zone, self.zone | own):
             s = (distance_transform_edt(m) - distance_transform_edt(~m)) * self.px
             s = s.reshape(self.ny, SUB, self.nx, SUB).mean(axis=(1, 3))
             bands.append(np.clip(np.round(128 + s * 127 / REACH), 0, 255).astype(np.uint8))
@@ -285,11 +290,16 @@ class Scenery:
                 continue
             edge = np.vstack([p + (np.roll(p, -1, axis=0) - p) * t for t in (0, 0.25, 0.5, 0.75)])
             o = off(edge)
-            if o.min() < 0.6 or o.min() > far:
-                continue
             r = _rect(p)
             c = np.array(r[:2])
             d, i = self.tree.query(c)
+            # Pit buildings stand right at the lane.
+            at_pits = (i - self.pit[1]) % len(self.road) <= self.pit[2] and np.sum((c - self.road[i]) * self.left[i]) * self.pit[0] > 0
+            if o.min() < (-1.3 if at_pits else 0.6) or o.min() > far:
+                continue
+            if at_pits:
+                r = self._clear_of_lane(r, i)
+                c = np.array(r[:2])
             if kind == "shed" and r[3] > 34 and d < 75 and min(i, len(self.road) - i) * self.ds < 260 and r[4] < 26:
                 along = abs(math.cos(r[2] - math.atan2(*(self.road[(i + 1) % len(self.road)] - self.road[i])[::-1])))
                 if along > 0.95:
@@ -334,6 +344,102 @@ class Scenery:
             if len(p) > 2 and abs(_area(p)) > 60 and self._in(p) and off(p).min() > 0.5:
                 water.append([R(a) for a in p])
         return {"buildings": builds, **lines, "trees": trees, "lamps": lamps, "water": water, "bridges": self._bridges()}
+
+    # ------------------------------------------------------------------------------- made up: extra stands, parked cars --
+
+    def _free(self, c, yaw, ln, wd, masks, every=1.5):
+        """True if a rectangle touches none of the masks and lies inside the map."""
+        u, w = np.array([math.cos(yaw), math.sin(yaw)]), np.array([-math.sin(yaw), math.cos(yaw)])
+        a, b = np.meshgrid(np.arange(-ln / 2, ln / 2 + 0.1, every), np.arange(-wd / 2, wd / 2 + 0.1, every))
+        q = c + a.ravel()[:, None] * u + b.ravel()[:, None] * w
+        if not self._in(q):
+            return False
+        i, j = ((q[:, 0] - self.rect[0]) / self.px).astype(int), ((q[:, 1] - self.rect[1]) / self.px).astype(int)
+        return not any(m[j, i].any() for m in masks)
+
+    def extra_stands(self, reach_l, reach_r, curv, pit_side, taken, most=6, every=2):
+        """MADE UP: open stands where the map has room and none near: opposite the pits, then outside the tightest bends."""
+        n, out = len(self.road), []
+        water = self._mask(polys=("water",))
+        masks = (self.built, self.wood, water, self.zone, self.paved)
+        have = [np.array(b["r"][:2]) for b in taken if b["k"] == "stand"]
+        spots = [(k % n, -pit_side) for k in range(0, int(120 / self.ds), 6)] + [(-k % n, -pit_side) for k in range(6, int(160 / self.ds), 6)]
+        order = np.argsort(-np.abs(curv))
+        spots += [(int((i + 10) % n), -1 if curv[i] > 0 else 1) for i in order[: n // 3: 7]]
+        for i, side in spots:
+            row = reach_l if side > 0 else reach_r
+            r = row[(i // every) % len(row)]
+            if r < 5 or len(out) >= most:
+                continue
+            f = self.road[(i + 4) % n] - self.road[i - 4]
+            yaw = math.atan2(f[1], f[0])
+            c = self.road[i] + side * self.left[i] * (self.half + r + 9.0)
+            if any(np.hypot(*(c - h)) < (55 if len(out) < 2 else 190) for h in have):
+                continue
+            ln = next((v for v in (46.0, 34.0, 24.0) if self._free(c, yaw, v + 3, 9.5, masks)), 0)
+            if ln:
+                have.append(c)
+                d, j = self.tree.query(c)
+                out.append({"k": "stand", "r": [round(float(c[0]), 1), round(float(c[1]), 1), round(math.remainder(yaw, math.pi), 4), ln, 7.5],
+                            "to": [round(float(v), 1) for v in self.road[j]], "d": round(float(d - self.half - r - 4), 1), "made_up": 1})
+        return out
+
+    def parked(self, centre, yaw, builds):
+        """MADE UP: cars, vans, lorries, campers and tents: rows on the tarmac areas of the map and on open ground behind the pits.
+        [x, y, yaw, kind]: 0 car, 1 van, 2 race lorry with awning, 3 camper, 4 tent."""
+        area = self._mask(polys=("paved", "runoff"))
+        roads = self._mask(lines=("road", "dirt"))
+        water = self._mask(polys=("water",))
+        full = self.built.copy()
+        for b in builds:
+            if b.get("made_up"):
+                full |= self._box_mask(b["r"])
+        rng, out = np.random.default_rng(7), []
+        u, w = np.array([math.cos(yaw), math.sin(yaw)]), np.array([-math.sin(yaw), math.cos(yaw)])
+        used = np.zeros_like(full)
+        count = [0] * 5
+        for hard in (True, False):
+            cells = [(math.hypot(a * 9, b * 14), a, b) for a in range(-46, 47) for b in range(-30, 31)]
+            for far, a, b in sorted(cells):
+                c = centre + u * a * 9.0 + w * b * 14.0
+                if far > (420 if hard else 190):
+                    break
+                kind = int(rng.choice([0, 0, 0, 1, 2] if hard else [0, 1, 3, 4, 4]))
+                if rng.random() < (0.35 if hard else 0.62) or count[kind] >= (170, 50, 16, 24, 40)[kind]:
+                    continue
+                size = ((5.0, 5.0), (6.0, 3.0), (8.5, 13.5), (7.5, 3.5), (4.0, 4.0))[kind]
+                base = (self.zone, self.wood, water, full, used, roads)
+                if not self._free(c, yaw, *size, base) or (hard and not self._free(c, yaw, *size, (~area,))):
+                    continue
+                for off in ((-1.35, 1.35) if kind == 0 else (0.0,)):
+                    p = c + u * off
+                    turn = yaw + (math.pi / 2 if kind in (0, 2) else 0) + (math.pi if rng.random() < 0.5 else 0) + rng.normal(0, 0.03)
+                    out.append([round(float(p[0]), 1), round(float(p[1]), 1), round(math.remainder(turn, 2 * math.pi), 3), kind])
+                    count[kind] += 1
+                used |= self._box_mask([*c, yaw, size[0] + 1, size[1] + 1])
+        return out
+
+    def _clear_of_lane(self, r, i):
+        """A long bent building is stored as one box, which can stick out over the lane: take that much off its front."""
+        u, w = np.array([math.cos(r[2]), math.sin(r[2])]), np.array([-math.sin(r[2]), math.cos(r[2])])
+        if np.dot(w, self.left[i]) * self.pit[0] < 0:
+            w = -w                                          # w points away from the track
+        if abs(np.dot(w, self.left[i])) < 0.8:
+            return r                                        # end on to the track
+        q = self.lane_poly - np.array(r[:2])
+        over = q[np.abs(q @ u) < r[3] / 2 + 0.5] @ w + r[4] / 2 + 0.5
+        cut = float(over.max()) if len(over) else 0.0
+        if cut <= 0 or cut > r[4] - 4.0:
+            return r
+        c = np.array(r[:2]) + w * cut / 2
+        return [float(c[0]), float(c[1]), r[2], r[3], r[4] - cut, *r[5:]]
+
+    def _box_mask(self, r):
+        c, s, a, b = math.cos(r[2]), math.sin(r[2]), r[3] / 2, r[4] / 2
+        q = [(r[0] + c * x - s * y, r[1] + s * x + c * y) for x, y in ((-a, -b), (a, -b), (a, b), (-a, b))]
+        im = Image.new("1", self.size)
+        ImageDraw.Draw(im).polygon(self._pix(q), fill=1)
+        return np.array(im, dtype=bool)
 
     def _in(self, p, each=False):
         x0, y0, x1, y1 = self.rect
