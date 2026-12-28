@@ -50,9 +50,9 @@ func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, b
 	_catch_fence(-1.0)
 	_tyres(obstacles)
 	for c: Dictionary in track.meta.get("corners", []):
-		_board(c)
-	_distance_boards()
-	_marshals(ground)
+		_board(c, obstacles)
+	_distance_boards(obstacles)
+	_marshals(ground, obstacles)
 	start = StartLine.new()
 	add_child(start)
 	start.build(track, pit, obstacles)
@@ -61,8 +61,8 @@ func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, b
 		add_child(pits)
 		pits.build(pit, obstacles, ground, String(track.meta.get("name", "")) == "Dunsfold")
 	if ground != null:
-		_lines(scene.get("fence", []), ground, false)
-		_lines(scene.get("wall", []), ground, true)
+		_lines(scene.get("fence", []), ground, false, obstacles)
+		_lines(scene.get("wall", []), ground, true, obstacles)
 	if buildings != null:
 		for b: Dictionary in scene.get("bridges", []):
 			var i := int(b.i)
@@ -240,8 +240,9 @@ func _tyres(obstacles: RefCounted) -> void:
 			for k in pieces:
 				var p := a.lerp(b, float(k) / pieces)
 				spots.append([p, RED if run % 8 < 2 else (WHITE if run % 8 < 4 else DARK)])
-			if obstacles != null and i % 2 == 0:
-				obstacles.AddCircle(a, 0.6)
+			if obstacles != null:                  # one box along the row: single stacks would let a corner of the car in between
+				var along := b - a
+				obstacles.AddBox((a + b) * 0.5, atan2(along.x, along.z), Vector2(along.x, along.z).length() * 0.5 + 0.35, 0.36)
 	tyre_walls = spots.size()
 	if spots.is_empty():
 		return
@@ -283,19 +284,19 @@ func _tyres(obstacles: RefCounted) -> void:
 
 
 ## Name board before the corner, behind the barrier on the outside, facing the cars that arrive.
-func _board(c: Dictionary) -> void:
+func _board(c: Dictionary, obstacles: RefCounted) -> void:
 	var i := posmod(int((float(c.s_m) - 40.0) / (_track.length / _track.size())), _track.size())
 	var sign_ := -1.0 if String(c.dir) == "left" else 1.0
 	var off := _offset(i, sign_, "barrier")
 	if off > 0.0 and off < 6.0:
 		return                                     # another stretch of road is right behind it
 	var name_ := String(c.name)
-	_sign(i, sign_, minf(maxf(off, 5.0), 24.0) + 2.0, name_, Vector2(maxf(1.6, 0.28 * name_.length() + 0.6), 0.9), 2.4, Color(0.05, 0.18, 0.32), WHITE, 72)
-	boards += 1
+	if _sign(i, sign_, minf(maxf(off, 5.0), 24.0) + 2.0, name_, Vector2(maxf(1.6, 0.28 * name_.length() + 0.6), 0.9), 2.4, Color(0.05, 0.18, 0.32), WHITE, 72, obstacles):
+		boards += 1
 
 
 ## 200, 150, 100 and 50 m before every bend tighter than 80 m that follows a straight.
-func _distance_boards() -> void:
+func _distance_boards(obstacles: RefCounted) -> void:
 	var n := _track.size()
 	var ds := _track.length / n
 	var straight := 0.0
@@ -310,8 +311,8 @@ func _distance_boards() -> void:
 					if m < straight:
 						var k := posmod(i - int(m / ds), n)
 						var off := _offset(k, sign_, "barrier")
-						_sign(k, sign_, minf(maxf(off - 1.6, 2.5), 7.0), str(m), Vector2(0.9, 0.7), 1.1, WHITE, DARK, 90)
-						boards += 1
+						if _sign(k, sign_, minf(maxf(off - 1.6, 2.5), 7.0), str(m), Vector2(0.9, 0.7), 1.1, WHITE, DARK, 90, obstacles):
+							boards += 1
 		straight = 0.0
 
 
@@ -322,10 +323,14 @@ func _tight_soon(i: int, n: int) -> bool:
 	return false
 
 
-func _sign(i: int, sign_: float, off: float, words: String, size: Vector2, low: float, back: Color, ink: Color, font: int) -> void:
+func _sign(i: int, sign_: float, off: float, words: String, size: Vector2, low: float, back: Color, ink: Color, font: int, obstacles: RefCounted) -> bool:
 	var t := _track.tangents[i]
+	var at := _point(i, sign_, off)
+	var near := _track.nearest_index(at)
+	if absf(_track.lateral_offset(at, near)) < maxf(_track.half_width_left[near], _track.half_width_right[near]) + 1.0 or (pit != null and pit.on_lane(at, near)):
+		return false                               # where the lap or the pit lane passes close by, that spot is road
 	var board := Node3D.new()
-	board.transform = Transform3D(Basis(Vector3.UP, atan2(-t.x, -t.z)), _point(i, sign_, off))
+	board.transform = Transform3D(Basis(Vector3.UP, atan2(-t.x, -t.z)), at)
 	var text := Label3D.new()
 	text.text = words
 	text.font_size = font
@@ -338,12 +343,15 @@ func _sign(i: int, sign_: float, off: float, words: String, size: Vector2, low: 
 	_part(board, Vector3(size.x, size.y, 0.08), Vector3(0, low, 0), back)
 	for x: float in [-0.4 * size.x, 0.4 * size.x]:
 		_part(board, Vector3(0.08, low + 0.5, 0.08), Vector3(x, (low - 0.5) * 0.5, -0.06), GREY)
+		if obstacles != null:
+			obstacles.AddCircle(board.transform * Vector3(x, 0, -0.06), 0.06)
 	board.add_child(text)
 	add_child(board)
+	return true
 
 
 ## Marshal posts about every 350 m, outside the barrier: a small raised cabin with an orange front.
-func _marshals(ground: Node3D) -> void:
+func _marshals(ground: Node3D, obstacles: RefCounted) -> void:
 	var n := _track.size()
 	var step := int(350.0 / (_track.length / n))
 	for i in range(step / 2, n - 8, step):
@@ -371,13 +379,15 @@ func _marshals(ground: Node3D) -> void:
 			num.visibility_range_end = 200.0
 			hut.add_child(num)
 			add_child(hut)
+			if obstacles != null:
+				obstacles.AddWall(p, hut.rotation.y, 0.95, 1.12)
 			marshal_at.append([i, p + to * 1.9])
 			posts += 1
 			break
 
 
 ## Fences (three rails on posts) and low walls where the map has them.
-func _lines(lines: Array, ground: Node3D, wall: bool) -> void:
+func _lines(lines: Array, ground: Node3D, wall: bool, obstacles: RefCounted) -> void:
 	var chunks := {}
 	for line: Array in lines:
 		for k in line.size() - 1:
@@ -389,6 +399,9 @@ func _lines(lines: Array, ground: Node3D, wall: bool) -> void:
 			if along.length() < 0.3:
 				continue
 			var out := Vector3.UP.cross(along.normalized())
+			if obstacles != null:
+				var deep := 0.22 if wall else 0.1
+				obstacles.AddWall((a + b) * 0.5 + out * deep * 0.5, atan2(along.x, along.z), along.length() * 0.5, deep * 0.5)
 			var key := Vector2i(floori(a.x / 250.0), floori(a.z / 250.0))
 			if not chunks.has(key):
 				chunks[key] = _start()

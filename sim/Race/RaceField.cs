@@ -142,8 +142,8 @@ public sealed partial class RaceField
             e.Car.Tick(u);
         }
         if (n > 4) Parallel.For(0, n, One); else for (int k = 0; k < n; k++) One(k);
-        for (int k = 0; k < n; k++) if (!Entries[k].Human) Walls?.Invoke(k);
         Contacts(n);
+        for (int k = 0; k < n; k++) Walls?.Invoke(k);       // last: a car pushed by another must not end up in the wall
         for (int k = 0; k < n; k++)
         {
             var e = Entries[k];

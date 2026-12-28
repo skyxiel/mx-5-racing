@@ -275,14 +275,15 @@ public partial class ValeWorld : Node3D
         }
     }
 
-    private void AddMesh(MeshAcc acc, string name, Material mat, Node parent, bool roadSurface, bool terrain = false)
+    private void AddMesh(MeshAcc acc, string name, Material mat, Node parent, bool roadSurface, bool terrain = false, bool kerb = false)
     {
         var mi = acc.Instance(name, mat);
         if (mi == null) return;
         parent.AddChild(mi);
         TriangleCount += acc.Tris;
         if (terrain) TerrainTriangleCount += acc.Tris;
-        if (!roadSurface) return;
+        if (!roadSurface && !kerb) return;
+        if (kerb) _kerbTris = (_tris.Count / 3, _tris.Count / 3 + acc.I.Count / 3);
         for (int t = 0; t < acc.I.Count; t += 3)
         {
             int id = _tris.Count / 3;
@@ -301,13 +302,25 @@ public partial class ValeWorld : Node3D
     }
 
     /// <summary>Height (Godot Y) of the topmost road-type mesh triangle under a Godot point; NaN if none.</summary>
-    public float MeshHeightAt(Vector3 p)
+    public float MeshHeightAt(Vector3 p) => MeshHeightAt(p, false);
+
+    private (int From, int To) _kerbTris;
+
+    /// <summary>How far the drawn road or kerb lies above the ground the tyres stand on, at a Godot point; 0 beside the roads.</summary>
+    public float DrawnLift(Vector3 p)
+    {
+        float y = MeshHeightAt(p, true);
+        return float.IsNaN(y) ? 0 : Mathf.Clamp(y - H(-p.Z, -p.X), 0, LiftCourse + 0.07f);
+    }
+
+    private float MeshHeightAt(Vector3 p, bool kerbs)
     {
         long key = ((long)(int)Math.Floor(p.X / HashCell) << 32) ^ (uint)(int)Math.Floor(p.Z / HashCell);
         if (!_triHash.TryGetValue(key, out var l)) return float.NaN;
         float best = float.NaN;
         foreach (int id in l)
         {
+            if (!kerbs && id >= _kerbTris.From && id < _kerbTris.To) continue;
             Vector3 a = _tris[3 * id], b = _tris[3 * id + 1], c = _tris[3 * id + 2];
             float v0x = b.X - a.X, v0z = b.Z - a.Z, v1x = c.X - a.X, v1z = c.Z - a.Z, v2x = p.X - a.X, v2z = p.Z - a.Z;
             float den = v0x * v1z - v1x * v0z;
@@ -684,7 +697,7 @@ public partial class ValeWorld : Node3D
         var kerbs = new MeshAcc();
         Kerb(kerbs, pts, wl, Open(km, mouthL, 6), true);
         Kerb(kerbs, pts, wr, Open(km, mouthR, 6), false);
-        AddMesh(kerbs, "CourseKerbs", _kerbMat, node, false);
+        AddMesh(kerbs, "CourseKerbs", _kerbMat, node, false, kerb: true);
         // start/finish (white), sector lines (yellow), start box outline (yellow)
         double L = CourseLengthM;
         void CrossLine(double st, Color col, float len)
@@ -777,7 +790,7 @@ public partial class ValeWorld : Node3D
         float floor = (float)(double)g["floor_z_m"];
         Vector2 ds = V2(g["door_side_xy"]), door = V2(g["door_centre_xy"]);
         node.AddChild(BuildWorkshop(c, yaw, len, dep, hgt, floor, ds, door));
-        Obstacles.AddBoxIso(c.X, c.Y, yaw, len / 2, dep / 2);
+        Obstacles.AddBoxIso(c.X, c.Y, yaw, len / 2 + ObstacleField.WallTrim, dep / 2 + ObstacleField.WallTrim, true);
         float dyaw = Mathf.Atan2(ds.Y, ds.X);
         var lab = new Label3D { Text = "VALE WORKSHOP", PixelSize = 0.03f, FontSize = 96, OutlineSize = 0, Modulate = new Color(0.95f, 0.95f, 0.95f), DoubleSided = false };
         lab.Position = G(door.X + ds.X * 0.24f, door.Y + ds.Y * 0.24f, floor + 7.3f);

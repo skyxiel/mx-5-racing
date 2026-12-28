@@ -556,6 +556,7 @@ public partial class SimVehicleAdapter : Node
         Array.Clear(_spinAngle);
         ObstacleContactTicks = 0;
         ObstacleMaxImpactMs = 0;
+        BodyGroundTicks = 0;
         Ffb?.NotifyReset();
     }
 
@@ -588,6 +589,7 @@ public partial class SimVehicleAdapter : Node
             GearDown = shift < 0,
         };
         v.Tick(u);
+        ResolveGround();
         if (Obstacles != null) ResolveObstacles();
         // FFB straight from the tick (tyre forces just computed), not from the render frame.
         long tickEnd = Stopwatch.GetTimestamp();
@@ -600,14 +602,16 @@ public partial class SimVehicleAdapter : Node
     /// <summary>Ticks with an obstacle contact, and the largest closing speed seen [m/s] (HUD/self-test).</summary>
     public int ObstacleContactTicks { get; private set; }
     public double ObstacleMaxImpactMs { get; private set; }
-    private string _bodyDb = "config/vehicle/mx5_cup_2026.json";
+    private const string CupDatabase = "config/vehicle/mx5_cup_2026.json";
+    private string _bodyDb = CupDatabase;
     /// <summary>The database of the car in use: its length and width are the shape that hits things.</summary>
-    public void UseBody(string database) { _bodyDb = database; _bodyHl = double.NaN; }
+    public void UseBody(string database) { _bodyDb = database; _bodyHl = double.NaN; _drawn = _mirrors = null; _under = null; }
     private double _bodyHl = double.NaN, _bodyHw, _obsE, _obsMu;
     private readonly System.Collections.Generic.List<int> _near = [];
 
     /// <summary>Contact parameters and the body rectangle (parameter DB length_max/width_max_outer_rim, RR-001).</summary>
-    public static (double hl, double hw, double e, double mu, double trunkR, double hedgeHw) ObstacleParams(string database = "config/vehicle/mx5_cup_2026.json")
+    /// <remarks>The road MX-5's database has neither. It has the Cup car's ND body, so it uses the Cup car's sizes (ASSUMED).</remarks>
+    public static (double hl, double hw, double e, double mu, double trunkR, double hedgeHw) ObstacleParams(string database = CupDatabase)
     {
         string root = DataPaths.Root;
         using var db = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, database)));
@@ -644,18 +648,18 @@ public partial class SimVehicleAdapter : Node
         double fl = Math.Sqrt(f.X * f.X + f.Y * f.Y);
         if (fl < 1e-6) return;
         double hx = f.X / fl, hy = f.Y / fl;
-        double off = (sp.CgToFrontAxleM - sp.CgToRearAxleM) / 2;   // box centre (mid-wheelbase) ahead of the CG
+        var body = _drawn ?? (_bodyHl, _bodyHw, 0);
+        double off = (sp.CgToFrontAxleM - sp.CgToRearAxleM) / 2;   // middle of the wheelbase ahead of the CG
         double gx = st.PositionE.X, gy = st.PositionE.Y;
         double cx = gx + off * hx, cy = gy + off * hy;
-        Obstacles!.Query(cx, cy, _bodyHl + 25.0, _near);
+        Obstacles!.Query(cx, cy, body.Hl + 25.0, _near);
         if (_near.Count == 0) return;
         double m = v.MassKg, izz = sp.InertiaB.M22;
         bool hit = false;
-        foreach (int id in _near)
+        void Touch(in ObstacleField.Shape s, (double Hl, double Hw, double Ahead) c)
         {
-            var s = Obstacles.Shapes[id];
-            if (!ObstacleField.Contact(s, cx, cy, hx, hy, _bodyHl, _bodyHw, out double nx, out double ny, out double depth, out double px, out double py))
-                continue;
+            if (!ObstacleField.Contact(s, cx + c.Ahead * hx, cy + c.Ahead * hy, hx, hy, c.Hl, c.Hw, out double nx, out double ny, out double depth, out double px, out double py))
+                return;
             hit = true;
             gx += nx * depth; gy += ny * depth; cx += nx * depth; cy += ny * depth;
             px += nx * depth; py += ny * depth;
@@ -663,7 +667,7 @@ public partial class SimVehicleAdapter : Node
             double rx = px - gx, ry = py - gy;
             double vx = st.VelocityE.X - wE.Z * ry, vy = st.VelocityE.Y + wE.Z * rx;
             double vn = vx * nx + vy * ny;
-            if (vn >= 0) continue;
+            if (vn >= 0) return;
             ObstacleMaxImpactMs = Math.Max(ObstacleMaxImpactMs, -vn);
             double rn = rx * ny - ry * nx;
             double jn = -(1 + _obsE) * vn / (1 / m + rn * rn / izz);
@@ -679,6 +683,12 @@ public partial class SimVehicleAdapter : Node
             st.VelocityE = new Vec3(st.VelocityE.X + jx / m, st.VelocityE.Y + jy / m, st.VelocityE.Z);
             double dwz = (rx * jy - ry * jx) / izz;
             st.AngularVelocityB = st.AngularVelocityB + R.Transposed() * new Vec3(0, 0, dwz);
+        }
+        foreach (int id in _near)
+        {
+            var s = Obstacles.Shapes[id];
+            Touch(s, body);
+            if (s.Tall && _mirrors is { } m2) Touch(s, m2);
         }
         if (hit)
         {

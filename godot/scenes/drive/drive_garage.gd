@@ -34,6 +34,7 @@ func apply_garage() -> String:
 	drive.apply_sound()
 	(drive.car_visual as Mx5Car).set_look(Game.car_look())
 	(drive.car_visual as Mx5Car).configure_from_sim(drive.sim)
+	fit_body()
 	drive.hud.set_rev_limit(drive.sim.RevLimitRpm)
 	_update_tt_setup()
 	_update_setup_badge()
@@ -45,6 +46,11 @@ func apply_garage() -> String:
 	else:
 		drive.spawner.reset_to_grid()
 	return ""
+
+
+## What the player sees touch a wall or the ground is what touches.
+func fit_body() -> void:
+	(drive.car_visual as Mx5Car).give_shape(drive.sim)
 
 
 func _apply_garage_at_load() -> void:

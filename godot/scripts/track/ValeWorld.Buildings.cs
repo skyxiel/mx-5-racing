@@ -49,7 +49,7 @@ public partial class ValeWorld
             var mi = k.Instance("Building" + bi, _buildingMat);
             node.AddChild(mi);
             TriangleCount += k.Triangles;
-            Obstacles.AddBoxIso(c.X, c.Y, yaw, l / 2, w / 2);
+            Obstacles.AddBoxIso(c.X, c.Y, yaw, l / 2 + ObstacleField.WallTrim, w / 2 + ObstacleField.WallTrim, true);
         }
     }
 

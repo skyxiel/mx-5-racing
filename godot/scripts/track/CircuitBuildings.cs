@@ -70,7 +70,7 @@ public partial class CircuitBuildings : Node3D
                 }
             Add(k, kind == "stand" ? "Stand" : "Building", Math.Max(k.Len, k.Wid) < 25 ? 1100f : 0f);
             Buildings++;
-            obstacles?.AddBoxIso(c.X, c.Y, r[2], r[3] / 2, r[4] / 2);
+            obstacles?.AddBoxIso(c.X, c.Y, r[2], r[3] / 2 + ObstacleField.WallTrim, r[4] / 2 + ObstacleField.WallTrim, true);
         }
         foreach (var w in scene["water"].AsGodotArray()) Pond(Points(w));
         foreach (var l in scene["lamps"].AsGodotArray())

@@ -33,6 +33,10 @@ const RIM_WIDTH := 7.5 * 0.0254              ## 0.191 m
 const DISC_RADIUS := 11.0 * 0.0254 * 0.5     ## 0.140 m (rear ASSUMED, front UNKNOWN)
 const BIG_DISC_RADIUS := 12.19 * 0.0254 * 0.5   ## 0.155 m, published for the big kit (RR-217)
 const ARCH_GAP := 0.045                      ## ASSUMED: tyre to arch lip
+const MIRRORS := Vector2(1.022, 0.17)         ## half the width over the mirrors, and how far ahead of the middle they are
+const BODY_HALF_WIDTH := 0.868                ## widest part of the skin, without mirrors
+## Lowest points of the body from nose to tail, right side; measured on the finished mesh.
+const UNDERSIDE: Array[Vector3] = [Vector3(0.31, 0.207, -1.97), Vector3(0.683, 0.109, -1.71), Vector3(0.682, 0.106, -0.714), Vector3(0.679, 0.101, 0.71), Vector3(0.648, 0.128, 1.706), Vector3(0.357, 0.237, 1.872)]
 const COCKPIT_Z := Vector2(-0.30, 1.05)      ## ASSUMED: windscreen base .. rear bulkhead
 const COCKPIT_HALF_WIDTH := 0.655            ## ASSUMED
 const FLOOR_Y := 0.20                        ## ASSUMED
@@ -59,6 +63,9 @@ const PAINT_ROAD := Color(0.42, 0.015, 0.025)
 
 ## What is fitted and its colours: GarageBridge.Look() + {paint, rims} as "#rrggbb" or "" (the standard colour).
 var look := {}
+
+## How far the drawn road lies above the simulated ground under each wheel [m] (DriveSeat).
+var road_lift := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 
 var driver_eye := EYE_ESTIMATED
 var bonnet_eye := BONNET_MOUNT
@@ -243,11 +250,12 @@ func configure_from_sim(sim: Node) -> void:
 func apply_state(s: VehicleState) -> void:
 	var low := _lowered()
 	var up := low.affine_inverse()
-	global_transform = Transform3D(Basis(s.orientation), s.position) * low
+	var lift := 0.25 * (road_lift[0] + road_lift[1] + road_lift[2] + road_lift[3])
+	global_transform = Transform3D(Basis(s.orientation), s.position + Vector3.UP * lift) * low
 	for i in VehicleState.WHEEL_COUNT:
 		var c := _corner[i]
 		# Compression (positive travel) raises the wheel relative to the body.
-		c.position = up * (_corner_base[i] + Vector3(0.0, (wheel_radius if i < 2 else rear_wheel_radius) + s.suspension_travel[i], 0.0))
+		c.position = up * (_corner_base[i] + Vector3(0.0, (wheel_radius if i < 2 else rear_wheel_radius) + s.suspension_travel[i] + road_lift[i] - lift, 0.0))
 		c.rotation.y = s.steering_angle if i < 2 else 0.0
 		# Forward rolling (-Z) is a negative rotation about +X.
 		_spin[i].rotation.x = -fmod(s.wheel_spin_angle[i], TAU)
@@ -266,6 +274,35 @@ func set_brake(b: float) -> void:
 func set_lamps(on: bool) -> void:
 	_tail_base = 1.5 if on else 0.6
 	_head_mat.emission_energy_multiplier = 5.0 if on else _head_idle
+
+
+## Where wheel i meets the ground at the design pose, before lowering (frame of VehicleState).
+func corner_point(i: int) -> Vector3:
+	return _corner_base[i]
+
+
+## The car as drawn, for contact: reach to the nose and the tail from the middle of the wheelbase, half the width without
+## mirrors, and the points of the underside that meet the ground first (frame of VehicleState).
+func body_shape() -> Dictionary:
+	var box := AABB()
+	var inv := global_transform.affine_inverse()
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.is_visible_in_tree() or mi.get_parent().is_queued_for_deletion() or _corner.any(func(c: Node3D) -> bool: return c.is_ancestor_of(mi)):
+			continue
+		box = box.merge((inv * mi.global_transform) * mi.mesh.get_aabb())
+	var under := PackedVector3Array()
+	var low := _lowered()
+	for p: Vector3 in SevenBody.UNDERSIDE if is_seven() else UNDERSIDE:
+		under.append(low * p)
+		under.append(low * Vector3(-p.x, p.y, p.z))
+	return {"front": -box.position.z, "rear": box.end.z, "half_width": SevenBody.HALF_WIDTH_ALL if is_seven() else BODY_HALF_WIDTH, "under": under,
+		"mirrors": Vector2.ZERO if is_seven() else MIRRORS}
+
+
+## Tells the sim's adapter what to test against walls and the ground. After every UseSpec or change of parts.
+func give_shape(sim: Node) -> void:
+	var b := body_shape()
+	sim.SetBodyShape(b.front, b.rear, b.half_width, b.mirrors, b.under)
 
 
 func wheel_centre_global(i: int) -> Vector3:

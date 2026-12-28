@@ -257,7 +257,7 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 **Status updates 2026-12-18 (ADR-032 applied, schema 1.2.0):** KL-024 **CLOSED**: the stage-1 model reads no TEST-VALUE (the HUD and telemetry list none); the idle controller band and clamp are sim settings. KL-023: rolling resistance is now on (f_r 0.012). KL-022 (still failing, now worse): (a) the wheels roll back 5.7 mm after the 50 % stop (was 3.5 mm; bound 1 mm). The car rests 14.7 mm behind the stop point (was 11 mm). The softer front (MR 0.67) gives more dive to spring back; the slightly higher rear holding torque (335 vs 300 N·m at 50 % pedal) does not offset it. (b) full lock unchanged: yaw −11.6 %. KL-020: T-NUM-11 ζ +9.55 % at 1/1920 s (was +10.4 %; wheel inertia 0.96). KL-030: the trail is now 0.044 m ESTIMATED and the scrub 0.015 m. Rim torque is about 5× larger (peak −18.8 N·m in the T-STR-7 ramp, was −3.85), and it falls only 0.7 % between its peak and the front-force peak (was 8 %). The T-STR-7 car test now **fails** its "already falling" criterion, as steering_geometry.md §5.2 predicted. With the FFB defaults (strength 0.25, full scale 5 N·m), the output reaches the 0.3 cap from about 6 N·m of rim torque, i.e. a_y ≈ 2.5 m/s². Moderate cornering therefore clips.
 
 ### KL-044 Vale collisions are a simple outline check: OPEN
-- **Now:** buildings, tree trunks, hedges, rally arch legs and board posts stop the car. Bushes, stage tape and rocks do not.
+- **Now:** buildings, tree trunks, hedges, rally arch legs and board posts stop the car. Bushes, stage tape and rocks do not. Since ADR-079 also walls, fences, marshal huts and signs of the British circuits, with the outline of the drawn car.
 - **Update 2026-12-21 (map pass):** interim Godot-side contact: `ObstacleField` (garage, 1 shed box each, tree trunks as circles r = 0.3 m × scale, hedges as 6.3 × 1.3 m boxes; spatial hash) and `SimVehicleAdapter.ResolveObstacles()` after every tick: the car's plan rectangle (length_max × width_max_outer_rim, RR-001, centred mid-wheelbase ASSUMED) is pushed out and a planar impulse (mass, Izz, restitution 0.15 and friction 0.4 ASSUMED, `config/world/obstacle_contact.json`) removes the closing velocity. Self-test: 8.3 m/s into a wall and a tree, stops within 0.06 m of the face. Limits: 2-D (no height: a car cannot clip a roof edge or ride a hedge), no damage, no contact forces through the tyres/suspension, push-out happens after the tick (up to one tick of penetration). Proper fix needs the sim interface proposed in the map-pass report. Trees exist only when the scenery setting is on.
 
 ### KL-045 Time-trial ghost and delta use the best lap's 5 m trace: OPEN
@@ -433,3 +433,8 @@ A car that leaves the road into a pond drives on the bottom as if on grass: no d
 
 ### KL-096 Road MX-5: outside size taken from the Cup car (ADR-081): OPEN
 `nd2_road_club_6mt.json` has no length or width, so contact uses the Cup car's 3.915 x 1.735 m. ASSUMED. The road car's own figures need a source.
+
+### KL-095 What can still be seen to clip (ADR-079): OPEN
+- The underside is 8 to 12 points of the standard body: a fitted splitter or diffuser can still dip a few cm into a bank. Rivals have no underside contact, and a car on its roof would still sink in.
+- The chase camera can pass through walls and hills.
+- Kit beside the pit boxes, awnings, pit signs and the start gantry's legs next to a pit lane are not solid.

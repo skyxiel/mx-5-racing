@@ -126,6 +126,7 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	add_child(car)
 	car.set_look(look)
 	car.configure_from_sim(sim)
+	car.give_shape(sim)
 	_lighten(car)
 	var sound := RivalSound.new()
 	sound.open_exhaust = drive.open_exhaust(look)
@@ -269,6 +270,7 @@ func draw(alpha: float, delta: float) -> void:
 		var r: Dictionary = _rivals[k]
 		grid.Draw(k, r.state, alpha)
 		var car: Mx5Car = r.car
+		drive.seat.settle_simply(car, r.state)
 		car.apply_state(r.state)
 		car.set_brake(grid.BrakeOf(k))
 		(r.sound as RivalSound).update(r.state, here.distance_to((r.state as VehicleState).position), grid.ThrottleOf(k))
