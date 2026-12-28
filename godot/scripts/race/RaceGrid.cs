@@ -80,10 +80,10 @@ public partial class RaceGrid : Node
     private static RaceLine LoadLine(string csv)
     {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
-        var rows = File.ReadLines(csv).Where(l => l.Length > 0 && (char.IsDigit(l[0]) || l[0] == '-'))
-            .Select(l => l.Split(',').Take(8).Select(t => double.Parse(t, inv)).ToArray()).ToArray();
-        double[] C(int k) => [.. rows.Select(r => r[k])];
         bool banked = File.ReadLines(csv).First().EndsWith(",bowl_m");
+        var rows = File.ReadLines(csv).Where(l => l.Length > 0 && (char.IsDigit(l[0]) || l[0] == '-'))
+            .Select(l => l.Split(',').Take(banked ? 8 : 7).Select(t => double.Parse(t, inv)).ToArray()).ToArray();
+        double[] C(int k) => [.. rows.Select(r => r[k])];
         return new RaceLine(C(1), C(2), C(3), C(4), C(5), banked ? C(7) : null);
     }
 
