@@ -690,7 +690,7 @@
   }
  ],
  "autotest": {
-  "_note": "Cone and line penalties as British club regulations give them (RR to follow: Oxford Motor Club and Autotest Drivers Club, 2026: 5 s a marker; 5 or 10 s for not stopping astride). Courses are our own, in metres from the middle of Vale's round pad: x right, y ahead. A gate is [left x, left y, right x, right y] seen in the direction it is driven. par_s: a scripted driver's time in each car, the yardstick for the other entrants.",
+  "_note": "Cone and line penalties as British club regulations give them (Oxford Motor Club and Autotest Drivers Club, 2026: 5 s a marker; 5 or 10 s for not stopping astride). Courses are our own, in metres from the middle of Vale's round pad: x right, y ahead. A gate is [left x, left y, right x, right y] seen in the direction it is driven. par_s: a scripted driver's time in each car, the yardstick for the other entrants.",
   "cone_s": 5,
   "line_s": 5,
   "wet": {

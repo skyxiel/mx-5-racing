@@ -9,10 +9,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Two rallycross circuits**, Clay Pit and Beacon Hill, part tarmac and part dirt
 - Computer drivers brake earlier and slide more on dirt
 
-### Fixed
-- The road MX-5 no longer drives through walls and trees
-
-## 0.2.0-alpha (2026-12-28): a launcher, races, British circuits and full controller support
+## 0.2.0-alpha.2 (2026-12-28): a launcher, races, British circuits and full controller support
 
 ### New
 - **A new launcher:** installs the game, keeps it and itself up to date, shows what is new and starts it, also with the A button of a controller

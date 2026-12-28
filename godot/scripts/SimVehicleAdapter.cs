@@ -612,13 +612,14 @@ public partial class SimVehicleAdapter : Node
         string root = DataPaths.Root;
         using var db = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, database)));
         var dm = db.RootElement.GetProperty("parameters").GetProperty("dimensions_mass");
+        using var cup = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "config/vehicle/mx5_cup_2026.json")));
+        var like = cup.RootElement.GetProperty("parameters").GetProperty("dimensions_mass");
         using var oc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "config/world/obstacle_contact.json")));
         double V(System.Text.Json.JsonElement e, string k) => e.GetProperty(k).GetProperty("value").GetDouble();
+        // The road car's file has no outside dimensions: it takes the Cup car's, the same body (ASSUMED, KL-096).
+        double Size(string k) => V(dm.TryGetProperty(k, out _) ? dm : like, k);
         var o = oc.RootElement;
-        // The road MX-5's database gives no outer size: it has the same body as the Cup car, so it takes that car's.
-        const string cup = "config/vehicle/mx5_cup_2026.json";
-        if (database != cup && !(dm.TryGetProperty("length_max", out _) && dm.TryGetProperty("width_max_outer_rim", out _))) return ObstacleParams(cup);
-        return (V(dm, "length_max") / 2, V(dm, "width_max_outer_rim") / 2, V(o, "restitution"), V(o, "friction"),
+        return (Size("length_max") / 2, Size("width_max_outer_rim") / 2, V(o, "restitution"), V(o, "friction"),
                 V(o, "tree_trunk_radius_m"), V(o, "hedge_half_width_m"));
     }
 
