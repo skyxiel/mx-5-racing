@@ -467,3 +467,13 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - The concrete is as smooth as any other circuit. The real one was famous for being rough; no measurement was found.
 - An MX-5 is too slow to need the top of the bankings, so computer drivers stay low on them.
 - Not tried: a person driving it, force feedback on the bankings, and the frame rate on the owner's PC.
+
+### KL-100 Motorsport events (ADR-090): OPEN
+- Nobody has driven them with a controller or a wheel yet: tested by scripted drivers and by looking at still pictures.
+- Levels, spreads, reaction times and fuel and wear rates of the events are ASSUMED game rules. No real results were compared.
+- Rallycross has no joker lap (the longer way round that real races ask for once), because a circuit here has one road only. Both circuits are invented.
+- Rallycross circuits have no pit lane.
+- The others in time attack, sprint and autotest are times only; they are not seen.
+- Autotest reference times are for a scripted driver, one per kind of car, and do not follow parts from the garage. In the wet they are scaled by an ASSUMED factor.
+- The drag strip has no rubber, no burnout and no handicap start.
+- Godot reports a few leaked objects when it closes after an event self-test. Cause not found; no effect seen in play.

@@ -32,7 +32,8 @@ public partial class RaceGrid : Node
     public int Player => _player;
 
     /// <summary>The racing line of a circuit; slow the first time (about a second), so call it while loading.</summary>
-    public bool Prepare(string csv, int laps, int seed)
+    /// <param name="timedS">Above 0: a race over this time instead of laps. [s]</param>
+    public bool Prepare(string csv, int laps, int seed, double timedS = 0)
     {
         try
         {
@@ -45,7 +46,7 @@ public partial class RaceGrid : Node
             {
                 Restitution = c.GetProperty("restitution").GetDouble(), Friction = c.GetProperty("friction").GetDouble(),
                 Walls = k => { if (_cars[k].Obstacles != null) _cars[k].ResolveObstacles(); },
-                Pits = PitPath.Load(_line, Path.ChangeExtension(DataPaths.At(csv), ".json")),
+                TimedS = timedS, Pits = PitPath.Load(_line, Path.ChangeExtension(DataPaths.At(csv), ".json")),
             };
             return true;
         }
@@ -220,6 +221,9 @@ public partial class RaceGrid : Node
     public bool Racing => _field!.State != RaceField.Phase.Lights;
     public bool Over => _field!.State == RaceField.Phase.Finished;
     public int Laps => _field!.LapCount;
+    /// <summary>Time left in a race over time [s]; -1 in a race over laps.</summary>
+    public double LeftS => _field!.TimedS > 0 ? _field.LeftS : -1;
+    public double LapM => _line!.LengthM;
     public bool PlayerFinished => _field!.Entries[_player].Finished;
     public int[] Order() => _field!.Order();
     /// <summary>Hardest touch the player had [m/s], and how many.</summary>

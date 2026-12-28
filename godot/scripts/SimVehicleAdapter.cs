@@ -716,6 +716,9 @@ public partial class SimVehicleAdapter : Node
         return (o.hl, o.hw);
     }
 
+    /// <summary>[half length, half width] of the body for scripts. [m]</summary>
+    public double[] BodyHalf() { var (l, w) = BodyHalfSize(); return [l, w]; }
+
     /// <summary>Writes the display snapshot into a GDScript VehicleState (Godot frame, floats). Lap fields are left alone.</summary>
     /// <remarks>Lets go of the script object at the end (not the object itself, which the script still owns). Left to the garbage
     /// collector, thousands pile up, because driving makes no garbage (ADR-066), and the game can crash when it closes.</remarks>

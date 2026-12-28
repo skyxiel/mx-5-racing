@@ -14,9 +14,11 @@ extends Node
 ## garage round trips), then the drive scene's own self-test via the loading screen.
 
 signal settings_changed
+signal event_finished(result: Dictionary)   ## a motorsport event has ended: see MotorEvents
 
 const MENU_SCENE := "res://godot/scenes/main_menu.tscn"
 const DRIVE_SCENE := "res://godot/scenes/drive_test.tscn"
+const OWN_MODES := ["race", "drift", "event"]   ## modes a British circuit can be driven in besides timed laps
 const GARAGE_CURRENT := "user://garage_current.json"
 const COLOURS := "user://car_colours.json"
 const FfbScript := preload("res://godot/scripts/ffb/ForceFeedback.cs")
@@ -47,6 +49,7 @@ var _speed_test := {}           ## {short, quit} while a speed test waits for th
 var selftest := false
 var _open_next: Array = []             ## screens wanted on top of the main menu
 var race_setup := {}                  ## the race to run; {} = as chosen in the race menu
+var event_run := {}                   ## {id, extra} of the motorsport event being driven, else {}
 var drive: Node = null          ## the drive scene while driving
 var paused := false
 var _controllers := {}          ## joypad id -> name: the name is gone once a device is unplugged
@@ -200,7 +203,10 @@ func on_menu_scene_ready() -> void:
 			return
 	# Dev options that drive straight away (no menus): see drive_test.gd.
 	for a in args:
-		for p: String in ["--perf", "--shot=", "--shot-still=", "--spawn=", "--spawn-s=", "--circuit=", "--topcam=", "--tt", "--rally", "--drive", "--camera="]:
+		for p: String in ["--perf", "--shot=", "--shot-still=", "--spawn=", "--spawn-s=", "--circuit=", "--topcam=", "--tt", "--rally", "--drive", "--event=", "--camera="]:
+			if a.begins_with("--event="):
+				MotorEvents.start(a.trim_prefix("--event="))
+				return
 			if a.begins_with(p):
 				var map := "vale"
 				for b in args:
@@ -244,6 +250,17 @@ func start_race(circuit: String, setup := {}) -> void:
 	race_setup = setup
 
 
+## A motorsport event has ended; its session has saved the result.
+func finish_event(result: Dictionary) -> void:
+	event_finished.emit(result)
+	if selftest or drive == null or loading != null:
+		return
+	clear_screens()
+	paused = true
+	drive.set_paused(true)
+	push_screen(EventResults.new(result))
+
+
 ## The race is over for the player.
 func open_results(result: Dictionary) -> void:
 	if drive == null or loading != null:
@@ -254,11 +271,12 @@ func open_results(result: Dictionary) -> void:
 	push_screen(RaceResults.new(result))
 
 
-func start_drive(map: String, drive_mode: String) -> void:
+func start_drive(map: String, drive_mode: String, event := {}) -> void:
 	_speed_test = {}
 	race_setup = {}
+	event_run = event
 	map_id = map
-	mode = drive_mode if map == "vale" else "rally" if UkStages.has(map) else ((drive_mode if drive_mode in ["race", "drift"] else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
+	mode = drive_mode if map == "vale" else "rally" if UkStages.has(map) else ((drive_mode if drive_mode in OWN_MODES else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
 	ffb.Paused = true
 	if drive != null and drive.has_method("set_paused"):
 		drive.set_paused(true)
@@ -342,7 +360,7 @@ func drive_ready(scene: Node) -> void:
 
 func restart_session() -> void:
 	var again := race_setup
-	start_drive(map_id, mode)
+	start_drive(map_id, mode, event_run)
 	race_setup = again
 
 
@@ -559,6 +577,13 @@ func run_flow_selftest() -> void:
 	if DriveSelftest.part() in ["race", "debug"]:
 		start_race("uk_knockhill", DriveSelftestRace.SETUP)
 		return
+	if DriveSelftest.part().begins_with("event:"):
+		MotorEvents.start(DriveSelftest.part().trim_prefix("event:"))
+		if not race_setup.is_empty() and "--full" not in OS.get_cmdline_user_args():
+			for k: String in EventsSelftest.SHORT_RACE:
+				if race_setup.has(k):
+					race_setup[k] = EventsSelftest.SHORT_RACE[k]
+		return
 	if DriveSelftest.part() == "drift":
 		set_garage_selection(garage.Preset("drift_starter"))
 		start_drive("vale", "drift")
@@ -613,7 +638,7 @@ func run_flow_selftest() -> void:
 			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
-	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), MapSelect.new("rally"), RaceSetup.new(), CareerScreen.new(), SeriesScreen.new(), DriftSetup.new(), SettingsScreen.new(), ModsScreen.new("menu"),
+	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), MapSelect.new("rally"), RaceSetup.new(), CareerScreen.new(), SeriesScreen.new(), DriftSetup.new(), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
 			ResultsScreen.new("user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
 		await get_tree().process_frame
@@ -838,6 +863,11 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 	push_screen(SeriesScreen.new())
 	await shot.call("01d_series")
 	pop_screen()
+	for t: Dictionary in MotorEvents.types():
+		EventsScreen.type = t.id
+		push_screen(EventsScreen.new())
+		await shot.call("01g_events_" + String(t.id))
+		pop_screen()
 	push_screen(DriftSetup.new())
 	await shot.call("01f_drift")
 	pop_screen()

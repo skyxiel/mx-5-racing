@@ -15,7 +15,7 @@ func build() -> void:
 	Ui.label(col, "%s  ·  %s" % [String(Game._map_card(Game.map_id).title), Courses.mode_title(Game.mode)], 18, Ui.DIM)
 	Ui.gap(col, 26)
 	_first = Ui.primary(Ui.menu_button(col, "Resume", Game.close_pause))
-	Ui.menu_button(col, {"time_trial": "Restart lap", "rally": "Restart stage", "race": "Restart the race", "drift": "Start a new run"}.get(Game.mode, "Back to the start"), func() -> void:
+	Ui.menu_button(col, {"time_trial": "Restart lap", "rally": "Restart stage", "race": "Restart the race", "drift": "Start a new run", "event": "Start the event again"}.get(Game.mode, "Back to the start"), func() -> void:
 		if Game.mode == "race":
 			Game.restart_session()
 			return
@@ -32,9 +32,9 @@ func build() -> void:
 		b.disabled = computer.busy()
 	if d.pit.in_box():
 		Ui.menu_button(col, "Pit stop", func() -> void: Game.push_screen(PitScreen.new()))
-	if Game.mode != "race" and d.has_method("teleport_targets") and not d.teleport_targets().is_empty():
+	if Game.mode not in ["race", "event"] and d.has_method("teleport_targets") and not d.teleport_targets().is_empty():
 		Ui.menu_button(col, "Teleport", func() -> void: Game.push_screen(TeleportMenu.new()))
-	if Game.mode != "race":
+	if Game.mode not in ["race", "event"]:
 		Ui.menu_button(col, "Mods and garage", func() -> void: Game.push_screen(ModsScreen.new("drive")))
 	Ui.menu_button(col, "Settings", func() -> void: Game.push_screen(SettingsScreen.new()))
 	DebugMenu.add_button(col)

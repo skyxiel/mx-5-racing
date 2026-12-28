@@ -191,17 +191,17 @@ public sealed class RaceLine : Tyres.IDryLine
     /// Highest speed at every sample: cornering grip with the load a dip or crest adds or takes, then what acceleration and
     /// braking can reach, with the grip a corner leaves over (friction ellipse).
     /// </summary>
-    /// <param name="offsets">null = the racing line's own curvature.</param>
-    public double[] Plan(CarLimits car, double pace)
+    /// <param name="ground">Grip of the ground under the line against tarmac, per sample; null = tarmac all round.</param>
+    public double[] Plan(CarLimits car, double pace, double[]? ground = null)
     {
         int n = Count;
         var v = new double[n];
         // On a banking the bend itself presses the car on the road, and the slope does part of the turning.
         var lean = new (double Sin, double Cos)[n];
         for (int i = 0; i < n; i++) lean[i] = Lean(i, Offset[i], Curvature[i]);
-        double Load(int i, double speed) => PerKg(i, speed, car, lean[i].Cos) + speed * speed * Math.Abs(Curvature[i]) * lean[i].Sin;
+        double Load(int i, double speed) => (PerKg(i, speed, car, lean[i].Cos) + speed * speed * Math.Abs(Curvature[i]) * lean[i].Sin) * (ground?[i] ?? 1);
         double Side(int i, double speed) => Math.Abs(speed * speed * Math.Abs(Curvature[i]) * lean[i].Cos - g * lean[i].Sin);
-        for (int i = 0; i < n; i++) v[i] = CornerSpeed(i, Math.Max(Math.Abs(Curvature[i]), 1e-5), car, pace, lean[i]);
+        for (int i = 0; i < n; i++) v[i] = CornerSpeed(i, Math.Max(Math.Abs(Curvature[i]), 1e-5), car, pace * (ground?[i] ?? 1), lean[i]);
         for (int pass = 0; pass < 2; pass++)
         {
             for (int c = 0; c < n; c++)

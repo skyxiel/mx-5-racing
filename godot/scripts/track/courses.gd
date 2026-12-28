@@ -45,11 +45,16 @@ static func title(id: String) -> String:
 		if part[0] == c + "_v1":
 			var name := String((UkStages.card(c) if UkStages.has(c) else UkCircuits.card(c)).title)
 			return name if part.size() < 2 else "%s, %s" % [name, String(Conditions.row(part[1]).title).to_lower()]
+	var event := MotorEvents.course_title(part[0])
+	if event != "":
+		return event if part.size() < 2 else "%s, %s" % [event, String(Conditions.row(part[1]).title).to_lower()]
 	return id
 
 
 ## Main heading of a game mode, for the loading and pause screens.
 static func mode_title(mode: String) -> String:
+	if mode == "event":
+		return MotorEvents.full_title(MotorEvents.current())
 	return {"time_trial": "Time trial", "rally": "Rally and hill climb", "race": "Race", "drift": "Drift"}.get(mode, "Free drive")
 
 

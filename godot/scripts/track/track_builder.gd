@@ -105,7 +105,10 @@ func _build_racing() -> void:
 			var f := 2.0 * k / COLS - 1.0
 			var half := track.half_width_left[i] if f > 0.0 else track.half_width_right[i]
 			var rubber := exp(-pow((f - line[i]) / 0.34, 2.0))
-			st.set_color(Color(0.36, 0.36, 0.38).darkened(clampf(0.24 * rubber + shade[i], 0.0, 0.5)))
+			var look := Color(0.36, 0.36, 0.38).darkened(clampf(0.24 * rubber + shade[i], 0.0, 0.5))
+			if track.is_loose(i):                                  # packed where they drive, pale and loose beside it
+				look = Color(0.60, 0.45, 0.31).darkened(clampf(0.26 * rubber + shade[i], 0.0, 0.5))
+			st.set_color(look)
 			st.set_normal(Vector3.UP)
 			st.set_uv(Vector2(f * half, (row + 0.5) / n))          # metres left of the centre, share of the lap: for the drying line
 			st.set_uv2(Vector2(track.half_width_left[i] - f * half, track.half_width_right[i] + f * half))     # metres to each edge
@@ -135,8 +138,9 @@ func _build_racing() -> void:
 				on = on or curv[posmod(i + k, n)] * side > 1.0 / 170.0               # inside of the bend
 			for back in range(6, 20, 3):                                            # outside, where the bend opens
 				on = on or (-curv[posmod(i - back, n)] * side > 1.0 / 120.0 and absf(curv[i]) < 1.0 / 200.0)
-			mask.append(on)
-		_add_strip(name_ + "Line", ln, ROAD_Y + 0.006, func(_i: int) -> Color: return Color(0.90, 0.90, 0.90))
+			mask.append(on and not track.is_loose(i) and not track.is_loose(i + 1))
+		var sealed: Array = range(n).map(func(i: int) -> bool: return not track.is_loose(i) and not track.is_loose(i + 1)) if not track.surface.is_empty() else []
+		_add_strip(name_ + "Line", ln, ROAD_Y + 0.006, func(_i: int) -> Color: return Color(0.90, 0.90, 0.90), sealed)
 		_kerb(name_ + "Kerb", kb, mask)
 		if side > 0.0:
 			kerb_left = _flags(mask)

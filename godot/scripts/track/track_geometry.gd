@@ -18,6 +18,7 @@ var s_values: PackedFloat64Array = []      ## distance along track [m]
 var half_width_left: PackedFloat32Array = []
 var half_width_right: PackedFloat32Array = []
 var bowl: PackedFloat32Array = []          ## [m] curved banking: how far the high edge rises, + = left; empty = none (RoadSurface.cs)
+var surface := PackedStringArray()         ## ground of the road per sample; empty = asphalt all round
 var sector_starts: PackedFloat64Array = [] ## [m], first is 0 = start/finish
 var problems := PackedStringArray()
 var closed := true                         ## false: a point-to-point stage
@@ -63,6 +64,8 @@ static func load_files(csv_path: String, json_path: String) -> TrackGeometry:
 		t.half_width_right.append(float(row[col["width_right_m"]]))
 		if col.has("bowl_m"):
 			t.bowl.append(float(row[col["bowl_m"]]))
+		if col.has("surface"):
+			t.surface.append(row[col["surface"]])
 	var n := t.points.size()
 	if n < 3:
 		t.problems.append("too few samples")
@@ -79,6 +82,10 @@ static func load_files(csv_path: String, json_path: String) -> TrackGeometry:
 
 func is_valid() -> bool:
 	return problems.is_empty() and points.size() >= 3
+
+
+func is_loose(i: int) -> bool:
+	return not surface.is_empty() and surface[posmod(i, surface.size())] != "asphalt"
 
 
 func size() -> int:

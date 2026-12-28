@@ -59,7 +59,7 @@ func build() -> bool:
 	add_child(grid)
 	drive._progress(0.78, "Racing line")
 	await get_tree().process_frame
-	if not grid.Prepare(drive._circuit.csv, int(_setup.laps), seed_):
+	if not grid.Prepare(drive._circuit.csv, int(_setup.laps), seed_, 60.0 * float(_setup.get("minutes", 0.0))):
 		return false
 	var count := clampi(int(_setup.rivals), 1, 19) + 1
 	var at: int = int(_setup.start) if not (_setup.start is String) else {"front": 0, "middle": count / 2}.get(String(_setup.start), count - 1)
@@ -119,7 +119,7 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	var look: Dictionary = Game.garage.Look(sel) if Game.garage_ok else {"road": false, "parts": {}}
 	var parts: Dictionary = look.get("parts", {})
 	sim.SetTyres(String(parts.get("tyre", "")), String(parts.get("tyre_rear", "")))
-	if not drive._selftest:                # the same tank and thirst as the player's car
+	if not drive._selftest or _setup.has("fuel_rate"):                # the same tank and thirst as the player's car
 		sim.FitTank(Game.car_key_of(sel), PitStop.option_litres(sel), PitStop.rate())
 	sim.Obstacles = drive.dressing_obstacles
 	look["paint"] = PAINTS[n % PAINTS.size()]
@@ -292,7 +292,7 @@ func _refresh() -> void:
 	for k in rows.size():
 		if rows[k].player:
 			place = k + 1
-	_panel.show_rows(rows, place, grid.Laps, grid.Racing)
+	_panel.show_rows(rows, place, grid.Laps, grid.Racing, grid.LeftS)
 	_flag.show_flag(grid.PlayerFlag)
 	if _marshals != null:
 		_marshals.refresh(grid)
@@ -308,6 +308,9 @@ func _refresh() -> void:
 func _finish() -> void:
 	over_shown = true
 	_refresh()
+	if not Game.event_run.is_empty():
+		MotorEvents.finish_race(self)
+		return
 	var points_row := rows.map(func(r: Dictionary) -> Dictionary: return {"name": r.name, "car": r.car, "player": r.player, "laps": r.laps, "best": r.best, "finish": r.finish, "gap": r.gap, "laps_down": r.laps_down, "penalty": r.penalty})
 	var result := {"date": Time.get_datetime_string_from_system(), "circuit": drive.circuit, "laps": grid.Laps, "level": String(_setup.level),
 		"place": place, "cars": rows.size(), "touches": grid.PlayerContacts, "setup": Game.setup_name(), "rows": points_row, "series": String(_setup.get("series", ""))}

@@ -1162,3 +1162,13 @@ Owner: "add that then as only the one only oval racetrack"; "for now we'll just 
 4. **Computer drivers** know the slope under each lane when they plan speeds, brake and steer. Their laps on Brands Hatch, Cadwell, Knockhill and Silverstone are the same to 0.01 s as before.
 5. **Look.** Bare concrete in bays with tar joints and the dotted 50 ft line; no kerbs. The Finishing Straight and Members' Bridge are drawn; the Finishing Straight is not part of the lap.
 What is guessed is listed in KL-099.
+
+## ADR-090 Six motorsport events (2026-12-28)
+Owner's order: autotest, sprints, rallycross, time attack, endurance ("add all of them"), then drag racing; no oval racing. (076 to 089 were left free for work going on at the same time.)
+
+1. **One list, one result.** Events are rows in `config/events/events.json`; adding one needs no code. `MotorEvents.start(id, extra)` starts one and `Game.event_finished(result)` gives the table back, in the same form for every type, so a career can use them. Results are kept in `user://event_results.json`, per weather and kind of car.
+2. **Time attack** (13 circuits, out lap and three laps) and **sprint** (6 circuits on old airfields, cut open, standing start, two runs). The others' times come from the computer's own lap or run in the player's car (ADR-069) times a factor per level. ASSUMED factors.
+3. **Autotest** (3 courses on Vale's round pad): gates in order, 5 s per cone, 5 s for rolling past the line. The penalties are those of two British club regulations (Oxford Motor Club 2026, Autotest Drivers Club 2026). The others' times start from a scripted driver's time in each kind of car, measured with the self-test.
+4. **Drag racing** (quarter and eighth of a mile on Vale's Long Mile): eight drivers, three rounds, amber lights half a second apart. The rival is a real car on the same physics; its run is driven once while loading, which also decides the pairs the player does not see.
+5. **Endurance** (12 min, 25 min, 1 hour) is `RaceField` over time: the count of laps is estimated again at each crossing of the leader, and the race ends at the leader's first crossing with the time up. The event sets fuel use and tyre wear (2 to 6 times real) so that stops are needed in a short race. A game rule.
+6. **Rallycross** (2 circuits of our own, 0.9 and 1.1 km, 42 and 45 % dirt, `tools/track/build_rallycross.py`): six cars, 5 or 10 laps. The computer driver reads the ground under its line and its tyres' loose-ground factors, plans the lap for that grip and lets the tyres slide further there (`RaceDriver.ReadGround`). On a circuit sealed all round nothing changes; a test checks it.

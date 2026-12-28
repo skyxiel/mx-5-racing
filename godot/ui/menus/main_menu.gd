@@ -18,6 +18,7 @@ func build() -> void:
 	Ui.menu_button(col, "Career", func() -> void: Game.push_screen(CareerScreen.new()))
 	Ui.menu_button(col, "Time trial", func() -> void: Game.push_screen(MapSelect.new("time_trial")))
 	Ui.menu_button(col, "Race", func() -> void: Game.push_screen(RaceSetup.new()))
+	Ui.menu_button(col, "Events", func() -> void: Game.push_screen(EventsScreen.new()))
 	Ui.menu_button(col, "Rally and hill climb", func() -> void: Game.push_screen(MapSelect.new("rally")))
 	Ui.menu_button(col, "Drift", func() -> void: Game.push_screen(DriftSetup.new()))
 	Ui.menu_button(col, "Mods and garage", func() -> void: Game.open_garage("menu"))
