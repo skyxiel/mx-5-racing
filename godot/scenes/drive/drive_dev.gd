@@ -100,8 +100,10 @@ func _race_shots(list: String) -> void:
 		var until := INF if a[k] == "end" else float(a[k]) - 0.5
 		while drive.race.grid.TimeS < until and not drive.race.grid.Over:   # stepped here, not frame by frame: much quicker
 			drive.race.step(1.0 / 240.0)
+			drive.weather.step(1.0 / 240.0)
 		if a[k] == "end":
 			drive.race._finish()
+		print("race at %s s: road %d %% wet, rivals' best %s" % [a[k], roundi(100.0 * drive.weather.wetness), drive.race.rows.map(func(x: Dictionary) -> String: return "%.1f" % float(x.best)).slice(0, 4)])
 		for f in 5:
 			var t0 := Time.get_ticks_msec()
 			await get_tree().process_frame

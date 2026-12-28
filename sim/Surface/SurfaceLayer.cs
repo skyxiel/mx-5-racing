@@ -13,7 +13,8 @@ public readonly record struct SurfaceContact(SurfaceMix Mix, TyreSurface Tyre, d
 /// </summary>
 public sealed class SurfaceLayer(SurfaceTable table, ISurfaceProvider provider)
 {
-    public SurfaceTable Table { get; } = table;
+    /// <summary>Replaced while driving when the ground gets wetter or dries (same surfaces, other numbers).</summary>
+    public SurfaceTable Table { get; set; } = table;
     public ISurfaceProvider Provider { get; set; } = provider;
 
     /// <summary>Ruts and patches of the trails, or null (none). Only the dirt share of a contact feels it.</summary>

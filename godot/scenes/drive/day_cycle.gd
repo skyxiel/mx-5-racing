@@ -55,13 +55,13 @@ func _exit_tree() -> void:
 ## After DriveWeather.show_it: keeps what that chose for daytime and works from there.
 func start(we: WorldEnvironment, sun: DirectionalLight3D) -> void:
 	_sun = sun
-	if still_day:
+	if still_day and not (drive.weather != null and drive.weather.changes):
 		return
 	_env = we.environment.duplicate() as Environment
 	_env.sky = _env.sky.duplicate()
 	_sky = _env.sky.sky_material.duplicate() as ShaderMaterial
 	_env.sky.sky_material = _sky
-	if passing > 0.0:   # the light from the sky follows bit by bit instead of all at once
+	if passing > 0.0 or (drive.weather != null and drive.weather.changes):   # the light from the sky follows bit by bit instead of all at once
 		_env.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	we.environment = _env
 	for k: String in ["top", "horizon", "cloud_lit", "cloud_shade"]:
@@ -81,6 +81,23 @@ func start(we: WorldEnvironment, sun: DirectionalLight3D) -> void:
 	_make_lamps()
 	for l: Label3D in drive.find_children("*", "Label3D", true, false):   # signs are lit like the rest, they do not glow
 		l.shaded = true
+	_base.cover = _sky.get_shader_parameter("cover") if _sky.get_shader_parameter("cover") != null else 0.5
+	_base.fog_density = _env.fog_density
+	_base.saturation = _env.adjustment_saturation
+	show_hour()
+
+
+## What the weather may change (DriveWeather.LOOKS has the same names).
+func looks() -> Dictionary:
+	return _base.duplicate()
+
+
+func set_looks(l: Dictionary, cloudy: float) -> void:
+	_base = l
+	_cloudy = cloudy
+	_sky.set_shader_parameter("cover", l.cover)
+	_env.fog_density = l.fog_density
+	_env.adjustment_saturation = l.saturation
 	show_hour()
 
 

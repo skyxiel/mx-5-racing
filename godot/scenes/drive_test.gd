@@ -239,7 +239,7 @@ func _setup() -> void:
 	if sim != null:
 		effects = WheelEffectsScript.new()
 		effects.Sim = sim
-		effects.Wet = float(Conditions.row(weather.id).wetness) if weather != null else 0.0
+		effects.Wet = weather.wetness if weather != null else 0.0
 		add_child(effects)
 	if _mode == "race":
 		race = RaceSession.new(self)
@@ -252,6 +252,7 @@ func _setup() -> void:
 	await builder.add_scenery()
 	if day != null:
 		day.start($WorldEnvironment as WorldEnvironment, $Sun as DirectionalLight3D)
+		weather.start_changes()
 		lights = CarLights.new(car_visual as Mx5Car)
 		lights.mode = String(Game.settings.get_value("conditions", "headlights"))
 		car_visual.add_child(lights)
@@ -299,6 +300,8 @@ func _physics_process(delta: float) -> void:
 	if rally != null:
 		rally.count_down(delta)
 	timer.step(delta, current.position)
+	if weather != null:
+		weather.step(delta)
 	if tt != null:
 		tt.observe(delta)
 		laps._record_trace()
@@ -344,8 +347,8 @@ func apply_sound() -> void:
 	var exhaust := String(parts.get("intake_exhaust", ""))
 	sound.Turbo = String(parts.get("engine", "")).contains("turbo")
 	sound.StraightCut = String(parts.get("gearbox", "")).contains("sadev") or String(parts.get("gearbox", "")).contains("sequential")
-	sound.Rain = float(Conditions.row(weather.id).rain) if weather != null else 0.0
-	sound.Wet = float(Conditions.row(weather.id).wetness) if weather != null else 0.0
+	sound.Rain = weather.rain if weather != null else 0.0
+	sound.Wet = weather.wetness if weather != null else 0.0
 	sound.OpenCar = Mx5Car.car_key(l) == "seven"
 	sound.OpenExhaust = Mx5Car.car_key(l) == "cup" or exhaust.contains("roadstersport") or exhaust.contains("catback")
 
@@ -369,7 +372,8 @@ func _process(delta: float) -> void:
 	if day != null:
 		if not paused:
 			day.step(delta)
-		lights.update(day.dark, weather.id == "rain")
+		if lights != null:
+			lights.update(day.dark, weather != null and weather.rain > 0.3)
 	if effects != null and not paused:
 		effects.Step(delta)
 	if ffb != null:

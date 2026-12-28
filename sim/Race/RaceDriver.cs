@@ -38,7 +38,7 @@ public sealed class RaceDriver
     public double CapNow { get; private set; }
 
     private double[] _plan;
-    private readonly CarLimits _limits;
+    private CarLimits _limits;
     private double _want, _shiftWait, _lastOff, _prevErr;
     private int _side;                                          // passing: +1 on the left, -1 on the right
     private double _hold;                                       // seconds left of a decision to pass
@@ -55,6 +55,9 @@ public sealed class RaceDriver
     public double PlannedSpeed(int i) => _plan[Line.Mod(i)];
 
     public void SetPace(double pace) { Pace = pace; _plan = Line.Plan(_limits, pace); }
+
+    /// <summary>The road or the tyres changed: plan the lap again for this share of the dry grip on new tyres.</summary>
+    public void SetGrip(double grip) { _limits = CarLimits.Of(Car, grip); _plan = Line.Plan(_limits, Pace); }
 
     /// <summary>After the car was put somewhere.</summary>
     public void Placed()

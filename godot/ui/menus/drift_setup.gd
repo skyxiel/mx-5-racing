@@ -35,7 +35,7 @@ func build() -> void:
 	Ui.para(right, "Any car slides, but without the big steering angle it spins sooner. Both drift cars have it, with a handbrake and a locking differential.", 18, Ui.TEXT)
 	if Game.garage_ok:
 		var cars := Ui.hbox(right, 14)
-		for c: Array in [["drift_road", "Use the road drift car"], ["drift_starter", "Use the turbo drift car"]]:
+		for c: Array in [["drift_standard", "Use the standard-engine car"], ["drift_starter", "Use the turbo car"]]:
 			var b := Ui.button(cars, c[1], func() -> void: _take(c[0]), 280)
 			b.disabled = Game.garage.SetupId(Game.garage.Preset(c[0])) == String(Game.garage_info.get("setup_id", ""))
 	Ui.spring(col)

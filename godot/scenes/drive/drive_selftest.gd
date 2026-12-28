@@ -1,5 +1,5 @@
 class_name DriveSelftest
-extends DriftSelftest
+extends WeatherSelftest
 ## Self-test runner (`-- --selftest`): the scripted checks, in order; exit 0 / 1.
 ## `--part=drive|vale|rally|race|drift|uk` runs one part, so that they can run side by side; without it, all but the British circuits
 ## (uk, or uk1, uk2 and uk3 for a third each), which have their own step in the checks.
@@ -15,6 +15,7 @@ func _run_selftest() -> void:
 			_selftest_race()
 		"drift":
 			_selftest_drift()
+			_selftest_weather()
 		"uk", "uk1", "uk2", "uk3":
 			_selftest_circuits()
 		"drive":

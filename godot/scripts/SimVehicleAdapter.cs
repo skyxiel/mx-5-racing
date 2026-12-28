@@ -261,6 +261,32 @@ public partial class SimVehicleAdapter : Node
         MakeConditions();
     }
 
+    static readonly Mx5.Sim.Surface.SurfaceTable?[] WetSteps = new Mx5.Sim.Surface.SurfaceTable?[21];
+
+    /// <summary>The road gets wetter or dries while driving. Grass, dirt and gravel follow in steps of 5 %, checked by a test
+    /// (WeatherWearTests.EveryStepOfWetnessSuitsTheTyre).</summary>
+    public void SetWetness(double wetness)
+    {
+        _wetness = Math.Clamp(wetness, 0, 1);
+        if (_vehicle == null) return;
+        _vehicle.Conditions?.SetWetness(_wetness);
+        int k = (int)Math.Round(_wetness * 20);
+        if (_vehicle.Surfaces is { } layer)
+            layer.Table = WetSteps[k] ??= Mx5.Sim.Surface.SurfaceTable.LoadDefault(DataPaths.Root).Wet(k / 20.0, ConditionData.WetGravelMu);
+    }
+
+    double _wearRate;
+    /// <summary>0 = tyres do not wear, 1 = real, more = faster.</summary>
+    public void SetWearRate(double rate)
+    {
+        _wearRate = Math.Max(rate, 0);
+        if (_vehicle?.Conditions is { } c) c.WearRate = _wearRate;
+    }
+    public bool TyresWear => _wearRate > 0 && _vehicle?.Conditions != null;
+    public void FitNewTyres() => _vehicle?.Conditions?.FitNew();
+    /// <summary>Wear of the most worn tyre, 0 new .. 1 worn out.</summary>
+    public double WorstWear() => _vehicle?.Conditions is { } c ? Math.Max(Math.Max(c.Wear[0], c.Wear[1]), Math.Max(c.Wear[2], c.Wear[3])) : 0;
+
     /// <summary>Garage ids of the fitted tyres ("" = not known: the general entry); rear "" = same as front.</summary>
     public void SetTyres(string front, string rear)
     {
@@ -273,13 +299,13 @@ public partial class SimVehicleAdapter : Node
         if (_vehicle == null || !_conditions) return;
         var s = _vehicle.Spec;
         _vehicle.Conditions = new Mx5.Sim.Tyres.TyreConditions(ConditionData, _tyreFront, _tyreRear == "" ? null : _tyreRear,
-            s.TyrePressureDeltaFrontPa, s.TyrePressureDeltaRearPa, _wetness, _airC, _tyreTemp != "off", _tyreTemp == "cold");
+            s.TyrePressureDeltaFrontPa, s.TyrePressureDeltaRearPa, _wetness, _airC, _tyreTemp != "off", _tyreTemp == "cold") { WearRate = _wearRate };
     }
 
     /// <summary>Which entry of tyre_conditions.json the front tyres use ("" = none).</summary>
     public string TyreName() => _vehicle?.Conditions?.Compound(0).Id ?? "";
 
-    /// <summary>For the HUD, per wheel (FL FR RL RR): [tread °C, pressure psi, -1 too cold .. +1 too hot]. Empty without the model.</summary>
+    /// <summary>For the HUD, per wheel (FL FR RL RR): [tread °C, pressure psi, -1 too cold .. +1 too hot, tread left 1 .. 0 or -1 without wear]. Empty without the model.</summary>
     public Godot.Collections.Array TyreRows()
     {
         var rows = new Godot.Collections.Array();
@@ -288,7 +314,7 @@ public partial class SimVehicleAdapter : Node
         {
             var k = c.Compound(i); double t = c.SurfaceC[i];
             double off = t < k.LowC ? (t - k.LowC) / 30 : t > k.HighC ? (t - k.HighC) / 30 : 0;
-            rows.Add(new Godot.Collections.Array { t, c.PressurePa[i] / 6894.757293168, Math.Clamp(off, -1, 1) });
+            rows.Add(new Godot.Collections.Array { t, c.PressurePa[i] / 6894.757293168, Math.Clamp(off, -1, 1), _wearRate > 0 ? Math.Max(0, 1 - c.Wear[i]) : -1 });
         }
         return rows;
     }

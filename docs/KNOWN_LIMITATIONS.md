@@ -395,3 +395,9 @@ Burn rate, refuelling speed and the Cup car's tank size are assumed (ADR-061); n
 
 ### KL-075 Racing: what is simple or missing: OPEN
 Rivals (ADR-062) burn no fuel, do not use the pits and have tyres that are always at their best temperature. No slipstream, flags, penalties or damage; short cuts are not punished in a race. The cars still touch: about one to four touches per car in a two-lap race with twelve cars, most of them light, the hardest seen 13 m/s (Castle Combe). At Cadwell Park the "expert" level runs up to 4.5 m wide at two blind downhill corners. Their engine sound is one simple loop. How good the levels feel to a person is not known.
+
+### KL-076 Drift mode, changing weather and tyre wear are partly game rules (ADR-064, ADR-065)
+- The drift score is this game's own; no judged competition works like it, and nobody has compared the car's drift with a real one.
+- The whole map is equally wet: no drying line, no puddles, no aquaplaning. The road does not cool or warm with the weather.
+- Tyre wear is one number per tyre: no flat spots, no graining, no uneven wear across the tread. The size of every effect is ASSUMED.
+- Rivals get wear and rain but never stop in the pits, and there is no rain tyre to change to.

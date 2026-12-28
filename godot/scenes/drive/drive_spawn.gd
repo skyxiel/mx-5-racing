@@ -89,6 +89,8 @@ func _place_yaw(at: Vector3, yaw: float, whole := true) -> void:
 	if drive.race != null and drive.race.grid.Racing:
 		drive.race.grid.PlayerMoved()
 	drive.pit.placed(whole)
+	if whole and drive.weather != null:
+		drive.weather.restart()
 	drive.timer.write_into(drive.current)
 
 

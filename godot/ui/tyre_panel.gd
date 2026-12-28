@@ -29,12 +29,15 @@ func _init() -> void:
 		_cells.append([bar, l])
 
 
-## rows: per wheel (FL FR RL RR) [tread °C, pressure psi, -1 too cold .. 0 right .. +1 too hot].
+## rows: per wheel (FL FR RL RR) [tread °C, pressure psi, -1 too cold .. 0 right .. +1 too hot, tread left or -1].
 func show_tyres(rows: Array) -> void:
 	for i in 4:
 		var r: Array = rows[i]
 		_cells[i][0].color = colour(float(r[2]))
 		_cells[i][1].text = "%.0f °C\n%.1f psi" % [r[0], r[1]]
+		if float(r[3]) >= 0.0:
+			_cells[i][1].text += "\n%d %% left" % roundi(100.0 * float(r[3]))
+			_cells[i][1].add_theme_color_override("font_color", Ui.BAD if float(r[3]) < 0.2 else Ui.TEXT)
 
 
 static func colour(k: float) -> Color:

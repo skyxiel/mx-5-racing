@@ -968,5 +968,13 @@ Owner's order: "start building a drift mode".
 1. **No change to the physics.** A scripted driver was used first to ask whether the car can hold a drift at all: the turbo drift car holds 20, 30 and 40 degrees for as long as asked; a standard road car holds about 20 to 26 degrees and loses it at 40, because it has 31 degrees of lock instead of 65. That is what theory predicts; there is no measured drift to compare with.
 2. **Score** (`sim/Drift/DriftScore.cs`): angle x speed x time, a multiplier that grows with time and with each change of side, points safe after 1.2 s straight, lost by a spin, a touch or leaving the tarmac. All numbers are game rules, ASSUMED.
 3. **Where:** Vale's round pad (90 s, with cones to slide round) and every British circuit (150 s). The clock starts with the first drift.
-4. **Cars:** the turbo drift car and a new road drift car from existing parts.
+4. **Cars:** the turbo drift car and a new one with the standard engine, both on the race car: the two-way differential and the angle kit are not offered for the road car. (The first version of the second car was built on the road car and was refused by the garage; corrected the same day.)
 5. The ten best runs per place, weather and kind of car are in `user://drift_scores.json`.
+
+## ADR-065 Changing weather and tyre wear (2026-12-28)
+Owner's order: "start by making dynamic weather and improving tyre physics".
+1. **Two new weathers,** "Changing: showers" and "Changing: after rain". One state for the whole map: cloud, rain, wetness (`sim/Weather/WeatherCycle.cs`). The same seed gives the same weather; a restart begins it again. Times and rates are ASSUMED and compressed, so that a short race sees a change. Dry, damp and rain are unchanged.
+2. **Everything follows the same number:** the grip of every car, grass and dirt, the look of the road, sky, haze, rain, spray, sound and headlights. The rivals plan their lap again when their grip moves by 2 %.
+3. **Tyre wear** from the work done sliding on sealed ground, faster above the working temperature. Grip falls with the square of wear, 12 % at the end of the tyre's life; tyres with tread lose 25 % more in the wet. All ASSUMED: no measured wear was found. The life is set so that slicks last about an hour of racing.
+4. **A setting** (Off, Real, 3 or 6 times) like fuel use, Real by default. With "Tyre temperature: Off" there is no wear. Without the condition model the car is bit-identical to before.
+5. **New tyres in the pits:** 12 s, at the same time as the fuel. Putting the car back on the road keeps the worn tyres.

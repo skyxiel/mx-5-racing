@@ -21,6 +21,7 @@ var _rivals: Array = []                ## per grid place: null for the player, e
 var _panel: RacePanel
 var _clock := 0.0
 var _lights := -1
+var _regrip := 0.0
 var _finish_wait := 0.0
 var _line: StartLine
 var _green := 0.0
@@ -88,6 +89,7 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	add_child(sim)
 	var w := Conditions.row(drive.weather.id if drive.weather != null else "dry")
 	sim.SetWeather(w.wetness, w.air_c, "off")
+	sim.SetWearRate(PitStop.wear_rate() if drive.weather != null else 0.0)
 	if not sim.UseRoad(drive._circuit.csv):
 		return false
 	var err: String = Game.garage.ApplyTo(sim, sel) if Game.garage_ok else ""
@@ -141,6 +143,12 @@ func start() -> void:
 
 
 ## Before the player's car moves: held until the lights go out, and after the flag nothing is held.
+## Changing weather reaches the rivals too.
+func set_wetness(w: float) -> void:
+	for r: Dictionary in _rivals:
+		r.sim.SetWetness(w)
+
+
 func hold_car(c: VehicleControls) -> void:
 	if not grid.Racing:
 		c.brake = 1.0
@@ -148,6 +156,10 @@ func hold_car(c: VehicleControls) -> void:
 
 func step(delta: float) -> void:
 	grid.Step()
+	_regrip += delta
+	if _regrip > 0.25:
+		_regrip = 0.0
+		grid.Regrip()
 	var on: int = grid.LightsOn
 	if on != _lights:
 		if _line != null:
@@ -185,7 +197,7 @@ func draw(alpha: float, delta: float) -> void:
 	if _clock <= 0.0:
 		_clock = 0.25
 		_refresh()
-		var dark := drive.day != null and (drive.day.dark > 0.4 or drive.weather.id == "rain")
+		var dark := drive.day != null and (drive.day.dark > 0.4 or drive.weather.rain > 0.3)
 		for r: Variant in _rivals:
 			if r != null:
 				(r.car as Mx5Car).set_lamps(dark)

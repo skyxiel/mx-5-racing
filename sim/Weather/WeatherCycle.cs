@@ -1,0 +1,70 @@
+using System;
+
+namespace Mx5.Sim.Weather;
+
+/// <summary>
+/// Weather that changes while you drive (ADR-065): clouds build, a shower falls, the road gets wet and dries again. One state for the
+/// whole map. The same seed gives the same weather. All times and rates are ASSUMED: they are chosen so a race of 10 to 20 minutes
+/// sees a change, which real weather rarely does.
+/// </summary>
+public sealed class WeatherCycle
+{
+    /// <summary>Clouds arrive this long before the rain. [s]</summary>
+    public const double WarningS = 45;
+    /// <summary>From dry to fully wet in heavy rain, and back again without rain. [s]</summary>
+    public const double SoakS = 100, DryS = 330;
+    private const double RampS = 20;
+
+    private readonly int _seed;
+    private readonly bool _startsWet;
+    private Random _rnd = new(0);
+    private double _until, _strength;
+    private bool _shower;
+
+    public double TimeS { get; private set; }
+    /// <summary>0 none .. 1 heavy.</summary>
+    public double Rain { get; private set; }
+    /// <summary>0 clear .. 1 rain cloud.</summary>
+    public double Cloud { get; private set; }
+    /// <summary>0 dry .. 1 wet road.</summary>
+    public double Wetness { get; private set; }
+    /// <summary>Until the present dry spell or shower ends. [s]</summary>
+    public double LeftS => Math.Max(0, _until - TimeS);
+    public bool Showering => _shower;
+
+    public WeatherCycle(int seed, bool startsWet)
+    {
+        _seed = seed; _startsWet = startsWet;
+        Restart();
+    }
+
+    public void Restart()
+    {
+        _rnd = new Random(_seed);
+        TimeS = 0; _strength = 1; _shower = _startsWet;
+        Rain = _startsWet ? 0.7 : 0; Cloud = _startsWet ? 1 : 0.2; Wetness = _startsWet ? 1 : 0;
+        _until = _startsWet ? Between(25, 60) : Between(70, 240);
+    }
+
+    private double Between(double a, double b) => a + (b - a) * _rnd.NextDouble();
+
+    public void Step(double dt)
+    {
+        TimeS += dt;
+        if (TimeS >= _until)
+        {
+            _shower = !_shower;
+            _strength = _shower ? Between(0.45, 1) : 0;
+            _until = TimeS + (_shower ? Between(80, 200) : Between(200, 420));
+        }
+        double cloud = _shower ? 0.7 + 0.3 * _strength : LeftS < WarningS ? 0.8 : 0.2;
+        Rain = Towards(Rain, _shower ? _strength : 0, dt / RampS);
+        Cloud = Towards(Cloud, cloud, dt / WarningS);
+        // Light rain never soaks the road fully; drying slows as the last film goes.
+        double soak = Math.Min(1, 1.25 * Rain);
+        Wetness = soak > Wetness ? Math.Min(soak, Wetness + Rain * dt / SoakS) : Math.Max(soak, Wetness - (0.4 + 0.6 * Wetness) * 1.5 * dt / DryS);
+        if (Wetness < 1e-3 && Rain == 0) Wetness = 0;
+    }
+
+    private static double Towards(double x, double to, double by) => x < to ? Math.Min(to, x + by) : Math.Max(to, x - by);
+}

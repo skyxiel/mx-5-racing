@@ -7,6 +7,7 @@ const STOP_S := 0.6           ## [s] standing still in a box before the pit menu
 const HELD := 0.3             ## [m/s] slower than this is standing still
 const SPLASH_L := 4.0         ## put in when the car ran dry and is reset
 const SERVICE_MIN_S := 2.0    ## [s] a stop never takes less
+const TYRES_S := 12.0         ## [s] four wheels changed, at the same time as the fuel (a game rule)
 
 var drive: DriveScene
 var lane: PitLane = null
@@ -15,6 +16,7 @@ var speeding := 0.0           ## [s] over the limit in this visit
 var service_left := 0.0       ## [s] of work still to do; the car is held
 var fuel_target := 0.0
 var stops := 0
+var new_tyres := false        ## ordered for this stop
 var per_lap := 0.0            ## [L] burned on the last whole lap
 
 var _still := 0.0
@@ -33,10 +35,16 @@ static func rate() -> float:
 	return float(Game.settings.get_value("gameplay", "fuel_rate"))
 
 
+## How fast tyres wear: 0 = off, 1 = real. With tyre temperatures off the tyres are always at their best.
+static func wear_rate() -> float:
+	return 0.0 if String(Game.settings.get_value("conditions", "tyre_temp")) == "off" else float(Game.settings.get_value("gameplay", "wear_rate"))
+
+
 ## A tank for the car as it now is, filled as a drive starts.
 func fit_tank() -> void:
 	if drive.sim == null or drive._selftest:
 		return
+	drive.sim.SetWearRate(wear_rate())
 	drive.sim.FitTank(Game.car_key_of(Game.garage_selection), option_litres(Game.garage_selection), rate())
 	per_lap = 0.0
 	_lap = -1
@@ -62,6 +70,8 @@ func placed(whole: bool) -> void:
 	_moved = false
 	in_lane = false
 	_lap = -1
+	if whole and drive.sim != null:
+		drive.sim.FitNewTyres()
 	if drive.sim == null or not drive.sim.HasFuel:
 		return
 	if whole:
@@ -115,19 +125,31 @@ func in_box() -> bool:
 
 
 ## The driver's order from the pit menu. Fuel can only go in, never out.
-func serve(litres: float) -> void:
-	fuel_target = clampf(litres, drive.sim.FuelL, drive.sim.FuelTankL)
-	service_left = maxf((fuel_target - drive.sim.FuelL) / drive.sim.RefuelLPerS, SERVICE_MIN_S)
+func serve(litres: float, tyres := false) -> void:
+	fuel_target = clampf(litres, drive.sim.FuelL, drive.sim.FuelTankL) if drive.sim.HasFuel else 0.0
+	new_tyres = tyres
+	service_left = work_s(litres, tyres)
 	stops += 1
+
+
+## How long that takes. [s]
+func work_s(litres: float, tyres: bool) -> float:
+	var fuel: float = (litres - drive.sim.FuelL) / drive.sim.RefuelLPerS if drive.sim.HasFuel else 0.0
+	return maxf(maxf(fuel, TYRES_S if tyres else 0.0), SERVICE_MIN_S)
 
 
 func _service(delta: float) -> void:
 	service_left -= delta
-	drive.sim.SetFuel(minf(drive.sim.FuelL + drive.sim.RefuelLPerS * delta, fuel_target))
+	if drive.sim.HasFuel:
+		drive.sim.SetFuel(minf(drive.sim.FuelL + drive.sim.RefuelLPerS * delta, fuel_target))
 	if service_left > 0.0:
-		drive.hud.show_message("In the pits: %.0f litres   %.1f s" % [drive.sim.FuelL, service_left], 0.3)
+		drive.hud.show_message(("In the pits: %.0f litres   %.1f s" % [drive.sim.FuelL, service_left]) if drive.sim.HasFuel else "In the pits: %.1f s" % service_left, 0.3)
 		return
-	drive.sim.SetFuel(maxf(drive.sim.FuelL, fuel_target))
+	if drive.sim.HasFuel:
+		drive.sim.SetFuel(maxf(drive.sim.FuelL, fuel_target))
+	if new_tyres:
+		drive.sim.FitNewTyres()
+		new_tyres = false
 	drive.hud.show_message("Go", 1.5)
 
 

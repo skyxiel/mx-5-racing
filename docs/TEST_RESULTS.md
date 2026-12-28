@@ -2,6 +2,13 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: changing weather and tyre wear (ADR-065)
+- Physics: 11 new tests (showers wet the road and it dries, same seed same weather, wear per lap, worn tyres stop longer, wear stays after a reset, drivers slow down on less grip). Whole suite: all pass but the two known ones (TNum9 KL-020, TNum11 KL-022). It also found that the second drift car could not be built; fixed.
+- 100 to 0 km/h on slicks: 36.1 m new, 41.1 m worn out. Slicks lose 2 to 3 % of their life per lap of the Brands Hatch GP circuit.
+- Self-test, all parts: drive 156, circuits 126 + 114 + 112, Vale 30, rally 43, race 25, drift and weather 19, input 140; no failures.
+- Pictures looked at: Brands Hatch before, in and after a shower. A race there with the weather changing: rivals kept lapping.
+- **Not tested:** a person's opinion of any of it; how well rivals keep to the road in heavy rain; frame rate on a real graphics card.
+
 ## 2026-12-28: drift mode (ADR-064)
 - Eight new physics tests: the drift car holds 20, 30 and 40 degrees; more steering lock holds more angle; points, multiplier, banking and losing. All pass. One of them found that points could start again while still against a wall; fixed.
 - New self-test part drift, 9 checks, no failures: a scripted driver goes round the pad in one long drift through the real mode, and the run is saved.

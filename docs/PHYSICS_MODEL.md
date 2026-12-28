@@ -791,6 +791,7 @@ MuScale·f, StiffnessScale·k, PeakSlipScale·f/k, RollingResistanceExtra + c_rr
 - **Grip by temperature:** 1 inside the tyre's range, 1 − loss·(ΔT/30)² outside, at least 0.6. Not applied on loose ground.
 - **Pressure:** p_abs ∝ T_core; the setting is the pressure at the tyre's warm temperature. Within 6 % of the tyre's standard pressure (30 psi; 24 psi for the Seven's 15-inch tyres, 29 psi for its 13-inch ones) nothing changes. Beyond that grip falls with the square of the distance, stiffness ∝ p^0.25, rolling resistance ∝ p^−0.4. On loose ground lower pressure grips slightly better.
 - **Wet sealed road:** f = max(0.45, 0.706 − 0.004(v − 14))·(tyre's wet factor), blended by wetness. Dirt → mud, dry grass → wet grass, gravel × 0.92 (`SurfaceTable.Wet`).
+- **Wear** W per tyre (ADR-065): dW/dt = rate·(1 − loose)·(|F_x v_sx| + |F_y v_sy|)·(1 + 2·max(0, T_s − T_high)/30) / (12 MJ·life). Grip × (1 − 0.12 W²); the wet factor × (1 − 0.25 min(W, 1)), never below the 0.45 floor, which slicks are already at. W stops at 1.5.
 Tyre lift: an "add" on the unloaded radius raises the body by the same amount (§7.6, ADR-052).
 
 ### 7.16 Unsprung degrees of freedom (`unsprung_dof_v1`) — L (PHYSICS_MODEL §4 block 3, "stage 4")
@@ -806,7 +807,7 @@ Optional. `Vehicle.Fuel = null` gives the model without it. Once per tick: dV/dt
 - Chassis torsional stiffness: the body is rigid, so bracing is mass only.
 - Roll centres, anti-dive/squat, camber gain, bump steer: hard points UNKNOWN (S5 path in `suspension.md` §7).
 - Aero ride-height and yaw sensitivity.
-- Tyre wear and temperature: PB Stage 6.
+- Uneven tyre wear, graining and flat spots (KL-076).
 - Weight jacking of the steering axis: KL-030.
 
 Each one becomes a KL entry when the first component touching it is catalogued.
@@ -818,3 +819,6 @@ Code in `sim/Race/`, step 240 Hz. Everything here acts through `DriverInputs` or
 - **Plan:** cornering speed from v^2 |k| = mu g_eff p, with g_eff = g cos(grade) + v^2 k_vertical and p the driver's pace; then a backward pass for braking with a_x = 0.88 a_max (1 - (a_y/a_max)^1.6) and a forward pass for engine force less drag. p is ASSUMED per level.
 - **Steering:** aim point ahead on the line (distance grows with speed), curvature to steer angle through wheelbase and understeer, front wheels pointed along the car's motion when it slides.
 - **Contact:** separating-axis test of two rectangles in plan; impulse j = -(1+e) v_n / (1/m_a + 1/m_b + (r_a x n)^2/I_a + (r_b x n)^2/I_b), Coulomb friction along the side, positions parted by the overlap. Momentum is kept (test `ContactKeepsMomentumAndPartsTheCars`).
+
+## 10. Changing weather (ADR-065)
+Code in `sim/Weather/WeatherCycle.cs`. Dry spells and showers follow each other with random lengths from a seed. Rain R moves to the shower's strength in 20 s, cloud arrives 45 s earlier. Wetness w: rises by R/100 s up to min(1, 1.25 R), falls by 1.5 (0.4 + 0.6 w)/330 s. All ASSUMED. w is the wetness of §7.17; loose ground follows in steps of 5 %, each checked against the tyre.

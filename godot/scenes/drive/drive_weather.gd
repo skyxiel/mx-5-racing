@@ -1,19 +1,48 @@
 class_name DriveWeather
 extends Node
 ## Weather in the drive scene: hands it to the physics, and shows the sky, the wet road and the rain. An approximation:
-## one wetness for the whole map, no puddles to avoid, no spray.
+## one wetness for the whole map, no puddles to avoid.
+## The two changing weathers (ADR-065) move the same numbers while driving; DayCycle then paints the sky.
 
 const RAIN_SHADER := preload("res://godot/assets/track/rain.gdshader")
 const STREAKS := 5000
 
 var drive: DriveScene
 var id := "dry"
+var rain := 0.0                      ## now, 0 none .. 1 heavy
+var wetness := 0.0
+var changes := false
 var _rain: MultiMeshInstance3D
+var _sky: RefCounted
+var _due := 0.0
+var _clear := {}
+var _told := ""
+
+const SkyScript := preload("res://godot/scripts/WeatherSky.cs")
+const STEP := 0.25
+## What the sky, haze and light turn towards: light cloud, and rain.
+const LOOKS := {
+	"damp": {"top": Color(0.36, 0.49, 0.66), "horizon": Color(0.72, 0.78, 0.83), "cloud_lit": Color(0.88, 0.90, 0.93), "cloud_shade": Color(0.60, 0.65, 0.72), "cover": 0.36,
+		"ambient": Color(0.74, 0.79, 0.84), "ambient_e": 0.85, "fog": Color(0.70, 0.76, 0.82), "fog_density": 0.0007, "saturation": 0.98, "sun_e": 0.75, "sun": Color(1.0, 0.97, 0.92)},
+	"rain": {"top": Color(0.36, 0.41, 0.47), "horizon": Color(0.60, 0.64, 0.68), "cloud_lit": Color(0.62, 0.65, 0.69), "cloud_shade": Color(0.42, 0.45, 0.50), "cover": 0.22,
+		"ambient": Color(0.74, 0.79, 0.84), "ambient_e": 0.85, "fog": Color(0.58, 0.62, 0.66), "fog_density": 0.0022, "saturation": 0.86, "sun_e": 0.28, "sun": Color(0.86, 0.91, 1.0)},
+}
 
 
 func _init(scene: DriveScene, weather: String) -> void:
 	drive = scene
 	id = weather
+	var w := Conditions.row(id)
+	rain = w.rain
+	wetness = w.wetness
+	changes = bool(w.get("changes", false))
+	if changes:
+		_sky = SkyScript.new()
+		var rng := randi() % 100000
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--weather-seed="):
+				rng = int(a.trim_prefix("--weather-seed="))
+		_sky.Begin(rng, id == "drying")
 
 
 func _exit_tree() -> void:
@@ -31,31 +60,31 @@ func show_it(we: WorldEnvironment, sun: DirectionalLight3D) -> void:
 	RenderingServer.global_shader_parameter_set(&"wetness", w.wetness)
 	if id == "dry":
 		return
-	var rain := id == "rain"
+	if changes:
+		_make_rain()
+		return            # DayCycle holds the sky; start_changes() takes over once it is set up
 	var env := we.environment.duplicate() as Environment
 	env.sky = env.sky.duplicate()
 	var sky := env.sky.sky_material.duplicate() as ShaderMaterial
 	env.sky.sky_material = sky
-	sky.set_shader_parameter("top", Color(0.36, 0.41, 0.47) if rain else Color(0.36, 0.49, 0.66))
-	sky.set_shader_parameter("horizon", Color(0.60, 0.64, 0.68) if rain else Color(0.72, 0.78, 0.83))
-	sky.set_shader_parameter("cloud_lit", Color(0.62, 0.65, 0.69) if rain else Color(0.88, 0.90, 0.93))
-	sky.set_shader_parameter("cloud_shade", Color(0.42, 0.45, 0.50) if rain else Color(0.60, 0.65, 0.72))
-	sky.set_shader_parameter("cover", 0.22 if rain else 0.36)
-	env.ambient_light_color = Color(0.74, 0.79, 0.84)
-	env.ambient_light_energy = 0.85
-	env.fog_light_color = Color(0.58, 0.62, 0.66) if rain else Color(0.70, 0.76, 0.82)
-	env.fog_density = 0.0022 if rain else 0.0007
-	env.adjustment_saturation = 0.86 if rain else 0.98
+	var l: Dictionary = LOOKS.rain if id == "rain" else LOOKS.damp
+	for k: String in ["top", "horizon", "cloud_lit", "cloud_shade", "cover"]:
+		sky.set_shader_parameter(k, l[k])
+	env.ambient_light_color = l.ambient
+	env.ambient_light_energy = l.ambient_e
+	env.fog_light_color = l.fog
+	env.fog_density = l.fog_density
+	env.adjustment_saturation = l.saturation
 	we.environment = env
-	sun.light_energy = 0.28 if rain else 0.75
-	sun.light_color = Color(0.86, 0.91, 1.0) if rain else Color(1.0, 0.97, 0.92)
+	sun.light_energy = l.sun_e
+	sun.light_color = l.sun
 	sun.shadow_blur = 2.5
 	for m: MeshInstance3D in drive.track_builder.find_children("*", "MeshInstance3D", true, false):   # the two small tracks
 		var mat := m.material_override as StandardMaterial3D
 		if mat != null and mat.vertex_color_use_as_albedo:
 			mat.albedo_color = Color.WHITE.darkened(0.45 * w.wetness)
 			mat.roughness = lerpf(mat.roughness, 0.25, w.wetness)
-	if rain:
+	if rain > 0.0:
 		_make_rain()
 
 
@@ -79,3 +108,69 @@ func _make_rain() -> void:
 	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_rain.custom_aabb = AABB(Vector3.ONE * -1e5, Vector3.ONE * 2e5)
 	add_child(_rain)
+
+
+## Changing weather, after DayCycle.start: remembers the clear sky it works from.
+func start_changes() -> void:
+	if not changes:
+		return
+	_clear = drive.day.looks()
+	restart()
+
+
+## A fresh start of the drive: the same weather from its beginning, so runs can be compared.
+func restart() -> void:
+	if _sky != null:
+		_sky.Restart()
+		for a in OS.get_cmdline_user_args():     # dev: `--weather=showers --weather-seed=1 --weather-skip=300`
+			if a.begins_with("--weather-skip="):
+				for k in int(a.trim_prefix("--weather-skip=")) * 4:
+					_sky.Step(0.25)
+		_told = "rain" if _sky.Showering else ""
+		apply()
+
+
+## Every physics tick.
+func step(delta: float) -> void:
+	if _sky == null:
+		return
+	_sky.Step(delta)
+	_due += delta
+	if _due < STEP:
+		return
+	_due = 0.0
+	apply()
+	var now := "rain" if _sky.Rain > 0.1 else ("cloud" if _sky.Cloud > 0.45 and not _sky.Showering and _sky.LeftS < 60.0 else "")
+	if now != _told:
+		var words := {"rain": "It starts to rain", "cloud": "Rain is coming", "": "The rain has stopped"}
+		if not (now == "" and _told == "cloud"):
+			drive.hud.show_message(words[now], 3.0)
+		_told = now
+
+
+## Hands the present weather to the cars, the road, the sky, the rain and the sound.
+func apply() -> void:
+	rain = _sky.Rain
+	wetness = _sky.Wetness
+	drive.sim.SetWetness(wetness)
+	if drive.race != null:
+		drive.race.set_wetness(wetness)
+	RenderingServer.global_shader_parameter_set(&"wetness", wetness)
+	if drive.effects != null:
+		drive.effects.Wet = wetness
+	if drive.sound != null:
+		drive.sound.Rain = rain
+		drive.sound.Wet = wetness
+	if _rain != null:
+		_rain.multimesh.visible_instance_count = roundi(STREAKS * rain)
+		_rain.visible = rain > 0.02
+	if not _clear.is_empty():
+		drive.day.set_looks(looks_at(_clear, _sky.Cloud), 0.8 * _sky.Cloud)
+
+
+## Clear sky at 0, light cloud at 0.5, rain cloud at 1.
+static func looks_at(clear: Dictionary, cloud: float) -> Dictionary:
+	var out := {}
+	for k: String in clear:
+		out[k] = lerp(clear[k], LOOKS.damp[k], cloud * 2.0) if cloud < 0.5 else lerp(LOOKS.damp[k], LOOKS.rain[k], cloud * 2.0 - 1.0)
+	return out

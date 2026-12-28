@@ -90,7 +90,7 @@ public partial class RaceGrid : Node
             slip = l.GetProperty("slip").GetDouble(); gap = l.GetProperty("gap_s").GetDouble();
             v.AutoClutch = true;
         }
-        double grip = v.Conditions is { Wetness: > 0 } c ? Math.Min(c.WetFactor(0, 30), c.WetFactor(2, 30)) : 1;
+        double grip = GripNow(v);
         var (hl, hw) = sim.BodyHalfSize();
         _field!.Entries.Add(new RaceEntry
         {
@@ -99,8 +99,27 @@ public partial class RaceGrid : Node
         });
         if (human) _player = _slot = _cars.Count;
         _cars.Add(sim);
+        _grip.Add(grip);
         var at = sim.Pose();
         _was.Add(at); _now.Add(at);
+    }
+
+    private readonly List<double> _grip = [];
+    private int _next;
+
+    /// <summary>Share of the dry grip on new tyres that the road and the wear leave.</summary>
+    private static double GripNow(Mx5.Sim.Model.Vehicle v) => v.Conditions is not { } c ? 1
+        : Math.Min(c.WetFactor(0, 30) * Math.Min(c.WearGrip(0), c.WearGrip(1)), c.WetFactor(2, 30) * Math.Min(c.WearGrip(2), c.WearGrip(3)));
+
+    /// <summary>One driver per call looks at the road and its tyres, and plans the lap again if the grip changed by 2 % or more.</summary>
+    public void Regrip()
+    {
+        if (_field == null || _cars.Count == 0) return;
+        _next = (_next + 1) % _cars.Count;
+        double now = GripNow(_cars[_next].Vehicle);
+        if (Math.Abs(now - _grip[_next]) < 0.02) return;
+        _grip[_next] = now;
+        _field.Entries[_next].Driver.SetGrip(now);
     }
 
     /// <summary>Where the player's car belongs on the grid: [ground point, Godot yaw].</summary>

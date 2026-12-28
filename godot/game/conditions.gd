@@ -6,6 +6,8 @@ const WEATHER := {
 	"dry": {"title": "Dry", "wetness": 0.0, "air_c": 20.0, "rain": 0.0},
 	"damp": {"title": "Damp road", "wetness": 0.4, "air_c": 14.0, "rain": 0.0},
 	"rain": {"title": "Rain", "wetness": 1.0, "air_c": 12.0, "rain": 1.0},
+	"showers": {"title": "Changing: showers", "wetness": 0.0, "air_c": 14.0, "rain": 0.0, "changes": true},
+	"drying": {"title": "Changing: after rain", "wetness": 1.0, "air_c": 14.0, "rain": 0.7, "changes": true},
 }
 const TIMES := {
 	"day": {"title": "Day", "hour": 13.0},
@@ -19,7 +21,7 @@ const PASSING := {
 	"fast": {"title": "A day in 12 minutes", "minutes": 12.0},
 }
 const LIGHTS := [["auto", "Automatic"], ["on", "On"], ["off", "Off"]]
-const ORDER := ["dry", "damp", "rain"]
+const ORDER := ["dry", "damp", "rain", "showers", "drying"]
 const TYRES := [["warm", "Warm at the start"], ["cold", "Cold at the start"], ["off", "Off: always at their best"]]
 
 

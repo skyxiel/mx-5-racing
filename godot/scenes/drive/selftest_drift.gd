@@ -31,6 +31,8 @@ func _selftest_drift() -> void:
 	drive.add_child(scr)
 	_check(scr.find_children("*", "Button", true, false).size() >= 5, "drift: the menu builds")
 	scr.queue_free()
+	for id: String in ["drift_standard", "drift_starter"]:
+		_check(Game.garage.Check(Game.garage.Preset(id)).is_empty(), "drift: the car %s can be built" % id)
 
 
 ## Gets up to speed, flicks the car left and holds `deg` until the run is over. Returns the furthest it got from the pad's middle.
