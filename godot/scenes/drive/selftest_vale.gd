@@ -71,6 +71,7 @@ func _selftest_vale(with_rally: bool) -> void:
 	sc.queue_free()
 	_selftest_obstacles(s2, w)
 	_selftest_no_clipping(s2, w)
+	_selftest_every_car_hits_walls(w)
 	_selftest_surfaces(s2)
 	if with_rally:
 		_selftest_rally(s2, w)
@@ -235,6 +236,36 @@ func _selftest_no_clipping(s2: Node, w: Node) -> void:
 	_check(finite and ticks > 0 and deep < 0.06, "no clipping: 20 drives over rough land, the body goes %.0f mm into the ground at most (%d ticks of contact)" % [deep * 1000.0, ticks])
 	s2.UseBody("config/vehicle/mx5_cup_2026.json")
 	car.free()
+
+
+## Every ready-made car stops at a wall and has a solid underside, whatever its database leaves out.
+func _selftest_every_car_hits_walls(w: Node) -> void:
+	var s2: Node = drive.SimAdapter.new()
+	s2.Setup()
+	s2.UseHeightfield(w.GroundJson)
+	var sp: Array = w.SpawnGarage()
+	var yaw: float = sp[1]
+	var to := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var st := VehicleState.new()
+	var c := VehicleControls.new()
+	for id: String in ["cup_spec", "road_stock", "drift_starter", "rally_road", "rally_car_turbo", "seven_stock"]:
+		var err := String(Game.garage.ApplyTo(s2, Game.garage.Preset(id)))
+		var car := Mx5Car.new()
+		drive.add_child(car)
+		car.configure_from_sim(s2)
+		car.give_shape(s2)
+		var front: float = car.body_shape().front
+		var field := drive.ObstacleFieldScript.new()
+		field.AddWall(sp[0] + to * 4.0, yaw + PI / 2.0, 6.0, 0.5)
+		s2.Obstacles = field
+		s2.ResetCar(sp[0] + to * (3.5 - front + 0.2), yaw)
+		for k in 24:
+			s2.StepTick(c, 0)
+		s2.FillState(st)
+		var gap: float = 3.5 - (st.position - sp[0]).dot(to) - front
+		_check(err == "" and gap > -0.01 and gap < 0.1 and s2.ObstacleContactTicks > 0, "no clipping: %s stops at a wall (%.0f mm short) %s" % [id, gap * 1000.0, err])
+		car.free()
+	s2.free()
 
 
 ## The written sizes in body_shape() still belong to the mesh: a new body needs new ones.
