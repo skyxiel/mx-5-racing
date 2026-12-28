@@ -479,3 +479,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Autotest reference times are for a scripted driver, one per kind of car, and do not follow parts from the garage. In the wet they are scaled by an ASSUMED factor.
 - The drag strip has no rubber, no burnout and no handicap start.
 - Godot reports a few leaked objects when it closes after an event self-test. Cause not found; no effect seen in play.
+
+### KL-103 Computer drivers seldom pass each other on a clear lap (ADR-086): OPEN
+- Two Cup cars, the faster one behind, 200 s, six circuits: with 0.18 more pace it got past on 3 of 6 (1 of 6 before ADR-086); with 0.10 more on none (1 of 6 before). It closes up in the corners and then follows, as both have the same engine. Places change mostly in the first corners.
+- They do not defend a place, do not make mistakes on purpose, and do not know blue flags.

@@ -312,6 +312,7 @@ public partial class RaceGrid : Node
         e.Human = false;
         e.Driver = new RaceDriver(e.Car, _line!, _cfg.GetProperty("levels").GetProperty(level).GetProperty("pace").GetDouble()) { Path = _field.Pits };
         e.Driver.Placed();
+        if (!Racing) e.Driver.OnGrid();
         _grip[_player] = RaceField.GripNow(e);
         e.Driver.SetGrip(_grip[_player].On, _grip[_player].Off);
         _player = -1;

@@ -1173,6 +1173,17 @@ Owner's order: autotest, sprints, rallycross, time attack, endurance ("add all o
 5. **Endurance** (12 min, 25 min, 1 hour) is `RaceField` over time: the count of laps is estimated again at each crossing of the leader, and the race ends at the leader's first crossing with the time up. The event sets fuel use and tyre wear (2 to 6 times real) so that stops are needed in a short race. A game rule.
 6. **Rallycross** (2 circuits of our own, 0.9 and 1.1 km, 42 and 45 % dirt, `tools/track/build_rallycross.py`): six cars, 5 or 10 laps. The computer driver reads the ground under its line and its tyres' loose-ground factors, plans the lap for that grip and lets the tyres slide further there (`RaceDriver.ReadGround`). On a circuit sealed all round nothing changes; a test checks it.
 
+## ADR-086 Race starts and driving in a pack (2026-12-28)
+Owner: "they always take the driving line [at the start] as that's incorrect, as you would normally go straight ahead at the start. So fix that for lap one of the race", "and overall improve AI". Code: `sim/Race/RaceDriver.cs`.
+1. **Straight ahead off the grid.** From a grid (also after a red flag) a driver keeps its own distance from the middle of the road until the turn-in to the first corner that a car from a standstill has to slow for. It leaves that way only to pass a car it catches by more than 2.5 m/s, or to make room. Then it moves over to the racing line, if there is room.
+2. **Reaction:** each driver leaves 0.18 to 0.35 s after the lights, from the race's seed. ASSUMED.
+3. **Side by side:** a driver plans its speed for the strip of road it really has, not for the racing line, and leaves a car on its outside the width it needs before the edge.
+4. **Moving across the road** starts and ends gently (5 m/s2), and more slowly while the racing line crosses the road the same way. A driver carried more than 2 m off its way goes on from there instead of cutting back.
+5. **Moving in behind another car:** it brakes when its path will meet the car, not when the two already overlap. It pulls out to pass only when it is close and faster at the place where the other car is, not because everybody bunches up under braking.
+6. **Tow:** in another car's tow a driver may go faster on a straight than its own plan, as far as the brakes allow.
+7. **Measured** (Cup cars, pace 0.88, 12 cars, 8 circuits, 3 seeds, first 60 s): contacts 117 before, 34 after; harder than 2.5 m/s 74 and 16; time off the road 23 s and 4.5 s. No extra grip or power for anybody. The numbers in the code are ASSUMED, chosen with these races.
+8. **A pass begins** on a straight or under braking, not in a bend, where leaving the line only loses time. Passing on a clear lap is still weak: KL-103.
+
 ## ADR-093 Menus with cards, a setup page and new driving displays (2026-12-28)
 Owner: "You use the images I sent to improve the UI", with six screenshots of a well-known racing simulator. Only layout ideas were taken: no name, logo, artwork or track logo of that game, and nothing that belongs to online play or buying. Colours stay ours (`STYLE_GUIDE.md`).
 1. **One frame.** `MenuScreen.page(here, width)` puts the side menu (`SideNav`) on every page. Pages after or during a drive use plain `Ui.screen`.
