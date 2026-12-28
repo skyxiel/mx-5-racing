@@ -1056,3 +1056,13 @@ Owner: "adding more different types of nature features ... to make the world loo
 2. **Ponds stand in natural hollows** of the height data, found by `tools/track/find_vale_ponds.py` and kept in `track/geometry/vale_ponds.json`: level water, under 0.8 m deep, 9 m or more from roads and buildings.
 3. **Cheap by design**, because the owner's graphics card is the limit. Small plants are drawn within 55 to 130 m only; beyond that a drift is a colour on the ground. Single trees and rocks have one simple mesh. Measured at 18 places: 1.6 to 4 % more primitives and 34 to 119 more draw calls. The foliage setting thins it out; "low" has no flowers or ferns.
 4. Trunks, rocks, logs and stumps are solid. Ponds are looks only (KL-085). Existing woods keep their pattern, but single trees moved a little, because nothing is planted in the ponds.
+
+## ADR-080 Career: tiers and the circuit racing division (2026-12-28)
+Owner's order: a championship progression with rally, drifting, hill climb and circuit racing as divisions; "let's just make it all free for now, and you only unlock the next championship if you get top three". Numbers 076 to 079 are left for work under way elsewhere.
+1. **Four divisions, three tiers each** (Club, National, British) in `config/race/career.json`. Only circuit racing has seasons; the others show what is planned and a way to practise. Tiers name seasons in `series.json`, so a new season needs no code.
+2. **A top-three season opens the next tier** for good. Club is always open. A worse season later takes nothing away. All parts and cars stay free, and there is no money.
+3. **British titles:** a division's highest tier won. All four make the all-rounder; one can be won so far.
+4. **Best results** are in `user://career.json`, written when a season ends, because starting a new season clears the points. Seasons started or finished before this change stay open and count.
+5. **The career replaces "Race series" in the main menu.** Free races, stages and drifting are unchanged. The season for road cars now has easy rivals (it was medium), as it is a first tier.
+6. After a race "Back to the career" now opens the season. Before, the main menu opened on top of it.
+Tiers and the top three are game rules, not a real championship's.
