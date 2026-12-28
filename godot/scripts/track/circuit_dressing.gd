@@ -18,6 +18,7 @@ var solids := 0
 var boards := 0
 var tyre_walls := 0
 var posts := 0
+var marshal_at: Array = []       ## [lap sample, where a marshal stands] per post
 var bridges := 0
 
 var pit: PitLane
@@ -370,6 +371,7 @@ func _marshals(ground: Node3D) -> void:
 			num.visibility_range_end = 200.0
 			hut.add_child(num)
 			add_child(hut)
+			marshal_at.append([i, p + to * 1.9])
 			posts += 1
 			break
 

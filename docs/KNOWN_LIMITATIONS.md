@@ -416,3 +416,9 @@ Its line on the road does not change, only its speeds, so a person can be faster
 - A floating tyre feels no push from the water on the car's body, only on the wheel, so deep water slows the car too little.
 - Wear across the tread uses the set camber; body roll and camber change with steering are left out. Temperature is still one value across the tread, and camber does not change grip.
 - Rivals do not save fuel, and plan their laps without its weight. The computer's fastest lap carries no fuel use.
+
+### KL-080 Flags and penalties (ADR-071): OPEN
+- Flags inform only: overtaking under yellow or ignoring blue is not punished, and computer drivers do not slow down for yellow.
+- No black flag (disqualification), and no orange-disc flag because there is no damage.
+- Blame is worked out from speeds at the moment of contact, not from who was entitled to the corner.
+- Hitting a wall is not judged. Penalties are added to the race time; there are no drive-throughs.

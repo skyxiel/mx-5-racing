@@ -38,6 +38,8 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Tyres wear unevenly** with camber, cornering and pressure; three bars per tyre show it, and the pit menu says what to change
 - **The computer's fastest lap in your own car,** as a ghost, a time to beat and a coloured braking line on the road
 - **Slipstream, track limits and penalties** in races, and spray from the other cars
+- **Race flags:** green, yellow, double yellow, white, blue, slippery road, black and white, red and chequered, on the screen and in the marshals' hands. A red flag stops the race and starts it again from the grid
+- **Penalties for causing a collision:** a warning, then 5 seconds, or 10 for a hard one. A big corner cut costs time at once
 - **Tyre wear,** with new tyres in the pits and a setting for how fast
 - **Drift mode** on Vale's round pad and all 13 circuits: points for angle, speed and long drifts, best runs saved, and a second drift car
 - **Pit lanes on all 13 circuits:** stop in a box to refuel or change parts and setup, with a speed limiter
@@ -54,6 +56,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 
 ### Improved
 - All menus redesigned: charcoal and red-orange, larger text, clear focus for pad and wheel
+- An invalid lap is one small line at the top of the screen
 - Saves keep a backup and recover from a damaged file
 - Any wheel you have set up is recognised, not only the TMX
 - Unplugging a wheel, pad or pedals while driving pauses the game

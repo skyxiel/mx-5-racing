@@ -56,6 +56,9 @@ var _timing: PanelContainer
 var _in_panel: PanelContainer
 var _lap_panel: PanelContainer
 var _lap_box: VBoxContainer
+var _lap_note: Label                  ## small line at the top: this lap does not count
+var _top: Control = null              ## see add_top_widget
+var _note_time := 0.0
 var _message_time := 0.0
 var _hint_time := 0.0
 const MESSAGE_SIZE := 38
@@ -251,6 +254,13 @@ func _ready() -> void:
 	_lap_box = VBoxContainer.new()
 	_lap_panel.add_child(_lap_box)
 	_lap_panel.visible = false
+
+	# Top centre: an invalid lap, in one small line.
+	_lap_note = _label(root, 18)
+	_lap_note.add_theme_color_override("font_color", Ui.BAD)
+	_lap_note.add_theme_stylebox_override("normal", Ui.box(Color(Ui.HUD_BG, 0.72), 6, 8))
+	_lap_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_lap_note.visible = false
 	_apply_visibility()
 
 
@@ -396,6 +406,7 @@ static func _tint(l: Label, col: Color) -> void:
 ## A widget centred at the top, under the short messages' line.
 func add_top_widget(w: Control) -> void:
 	_root.add_child(w)
+	_top = w
 	w.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	w.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 18)
 	message_label.offset_top += 70
@@ -425,6 +436,17 @@ func show_lap_panel(lines: Array, seconds := 6.0) -> void:
 	_lap_time_left = seconds
 	_lap_panel.reset_size()
 	_lap_panel.set_anchors_and_offsets_preset.call_deferred(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+
+
+## One small line at the top of the screen, below the widget there if one is showing.
+func show_lap_note(text: String, seconds := 5.0) -> void:
+	_lap_note.text = text
+	_lap_note.visible = true
+	_note_time = seconds
+	_lap_note.reset_size()
+	_lap_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 12)
+	if _top != null and _top.visible:
+		_lap_note.position.y = _top.position.y + _top.size.y + 6.0
 
 
 static func gear_text(g: int) -> String:
@@ -479,6 +501,10 @@ func _process(delta: float) -> void:
 		_hint_time -= delta
 		if _hint_time < 1.0:
 			hint_label.modulate.a = maxf(_hint_time, 0.0)
+	if _note_time > 0.0:
+		_note_time -= delta
+		if _note_time <= 0.0:
+			_lap_note.visible = false
 	if _lap_time_left > 0.0:
 		_lap_time_left -= delta
 		if _lap_time_left <= 0.0:
