@@ -2,6 +2,11 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version (not published yet)
+
+### New
+- **Rally seasons** in the career: Club on Vale's stages in the clubman car, National on real forest roads in the rally car, and British with the turbo car on gravel and the tarmac car on closed roads. A rally is three or four stages, the lowest total time wins, and you can stop between stages and go on later
+
 ## 0.2.1-alpha (not published yet): a career, real rally stages and hill climbs, events and a new look
 
 ### New

@@ -474,3 +474,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Autotest reference times are for a scripted driver, one per kind of car, and do not follow parts from the garage. In the wet they are scaled by an ASSUMED factor.
 - The drag strip has no rubber, no burnout and no handicap start.
 - Godot reports a few leaked objects when it closes after an event self-test. Cause not found; no effect seen in play.
+
+### KL-103 Rally seasons (ADR-094)
+- The rivals are times only; nobody is seen on the stage, and no rival ever retires or crashes.
+- The computer is careful on gravel: 54 to 75 km/h on average on the forest stages. How far a person beats that is not known, so the season levels may need changing once someone has driven them.
+- Times are for the round's own car. Better tyres or suspension from the garage are an advantage the rivals do not answer.
+- Changing weather gives the rivals the middle of a dry and a wet time, whatever the road was like for the player.
+- A stage can be started again until its first valid finish.

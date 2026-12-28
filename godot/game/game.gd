@@ -271,6 +271,16 @@ func open_results(result: Dictionary) -> void:
 	push_screen(RaceResults.new(result))
 
 
+## A stage of a rally season is over.
+func open_rally_results(result: Dictionary) -> void:
+	if drive == null or loading != null:
+		return
+	clear_screens()
+	paused = true
+	drive.set_paused(true)
+	push_screen(RallyResults.new(result))
+
+
 func start_drive(map: String, drive_mode: String, event := {}) -> void:
 	_speed_test = {}
 	race_setup = {}

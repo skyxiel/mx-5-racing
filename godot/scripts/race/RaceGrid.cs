@@ -87,6 +87,16 @@ public partial class RaceGrid : Node
         return new RaceLine(C(1), C(2), C(3), C(4), C(5), banked ? C(7) : null);
     }
 
+    /// <summary>A road from A to B, closed by an imaginary way back, and the distance of its first sample from the start line.</summary>
+    public static (RaceLine Line, double FirstS) StageLine(string csv)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var rows = File.ReadLines(DataPaths.At(csv)).Where(l => l.Length > 0 && (char.IsDigit(l[0]) || l[0] == '-'))
+            .Select(l => l.Split(',').Take(6).Select(t => double.Parse(t, inv)).ToArray()).ToArray();
+        double[] C(int k) => [.. rows.Select(r => r[k])];
+        return (OpenRoad.Close(C(1), C(2), C(3), C(4), C(5)), rows[0][0]);
+    }
+
     /// <summary>[id, title] of the difficulty levels.</summary>
     public static Godot.Collections.Array Levels()
     {

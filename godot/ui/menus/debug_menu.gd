@@ -299,7 +299,7 @@ func _career(body: Node) -> void:
 		_first.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_pick_row(body, "Championship", RaceSeries.all().map(func(s: Dictionary) -> Array: return [s.id, "%s (%s)" % [s.title, Career.status(s.id)]]), season, "id", true)
 	var rounds: Array = RaceSeries.of(season.id).rounds
-	_pick_row(body, "Round", range(rounds.size()).map(func(k: int) -> Array: return [k + 1, "%d: %s" % [k + 1, UkCircuits.card(rounds[k]).title]]), season, "round")
+	_pick_row(body, "Round", range(rounds.size()).map(func(k: int) -> Array: return [k + 1, "%d: %s" % [k + 1, RaceSeries.round_title(RaceSeries.of(season.id), k)]]), season, "round")
 	_pick_row(body, "My place so far", PLACES, season, "place")
 	if _first == null:
 		_first = find_child("pick_id", true, false)
@@ -332,6 +332,6 @@ func _see() -> void:
 
 func drive_round() -> void:
 	DebugCareer.fill(season.id, int(season.round) - 1, int(season.place))
-	if Game.car_key_of(Game.garage_selection) != String(RaceSeries.of(season.id).car):
-		use_car(RaceSeries.of(season.id).preset)
-	Game.start_race(RaceSeries.circuit(season.id), RaceSeries.setup(season.id))
+	if not RaceSeries.car_fits(season.id):
+		use_car(RaceSeries.preset(season.id))
+	RaceSeries.start(season.id)
