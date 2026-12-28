@@ -1066,3 +1066,13 @@ Owner's order: a championship progression with rally, drifting, hill climb and c
 5. **The career replaces "Race series" in the main menu.** Free races, stages and drifting are unchanged. The season for road cars now has easy rivals (it was medium), as it is a first tier.
 6. After a race "Back to the career" now opens the season. Before, the main menu opened on top of it.
 Tiers and the top three are game rules, not a real championship's.
+
+## ADR-081 Debug menu (2026-12-28)
+The owner asked for a way to check things without playing up to them.
+1. **Where:** main menu and pause menu, by pad, keyboard or mouse. On by default while the game is an alpha; Settings > Gameplay turns it off.
+2. **What:** any track, mode, car, weather and time; every flag, penalty, breakdown and pit stop; skip laps (the computer drives); finish in a chosen place; any round or final place of a championship.
+3. **Real code, not pictures of it:** penalties go through the stewards' own counting, a season is filled in with `RaceSeries.add_result`, laps are skipped by running the race. Only the flags are shown without a cause; "Car ahead breaks down" gives the real yellow.
+4. **Nothing real is lost:** a changed drive is not saved in the records, a debug car is not saved, and championship progress is copied first and can be put back.
+5. **To add a check:** a button in `debug_menu.gd` and what it does in `DebugTools` or `DebugCareer`. Self-test part `debug`.
+
+**Found with it:** the road MX-5's file has no outside length and width. Races with that car failed, and it drove through walls. It now takes the Cup car's (KL-096).

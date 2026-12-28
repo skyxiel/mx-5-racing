@@ -59,7 +59,7 @@ public sealed partial class RaceField
     public const double FirstM = 8.1, GapM = 8.0;                // as painted by start_line.gd
     public RaceLine Line { get; }
     public List<RaceEntry> Entries { get; } = [];
-    public int LapCount { get; }
+    public int LapCount { get; private set; }
     public Phase State { get; private set; } = Phase.Lights;
     /// <summary>Race time [s]; negative before the first start, and standing still from a red flag to the next start.</summary>
     public double TimeS { get; private set; }

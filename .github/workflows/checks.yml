@@ -110,10 +110,10 @@ jobs:
           timeout 900 "$GODOT" --headless --path . -- --selftest --part=uk 2>&1 | tee "$RUNNER_TEMP/uk.log"
           if grep "SCRIPT ERROR" "$RUNNER_TEMP/uk.log"; then echo "::error::Script errors found"; exit 1; fi
           grep -q "SELFTEST PASSED" "$RUNNER_TEMP/uk.log"
-      - name: Race and drift
+      - name: Race, drift and debug menu
         shell: bash
         run: |
-          for part in race drift; do
+          for part in race drift debug; do
             timeout 600 "$GODOT" --headless --path . -- --selftest --part=$part 2>&1 | tee "$RUNNER_TEMP/$part.log"
             if grep "SCRIPT ERROR" "$RUNNER_TEMP/$part.log"; then echo "::error::Script errors found"; exit 1; fi
             grep -q "SELFTEST PASSED" "$RUNNER_TEMP/$part.log"

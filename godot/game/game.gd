@@ -545,7 +545,7 @@ func flow_check(ok: bool, what: String) -> void:
 
 ## Headless flow checks, then the drive scene's self-test through the loading screen.
 func run_flow_selftest() -> void:
-	if DriveSelftest.part() == "race":
+	if DriveSelftest.part() in ["race", "debug"]:
 		start_race("uk_knockhill", DriveSelftestRace.SETUP)
 		return
 	if DriveSelftest.part() == "drift":

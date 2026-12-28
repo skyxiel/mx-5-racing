@@ -37,6 +37,7 @@ func build() -> void:
 	if Game.mode != "race":
 		Ui.menu_button(col, "Mods and garage", func() -> void: Game.push_screen(ModsScreen.new("drive")))
 	Ui.menu_button(col, "Settings", func() -> void: Game.push_screen(SettingsScreen.new()))
+	DebugMenu.add_button(col)
 	Ui.gap(col, 6)
 	Ui.menu_button(col, "Reload the map", Game.restart_session)
 	Ui.menu_button(col, "Main menu", Game.goto_main_menu)

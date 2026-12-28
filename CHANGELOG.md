@@ -6,11 +6,13 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 
 ### New
 - **Career:** rally, drifting, hill climb and circuit racing, each from Club to National to British level. Circuit racing can be driven now: finish a season in the top three to open the next championship. It replaces "Race series" in the main menu, and seasons you already started carry on
+- **Debug menu** in the main and pause menus: jump to any track, car, weather, flag, penalty, pit stop, last lap or championship round. Your records and progress stay safe. Settings > Gameplay turns it off
 
 ### Changed
 - Rivals in the Club road car trophy are easier
 
 ### Fixed
+- Races with a road MX-5 work, and road MX-5s no longer drive through walls
 - The button after a season race takes you to the season instead of the main menu
 
 ## 0.2.0-alpha (2026-12-28): a launcher, races, British circuits and full controller support
