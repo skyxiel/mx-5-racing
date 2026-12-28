@@ -1,4 +1,4 @@
-"""Midnight Docks: our own drift circuit, a loop through a container dockyard late at night (ADR-097).
+"""Midnight Docks: our own drift circuit, a loop through a container dockyard late at night (ADR-100).
 
 Usage:  python tools/track/build_drift_docks.py
 

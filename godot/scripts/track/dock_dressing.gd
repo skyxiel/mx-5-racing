@@ -1,6 +1,6 @@
 class_name DockDressing
 extends CircuitDressing
-## The container dockyard of the night drift map (ADR-097): barriers with reflectors, stacks of containers, lamp masts, quay
+## The container dockyard of the night drift map (ADR-100): barriers with reflectors, stacks of containers, lamp masts, quay
 ## cranes, a moored ship, the lights of a town across the water, and striped boxes at the clipping points. Where things
 ## stand comes from tools/track/build_drift_docks.py; how they look is made up.
 ## Cheap on purpose: repeated things are MultiMeshes, what glows is a colour and not a light, nothing throws a shadow.
@@ -21,6 +21,9 @@ var masts := 0
 ## Same arguments as for a circuit, so the drive scene treats both alike.
 func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, buildings: Node3D = null, scene: Dictionary = {}) -> void:
 	_track = track
+	if ground != null and ground.TerrainMaterial != null:          # the fields behind the yard: not a bright green in the dark
+		for k: String in ["grass_a", "grass_b", "grass_dry", "mown", "crop", "soil", "hedge_col"]:
+			ground.TerrainMaterial.set_shader_parameter(k, Color(0.15, 0.18, 0.17))
 	_every = int(track.meta.get("barrier_every", 2))
 	_curv = curvature(track)
 	var look: Material = ground.TerrainMaterial if ground != null else null

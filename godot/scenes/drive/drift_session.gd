@@ -1,6 +1,6 @@
 class_name DriftSession
 extends Node3D
-## Drift mode (ADR-064): a run against the clock for points, on Vale's round pad, the night docks (ADR-097) or a British circuit. The clock starts with
+## Drift mode (ADR-064): a run against the clock for points, on Vale's round pad, the night docks (ADR-100) or a British circuit. The clock starts with
 ## the first drift. Scoring is sim/Drift/DriftScore through DriftJudge.
 
 const JudgeScript := preload("res://godot/scripts/drift/DriftJudge.cs")

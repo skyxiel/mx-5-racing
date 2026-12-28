@@ -2,6 +2,11 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version
+
+### New
+- **Midnight Docks**, a drift circuit late at night: 1.2 km through a container dockyard, lit by your headlights and a few lamps. Drift close to the striped boxes inside the bends for half as many points again
+
 ## 0.2.1-alpha (not published yet): a career, real rally stages and hill climbs, events and a new look
 
 ### New

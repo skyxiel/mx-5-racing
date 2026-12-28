@@ -32,7 +32,7 @@ const DEEP_SKY := 0.42
 var drive: DriveScene
 var hour := 13.0
 var passing := 0.0                  ## [hours per second]
-var deep := false                   ## late and dark whatever the clock says: the lamps and headlights do the work (ADR-097)
+var deep := false                   ## late and dark whatever the clock says: the lamps and headlights do the work (ADR-100)
 var still_day := false              ## the untouched daytime picture
 var dark := 0.0                     ## 0 day .. 1 night: lamps, windows, stars
 var _due := 0.0

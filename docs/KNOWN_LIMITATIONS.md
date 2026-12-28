@@ -474,3 +474,9 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Autotest reference times are for a scripted driver, one per kind of car, and do not follow parts from the garage. In the wet they are scaled by an ASSUMED factor.
 - The drag strip has no rubber, no burnout and no handicap start.
 - Godot reports a few leaked objects when it closes after an event self-test. Cause not found; no effect seen in play.
+
+### KL-110 Midnight Docks (ADR-100): OPEN
+- Not driven by a person yet: how dark it is, the width and the places of the clipping points were judged from pictures and a scripted driver.
+- Frame rate not measured on a real graphics card.
+- The lamps throw no shadows, so their light also falls behind containers.
+- Nothing but the barriers, sheds and the start gantry is solid; the barriers keep every car away from the rest.
