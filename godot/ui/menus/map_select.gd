@@ -27,6 +27,15 @@ func build() -> void:
 			b.set_pressed_no_signal(tab == t[0])
 			if tab == t[0]:
 				_tab_button = b
+	if _mode == "rally":
+		var stages := Ui.hbox(col, 12)
+		stages.alignment = BoxContainer.ALIGNMENT_BEGIN
+		for k in Courses.STAGES.size():
+			var b := Ui.button(stages, String(Courses.STAGES[k].title), func() -> void:
+				Courses.stage = k
+				on_return(), 300)
+			b.toggle_mode = true
+			b.set_pressed_no_signal(k == Courses.stage)
 	if _mode != "rally" and tab == "uk":
 		_circuits(col)
 		_conditions(col)
@@ -106,8 +115,8 @@ func _course_card(row: Node) -> void:
 	var t := TrackGeometry.load_files(c.csv, c.json)
 	var rally := _mode == "rally"
 	var text := "A 5.3 km circuit on tarmac inside Vale. Drive through the yellow start box and across the line." if not rally else \
-		"One run over the scrubland trails: dirt all the way, tight hairpins and %d m between the lowest and highest point. Standing start, two splits." % roundi(float(t.meta.get("height_range_m", 0.0)))
-	_card(row, LINES.vale, c.csv, "Rally stage" if rally else "Custom circuit", text, "Start the stage" if rally else "Start time trial", "vale", 620)
+		"%s %d m between the lowest and highest point. Standing start, two splits." % [["One run over the scrubland trails: dirt all the way, with tight hairpins.", "The same trails driven the other way: every corner is new.", "Short and quick: dirt through the trees, no hairpins.", "Tarmac over the hill: fast bends, for a car on road or track tyres."][Courses.stage], roundi(float(t.meta.get("height_range_m", 0.0)))]
+	_card(row, LINES.vale, c.csv, String(c.title) if rally else "Custom circuit", text, "Start the stage" if rally else "Start time trial", "vale", 620)
 	var side := Ui.vbox(row, 14)
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var facts := Ui.hbox(side, 36)
@@ -123,10 +132,14 @@ func _course_card(row: Node) -> void:
 				"Red and white tape closes the trails that are not part of the stage."]:
 			Ui.para(side, line, 18, Ui.TEXT)
 		Ui.section(side, "Car")
-		Ui.para(side, "Any car can run it, but the rally car is built for it: gravel tyres, long suspension and a handbrake for the hairpins. The turbo one is faster and harder to hold.", 18, Ui.TEXT)
+		Ui.para(side, "Any car can run it, but the rally cars are built for it: gravel tyres, long suspension and a handbrake. The clubman is the gentle one, the turbo the hardest to hold. The tarmac car belongs on Beacon Hill.", 18, Ui.TEXT)
 		if Game.garage_ok:
-			var cars := Ui.hbox(side, 14)
-			for c2: Array in [["rally_car", "Use the rally car"], ["rally_car_turbo", "Use the turbo rally car"]]:
+			var cars := GridContainer.new()
+			cars.columns = 2
+			cars.add_theme_constant_override("h_separation", 14)
+			cars.add_theme_constant_override("v_separation", 10)
+			side.add_child(cars)
+			for c2: Array in [["rally_road", "Use the clubman rally car"], ["rally_car", "Use the rally car"], ["rally_car_turbo", "Use the turbo rally car"], ["rally_tarmac", "Use the tarmac rally car"]]:
 				var b := Ui.button(cars, c2[1], func() -> void: _take(c2[0]), 280)
 				b.disabled = Game.garage.SetupId(Game.garage.Preset(c2[0])) == String(Game.garage_info.get("setup_id", ""))
 

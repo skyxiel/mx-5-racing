@@ -10,10 +10,12 @@ func _init(r: Dictionary) -> void:
 
 
 func build() -> void:
-	var col := Ui.screen(self, 1200)
+	var col := Ui.screen(self, 1400)
 	var place := int(result.place)
 	Ui.title(col, "You finished %s of %d" % [ordinal(place), int(result.cars)], "%s, %d laps" % [String(UkCircuits.card(String(result.circuit)).get("title", "")), int(result.laps)])
-	var list := Ui.scroll(col, 560)
+	var body := Ui.hbox(col, 40)
+	var list := Ui.scroll(body, 560)
+	list.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var g := GridContainer.new()
 	g.columns = 5
 	g.add_theme_constant_override("h_separation", 34)
@@ -34,6 +36,12 @@ func build() -> void:
 		Ui.label(g, String(r.car), 20, Ui.DIM if not r.player else c).custom_minimum_size.x = 260
 		Ui.label(g, RacePanel.gap_text(r, k) if float(r.finish) >= 0.0 else "still racing", 20, c)
 		Ui.label(g, Ui.time(float(r.best)) if float(r.best) > 0.0 else "-", 20, Ui.BEST if is_equal_approx(float(r.best), fastest) else c)
+	if String(result.get("series", "")) != "":
+		var side := Ui.vbox(body, 6)
+		Ui.section(side, "%s: points" % String(RaceSeries.of(result.series).title))
+		SeriesScreen.table(side, result.series)
+		if not bool(result.get("counted", true)):
+			Ui.para(side, "This round was already scored, so this race adds no points.", 16)
 	Ui.spring(col)
 	var foot := Ui.hbox(col, 16)
 	foot.alignment = BoxContainer.ALIGNMENT_BEGIN
@@ -41,9 +49,18 @@ func build() -> void:
 
 
 func _buttons(foot: Node) -> void:
-	_first = Ui.primary(Ui.button(foot, "Race again", Game.restart_session, 220))
+	if String(result.get("series", "")) != "":
+		_first = Ui.primary(Ui.button(foot, "Back to the series", _to_series, 260))
+	else:
+		_first = Ui.primary(Ui.button(foot, "Race again", Game.restart_session, 220))
 	Ui.button(foot, "Keep driving", Game.close_pause, 200)
 	Ui.button(foot, "Main menu", Game.goto_main_menu, 200)
+
+
+func _to_series() -> void:
+	Game.goto_main_menu()
+	SeriesScreen.chosen = String(result.series)
+	Game.push_screen(SeriesScreen.new())
 
 
 static func ordinal(n: int) -> String:

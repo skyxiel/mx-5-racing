@@ -28,6 +28,8 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Tyre temperature and pressure:** each tyre has its own working range, shown while driving. Pressures are set in the garage
 - **13 British circuits** with their real layouts, hills, woods, buildings, stands, bridges and gravel traps from open map data. Gravel slows the car
 - **Races against up to 19 computer drivers** on all 13 circuits: standing start with lights, four levels, live order and gaps, and a result table. They drive the same cars with the same physics as you
+- **Four race series** with 5 to 7 rounds, the same rivals all season and a points table: two for Caterhams, one for MX-5 race cars, one for road cars
+- **Three more rally stages** (the first one backwards, a woodland sprint, tarmac over Beacon Hill) and two more rally cars (clubman, tarmac)
 - **Pit lanes on all 13 circuits:** stop in a box to refuel or change parts and setup, with a speed limiter
 - **Fuel** burns as you drive and makes the car lighter. The rate is a setting, and can be off
 - **Race day at the circuits:** spectators, more stands, flags, boards, a full paddock, a start gantry with lights, and a numbered grid

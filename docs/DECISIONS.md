@@ -954,3 +954,11 @@ Owner's order: "start making racing ai and everything to do with that".
 6. **Car against car** is a flat rectangle contact with an impulse (`CarContact`): restitution 0.15 and friction 0.35, ASSUMED. No damage.
 7. **Race:** five lights, standing start on the painted 20-place grid, the flag falls when the first car is done and the others finish on their next crossing. A car stuck for five seconds is put back on the road when nobody is near.
 8. Results are kept in `user://race_results.json`. A race lap is also saved to the lap records, like any other lap.
+
+## ADR-063 Race series, more rally stages and cars (2026-12-28)
+Owner's order: "making other british racing series and adding more to the rally areas so more range of cars and tracks for that".
+1. **Four series** in `config/race/series.json`: an MX-5 cup on the seven SuperCup venues of 2026, a Caterham newcomers' series on the five Academy venues, a Caterham 420 series and a road car trophy (both made-up calendars). Our own names: no series, team or driver is copied, and each says on screen where its calendar comes from.
+2. **Points** are Caterham Academy's published table for all four, with 1 for the fastest lap. No dropped rounds.
+3. **Grid:** middle for the player in round one, then by points. There is no qualifying. Progress is in `user://series.json`; a round counts once.
+4. **Three more stages** on roads that are already there: the first stage backwards (3.2 km), a 1.4 km sprint and a 2.3 km tarmac stage over Beacon Hill. Stage 1 and its saved times are unchanged.
+5. **Two more rally cars** from existing parts: a clubman road car and a tarmac car.

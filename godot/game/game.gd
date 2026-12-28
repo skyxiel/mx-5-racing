@@ -591,7 +591,7 @@ func run_flow_selftest() -> void:
 			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
-	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), MapSelect.new("rally"), SettingsScreen.new(), ModsScreen.new("menu"),
+	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), MapSelect.new("rally"), RaceSetup.new(), SeriesScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
 			ResultsScreen.new("user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
 		await get_tree().process_frame
@@ -810,6 +810,14 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 	push_screen(RaceResults.new({"place": 4, "cars": 12, "circuit": "uk_knockhill", "laps": 5, "rows": demo_rows}))
 	await shot.call("01c_race_results_demo")
 	pop_screen()
+	push_screen(SeriesScreen.new())
+	await shot.call("01d_series")
+	pop_screen()
+	Courses.stage = 2
+	push_screen(MapSelect.new("rally"))
+	await shot.call("01e_stages")
+	pop_screen()
+	Courses.stage = 0
 	push_screen(MapSelect.new("drive"))
 	await shot.call("02_map_select")
 	pop_screen()

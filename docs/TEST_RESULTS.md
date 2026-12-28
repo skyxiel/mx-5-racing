@@ -2,6 +2,11 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: race series, rally stages and cars (ADR-063)
+- Self-test parts race 25 and rally 43: no failures. New: series points, table, grid and season end; the autopilot finishes each new stage in a car meant for it without touching a tree. Garage and preset tests: 304 pass.
+- Pictures looked at: series screen, stage screen, race menu, main menu.
+- **Not tested:** a season driven by a person; the stages by eye while driving.
+
 ## 2026-12-28: racing against the computer (ADR-062)
 - `dotnet test` in parts, with six new race tests: all pass except the known T-NUM-9 (KL-020) and T-NUM-11 (KL-022). New: a lone driver laps four circuits without leaving the road and within 12 % of its plan; a race is repeatable to the bit; contact keeps momentum.
 - Self-test parts drive 153, rally 25 and the new race part 14: no failures. The race part runs a two-lap, six-car race at Knockhill through the real game.

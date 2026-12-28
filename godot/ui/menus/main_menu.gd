@@ -17,6 +17,7 @@ func build() -> void:
 	_first.add_theme_font_size_override("font_size", Ui.SIZE_HEADING)
 	Ui.menu_button(col, "Time trial", func() -> void: Game.push_screen(MapSelect.new("time_trial")))
 	Ui.menu_button(col, "Race", func() -> void: Game.push_screen(RaceSetup.new()))
+	Ui.menu_button(col, "Race series", func() -> void: Game.push_screen(SeriesScreen.new()))
 	Ui.menu_button(col, "Rally stage", func() -> void: Game.push_screen(MapSelect.new("rally")))
 	Ui.menu_button(col, "Mods and garage", func() -> void: Game.open_garage("menu"))
 	Ui.gap(col, Ui.SPACE_M)
@@ -57,7 +58,7 @@ func _info_panel() -> void:
 		Ui.stat(row, "Changes from standard", str(changes))
 		var estimates := int((Game.garage.Status(Game.garage_selection) as Dictionary).get("estimates", 0))
 		Ui.stat(row, "Estimated values", str(estimates), Ui.WARN if estimates > 0 else Ui.TEXT)
-	for course: Dictionary in [Courses.TIME_TRIAL, Courses.RALLY]:
+	for course: Dictionary in [Courses.TIME_TRIAL, Courses.for_mode("rally")]:
 		var best := TimeTrial.best_lap(course.id, TimeTrial.DEFAULT_PATH, Game.car_key_of(Game.garage_selection))
 		if best.is_empty():
 			continue

@@ -1,0 +1,19 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "rally_tarmac",
+  "name": "Tarmac rally car",
+  "base": "cup_2026",
+  "components": {
+    "differential": "differential.plate_lsd_2way",
+    "tyre": "tyres.r_compound",
+    "handbrake": "brakes.hydraulic_handbrake",
+    "roof": "chassis.rally_hardtop",
+    "sump_guard": "chassis.rally_sump_guard",
+    "light_pod": "chassis.rally_light_pod",
+    "mud_flaps": "chassis.rally_mud_flaps"
+  },
+  "setup": {},
+  "notes": "The race car's suspension on road-legal track tyres, with a two-way differential, roof, lamps and handbrake. For the tarmac stage; too low and stiff for the trails.",
+  "class": "open"
+}

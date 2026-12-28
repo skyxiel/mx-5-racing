@@ -47,8 +47,25 @@ func _selftest_rally(s2: Node, w: Node3D) -> void:
 		var err := String(Game.garage.ApplyTo(s2, Game.garage.Preset(id)))
 		_check(err == "", "rally car: %s goes on the car %s" % [id, err])
 		_rally_run(s2, w, t, id)
+	for k in range(1, Courses.STAGES.size()):
+		_other_stage(s2, w, Courses.STAGES[k])
 	# The bowl and time-trial checks that follow in a full run are for the standard car.
 	_check(String(Game.garage.ApplyTo(s2, Game.garage.DefaultSelection("cup_2026", "cup"))) == "", "rally: the standard car is back for the next checks")
+
+
+## A further stage: on its own surface, clear of its signs, and a rally car gets round it.
+func _other_stage(s2: Node, w: Node3D, course: Dictionary) -> void:
+	var t := TrackGeometry.load_files(course.csv, course.json)
+	var tarmac := String(t.meta.surface) == "asphalt"
+	var off := 0
+	for i in t.size():
+		if (s2.FieldSurfaceAt(t.points[i]) == 4) == tarmac:
+			off += 1
+	_check(t.is_valid() and off * 2 < 60, "rally: %s loads, %.0f m, %d m beside its road" % [course.title, t.finish_s, off * 2])
+	var id := "rally_tarmac" if tarmac else "rally_road"
+	var err := String(Game.garage.ApplyTo(s2, Game.garage.Preset(id)))
+	_check(err == "", "rally car: %s goes on the car %s" % [id, err])
+	_rally_run(s2, w, t, "%s, %s" % [id, course.title], course)
 
 
 func _at(t: TrackGeometry, s: float, side := 0.0) -> Vector3:
@@ -95,16 +112,16 @@ func _rally_timer_rules(t: TrackGeometry) -> void:
 
 
 ## A full run on the sim with the trees in place, with the same session code as the game: times, splits, reference run.
-func _rally_run(s2: Node, w: Node3D, t: TrackGeometry, car := "race car") -> void:
+func _rally_run(s2: Node, w: Node3D, t: TrackGeometry, car := "race car", course: Dictionary = Courses.RALLY) -> void:
 	const LOG := "user://rally_selftest.json"
 	SaveStore.remove(LOG)
 	var lt := StageTimer.new(t)
-	var trial := TimeTrial.new(lt, Courses.RALLY.id, LOG)
+	var trial := TimeTrial.new(lt, course.id, LOG)
 	var keep := [drive.tt, drive.timer, drive.track, drive.current, drive.course]
 	drive.tt = trial
 	drive.timer = lt
 	drive.track = t
-	drive.course = Courses.RALLY
+	drive.course = course
 	drive.laps._load_reference()
 	s2.Obstacles = w.Obstacles
 	var st := VehicleState.new()
@@ -153,7 +170,7 @@ func _rally_run(s2: Node, w: Node3D, t: TrackGeometry, car := "race car") -> voi
 	print("INFO  rally autopilot, " + car + ": s %.0f of %.0f m, %.1f s, top %.1f m/s, up to %.1f m past the edge" % [lt.s, t.finish_s, ticks / 240.0, top, wide])
 	_check(lt.state == StageTimer.State.FINISHED and lt.last_lap_valid, "rally: autopilot finishes the stage in the %s, run counts (%.1f s, average %.0f km/h)" % [car, lt.last_lap_time, 3.6 * t.finish_s / maxf(lt.last_lap_time, 1.0)])
 	_check(s2.ObstacleContactTicks == 0, "rally: no tree or hedge touched on the way (%d contact ticks)" % s2.ObstacleContactTicks)
-	var runs: Array = TimeTrial.laps(Courses.RALLY.id, LOG)
+	var runs: Array = TimeTrial.laps(course.id, LOG)
 	var sum := 0.0
 	if runs.size() == 1:
 		for x: float in runs[0].sector_times_s:

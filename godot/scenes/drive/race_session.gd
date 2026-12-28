@@ -6,7 +6,8 @@ extends Node
 const RaceGridScript := preload("res://godot/scripts/race/RaceGrid.cs")
 const RESULTS := "user://race_results.json"
 const KEEP := 200                     ## results kept
-const CAR_SETS := {"cup": ["cup_spec"], "road": ["road_stock", "road_fast", "road_track_day"], "seven": ["seven_stock", "seven_track", "seven_cup"]}
+const CAR_SETS := {"cup": ["cup_spec"], "road": ["road_stock", "road_fast", "road_track_day"], "seven": ["seven_stock", "seven_track", "seven_cup"],
+	"seven_road": ["seven_stock"], "seven_cup": ["seven_cup"]}
 const PAINTS := ["#b3202a", "#1f4fa3", "#e2b714", "#2c7a46", "#e6e7e8", "#d9691e", "#5b2c83", "#1c1d20", "#3fa7c4", "#8b9096", "#7a1f35", "#c9d64a"]
 
 var drive: DriveScene
@@ -54,7 +55,7 @@ func build() -> bool:
 	if not grid.Prepare(drive._circuit.csv, int(_setup.laps), seed_):
 		return false
 	var count := clampi(int(_setup.rivals), 1, 19) + 1
-	var at: int = {"front": 0, "middle": count / 2}.get(String(_setup.start), count - 1)
+	var at: int = int(_setup.start) if not (_setup.start is String) else {"front": 0, "middle": count / 2}.get(String(_setup.start), count - 1)
 	var names: Array = Array(RaceGridScript.Names())
 	var order: Array = _setup.get("grid", [])        # a series gives [name, talent] per rival, quickest first
 	if order.is_empty():
@@ -211,6 +212,8 @@ func _finish() -> void:
 	var points_row := rows.map(func(r: Dictionary) -> Dictionary: return {"name": r.name, "car": r.car, "player": r.player, "laps": r.laps, "best": r.best, "finish": r.finish, "gap": r.gap, "laps_down": r.laps_down})
 	var result := {"date": Time.get_datetime_string_from_system(), "circuit": drive.circuit, "laps": grid.Laps, "level": String(_setup.level),
 		"place": place, "cars": rows.size(), "touches": grid.PlayerContacts, "setup": Game.setup_name(), "rows": points_row, "series": String(_setup.get("series", ""))}
+	if result.series != "" and grid.Player >= 0:
+		result["counted"] = RaceSeries.add_result(result.series, int(_setup.round), rows)
 	if grid.Player >= 0:
 		save_result(result)
 	Game.open_results(result)

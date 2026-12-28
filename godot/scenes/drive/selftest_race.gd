@@ -66,3 +66,35 @@ func _selftest_race() -> void:
 	drive.add_child(scr)
 	_check(scr.find_children("*", "Button", true, false).size() >= 3, "race: the result screen builds")
 	scr.queue_free()
+	_series_rules()
+
+
+## Points, table and grid of a season, on a file of its own.
+func _series_rules() -> void:
+	RaceSeries.path = "user://series_selftest.json"
+	SaveStore.remove(RaceSeries.path)
+	for s: Dictionary in RaceSeries.all():
+		_check((s.rounds as Array).all(func(c: String) -> bool: return UkCircuits.has(c)) and Game.car_key_of(Game.garage.Preset(s.preset)) == s.car
+			and RaceSession.CAR_SETS.has(s.cars), "series: %s, %d rounds on circuits we have, with a car for it" % [s.title, (s.rounds as Array).size()])
+	var s: Dictionary = RaceSeries.all()[0]
+	var id := String(s.id)
+	var first := RaceSeries.setup(id)
+	_check((first.grid as Array).size() == int(s.rivals) and int(first.start) == int(s.rivals) / 2, "series: the first grid has everyone, the player in the middle")
+	var rows := [{"name": "You", "player": true, "best": 60.0}]
+	for r: Array in RaceSeries.rivals(s):
+		rows.append({"name": r[0], "player": false, "best": 61.0})
+	_check(RaceSeries.add_result(id, 0, rows) and not RaceSeries.add_result(id, 0, rows), "series: a round counts once")
+	var table := RaceSeries.standings(id)
+	_check(table[0].name == "You" and int(table[0].points) == 26 and int(table[1].points) == 23, "series: 25 for the win and 1 for the fastest lap (%d, %d)" % [table[0].points, table[1].points])
+	_check(int(RaceSeries.setup(id).start) == 0 and RaceSeries.circuit(id) == String(s.rounds[1]), "series: the leader starts the next round first")
+	for k in range(1, (s.rounds as Array).size()):
+		RaceSeries.add_result(id, k, rows)
+	_check(RaceSeries.done(id), "series: over after the last round")
+	RaceSeries.reset(id)
+	_check(int(RaceSeries.progress(id).round) == 0, "series: a new season starts from nothing")
+	var scr := SeriesScreen.new()
+	drive.add_child(scr)
+	_check(scr.find_children("*", "Button", true, false).size() >= 7, "series: the screen builds")
+	scr.queue_free()
+	SaveStore.remove(RaceSeries.path)
+	RaceSeries.path = RaceSeries.PATH
