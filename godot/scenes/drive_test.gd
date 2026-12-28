@@ -100,6 +100,7 @@ var circuit_buildings: Node3D = null  ## CircuitBuildings of a British circuit
 var vale: Node3D = null               ## ValeWorld when circuit == "vale"
 var tt: TimeTrial = null              ## timed runs on the Vale course or a British circuit
 var course: Dictionary = Courses.TIME_TRIAL   ## the timed course (its id names the saved times)
+var drift: DriftSession = null        ## points for sliding, in mode "drift"
 var race: RaceSession = null          ## a race against other cars, in mode "race"
 var rally: RallySession = null        ## the rally stage, in mode "rally"
 var roads: ValeRoads = null           ## Vale road centre lines (minimap, teleports, reset)
@@ -147,13 +148,15 @@ func _setup() -> void:
 			_mode = "time_trial"
 		elif a == "--rally":
 			_mode = "rally"
+		elif a == "--drift":
+			_mode = "drift"
 		elif a == "--race":
 			_mode = "race"
 	var sketch := UkCircuits.has(circuit)
-	if (_selftest and _mode != "race") or not (CIRCUITS.has(circuit) or sketch):
+	if (_selftest and _mode not in ["race", "drift"]) or not (CIRCUITS.has(circuit) or sketch):
 		circuit = "mini"
 	if circuit != "vale":
-		_mode = ("race" if _mode == "race" and use_sim_physics else "time_trial") if sketch and (not _selftest or _mode == "race") else "drive"   # laps of a British circuit are always timed
+		_mode = (_mode if _mode in ["race", "drift"] and use_sim_physics else "time_trial") if sketch and (not _selftest or _mode in ["race", "drift"]) else "drive"   # laps of a British circuit are always timed
 	_circuit = CIRCUITS[circuit] if CIRCUITS.has(circuit) else UkCircuits.circuit(circuit)
 	if circuit == "vale":
 		course = Courses.for_mode(_mode)
@@ -197,6 +200,9 @@ func _setup() -> void:
 		garage._apply_garage_at_load()
 	timer = LapTimer.new(track) if track.closed else StageTimer.new(track)
 	timer.pit = pit.lane
+	if _mode == "drift" and sim != null:
+		drift = DriftSession.new(self)
+		add_child(drift)
 	if vale != null and _mode == "rally":
 		rally = RallySession.new(self)
 		add_child(rally)
@@ -298,6 +304,8 @@ func _physics_process(delta: float) -> void:
 		laps._record_trace()
 	timer.write_into(current)
 	pit.step(delta)
+	if drift != null:
+		drift.step(delta)
 	if vale != null:
 		vale.UpdateTriggers(current.position)
 		garage._garage_stop_check(delta)
@@ -374,6 +382,8 @@ func _process(delta: float) -> void:
 		hud.apply_state(display_state)
 		if race != null:
 			race.draw(alpha, delta)
+		if drift != null:
+			drift.draw()
 		hud.apply_controls(_controls)
 		hud.apply_tyres(sim.TyreRows())
 		hud.set_fuel(pit.fuel_text())

@@ -2,6 +2,12 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: drift mode (ADR-064)
+- Eight new physics tests: the drift car holds 20, 30 and 40 degrees; more steering lock holds more angle; points, multiplier, banking and losing. All pass. One of them found that points could start again while still against a wall; fixed.
+- New self-test part drift, 9 checks, no failures: a scripted driver goes round the pad in one long drift through the real mode, and the run is saved.
+- Pictures looked at: a drift on the pad, the menu.
+- **Not tested:** drifting by a person; the circuits in this mode.
+
 ## 2026-12-28: race series, rally stages and cars (ADR-063)
 - Self-test parts race 25 and rally 43: no failures. New: series points, table, grid and season end; the autopilot finishes each new stage in a car meant for it without touching a tree. Garage and preset tests: 304 pass.
 - Pictures looked at: series screen, stage screen, race menu, main menu.

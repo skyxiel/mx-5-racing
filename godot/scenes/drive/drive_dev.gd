@@ -35,6 +35,8 @@ func apply_args() -> void:
 			_tour.call_deferred(a.trim_prefix("--tour="))
 		elif a.begins_with("--race-shots=") and drive.race != null:
 			_race_shots.call_deferred(a.trim_prefix("--race-shots="))
+		elif a.begins_with("--drift-shot=") and drive.drift != null:
+			_drift_shot.call_deferred(a.trim_prefix("--drift-shot="))
 		elif a == "--ffb-panel":
 			drive.ffb_panel.toggle.call_deferred()
 		elif a.begins_with("--shot="):
@@ -108,6 +110,20 @@ func _race_shots(list: String) -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/race_%s_%s.png" % [a[0], drive.circuit, a[k]])
 	print("race shots saved")
+	get_tree().quit()
+
+
+## Dev: `-- --circuit=vale --drift --car=drift_starter --drift-shot=FILE`: the self-test's scripted slide, a picture in the middle of it.
+func _drift_shot(path: String) -> void:
+	drive.set_physics_process(false)
+	var driver := DriftSelftest.new(drive)
+	driver.slide(28.0, 14.0)
+	driver.free()
+	for f in 5:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(path)
+	print("screenshot saved: " + path)
 	get_tree().quit()
 
 

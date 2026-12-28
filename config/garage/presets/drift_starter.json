@@ -14,6 +14,6 @@
     "handbrake": "brakes.hydraulic_handbrake"
   },
   "setup": {},
-  "notes": "Turbo, two-way differential, big steering angle, a handbrake and less grip at the rear than the front. A first draft: nobody has checked yet that it holds a long drift.",
+  "notes": "Turbo, two-way differential, big steering angle, a handbrake and less grip at the rear than the front. A scripted driver holds 20 to 40 degrees with it for as long as it likes; no person has tried it yet.",
   "class": "open"
 }

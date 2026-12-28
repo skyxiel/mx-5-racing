@@ -962,3 +962,11 @@ Owner's order: "making other british racing series and adding more to the rally 
 3. **Grid:** middle for the player in round one, then by points. There is no qualifying. Progress is in `user://series.json`; a round counts once.
 4. **Three more stages** on roads that are already there: the first stage backwards (3.2 km), a 1.4 km sprint and a 2.3 km tarmac stage over Beacon Hill. Stage 1 and its saved times are unchanged.
 5. **Two more rally cars** from existing parts: a clubman road car and a tarmac car.
+
+## ADR-064 Drift mode (2026-12-28)
+Owner's order: "start building a drift mode".
+1. **No change to the physics.** A scripted driver was used first to ask whether the car can hold a drift at all: the turbo drift car holds 20, 30 and 40 degrees for as long as asked; a standard road car holds about 20 to 26 degrees and loses it at 40, because it has 31 degrees of lock instead of 65. That is what theory predicts; there is no measured drift to compare with.
+2. **Score** (`sim/Drift/DriftScore.cs`): angle x speed x time, a multiplier that grows with time and with each change of side, points safe after 1.2 s straight, lost by a spin, a touch or leaving the tarmac. All numbers are game rules, ASSUMED.
+3. **Where:** Vale's round pad (90 s, with cones to slide round) and every British circuit (150 s). The clock starts with the first drift.
+4. **Cars:** the turbo drift car and a new road drift car from existing parts.
+5. The ten best runs per place, weather and kind of car are in `user://drift_scores.json`.

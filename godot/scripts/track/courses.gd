@@ -44,7 +44,7 @@ static func title(id: String) -> String:
 
 ## Main heading of a game mode, for the loading and pause screens.
 static func mode_title(mode: String) -> String:
-	return {"time_trial": "Time trial", "rally": "Rally stage", "race": "Race"}.get(mode, "Free drive")
+	return {"time_trial": "Time trial", "rally": "Rally stage", "race": "Race", "drift": "Drift"}.get(mode, "Free drive")
 
 
 static func is_timed(mode: String) -> bool:

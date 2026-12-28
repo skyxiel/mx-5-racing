@@ -15,7 +15,7 @@ func build() -> void:
 	Ui.label(col, "%s  ·  %s" % [String(Game._map_card(Game.map_id).title), Courses.mode_title(Game.mode)], 18, Ui.DIM)
 	Ui.gap(col, 26)
 	_first = Ui.primary(Ui.menu_button(col, "Resume", Game.close_pause))
-	Ui.menu_button(col, {"time_trial": "Restart lap", "rally": "Restart stage", "race": "Restart the race"}.get(Game.mode, "Back to the start"), func() -> void:
+	Ui.menu_button(col, {"time_trial": "Restart lap", "rally": "Restart stage", "race": "Restart the race", "drift": "Start a new run"}.get(Game.mode, "Back to the start"), func() -> void:
 		if Game.mode == "race":
 			Game.restart_session()
 			return

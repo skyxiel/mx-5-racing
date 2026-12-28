@@ -163,7 +163,7 @@ func _ref_time_at(s: float) -> float:
 
 
 func _update_timing_hud() -> void:
-	if drive.tt == null or drive.race != null:
+	if drive.tt == null or drive.race != null or drive.drift != null:
 		drive.hud.set_timing(NAN, [], drive.timer.best_lap_time, "")
 		return
 	var lapping := drive.tt.armed and drive.timer.lap_number > 0 and _rec_on and (drive.rally == null or drive.rally.timer.running())

@@ -195,7 +195,7 @@ func on_menu_scene_ready() -> void:
 				for b in args:
 					if b.begins_with("--circuit="):
 						map = b.trim_prefix("--circuit=")
-				start_drive(map, "race" if "--race" in args else ("rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive")))
+				start_drive(map, "race" if "--race" in args else ("drift" if "--drift" in args else ("rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive"))))
 				return
 	push_screen(MainMenu.new())
 
@@ -242,7 +242,7 @@ func start_drive(map: String, drive_mode: String) -> void:
 	_speed_test = {}
 	race_setup = {}
 	map_id = map
-	mode = drive_mode if map == "vale" else (("race" if drive_mode == "race" else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
+	mode = drive_mode if map == "vale" else ((drive_mode if drive_mode in ["race", "drift"] else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
 	ffb.Paused = true
 	if drive != null and drive.has_method("set_paused"):
 		drive.set_paused(true)
@@ -541,6 +541,10 @@ func run_flow_selftest() -> void:
 	if DriveSelftest.part() == "race":
 		start_race("uk_knockhill", DriveSelftestRace.SETUP)
 		return
+	if DriveSelftest.part() == "drift":
+		set_garage_selection(garage.Preset("drift_starter"))
+		start_drive("vale", "drift")
+		return
 	if DriveSelftest.part() in ["vale", "rally"]:   # one part only: no menu checks
 		start_drive("mini", "drive")
 		return
@@ -591,7 +595,7 @@ func run_flow_selftest() -> void:
 			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
-	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), MapSelect.new("rally"), RaceSetup.new(), SeriesScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
+	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), MapSelect.new("rally"), RaceSetup.new(), SeriesScreen.new(), DriftSetup.new(), SettingsScreen.new(), ModsScreen.new("menu"),
 			ResultsScreen.new("user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
 		await get_tree().process_frame
@@ -812,6 +816,9 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 	pop_screen()
 	push_screen(SeriesScreen.new())
 	await shot.call("01d_series")
+	pop_screen()
+	push_screen(DriftSetup.new())
+	await shot.call("01f_drift")
 	pop_screen()
 	Courses.stage = 2
 	push_screen(MapSelect.new("rally"))

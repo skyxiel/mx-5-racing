@@ -30,6 +30,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Races against up to 19 computer drivers** on all 13 circuits: standing start with lights, four levels, live order and gaps, and a result table. They drive the same cars with the same physics as you
 - **Four race series** with 5 to 7 rounds, the same rivals all season and a points table: two for Caterhams, one for MX-5 race cars, one for road cars
 - **Three more rally stages** (the first one backwards, a woodland sprint, tarmac over Beacon Hill) and two more rally cars (clubman, tarmac)
+- **Drift mode** on Vale's round pad and all 13 circuits: points for angle, speed and long drifts, best runs saved, and a second drift car
 - **Pit lanes on all 13 circuits:** stop in a box to refuel or change parts and setup, with a speed limiter
 - **Fuel** burns as you drive and makes the car lighter. The rate is a setting, and can be off
 - **Race day at the circuits:** spectators, more stands, flags, boards, a full paddock, a start gantry with lights, and a numbered grid

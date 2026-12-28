@@ -16,6 +16,9 @@ func reset_to_grid() -> void:
 	if drive.race != null:
 		drive.race.start()
 		return
+	if drive.drift != null:
+		drive.drift.start()
+		return
 	if drive.vale != null:
 		_spawn_vale("carpark")
 		return
