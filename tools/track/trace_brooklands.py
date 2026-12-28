@@ -1,0 +1,94 @@
+"""Finds where Brooklands lay: fits the published shape of the Outer Circuit to the bankings that still stand.
+
+Usage:  python tools/track/trace_brooklands.py [--tiles CACHE_DIR]
+Writes  track/source/brooklands_trace.json, read by build_brooklands.py. Only needed again to change the shape.
+
+The top edge of a banking is a ridge in the open height data. Fitted: position, direction, straights, the gentle curves and
+the turning angles. Held: radii of 1,000 and 1,500 ft at the inner edge, 100 ft of width, 4,453 m a lap. The angles are pulled
+towards 165, 9, 213 and -27 degrees (Note 104B; the 9 and 27 are read from a text without decimal points).
+"""
+import argparse
+import json
+import math
+from pathlib import Path
+
+import numpy as np
+from scipy.ndimage import gaussian_filter1d, map_coordinates
+from scipy.optimize import least_squares
+from scipy.spatial import cKDTree
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "track/source/brooklands_trace.json"
+LAT0, LON0 = 51.3489, -0.4725                 # middle of the site; x east, y north [m] from here
+MY, MX = 111250.0, 111320.0 * math.cos(math.radians(LAT0))
+FT, LAP = 0.3048, 4453.4                      # 2 miles 1,350 yards
+HALF = 50 * FT
+R_HOME, R_BYFLEET = 1050 * FT, 1550 * FT      # centre line
+# Rough points on the two ridges, read off a shaded picture of the heights; ridge() finds the exact place.
+HOME = [(420, 870), (500, 898), (564, 906), (624, 900), (730, 860), (780, 826), (824, 780), (860, 730), (894, 646), (902, 580)]
+BYFLEET = [(-360, 140), (-420, 54), (-484, -100), (-494, -240), (-450, -420), (-380, -530), (-240, -650), (-60, -700), (140, -680), (300, -600), (400, -490), (470, -350)]
+
+
+def shape(p, ds=2.0):
+    """Centre line for the fitted numbers: points (one more than samples, so the gap shows), heading, start of every piece, step."""
+    x, y, th, a, b, c, r_link, r_fork, t_home, t_link, t_byfleet, t_fork = p
+    parts = [(R_HOME * t_home, 1 / R_HOME), (r_link * t_link, 1 / r_link), (a, 0), (R_BYFLEET * t_byfleet, 1 / R_BYFLEET), (b, 0), (r_fork * t_fork, -1 / r_fork), (c, 0)]
+    at = np.cumsum([0] + [q[0] for q in parts])
+    n = int(round(at[-1] / ds))
+    d = at[-1] / n
+    s, k = (np.arange(n) + 0.5) * d, np.zeros(n)
+    for (_, bend), s0, s1 in zip(parts, at, at[1:]):
+        k += bend * np.clip((np.minimum(s + d / 2, s1) - np.maximum(s - d / 2, s0)) / d, 0, 1)
+    k = gaussian_filter1d(k, 20 / d, mode="wrap")                     # ASSUMED: the bends ease in over some 50 m
+    t = th + np.cumsum(k) * d - k * d / 2
+    return np.c_[x + np.r_[0, np.cumsum(np.cos(t))] * d, y + np.r_[0, np.cumsum(np.sin(t))] * d], t, at, d
+
+
+def ridge(heights, rough, centre):
+    out = []
+    for a, b in zip(np.array(rough, float), np.array(rough[1:], float)):
+        for f in np.arange(0, 1, 30 / np.hypot(*(b - a))):
+            q = a + (b - a) * f
+            u, o = (q - centre) / np.hypot(*(q - centre)), np.arange(-26, 26.1, 1.0)
+            z = heights(q + u * o[:, None])
+            k = int(np.argmax(z))
+            if 2 < k < len(o) - 3 and z[k] - z[:k].min() > 2 and z[k] - z[k:].min() > 0.8:
+                out.append(q + u * o[k])
+    return np.array(out)
+
+
+def main():
+    from build_uk_circuits import HEIGHTS_BY, Heights
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--tiles", default=str(ROOT / "track/source/terrain_tiles"))
+    h = Heights(ap.parse_args().tiles)
+    x, y = np.arange(-1300, 1300, 2.0), np.arange(1300, -1300, -2.0)
+    gx, gy = np.meshgrid(x, y)
+    land = h.at(LON0 + gx.ravel() / MX, LAT0 + gy.ravel() / MY).reshape(gx.shape)
+    look = lambda q: map_coordinates(land, [(1300 - q[:, 1]) / 2, (q[:, 0] + 1300) / 2], order=1)
+    home, byfleet = ridge(look, HOME, np.array([568.0, 570.0])), ridge(look, BYFLEET, np.array([-6.0, -216.0]))
+
+    def lip(p):
+        q, t, at, d = shape(p)
+        return cKDTree(q[:-1] + np.c_[np.sin(t), -np.cos(t)] * HALF), q, at
+
+    def miss(p):
+        tree, q, at = lip(p)
+        return np.r_[tree.query(home)[0] / 2, tree.query(byfleet)[0] / 2, (q[-1] - q[0]) * 20, (at[-1] - LAP) / 0.3,
+                     (np.degrees(p[8:]) - [165, 9, 213, 27]) / 1.5, (p[6] - 500) / 300, (p[7] - 600) / 400, (p[8] + p[9] + p[10] - p[11] - 2 * math.pi) * 2e4]
+
+    r = math.radians
+    lo, hi = [-3000, -3000, -9, 50, 20, 20, 100, 150, 2, 0.02, 3, 0.1], [3000, 3000, 9, 2000, 1500, 1500, 3000, 2000, 3.6, 0.6, 4.4, 1.2]
+    best = min((least_squares(miss, [877, 487, r(75) + dt, 850, 200, 400, 500, rf, r(165), r(9), r(213), r(27)], bounds=(lo, hi), max_nfev=150,
+                              x_scale=[10, 10, 0.05, 50, 50, 50, 100, 100, 0.05, 0.05, 0.05, 0.05]) for dt in (-0.1, 0.1) for rf in (400, 700)), key=lambda q: q.cost)
+    tree, q, at = lip(best.x)
+    rms = lambda w: round(float(np.sqrt((tree.query(w)[0] ** 2).mean())), 2)
+    out = {"_note": "Generated by tools/track/trace_brooklands.py. Fitted numbers for shape(): x, y [m from lat0/lon0], heading, straights a b c, radii of the link and the fork, turning angles [rad].",
+           "attribution": HEIGHTS_BY, "lat0": LAT0, "lon0": LON0, "p": [round(float(v), 6) for v in best.x], "lap_m": round(float(at[-1]), 1),
+           "degrees": [round(math.degrees(v), 1) for v in best.x[8:]], "miss_home_rms_m": rms(home), "miss_byfleet_rms_m": rms(byfleet), "ridge_points": [len(home), len(byfleet)]}
+    OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print({k: v for k, v in out.items() if k not in ("_note", "attribution")}, "gap", (q[-1] - q[0]).round(3))
+
+
+if __name__ == "__main__":
+    main()

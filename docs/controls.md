@@ -33,6 +33,7 @@ Press the clutch as you pull it: in gear, the rear wheels take longer to lock.
 | Minimap zoom | M |
 | Force-feedback panel | F3 |
 | Screenshot | F10 |
+| Frame-rate counter: off, on, with details | F11 |
 | Debug overlay | F12 |
 | Next controls profile | F1 |
 | Next map | F2 |
@@ -69,6 +70,8 @@ Button names follow the Xbox layout.
 
 The time-trial start and test pad are under **Teleport** in the pause menu. A strip at the bottom of each menu shows the buttons.
 If you had saved controls from before with the old game buttons, they move to this layout once. Buttons you had changed yourself stay.
+
+**Debug menu:** in the main menu and the pause menu. Jumps to any track, car, weather, race situation or championship round. Turn it off in Settings > Gameplay.
 
 **Driving with a pad** (Settings > Controls):
 

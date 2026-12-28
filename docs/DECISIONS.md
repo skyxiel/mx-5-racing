@@ -1050,9 +1050,125 @@ Owner's order: the whole game must work with the controller, drive better with i
 5. **Vibration** is read from the physics and never written to it. Never sent to a wheel. Every command ends after 0.15 s by itself.
 The factor 1.25, the stick rates and the vibration amounts are comfort values (ASSUMED), not car data.
 
+## ADR-074 Road surface with one small picture (2026-12-28)
+Owner's order: "improve the road textures as they look very flat", with "an Art of Rally type look".
+1. **One repeating picture,** `godot/assets/track/road_detail.png` (512 px, made by `tools/track/build_road_texture.py`), replaces most of the noise worked out per pixel in `world_surface.gdshader`. It is laid flat over the world, so roads that lie over each other at a junction match.
+2. **What it draws:** large areas of older and newer tarmac, small stones close to the car that catch the light, and a few sealed cracks in the oldest parts. Concrete gets 5 m slabs; dirt gets coarser stones. Paddocks and run-off on the British circuits use the same surface.
+3. **Along each road** also square repairs, a middle joint, dusty edges and, on Vale, worn wheel tracks. The meshes say how far the edges are (UV2); at junctions these fade out (COLOR.a).
+4. **Display only.** The physics does not know about repairs, cracks or stones: they are made up and do not change grip. Base colours are unchanged.
+
 ## ADR-075 More nature in Vale (2026-12-28)
 Owner: "adding more different types of nature features ... to make the world look more interesting", "add rocks into Vale", with Art of Rally as the target look. Code: `godot/scripts/track/nature_features.gd`, called by `ValeScenery`.
 1. **New:** 14 ponds with reeds, water lilies and willows; wildflower drifts and verge flowers; bluebells and ferns in the woods; tall rocks and boulders; fallen logs and stumps; oaks, hawthorn in white or pink blossom, dead trees. Which plant stands where is made up.
 2. **Ponds stand in natural hollows** of the height data, found by `tools/track/find_vale_ponds.py` and kept in `track/geometry/vale_ponds.json`: level water, under 0.8 m deep, 9 m or more from roads and buildings.
 3. **Cheap by design**, because the owner's graphics card is the limit. Small plants are drawn within 55 to 130 m only; beyond that a drift is a colour on the ground. Single trees and rocks have one simple mesh. Measured at 18 places: 1.6 to 4 % more primitives and 34 to 119 more draw calls. The foliage setting thins it out; "low" has no flowers or ferns.
 4. Trunks, rocks, logs and stumps are solid. Ponds are looks only (KL-085). Existing woods keep their pattern, but single trees moved a little, because nothing is planted in the ponds.
+
+## ADR-079 The drawn car no longer sinks into the road, banks and walls (2026-12-28)
+Owner's order: "reduce the clipping": "car going into walls and the road". Three separate causes, measured first.
+1. **Tyres in the road.** Roads are drawn 2 to 5.5 cm above the ground the tyres stand on (kerbs on the Vale course up to 11 cm), so that the land does not show through. The car was drawn at the physics height and so was buried by that much. `DriveSeat` now raises the drawn car and each wheel by the lift of the surface under it. Display only: the physics is unchanged. Rivals and the ghost use one height per car.
+2. **Nose in banks.** Only the wheels touched the ground. `sim/Model/BodyGroundContact.cs` adds points on the underside with a plain contact impulse (no bounce, the wall friction of 0.4, ASSUMED). Over 40 drives across rough land the worst depth fell from 126 mm to 6 mm. While the body is clear of the ground the states are bit-identical. Player's car only.
+3. **Nose in walls.** The outline used for walls was the regulation length centred between the axles; the drawn nose is 5 cm longer, and the Seven's tail 42 cm. The outline now comes from the drawn car with its parts (`Mx5Car.body_shape`), and mirrors touch tall things (buildings, walls, fences). Contact between cars still uses the database size.
+4. **Solid now:** walls, fences, marshal huts and sign posts on the British circuits, and whole rows of tyres instead of every other stack. This showed a braking board in the middle of the road at Dunsfold and one in Donington's pit lane; boards that would stand on the lap or the pit lane are left out.
+5. In a race, walls are resolved after contact between cars, so a car that is pushed does not end up in the wall.
+
+## ADR-076 New MX-5 body and two cockpits (2026-12-28)
+Owner's order: a more realistic MX-5 and cockpit; later that day "make the cars look more realistic than the game Art of Rally" and no blacked-out windows.
+1. **Still our own procedural mesh**: no downloaded model, no badge, no texture files. Length, width, wheelbase and wheel positions are as before; every other shape is ASSUMED and judged by eye. The physics does not read any of it.
+2. **Body** (`car_shell.gd`): one smooth skin with holes cut exactly along outlines (`CarMeshKit.cut`), which gives crisp arches, lamps, grille and real 6 mm shut lines. Both tail pipes are on the right. Glass stays clear.
+3. **Two cockpits** (`car_cockpit.gd`): the road car has three dials that work, a leather wheel, seats (`car_seat.gd`), climate dials and door tops in body colour; the race car has the display, a switch panel, carbon and always its bucket seat and belts. The centre screen, switches and climate dials are decoration.
+4. **More shape and race stickers** (Charlie, same day: "it looks very flat over the bonnet and the sides", "add decals"): the bonnet has a raised middle between two creases and a valley to each wing, the doors are cut in under a crease that falls from the front wheel and rises into the rear haunch, and the sills turn out. Shape and livery were then compared with the eight photographs of the 2016 Cup car that Charlie linked (evo.co.uk/14666): red paint, a flash over each front wing and rear haunch, black lower body, screen frame, mirrors and wheels, white cage, a windscreen strip and tyre lettering, and a mouth that is widest near its top. The stickers (`car_decals.gd`) are triangles laid on the skin, without textures. The drawing is our own, and the sponsors (Quillmoor, Tarnbeck, Pipkin) are made up; no real company's logo is used. On light paint the flash turns blue and the names dark. The rally livery stays white.
+5. **Cost:** cars share one mesh per part and Godot draws coarser versions at a distance; small stickers are not drawn beyond 50 m and cast no shadow. Car preview (race car), whole frame with shadows, before this work and now: 141,000 and 215,000 triangles close up, 87,000 and 114,000 at 25 m, 87,000 and 84,000 at 60 m. Building a second car takes about 21 ms instead of 50.
+
+## ADR-078 New models beside the track (2026-12-28)
+Owner's order: "improve all the other models in the game", in the look of Art of Rally, with cars more realistic than there and no blacked-out windows.
+1. **All made in code**, as before: no model files, no real makes. `PropMesh` adds tapered, rounded and lofted shapes and a material code per face to `TrackMesh`; `TracksideVehicles` holds the vehicles, `TracksideModels` the rest. `trackside_preview.tscn` takes a picture of every model.
+2. **Cars:** three kinds (hatchback, saloon, tall estate) from one table of body sections each, with wheel arches, lamps, plates, clear windows, seats and a steering wheel. Vans, race lorries, campers and tents likewise.
+3. **People:** one mesh each for sitting, standing and waving. The shader picks trousers, skin and hair per copy. Before, a person's face was tinted by the shirt's colour, and a car's lamps and glass by its paint.
+4. **Two levels of detail**, switched per 50 m square: the detailed model near (70 to 130 m from the square's middle), a plain one beyond it without a shadow.
+5. **Also new:** aeroplanes, airliner, wind turbine, sheep, bales, pit wall stands with timing screens, tyres on rims, tool chests, fuel drum, marshal posts and marshals, and Vale's containers, skips, drums and bins. The solid shapes the car hits are unchanged. Buildings, barriers and the Caterham were looked at and left as they are.
+
+## ADR-092 The Art of Rally look (2026-12-28)
+Owner: "if we could go for an Art of Rally type look, that would be good", with cars more realistic than in that game and no full black windows. The rules are in `docs/STYLE_GUIDE.md`. This replaces "something like base game Assetto Corsa, but low poly" as the target look.
+1. **Light:** a warmer sun at 33 degrees instead of 45, cool blue shade, haze in the colour of the horizon, a teal sky with a few flat clouds.
+2. **Colour:** a 1D colour grade (cool darks, warm lights), warmer and lighter greens, about one round tree or birch in ten in gold or copper (the crown only: `foliage.gdshader` leaves bark alone). The colour comes from the tree's place, so no trunk moved.
+3. **Cost:** no new passes, textures or render targets. The sky needs 5 noise calls per pixel instead of 10, the ground one fewer. The lower sun puts more in the shadow maps: 2.5 to 4 % more triangles and 2 to 10 % more objects at three places in Vale. Timed on the owner's GTX 1060 at 2560x1440 (Vale, fresh starts, two runs each): 91 and 87 fps against 89 and 84 before, which is equal within the 4 fps between identical runs.
+4. **Not covered:** with time passing, the sun follows the real height for the hour, so 13:00 is higher than the still "Day" picture. The workshop behind the menus keeps its own light.
+
+## ADR-091 Less graphics memory and fewer shadow triangles (2026-12-28)
+Owner's order: "start optimizing the game". Their speed test on a GTX 1060 3GB at 2560x1440 gave 23 fps.
+1. **Measured on that PC, fresh start, same settings: 88 fps** (11.0 ms on the graphics card: opaque 4.7, shadows 1.6, glow 1.2, depth 1.0, SSAO 0.9, tonemap 0.8, sky 0.6). The settings do not explain 23 fps; see KL-095.
+2. **Reflection atlas:** `reflection_count` 64 -> 2. The main menu's workshop has one reflection probe. The engine reserved room for 64, about 460 MB, and kept it for as long as the game ran. Each view has its own atlas, so 2 is enough; **raise it before adding a third probe to one view**.
+3. **No shadows from what lies flat on the ground:** roads, paint, kerbs, verges and the car park on Vale, the road strips on the circuits.
+4. **The ground of a circuit is built in squares** of 64 cells, so parts behind the camera and out of reach of the shadows are skipped.
+5. The picture is unchanged: Brands Hatch and the main menu are identical pixel for pixel, and 0.07 % of the pixels differ visibly on Vale.
+6. Tools: `--speed-costs[=quick]` (what each part of the picture costs), `--race --race-perf` (what a race costs), `--soak=` (memory over many maps).
+
+| Counted | Before | After |
+|---|---|---|
+| Video memory in the menu, 320x180 | 577 MB | 112 MB |
+| Triangles, Vale car park | 2.84 M | 2.13 M |
+| Triangles, Vale woodland | 3.05 M | 2.08 M |
+| Triangles, 12-car race at Brands Hatch | 3.01 M | 2.43 M |
+
+7. **Timed on the GTX 1060 at 2560x1440** (full speed tests; the new build also holds the other 0.2.0 work, such as more nature):
+
+| | Before (0d197b1, 2 runs) | After (7db0047, 2 runs) |
+|---|---|---|
+| Average fps | 81.8 and 88.1 | 85.0 and 84.1 |
+| 1 % low fps | 47.8 and 57.8 | 72.4 and 69.7 |
+| Game's video memory | 1549 MB | 1204 MB |
+
+So the average is unchanged within the spread, and the slow moments are better. A 12-minute session of races ended at 85 fps.
+
+## ADR-080 Career: tiers and the circuit racing division (2026-12-28)
+Owner's order: a championship progression with rally, drifting, hill climb and circuit racing as divisions; "let's just make it all free for now, and you only unlock the next championship if you get top three". Numbers 076 to 079 are left for work under way elsewhere.
+1. **Four divisions, three tiers each** (Club, National, British) in `config/race/career.json`. Only circuit racing has seasons; the others show what is planned and a way to practise. Tiers name seasons in `series.json`, so a new season needs no code.
+2. **A top-three season opens the next tier** for good. Club is always open. A worse season later takes nothing away. All parts and cars stay free, and there is no money.
+3. **British titles:** a division's highest tier won. All four make the all-rounder; one can be won so far.
+4. **Best results** are in `user://career.json`, written when a season ends, because starting a new season clears the points. Seasons started or finished before this change stay open and count.
+5. **The career replaces "Race series" in the main menu.** Free races, stages and drifting are unchanged. The season for road cars now has easy rivals (it was medium), as it is a first tier.
+6. After a race "Back to the career" now opens the season. Before, the main menu opened on top of it.
+Tiers and the top three are game rules, not a real championship's.
+
+## ADR-081 Debug menu (2026-12-28)
+The owner asked for a way to check things without playing up to them.
+1. **Where:** main menu and pause menu, by pad, keyboard or mouse. On by default while the game is an alpha; Settings > Gameplay turns it off.
+2. **What:** any track, mode, car, weather and time; every flag, penalty, breakdown and pit stop; skip laps (the computer drives); finish in a chosen place; any round or final place of a championship.
+3. **Real code, not pictures of it:** penalties go through the stewards' own counting, a season is filled in with `RaceSeries.add_result`, laps are skipped by running the race. Only the flags are shown without a cause; "Car ahead breaks down" gives the real yellow.
+4. **Nothing real is lost:** a changed drive is not saved in the records, a debug car is not saved, and championship progress is copied first and can be put back.
+5. **To add a check:** a button in `debug_menu.gd` and what it does in `DebugTools` or `DebugCareer`. Self-test part `debug`.
+
+**Found with it:** the road MX-5's file has no outside length and width. Races with that car failed, and it drove through walls. It now takes the Cup car's (KL-096).
+
+## ADR-084 British hill climbs and rally stages on real roads (2026-12-28)
+Owner: "Start out by building more rally tracks and hill climb tracks that are in the UK."
+1. **Eleven courses.** Hill climbs: Shelsley Walsh, Craigantlet, Cairncastle, Rest and Be Thankful, Goodwood. Rally stages: Great Orme and Mishnish Lochs (tarmac), Myherin, Sweet Lamb, Grizedale and Kielder (gravel). 46 km in all.
+2. **What is real:** the line of the road, the hills, woods, walls, buildings and water (OpenStreetMap through Overture Maps; Terrain Tiles heights). The hill climbs and Great Orme have the published length. **What is ours:** the exact start (and so the finish), road widths, no camber, what stands along the edge, and the route of the four forest stages, which are not past stages. Each course says so in `basis` in its json.
+3. **Heights.** The map's heights beside a cliff or a cutting are not the road's. The road is smoothed and never steeper than 1 in 6.24, the published steepest part of Shelsley (ASSUMED for the others). Shelsley then climbs 99 m (published 100 m) and Rest and Be Thankful 118 m (published "over 400 ft", 122 m).
+4. **Roads from A to B.** `RoadSurface` reads `"closed": false`: natural splines, no wrap, straight on past the ends. Closed roads are calculated as before.
+5. **A solid edge all the way.** The physics keeps the road's height beside the road, so there is a level verge and then a bank, wall, hedge or straw bales, one kind for each course (`stage_dressing.gd`). Side roads are closed with red and white blocks.
+6. **Same rules as Vale's stages** (ADR-051): countdown, pace notes, two splits, ghost, 10 s for being put back. The menu entry is now "Rally and hill climb".
+7. **Cheap to draw.** The land is drawn in squares and throws no shadow on the stages, and woods thin out with distance. Myherin and Kielder went from 4.4 to about 1.1 to 1.2 million primitives.
+8. **Found on the way:** cars built on the road MX-5 (road car, drift starter, three rally cars) went through every barrier, tree and building, because the road car's data has no outside size and the contact switched itself off. They now use the Cup car's size, the same ND body (ASSUMED).
+
+Files: `tools/track/uk_stage_source.py` (map extract), `tools/track/build_uk_stages.py`, `godot/scripts/track/uk_stages.gd`, `stage_dressing.gd`, `stage_scenery.gd`. Test: `--selftest --part=stages`.
+
+## ADR-085 Brooklands and curved bankings (2026-12-28)
+Owner: "add that then as only the one only oval racetrack"; "for now we'll just use MX5s". So there is no oval racing type and no historic class: Brooklands is a 14th circuit in the same list, with time trials, races and pit stops like the others.
+1. **Shape.** The Outer Circuit as it was before 1939, from published dimensions (RR-270): 2 miles 1,350 yards, 100 ft wide, Members' Banking 1,000 ft inner radius and 28 ft 8 in high, Byfleet Banking 1,500 ft and about 21 ft. `tools/track/trace_brooklands.py` lays that shape over the bankings that still show in open height data, which gives the straights and ground levels the sources do not (best fit misses the ridges by 1.7 and 2.2 m, RMS). `tools/track/build_brooklands.py` makes the files.
+2. **Curved cross-section.** The road file may have a column `bowl_m`: how far the high edge rises above the low one (+ = left edge high), along a parabola that starts level. Any speed up to the lip's then has a height on the banking where the car needs no steering. A file without the column runs through the same maths as before.
+3. **Check.** The speeds that need no side force come out within 0.3 mph of the table the track was designed to (97, 120, 144 and 93, 120, 146 mph).
+4. **Computer drivers** know the slope under each lane when they plan speeds, brake and steer. Their laps on Brands Hatch, Cadwell, Knockhill and Silverstone are the same to 0.01 s as before.
+5. **Look.** Bare concrete in bays with tar joints and the dotted 50 ft line; no kerbs. The Finishing Straight and Members' Bridge are drawn; the Finishing Straight is not part of the lap.
+What is guessed is listed in KL-099.
+
+## ADR-090 Six motorsport events (2026-12-28)
+Owner's order: autotest, sprints, rallycross, time attack, endurance ("add all of them"), then drag racing; no oval racing. (076 to 089 were left free for work going on at the same time.)
+
+1. **One list, one result.** Events are rows in `config/events/events.json`; adding one needs no code. `MotorEvents.start(id, extra)` starts one and `Game.event_finished(result)` gives the table back, in the same form for every type, so a career can use them. Results are kept in `user://event_results.json`, per weather and kind of car.
+2. **Time attack** (13 circuits, out lap and three laps) and **sprint** (6 circuits on old airfields, cut open, standing start, two runs). The others' times come from the computer's own lap or run in the player's car (ADR-069) times a factor per level. ASSUMED factors.
+3. **Autotest** (3 courses on Vale's round pad): gates in order, 5 s per cone, 5 s for rolling past the line. The penalties are those of two British club regulations (Oxford Motor Club 2026, Autotest Drivers Club 2026). The others' times start from a scripted driver's time in each kind of car, measured with the self-test.
+4. **Drag racing** (quarter and eighth of a mile on Vale's Long Mile): eight drivers, three rounds, amber lights half a second apart. The rival is a real car on the same physics; its run is driven once while loading, which also decides the pairs the player does not see.
+5. **Endurance** (12 min, 25 min, 1 hour) is `RaceField` over time: the count of laps is estimated again at each crossing of the leader, and the race ends at the leader's first crossing with the time up. The event sets fuel use and tyre wear (2 to 6 times real) so that stops are needed in a short race. A game rule.
+6. **Rallycross** (2 circuits of our own, 0.9 and 1.1 km, 42 and 45 % dirt, `tools/track/build_rallycross.py`): six cars, 5 or 10 laps. The computer driver reads the ground under its line and its tyres' loose-ground factors, plans the lap for that grip and lets the tyres slide further there (`RaceDriver.ReadGround`). On a circuit sealed all round nothing changes; a test checks it.

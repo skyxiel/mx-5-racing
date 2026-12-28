@@ -378,16 +378,12 @@ func _commit() -> void:
 		var list: Array = _lists[key]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = not small
-		mm.use_custom_data = small
+		mm.use_custom_data = true
 		mm.mesh = meshes[kind]
 		mm.instance_count = list.size()
 		for k in list.size():
 			mm.set_instance_transform(k, list[k][0])
-			if small:
-				mm.set_instance_custom_data(k, list[k][1])
-			else:
-				mm.set_instance_color(k, list[k][1])
+			mm.set_instance_custom_data(k, list[k][1])
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
 		# The range counts from the middle of the chunk, the plants' own reach from the plant.
@@ -499,6 +495,7 @@ static func _leaf(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, col: Colo
 static func _big_mesh(kind: String) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_uv(Vector2.ZERO)
 	var bark := Color(0.38, 0.31, 0.24)
 	match kind:
 		"oak":                         # short thick trunk, crown far wider than it is tall

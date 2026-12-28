@@ -32,19 +32,19 @@ func _init(scene: DriveScene) -> void:
 	drive = scene
 
 
-## How fast fuel goes: 0 = off, 1 = real. A player setting.
+## How fast fuel goes: 0 = off, 1 = real. A player setting, unless the race has its own.
 static func rate() -> float:
-	return float(Game.settings.get_value("gameplay", "fuel_rate"))
+	return float(Game.race_setup.fuel_rate) if Game.race_setup.has("fuel_rate") else float(Game.settings.get_value("gameplay", "fuel_rate"))
 
 
 ## How fast tyres wear: 0 = off, 1 = real. With tyre temperatures off the tyres are always at their best.
 static func wear_rate() -> float:
-	return 0.0 if String(Game.settings.get_value("conditions", "tyre_temp")) == "off" else float(Game.settings.get_value("gameplay", "wear_rate"))
+	return 0.0 if String(Game.settings.get_value("conditions", "tyre_temp")) == "off" else float(Game.race_setup.get("wear_rate", Game.settings.get_value("gameplay", "wear_rate")))
 
 
 ## A tank for the car as it now is, filled as a drive starts.
 func fit_tank() -> void:
-	if drive.sim == null or drive._selftest:
+	if drive.sim == null or drive._selftest and not Game.race_setup.has("fuel_rate"):
 		return
 	drive.sim.SetWearRate(wear_rate())
 	drive.sim.FitTank(Game.car_key_of(Game.garage_selection), option_litres(Game.garage_selection), rate())

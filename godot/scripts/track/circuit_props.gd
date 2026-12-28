@@ -14,7 +14,7 @@ const FIRMS := [["VALE OILS", Color(0.05, 0.20, 0.42), WHITE], ["NORTHGATE TYRES
 const FLAG_OF := {"Knockhill": "scotland", "Anglesey": "wales"}
 const THEMES := {
 	"Silverstone": ["planes"], "Brands Hatch": [], "Donington Park": ["bales"], "Oulton Park": ["sheep"], "Cadwell Park": ["sheep", "bales"], "Snetterton": ["planes", "bales"],
-	"Thruxton": ["planes"], "Knockhill": ["sheep"], "Croft": ["bales", "planes"], "Anglesey": ["sheep", "turbine"], "Castle Combe": ["bales"], "Goodwood": ["planes", "bales"], "Dunsfold": ["airliner"],
+	"Thruxton": ["planes"], "Knockhill": ["sheep"], "Croft": ["bales", "planes"], "Anglesey": ["sheep", "turbine"], "Castle Combe": ["bales"], "Goodwood": ["planes", "bales"], "Dunsfold": ["airliner"], "Brooklands": ["planes"],
 }
 
 var spectators := 0
@@ -63,7 +63,7 @@ func _crowd(buildings: Node3D, fans: bool) -> void:
 	var few: Array = []
 	for k in keep:
 		few.append(sitting[int(float(k) * sitting.size() / keep)])
-	TrackMesh.scatter(self, TracksideModels.person(), few, 260.0, false, 0.95)
+	PropMesh.spread(self, TracksideModels.person(TracksideModels.Pose.SITTING, true), TracksideModels.person(TracksideModels.Pose.SITTING, false), few, 70.0, 260.0, false)
 	# People on the bank behind the fence, in small groups, where a bend can be watched.
 	var stood: Array = []
 	var n := _track.size()
@@ -79,7 +79,9 @@ func _crowd(buildings: Node3D, fans: bool) -> void:
 					continue
 				var to := _track.points[i] - p
 				stood.append([Transform3D(Basis(Vector3.UP, atan2(to.x, to.z)).scaled(Vector3.ONE * _rng.randf_range(0.9, 1.05)), _on_ground(p)), _pick(CLOTHES)])
-	TrackMesh.scatter(self, TracksideModels.person(true), stood, 260.0, false, 0.95)
+	for pose: int in [TracksideModels.Pose.STANDING, TracksideModels.Pose.WAVING]:
+		var these: Array = stood.filter(func(it: Array) -> bool: return (int(absf(it[0].origin.x) * 10.0) % 4 == 0) == (pose == TracksideModels.Pose.WAVING))
+		PropMesh.spread(self, TracksideModels.person(pose, true), TracksideModels.person(pose, false), these, 85.0, 260.0, false)
 	spectators = few.size() + stood.size()
 
 
@@ -100,10 +102,21 @@ func _paddock(rows: Array, camp: bool, obstacles: RefCounted) -> void:
 			var half: Vector2 = [Vector2(2.1, 0.9), Vector2(2.7, 1.0), Vector2(6.0, 1.4), Vector2(3.0, 1.1)][kind]
 			var at := p if kind != 2 else p + Basis(Vector3.UP, yaw + PI) * Vector3(-2.6, 0, 0)
 			obstacles.AddBox(at, yaw, half.x, half.y)
-	var models: Array[Mesh] = [TracksideModels.car(), TracksideModels.van(), TracksideModels.lorry(), TracksideModels.camper(), TracksideModels.tent()]
-	for k in 5:
-		TrackMesh.scatter(self, models[k], lists[k], [420.0, 520.0, 800.0, 520.0, 380.0][k], true, 0.45 if k < 4 else 0.9)
-		vehicles += (lists[k] as Array).size()
+	# Three kinds of car, mixed by where they stand.
+	var by_kind: Array = [[], [], []]
+	for it: Array in lists[0]:
+		var o: Vector3 = (it[0] as Transform3D).origin
+		(by_kind[int(absf(o.x * 3.1 + o.z * 1.7)) % 3] as Array).append(it)
+	var near := TracksideVehicles.cars(true)
+	var far := TracksideVehicles.cars(false)
+	for k in 3:
+		PropMesh.spread(self, near[k], far[k], by_kind[k], 90.0, 420.0)
+	PropMesh.spread(self, TracksideVehicles.van(true), TracksideVehicles.van(false), lists[1], 95.0, 520.0)
+	PropMesh.spread(self, TracksideVehicles.lorry(true), TracksideVehicles.lorry(false), lists[2], 130.0, 800.0)
+	PropMesh.spread(self, TracksideVehicles.camper(true), TracksideVehicles.camper(false), lists[3], 95.0, 520.0)
+	PropMesh.spread(self, TracksideModels.tent(true), TracksideModels.tent(false), lists[4], 85.0, 380.0)
+	for l: Array in lists:
+		vehicles += l.size()
 
 
 ## Track-day cones: where to turn in, the apex and the way out of every bend tighter than 90 m.
@@ -235,7 +248,7 @@ func _theme(what: Array, obstacles: RefCounted) -> void:
 				if _g.FieldSurfaceAt(p) == 1 and float(_g.WoodAt(p)) < -2.0:
 					list.append([Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.8, 1.05)), _on_ground(p)), Color.WHITE])
 		animals = list.size()
-		TrackMesh.scatter(self, TracksideModels.sheep(), list, 420.0, true, 1.0)
+		PropMesh.spread(self, TracksideModels.sheep(true), TracksideModels.sheep(false), list, 90.0, 420.0)
 	if "bales" in what:
 		var list: Array = []
 		for field in 4:
@@ -248,7 +261,7 @@ func _theme(what: Array, obstacles: RefCounted) -> void:
 					var p := c + Basis(Vector3.UP, turn) * Vector3(a * 17.0 + _rng.randf() * 5.0, 0, b * 21.0)
 					if _g.FieldSurfaceAt(p) == 1 and float(_g.WoodAt(p)) < -2.0 and absf(_track.lateral_offset(p, _track.nearest_index(p))) > 45.0:
 						list.append([Transform3D(Basis(Vector3.UP, turn + _rng.randfn(0, 0.2)), _on_ground(p)), Color.WHITE])
-		TrackMesh.scatter(self, TracksideModels.bale(), list, 600.0, true, 1.0)
+		PropMesh.spread(self, TracksideModels.bale(true), TracksideModels.bale(false), list, 95.0, 600.0)
 	if "planes" in what:
 		var c := _meadow(75.0, 200.0)
 		if c != Vector3.INF:
@@ -258,17 +271,17 @@ func _theme(what: Array, obstacles: RefCounted) -> void:
 				var p := c + Basis(Vector3.UP, turn) * Vector3(k * 14.0 - 28.0, 0, 0)
 				if _g.FieldSurfaceAt(p) == 1 and float(_g.WoodAt(p)) < -4.0 and absf(_track.lateral_offset(p, _track.nearest_index(p))) > 50.0:
 					list.append([Transform3D(Basis(Vector3.UP, turn), _on_ground(p)), _pick([Color(0.75, 0.15, 0.14), Color(0.15, 0.28, 0.58), WHITE])])
-			TrackMesh.scatter(self, TracksideModels.light_plane(), list, 1200.0, true, 0.5)
+			PropMesh.spread(self, TracksideModels.light_plane(), null, list, 0.0, 1200.0)
 	if "turbine" in what:
 		var list: Array = []
 		for k in 3:
 			var c := _meadow(150.0, 250.0)
 			if c != Vector3.INF:
 				list.append([Transform3D(Basis(Vector3.UP, 0.6), c), WHITE])
-		TrackMesh.scatter(self, TracksideModels.turbine(), list, 4000.0, true, 0.6)
+		PropMesh.spread(self, TracksideModels.turbine(), null, list, 0.0, 4000.0)
 	if "airliner" in what:
 		var c := _meadow(75.0, 130.0)
 		if c != Vector3.INF:
-			TrackMesh.scatter(self, TracksideModels.airliner(), [[Transform3D(Basis(Vector3.UP, 0.8), c), WHITE]], 4000.0, true, 0.4)
+			PropMesh.spread(self, TracksideModels.airliner(), null, [[Transform3D(Basis(Vector3.UP, 0.8), c), WHITE]], 0.0, 4000.0)
 			if obstacles != null:
 				obstacles.AddBox(c, 0.8, 34.0, 4.5)

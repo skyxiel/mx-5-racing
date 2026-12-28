@@ -14,8 +14,9 @@ public partial class ObstacleField : RefCounted
 {
     public enum Kind { Circle, Box }
 
-    /// <summary>Circle: centre (Cx, Cy), radius Hl. Box: centre, unit axis (Ux, Uy), half-length Hl along it, half-width Hw.</summary>
-    public readonly record struct Shape(Kind K, double Cx, double Cy, double Ux, double Uy, double Hl, double Hw)
+    /// <summary>Circle: centre (Cx, Cy), radius Hl. Box: centre, unit axis (Ux, Uy), half-length Hl along it, half-width Hw.
+    /// Tall: reaches up to a car's mirrors (walls of buildings; not steel barriers).</summary>
+    public readonly record struct Shape(Kind K, double Cx, double Cy, double Ux, double Uy, double Hl, double Hw, bool Tall = false)
     {
         public double Reach => K == Kind.Circle ? Hl : Math.Sqrt(Hl * Hl + Hw * Hw);
     }
@@ -64,14 +65,20 @@ public partial class ObstacleField : RefCounted
     public void AddCircleIso(double x, double y, double radius) => Insert(new Shape(Kind.Circle, x, y, 1, 0, radius, radius));
 
     /// <summary>ISO oriented box: long axis at <paramref name="yaw"/> (rad from east, anticlockwise).</summary>
-    public void AddBoxIso(double x, double y, double yaw, double halfLen, double halfWid) =>
-        Insert(new Shape(Kind.Box, x, y, Math.Cos(yaw), Math.Sin(yaw), halfLen, halfWid));
+    public void AddBoxIso(double x, double y, double yaw, double halfLen, double halfWid, bool tall = false) =>
+        Insert(new Shape(Kind.Box, x, y, Math.Cos(yaw), Math.Sin(yaw), halfLen, halfWid, tall));
 
     /// <summary>Circle at a Godot position (x, z used).</summary>
     public void AddCircle(Vector3 p, float radius) => AddCircleIso(-p.Z, -p.X, radius);
 
     /// <summary>Box at a Godot position with Godot yaw (rotation.y = ISO yaw); length along the node's local Z.</summary>
     public void AddBox(Vector3 p, float godotYaw, float halfLen, float halfWid) => AddBoxIso(-p.Z, -p.X, godotYaw, halfLen, halfWid);
+
+    /// <summary>As AddBox, for what is high enough to touch a car's mirrors.</summary>
+    public void AddWall(Vector3 p, float godotYaw, float halfLen, float halfWid) => AddBoxIso(-p.Z, -p.X, godotYaw, halfLen, halfWid, true);
+
+    /// <summary>How far a building's brick base and door frames stand out from its outline [m].</summary>
+    public const double WallTrim = 0.08;
 
     private double _trunkR = double.NaN, _hedgeHw;
 

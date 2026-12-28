@@ -49,7 +49,7 @@ public partial class ValeWorld
             var mi = k.Instance("Building" + bi, _buildingMat);
             node.AddChild(mi);
             TriangleCount += k.Triangles;
-            Obstacles.AddBoxIso(c.X, c.Y, yaw, l / 2, w / 2);
+            Obstacles.AddBoxIso(c.X, c.Y, yaw, l / 2 + ObstacleField.WallTrim, w / 2 + ObstacleField.WallTrim, true);
         }
     }
 
@@ -274,12 +274,32 @@ public partial class ValeWorld
                         Color[] cc = [new(0.24f, 0.42f, 0.58f), new(0.62f, 0.27f, 0.20f), new(0.32f, 0.48f, 0.36f), new(0.78f, 0.62f, 0.25f)];
                         var col = cc[rng.Next(cc.Length)];
                         B(0, 6.1f, -0.2f, 2.6f, -hw, hw, col, Mat.Cladding);
-                        foreach (float e in new[] { -1f, 1f }) { B(e * 3.0f, 0.16f, -0.2f, 2.64f, -hw - 0.03f, hw + 0.03f, Shade(col, 0.75f)); }
+                        foreach (float e in new[] { -1f, 1f })          // corner posts, top and bottom rails
+                        {
+                            foreach (float o in new[] { -hw, hw }) B(e * 3.0f, 0.16f, -0.2f, 2.66f, o - 0.09f, o + 0.09f, Shade(col, 0.75f));
+                            B(0, 6.1f, 2.50f, 2.64f, e * hw - 0.05f, e * hw + 0.05f, Shade(col, 0.75f));
+                            B(0, 6.1f, -0.2f, 0.16f, e * hw - 0.05f, e * hw + 0.05f, Shade(col, 0.70f));
+                        }
+                        B(3.06f, 0.05f, 0.10f, 2.50f, -hw + 0.12f, -0.03f, Shade(col, 0.88f));       // two doors with their lock bars
+                        B(3.06f, 0.05f, 0.10f, 2.50f, 0.03f, hw - 0.12f, Shade(col, 0.88f));
+                        foreach (float o in new[] { -0.85f, -0.35f, 0.35f, 0.85f })
+                        {
+                            B(3.11f, 0.05f, 0.14f, 2.46f, o - 0.02f, o + 0.02f, Metal);
+                            B(3.13f, 0.05f, 1.10f, 1.16f, o - 0.02f, o + 0.20f, Metal);
+                        }
                         break;
                     case 1:                                                        // skip
-                        B(0, 3.0f, -0.1f, 0.5f, -0.75f, 0.75f, new Color(0.85f, 0.66f, 0.14f));
-                        B(0, 3.6f, 0.5f, 1.15f, -hw, hw, Yellow);
-                        B(0, 3.3f, 1.12f, 1.2f, -hw + 0.12f, hw - 0.12f, new Color(0.42f, 0.36f, 0.30f));
+                        var sk = s % 2 == 0 ? Yellow : new Color(0.24f, 0.44f, 0.62f);
+                        k.Taper(s, t, g - 0.1f, new Vector3(1.9f, off - 0.80f, off + 0.80f), g + 1.05f, new Vector3(3.5f, off - hw + 0.04f, off + hw - 0.04f), sk);
+                        foreach (float o in new[] { -hw + 0.04f, hw - 0.04f }) B(0, 3.6f, 1.03f, 1.14f, o - 0.05f, o + 0.05f, Shade(sk, 0.85f));     // rim
+                        foreach (float e in new[] { -1.76f, 1.76f }) B(e, 0.10f, 1.03f, 1.14f, -hw, hw, Shade(sk, 0.85f));
+                        foreach (float e in new[] { -0.8f, 0.8f })
+                        {
+                            foreach (float o in new[] { -hw, hw }) B(e, 0.09f, 0.05f, 1.03f, o - 0.05f, o + 0.05f, Shade(sk, 0.8f));               // ribs
+                        }
+                        k.Taper(s, t - 0.4f, g + 1.02f, new Vector3(2.5f, off - 0.78f, off + 0.78f), g + 1.40f, new Vector3(0.9f, off - 0.25f, off + 0.30f), new Color(0.46f, 0.40f, 0.33f));
+                        k.Taper(s, t + 0.9f, g + 1.02f, new Vector3(1.4f, off - 0.70f, off + 0.60f), g + 1.28f, new Vector3(0.5f, off - 0.1f, off + 0.2f), new Color(0.58f, 0.52f, 0.45f));
+                        B(0.6f, 1.7f, 1.22f, 1.27f, -0.1f, 0.05f, new Color(0.72f, 0.58f, 0.40f));                                              // an old plank
                         break;
                     case 2:                                                        // pallets
                         foreach (float e in new[] { -0.65f, 0.65f })
@@ -298,14 +318,18 @@ public partial class ValeWorld
                             var at = k.On(s, t + a, off + b);
                             var dc = rng.Next(2) == 0 ? new Color(0.20f, 0.36f, 0.60f) : new Color(0.25f, 0.45f, 0.32f);
                             k.Post(at, 0.29f, g - 0.1f, g + 0.88f, dc);
-                            k.Post(at, 0.305f, g + 0.52f, g + 0.57f, Shade(dc, 0.8f));
+                            foreach (float z in new[] { 0.0f, 0.28f, 0.56f, 0.85f }) k.Post(at, 0.31f, g + z, g + z + 0.045f, Shade(dc, 0.8f));
+                            k.Post(at + new Vector2(0.14f, 0), 0.035f, g + 0.86f, g + 0.91f, Metal);
                         }
                         break;
                     default:                                                       // wheelie bins
                         foreach (float a in new[] { -0.35f, 0.35f })
                         {
-                            B(a, 0.56f, 0, 0.95f, -0.32f, 0.32f, new Color(0.22f, 0.30f, 0.26f));
-                            B(a, 0.62f, 0.95f, 1.04f, -0.36f, 0.36f, new Color(0.16f, 0.22f, 0.19f));
+                            var lid = a < 0 ? new Color(0.24f, 0.42f, 0.62f) : new Color(0.26f, 0.48f, 0.30f);
+                            k.Taper(s, t + a, g + 0.05f, new Vector3(0.44f, off - 0.24f, off + 0.22f), g + 0.95f, new Vector3(0.57f, off - 0.32f, off + 0.32f), new Color(0.24f, 0.27f, 0.28f));
+                            k.Taper(s, t + a, g + 0.95f, new Vector3(0.62f, off - 0.37f, off + 0.37f), g + 1.07f, new Vector3(0.50f, off - 0.34f, off + 0.12f), lid);
+                            B(a, 0.46f, 0.98f, 1.02f, -0.43f, -0.37f, Dark);                                   // handle
+                            foreach (float e in new[] { -0.25f, 0.25f }) B(a + e, 0.06f, -0.02f, 0.20f, -0.33f, -0.13f, Dark);  // wheels
                         }
                         break;
                 }

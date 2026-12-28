@@ -23,13 +23,18 @@ public partial class LapFinder : RefCounted
     public string Error => _task?.Exception?.InnerException?.Message ?? "";
 
     /// <param name="sim">An adapter of its own with the car, the road and the weather set; nobody else may step it.</param>
-    public void Begin(SimVehicleAdapter sim, string csv)
+    public void Begin(SimVehicleAdapter sim, string csv) => Begin(sim, csv, null);
+
+    /// <summary>The same for one run from rest: a sprint. Metres along the circuit's own lap.</summary>
+    public void BeginRun(SimVehicleAdapter sim, string csv, double startM, double lengthM, double backM) => Begin(sim, csv, new FastLap.Run(startM, lengthM, backM));
+
+    private void Begin(SimVehicleAdapter sim, string csv, FastLap.Run? run)
     {
         _car = sim.Vehicle;
         _car.AutoClutch = true;
         var line = RaceGrid.LineFor(csv);
         var car = _car;
-        _task = Task.Run(() => FastLap.Find(car, line, Laps, (n, _) => _done = n, _stop.Token));
+        _task = Task.Run(() => FastLap.Find(car, line, Laps, (n, _) => _done = n, _stop.Token, run));
     }
 
     /// <summary>Ends the search and waits for it, a few thousandths of a second.</summary>

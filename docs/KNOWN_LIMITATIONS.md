@@ -257,7 +257,7 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 **Status updates 2026-12-18 (ADR-032 applied, schema 1.2.0):** KL-024 **CLOSED**: the stage-1 model reads no TEST-VALUE (the HUD and telemetry list none); the idle controller band and clamp are sim settings. KL-023: rolling resistance is now on (f_r 0.012). KL-022 (still failing, now worse): (a) the wheels roll back 5.7 mm after the 50 % stop (was 3.5 mm; bound 1 mm). The car rests 14.7 mm behind the stop point (was 11 mm). The softer front (MR 0.67) gives more dive to spring back; the slightly higher rear holding torque (335 vs 300 N·m at 50 % pedal) does not offset it. (b) full lock unchanged: yaw −11.6 %. KL-020: T-NUM-11 ζ +9.55 % at 1/1920 s (was +10.4 %; wheel inertia 0.96). KL-030: the trail is now 0.044 m ESTIMATED and the scrub 0.015 m. Rim torque is about 5× larger (peak −18.8 N·m in the T-STR-7 ramp, was −3.85), and it falls only 0.7 % between its peak and the front-force peak (was 8 %). The T-STR-7 car test now **fails** its "already falling" criterion, as steering_geometry.md §5.2 predicted. With the FFB defaults (strength 0.25, full scale 5 N·m), the output reaches the 0.3 cap from about 6 N·m of rim torque, i.e. a_y ≈ 2.5 m/s². Moderate cornering therefore clips.
 
 ### KL-044 Vale collisions are a simple outline check: OPEN
-- **Now:** buildings, tree trunks, hedges, rally arch legs and board posts stop the car. Bushes, stage tape and rocks do not.
+- **Now:** buildings, tree trunks, hedges, rally arch legs and board posts stop the car. Bushes, stage tape and rocks do not. Since ADR-079 also walls, fences, marshal huts and signs of the British circuits, with the outline of the drawn car.
 - **Update 2026-12-21 (map pass):** interim Godot-side contact: `ObstacleField` (garage, 1 shed box each, tree trunks as circles r = 0.3 m × scale, hedges as 6.3 × 1.3 m boxes; spatial hash) and `SimVehicleAdapter.ResolveObstacles()` after every tick: the car's plan rectangle (length_max × width_max_outer_rim, RR-001, centred mid-wheelbase ASSUMED) is pushed out and a planar impulse (mass, Izz, restitution 0.15 and friction 0.4 ASSUMED, `config/world/obstacle_contact.json`) removes the closing velocity. Self-test: 8.3 m/s into a wall and a tree, stops within 0.06 m of the face. Limits: 2-D (no height: a car cannot clip a roof edge or ride a hedge), no damage, no contact forces through the tyres/suspension, push-out happens after the tick (up to one tick of penetration). Proper fix needs the sim interface proposed in the map-pass report. Trees exist only when the scenery setting is on.
 
 ### KL-045 Time-trial ghost and delta use the best lap's 5 m trace: OPEN
@@ -431,5 +431,46 @@ Its line on the road does not change, only its speeds, so a person can be faster
 ### KL-085 Vale's ponds do not act on the car (ADR-075): OPEN
 A car that leaves the road into a pond drives on the bottom as if on grass: no drag, no splash, no loss of grip. The ponds are under 0.8 m deep. Where they stand follows the hollows in the height data, not a survey.
 
+### KL-086 The MX-5's look (ADR-076): OPEN
+Compared by eye with photographs of the 2016 Cup car, not with drawings or measurements: curves, lamps and cockpit sizes are by eye. The photographed car's window net and door bars are not modelled. Mirrors show only sky. The frame rate was not measured on a graphics card, only triangles and a software renderer. There is no driver in the car.
+
+### KL-101 The game can get slow after it has been open for a while (ADR-091): OPEN
+- One report: 23 fps after 17 minutes on a GTX 1060 3GB, against 88 fps freshly started with the same settings, triangles and draw calls. Every scene was about four times slower.
+- Suspected, not proven: the card's memory was full. The game used about 1.55 GB and other programs about 1.5 GB of 3 GB. ADR-091 lowers the game's share.
+- Not the cause as far as checked: the engine's memory figures stay level over three races and menus in a row, and a 12-car race takes about 0.3 ms per physics tick on the processor (measured on a server, not on that PC).
+- Not reproduced on that PC on 2026-12-28: a 12-minute session of the new build ended at 85 fps. Next: a speed test after normal play, with the card's memory read while it is slow.
+
 ### KL-096 Road MX-5: outside size taken from the Cup car (ADR-081): OPEN
 `nd2_road_club_6mt.json` has no length or width, so contact uses the Cup car's 3.915 x 1.735 m. ASSUMED. The road car's own figures need a source.
+
+### KL-095 What can still be seen to clip (ADR-079): OPEN
+- The underside is 8 to 12 points of the standard body: a fitted splitter or diffuser can still dip a few cm into a bank. Rivals have no underside contact, and a car on its roof would still sink in.
+- The chase camera can pass through walls and hills.
+- Kit beside the pit boxes, awnings, pit signs and the start gantry's legs next to a pit lane are not solid.
+
+### KL-092 Trackside models (ADR-078): OPEN
+All shapes and sizes are made up to look right. Nobody moves: the crowd, the flags on poles and the wind turbine stand still. A model changes to its plain version in whole 50 m squares, which can be seen if you look for it. Frame rate not measured on a real graphics card.
+
+### KL-098 British hill climbs and rally stages (ADR-084): OPEN
+- Not surveys. Road widths, camber (none), verges and the exact start points are ASSUMED. The height data smooths out small crests, dips and jumps, and forest roads have no ruts or loose-line grip of their own.
+- Prescott, Harewood, Doune, Loton Park, Gurston Down, Wiscombe and Barbon are missing: the map source used here (Overture Maps) leaves out roads marked as race tracks. The OpenStreetMap server itself has them.
+- Nobody can run wide: the edge is solid from start to finish, also where the real road has an open drop or a field.
+- No spectators, service park or marshals, no other cars and no computer's lap. Side roads end in coloured blocks.
+- Not driven by a person yet, and frame rate not measured on the owner's PC.
+
+### KL-099 Brooklands: what is guessed (ADR-085): OPEN
+- ASSUMED: buildings, trees, stands, barriers, the pit lane beside the Railway Straight, where the start line is, and how each banking begins and ends (165 m). Two of the four bends (9 and 27 degrees) are inferred: the source's text has lost its decimal points.
+- ESTIMATED: straights, gradients and ground levels, fitted to open height data. The height of the bump at the river (28 cm) is set so that a car just lifts at 130 mph.
+- The concrete is as smooth as any other circuit. The real one was famous for being rough; no measurement was found.
+- An MX-5 is too slow to need the top of the bankings, so computer drivers stay low on them.
+- Not tried: a person driving it, force feedback on the bankings, and the frame rate on the owner's PC.
+
+### KL-100 Motorsport events (ADR-090): OPEN
+- Nobody has driven them with a controller or a wheel yet: tested by scripted drivers and by looking at still pictures.
+- Levels, spreads, reaction times and fuel and wear rates of the events are ASSUMED game rules. No real results were compared.
+- Rallycross has no joker lap (the longer way round that real races ask for once), because a circuit here has one road only. Both circuits are invented.
+- Rallycross circuits have no pit lane.
+- The others in time attack, sprint and autotest are times only; they are not seen.
+- Autotest reference times are for a scripted driver, one per kind of car, and do not follow parts from the garage. In the wet they are scaled by an ASSUMED factor.
+- The drag strip has no rubber, no burnout and no handicap start.
+- Godot reports a few leaked objects when it closes after an event self-test. Cause not found; no effect seen in play.

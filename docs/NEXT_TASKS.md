@@ -4,7 +4,7 @@
 Each stage ends with a report and waits for the owner's approval.
 1. **Protect and tidy:** personal details, README, changelog, guides, pull request to `main`. Done, merged.
 2. **Real builds:** done (ADR-044). Waiting for the owner to try the Windows download and publish the draft release.
-3. **Baseline on the owner's PC:** the speed test is built (Settings > Graphics > Run speed test). Waiting for the owner to run it and send the result. Do not start stage 8 or 15 without it.
+3. **Baseline on the owner's PC:** done 2026-12-28 on a GTX 1060 3GB at 2560x1440 (ADR-091): 88 fps freshly started, but 23 fps once after 17 minutes (KL-101, open).
 4. **Foundations:** done (ADR-045). `drive_test.gd` and `settings_screen.gd` are split.
 5. **Design system:** done on all menus (ADR-047). The reference board still needs screenshots from the owner. Old colours remain in the force-feedback panel and graph, the minimap and the engine plot.
 6. **Handbrake and input core:** done (ADR-046). Not tried on a real wheel, pad or lever.
@@ -12,6 +12,8 @@ Each stage ends with a report and waits for the owner's approval.
 11. **HUD layouts.** 12. **Lap graphs.** 13. **Time trial results and statistics.** 14. **New launcher:** built (ADR-072); needs the first published release with a download. 15. **Optimise and full regression.**
 
 **Extra, asked for by the owner:** rally stage on the dirt trails, done (ADR-051). Waiting for the owner to drive it. About 1.1 km of western trails are still free for a second stage.
+
+**Extra, asked for by the owner (2026-12-28):** British hill climbs and rally stages, first 11 done (ADR-084). Waiting for the owner to drive them. Next: Prescott, Harewood, Doune, Loton Park, Gurston Down and Wiscombe, once the OpenStreetMap server can be reached (KL-098); spectators and a service area.
 
 **Now, in the owner's order (2026-12-27):**
 1. British circuits: done to Vale's level (ADR-055, ADR-057). Later, per circuit: laser heights, real widths, open pit lanes, raised kerbs. Saved lap times: done (ADR-059).
@@ -32,6 +34,9 @@ Each stage ends with a report and waits for the owner's approval.
    - Move the time-trial start/finish to a better straight, with a small gantry, chequered line and grid marks. Show the owner the spot first. Keep old laps, stored apart from new ones.
    - Catch fencing on fast corners and by the start/finish, red and white kerbs, steel barriers, corner-number boards, marshal posts, cones.
 7. **Finish the parts work:** camber, brakes, collisions inside the physics, physics on its own thread. Show garage warnings on screen (the turbo slips the stock clutch with no message).
+
+## Career (ADR-080)
+Circuit racing is done. Next, in this order: rally seasons with rivals' times (the computer driver only knows closed circuits), hill climb with a top-12 run-off, drift seasons, then touring cars.
 
 ## Future
 - **Optimised AI lap** (owner, 2026-12-25): done 2026-12-28 on the British circuits (ADR-069). Open: learn the line as well as the speeds, and the Vale circuit.
