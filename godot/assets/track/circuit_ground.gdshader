@@ -3,12 +3,12 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 
-uniform vec3 grass_a : source_color = vec3(0.32, 0.43, 0.19);
-uniform vec3 grass_b : source_color = vec3(0.40, 0.50, 0.23);
-uniform vec3 grass_dry : source_color = vec3(0.56, 0.56, 0.28);
-uniform vec3 mown : source_color = vec3(0.375, 0.485, 0.225);
-uniform vec3 soil : source_color = vec3(0.45, 0.38, 0.27);
-uniform vec3 forest_floor : source_color = vec3(0.20, 0.30, 0.13);
+uniform vec3 grass_a : source_color = vec3(0.38, 0.49, 0.20);
+uniform vec3 grass_b : source_color = vec3(0.51, 0.59, 0.25);
+uniform vec3 grass_dry : source_color = vec3(0.73, 0.63, 0.31);
+uniform vec3 mown : source_color = vec3(0.46, 0.56, 0.24);
+uniform vec3 soil : source_color = vec3(0.52, 0.41, 0.30);
+uniform vec3 forest_floor : source_color = vec3(0.25, 0.32, 0.18);
 uniform vec3 tarmac : source_color = vec3(0.36, 0.36, 0.38);
 uniform vec3 gravel : source_color = vec3(0.76, 0.68, 0.52);
 uniform vec3 crop : source_color = vec3(0.66, 0.60, 0.32);
@@ -58,7 +58,7 @@ void fragment() {
 	vec2 gx = dFdx(wp.xz);                                   // taken here: not allowed inside the branches below
 	vec2 gy = dFdy(wp.xz);
 	float soft = clamp(0.5 * px, 0.06, 4.0);
-	float big = vnoise(wp.xz * 0.011) * 0.65 + vnoise(wp.xz * 0.043 + 31.0) * 0.35;
+	float big = vnoise(wp.xz * 0.013);
 	vec3 c = mix(grass_a, grass_b, smoothstep(0.25, 0.75, big));
 	c = mix(c, grass_dry, 0.55 * smoothstep(0.62, 0.85, vnoise(wp.xz * 0.019 + 77.0)));
 	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
