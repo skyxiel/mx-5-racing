@@ -11,17 +11,20 @@ func build() -> void:
 	var row := Ui.hbox(col, 40)
 	var left := Ui.vbox(row, 10)
 	left.custom_minimum_size.x = 640
-	var picks: Array = [["vale", "Vale round pad"]] + UkCircuits.ids().map(func(id: String) -> Array: return [id, String(UkCircuits.card(id).title)])
+	var picks: Array = [["vale", "Vale round pad"]] + UkCircuits.drift_places() + UkCircuits.ids().map(func(id: String) -> Array: return [id, String(UkCircuits.card(id).title)])
 	Ui.option_row(left, "Where", picks, place, func(v: Variant) -> void:
 		place = String(v)
 		on_return(), 170)
 	Conditions.rows(left, on_return)
-	Conditions.time_rows(left)
+	if UkCircuits.own(place).is_empty():
+		Conditions.time_rows(left)
+	else:
+		Ui.para(left, String(UkCircuits.card(place).desc), 18, Ui.TEXT)
 	Ui.section(left, "How it works")
 	for line: String in ["The clock starts with your first drift: %d seconds." % int(DriftSession.PAD_S if place == "vale" else DriftSession.CIRCUIT_S),
 			"Every 2.5 seconds in one drift adds one to the multiplier, and so does swinging to the other side. The most is 6.",
 			"Straighten up for a moment and the points are safe. Spin, touch something or leave the tarmac and they are gone.",
-			"The cones in the middle: close to them points are worth half as much again." if place == "vale" else "The whole circuit counts: link the corners."]:
+			"The cones in the middle: close to them points are worth half as much again." if place == "vale" else ("The striped boxes inside the bends: close to them points are worth half as much again." if place.begins_with("dr_") else "The whole circuit counts: link the corners.")]:
 		Ui.para(left, line, 18, Ui.TEXT)
 	var right := Ui.vbox(row, 10)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL

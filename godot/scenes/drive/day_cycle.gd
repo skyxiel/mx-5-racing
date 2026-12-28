@@ -24,10 +24,15 @@ const BRIGHT := [0.10, 0.32, 0.66, 0.88, 1.0]          ## grey sky under cloud, 
 const AMBIENT := [2.1, 1.15, 0.90, 0.95, 1.0]         ## share of the weather's ambient light
 const SUNLIGHT := [0.0, 0.0, 0.50, 0.88, 1.0]          ## share of the weather's sunlight
 const MOONLIGHT := 0.55
+## A late, dark night (`deep`): what is left of the ordinary night's ambient light, moon and sky.
+const DEEP_AMBIENT := 0.30
+const DEEP_MOON := 0.22
+const DEEP_SKY := 0.42
 
 var drive: DriveScene
 var hour := 13.0
 var passing := 0.0                  ## [hours per second]
+var deep := false                   ## late and dark whatever the clock says: the lamps and headlights do the work (ADR-097)
 var still_day := false              ## the untouched daytime picture
 var dark := 0.0                     ## 0 day .. 1 night: lamps, windows, stars
 var _due := 0.0
@@ -84,6 +89,9 @@ func start(we: WorldEnvironment, sun: DirectionalLight3D) -> void:
 	_base.cover = _sky.get_shader_parameter("cover") if _sky.get_shader_parameter("cover") != null else 0.5
 	_base.fog_density = _env.fog_density
 	_base.saturation = _env.adjustment_saturation
+	if deep:                               # the moon is too weak for shadows anyone would see, and they cost a lot
+		_sun.remove_from_group(&"sun")
+		_sun.shadow_enabled = false
 	show_hour()
 
 
@@ -156,6 +164,12 @@ func show_hour() -> void:
 	_sun.light_energy = full
 	_sun.visible = true
 	_sky.set_shader_parameter("glow", (0.18 if moon else 1.0) * (1.0 - _cloudy))
+	if deep:
+		_sun.light_energy *= DEEP_MOON
+		_env.ambient_light_energy *= DEEP_AMBIENT
+		for k: String in ["top", "horizon", "cloud_lit", "cloud_shade"]:
+			_sky.set_shader_parameter(k, _weathered(k, e, b) * Color(DEEP_SKY, DEEP_SKY, DEEP_SKY))
+		_env.fog_light_color *= Color(DEEP_SKY, DEEP_SKY, DEEP_SKY)
 	for l in _lamps:
 		l.visible = dark > 0.35
 
@@ -171,6 +185,7 @@ func _make_lamps() -> void:
 	var place: Node3D = drive.vale if drive.vale != null else drive.circuit_buildings
 	if place == null:
 		return
+	var tint: Array = drive.track.meta.get("lamp_colour", [1.0, 0.86, 0.64])
 	for p: Vector4 in place.LampPoints:
 		var s := SpotLight3D.new()
 		s.position = Vector3(p.x, p.y, p.z)
@@ -178,7 +193,7 @@ func _make_lamps() -> void:
 		s.spot_range = p.w
 		s.spot_angle = 62.0
 		s.spot_attenuation = 0.8
-		s.light_color = Color(1.0, 0.86, 0.64)
+		s.light_color = Color(tint[0], tint[1], tint[2])
 		s.light_energy = 26.0
 		s.light_specular = 0.2
 		s.distance_fade_enabled = true

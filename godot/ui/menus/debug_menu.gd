@@ -141,7 +141,7 @@ static func maps(mode: String) -> Array:
 		"drive":
 			return Game.MAPS.map(func(m: Dictionary) -> Array: return [m.id, m.title]) + uk
 		"drift":
-			return [["vale", "Vale round pad"]] + uk
+			return [["vale", "Vale round pad"]] + UkCircuits.drift_places() + uk
 	return [["vale", "Vale custom circuit"]] + uk
 
 
