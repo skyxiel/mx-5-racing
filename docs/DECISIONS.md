@@ -1060,6 +1060,6 @@ Owner: "adding more different types of nature features ... to make the world loo
 ## ADR-081 The Art of Rally look (2026-12-28)
 Owner: "if we could go for an Art of Rally type look, that would be good", with cars more realistic than in that game and no full black windows. The rules are in `docs/STYLE_GUIDE.md`. This replaces "something like base game Assetto Corsa, but low poly" as the target look.
 1. **Light:** a warmer sun at 33 degrees instead of 45, cool blue shade, haze in the colour of the horizon, a teal sky with a few flat clouds.
-2. **Colour:** a 1D colour grade (cool darks, warm lights), warmer and lighter greens, about one round tree in eight in gold or copper. The colour comes from the tree's place, so no trunk moved.
+2. **Colour:** a 1D colour grade (cool darks, warm lights), warmer and lighter greens, about one round tree or birch in ten in gold or copper (the crown only: `foliage.gdshader` leaves bark alone). The colour comes from the tree's place, so no trunk moved.
 3. **Cost:** no new passes, textures or render targets. The sky needs 5 noise calls per pixel instead of 10, the ground one fewer. The lower sun puts more in the shadow maps: 2.5 to 4 % more triangles and 2 to 10 % more objects at three places in Vale. Not timed on a real graphics card yet.
 4. **Not covered:** with time passing, the sun follows the real height for the hour, so 13:00 is higher than the still "Day" picture. The workshop behind the menus keeps its own light.

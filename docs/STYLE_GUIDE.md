@@ -16,7 +16,7 @@ A simple, bright, sunlit model world with a believable car driving through it.
 ## Light
 - **Sun:** warm (1.00, 0.90, 0.74), 33 degrees above the horizon by day, so trees and cars throw a long, readable shadow.
 - **Shade:** cool. The ambient light is a pale blue (0.76, 0.81, 0.93) and the colour grade tips the darkest tones towards blue.
-- **Leaves** use wrapped light (`_foliage_material`): a crown never has a black side.
+- **Leaves** use wrapped light (`foliage.gdshader`): a crown never has a black side.
 - Do not brighten or darken a material to make up for the light. Report it instead.
 
 ## Sky and haze
@@ -34,7 +34,7 @@ sRGB, 0 to 1, as written in the shaders.
 | Mown strip beside a circuit | 0.46, 0.56, 0.24 |
 | Soil | 0.52, 0.41, 0.30 |
 | Woodland floor | 0.25, 0.32, 0.18 |
-| Warm crowns | About 9 % gold and 4 % copper of the round trees. The tint reaches the trunk as well, so not for birches |
+| Warm crowns | About 7 % gold and 3 % copper of the round trees and birches. Bark keeps its colour |
 
 Strong colour is for what the driver should notice: cars, kerbs, flags, signs, flowers in small drifts.
 
@@ -51,4 +51,4 @@ The owner's card is a GTX 1060 with 3 GB, at 2560x1440.
 | Sun, haze, ambient light, colour grade | `godot/scenes/drive_test.tscn` |
 | Sky | `godot/assets/track/sky.gdshader` |
 | Land | `terrain.gdshader` (Vale), `circuit_ground.gdshader` (British circuits), `grass.gdshader` |
-| Trees and bushes | `godot/scripts/track/vale_scenery.gd`, `nature_features.gd` |
+| Trees and bushes | `foliage.gdshader`, `godot/scripts/track/vale_scenery.gd`, `nature_features.gd` |
