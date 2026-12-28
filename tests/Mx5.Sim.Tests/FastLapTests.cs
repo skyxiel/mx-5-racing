@@ -46,3 +46,24 @@ public class FastLapCircuitTests(ITestOutputHelper log)
         Assert.All(f.Points, p => Assert.True(double.IsFinite(p.X + p.Y + p.Z)));
     }
 }
+
+/// <summary>Sprint runs: from rest over part of a circuit, or more than a lap of it (ADR-076).</summary>
+public class SprintRunTests(ITestOutputHelper log)
+{
+    [Theory]
+    [InlineData("dunsfold", 0, 2000)]
+    [InlineData("castle_combe", 400, 3400)]
+    public void ItStartsFromRestAndStopsTheClockAtTheFinish(string id, double from, double length)
+    {
+        var v = new Vehicle(CatalogueTests.G.Apply(CatalogueTests.G.Preset("cup_spec").Selection).Spec, TestCar.Make().Settings, SimInfo.TickRateHz, 4) { AutoClutch = true, Ground = RoadSurface.Load(RaceTests.Csv(id)) };
+        var line = RaceTests.LineOf(id);
+        var f = FastLap.Find(v, line, 8, run: new FastLap.Run(from, length, 2.4));
+        log.WriteLine($"{id}: {f.LapS:F2} s, average {length / f.LapS * 3.6:F0} km/h; {string.Join(" ", f.Laps.Select(l => l.ToString("F1")))}");
+        Assert.True(double.IsFinite(f.LapS));
+        Assert.InRange(f.Points[0].Speed, 0.3, 8);               // a couple of metres after pulling away
+        Assert.InRange(f.Points[^1].S, length - 5, length + 1);
+        var start = line.At(line.Mod((int)Math.Round(from / line.StepM)), 0);
+        Assert.InRange(Math.Sqrt(Math.Pow(f.Points[0].X - start.X, 2) + Math.Pow(f.Points[0].Y - start.Y, 2)), 0, 8);
+        Assert.InRange(length / f.LapS * 3.6, 80, 190);
+    }
+}

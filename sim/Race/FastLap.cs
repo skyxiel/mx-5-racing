@@ -22,14 +22,19 @@ public sealed class FastLap
 
     private const double PieceM = 60;
 
+    /// <summary>Instead of a flying lap: from rest at a point of the circuit, for a distance (may be more than a lap). A sprint run (ADR-076).</summary>
+    public sealed record Run(double StartM, double LengthM, double BackM);
+
     /// <param name="car">A fresh car on its road, at most half the player's inner steps; it is driven here and thrown away.</param>
     /// <param name="progress">After every lap: laps done, best time so far.</param>
-    public static FastLap Find(Vehicle car, RaceLine line, int laps = 14, Action<int, double>? progress = null, CancellationToken stop = default)
+    public static FastLap Find(Vehicle car, RaceLine line, int laps = 14, Action<int, double>? progress = null, CancellationToken stop = default, Run? run = null)
     {
         var found = new FastLap();
         var driver = new RaceDriver(car, line, 0.90) { SlipUse = 1 };
         double dt = 1.0 / SimInfo.TickRateHz;
-        int back = Math.Min((int)(400 / line.StepM), line.Count / 3), pieces = Math.Max((int)(line.LengthM / PieceM), 8);
+        int back = Math.Min((int)(400 / line.StepM), line.Count / 3), first = 0, pieces = Math.Max((int)(line.LengthM / PieceM), 8);
+        double goalM = run?.LengthM ?? line.LengthM;
+        if (run != null) { first = line.Mod((int)Math.Round(run.StartM / line.StepM)); back = (int)Math.Ceiling(run.BackM / line.StepM); }
         var gain = new double[pieces];                           // speed of each piece against the plan
         var step = new double[pieces];
         Array.Fill(gain, 1); Array.Fill(step, 0.03);
@@ -39,15 +44,15 @@ public sealed class FastLap
         {
             driver.Learn(i => gain[Piece(i)]);
             // A flying start: 400 m before the line, at the speed planned there.
-            int from = line.Mod(-back);
-            Place(car, line, from, driver.PlannedSpeed(from));
+            int from = line.Mod(first - back);
+            Place(car, line, from, run == null ? driver.PlannedSpeed(from) : 0);
             driver.Placed();
             var bad = new bool[pieces];
             var points = new List<Point>();
             var self = new Rival[1];
             double t = 0, started = -1, gone = -back * line.StepM; int was = driver.Index, tick = 0;
             bool over = false; int offAt = -1;
-            while (t < 60 + 3 * line.LengthM / 25 && !stop.IsCancellationRequested)
+            while (t < 60 + 3 * goalM / 25 && !stop.IsCancellationRequested)
             {
                 self[0] = driver.Seen(2, 0.87, dt);
                 var u = driver.Drive(self, 1, 0, dt);
@@ -67,9 +72,9 @@ public sealed class FastLap
                     var p = car.State.PositionE;
                     points.Add(new Point(gone, t - started, p.X, p.Y, p.Z, car.State.OrientationEB, car.State.VelocityE.Length, u.Throttle, u.Brake));
                 }
-                if (gone >= line.LengthM) break;
+                if (gone >= goalM) break;
             }
-            double time = gone >= line.LengthM && started >= 0 ? t - started : double.PositiveInfinity;
+            double time = gone >= goalM && started >= 0 ? t - started : double.PositiveInfinity;
             bool clean = !over && double.IsFinite(time);
             found.Laps.Add(clean ? time : double.PositiveInfinity);
             if (clean && time < found.LapS)

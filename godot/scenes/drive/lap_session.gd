@@ -120,7 +120,7 @@ func _on_lap_recorded() -> void:
 	var valid := bool(l.valid)
 	var new_best := valid and lap_time < drive.tt.best_lap_time + 0.0005   # the best is read back from the file: same time, last digit may differ
 	var lines: Array = []
-	var what := "LAP" if drive.rally == null else "RUN"
+	var what := "RUN" if String(drive.course.get("word", "lap")) == "run" else "LAP"
 	lines.append(["NEW BEST " + what if new_best else what + " COMPLETE", 22, Ui.BEST if new_best else Ui.TEXT])
 	lines.append([Hud.format_time(lap_time), 44, Ui.BEST if new_best else Ui.TEXT])
 	var secs: Array = l.get("sector_times_s", [])
@@ -187,7 +187,7 @@ func _update_timing_hud() -> void:
 	if drive.tt == null or drive.race != null or drive.drift != null:
 		drive.hud.set_timing(NAN, [], drive.timer.best_lap_time, "")
 		return
-	var lapping := drive.tt.armed and drive.timer.lap_number > 0 and _rec_on and (drive.rally == null or drive.rally.timer.running())
+	var lapping := drive.tt.armed and drive.timer.lap_number > 0 and _rec_on and (drive.rally == null or drive.rally.timer.running()) and (drive.event == null or drive.event.timing())
 	var delta := NAN
 	if lapping and drive.timer.index >= 0 and not _against().is_empty():
 		delta = drive.timer.lap_time - _ref_time_at(drive.track.s_values[drive.timer.index])
@@ -208,6 +208,8 @@ func _update_timing_hud() -> void:
 	var state := ""
 	if drive.rally != null:
 		state = drive.rally.state_text()
+	elif drive.event != null:
+		state = drive.event.state_text()
 	elif drive._mode == "time_trial" or drive.tt.armed:
 		if not drive.tt.armed:
 			state = "Time trial: drive into the yellow start box (%s restart)" % PadDevice.prompt(&"restart_lap")
@@ -215,7 +217,7 @@ func _update_timing_hud() -> void:
 			state = "ARMED: cross the start line" if not drive.tt.always else "Cross the start line to start the clock"
 		else:
 			state = "Time trial  ·  lap %d recorded" % drive.tt.recorded_laps if drive.tt.recorded_laps > 0 else "Time trial"
-	if computer != null and computer.busy():
+	if computer != null and computer.busy() and not computer.quiet:
 		state = computer.button_text()
 	elif computer != null and computer.shown:
 		state = "Computer's lap in this car: %s" % Hud.format_time(float(computer.lap.lap_time))

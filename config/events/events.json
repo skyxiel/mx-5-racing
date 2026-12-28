@@ -1,0 +1,204 @@
+{
+ "_note": "Motorsport events (ADR-090). One row per event; its id is the key of saved results, so it never changes. Every number is a game rule or ASSUMED unless a row says otherwise.",
+ "levels": {
+  "_note": "Time of the quickest entrant as a multiple of the computer's own time in the player's car. ASSUMED.",
+  "easy": 1.1,
+  "medium": 1.06,
+  "hard": 1.03,
+  "expert": 1.01
+ },
+ "field": {
+  "_note": "Other entrants, how far the slowest is behind the quickest, and how much each one's day varies (shares of the time). ASSUMED.",
+  "entrants": 11,
+  "spread": 0.08,
+  "luck": 0.004
+ },
+ "types": [
+  {
+   "id": "time_attack",
+   "title": "Time attack",
+   "text": "One perfect lap. You get an out lap and three timed laps, and only the best one counts.",
+   "rules": [
+    "The clock starts when you cross the start line after your out lap.",
+    "A lap with all four wheels off the road does not count, but it is still one of your three.",
+    "The others are timed in the same kind of car as yours, on the same road."
+   ]
+  },
+  {
+   "id": "sprint",
+   "title": "Sprint",
+   "text": "A hill climb on the flat: one car at a time, from a standing start to a finish line, on circuits that were once airfields.",
+   "rules": [
+    "Pull away when you are ready. The clock starts when the car crosses the line, so there is no rush.",
+    "You get two runs, and the better one counts.",
+    "A run with all four wheels off the road does not count."
+   ]
+  }
+ ],
+ "events": [
+  {
+   "id": "ta_silverstone",
+   "type": "time_attack",
+   "title": "Silverstone",
+   "venue": "uk_silverstone",
+   "laps": 3,
+   "text": "Grand Prix, 5.9 km."
+  },
+  {
+   "id": "ta_brands_hatch",
+   "type": "time_attack",
+   "title": "Brands Hatch",
+   "venue": "uk_brands_hatch",
+   "laps": 3,
+   "text": "Grand Prix, 3.9 km."
+  },
+  {
+   "id": "ta_donington",
+   "type": "time_attack",
+   "title": "Donington Park",
+   "venue": "uk_donington",
+   "laps": 3,
+   "text": "Grand Prix, 4.0 km."
+  },
+  {
+   "id": "ta_oulton",
+   "type": "time_attack",
+   "title": "Oulton Park",
+   "venue": "uk_oulton",
+   "laps": 3,
+   "text": "International, 4.3 km."
+  },
+  {
+   "id": "ta_cadwell",
+   "type": "time_attack",
+   "title": "Cadwell Park",
+   "venue": "uk_cadwell",
+   "laps": 3,
+   "text": "Full circuit, 3.5 km."
+  },
+  {
+   "id": "ta_snetterton",
+   "type": "time_attack",
+   "title": "Snetterton",
+   "venue": "uk_snetterton",
+   "laps": 3,
+   "text": "300, 4.8 km."
+  },
+  {
+   "id": "ta_thruxton",
+   "type": "time_attack",
+   "title": "Thruxton",
+   "venue": "uk_thruxton",
+   "laps": 3,
+   "text": "Full circuit, 3.8 km."
+  },
+  {
+   "id": "ta_knockhill",
+   "type": "time_attack",
+   "title": "Knockhill",
+   "venue": "uk_knockhill",
+   "laps": 3,
+   "text": "International, 2.0 km."
+  },
+  {
+   "id": "ta_croft",
+   "type": "time_attack",
+   "title": "Croft",
+   "venue": "uk_croft",
+   "laps": 3,
+   "text": "Full circuit, 3.3 km."
+  },
+  {
+   "id": "ta_anglesey",
+   "type": "time_attack",
+   "title": "Anglesey",
+   "venue": "uk_anglesey",
+   "laps": 3,
+   "text": "International, 3.3 km."
+  },
+  {
+   "id": "ta_castle_combe",
+   "type": "time_attack",
+   "title": "Castle Combe",
+   "venue": "uk_castle_combe",
+   "laps": 3,
+   "text": "Full circuit with chicanes, 3.0 km."
+  },
+  {
+   "id": "ta_goodwood",
+   "type": "time_attack",
+   "title": "Goodwood",
+   "venue": "uk_goodwood",
+   "laps": 3,
+   "text": "Full circuit, 3.8 km."
+  },
+  {
+   "id": "ta_dunsfold",
+   "type": "time_attack",
+   "title": "Dunsfold",
+   "venue": "uk_dunsfold",
+   "laps": 3,
+   "text": "Test track lap, 2.8 km."
+  },
+  {
+   "id": "sprint_dunsfold",
+   "type": "sprint",
+   "title": "Dunsfold",
+   "venue": "uk_dunsfold",
+   "start_m": 0,
+   "length_m": 2400,
+   "runs": 2,
+   "text": "The old aircraft test field: flat, wide and fast."
+  },
+  {
+   "id": "sprint_thruxton",
+   "type": "sprint",
+   "title": "Thruxton",
+   "venue": "uk_thruxton",
+   "start_m": 0,
+   "length_m": 3600,
+   "runs": 2,
+   "text": "The perimeter road of a wartime airfield, and very quick."
+  },
+  {
+   "id": "sprint_goodwood",
+   "type": "sprint",
+   "title": "Goodwood",
+   "venue": "uk_goodwood",
+   "start_m": 0,
+   "length_m": 3700,
+   "runs": 2,
+   "text": "One lap from a standing start, round RAF Westhampnett's old perimeter road."
+  },
+  {
+   "id": "sprint_snetterton",
+   "type": "sprint",
+   "title": "Snetterton",
+   "venue": "uk_snetterton",
+   "start_m": 0,
+   "length_m": 4600,
+   "runs": 2,
+   "text": "A long run on a wartime bomber field, with two straights."
+  },
+  {
+   "id": "sprint_castle_combe",
+   "type": "sprint",
+   "title": "Castle Combe",
+   "venue": "uk_castle_combe",
+   "start_m": 0,
+   "length_m": 2850,
+   "runs": 2,
+   "text": "The perimeter road of RAF Castle Combe, chicanes included."
+  },
+  {
+   "id": "sprint_croft",
+   "type": "sprint",
+   "title": "Croft",
+   "venue": "uk_croft",
+   "start_m": 0,
+   "length_m": 3150,
+   "runs": 2,
+   "text": "On the old RAF Croft airfield: fast corners, then tight ones."
+  }
+ ]
+}
