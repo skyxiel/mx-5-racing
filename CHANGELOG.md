@@ -6,6 +6,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 
 ### New
 - **A normal Windows download:** unzip it and run the program. Git, Godot and .NET are no longer needed to play
+- **A new launcher:** installs the game, keeps it and itself up to date, shows what is new and starts it, also with the A button of a controller
 - **Mods screen** in place of the old garage: parts, paint, setup, saved builds, and a comparison with the standard car
 - Live 3D car in the Mods screen. Highlighted parts show on the car before you fit them
 - Road car look: no cage, number or stripes, with two seats and a folded or hard roof

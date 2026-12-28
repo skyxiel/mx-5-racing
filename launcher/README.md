@@ -1,4 +1,21 @@
-# MX-5 Racing launcher
+# MX-5 Racing launchers
+
+| | For | What it does |
+|---|---|---|
+| `app/` | Players | One program, `MX-5-Racing-Launcher.exe`: installs the game, keeps it and itself up to date, starts it. No Git, Godot or .NET needed |
+| `MX-5 Racing.cmd` | Working on the game | Runs the game from the source code (below) |
+
+## The players' launcher (`app/`)
+
+It offers the newest **published** release on GitHub that has a Windows zip. Drafts are not seen. So a new version reaches players like this:
+
+1. Raise `VERSION` and add its section to `CHANGELOG.md` (that text is what the launcher shows as news).
+2. Merge to `main`. GitHub builds the game and the launcher and makes a draft release.
+3. Publish the draft. Every launcher finds it the next time it is opened.
+
+Build it with `dotnet build launcher/app -c Release`. The tests, `dotnet test launcher/tests`, open the real window against a test server and need Windows; the Checks workflow runs them and keeps pictures of the window (`launcher-screenshots`).
+
+# The developer launcher
 
 Double-click **MX-5 Racing.cmd**. Windows 11, no admin rights needed to run it.
 
