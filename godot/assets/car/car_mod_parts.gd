@@ -73,7 +73,7 @@ func _canard(sgn: float) -> void:
 	var rings := []
 	for i in 17:
 		var t := i / 16.0
-		var z := lerpf(-1.945, -1.60, t)
+		var z := lerpf(-1.815, -1.56, t)          # starts behind the bumper's side intake
 		var y := lerpf(0.305, 0.425, t * t * 0.5 + t * 0.5)
 		var reach := 0.004 + 0.085 * pow(sin(PI * (0.04 + 0.92 * t)), 0.7)
 		var x0 := _skin_x(y, z) - 0.008
@@ -93,7 +93,7 @@ func _skirt(sgn: float) -> void:
 		var w: float = CarShell.curve(CarShell.KEY_W, z)
 		var out := 0.038 * smoothstep(0.0, 0.14, t) * smoothstep(0.0, 0.14, 1.0 - t) + 0.004
 		var ring := PackedVector3Array()
-		for p: Vector2 in [Vector2(_skin_x(0.215, z) - 0.002, 0.215), Vector2(_skin_x(0.175, z) + 0.008, 0.172), Vector2(w + out, 0.120),
+		for p: Vector2 in [Vector2(_skin_x(0.215, z) + 0.003, 0.215), Vector2(_skin_x(0.175, z) + 0.008, 0.172), Vector2(w + out, 0.120),
 				Vector2(w + out, 0.102), Vector2(0.77 * w, 0.098), Vector2(0.77 * w, 0.114), Vector2(0.93 * w, 0.130)]:
 			ring.append(Vector3(p.x * sgn, p.y, z))
 		rings.append(ring)
