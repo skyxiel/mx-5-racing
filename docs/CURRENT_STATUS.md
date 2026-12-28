@@ -4,7 +4,8 @@
 
 - **Repo:** https://github.com/skyxiel/mx-5-racing (public). **Releases:** weekly alphas, version in `VERSION`.
 - **Now:** the owner's overhaul brief, in 15 stages (ADR-043, `NEXT_TASKS.md`). Stage 1 is on `main`. Stages 2, 4, 5 and 6 are done on branch `unfinished2`, with eleven more visible parts (ADR-048), four tyres (ADR-049) and the rally stage (ADR-051). Also on that branch: rally car (ADR-052), sound, tyre temperature and pressure, weather (ADR-053), the Vale improvements (ADR-054), 13 British circuits with pit lanes and fuel (ADR-055, ADR-061), races against computer drivers (ADR-062), race series and four rally stages (ADR-063), drift mode (ADR-064), changing weather and tyre wear (ADR-065) and the Caterham Seven 420R (ADR-056). The Vale polish is done; the owner's list is empty except for stages 3 and 7 to 15. Damage is off the list. Stage 3 waits for the owner to run the speed test on their PC. Caterham parts to the MX-5's level (ADR-058, KL-073). Pit lanes, fuel and race-day circuits (ADR-061, KL-074). Next in the owner's overnight order: racing AI, British series and more rally, drift mode, changing weather and tyres.
-- **Newest on `unfinished2` (2026-12-28):** racing in the rain (ADR-067), slipstream and track limits (ADR-068), the computer's lap in your car (ADR-069), rivals' fuel, puddles and uneven tyre wear (ADR-070).
+- **Newest on `unfinished2` (2026-12-28):** racing in the rain (ADR-067), slipstream and track limits (ADR-068), the computer's lap in your car (ADR-069), rivals' fuel, puddles and uneven tyre wear (ADR-070), race flags and penalties for collisions (ADR-071). **0.2.0-alpha (2026-12-28)** combines pull requests 2 to 6: flags and penalties, Xbox controller, sound, nature in Vale, and the launcher. Finished later work goes into 0.2.1.
+- **Xbox controller (2026-12-28, ADR-073):** every menu works with a pad alone, new button layout, speed-sensitive steering and vibration. Not tried on a real pad yet (KL-090).
 - **Look:** clean low poly, "something like base game Assetto Corsa, but low poly".
 - **Owner's PC:** RX 6600, Ryzen 5 PRO 5650GE, 1080p at 75 Hz, Thrustmaster TMX.
 
@@ -18,7 +19,7 @@
 - **Map:** roads wider and smoother, clean junction lines, three sheds that blocked Workshop Lane removed, every road joined up.
 - **Car:** mirrors attached, new cockpit with live dash, lights, grille and wheels. Mirror glass shows sky only.
 - **Reverse gear:** shift down past neutral when nearly stopped (under 1 m/s). The ratio is a test value (= 1st gear); the real one is UNKNOWN.
-- **Wheel:** Settings > Controls > "Set up wheel buttons" goes through every control in 28 steps, including menus and looking left, right and back.
+- **Wheel:** Settings > Controls > "Set up wheel buttons" goes through every control in 30 steps, including menus and looking left, right and back.
 - **Handling (Physics session):** static toe, steering geometry, diff types, handbrake (controls added 2026-12-27, ADR-046).
 - **Launcher:** `launcher/`.
 

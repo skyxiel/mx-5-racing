@@ -9,7 +9,8 @@ extends RefCounted
 ## wheel button for select and back at all.
 
 const ACTIONS := {"menu_up": &"ui_up", "menu_down": &"ui_down", "menu_left": &"ui_left", "menu_right": &"ui_right",
-	"menu_accept": &"ui_accept", "menu_back": &"ui_cancel"}
+	"menu_accept": &"ui_accept", "menu_back": &"ui_cancel",
+	"menu_tab_prev": &"menu_tab_prev", "menu_tab_next": &"menu_tab_next"}   ## the last two are the game's own (PadMenus)
 const STICK := {&"ui_left": [JOY_AXIS_LEFT_X, -1.0], &"ui_right": [JOY_AXIS_LEFT_X, 1.0],
 	&"ui_up": [JOY_AXIS_LEFT_Y, -1.0], &"ui_down": [JOY_AXIS_LEFT_Y, 1.0]}
 
@@ -32,12 +33,19 @@ static func apply(store: ControlsStore = null, joypads: Dictionary = {}) -> void
 	if joypads.is_empty():
 		for id: int in Input.get_connected_joypads():
 			joypads[id] = Input.get_joy_name(id)
+	RawInputState.wheels = {}
+	for id: int in joypads:
+		if is_wheel(String(joypads[id]), store):
+			RawInputState.wheels[id] = true
+	PadDevice.read_labels(store)
 	for action: StringName in ACTIONS.values():
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
 		for e: InputEvent in InputMap.action_get_events(action):
 			if e is InputEventJoypadButton or e is InputEventJoypadMotion:
 				InputMap.action_erase_event(action, e)
 	for id: int in joypads:
-		var wheel := is_wheel(String(joypads[id]), store)
+		var wheel := RawInputState.wheels.has(id)
 		for cmd: String in ACTIONS:
 			var e := _event(store.command_binding("wheel" if wheel else "gamepad", cmd), id, String(joypads[id]))
 			if e != null:

@@ -121,10 +121,8 @@ func _on_lap_recorded() -> void:
 	var new_best := valid and lap_time < drive.tt.best_lap_time + 0.0005   # the best is read back from the file: same time, last digit may differ
 	var lines: Array = []
 	var what := "LAP" if drive.rally == null else "RUN"
-	lines.append(["NEW BEST " + what if new_best else (what + (" COMPLETE" if valid else " INVALID")), 22, Ui.BEST if new_best else (Ui.TEXT if valid else Ui.BAD)])
+	lines.append(["NEW BEST " + what if new_best else what + " COMPLETE", 22, Ui.BEST if new_best else Ui.TEXT])
 	lines.append([Hud.format_time(lap_time), 44, Ui.BEST if new_best else Ui.TEXT])
-	if not valid:
-		lines.append([String(ResultsScreen.REASONS.get(String(l.invalid_reason), String(l.invalid_reason))), 18, Ui.BAD])
 	var secs: Array = l.get("sector_times_s", [])
 	var sl := PackedStringArray()
 	for k in secs.size():
@@ -142,8 +140,14 @@ func _on_lap_recorded() -> void:
 		lines.append_array(drive.rally.finish_lines())
 	if drive.race != null:
 		lines = lines.slice(0, 2)
-	drive.hud.show_lap_panel(lines, 6.0 if drive.rally == null else 12.0)
-	Game.toast(what.capitalize() + " saved: %s%s" % [Hud.format_time(lap_time), "" if valid else " (invalid)"])
+	if valid:
+		drive.hud.show_lap_panel(lines, 6.0 if drive.rally == null else 12.0)
+		Game.toast(what.capitalize() + " saved: %s" % Hud.format_time(lap_time))
+	else:                                 # one small line at the top, out of the way of the road
+		var note := invalid_note(what, lap_time, String(l.invalid_reason))
+		if drive.rally != null:
+			note += "   " + String(drive.rally.finish_lines()[-1][0])
+		drive.hud.show_lap_note(note, 5.0 if drive.rally == null else 12.0)
 	if new_best and _rec_s.size() > 10:
 		_ref = {"lap_time": lap_time, "setup_id": drive.tt.setup_id, "s": Array(_rec_s), "t": Array(_rec_t), "ghost": _rec_ghost.duplicate()}
 		if not drive._selftest:
@@ -151,6 +155,10 @@ func _on_lap_recorded() -> void:
 			all[_ref_key()] = _ref
 			SaveStore.write(drive.TT_REFERENCE, all, "")
 	_refresh_best_sectors()
+
+
+static func invalid_note(what: String, lap_time: float, reason: String) -> String:
+	return "%s invalid: %s   %s" % [what.capitalize(), String(ResultsScreen.REASONS.get(reason, reason)), Hud.format_time(lap_time)]
 
 
 ## Reference lap time at course distance s (linear between samples), NAN without one.
@@ -202,7 +210,7 @@ func _update_timing_hud() -> void:
 		state = drive.rally.state_text()
 	elif drive._mode == "time_trial" or drive.tt.armed:
 		if not drive.tt.armed:
-			state = "Time trial: drive into the yellow start box (%s restart)" % OS.get_keycode_string(Game.settings.key("restart_lap"))
+			state = "Time trial: drive into the yellow start box (%s restart)" % PadDevice.prompt(&"restart_lap")
 		elif drive.timer.lap_number <= 0 or not _rec_on:
 			state = "ARMED: cross the start line" if not drive.tt.always else "Cross the start line to start the clock"
 		else:

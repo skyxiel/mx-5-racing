@@ -9,13 +9,17 @@ namespace Mx5.Sim.Race;
 /// </summary>
 public static class CarContact
 {
-    public static bool Resolve(Vehicle a, Vehicle b, in Rival ra, in Rival rb, double e, double mu, out double closing)
+    public static bool Resolve(Vehicle a, Vehicle b, in Rival ra, in Rival rb, double e, double mu, out double closing) =>
+        Resolve(a, b, ra, rb, e, mu, out closing, out _, out _);
+
+    /// <summary>(nx, ny): the push direction, from a to b.</summary>
+    public static bool Resolve(Vehicle a, Vehicle b, in Rival ra, in Rival rb, double e, double mu, out double closing, out double nx, out double ny)
     {
-        closing = 0;
+        closing = nx = ny = 0;
         double dx = rb.X - ra.X, dy = rb.Y - ra.Y, reach = ra.HalfLen + rb.HalfLen + ra.HalfWid;
         if (dx * dx + dy * dy > reach * reach || Math.Abs(a.State.PositionE.Z - b.State.PositionE.Z) > 2) return false;
         // Separating axis test on the four face directions; n points from a to b.
-        double best = double.MaxValue, nx = 0, ny = 0;
+        double best = double.MaxValue;
         for (int k = 0; k < 4; k++)
         {
             ref readonly var r = ref k < 2 ? ref ra : ref rb;

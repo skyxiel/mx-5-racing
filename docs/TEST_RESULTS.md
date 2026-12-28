@@ -2,6 +2,19 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: race flags and penalties (ADR-071)
+- Physics suite: 712 of 714 pass; the two known failures (KL-020, KL-022) are unchanged. The car model was not touched.
+- Two-lap races between computer drivers: Knockhill (12 cars, 12 touches), Brands Hatch (12 cars) and Oulton (8 cars, 1 warning): no red flag, and at most one driver in two blamed for a contact.
+- Self-test: circuits 126 + 114 + 112, race 52, drive 156, Vale 30, rally 43, drift and weather 20; no failures, no script errors.
+- Looked at in pictures: green, double yellow and red on the screen, the starter and a marshal, the small line for an invalid lap, the player back on the grid after a red flag.
+- Not tested: a person racing with these rules, so whether the blame feels fair is open; blue, white and slippery flags in a picture; the input-layer test (nothing there changed).
+
+## 2026-12-28: sound, second pass (ADR-053)
+- Physics suite: 709 of 711 pass; the two known failures (KL-020, KL-022) are unchanged. New sound tests: sides, front and rear pitch, hits, pops at 30, 75 and 240 fps, rival loops.
+- The same computer-driven race at Knockhill (12 cars, driver's view) recorded from the old and new game: samples cut off at full scale 297 before, 0 after; average level -12.0 and -12.7 dB; difference between the ears 7 dB larger. Kerbs and two car contacts were picked up. Cost 0.22 ms per frame (0.25 before).
+- Self-test: all parts, no failures, no script errors; input 140.
+- **Not tested:** nobody has listened to it. Wall hits and scraping were tested in the sound itself, not by driving into a wall. Frame rate on the owner's PC.
+
 ## 2026-12-28: rivals' fuel, puddles, uneven wear (ADR-070)
 - Physics suite: 702 of 704 pass; the two known failures (KL-020, KL-022) are unchanged. With wear off and no puddles, 34 car and surface runs are bit-identical to the last version.
 - Best lap of a six-car wet race without / with puddles: Brands Hatch 131.7 / 131.7 s, Knockhill 72.5 / 72.6, Croft 118.6 / 121.2, Snetterton 162.6 / 167.2. No car had to be rescued.

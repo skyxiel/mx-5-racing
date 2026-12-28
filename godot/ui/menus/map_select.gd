@@ -33,7 +33,8 @@ func build() -> void:
 		for k in Courses.STAGES.size():
 			var b := Ui.button(stages, String(Courses.STAGES[k].title), func() -> void:
 				Courses.stage = k
-				on_return(), 300)
+				on_return()
+				focus_first.call_deferred(), 300)
 			b.toggle_mode = true
 			b.set_pressed_no_signal(k == Courses.stage)
 	if _mode != "rally" and tab == "uk":
@@ -89,9 +90,18 @@ func _circuits(col: Node) -> void:
 			_first = b
 
 
+## LB / RB: the other list of maps, or the next rally stage.
+func switch_tab(step: int) -> void:
+	if _mode == "rally":
+		Courses.stage = posmod(Courses.stage + step, Courses.STAGES.size())
+		on_return()
+		focus_first.call_deferred()
+	else:
+		_show_tab("uk" if tab == "main" else "main")
+
+
 func _show_tab(id: String) -> void:
 	tab = id
-	_first = null
 	on_return()
 	_tab_button.grab_focus.call_deferred()
 
@@ -127,7 +137,7 @@ func _course_card(row: Node) -> void:
 		Ui.section(side, "How it works")
 		for line: String in ["The clock starts on GO and stops at the finish arch.",
 				"The arrow at the top shows the next corner, from 1 (very tight) to 6 (nearly straight).",
-				"Stuck? %s puts the car back on the stage and adds 10 seconds." % OS.get_keycode_string(Game.settings.key("reset_car")),
+				"Stuck? %s puts the car back on the stage and adds 10 seconds." % PadDevice.prompt(&"reset_car"),
 				"Running wide only costs time. Skipping part of the stage means the run does not count.",
 				"Red and white tape closes the trails that are not part of the stage."]:
 			Ui.para(side, line, 18, Ui.TEXT)
@@ -162,6 +172,7 @@ func _on_conditions() -> void:
 
 
 func on_return() -> void:
+	_first = null
 	for c in get_children():
 		c.queue_free()
 	build()

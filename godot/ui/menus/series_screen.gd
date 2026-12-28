@@ -70,6 +70,14 @@ static func table(parent: Node, id: String) -> void:
 		Ui.label(g, str(rows[k].points), 18, c)
 
 
+## LB / RB: the next series.
+func switch_tab(step: int) -> void:
+	if is_instance_valid(_dialog) and _dialog.is_inside_tree():
+		return
+	var ids: Array = RaceSeries.all().map(func(x: Dictionary) -> String: return String(x.id))
+	_choose(ids[posmod(ids.find(chosen) + step, ids.size())])
+
+
 func _choose(id: String) -> void:
 	chosen = id
 	on_return()

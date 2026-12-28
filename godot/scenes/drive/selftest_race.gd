@@ -19,8 +19,11 @@ func _selftest_race() -> void:
 		for j in i:
 			gaps = minf(gaps, r.grid.PositionOf(i).distance_to(r.grid.PositionOf(j)))
 	_check(gaps > 5.0, "race: the cars stand apart on the grid (%.1f m)" % gaps)
+	_flags_before(r)
 	var others := r._rivals.filter(func(x: Variant) -> bool: return x != null)
 	var k := r._rivals.find(others[-1])
+	var tb := drive.track_builder
+	_check(tb.kerb_left.size() == drive.track.size() and tb.kerb_right.size() == drive.track.size() and 1 in tb.kerb_left and 1 in tb.kerb_right, "race: the sound knows where the kerbs are")
 	var dry: float = r.grid.SlowestPlanned(k)
 	r.set_wetness(1.0)
 	for i in 6:
@@ -42,6 +45,7 @@ func _selftest_race() -> void:
 		seen = maxi(seen, r.grid.LightsOn)
 	_check(seen == 5 and r.grid.LightsOn == 0, "race: five lights, then out")
 	_check(at.distance_to(r.grid.PositionOf(0)) < 0.3, "race: nobody moves before that")
+	_red_flag(r)
 	held.brake = 0.0
 	r.hold_car(held)
 	_check(held.brake == 0.0, "race: the player is let go")
@@ -61,6 +65,7 @@ func _selftest_race() -> void:
 			for x: Dictionary in r.grid.Table():
 				if x.pits:
 					pitted[int(x.index)] = true
+	_check(int(r.grid.FlagAt(0, true)) == FlagLook.CHEQUERED and int(r.grid.PlayerFlag) == FlagLook.CHEQUERED, "flags: chequered at the end, for the starter and the player")
 	_check(r.grid.FuelStopsOf(thirsty) == 1 and r.grid.FuelOf(thirsty) > 0.0, "race: a rival short of fuel came in for it (%.1f L left at the end)" % r.grid.FuelOf(thirsty))
 	_check(r.grid.FuelStopsOf(4) == 0 and r.grid.FuelOf(4) > 0.0 and r.grid.FuelOf(4) < 22.0, "race: one with enough did not (%.1f L left)" % r.grid.FuelOf(4))
 	var us := 1000.0 * (Time.get_ticks_msec() - t0) / maxi(n, 1)
@@ -99,6 +104,46 @@ func _selftest_race() -> void:
 	_check(scr.find_children("*", "Button", true, false).size() >= 3, "race: the result screen builds")
 	scr.queue_free()
 	_series_rules()
+
+
+func _flags_before(r: RaceSession) -> void:
+	_check(r._marshals != null and r._marshals.posts() > 3 and r._marshals.posts() == drive.dressing.marshal_at.size() + 1, "flags: a starter and %d marshals" % (r._marshals.posts() - 1))
+	for kind: int in FlagLook.WORDS:
+		r._flag.show_flag(kind)
+	_check(r._flag.visible and r._flag._title.text == "Chequered flag", "flags: the screen can show all %d" % FlagLook.WORDS.size())
+	r._flag.show_flag(FlagLook.NONE)
+	_check(not r._flag.visible, "flags: nothing on the screen without one")
+	_check(RaceSession.ruling_text(["cut", "You", true, 0.0, false, "", 2]) == "Corner cut: warning 2 of 3"
+		and RaceSession.ruling_text(["contact", "You", true, 5.0, false, "A", 0]) == "You ran into A: 5 seconds added"
+		and RaceSession.ruling_text(["contact", "A", false, 5.0, true, "You", 0]) == "A ran into you: 5 second penalty"
+		and RaceSession.ruling_text(["contact", "A", false, 5.0, false, "B", 0]) == "", "stewards: the player is told what concerns the player")
+	var hud := drive.hud
+	hud.show_lap_note(LapSession.invalid_note("LAP", 62.5, "off_track"))
+	_check(hud._lap_note.visible and hud._lap_note.text == "Lap invalid: off track   1:02.500" and hud._lap_note.position.y < 100.0
+		and hud._lap_note.get_theme_font_size(&"font_size") <= 18, "lap invalid: one small line at the top")
+	hud._lap_note.visible = false
+
+
+## Stopped just after the start: red everywhere, back to the grid in race order, lights, green.
+func _red_flag(r: RaceSession) -> void:
+	r._refresh()
+	_check(r._marshals.showing(FlagLook.GREEN) == r._marshals.posts() and r._flag.shown == FlagLook.GREEN, "flags: green everywhere at the start")
+	for n in 240 * 6:
+		r.step(1.0 / 240.0)
+	var order: Array = r.grid.Order()
+	_check(r.grid.ThrowRed(), "red flag: the race is stopped")
+	r.step(1.0 / 240.0)
+	r._refresh()
+	_check(r._marshals.showing(FlagLook.RED) == r._marshals.posts() and r._flag.shown == FlagLook.RED, "red flag: shown to everyone")
+	var n := 0
+	while r.grid.Stopped and n < 240 * 20:
+		r.step(1.0 / 240.0)
+		n += 1
+	_check(not r.grid.Racing and r._flag.shown == FlagLook.NONE and r._marshals.showing(FlagLook.RED) == 0 and Array(r.grid.Order()) == order, "red flag: on the grid again after %.0f s, in the same order" % (n / 240.0))
+	while not r.grid.Racing and n < 240 * 40:
+		r.step(1.0 / 240.0)
+		n += 1
+	_check(r.grid.Racing, "red flag: and racing again")
 
 
 ## Points, table and grid of a season, on a file of its own.
