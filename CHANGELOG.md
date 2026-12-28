@@ -39,6 +39,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **The computer's fastest lap in your own car,** as a ghost, a time to beat and a coloured braking line on the road
 - **Xbox controller:** every menu works with it alone, with tabs on LB / RB, an on-screen keyboard and button help. Pause is now the Menu button
 - **Better driving with a controller:** full stick gives the steering the tyres can use at that speed, and the controller vibrates with the tyres, bumps and hits
+- **More nature in Vale:** ponds with reeds and willows, wildflowers, bluebells, ferns, tall rocks and boulders, fallen logs, oaks and blossom trees
 - **Slipstream, track limits and penalties** in races, and spray from the other cars
 - **Race flags:** green, yellow, double yellow, white, blue, slippery road, black and white, red and chequered, on the screen and in the marshals' hands. A red flag stops the race and starts it again from the grid
 - **Penalties for causing a collision:** a warning, then 5 seconds, or 10 for a hard one. A big corner cut costs time at once

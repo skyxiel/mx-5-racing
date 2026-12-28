@@ -427,3 +427,6 @@ Its line on the road does not change, only its speeds, so a person can be faster
 - Checked with sent button events and the physics, not with a real controller in the hand: the feel of the steering and the vibration strengths need the owner's opinion.
 - The British circuits have no kerbs in their road data, so kerbs vibrate on Vale only.
 - The triggers have no vibration of their own (Xbox impulse triggers): Godot has no call for them.
+
+### KL-085 Vale's ponds do not act on the car (ADR-075): OPEN
+A car that leaves the road into a pond drives on the bottom as if on grass: no drag, no splash, no loss of grip. The ponds are under 0.8 m deep. Where they stand follows the hollows in the height data, not a survey.

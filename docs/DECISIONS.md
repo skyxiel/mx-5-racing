@@ -1040,3 +1040,10 @@ Owner's order: the whole game must work with the controller, drive better with i
 4. **Steering.** Full stick asks for the road-wheel angle the corner needs at the tyres' grip plus 1.25 times the slip angle of peak grip (from the car's own tyre data), and opens up on the side the front axle slides to. It limits, it never steers. From 30 m/s in the Cup car, full stick now moves the car 17 m sideways in 2 s; full lock 14 m. Pad only: wheel and keyboard are unchanged.
 5. **Vibration** is read from the physics and never written to it. Never sent to a wheel. Every command ends after 0.15 s by itself.
 The factor 1.25, the stick rates and the vibration amounts are comfort values (ASSUMED), not car data.
+
+## ADR-075 More nature in Vale (2026-12-28)
+Owner: "adding more different types of nature features ... to make the world look more interesting", "add rocks into Vale", with Art of Rally as the target look. Code: `godot/scripts/track/nature_features.gd`, called by `ValeScenery`.
+1. **New:** 14 ponds with reeds, water lilies and willows; wildflower drifts and verge flowers; bluebells and ferns in the woods; tall rocks and boulders; fallen logs and stumps; oaks, hawthorn in white or pink blossom, dead trees. Which plant stands where is made up.
+2. **Ponds stand in natural hollows** of the height data, found by `tools/track/find_vale_ponds.py` and kept in `track/geometry/vale_ponds.json`: level water, under 0.8 m deep, 9 m or more from roads and buildings.
+3. **Cheap by design**, because the owner's graphics card is the limit. Small plants are drawn within 55 to 130 m only; beyond that a drift is a colour on the ground. Single trees and rocks have one simple mesh. Measured at 18 places: 1.6 to 4 % more primitives and 34 to 119 more draw calls. The foliage setting thins it out; "low" has no flowers or ferns.
+4. Trunks, rocks, logs and stumps are solid. Ponds are looks only (KL-085). Existing woods keep their pattern, but single trees moved a little, because nothing is planted in the ponds.
