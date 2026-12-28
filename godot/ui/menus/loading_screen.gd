@@ -33,6 +33,8 @@ func _ready() -> void:
 	elif Game.mode == "event":
 		var type := MotorEvents.type_of(String(MotorEvents.current().type))
 		Ui.para(col, "%s: %s" % [type.title, type.text], 17, Ui.WARN)
+	elif Game.mode == "touge":
+		Ui.para(col, "Two runs against one rival: once you start in front, once behind. The time between you at the finish counts, and the better total wins.", 17, Ui.WARN)
 	elif Game.mode == "rally":
 		Ui.para(col, "Standing start after a countdown. The arrow at the top shows the next corner, from 1 (very tight) to 6 (nearly straight).", 17, Ui.WARN)
 	var sp := Control.new()

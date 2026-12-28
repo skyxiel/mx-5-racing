@@ -3,6 +3,8 @@ class_name UkStages
 ## The list is a data file, so a new one needs no code. A stage's id is "uks_" and its name in the list.
 
 const LIST := "res://track/geometry/uk_stages.json"
+const PASSES := "res://track/geometry/touge.json"       ## mountain passes, from tools/track/build_touge.py (ADR-098): kind "touge", with their id as "key"
+const PASS_MODES := ["touge", "drift"]                  ## what a pass can be driven in besides against the clock
 const GROUND := {"asphalt": "tarmac", "gravel": "gravel"}
 
 static var _rows: Array = []
@@ -14,23 +16,38 @@ static func rows() -> Array:
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(LIST)))
 		if d is Dictionary:
 			_rows = (d as Dictionary).get("stages", [])
+			var p: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(PASSES)))
+			_rows += (p as Dictionary).get("stages", []) if p is Dictionary else []
 		else:
 			push_error("cannot read " + LIST)
 	return _rows
 
 
-## kind: "hill", "rally" or "" for all.
+static func id_of(r: Dictionary) -> String:
+	return String(r.get("key", "uks_" + String(r.id)))
+
+
+static func is_pass(id: String) -> bool:
+	return String(row(id).get("kind", "")) == "touge"
+
+
+## The mode a stage is driven in when this one is asked for: against the clock, and on a pass also for battles and drifting.
+static func mode_for(id: String, wanted: String) -> String:
+	return wanted if wanted in PASS_MODES and is_pass(id) else "rally"
+
+
+## kind: "hill", "rally", "touge", or "" for all British ones.
 static func ids(kind := "") -> Array[String]:
 	var out: Array[String] = []
 	for r: Dictionary in rows():
-		if kind == "" or String(r.kind) == kind:
-			out.append("uks_" + String(r.id))
+		if String(r.kind) == kind or (kind == "" and r.kind != "touge"):
+			out.append(id_of(r))
 	return out
 
 
 static func row(id: String) -> Dictionary:
 	for r: Dictionary in rows():
-		if "uks_" + String(r.id) == id:
+		if id_of(r) == id:
 			return r
 	return {}
 
@@ -45,8 +62,9 @@ static func csv(id: String) -> String:
 
 ## The entry the drive scene loads (see DriveScene.CIRCUITS).
 static func circuit(id: String) -> Dictionary:
-	return {"csv": csv(id), "json": "res://track/geometry/%s.json" % id, "terrain": "res://track/terrain/%s_ground.json" % id,
-		"grid_before": 2.4, "pad": false, "stage": true, "scene": "res://track/geometry/%s_scene.json" % id}
+	var land := String(row(id).get("road", id))             # both ways along a pass share the land and what stands on it
+	return {"csv": csv(id), "json": "res://track/geometry/%s.json" % id, "terrain": "res://track/terrain/%s_ground.json" % land,
+		"grid_before": 2.4, "pad": false, "stage": true, "scene": "res://track/geometry/%s_scene.json" % land}
 
 
 ## Title and text for the menus and the loading screen; {} if unknown.
@@ -59,4 +77,4 @@ static func card(id: String) -> Dictionary:
 	return {"id": id, "title": String(r.title), "tt": false, "area": String(r.area),
 		"facts": "%.2f km of %s, %s" % [float(r.length_m) / 1000.0, String(GROUND.get(r.surface, r.surface)), climb],
 		"desc": "%s, %s. %.2f km of %s, %s. The road and its hills are real; how wide it is and what stands beside it are partly our own." % [
-			"Hill climb" if r.kind == "hill" else "Rally stage", r.area, float(r.length_m) / 1000.0, GROUND.get(r.surface, r.surface), climb]}
+			{"hill": "Hill climb", "touge": "Mountain pass"}.get(r.kind, "Rally stage"), r.area, float(r.length_m) / 1000.0, GROUND.get(r.surface, r.surface), climb]}

@@ -29,6 +29,7 @@ static func entries() -> Array:
 		["race", "flag", "Race", func() -> Control: return SessionScreen.new("race")],
 		["rally", "rally", "Rally and hill climb", func() -> Control: return SessionScreen.new("rally")],
 		["drift", "drift", "Drift", func() -> Control: return SessionScreen.new("drift")],
+		["touge", "corner", "Touge", func() -> Control: return TougeScreen.new()],
 		["events", "list", "Events", func() -> Control: return EventsScreen.new()],
 		["career", "trophy", "Career", func() -> Control: return CareerScreen.new()],
 		["Car"],

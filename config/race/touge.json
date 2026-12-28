@@ -1,0 +1,11 @@
+{
+  "_note": "Touge battles (ADR-098). Two runs, one with each car in front; the time between the cars at the finish counts, and the better total wins. Rivals, their pace and the rules are our own. 'level' and 'talent' are those of ai.json: pace = level + talent * spread. Faster than 0.86 the computer runs into the guard rails here.",
+  "cap_s": 10,
+  "dead_heat_s": 0.05,
+  "rivals": [
+    { "id": "hayase", "name": "S. Hayase", "title": "First rival", "level": "easy",   "talent": 0,  "preset": "road_stock",     "paint": "#e6e7e8" },
+    { "id": "okabe",  "name": "T. Okabe",  "title": "Regular",     "level": "medium", "talent": -1, "preset": "road_stock",     "paint": "#1f4fa3" },
+    { "id": "morino", "name": "K. Morino", "title": "Fast local",  "level": "medium", "talent": 1,  "preset": "road_fast",      "paint": "#e2b714" },
+    { "id": "tsuda",  "name": "R. Tsuda",  "title": "The best here", "level": "hard", "talent": -1, "preset": "road_track_day", "paint": "#5b2c83" }
+  ]
+}

@@ -13,6 +13,8 @@ public sealed class RaceEntry
     public required RaceDriver Driver { get; set; }
     public bool Human;
     public double HalfLen = 1.96, HalfWid = 0.87;
+    /// <summary>Place on the grid, 0 = first; -1 = as in the list of entries.</summary>
+    public int Slot = -1;
     /// <summary>Metres driven since the start line; negative on the grid.</summary>
     public double Distance;
     public int Laps;                                             // completed
@@ -65,6 +67,10 @@ public sealed partial class RaceField
     public int LapCount { get; private set; }
     /// <summary>Above 0: a race over this time [s]. It ends for everybody at the line after the leader has crossed it with the time up.</summary>
     public double TimedS { get; set; }
+    /// <summary>Above 0: a run along a road from A to B (<see cref="OpenRoad"/>) that is over so many metres after the start line, once for
+    /// each car; there is room to stop until <see cref="StopM"/>. No red flags then: two cars, and no marshals. (ADR-098)</summary>
+    public double FinishM { get; set; }
+    public double StopM { get; set; }
     /// <summary>Time left in a timed race; 0 in the last lap. [s]</summary>
     public double LeftS => Math.Max(TimedS - Math.Max(TimeS, 0), 0);
     public Phase State { get; private set; } = Phase.Lights;
@@ -108,13 +114,15 @@ public sealed partial class RaceField
         v.Reset(x - back * Math.Cos(yaw), y - back * Math.Sin(yaw), yaw, 0, 1);
     }
 
+    public int SlotOf(int k) => Entries[k].Slot >= 0 ? Entries[k].Slot : k;
+
     /// <summary>All entries to their grid places, in list order. The player's car is only looked at: put it there first.</summary>
     public void ToGrid()
     {
         for (int k = 0; k < Entries.Count; k++)
         {
             var e = Entries[k];
-            var (i, off) = GridPlace(k);
+            var (i, off) = GridPlace(SlotOf(k));
             if (!e.Human) Put(e.Car, Line, i, off);
             e.Driver.Placed();
             e.Driver.OnGrid();
@@ -237,6 +245,12 @@ public sealed partial class RaceField
         if (d > n / 2) d -= n; else if (d < -n / 2) d += n;
         e.WasIndex = e.Driver.Index;
         e.Distance += d * Line.StepM;
+        if (FinishM > 0)
+        {
+            if (!e.Finished && e.Distance >= FinishM) { e.Laps = 1; e.LastLapS = e.BestLapS = TimeS - e.LapStartS; e.FinishS = TimeS; }
+            if (e.Finished) e.Driver.Cap = Math.Sqrt(2 * 3.0 * Math.Max(StopM - e.Distance, 0));     // to a stop before the road ends
+            return;
+        }
         while (e.Distance >= (e.Laps + 1) * Line.LengthM - 1e-6)
         {
             e.Laps++;

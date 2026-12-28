@@ -48,9 +48,18 @@ static func choice() -> Dictionary:
 	return c
 
 
+## What a kind of race may do its own way (TougeSession): the choices, and the road.
+func pick_setup() -> Dictionary:
+	return choice()
+
+
+func prepare_grid(seed_: int) -> bool:
+	return grid.Prepare(drive._circuit.csv, int(_setup.laps), seed_, 60.0 * float(_setup.get("minutes", 0.0)))
+
+
 ## While loading: racing line, rivals' cars. Needs the player's sim and the circuit's obstacles.
 func build() -> bool:
-	_setup = choice()
+	_setup = pick_setup()
 	var seed_ := int(_setup.get("seed", Time.get_ticks_msec()))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
@@ -59,7 +68,7 @@ func build() -> bool:
 	add_child(grid)
 	drive._progress(0.78, "Racing line")
 	await get_tree().process_frame
-	if not grid.Prepare(drive._circuit.csv, int(_setup.laps), seed_, 60.0 * float(_setup.get("minutes", 0.0))):
+	if not prepare_grid(seed_):
 		return false
 	var count := clampi(int(_setup.rivals), 1, 19) + 1
 	var at: int = int(_setup.start) if not (_setup.start is String) else {"front": 0, "middle": count / 2}.get(String(_setup.start), count - 1)
@@ -89,7 +98,7 @@ func build() -> bool:
 	_line = drive.dressing.start if drive.dressing != null else null
 	_flag = FlagPanel.new()
 	drive.hud.add_top_widget(_flag)
-	if drive.dressing != null:
+	if drive.dressing != null and not drive.dressing is StageDressing:
 		_marshals = FlagMarshals.new()
 		add_child(_marshals)
 		_marshals.build(drive.track, drive.dressing)
@@ -106,9 +115,9 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	var w := Conditions.row(drive.weather.id if drive.weather != null else "dry")
 	sim.SetWeather(w.wetness, w.air_c, "off")
 	sim.SetWearRate(PitStop.wear_rate() if drive.weather != null else 0.0)
-	if drive.weather != null and drive.weather.changes:
+	if drive.weather != null and drive.weather.changes and drive._circuit.has("sketch"):
 		sim.SetDryLine(drive._circuit.csv)
-	if drive.weather != null:
+	if drive.weather != null and drive._circuit.has("sketch"):
 		DriveWeather.puddles_to(sim, drive.weather.id, drive._circuit.csv)
 	if not sim.UseRoad(drive._circuit.csv):
 		return false
@@ -122,7 +131,7 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	if not drive._selftest or _setup.has("fuel_rate"):                # the same tank and thirst as the player's car
 		sim.FitTank(Game.car_key_of(sel), PitStop.option_litres(sel), PitStop.rate())
 	sim.Obstacles = drive.dressing_obstacles
-	look["paint"] = PAINTS[n % PAINTS.size()]
+	look["paint"] = _setup.get("paint", PAINTS[n % PAINTS.size()])
 	var car: Mx5Car = drive.CarScene.instantiate()
 	add_child(car)
 	car.set_look(look)
@@ -149,6 +158,8 @@ static func _lighten(car: Node) -> void:
 static func rival_selection(kind: String, n: int) -> Dictionary:
 	if not Game.garage_ok:
 		return {}
+	if kind.begins_with("preset:"):
+		return Game.garage.Preset(kind.trim_prefix("preset:"))
 	if kind == "same" or not (CAR_SETS.has(kind) or kind == "mixed"):
 		return Game.garage_selection.duplicate(true)
 	var ids: Array = CAR_SETS[kind] if kind != "mixed" else (CAR_SETS.cup + CAR_SETS.seven)

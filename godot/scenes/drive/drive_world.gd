@@ -68,7 +68,7 @@ func _dress_circuit(ground: Node3D) -> void:
 	drive._progress(0.55, "Barriers and boards")
 	await get_tree().process_frame
 	var stage: bool = drive._circuit.has("stage")
-	var dressing := StageDressing.new() if stage else CircuitDressing.new()
+	var dressing: CircuitDressing = (TougeDressing.new() if drive.track.meta.has("touge") else StageDressing.new()) if stage else CircuitDressing.new()
 	drive.dressing = dressing
 	dressing.name = "Dressing"
 	drive.add_child(dressing)

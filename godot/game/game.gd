@@ -14,6 +14,7 @@ extends Node
 ## garage round trips), then the drive scene's own self-test via the loading screen.
 
 signal settings_changed
+signal touge_finished(result: Dictionary)   ## a touge battle has ended: see TougeSession.go_on
 signal event_finished(result: Dictionary)   ## a motorsport event has ended: see MotorEvents
 
 const MENU_SCENE := "res://godot/scenes/main_menu.tscn"
@@ -228,7 +229,7 @@ func on_menu_scene_ready() -> void:
 				for b in args:
 					if b.begins_with("--circuit="):
 						map = b.trim_prefix("--circuit=")
-				start_drive(map, "race" if "--race" in args else ("drift" if "--drift" in args else ("rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive"))))
+				start_drive(map, "race" if "--race" in args else ("drift" if "--drift" in args else "touge" if "--touge" in args else ("rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive"))))
 				return
 	push_screen(MainMenu.new())
 	for screen: GDScript in _open_next:
@@ -264,6 +265,22 @@ func start_race(circuit: String, setup := {}) -> void:
 		settings.save()
 	start_drive(circuit, "race")
 	race_setup = setup
+
+
+## A touge battle on a mountain pass. setup: {} = the choices of its menu, else any of {rival, first, car}.
+func start_touge(road: String, setup := {}) -> void:
+	start_drive(road, "touge")
+	race_setup = setup
+
+
+func finish_touge(result: Dictionary) -> void:
+	touge_finished.emit(result)
+	if selftest or drive == null or loading != null:
+		return
+	clear_screens()
+	paused = true
+	drive.set_paused(true)
+	push_screen(TougeResults.new(result))
 
 
 ## A motorsport event has ended; its session has saved the result.
@@ -302,7 +319,7 @@ func start_drive(map: String, drive_mode: String, event := {}) -> void:
 	race_setup = {}
 	event_run = event
 	map_id = map
-	mode = drive_mode if map == "vale" else "rally" if UkStages.has(map) else ((drive_mode if drive_mode in OWN_MODES else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
+	mode = drive_mode if map == "vale" else UkStages.mode_for(map, drive_mode) if UkStages.has(map) else ((drive_mode if drive_mode in OWN_MODES else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
 	ffb.Paused = true
 	if drive != null and drive.has_method("set_paused"):
 		drive.set_paused(true)
