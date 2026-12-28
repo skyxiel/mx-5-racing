@@ -59,6 +59,8 @@ static func done(id: String) -> bool:
 
 
 static func reset(id: String) -> void:
+	if done(id) and not Career.recorded(id):   # finished before there was a career
+		Career.record(id, place(id))
 	var d := SaveStore.read(path)
 	d.erase(id)
 	SaveStore.write(path, d)
@@ -73,6 +75,15 @@ static func standings(id: String) -> Array:
 		rows.append({"name": r[k][0], "points": int(p.get(r[k][0], 0)), "player": false, "k": k})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.points > b.points if a.points != b.points else a.k < b.k)
 	return rows
+
+
+## The player's place in the points table.
+static func place(id: String) -> int:
+	var table := standings(id)
+	for k in table.size():
+		if table[k].player:
+			return k + 1
+	return table.size()
 
 
 ## What RaceSession needs for the next round. The first grid has the player in the middle, later ones follow the table.
@@ -117,4 +128,7 @@ static func add_result(id: String, round_no: int, rows: Array) -> bool:
 	p.round = round_no + 1
 	var d := SaveStore.read(path)
 	d[id] = p
-	return SaveStore.write(path, d)
+	var ok := SaveStore.write(path, d)
+	if ok and done(id):
+		Career.record(id, place(id))
+	return ok

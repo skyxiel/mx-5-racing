@@ -14,7 +14,7 @@
     { "id": "seven_cup", "title": "Caterham Seven 420 series", "car": "seven", "cars": "seven_cup", "preset": "seven_cup", "level": "hard", "rivals": 13, "laps": 6,
       "desc": "Light cars on track tyres, and quick company.", "venues": "Made up from circuits on Caterham's 2026 calendar.", "ref": "RR-264",
       "rounds": ["uk_croft", "uk_donington", "uk_oulton", "uk_knockhill", "uk_snetterton", "uk_brands_hatch"] },
-    { "id": "road_club", "title": "Club road car trophy", "car": "road", "cars": "road", "preset": "road_fast", "level": "medium", "rivals": 9, "laps": 4,
+    { "id": "road_club", "title": "Club road car trophy", "car": "road", "cars": "road", "preset": "road_fast", "level": "easy", "rivals": 9, "laps": 4,
       "desc": "Road MX-5s, standard and modified, on the older and smaller circuits.", "venues": "Made up. No real series is copied.", "ref": "",
       "rounds": ["uk_castle_combe", "uk_goodwood", "uk_thruxton", "uk_cadwell", "uk_anglesey", "uk_dunsfold"] }
   ]

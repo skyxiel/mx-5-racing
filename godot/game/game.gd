@@ -45,6 +45,7 @@ var map_id := "vale"
 var mode := "drive"             ## "drive" | "time_trial" | "rally"
 var _speed_test := {}           ## {short, quit} while a speed test waits for the map
 var selftest := false
+var _open_next: Array = []             ## screens wanted on top of the main menu
 var race_setup := {}                  ## the race to run; {} = as chosen in the race menu
 var drive: Node = null          ## the drive scene while driving
 var paused := false
@@ -208,9 +209,14 @@ func on_menu_scene_ready() -> void:
 				start_drive(map, "race" if "--race" in args else ("drift" if "--drift" in args else ("rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive"))))
 				return
 	push_screen(MainMenu.new())
+	for screen: GDScript in _open_next:
+		push_screen(screen.new())
+	_open_next = []
 
 
-func goto_main_menu() -> void:
+## open: screens (classes) to put on top of the main menu once it is there.
+func goto_main_menu(open: Array = []) -> void:
+	_open_next = open
 	ffb.Paused = true
 	if drive != null and drive.has_method("set_paused"):
 		drive.set_paused(true)
@@ -605,7 +611,7 @@ func run_flow_selftest() -> void:
 			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
-	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), MapSelect.new("rally"), RaceSetup.new(), SeriesScreen.new(), DriftSetup.new(), SettingsScreen.new(), ModsScreen.new("menu"),
+	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), MapSelect.new("rally"), RaceSetup.new(), CareerScreen.new(), SeriesScreen.new(), DriftSetup.new(), SettingsScreen.new(), ModsScreen.new("menu"),
 			ResultsScreen.new("user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
 		await get_tree().process_frame
@@ -823,6 +829,9 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 		demo_rows.append({"name": "You" if k == 3 else RaceSession.RaceGridScript.Names()[k], "car": "DEMO DATA", "player": k == 3, "laps": 5, "best": 61.2 + 0.31 * ((k * 5) % 7), "finish": 318.4 + 2.7 * k, "gap": 2.7 * k, "laps_down": 0})
 	push_screen(RaceResults.new({"place": 4, "cars": 12, "circuit": "uk_knockhill", "laps": 5, "rows": demo_rows}))
 	await shot.call("01c_race_results_demo")
+	pop_screen()
+	push_screen(CareerScreen.new())
+	await shot.call("01g_career")
 	pop_screen()
 	push_screen(SeriesScreen.new())
 	await shot.call("01d_series")

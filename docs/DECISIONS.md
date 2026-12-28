@@ -1120,3 +1120,13 @@ Owner's order: "start optimizing the game". Their speed test on a GTX 1060 3GB a
 | Game's video memory | 1549 MB | 1204 MB |
 
 So the average is unchanged within the spread, and the slow moments are better. A 12-minute session of races ended at 85 fps.
+
+## ADR-080 Career: tiers and the circuit racing division (2026-12-28)
+Owner's order: a championship progression with rally, drifting, hill climb and circuit racing as divisions; "let's just make it all free for now, and you only unlock the next championship if you get top three". Numbers 076 to 079 are left for work under way elsewhere.
+1. **Four divisions, three tiers each** (Club, National, British) in `config/race/career.json`. Only circuit racing has seasons; the others show what is planned and a way to practise. Tiers name seasons in `series.json`, so a new season needs no code.
+2. **A top-three season opens the next tier** for good. Club is always open. A worse season later takes nothing away. All parts and cars stay free, and there is no money.
+3. **British titles:** a division's highest tier won. All four make the all-rounder; one can be won so far.
+4. **Best results** are in `user://career.json`, written when a season ends, because starting a new season clears the points. Seasons started or finished before this change stay open and count.
+5. **The career replaces "Race series" in the main menu.** Free races, stages and drifting are unchanged. The season for road cars now has easy rivals (it was medium), as it is a first tier.
+6. After a race "Back to the career" now opens the season. Before, the main menu opened on top of it.
+Tiers and the top three are game rules, not a real championship's.
