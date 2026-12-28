@@ -1,0 +1,146 @@
+{
+ "_note": "Made by tools/track/find_vale_ponds.py: ponds in natural hollows of the Vale ground. Display only. xy = lowest point (ISO metres), level_m = water height in the ground file's z. Where water stands is ASSUMED, not surveyed.",
+ "ground": "track/terrain/vale_pg_v1_ground.json",
+ "ponds": [
+  {
+   "xy": [
+    -331.0,
+    682.0
+   ],
+   "level_m": -9.75,
+   "area_m2": 5103,
+   "depth_m": 0.26,
+   "road_m": 95
+  },
+  {
+   "xy": [
+    -157.0,
+    574.0
+   ],
+   "level_m": -5.61,
+   "area_m2": 4977,
+   "depth_m": 0.7,
+   "road_m": 28
+  },
+  {
+   "xy": [
+    -211.0,
+    262.0
+   ],
+   "level_m": -5.51,
+   "area_m2": 4815,
+   "depth_m": 0.7,
+   "road_m": 19
+  },
+  {
+   "xy": [
+    -586.0,
+    370.0
+   ],
+   "level_m": -3.94,
+   "area_m2": 3060,
+   "depth_m": 0.5,
+   "road_m": 92
+  },
+  {
+   "xy": [
+    -214.0,
+    811.0
+   ],
+   "level_m": -7.26,
+   "area_m2": 2502,
+   "depth_m": 0.5,
+   "road_m": 87
+  },
+  {
+   "xy": [
+    -970.0,
+    -113.0
+   ],
+   "level_m": 2.18,
+   "area_m2": 1935,
+   "depth_m": 0.45,
+   "road_m": 28
+  },
+  {
+   "xy": [
+    287.0,
+    544.0
+   ],
+   "level_m": -4.77,
+   "area_m2": 1188,
+   "depth_m": 0.59,
+   "road_m": 86
+  },
+  {
+   "xy": [
+    101.0,
+    664.0
+   ],
+   "level_m": -4.46,
+   "area_m2": 1008,
+   "depth_m": 0.37,
+   "road_m": 27
+  },
+  {
+   "xy": [
+    -1483.0,
+    -1100.0
+   ],
+   "level_m": 62.71,
+   "area_m2": 990,
+   "depth_m": 0.7,
+   "road_m": 75
+  },
+  {
+   "xy": [
+    536.0,
+    160.0
+   ],
+   "level_m": -0.11,
+   "area_m2": 846,
+   "depth_m": 0.7,
+   "road_m": 32
+  },
+  {
+   "xy": [
+    -454.0,
+    -434.0
+   ],
+   "level_m": 9.09,
+   "area_m2": 684,
+   "depth_m": 0.42,
+   "road_m": 25
+  },
+  {
+   "xy": [
+    -814.0,
+    -464.0
+   ],
+   "level_m": 10.77,
+   "area_m2": 666,
+   "depth_m": 0.7,
+   "road_m": 21
+  },
+  {
+   "xy": [
+    -1075.0,
+    -1094.0
+   ],
+   "level_m": 31.02,
+   "area_m2": 576,
+   "depth_m": 0.39,
+   "road_m": 20
+  },
+  {
+   "xy": [
+    -1087.0,
+    -461.0
+   ],
+   "level_m": 7.86,
+   "area_m2": 441,
+   "depth_m": 0.27,
+   "road_m": 50
+  }
+ ]
+}

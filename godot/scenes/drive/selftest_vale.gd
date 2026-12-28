@@ -57,14 +57,15 @@ func _selftest_vale(with_rally: bool) -> void:
 	drive.add_child(sc)
 	sc.build(rd, s2, w.WorldData(), w.Obstacles, w)
 	var on_road := 0
-	for mi in sc.get_children():
-		if mi.name == &"Grass":
-			continue   # placed in the shader from the grass mask
+	for mi in sc.get_children() + sc.nature.get_children():
+		if mi.name == &"Grass" or not mi is MultiMeshInstance3D:
+			continue   # grass is placed in the shader from the grass mask; ponds are plain meshes
 		var mm: MultiMesh = (mi as MultiMeshInstance3D).multimesh
 		for k in mm.instance_count:
 			if s2.FieldSurfaceAt(mm.get_instance_transform(k).origin) != 1:
 				on_road += 1
 	_check(sc.tree_count > 500 and sc.bush_count > 1000 and on_road == 0, "Vale scenery: %d trees, %d bushes, %d hedge segments, %d chunks, none on a road surface (%d), %d ms" % [sc.tree_count, sc.bush_count, sc.hedge_count, sc.draw_items, on_road, Time.get_ticks_msec() - t_sc])
+	_selftest_nature(sc.nature, s2)
 	var obs: RefCounted = w.Obstacles
 	_check(obs.Count > 1000, "Vale obstacles: garage, sheds, trunks and hedges in the contact field (%d shapes)" % obs.Count)
 	sc.queue_free()
@@ -114,6 +115,21 @@ func _selftest_vale(with_rally: bool) -> void:
 	trial.on_reset()
 	s2.free()
 	w.queue_free()
+
+
+## Ponds, flowers and the rest (ADR-075): all there, and no water on or beside a road.
+func _selftest_nature(n: NatureFeatures, s2: Node) -> void:
+	var hard := 0
+	var most := 0.0
+	for pond in n._ponds:
+		for c: Vector2i in pond.cells:
+			var p := NatureFeatures._at(c)
+			most = maxf(most, float(pond.level) - float(s2.FieldHeightAt(p)))
+			if not ValeScenery._grass(s2, p, 6.0):
+				hard += 1
+	_check(n.pond_count >= 10 and hard == 0 and most < 0.9, "Vale nature: %d ponds, %d cells near a road, deepest %.2f m" % [n.pond_count, hard, most])
+	_check(n.flower_count > 5000 and n.fern_count > 2000 and n.big_count > 500 and n.solids > 500 and n.draw_items < 2500,
+		"Vale nature: %d flower patches, %d ferns, %d trees, rocks and logs, %d of them solid, %d multimeshes" % [n.flower_count, n.fern_count, n.big_count, n.solids, n.draw_items])
 
 
 ## Pure-pursuit autopilot along a closed Godot-frame polyline on the sim.

@@ -37,6 +37,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Rivals use fuel** and stop for it when they need to
 - **Tyres wear unevenly** with camber, cornering and pressure; three bars per tyre show it, and the pit menu says what to change
 - **The computer's fastest lap in your own car,** as a ghost, a time to beat and a coloured braking line on the road
+- **More nature in Vale:** ponds with reeds and willows, wildflowers, bluebells, ferns, tall rocks and boulders, fallen logs, oaks and blossom trees
 - **Slipstream, track limits and penalties** in races, and spray from the other cars
 - **Tyre wear,** with new tyres in the pits and a setting for how fast
 - **Drift mode** on Vale's round pad and all 13 circuits: points for angle, speed and long drifts, best runs saved, and a second drift car

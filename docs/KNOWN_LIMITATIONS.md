@@ -416,3 +416,6 @@ Its line on the road does not change, only its speeds, so a person can be faster
 - A floating tyre feels no push from the water on the car's body, only on the wheel, so deep water slows the car too little.
 - Wear across the tread uses the set camber; body roll and camber change with steering are left out. Temperature is still one value across the tread, and camber does not change grip.
 - Rivals do not save fuel, and plan their laps without its weight. The computer's fastest lap carries no fuel use.
+
+### KL-085 Vale's ponds do not act on the car (ADR-075): OPEN
+A car that leaves the road into a pond drives on the bottom as if on grass: no drag, no splash, no loss of grip. The ponds are under 0.8 m deep. Where they stand follows the hollows in the height data, not a survey.
