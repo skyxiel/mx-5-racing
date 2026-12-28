@@ -1056,3 +1056,11 @@ Owner: "adding more different types of nature features ... to make the world loo
 2. **Ponds stand in natural hollows** of the height data, found by `tools/track/find_vale_ponds.py` and kept in `track/geometry/vale_ponds.json`: level water, under 0.8 m deep, 9 m or more from roads and buildings.
 3. **Cheap by design**, because the owner's graphics card is the limit. Small plants are drawn within 55 to 130 m only; beyond that a drift is a colour on the ground. Single trees and rocks have one simple mesh. Measured at 18 places: 1.6 to 4 % more primitives and 34 to 119 more draw calls. The foliage setting thins it out; "low" has no flowers or ferns.
 4. Trunks, rocks, logs and stumps are solid. Ponds are looks only (KL-085). Existing woods keep their pattern, but single trees moved a little, because nothing is planted in the ponds.
+
+## ADR-078 New models beside the track (2026-12-28)
+Owner's order: "improve all the other models in the game", in the look of Art of Rally, with cars more realistic than there and no blacked-out windows.
+1. **All made in code**, as before: no model files, no real makes. `PropMesh` adds tapered, rounded and lofted shapes and a material code per face to `TrackMesh`; `TracksideVehicles` holds the vehicles, `TracksideModels` the rest. `trackside_preview.tscn` takes a picture of every model.
+2. **Cars:** three kinds (hatchback, saloon, tall estate) from one table of body sections each, with wheel arches, lamps, plates, clear windows, seats and a steering wheel. Vans, race lorries, campers and tents likewise.
+3. **People:** one mesh each for sitting, standing and waving. The shader picks trousers, skin and hair per copy. Before, a person's face was tinted by the shirt's colour, and a car's lamps and glass by its paint.
+4. **Two levels of detail**, switched per 50 m square: the detailed model near (70 to 130 m from the square's middle), a plain one beyond it without a shadow.
+5. **Also new:** aeroplanes, airliner, wind turbine, sheep, bales, pit wall stands with timing screens, tyres on rims, tool chests, fuel drum, marshal posts and marshals, and Vale's containers, skips, drums and bins. The solid shapes the car hits are unchanged. Buildings, barriers and the Caterham were looked at and left as they are.

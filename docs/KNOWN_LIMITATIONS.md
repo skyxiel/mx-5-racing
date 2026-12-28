@@ -430,3 +430,6 @@ Its line on the road does not change, only its speeds, so a person can be faster
 
 ### KL-085 Vale's ponds do not act on the car (ADR-075): OPEN
 A car that leaves the road into a pond drives on the bottom as if on grass: no drag, no splash, no loss of grip. The ponds are under 0.8 m deep. Where they stand follows the hollows in the height data, not a survey.
+
+### KL-092 Trackside models (ADR-078): OPEN
+All shapes and sizes are made up to look right. Nobody moves: the crowd, the flags on poles and the wind turbine stand still. A model changes to its plain version in whole 50 m squares, which can be seen if you look for it. Frame rate not measured on a real graphics card.

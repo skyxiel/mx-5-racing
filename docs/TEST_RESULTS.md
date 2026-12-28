@@ -2,6 +2,12 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: new trackside models (ADR-078)
+- Self-test: main, circuits, race, drift, Vale and rally all pass, no script errors. The physics was not touched, so its suite was not run here.
+- Drawing cost, same cameras before and after: Brands Hatch paddock 1.82 to 1.86 million primitives, 599 to 645 draw calls; grandstand 1.45 to 1.51 million, 342 to 345; Oulton pits 1.78 to 1.75 million, 516 to 613; Vale yards under 0.5 % more primitives, same draw calls.
+- Looked at in pictures: every model on its own; paddock, camp site, stand, pits and marshal post in the game; four of Vale's five kinds of yard item.
+- Not tested: frame rate on a real graphics card; sheep, bales, aeroplanes and turbine in the game itself (only on their own); the models at night and in rain.
+
 ## 2026-12-28: race flags and penalties (ADR-071)
 - Physics suite: 712 of 714 pass; the two known failures (KL-020, KL-022) are unchanged. The car model was not touched.
 - Two-lap races between computer drivers: Knockhill (12 cars, 12 touches), Brands Hatch (12 cars) and Oulton (8 cars, 1 warning): no red flag, and at most one driver in two blamed for a contact.

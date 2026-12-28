@@ -342,6 +342,44 @@ func _sign(i: int, sign_: float, off: float, words: String, size: Vector2, low: 
 	add_child(board)
 
 
+static var _hut: Mesh
+
+
+## Open cabin on legs: panels to the waist, posts, a sloping roof, steps at the back, a rack of furled flags, an extinguisher.
+static func _marshal_hut() -> Mesh:
+	if _hut != null:
+		return _hut
+	var t := PropMesh.new()
+	var wood := Color(0.56, 0.46, 0.34)
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-0.8, 0.8]:
+			t.box(Vector3(0.10, 1.35, 0.10), Vector3(x, 0.05, z), GREY.darkened(0.25))
+			t.box(Vector3(0.08, 1.75, 0.08), Vector3(x, 1.60, z), GREY)
+		t.bar(Vector3(x, 0.05, -0.8), Vector3(x, 0.68, 0.8), 0.025, 0.025, GREY.darkened(0.25), 4, false)
+		t.box(Vector3(0.05, 0.95, 1.65), Vector3(x * 1.04, 1.24, 0), WHITE, true)
+	t.box(Vector3(2.2, 0.10, 1.8), Vector3(0, 0.73, 0), wood, true)
+	t.box(Vector3(2.2, 0.95, 0.05), Vector3(0, 1.24, 0.84), WHITE, true)
+	t.box(Vector3(2.14, 0.45, 0.03), Vector3(0, 1.35, 0.885), ORANGE, true)
+	t.box(Vector3(1.2, 0.95, 0.05), Vector3(-0.44, 1.24, -0.84), WHITE, true)
+	t.box(Vector3(2.24, 0.05, 0.14), Vector3(0, 1.74, 0.84), wood, true)
+	var lo: Array[Vector3] = [Vector3(-1.3, 2.62, 1.25), Vector3(1.3, 2.62, 1.25), Vector3(1.3, 2.38, -1.1), Vector3(-1.3, 2.38, -1.1)]
+	var up := Vector3(0, 0.09, 0)
+	t.quad(lo[0] + up, lo[1] + up, lo[2] + up, lo[3] + up, Vector3.UP, WHITE)
+	t.quad(lo[0], lo[1], lo[2], lo[3], Vector3.DOWN, GREY)
+	for k in 4:
+		t.quad(lo[k], lo[(k + 1) % 4], lo[(k + 1) % 4] + up, lo[k] + up, lo[k] + lo[(k + 1) % 4] - Vector3(0, 5.0, 0), ORANGE if k == 0 else WHITE)
+	for k in 4:
+		t.box(Vector3(0.75, 0.05, 0.26), Vector3(0.62, 0.52 - 0.21 * k, -1.05 - 0.26 * k), wood, true)
+	var flags: Array[Color] = [Color(0.95, 0.80, 0.12), Color(0.12, 0.55, 0.28), RED, Color(0.16, 0.32, 0.66)]
+	for k in 4:
+		var x := -0.75 + 0.16 * k
+		t.bar(Vector3(x, 0.80, 0.70), Vector3(x, 1.95, 0.78), 0.014, 0.014, DARK, 4, false)
+		t.bar(Vector3(x, 1.45, 0.745), Vector3(x, 1.98, 0.785), 0.035, 0.055, flags[k], 6)
+	t.bar(Vector3(0.80, 0.78, 0.62), Vector3(0.80, 1.28, 0.62), 0.08, 0.08, RED, 8)
+	_hut = t.mesh()
+	return _hut
+
+
 ## Marshal posts about every 350 m, outside the barrier: a small raised cabin with an orange front.
 func _marshals(ground: Node3D) -> void:
 	var n := _track.size()
@@ -356,11 +394,10 @@ func _marshals(ground: Node3D) -> void:
 			var to := _track.left_normal(i) * -sign_
 			p.y = float(ground.FieldHeightAt(p)) if ground != null else p.y
 			hut.transform = Transform3D(Basis(Vector3.UP, atan2(to.x, to.z)), p)
-			_part(hut, Vector3(2.2, 0.9, 1.8), Vector3(0, 0.3, 0), GREY.darkened(0.3))
-			_part(hut, Vector3(2.2, 1.0, 1.8), Vector3(0, 1.25, 0), WHITE)
-			_part(hut, Vector3(2.24, 0.45, 0.06), Vector3(0, 1.35, 0.92), ORANGE)
-			_part(hut, Vector3(2.0, 0.7, 1.6), Vector3(0, 2.1, 0), Color(0.18, 0.22, 0.26))
-			_part(hut, Vector3(2.6, 0.1, 2.4), Vector3(0, 2.5, 0.1), WHITE)
+			var look := MeshInstance3D.new()
+			look.mesh = _marshal_hut()
+			look.visibility_range_end = 900.0
+			hut.add_child(look)
 			var num := Label3D.new()
 			num.text = str(posts + 1)
 			num.font_size = 60

@@ -2,6 +2,11 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## 0.2.1-alpha (not published yet)
+
+### Improved
+- **New models beside the track:** parked cars, vans, lorries and campers with see-through windows and seats, spectators who no longer look like boxes, marshals, tents, sheep, bales, aeroplanes, pit equipment, and the containers, skips and bins in Vale
+
 ## 0.2.0-alpha (2026-12-28): a launcher, races, British circuits and full controller support
 
 ### New
