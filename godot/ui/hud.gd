@@ -63,6 +63,7 @@ var _message_time := 0.0
 var _hint_time := 0.0
 const MESSAGE_SIZE := 38
 var tyre_panel: TyrePanel
+var own_clock := false               ## an event keeps its own time: no timing panel
 var run_word := ""                    ## shown for "Lap 1" on a rally stage
 var _root: Control
 var _lap_time_left := 0.0
@@ -282,7 +283,7 @@ func _apply_visibility() -> void:
 	rpm_bar.visible = _hud("rpm")
 	rpm_label.visible = _hud("rpm")
 	gear_label.get_parent().visible = _hud("speed")
-	_timing.visible = _hud("timing")
+	_timing.visible = _hud("timing") and not own_clock
 	setup_label.visible = _hud("setup")
 	debug_box.visible = _debug
 	hint_label.visible = _hud("hint") and hint_label.text != ""

@@ -47,7 +47,7 @@ public class FastLapCircuitTests(ITestOutputHelper log)
     }
 }
 
-/// <summary>Sprint runs: from rest over part of a circuit, or more than a lap of it (ADR-076).</summary>
+/// <summary>Sprint runs: from rest over part of a circuit, or more than a lap of it (ADR-090).</summary>
 public class SprintRunTests(ITestOutputHelper log)
 {
     [Theory]

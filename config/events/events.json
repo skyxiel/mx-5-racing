@@ -33,6 +33,40 @@
     "You get two runs, and the better one counts.",
     "A run with all four wheels off the road does not count."
    ]
+  },
+  {
+   "id": "autotest",
+   "title": "Autotest",
+   "text": "Tight courses between cones against the clock, on an empty concrete pad. Precision beats power.",
+   "rules": [
+    "Follow the arrow from gate to gate, and stop across the finish line between the last two cones.",
+    "Every cone you hit costs 5 seconds. So does rolling past the finish line.",
+    "Reach the finish without every gate and the run does not count.",
+    "You get three runs, and the best one counts. For reverse, change down at a standstill."
+   ]
+  },
+  {
+   "id": "drag",
+   "title": "Drag racing",
+   "text": "Two cars, one straight, first to the line. Eight drivers, three knock-out rounds.",
+   "rules": [
+    "Hold the brake and the throttle to build revs, and let go of the brake on green.",
+    "The three ambers come half a second apart, then green. Move before green and you lose the run.",
+    "First over the line goes through, so a quick start can beat a quicker car.",
+    "Stay in your lane. Your best time over the distance is saved."
+   ]
+  },
+  {
+   "id": "endurance",
+   "title": "Endurance",
+   "text": "A race against the clock, not over laps. Fuel and tyres go quickly, so when you stop is as important as how fast you drive.",
+   "rules": [
+    "When the time is up, the leader finishes the lap and the race ends for everybody at the line.",
+    "Everyone starts with half a tank. It will not last, so you have to stop for fuel.",
+    "Fuel goes in at 2 litres a second. New tyres take 12 seconds, at the same time.",
+    "Stop in any box in the pit lane, and mind the speed limit.",
+    "Your average speed is saved, stops included."
+   ]
   }
  ],
  "events": [
@@ -199,6 +233,464 @@
    "length_m": 3150,
    "runs": 2,
    "text": "On the old RAF Croft airfield: fast corners, then tight ones."
+  },
+  {
+   "id": "autotest_slalom",
+   "type": "autotest",
+   "title": "Slalom",
+   "venue": "vale",
+   "runs": 3,
+   "text": "Out through five cones, round the last one, and back the other way.",
+   "start": [
+    -3,
+    -50,
+    0
+   ],
+   "cones": [
+    [
+     0,
+     -34
+    ],
+    [
+     0,
+     -20
+    ],
+    [
+     0,
+     -6
+    ],
+    [
+     0,
+     8
+    ],
+    [
+     0,
+     22
+    ],
+    [
+     0,
+     40
+    ]
+   ],
+   "steps": [
+    {
+     "gate": [
+      -4.5,
+      -34,
+      0,
+      -34
+     ]
+    },
+    {
+     "gate": [
+      0,
+      -20,
+      4.5,
+      -20
+     ]
+    },
+    {
+     "gate": [
+      -4.5,
+      -6,
+      0,
+      -6
+     ]
+    },
+    {
+     "gate": [
+      0,
+      8,
+      4.5,
+      8
+     ]
+    },
+    {
+     "gate": [
+      -4.5,
+      22,
+      0,
+      22
+     ]
+    },
+    {
+     "gate": [
+      0,
+      40,
+      8,
+      40
+     ]
+    },
+    {
+     "gate": [
+      0,
+      40,
+      0,
+      50
+     ]
+    },
+    {
+     "gate": [
+      4.5,
+      22,
+      0,
+      22
+     ]
+    },
+    {
+     "gate": [
+      0,
+      8,
+      -4.5,
+      8
+     ]
+    },
+    {
+     "gate": [
+      4.5,
+      -6,
+      0,
+      -6
+     ]
+    },
+    {
+     "gate": [
+      0,
+      -20,
+      -4.5,
+      -20
+     ]
+    },
+    {
+     "gate": [
+      4.5,
+      -34,
+      0,
+      -34
+     ]
+    },
+    {
+     "finish": [
+      7.2,
+      -46,
+      1.8,
+      -46
+     ]
+    }
+   ],
+   "par_s": {
+    "cup": 28.81,
+    "road": 26.92,
+    "seven": 26.43
+   }
+  },
+  {
+   "id": "autotest_eight",
+   "type": "autotest",
+   "title": "Figure of eight",
+   "venue": "vale",
+   "runs": 3,
+   "text": "Three times through the middle, with a loop on each side.",
+   "start": [
+    0,
+    -26,
+    0
+   ],
+   "cones": [
+    [
+     -2.6,
+     0
+    ],
+    [
+     2.6,
+     0
+    ],
+    [
+     18,
+     0
+    ],
+    [
+     -18,
+     0
+    ]
+   ],
+   "steps": [
+    {
+     "gate": [
+      -2.6,
+      0,
+      2.6,
+      0
+     ]
+    },
+    {
+     "gate": [
+      18,
+      8.5,
+      18,
+      0
+     ]
+    },
+    {
+     "gate": [
+      18,
+      -8.5,
+      18,
+      0
+     ]
+    },
+    {
+     "gate": [
+      -2.6,
+      0,
+      2.6,
+      0
+     ]
+    },
+    {
+     "gate": [
+      -18,
+      0,
+      -18,
+      8.5
+     ]
+    },
+    {
+     "gate": [
+      -18,
+      0,
+      -18,
+      -8.5
+     ]
+    },
+    {
+     "gate": [
+      -2.6,
+      0,
+      2.6,
+      0
+     ]
+    },
+    {
+     "finish": [
+      -2.8,
+      24,
+      2.8,
+      24
+     ]
+    }
+   ],
+   "par_s": {
+    "cup": 27.18,
+    "road": 24.65,
+    "seven": 24.0
+   }
+  },
+  {
+   "id": "autotest_garage",
+   "type": "autotest",
+   "title": "Two garages",
+   "venue": "vale",
+   "runs": 3,
+   "text": "Park in one garage, reverse out, park in the other, reverse out, and away between them.",
+   "start": [
+    -7,
+    -24,
+    0
+   ],
+   "cones": [
+    [
+     -8.9,
+     7
+    ],
+    [
+     -5.1,
+     7
+    ],
+    [
+     -8.9,
+     10.2
+    ],
+    [
+     -5.1,
+     10.2
+    ],
+    [
+     -8.9,
+     13.5
+    ],
+    [
+     -5.1,
+     13.5
+    ],
+    [
+     5.1,
+     7
+    ],
+    [
+     8.9,
+     7
+    ],
+    [
+     5.1,
+     10.2
+    ],
+    [
+     8.9,
+     10.2
+    ],
+    [
+     5.1,
+     13.5
+    ],
+    [
+     8.9,
+     13.5
+    ]
+   ],
+   "steps": [
+    {
+     "box": [
+      -8.9,
+      7,
+      -5.1,
+      13.5
+     ]
+    },
+    {
+     "gate": [
+      -3.5,
+      -9,
+      -10.5,
+      -9
+     ],
+     "reverse": true
+    },
+    {
+     "box": [
+      5.1,
+      7,
+      8.9,
+      13.5
+     ]
+    },
+    {
+     "gate": [
+      10.5,
+      -9,
+      3.5,
+      -9
+     ],
+     "reverse": true
+    },
+    {
+     "finish": [
+      -2.8,
+      24,
+      2.8,
+      24
+     ]
+    }
+   ],
+   "par_s": {
+    "cup": 36.31,
+    "road": 33.39,
+    "seven": 34.16
+   }
+  },
+  {
+   "id": "drag_quarter",
+   "type": "drag",
+   "title": "Quarter mile",
+   "venue": "vale",
+   "length_m": 402.336,
+   "text": "The classic distance: 402 metres."
+  },
+  {
+   "id": "drag_eighth",
+   "type": "drag",
+   "title": "Eighth of a mile",
+   "venue": "vale",
+   "length_m": 201.168,
+   "text": "Half the distance, so the start decides."
+  },
+  {
+   "id": "endurance_snetterton",
+   "type": "endurance",
+   "title": "Snetterton 12 minutes",
+   "venue": "uk_snetterton",
+   "minutes": 12,
+   "rivals": 9,
+   "fuel_rate": 6,
+   "wear_rate": 4,
+   "text": "A short one with one stop. A good place to learn when to come in."
+  },
+  {
+   "id": "endurance_donington",
+   "type": "endurance",
+   "title": "Donington 25 minutes",
+   "venue": "uk_donington",
+   "minutes": 25,
+   "rivals": 9,
+   "fuel_rate": 5,
+   "wear_rate": 3,
+   "text": "Up and down through the park, with one or two stops."
+  },
+  {
+   "id": "endurance_silverstone",
+   "type": "endurance",
+   "title": "Silverstone 1 hour",
+   "venue": "uk_silverstone",
+   "minutes": 60,
+   "rivals": 9,
+   "fuel_rate": 4,
+   "wear_rate": 2,
+   "text": "The long one. Three stops or so, and tyres to look after."
   }
- ]
+ ],
+ "autotest": {
+  "_note": "Cone and line penalties as British club regulations give them (RR to follow: Oxford Motor Club and Autotest Drivers Club, 2026: 5 s a marker; 5 or 10 s for not stopping astride). Courses are our own, in metres from the middle of Vale's round pad: x right, y ahead. A gate is [left x, left y, right x, right y] seen in the direction it is driven. par_s: a scripted driver's time in each car, the yardstick for the other entrants.",
+  "cone_s": 5,
+  "line_s": 5,
+  "wet": {
+   "dry": 1.0,
+   "damp": 1.1,
+   "rain": 1.25
+  }
+ },
+ "drag": {
+  "_note": "Strip on Vale's Long Mile, earth frame (x east, y north). Quarter mile = 402.336 m, eighth = 201.168 m, 60 ft = 18.288 m. Amber step 0.5 s as the usual sportsman tree. Reaction times and skill are ASSUMED.",
+  "start_xy": [
+   -1099.549,
+   -316.327
+  ],
+  "end_xy": [
+   -136.518,
+   672.346
+  ],
+  "lane_m": 3.2,
+  "amber_s": 0.5,
+  "sixty_m": 18.288,
+  "levels": {
+   "easy": {
+    "react_s": 0.48,
+    "skill": 0.25
+   },
+   "medium": {
+    "react_s": 0.36,
+    "skill": 0.5
+   },
+   "hard": {
+    "react_s": 0.26,
+    "skill": 0.75
+   },
+   "expert": {
+    "react_s": 0.17,
+    "skill": 0.92
+   }
+  },
+  "react_spread_s": 0.1,
+  "react_luck_s": 0.05,
+  "skill_spread": 0.2
+ }
 }

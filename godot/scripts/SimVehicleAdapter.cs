@@ -615,6 +615,9 @@ public partial class SimVehicleAdapter : Node
         using var oc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "config/world/obstacle_contact.json")));
         double V(System.Text.Json.JsonElement e, string k) => e.GetProperty(k).GetProperty("value").GetDouble();
         var o = oc.RootElement;
+        // The road MX-5's database gives no outer size: it has the same body as the Cup car, so it takes that car's.
+        const string cup = "config/vehicle/mx5_cup_2026.json";
+        if (database != cup && !(dm.TryGetProperty("length_max", out _) && dm.TryGetProperty("width_max_outer_rim", out _))) return ObstacleParams(cup);
         return (V(dm, "length_max") / 2, V(dm, "width_max_outer_rim") / 2, V(o, "restitution"), V(o, "friction"),
                 V(o, "tree_trunk_radius_m"), V(o, "hedge_half_width_m"));
     }
@@ -701,6 +704,9 @@ public partial class SimVehicleAdapter : Node
         var o = ObstacleParams(_bodyDb);
         return (o.hl, o.hw);
     }
+
+    /// <summary>[half length, half width] of the body for scripts. [m]</summary>
+    public double[] BodyHalf() { var (l, w) = BodyHalfSize(); return [l, w]; }
 
     /// <summary>Writes the display snapshot into a GDScript VehicleState (Godot frame, floats). Lap fields are left alone.</summary>
     /// <remarks>Lets go of the script object at the end (not the object itself, which the script still owns). Left to the garbage

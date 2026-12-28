@@ -28,6 +28,7 @@ func make_timer() -> LapTimer:
 
 func ready_to_drive() -> void:
 	drive.laps.computer.run = [float(ev.start_m), float(ev.length_m), BACK_M]
+	drive.hud.run_word = "Run"
 	_lines()
 
 

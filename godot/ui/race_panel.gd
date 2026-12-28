@@ -30,10 +30,13 @@ func _ready() -> void:
 		_rows.append(cells)
 
 
-func show_rows(rows: Array, place: int, laps: int, racing: bool) -> void:
+## left_s: time left in a race over time, -1 in a race over laps.
+func show_rows(rows: Array, place: int, laps: int, racing: bool, left_s := -1.0) -> void:
 	_head.text = "P%d / %d" % [place, rows.size()]
 	var me: Dictionary = rows[place - 1]
 	_lap.text = "Lap %d of %d" % [mini(int(me.laps) + 1, laps), laps] if racing else "%d laps" % laps
+	if left_s >= 0.0:
+		_lap.text = "Lap %d, last lap" % (int(me.laps) + 1) if left_s == 0.0 else "Lap %d   %d:%02d left" % [int(me.laps) + 1, floori(left_s / 60.0), int(left_s) % 60]
 	var first := clampi(place - 5, 0, maxi(rows.size() - SHOWN, 0))
 	for k in SHOWN:
 		var i := first + k

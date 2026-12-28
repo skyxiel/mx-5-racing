@@ -22,7 +22,7 @@ public sealed class FastLap
 
     private const double PieceM = 60;
 
-    /// <summary>Instead of a flying lap: from rest at a point of the circuit, for a distance (may be more than a lap). A sprint run (ADR-076).</summary>
+    /// <summary>Instead of a flying lap: from rest at a point of the circuit, for a distance (may be more than a lap). A sprint run (ADR-090).</summary>
     public sealed record Run(double StartM, double LengthM, double BackM);
 
     /// <param name="car">A fresh car on its road, at most half the player's inner steps; it is driven here and thrown away.</param>

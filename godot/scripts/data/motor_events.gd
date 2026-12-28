@@ -9,6 +9,7 @@ class_name MotorEvents
 const LIST := "res://config/events/events.json"
 const PATH := "user://event_results.json"
 const KEEP := 200
+const RACES := ["endurance", "rallycross"]     ## types driven as a race against other cars
 
 static var _data: Dictionary = {}
 
@@ -53,7 +54,62 @@ static func start(id: String, extra := {}) -> void:
 	if e.is_empty():
 		push_error("No such event: " + id)
 		return
-	Game.start_drive(String(e.venue), "event", {"id": id, "extra": extra})
+	var race := race_setup(e, extra)
+	Game.start_drive(String(e.venue), "event" if race.is_empty() else "race", {"id": id, "extra": extra})
+	Game.race_setup = race
+
+
+## Endurance and rallycross are races against other cars (RaceSession): what is chosen for one, {} for the other types.
+static func race_setup(e: Dictionary, extra := {}) -> Dictionary:
+	if not RACES.has(e.type):
+		return {}
+	var out := {"laps": int(e.get("laps", 1)), "rivals": int(e.rivals), "cars": "same", "start": "back", "level": String(Game.settings.get_value("race", "level"))}
+	for k: String in ["minutes", "fuel_rate", "wear_rate"]:
+		if e.has(k):
+			out[k] = e[k]
+	if extra.has("seed"):
+		out["seed"] = int(extra.seed)
+	if extra.has("rivals"):
+		out["grid"] = extra.rivals
+		out["rivals"] = (extra.rivals as Array).size()
+	return out
+
+
+## The flag of an event that is a race: RaceSession's table becomes the result.
+static func finish_race(race: RaceSession, path := PATH) -> Dictionary:
+	var e := current()
+	var timed := e.has("minutes")
+	var lap_m := float(race.grid.LapM)
+	var rows := []
+	for r: Dictionary in race.rows:
+		var row := _row(String(r.name), bool(r.player), String(r.car), -1.0)
+		var home := float(r.finish) > 0.0
+		var gone := maxf(int(r.laps) * lap_m if home else float(r.distance), 1.0)
+		var time := float(r.finish) if home else float(race.grid.TimeS)
+		# Over a time the average speed is what compares [m/s], over laps the time. Who is still on the way gets what the pace so far gives.
+		row.score = gone / time if timed else time * maxf(race.grid.Laps * lap_m / gone, 1.0)
+		row.merge({"valid": home or not r.player, "best": r.best, "finish": r.finish, "laps": r.laps, "penalty": r.penalty, "laps_down": r.laps_down, "gap": r.gap}, true)
+		rows.append(row)
+	var me: Dictionary = rows[race.place - 1]
+	var lines := ["%d laps in %s" % [int(me.laps), Ui.time(float(me.finish))]] if me.valid else []
+	if float(me.best) > 0.0:
+		lines.append("Best lap  %s" % Ui.time(float(me.best)))
+	if race.drive.pit.stops > 0:
+		lines.append("%d pit stop%s" % [race.drive.pit.stops, "" if race.drive.pit.stops == 1 else "s"])
+	if float(me.penalty) > 0.0:
+		lines.append("%d seconds of penalties" % int(me.penalty))
+	var result := _result(e, me.valid, float(me.score), not timed, race.place, rows, String(race._setup.level), race.drive, lines)
+	if race.grid.Player >= 0 or Game.selftest:      # not when the computer drove for the player
+		save(result, path)
+	Game.finish_event(result)
+	return result
+
+
+static func _result(e: Dictionary, valid: bool, score: float, lower: bool, place: int, rows: Array, level: String, drive: DriveScene, lines: Array) -> Dictionary:
+	return {"event": e.id, "type": e.type, "title": full_title(e), "valid": valid, "score": score, "lower_is_better": lower,
+		"place": place, "cars": rows.size(), "rows": rows, "extra": Game.event_run.get("extra", {}), "level": level,
+		"weather": drive.weather.id if drive.weather != null else "dry", "car": Game.car_key_of(Game.garage_selection), "setup": Game.setup_name(),
+		"date": Time.get_datetime_string_from_system(), "lines": lines}
 
 
 static func full_title(e: Dictionary) -> String:
@@ -160,6 +216,8 @@ static func save(result: Dictionary, path := PATH) -> void:
 	SaveStore.write(path, d)
 
 
-## A score as text: a time, for every event so far.
-static func score_text(score: float) -> String:
-	return Ui.time(score) if score >= 0.0 else "no time"
+## A score as text: a time, or the average speed of an endurance race.
+static func score_text(score: float, type := "") -> String:
+	if score < 0.0:
+		return "no time"
+	return "%.1f %s" % [Game.settings.speed_value(score), Game.settings.speed_unit()] if type == "endurance" else Ui.time(score)

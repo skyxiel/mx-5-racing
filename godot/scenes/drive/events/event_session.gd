@@ -22,6 +22,10 @@ static func create(scene: DriveScene) -> EventSession:
 			s = TimeAttackSession.new()
 		"sprint":
 			s = SprintSession.new()
+		"autotest":
+			s = AutotestSession.new()
+		"drag":
+			s = DragSession.new()
 		_:
 			push_error("Unknown event: %s" % [Game.event_run])
 			return null
@@ -128,17 +132,19 @@ func _try_result() -> void:
 		return
 	drive.hud.show_message("", 0.0)
 	var level := String(Game.settings.get_value("race", "level"))
-	finish(MotorEvents.times(ev, r, level, extra) if r > 0.0 else [], level)
+	finish(MotorEvents.times(ev, r, level, extra) if r > 0.0 else [], level)   # drag racing has its own table
 
 
 ## others: [[name, score]].
 func finish(others: Array, level: String, lower := true) -> void:
+	finish_rows(MotorEvents.table(others, score(), Game.car_title(Game.garage_selection), lower), level, lower)
+
+
+## rows: the whole table, best first.
+func finish_rows(rows: Array, level: String, lower := true) -> void:
 	var s := score()
-	var rows := MotorEvents.table(others, s, Game.car_title(Game.garage_selection), lower)
-	result = {"event": ev.id, "type": ev.type, "title": MotorEvents.full_title(ev), "valid": s >= 0.0, "score": s, "lower_is_better": lower,
-		"place": MotorEvents.place_in(rows), "cars": rows.size(), "rows": rows, "extra": extra, "level": level,
-		"weather": drive.weather.id if drive.weather != null else "dry", "car": Game.car_key_of(Game.garage_selection), "setup": Game.setup_name(),
-		"date": Time.get_datetime_string_from_system(), "lines": result_lines()}
+	result = MotorEvents._result(ev, s >= 0.0, s, lower, MotorEvents.place_in(rows), rows, level, drive, result_lines())
+	result["extra"] = extra
 	MotorEvents.save(result, results_path)
 	Game.finish_event(result)
 

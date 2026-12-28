@@ -562,6 +562,8 @@ func run_flow_selftest() -> void:
 		return
 	if DriveSelftest.part().begins_with("event:"):
 		MotorEvents.start(DriveSelftest.part().trim_prefix("event:"))
+		if not race_setup.is_empty() and "--full" not in OS.get_cmdline_user_args():
+			race_setup.merge(EventsSelftest.SHORT_RACE, true)
 		return
 	if DriveSelftest.part() == "drift":
 		set_garage_selection(garage.Preset("drift_starter"))

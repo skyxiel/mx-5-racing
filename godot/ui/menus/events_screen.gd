@@ -64,7 +64,7 @@ func _card(grid: Node, e: Dictionary, best: Dictionary) -> void:
 	Ui.label(v, String(e.title), 22)
 	Ui.para(v, String(e.text), 15)
 	Ui.spring(v)
-	Ui.label(v, "Best  %s   %s of %d" % [MotorEvents.score_text(float(best.score)), RaceResults.ordinal(int(best.place)), int(best.cars)] if not best.is_empty() else "Not driven yet", 17, Ui.BEST if not best.is_empty() else Ui.DIM)
+	Ui.label(v, "Best  %s   %s of %d" % [MotorEvents.score_text(float(best.score), type), RaceResults.ordinal(int(best.place)), int(best.cars)] if not best.is_empty() else "Not driven yet", 17, Ui.BEST if not best.is_empty() else Ui.DIM)
 	var b := Ui.button(v, "Start", func() -> void:
 		if not Game.selftest:
 			Game.settings.save()
