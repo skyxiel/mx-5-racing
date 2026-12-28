@@ -44,7 +44,7 @@ func show_rows(rows: Array, place: int, laps: int, racing: bool) -> void:
 			continue
 		var r: Dictionary = rows[i]
 		cells[0].text = str(i + 1)
-		cells[1].text = String(r.name)
+		cells[1].text = String(r.name) + ("  +%d s" % int(r.penalty) if float(r.get("penalty", 0.0)) > 0.0 else "")
 		cells[2].text = "" if not racing else ("in pits" if bool(r.get("pits", false)) else gap_text(r, i))
 		for c: Label in cells:
 			c.add_theme_color_override("font_color", Ui.ACCENT if r.player else Ui.TEXT)

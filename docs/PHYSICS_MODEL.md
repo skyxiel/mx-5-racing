@@ -819,6 +819,9 @@ Code in `sim/Race/`, step 240 Hz. Everything here acts through `DriverInputs` or
 - **Plan:** cornering speed from v^2 |k| = mu g_eff p, with g_eff = g cos(grade) + v^2 k_vertical and p the driver's pace; then a backward pass for braking with a_x = 0.88 a_max (1 - (a_y/a_max)^1.6) and a forward pass for engine force less drag. p is ASSUMED per level.
 - **Steering:** aim point ahead on the line (distance grows with speed), curvature to steer angle through wheelbase and understeer, front wheels pointed along the car's motion when it slides.
 - **Contact:** separating-axis test of two rectangles in plan; impulse j = -(1+e) v_n / (1/m_a + 1/m_b + (r_a x n)^2/I_a + (r_b x n)^2/I_b), Coulomb friction along the side, positions parted by the overlap. Momentum is kept (test `ContactKeepsMomentumAndPartsTheCars`).
+- **Beside the line:** a driver off the racing line takes its speed from the curvature of its own path (three points 10 m apart), with braking for the bends ahead.
+- **Slipstream (ADR-068):** drag times 1 - 0.30 e^(-gap/(4 L)) b, with L the front car's length and b = clamp(1.5 - |side|/w, 0, 1), w its width growing by 12 % per length of gap. RR-265 for the size, the rest ASSUMED.
+- **Fastest lap (ADR-069):** speeds per 60 m learnt lap by lap; steps start at 3 % and halve where the car missed its line.
 
 ## 10. Changing weather (ADR-065)
 Code in `sim/Weather/WeatherCycle.cs`. Dry spells and showers follow each other with random lengths from a seed. Rain R moves to the shower's strength in 20 s, cloud arrives 45 s earlier. Wetness w: rises by R/100 s up to min(1, 1.25 R), falls by 1.5 (0.4 + 0.6 w)/330 s. All ASSUMED. w is the wetness of §7.17; loose ground follows in steps of 5 %, each checked against the tyre.

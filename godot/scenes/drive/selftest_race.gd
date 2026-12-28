@@ -80,6 +80,7 @@ func _selftest_race() -> void:
 		_check(sets.size() == 2 and sets[0].id == "dry" and sets[1].id == "wet" and float(sets[1].dry_front) < 1.0 and float(sets[1].dry_front) > 0.8,
 			"race: %s has dry and rain tyres (%s, %.3f of the dry grip)" % [id, sets[1].front if sets.size() > 1 else "?", float(sets[1].dry_front) if sets.size() > 1 else 0.0])
 	_check(Game.garage.TyreSets(Game.garage.Preset("seven_stock")).size() == 1, "race: the standard Seven only has its own tyres")
+	_computer_lap()
 	SaveStore.remove(RESULTS)
 	var res := {"circuit": drive.circuit, "laps": 2, "place": 3, "cars": 6, "level": "hard", "rows": r.rows.duplicate(true)}
 	RaceSession.save_result(res, RESULTS)
@@ -123,3 +124,32 @@ func _series_rules() -> void:
 	scr.queue_free()
 	SaveStore.remove(RaceSeries.path)
 	RaceSeries.path = RaceSeries.PATH
+
+
+## The computer's fastest lap in the player's car: found beside the game, kept, and used as the ghost and the time to beat.
+func _computer_lap() -> void:
+	const LAPS := "user://computer_laps_selftest.json"
+	SaveStore.remove(LAPS)
+	var c := drive.laps.computer
+	c.path = LAPS
+	c.press()
+	_check(c.busy(), "computer's lap: the search starts")
+	var t0 := Time.get_ticks_msec()
+	while c.busy() and not c._finder.Ready and Time.get_ticks_msec() - t0 < 60000:
+		OS.delay_msec(20)
+	c.finish()
+	var l := c.lap
+	_check(c.shown and float(l.get("lap_time", 0.0)) > 55.0 and float(l.lap_time) < 63.5, "computer's lap: %.2f s round Knockhill, found in %.1f s" % [float(l.get("lap_time", 0.0)), 0.001 * (Time.get_ticks_msec() - t0)])
+	var off := 0.0
+	for p: Array in l.path:
+		var at := Vector3(p[0], p[1], p[2])
+		off = maxf(off, absf(at.y - drive.track.points[drive.track.nearest_index(at, -1)].y))
+	_check((l.ghost as Array).size() == int(float(l.lap_time) * 10.0) + 1 and off < 0.6, "computer's lap: the ghost follows the road (at most %.2f m above or below its middle)" % off)
+	_check(drive.laps._against() == l and absf(drive.laps._ref_time_at(drive.track.length * 0.999) - float(l.lap_time)) < 0.3, "computer's lap: it is the time to beat")
+	c.press()
+	_check(not c.shown and drive.laps._against() != l and c._line == null, "computer's lap: the player's own best is back")
+	c.lap = {}
+	c.press()
+	_check(c.shown and not c.busy(), "computer's lap: the next time it is read from the file")
+	c.press()
+	SaveStore.remove(LAPS)

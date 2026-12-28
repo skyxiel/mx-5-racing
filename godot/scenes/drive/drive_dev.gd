@@ -142,7 +142,7 @@ func _drift_shot(path: String) -> void:
 	get_tree().quit()
 
 
-## Dev: `-- --tour=FOLDER,s1,s2,...`: puts the car at each distance [m] along the lap ("pit" = its box, "pitmenu" = a whole stop there, "s@o" = o metres to the left), saves a picture of each, quits.
+## Dev: `-- --tour=FOLDER,s1,s2,...`: puts the car at each distance [m] along the lap ("pit" = its box, "pitmenu" = a whole stop there, "lap" = work out the computer's lap first, "s@o" = o metres to the left), saves a picture of each, quits.
 func _tour(list: String) -> void:
 	var a := list.split(",")
 	for k in range(1, a.size()):
@@ -150,6 +150,11 @@ func _tour(list: String) -> void:
 		var i := drive._index_at_s(fposmod(float(spot[0]), drive.track.length))
 		if a[k] == "pitmenu":
 			await _tour_stop(a[0])
+			continue
+		if a[k] == "lap":                     # the computer's lap in this car, then on to the next place
+			drive.laps.computer.press()
+			while drive.laps.computer.busy():
+				await get_tree().process_frame
 			continue
 		if a[k] == "pit":
 			drive.spawner.to_pit_box()

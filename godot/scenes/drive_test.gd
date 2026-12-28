@@ -209,6 +209,8 @@ func _setup() -> void:
 	if vale != null or _circuit.has("sketch"):
 		tt = TimeTrial.new(timer, Conditions.course_key(course.id, weather.id if weather != null else "dry"))
 		tt.always = vale == null
+		laps.computer = ComputerLap.new(self)
+		add_child(laps.computer)
 		laps._load_reference()
 		garage._update_tt_setup()
 	ffb_panel = FfbPanel.new()
@@ -500,6 +502,8 @@ func _on_settings_changed() -> void:
 	display._setup_minimap()
 	start_profile = String(Game.settings.get_value("controls", "profile"))
 	display._apply_profile()
+	if laps.computer != null:
+		laps.computer.settings_changed()
 	if laps.ghost != null and not bool(Game.settings.get_value("gameplay", "ghost")):
 		laps.ghost.visible = false
 

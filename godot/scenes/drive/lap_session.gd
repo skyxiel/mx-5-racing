@@ -17,6 +17,7 @@ var _seen_recorded := 0
 var _best_lap_sectors: Array = []
 var _best_sectors := PackedFloat64Array()
 var ghost: Node3D = null
+var computer: ComputerLap = null
 
 
 func _init(scene: DriveScene) -> void:
@@ -42,6 +43,18 @@ func _tt_text() -> String:
 
 # --------------------------------------------------------- time-trial live UI --
 
+## The lap to beat: the computer's when it was asked for, else the player's own best.
+func _against() -> Dictionary:
+	return computer.lap if computer != null and computer.shown else _ref
+
+
+## The lap to beat has changed.
+func new_ghost() -> void:
+	if ghost != null:
+		ghost.queue_free()
+		ghost = null
+
+
 ## Where this car's best lap on this course is kept in the reference file.
 func _ref_key() -> String:
 	return "%s#%s" % [drive.tt.course_id, TimeTrial.car_of(drive.tt.setup_id)]
@@ -49,9 +62,9 @@ func _ref_key() -> String:
 
 func _load_reference() -> void:
 	_ref = {}
-	if ghost != null:                     # rebuilt as the car now in use
-		ghost.queue_free()
-		ghost = null
+	new_ghost()                           # rebuilt as the car now in use
+	if computer != null:
+		computer.car_changed()
 	if not drive._selftest:
 		var d := SaveStore.read(drive.TT_REFERENCE)
 		_ref = d.get(_ref_key(), {})
@@ -142,8 +155,8 @@ func _on_lap_recorded() -> void:
 
 ## Reference lap time at course distance s (linear between samples), NAN without one.
 func _ref_time_at(s: float) -> float:
-	var ss: Array = _ref.get("s", [])
-	var ts: Array = _ref.get("t", [])
+	var ss: Array = _against().get("s", [])
+	var ts: Array = _against().get("t", [])
 	if ss.size() < 2:
 		return NAN
 	var lo := 0
@@ -168,7 +181,7 @@ func _update_timing_hud() -> void:
 		return
 	var lapping := drive.tt.armed and drive.timer.lap_number > 0 and _rec_on and (drive.rally == null or drive.rally.timer.running())
 	var delta := NAN
-	if lapping and drive.timer.index >= 0 and not _ref.is_empty():
+	if lapping and drive.timer.index >= 0 and not _against().is_empty():
 		delta = drive.timer.lap_time - _ref_time_at(drive.track.s_values[drive.timer.index])
 	var cells: Array = []
 	if lapping:
@@ -194,12 +207,16 @@ func _update_timing_hud() -> void:
 			state = "ARMED: cross the start line" if not drive.tt.always else "Cross the start line to start the clock"
 		else:
 			state = "Time trial  ·  lap %d recorded" % drive.tt.recorded_laps if drive.tt.recorded_laps > 0 else "Time trial"
+	if computer != null and computer.busy():
+		state = computer.button_text()
+	elif computer != null and computer.shown:
+		state = "Computer's lap in this car: %s" % Hud.format_time(float(computer.lap.lap_time))
 	drive.hud.set_timing(delta, cells, drive.tt.best_lap_time, state)
 	_update_ghost(lapping)
 
 
 func _update_ghost(lapping: bool) -> void:
-	var g: Array = _ref.get("ghost", [])
+	var g: Array = _against().get("ghost", [])
 	var want := lapping and g.size() > 2 and bool(Game.settings.get_value("gameplay", "ghost")) and not drive._selftest
 	if not want:
 		if ghost != null:

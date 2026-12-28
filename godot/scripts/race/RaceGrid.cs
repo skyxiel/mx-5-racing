@@ -217,14 +217,30 @@ public partial class RaceGrid : Node
         {
             var e = f.Entries[k];
             double behind = first.Distance - e.Distance;
-            double gap = e.Finished && first.Finished ? e.FinishS - first.FinishS : behind / Math.Max(first.Finished ? 30 : first.Car.State.VelocityE.Length, 12);
+            double gap = e.Finished && first.Finished ? e.RaceTimeS - first.RaceTimeS : behind / Math.Max(first.Finished ? 30 : first.Car.State.VelocityE.Length, 12);
             rows.Add(new Godot.Collections.Dictionary { ["index"] = k, ["name"] = e.Name, ["car"] = e.CarName, ["player"] = k == _slot, ["laps"] = e.Laps, ["distance"] = e.Distance,
                 ["gap"] = gap, ["laps_down"] = e.Finished && first.Finished ? first.Laps >= f.LapCount && e.Laps < f.LapCount ? f.LapCount - e.Laps : 0 : (int)(behind / _line!.LengthM),
-                ["last"] = e.LastLapS, ["best"] = e.BestLapS, ["finish"] = e.FinishS, ["contacts"] = e.Contacts,
+                ["last"] = e.LastLapS, ["best"] = e.BestLapS, ["finish"] = e.Finished ? e.RaceTimeS : -1.0, ["penalty"] = e.PenaltyS, ["cuts"] = e.Cuts, ["contacts"] = e.Contacts,
                 ["pits"] = k == _player ? PlayerInPits : e.Driver.Pit is RaceDriver.PitPhase.Lane or RaceDriver.PitPhase.Work or RaceDriver.PitPhase.Leave, ["stops"] = e.Stops, ["tyres"] = e.On?.Id ?? "" });
         }
         return rows;
     }
+
+    public double PlayerPenalty => _field!.Entries[_slot].PenaltyS;
+    public int PlayerCuts => _field!.Entries[_slot].Cuts;
+    public static int FreeCuts() => RaceField.FreeCuts;
+    /// <summary>Too fast in the pit lane: seconds on the race time. Returns how many.</summary>
+    public double PitSpeeding()
+    {
+        var e = _field!.Entries[_slot];
+        if (!e.Finished) e.PenaltyS += RaceField.PitSpeedingS;
+        return RaceField.PitSpeedingS;
+    }
+    /// <summary>Drag the player saves behind another car, 0..1.</summary>
+    public double PlayerTow => 1 - _field!.Entries[_slot].Car.AirShare;
+    /// <summary>Is rival k within r metres of p?</summary>
+    public bool Near(int k, Vector3 p, float r) => _cars[k].Pose().P.DistanceSquaredTo(p) < r * r;
+    public SimVehicleAdapter Sim(int k) => _cars[k];
 
     public bool PlayerInPits { get; set; }
 

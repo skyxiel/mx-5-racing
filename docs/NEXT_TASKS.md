@@ -34,12 +34,7 @@ Each stage ends with a report and waits for the owner's approval.
 7. **Finish the parts work:** camber, brakes, collisions inside the physics, physics on its own thread. Show garage warnings on screen (the turbo slips the stock clutch with no message).
 
 ## Future
-- **Optimised AI lap** (owner, 2026-12-25): the computer drives the fastest lap it can in the player's own car and setup.
-  1. Work out the racing line from the track shape and width.
-  2. Work out the highest speed at each point from the car's real grip, power and braking in `sim/`.
-  3. Have an AI driver follow it through the normal controls (no extra grip), then improve braking points and line lap by lap.
-  4. Use it as a ghost to race, a target time and a coaching aid.
-  - Starting point: the self-test's autopilot already completes a valid time-trial lap (362.40 s, slow and safe). Do it after the start/finish move, because that changes the lap.
+- **Optimised AI lap** (owner, 2026-12-25): done 2026-12-28 on the British circuits (ADR-069). Open: learn the line as well as the speeds, and the Vale circuit.
 - Gravel that slows and traps the car (KL-034), drift and race builds, full-screen map, other cars.
 
 ## To check

@@ -996,3 +996,14 @@ Owner's order: "do the rain racing improvements".
 5. **Everyone starts a race on the tyres that suit the road,** the player too, with a message.
 6. **Beside the racing line a driver plans for its own path,** not for the racing line's bends. On four circuits with eight cars, wet and dry, this took trips wide from 75 to 18 in two laps each; a lap alone is unchanged.
 7. **Fault fixed:** waiting for the lights counted as being stuck, so a car with nobody near was put on the racing line as the race began.
+
+## ADR-068 Slipstream, track limits and rivals' spray (2026-12-28)
+Owner's order: "keep improving everything".
+1. **Slipstream** (`sim/Race/Slipstream.cs`): a car behind another has up to 30 % less drag, fading with e^(-gap / 4 car lengths) and to nothing one and a half car widths to the side. The size close up is in line with wind-tunnel platoons (RR-265); the fading is ASSUMED. Races only; one factor of 1 on the drag otherwise, so all garage cars stay bit-identical.
+2. **Track limits** (game rules): with the whole car beyond the edge a driver has to lose time against the planned speed. Trips that do not are cuts: three warnings, then 5 s each. Too fast in the pits: 5 s. Penalties count in the result, for the computer drivers too.
+3. **Rivals' wheels throw up spray, dust and smoke** within 90 m of the player. Puffs stand on the road and are lit once per puff: no more hard edges.
+
+## ADR-069 The computer's fastest lap in the player's own car (2026-12-28)
+Owner's wish of 2025-12-25 ("Optimised AI lap"). `sim/Race/FastLap.cs`: a computer driver laps with the same pedals and wheel as the player. After each of 14 laps every 60 m it got through cleanly is planned faster, and a piece where it ran wide slower. Same car, same result.
+- In the game: pause menu on a British circuit in steady weather. It works beside the game for about ten seconds, then the lap is the ghost, the time to beat and a line on the road (green throttle, amber neither, red brake; can be switched off). Kept per circuit, weather, setup and game version.
+- It is a good lap, not the best possible one: the line on the road is fixed beforehand and only the speeds are learnt.

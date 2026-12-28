@@ -76,6 +76,19 @@ public sealed class RaceDriver
 
     public void SetPace(double pace) { Pace = pace; Replan(); }
 
+    /// <summary>Speeds against the plan per lap sample, in place of what was learnt so far (<see cref="FastLap"/>).</summary>
+    public void Learn(Func<int, double> share)
+    {
+        for (int i = 0; i < _learnt.Length; i++) _learnt[i] = share(i);
+        Replan();
+        double a = 0.85 * Pace * _limits.MuLong * 9.81;          // brake in time for a stretch made slower
+        for (int c = 2 * _plan.Length; c > 0; c--)
+        {
+            int i = Line.Mod(c), j = Line.Mod(c - 1);
+            _plan[j] = Math.Min(_plan[j], Math.Sqrt(_plan[i] * _plan[i] + 2 * a * Line.StepM));
+        }
+    }
+
     private void Replan()
     {
         _plan = Line.Plan(_limits, Pace);

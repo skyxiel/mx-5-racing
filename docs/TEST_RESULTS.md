@@ -2,6 +2,14 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: slipstream, track limits, the computer's lap (ADR-068, ADR-069)
+- Physics suite: 672 of 674 pass; the two known failures (KL-020, KL-022) are unchanged. Garage cars bit-identical without another car in front.
+- Eight seconds flat out from 45 m/s: 52.8 m/s alone, 54.1 behind another car.
+- The computer's lap, Cup car: Knockhill 62.2 s, Cadwell 110.1 s (14 laps, 9 to 18 s of work). A clean lap on all 13 circuits. No real times were compared.
+- Self-test: circuits 126 + 114 + 112, race 39, drive 156, Vale 30, rally 43, drift and weather 19, input 140; no failures, no script errors.
+- Looked at in pictures: the braking line at Knockhill, spray at Silverstone.
+- Not tested: a person racing with penalties or against the computer's lap; frame rate on a real graphics card with twelve cars in the rain.
+
 ## 2026-12-28: racing in the rain (ADR-067)
 - Physics suite: 649 of 651 pass; the two known failures (KL-020, KL-022) are unchanged. New: a car grips more on the dry line; rain tyres win from 32 % wet; a driver stops in its box on all 13 circuits, within the speed limit and never closer than 1.4 m to the pit wall; three of eight cars come in out of traffic on four circuits; a field of six changes to slicks as the road dries and to rain tyres as it gets wet; nobody stops without a reason; traffic stays on the road.
 - Self-test: race 33, drive 156, drift and weather 19; no failures. The race part now sends two rivals through the real pit lane, past walls and buildings.

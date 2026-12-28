@@ -24,6 +24,12 @@ func build() -> void:
 	Ui.menu_button(col, "Reset car to the road" if Game.mode != "rally" else "Put car back on the stage (+10 s)", func() -> void:
 		Game.close_pause()
 		d.run_command(&"reset_car"))
+	var computer: ComputerLap = d.laps.computer
+	if computer != null and computer.possible():
+		var b := Ui.menu_button(col, computer.button_text(), func() -> void:
+			computer.press()
+			Game.close_pause())
+		b.disabled = computer.busy()
 	if d.pit.in_box():
 		Ui.menu_button(col, "Pit stop", func() -> void: Game.push_screen(PitScreen.new()))
 	if Game.mode != "race" and d.has_method("teleport_targets") and not d.teleport_targets().is_empty():

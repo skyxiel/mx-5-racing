@@ -10,8 +10,11 @@ func page_title() -> String:
 func build() -> void:
 	var s := Game.settings
 	Ui.check_row(body, "Pause when the game window loses focus", bool(s.get_value("gameplay", "auto_pause")), func(on: bool) -> void: s.set_value("gameplay", "auto_pause", on))
-	Ui.check_row(body, "Ghost car of the best time-trial lap", bool(s.get_value("gameplay", "ghost")), func(on: bool) -> void:
+	Ui.check_row(body, "Ghost car: your best lap, or the computer's", bool(s.get_value("gameplay", "ghost")), func(on: bool) -> void:
 		s.set_value("gameplay", "ghost", on)
+		Game.settings_changed.emit())
+	Ui.check_row(body, "Braking line on the road with the computer's lap", bool(s.get_value("gameplay", "brake_line")), func(on: bool) -> void:
+		s.set_value("gameplay", "brake_line", on)
 		Game.settings_changed.emit())
 	Ui.option_row(body, "Fuel use", [[0.0, "Off"], [1.0, "Real"], [3.0, "3 times real"], [6.0, "6 times real"]], float(s.get_value("gameplay", "fuel_rate")), func(v: Variant) -> void:
 		s.set_value("gameplay", "fuel_rate", float(v))

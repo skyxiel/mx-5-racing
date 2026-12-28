@@ -26,6 +26,8 @@ var _regrip := 0.0
 var _finish_wait := 0.0
 var _line: StartLine
 var _green := 0.0
+var _cuts := 0
+var _sped := false
 
 
 func _init(scene: DriveScene) -> void:
@@ -76,6 +78,9 @@ func build() -> bool:
 		if not _add_rival(String(d[0]), float(d[1]), r, rng):
 			return false
 		r += 1
+	if drive.effects != null:
+		drive.effects.Others = grid
+		drive.effects.Skip = _rivals.find(null)
 	_panel = RacePanel.new()
 	drive.hud._root.add_child(_panel)
 	_line = drive.dressing.start if drive.dressing != null else null
@@ -166,6 +171,8 @@ func hold_car(c: VehicleControls) -> void:
 func step(delta: float) -> void:
 	grid.PlayerInPits = drive.pit != null and drive.pit.in_lane
 	grid.Step()
+	if grid.Player >= 0 and not grid.PlayerFinished:
+		_watch_limits()
 	_regrip += delta
 	if _regrip > 0.25:
 		_regrip = 0.0
@@ -185,8 +192,22 @@ func step(delta: float) -> void:
 		_lights = on
 	if grid.PlayerFinished if grid.Player >= 0 else grid.Over:
 		_finish_wait += delta
-		if _finish_wait > 4.0 and not over_shown and not drive._selftest:
+		if _finish_wait > 4.0 + float(grid.PlayerPenalty) and not over_shown and not drive._selftest:
 			_finish()
+
+
+## Tells the player about track limits, and about too much speed in the pits.
+func _watch_limits() -> void:
+	var free: int = RaceGridScript.FreeCuts()
+	if grid.PlayerCuts > _cuts:
+		_cuts = grid.PlayerCuts
+		drive.hud.show_message("Track limits: warning %d of %d" % [_cuts, free] if _cuts <= free else "Track limits: 5 seconds added", 3.0)
+	if drive.pit != null:
+		if drive.pit.in_lane and drive.pit.speeding > 0.3:
+			_sped = true
+		elif _sped and not drive.pit.in_lane:
+			_sped = false
+			drive.hud.show_message("Too fast in the pits: %d seconds added" % int(grid.PitSpeeding()), 3.0)
 
 
 func draw(alpha: float, delta: float) -> void:
@@ -231,7 +252,7 @@ func _refresh() -> void:
 func _finish() -> void:
 	over_shown = true
 	_refresh()
-	var points_row := rows.map(func(r: Dictionary) -> Dictionary: return {"name": r.name, "car": r.car, "player": r.player, "laps": r.laps, "best": r.best, "finish": r.finish, "gap": r.gap, "laps_down": r.laps_down})
+	var points_row := rows.map(func(r: Dictionary) -> Dictionary: return {"name": r.name, "car": r.car, "player": r.player, "laps": r.laps, "best": r.best, "finish": r.finish, "gap": r.gap, "laps_down": r.laps_down, "penalty": r.penalty})
 	var result := {"date": Time.get_datetime_string_from_system(), "circuit": drive.circuit, "laps": grid.Laps, "level": String(_setup.level),
 		"place": place, "cars": rows.size(), "touches": grid.PlayerContacts, "setup": Game.setup_name(), "rows": points_row, "series": String(_setup.get("series", ""))}
 	if result.series != "" and grid.Player >= 0:

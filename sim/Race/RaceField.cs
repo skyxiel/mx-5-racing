@@ -29,6 +29,11 @@ public sealed class RaceEntry
     public double Patience;
     internal TyreSet? Next;
     internal bool Decided;
+    /// <summary>Trips off the road that gained time (or lost none), and the seconds added to the race time for them and for speeding in the pits.</summary>
+    public int Cuts;
+    public double PenaltyS;
+    internal double OffS, OffPlanS;
+    public double RaceTimeS => FinishS + PenaltyS;
     public double HitAtS = -99;
     internal DriverInputs Input;
     public double Braking => Input.Brake;
@@ -111,6 +116,7 @@ public sealed class RaceField
         int n = Entries.Count;
         for (int k = 0; k < n; k++) _seen[k] = Entries[k].Driver.Seen(Entries[k].HalfLen, Entries[k].HalfWid, _dt);
         bool go = State != Phase.Lights;
+        Slip(n);
         void One(int k)
         {
             var e = Entries[k];
@@ -127,7 +133,7 @@ public sealed class RaceField
         {
             var e = Entries[k];
             e.Driver.Look();
-            if (go) Progress(e); else e.Driver.StuckS = 0;      // waiting for the lights is not being stuck
+            if (go) { Limits(e); Progress(e); } else e.Driver.StuckS = 0;      // waiting for the lights is not being stuck
             if (go && !e.Human && Pits != null) Stops(k);
             if (!e.Human && go && e.Driver.StuckS > 5) Rescue(k);
         }
@@ -154,6 +160,45 @@ public sealed class RaceField
                     LastHitMs = hit;
                 }
             }
+    }
+
+    private void Slip(int n)
+    {
+        for (int a = 0; a < n; a++)
+        {
+            double share = 1;
+            ref var me = ref _seen[a];
+            for (int b = 0; b < n; b++)
+            {
+                if (b == a) continue;
+                double dx = _seen[b].X - me.X, dy = _seen[b].Y - me.Y;
+                if (dx * dx + dy * dy > 60 * 60 || me.Hx * _seen[b].Hx + me.Hy * _seen[b].Hy < 0.8) continue;
+                double gap = dx * me.Hx + dy * me.Hy - me.HalfLen - _seen[b].HalfLen;
+                share = Math.Min(share, Slipstream.Share(gap, dy * me.Hx - dx * me.Hy, 2 * _seen[b].HalfLen, 2 * _seen[b].HalfWid, me.Speed));
+            }
+            Entries[a].Car.AirShare = share;
+        }
+    }
+
+    /// <summary>Track limits: warnings that cost nothing, then seconds for each further one. Game rules.</summary>
+    public const int FreeCuts = 3;
+    public const double CutS = 5, PitSpeedingS = 5;
+
+    /// <summary>With the whole car beyond the edge a driver has to lose time. A trip that did not is a cut.</summary>
+    private void Limits(RaceEntry e)
+    {
+        var d = e.Driver;
+        double beyond = Math.Max(d.Off - Line.HalfL[d.Index], -d.Off - Line.HalfR[d.Index]) - e.HalfWid;
+        if (beyond > 0 && !e.Finished && !(Pits?.Holds(d.Index, d.Off) ?? false))
+        {
+            int step = d.Index - e.WasIndex;
+            if (step < -Line.Count / 2) step += Line.Count;
+            e.OffS += _dt;
+            if (Math.Abs(step) < Line.Count / 2) e.OffPlanS += step * Line.StepM / Math.Max(d.PlannedSpeed(d.Index), 5);
+            return;
+        }
+        if (e.OffS > 0.4 && e.OffS < 1.1 * e.OffPlanS && !e.Finished && ++e.Cuts > FreeCuts) e.PenaltyS += CutS;
+        e.OffS = e.OffPlanS = 0;
     }
 
     private void Progress(RaceEntry e)
@@ -238,5 +283,5 @@ public sealed class RaceField
     /// <summary>Entry numbers in race order: finished cars by time, then by distance.</summary>
     public int[] Order() => [.. Enumerable.Range(0, Entries.Count)
         .OrderBy(k => Entries[k].Finished ? 0 : 1).ThenByDescending(k => Entries[k].Finished ? Entries[k].Laps >= LapCount ? 1 : 0 : 0)
-        .ThenBy(k => Entries[k].Finished ? Entries[k].FinishS - (Entries[k].Laps >= LapCount ? 0 : 1e4 * Entries[k].Laps) : -Entries[k].Distance)];
+        .ThenBy(k => Entries[k].Finished ? Entries[k].RaceTimeS - (Entries[k].Laps >= LapCount ? 0 : 1e4 * Entries[k].Laps) : -Entries[k].Distance)];
 }

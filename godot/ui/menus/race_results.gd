@@ -34,7 +34,7 @@ func build() -> void:
 		Ui.label(g, str(k + 1), 20, c)
 		Ui.label(g, String(r.name), 20, c).custom_minimum_size.x = 260
 		Ui.label(g, String(r.car), 20, Ui.DIM if not r.player else c).custom_minimum_size.x = 260
-		Ui.label(g, RacePanel.gap_text(r, k) if float(r.finish) >= 0.0 else "still racing", 20, c)
+		Ui.label(g, RacePanel.gap_text(r, k) if float(r.finish) >= 0.0 else "still racing", 20, c).text += "   (%d s penalty)" % int(r.penalty) if float(r.get("penalty", 0.0)) > 0.0 else ""
 		Ui.label(g, Ui.time(float(r.best)) if float(r.best) > 0.0 else "-", 20, Ui.BEST if is_equal_approx(float(r.best), fastest) else c)
 	if String(result.get("series", "")) != "":
 		var side := Ui.vbox(body, 6)

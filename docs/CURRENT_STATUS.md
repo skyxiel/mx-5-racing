@@ -4,6 +4,7 @@
 
 - **Repo:** https://github.com/skyxiel/mx-5-racing (public). **Releases:** weekly alphas, version in `VERSION`.
 - **Now:** the owner's overhaul brief, in 15 stages (ADR-043, `NEXT_TASKS.md`). Stage 1 is on `main`. Stages 2, 4, 5 and 6 are done on branch `unfinished2`, with eleven more visible parts (ADR-048), four tyres (ADR-049) and the rally stage (ADR-051). Also on that branch: rally car (ADR-052), sound, tyre temperature and pressure, weather (ADR-053), the Vale improvements (ADR-054), 13 British circuits with pit lanes and fuel (ADR-055, ADR-061), races against computer drivers (ADR-062), race series and four rally stages (ADR-063), drift mode (ADR-064), changing weather and tyre wear (ADR-065) and the Caterham Seven 420R (ADR-056). The Vale polish is done; the owner's list is empty except for stages 3 and 7 to 15. Damage is off the list. Stage 3 waits for the owner to run the speed test on their PC. Caterham parts to the MX-5's level (ADR-058, KL-073). Pit lanes, fuel and race-day circuits (ADR-061, KL-074). Next in the owner's overnight order: racing AI, British series and more rally, drift mode, changing weather and tyres.
+- **Newest on `unfinished2` (2026-12-28):** racing in the rain (ADR-067), slipstream and track limits (ADR-068), the computer's lap in your car (ADR-069). Next: fuel for rivals, puddles, uneven tyre wear.
 - **Look:** clean low poly, "something like base game Assetto Corsa, but low poly".
 - **Owner's PC:** RX 6600, Ryzen 5 PRO 5650GE, 1080p at 75 Hz, Thrustmaster TMX.
 

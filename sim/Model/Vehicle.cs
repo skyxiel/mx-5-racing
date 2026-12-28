@@ -34,6 +34,8 @@ public sealed class Vehicle
     public StepDiagnostics Diag { get; } = new();
 
     /// <summary>Driver aid (not car physics): automatic clutch at low engine speed. Off unless set.</summary>
+    /// <summary>Air drag left by a car close in front (<see cref="Race.Slipstream"/>); 1 = clean air.</summary>
+    public double AirShare { get; set; } = 1;
     public bool AutoClutch { get; set; }
     /// <summary>Flat ground height z_g. [m]</summary>
     public double GroundHeightM
@@ -554,7 +556,7 @@ public sealed class Vehicle
         {
             var vB = Rt * s.VelocityE;
             var rD = new Vec3(0, 0, sp.Aero.DragHeightAboveCgM);
-            var fD = new Vec3(DragForceN(sp.Aero.DragAreaM2, Settings.AirDensityKgM3, vB.X), 0, 0);
+            var fD = new Vec3(DragForceN(sp.Aero.DragAreaM2, Settings.AirDensityKgM3, vB.X) * AirShare, 0, 0);
             fE += R * fD;
             mB += rD.Cross(fD);
             pNc += fD.Dot(vB + wB.Cross(rD));

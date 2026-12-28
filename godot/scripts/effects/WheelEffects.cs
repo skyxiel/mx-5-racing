@@ -12,19 +12,23 @@ public partial class WheelEffects : Node3D
 {
     public enum Puff { Dust, Spray, Smoke }
 
-    private const int MaxPuffs = 420;
+    private const int MaxPuffs = 900;
     private struct P { public Vector3 At, V; public Color C; public float Age, Life, Size, Grow, Rise; }
 
     /// <summary>Wetness of the map, 0 dry to 1 wet.</summary>
     public float Wet;
     public SimVehicleAdapter? Sim;
+    /// <summary>The other cars of a race; only those near the player throw anything up. Skip = the player's place.</summary>
+    public RaceGrid? Others;
+    public int Skip = -1;
     public TyreMarks Marks { get; } = new() { Name = "TyreMarks" };
     /// <summary>Puffs made since the map loaded, by kind (self-test).</summary>
     public int[] Made { get; } = new int[3];
     public int Alive { get; private set; }
 
     private readonly P[] _p = new P[MaxPuffs];
-    private readonly float[] _due = new float[12];      // per wheel and kind: puffs owed
+    private float[] _due = new float[12];               // per car, wheel and kind: puffs owed
+    private int _car;
     private readonly float[] _buf = new float[MaxPuffs * 16];
     private readonly Random _rng = new(5);
     private MultiMesh _mm = null!;
@@ -43,12 +47,22 @@ public partial class WheelEffects : Node3D
     {
         if (Sim == null || dt <= 0) return;
         dt = Math.Min(dt, 0.1f);
-        Emit(Sim, dt);
+        _car = 0;
+        Emit(Sim, dt, true);
+        if (Others != null)
+        {
+            if (_due.Length < 12 * (Others.Count + 1)) Array.Resize(ref _due, 12 * (Others.Count + 1));
+            for (int k = 0; k < Others.Count; k++)
+            {
+                _car = k + 1;
+                if (k != Skip && Others.Near(k, SimVehicleAdapter.IsoToGodot(Sim.Vehicle.State.PositionE), 90)) Emit(Others.Sim(k), dt, false);
+            }
+        }
         Move(dt);
         Draw();
     }
 
-    private void Emit(SimVehicleAdapter sim, float dt)
+    private void Emit(SimVehicleAdapter sim, float dt, bool marks)
     {
         var v = sim.Vehicle; var s = v.State; var d = v.Diag;
         var at = sim.WheelContacts();
@@ -57,7 +71,8 @@ public partial class WheelEffects : Node3D
         float speed = car.Length();
         for (int i = 0; i < 4; i++)
         {
-            if (!d.Contact[i]) { Marks.Put(i, at[i], Vector3.Up, 0, Colors.Black, 0, dt); continue; }
+            if (!marks && i < 2) continue;                       // a rival's back wheels are enough to see
+            if (!d.Contact[i]) { if (marks) Marks.Put(i, at[i], Vector3.Up, 0, Colors.Black, 0, dt); continue; }
             var ty = v.TyreAt(i).Spec;
             double loose = v.Surfaces == null ? 0 : v.Surfaces.Table[d.SurfaceMain[i]].Tyre.Looseness;
             string ground = v.Surfaces == null ? "asphalt" : v.Surfaces.Table[d.SurfaceMain[i]].Name;
@@ -76,14 +91,14 @@ public partial class WheelEffects : Node3D
                 float much = ground == "grass" ? 0.25f : 1f;
                 Owe(i, Puff.Dust, thrown > 0.12f ? 38f * thrown * much * dry : 0, at[i], car, col, thrown, dt);
                 Owe(i, Puff.Spray, speed > 4 ? 16f * thrown * much * Wet : 0, at[i], car, col.Darkened(0.45f), thrown, dt);
-                Marks.Put(i, at[i], up[i], 0.20f, col.Darkened(0.55f), (float)Math.Clamp((slide - 1.2) / 6, 0, 0.55) * Math.Min(load, 1) * much, dt);
+                if (marks) Marks.Put(i, at[i], up[i], 0.20f, col.Darkened(0.55f), (float)Math.Clamp((slide - 1.2) / 6, 0, 0.55) * Math.Min(load, 1) * much, dt);
             }
             else
             {
                 Owe(i, Puff.Spray, Wet > 0.05f ? 30f * Wet * Mathf.Clamp((speed - 6) / 22f, 0, 1.4f) : 0, at[i], car, new Color(0.80f, 0.84f, 0.88f), thrown, dt);
                 float burn = (float)(Math.Clamp((use - 1.0) / 1.2, 0, 1) * Math.Clamp((slide - 1.0) / 4.0, 0, 1)) * Math.Min(load, 1f);
                 Owe(i, Puff.Smoke, burn > 0.25f ? 34f * burn * dry * dry : 0, at[i], car, new Color(0.86f, 0.87f, 0.89f), burn, dt);
-                Marks.Put(i, at[i], up[i], 0.19f, new Color(0.035f, 0.035f, 0.04f), 0.62f * burn * dry, dt);
+                if (marks) Marks.Put(i, at[i], up[i], 0.19f, new Color(0.035f, 0.035f, 0.04f), 0.62f * burn * dry, dt);
             }
         }
     }
@@ -100,7 +115,7 @@ public partial class WheelEffects : Node3D
 
     private void Owe(int wheel, Puff kind, float perSecond, Vector3 at, Vector3 car, Color col, float power, float dt)
     {
-        int k = wheel * 3 + (int)kind;
+        int k = 12 * _car + wheel * 3 + (int)kind;
         if (perSecond <= 0) { _due[k] = 0; return; }
         _due[k] += perSecond * dt;
         while (_due[k] >= 1)
