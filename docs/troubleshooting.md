@@ -33,7 +33,7 @@
 | Steering is reversed | Tick **Invert** next to Steering |
 | Steam takes over the controller or wheel | Do not run the game through Steam's Godot |
 | Force feedback stops and does not come back | Pause and resume. A fix is in but not yet tried on a wheel. If there is no "FFB dropout" line in the game's log, check whether the wheel is overheating |
-| Start does not pause on a gamepad | Pause is D-pad down by default |
+| Start does not pause on a gamepad | You had set your own pad buttons, so they were kept. Bind "Pause menu" in Settings > Controls |
 
 ## In the game
 

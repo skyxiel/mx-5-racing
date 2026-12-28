@@ -1023,3 +1023,12 @@ Owner's order: "create all the red flags and the checkered flag and stuff like t
 3. **Corner cutting.** As in ADR-068 (three warnings, then 5 s each), but a cut that gains more than 2 s costs 5 s plus the gain at once.
 4. **Red flag.** Three cars standing within 100 m on the road, or a car left on the road by a crash of 15 m/s or more. The clock stops, everybody slows down, and 8 s later the race starts again from the grid in the order it had, on the interrupted lap. At most twice a race and never once somebody has finished.
 5. **An invalid lap** is now one small line at the top of the screen (owner's order), in place of the large panel in the middle.
+
+## ADR-073 Xbox controller: menus, steering and vibration (2026-12-28)
+Owner's order: the whole game must work with the controller, drive better with it, and vibrate.
+1. **Menus.** `PadMenus` does what all screens share: LB / RB tabs, repeat while held, right-stick scrolling, an on-screen keyboard, never losing the focus, and a strip with the buttons. `tests/godot/test_pad_menus.gd` walks every screen with the D-pad and fails if a control cannot be reached; it is part of the checks.
+2. **Pad layout 2.** Pause moves from D-pad down to Start. Saved controls move over once, only if the player had not changed the pad's game buttons, and never take a button in use (`pad_layout` in the file).
+3. **Automatic profile** follows the controller touched last, only at a standstill or paused. While the pad drives, the wheel gets no force: nobody is holding it. The pad profile no longer reads a wheel that happens to be the first device.
+4. **Steering.** Full stick asks for the road-wheel angle the corner needs at the tyres' grip plus 1.25 times the slip angle of peak grip (from the car's own tyre data), and opens up on the side the front axle slides to. It limits, it never steers. From 30 m/s in the Cup car, full stick now moves the car 17 m sideways in 2 s; full lock 14 m. Pad only: wheel and keyboard are unchanged.
+5. **Vibration** is read from the physics and never written to it. Never sent to a wheel. Every command ends after 0.15 s by itself.
+The factor 1.25, the stick rates and the vibration amounts are comfort values (ASSUMED), not car data.

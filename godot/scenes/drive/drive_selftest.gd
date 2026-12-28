@@ -76,6 +76,8 @@ func _drive_part() -> void:
 	await _frames(3)
 	_check(drive.pad.contains(drive.current.position), "T teleports to the test pad")
 	_check_commands()
+	if drive.use_sim_physics:
+		_check_pad()
 	await _frames(3)
 	_check(drive.track.is_on_track(drive.current.position, drive.track.nearest_index(drive.current.position)), "reset_car command puts the car back on the road")
 	await _check_menus_flow()

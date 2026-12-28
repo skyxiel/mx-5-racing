@@ -102,3 +102,9 @@ jobs:
           timeout 600 "$GODOT" --headless --path . -s res://tests/godot/test_input_layer.gd 2>&1 | tee "$RUNNER_TEMP/input.log"
           if grep "SCRIPT ERROR" "$RUNNER_TEMP/input.log"; then echo "::error::Script errors found"; exit 1; fi
           grep -Eq "input layer tests: [0-9]+ checks, 0 failed" "$RUNNER_TEMP/input.log"
+      - name: Menus with a gamepad only
+        shell: bash
+        run: |
+          timeout 300 "$GODOT" --headless --path . -s res://tests/godot/test_pad_menus.gd -- --selftest 2>&1 | tee "$RUNNER_TEMP/pad.log"
+          if grep "SCRIPT ERROR" "$RUNNER_TEMP/pad.log"; then echo "::error::Script errors found"; exit 1; fi
+          grep -Eq "pad menu tests: [0-9]+ checks, 0 failed" "$RUNNER_TEMP/pad.log"

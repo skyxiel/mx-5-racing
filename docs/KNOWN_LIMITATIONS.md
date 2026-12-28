@@ -422,3 +422,8 @@ Its line on the road does not change, only its speeds, so a person can be faster
 - No black flag (disqualification), and no orange-disc flag because there is no damage.
 - Blame is worked out from speeds at the moment of contact, not from who was entitled to the corner.
 - Hitting a wall is not judged. Penalties are added to the race time; there are no drive-throughs.
+
+### KL-090 Xbox controller (ADR-073): OPEN
+- Checked with sent button events and the physics, not with a real controller in the hand: the feel of the steering and the vibration strengths need the owner's opinion.
+- The British circuits have no kerbs in their road data, so kerbs vibrate on Vale only.
+- The triggers have no vibration of their own (Xbox impulse triggers): Godot has no call for them.

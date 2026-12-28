@@ -115,6 +115,7 @@ var dev: DriveDev
 var builder: DriveWorld
 var standin: DriveStandIn
 var pit: PitStop                      ## fuel and the pit lane
+var pad_steering := PadSteering.new()
 var speed: SpeedTest = null           ## while a speed test runs or after it
 
 func _ready() -> void:
@@ -127,7 +128,7 @@ func _ready() -> void:
 	builder = DriveWorld.new(self)
 	standin = DriveStandIn.new(self)
 	pit = PitStop.new(self)
-	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit]:
+	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit, PadRumble.new(self)]:
 		add_child(part)
 	_setup()
 
@@ -282,6 +283,7 @@ func _physics_process(delta: float) -> void:
 	if not _ready_done or timer == null or not use_sim_physics or paused:
 		return
 	_controls = mapper.update(delta)
+	_steer_pad(delta)
 	if speed_test_running():   # the car stays parked
 		_controls = VehicleControls.new()
 		_controls.brake = 1.0
@@ -314,6 +316,19 @@ func _physics_process(delta: float) -> void:
 	if vale != null:
 		vale.UpdateTriggers(current.position)
 		garage._garage_stop_check(delta)
+
+
+## The pad profile is in use.
+func pad_driving() -> bool:
+	return mapper.config != null and mapper.config.active_profile == "gamepad"
+
+
+func _steer_pad(delta: float) -> void:
+	if not pad_driving() or not mapper.steering_analogue and _controls.steering != 0.0:
+		pad_steering.reset()   # a wheel or keys: untouched
+		return
+	_controls.steering = pad_steering.step(_controls.steering, sim.PadSteerRange(), float(Game.settings.get_value("controls", "pad_help")),
+		float(Game.settings.get_value("controls", "pad_smooth")), delta)
 
 
 ## Time of day from the settings, or --time= and --pass= (developer options). The speed test always runs by day.
@@ -362,10 +377,13 @@ func _process(delta: float) -> void:
 	if not _ready_done or timer == null or speed_test_running():   # SpeedTest draws its own frames
 		return
 	if not _selftest:
+		display.follow_device()
+		if ffb != null:   # a wheel nobody holds must not turn by itself
+			ffb.Paused = paused or (pad_driving() and PadDevice.pad_last())
 		var menu := Game.menu_open()
 		for cmd: StringName in mapper.poll_commands():
 			if menu:
-				if cmd == &"pause":
+				if cmd == &"pause" and Game.top_screen() is PauseMenu:   # other screens have Back, which saves
 					Game.toggle_pause()
 			elif not _menu_was_open:   # the press that closed a menu is not also a driving command
 				run_command(cmd)
