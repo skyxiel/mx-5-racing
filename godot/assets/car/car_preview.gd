@@ -109,7 +109,8 @@ func _looks(out: String) -> void:
 		"road_standard": {"road": true, "parts": {"wheels": "oem_17x7"}},
 		"road_fast": {"road": true, "paint": "#1f4f8f", "drop_front": -0.04, "drop_rear": -0.035, "parts": {"wheels": "wheels.kogeki_17x9", "roll_bar": "x", "front_splitter": "aerodynamics.verus_splitter", "rear_wing": "aerodynamics.apr_gtc200", "bonnet": "x", "engine": "turbo", "intake_exhaust": "roadstersport"}},
 		"road_rf": {"road": true, "paint": "#8a8d91", "drop_front": -0.02, "drop_rear": -0.02, "parts": {"roof": "rf", "wheels": "te37_17x75", "front_splitter": "aerodynamics.maxton_lip", "rear_wing": "aerodynamics.maxton_spoiler"}},
-		"cup": {"road": false, "parts": {"wheels": "wheels.kogeki_17x8"}},
+		"cup_white": {"road": false, "paint": "#e4e6ea", "parts": {"wheels": "rays_17x75_cup"}},
+		"cup": {"road": false, "paint": "#1f4fa3", "parts": {"wheels": "wheels.kogeki_17x8"}},
 		"cup_standard": {"road": false, "parts": {"wheels": "rays_17x75_cup", "brake_front": "brakes.brembo_cup_front"}}}
 	var only := ""
 	for a in OS.get_cmdline_user_args():

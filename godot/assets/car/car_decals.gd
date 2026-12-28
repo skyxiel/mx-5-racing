@@ -1,6 +1,6 @@
 class_name CarDecals
 extends RefCounted
-## Race stickers of the MX-5: number panels on every race car, and the names and marks of the race livery. All our own
+## Race stickers of the MX-5: the number on every race car, and the names and marks of the race livery. All our own
 ## designs; the sponsors are made up. The stickers are real triangles laid onto the skin of car_shell.gd (no textures), so
 ## they stay sharp from close by and follow every curve. The large colour areas of the livery are in livery.gdshader.
 
@@ -13,7 +13,6 @@ const DARK := &"digit"
 const WHITE := &"roundel"
 const BORDER := &"sticker_border"
 const BLUE := &"sticker_blue"
-const ORANGE := &"sticker_orange"
 const RED := &"sticker_red"
 const INK := &"sticker_ink"                  ## names straight on the paint: dark on light paint, white on dark paint
 
@@ -25,7 +24,7 @@ static func materials(mats: Dictionary) -> void:
 	# Stickers are drawn slightly nearer than they are, the upper layers a little more, so neither the paint nor the sticker
 	# below shows through where the panel bends.
 	for m: Array in [[BORDER, Color(0.95, 0.95, 0.94), 0.996], [DARK, Color(0.03, 0.03, 0.035), 0.995], [BLUE, Color(0.04, 0.28, 0.52), 0.995],
-			[RED, Color(0.75, 0.04, 0.03), 0.995], [ORANGE, Color(0.95, 0.42, 0.04), 0.994], [WHITE, Color(0.95, 0.95, 0.94), 0.993], [INK, Color(0.03, 0.03, 0.035), 0.994]]:
+			[RED, Color(0.75, 0.04, 0.03), 0.994], [WHITE, Color(0.95, 0.95, 0.94), 0.993], [INK, Color(0.03, 0.03, 0.035), 0.994]]:
 		var s := StandardMaterial3D.new()
 		s.albedo_color = m[1]
 		s.roughness = 0.5
@@ -40,20 +39,12 @@ static func set_paint(mats: Dictionary, paint: Color) -> void:
 	(mats[INK] as StandardMaterial3D).albedo_color = Color(0.03, 0.03, 0.035) if paint.get_luminance() > 0.30 else Color(0.95, 0.95, 0.94)
 
 
-## Number panels on both doors, the bonnet and the tail.
+## The number on both doors, for every livery.
 static func numbers(mats: Dictionary) -> CarMeshKit:
 	if _numbers == null:
 		_numbers = CarMeshKit.new()
-		var k := _numbers
 		for side: float in [-1.0, 1.0]:
-			var door := _flank(side, 0.24, 0.525)
-			_panel(k, BORDER, door, Rect2(-0.215, -0.175, 0.430, 0.350), 0.030, 0.0030)
-			_panel(k, DARK, door, Rect2(-0.205, -0.165, 0.410, 0.330), 0.022, 0.0045)
-			_text(k, WHITE, door, NUMBER, 0.215, Vector2(-0.010, -0.032), 0.0060)
-		var bonnet := _bonnet(-1.36)
-		_panel(k, BORDER, bonnet, Rect2(-0.190, -0.135, 0.380, 0.270), 0.030, 0.0050)
-		_panel(k, DARK, bonnet, Rect2(-0.180, -0.125, 0.360, 0.250), 0.022, 0.0060)
-		_text(k, WHITE, bonnet, NUMBER, 0.205, Vector2(-0.008, 0.0), 0.0075)
+			_text(_numbers, INK, _flank(side, 0.04, 0.520), NUMBER, 0.195, Vector2.ZERO, 0.004)
 	return _numbers.share(mats)
 
 
@@ -64,39 +55,40 @@ static func names(mats: Dictionary) -> CarMeshKit:
 		_names.coarser = false
 		var k := _names
 		for side: float in [-1.0, 1.0]:
-			var door := _flank(side, 0.24, 0.525)             # head of the number panel
-			_panel(k, ORANGE, door, Rect2(-0.205, 0.103, 0.410, 0.012), 0.0, 0.0060)
-			_text(k, WHITE, door, TITLE, 0.036, Vector2(0.0, 0.139), 0.0060)
-			# Front wing behind the wheel, rear wing, sill.
-			_text(k, INK, _flank(side, -0.525, 0.700), "QUILLMOOR", 0.052, Vector2.ZERO, 0.004)
-			_text(k, ORANGE, _flank(side, -0.525, 0.655), "RACING OILS", 0.026, Vector2.ZERO, 0.004)
-			_text(k, WHITE, _flank(side, -0.51, 0.330), "TARNBECK", 0.050, Vector2.ZERO, 0.004)
-			_text(k, WHITE, _flank(side, 0.24, 0.200), "PIPKIN ROAST  /  RACE COFFEE", 0.042, Vector2.ZERO, 0.004)
-			_text(k, WHITE, _flank(side, 1.66, 0.400), "TARNBECK", 0.046, Vector2.ZERO, 0.004)
-			_text(k, INK, _flank(side, -1.66, 0.455), "PIPKIN", 0.044, Vector2.ZERO, 0.004)
-			# Class plate and the marshals' marks: fire extinguisher (red E) and battery switch (blue triangle).
-			var rear := _flank(side, 0.915, 0.775)
-			_panel(k, BLUE, rear, Rect2(-0.045, -0.032, 0.090, 0.064), 0.010, 0.004)
-			_text(k, WHITE, rear, "CUP", 0.036, Vector2.ZERO, 0.0055)
-			var marks := _flank(side, -0.325, 0.565)
-			_poly(k, RED, marks, _disc(0.024), 0.004)
-			_text(k, WHITE, marks, "E", 0.032, Vector2.ZERO, 0.0055, false)
-			_poly(k, BLUE, _flank(side, -0.395, 0.565), PackedVector2Array([Vector2(-0.030, -0.024), Vector2(0.030, -0.024), Vector2(0, 0.028)]), 0.004)
-			_poly(k, ORANGE, _flank(side, -0.395, 0.563), PackedVector2Array([Vector2(-0.004, -0.017), Vector2(0.009, 0.003), Vector2(0.001, 0.002),
-				Vector2(0.004, 0.017), Vector2(-0.009, -0.003), Vector2(-0.001, -0.002)]), 0.0055)
-			# Bonnet, one name each side of the stripes.
-			_text(k, INK, _bonnet(-0.80, 0.395 * side), "TARNBECK" if side < 0.0 else "QUILLMOOR", 0.044, Vector2.ZERO, 0.005)
-			_text(k, ORANGE, _bonnet(-0.845, 0.395 * side), "RACE TOOLS" if side < 0.0 else "RACING OILS", 0.022, Vector2.ZERO, 0.005)
-		_text(k, INK, _end(0.0, 0.452, true), "QUILLMOOR", 0.060, Vector2.ZERO, 0.004)
-		# Tow eye, front and rear.
-		for front: bool in [true, false]:
-			_poly(k, RED, _end(-0.46 if front else 0.40, 0.435 if front else 0.42, front), PackedVector2Array([Vector2(-0.026, 0.030), Vector2(0.026, 0.030), Vector2(0, -0.026)]), 0.004)
-		_text(k, INK, _end(0.0, 0.455, false), TITLE, 0.066, Vector2.ZERO, 0.004)
+			_text(k, INK, _flank(side, 0.10, 0.378), "QUILLMOOR", 0.044, Vector2.ZERO, 0.004)
+			_text(k, WHITE, _flank(side, 0.10, 0.215), TITLE + " CUP", 0.050, Vector2.ZERO, 0.004)
+			_text(k, INK, _flank(side, 1.655, 0.665), "TARNBECK", 0.046, Vector2.ZERO, 0.004)
+			_text(k, INK, _flank(side, -1.665, 0.445), "PIPKIN", 0.040, Vector2.ZERO, 0.004)
+			# The marshals' marks: fire extinguisher (red E on white) and battery switch (blue triangle).
+			var marks := _flank(side, -0.505, 0.560)
+			_poly(k, BORDER, marks, _disc(0.026), 0.004)
+			_text(k, RED, marks, "E", 0.034, Vector2.ZERO, 0.0055, false)
+			_poly(k, BORDER, _flank(side, -0.585, 0.560), PackedVector2Array([Vector2(-0.036, -0.028), Vector2(0.036, -0.028), Vector2(0, 0.034)]), 0.004)
+			_poly(k, BLUE, _flank(side, -0.585, 0.560), PackedVector2Array([Vector2(-0.028, -0.023), Vector2(0.028, -0.023), Vector2(0, 0.025)]), 0.0050)
+			# Bonnet latches.
+			for r: Array in [[0.030, DARK, 0.005], [0.012, BORDER, 0.007]]:
+				_poly(k, r[1], _bonnet(-1.60, 0.285 * side), _disc(r[0]), r[2])
+		_text(k, INK, _bonnet(-0.66), "QUILLMOOR", 0.075, Vector2.ZERO, 0.005)
+		_text(k, INK, _bonnet(-0.735), "RACING OILS", 0.034, Vector2.ZERO, 0.005)
+		_text(k, INK, _end(0.0, 0.500, false), "QUILLMOOR", 0.062, Vector2.ZERO, 0.004)
+		_text(k, INK, _end(0.0, 0.440, false), "RACING OILS", 0.030, Vector2.ZERO, 0.004)
+		_text(k, WHITE, _end(0.0, 0.300, false), TITLE + " CUP", 0.040, Vector2.ZERO, 0.004)
 		# Strip along the top of the windscreen, seen from outside only: the driver looks straight through it.
-		_panel(k, BLUE, _screen, Rect2(-0.600, -0.040, 1.200, 0.080), 0.0, 0.0050)
-		_panel(k, ORANGE, _screen, Rect2(-0.600, -0.046, 1.200, 0.008), 0.0, 0.0056)
+		_panel(k, DARK, _screen, Rect2(-0.600, -0.044, 1.200, 0.088), 0.0, 0.0050)
 		_text(k, WHITE, _screen, TITLE, 0.056, Vector2(0, 0.002), 0.0065)
 	return _names.share(mats)
+
+
+## Raised lettering on the outer side of a tyre (outer side +X), twice round. wall: height above the axle and x of two
+## points on the sidewall.
+static func tyre(k: CarMeshKit, wall_in: Vector2, wall_out: Vector2) -> void:
+	var r0 := (wall_in.x + wall_out.x) * 0.5
+	for turn: float in [0.0, PI]:
+		var at := func(p: Vector2) -> Vector3:
+			var r := r0 + p.y
+			var a := turn + p.x / r0
+			return Vector3(lerpf(wall_in.y, wall_out.y, (r - wall_in.x) / (wall_out.x - wall_in.x)), r * cos(a), -r * sin(a))
+		_text(k, RED, at, TITLE + " CUP", 0.024, Vector2.ZERO, 0.0012)
 
 
 # -------------------------------------------------------------------- places --

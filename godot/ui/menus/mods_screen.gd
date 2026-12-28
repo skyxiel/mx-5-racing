@@ -430,7 +430,7 @@ func _draw_paint() -> void:
 	var car_key: String = Game.car_key_of(_sel)
 	_view.look_at_part("")
 	var col := _column(_body, 900, true)
-	_swatches(col, "Body colour", "paint", PAINTS, {"road": "Standard red", "cup": "Race white", "seven": "Standard green"}[car_key])
+	_swatches(col, "Body colour", "paint", PAINTS, {"road": "Standard red", "cup": "Race red", "seven": "Standard green"}[car_key])
 	_swatches(col, "Wheel colour", "rims", RIMS, "As supplied")
 	Ui.label(col, "Design", 22, Ui.ACCENT)
 	var designs := Ui.hbox(col, 12)

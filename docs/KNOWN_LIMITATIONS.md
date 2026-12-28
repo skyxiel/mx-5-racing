@@ -432,4 +432,4 @@ Its line on the road does not change, only its speeds, so a person can be faster
 A car that leaves the road into a pond drives on the bottom as if on grass: no drag, no splash, no loss of grip. The ponds are under 0.8 m deep. Where they stand follows the hollows in the height data, not a survey.
 
 ### KL-086 The MX-5's look (ADR-076): OPEN
-Not compared with drawings or measured photographs: curves, lamps and cockpit sizes are by eye. Mirrors show only sky. The frame rate was not measured on a graphics card, only triangles and a software renderer. There is no driver in the car.
+Compared by eye with photographs of the 2016 Cup car, not with drawings or measurements: curves, lamps and cockpit sizes are by eye. The photographed car's window net and door bars are not modelled. Mirrors show only sky. The frame rate was not measured on a graphics card, only triangles and a software renderer. There is no driver in the car.

@@ -35,7 +35,7 @@ const KEY_CREASE := [[-1.995, 0.70], [-1.60, 0.80], [-1.155, 0.86], [-0.70, 0.80
 ## Outlines in the front or rear view, right-hand side (x, y).
 const HEADLAMP := [[0.420, 0.502], [0.500, 0.488], [0.620, 0.490], [0.705, 0.508], [0.752, 0.540], [0.766, 0.580], [0.742, 0.592], [0.660, 0.572], [0.540, 0.544], [0.440, 0.520]]
 const INTAKE := [[0.600, 0.235], [0.665, 0.240], [0.715, 0.300], [0.722, 0.385], [0.690, 0.388], [0.640, 0.320]]
-const GRILLE := [[-0.500, 0.205], [-0.470, 0.190], [0.470, 0.190], [0.500, 0.205], [0.505, 0.235], [0.420, 0.375], [0.385, 0.395], [-0.385, 0.395], [-0.420, 0.375], [-0.505, 0.235]]
+const GRILLE := [[-0.395, 0.182], [0.395, 0.182], [0.455, 0.208], [0.498, 0.290], [0.503, 0.350], [0.480, 0.388], [0.440, 0.402], [-0.440, 0.402], [-0.480, 0.388], [-0.503, 0.350], [-0.498, 0.290], [-0.455, 0.208]]
 const TAIL_ROUND := Vector2(0.608, 0.665)
 const TAIL_R := 0.060
 const VALANCE := [[-0.52, 0.05], [0.52, 0.05], [0.52, 0.255], [0.44, 0.330], [-0.44, 0.330], [-0.52, 0.255]]
@@ -333,7 +333,7 @@ static func _nose(k: CarMeshKit) -> void:
 	_pocket(k, _poly(GRILLE), 0.070, true, &"black")
 	for i in 5:
 		var y := 0.222 + i * 0.034
-		var hw := 0.492 - maxf(0.0, y - 0.235) * 0.60
+		var hw := minf(0.494, 0.448 + (y - 0.208) * 0.55)
 		k.tube(&"satin", _across([Vector2(-hw, y), Vector2(hw, y)], -0.022, true, 18), 0.0055, 6)
 	k.cut(&"body", 2, _rect(Rect2(-0.62, 0.05, 1.24, 0.118)), FRONT, &"satin")          # dark lip under the mouth
 	for sgn: float in [-1.0, 1.0]:
@@ -360,6 +360,9 @@ static func _tail(k: CarMeshKit) -> void:
 		o.append(Vector2(0.375 * sgn, 0.684))
 		o.append(Vector2(0.470 * sgn, 0.648))
 		_pocket(k, o, 0.045, false, &"gloss", &"lens_red")
+		var rim: Array = Array(o)
+		rim.append(o[0])
+		k.tube(&"black", _across(rim, 0.0005, false, 2), 0.0045, 5)          # dark surround, so the lamp shows on red paint
 		var ring := PackedVector3Array()
 		for i in 25:
 			var p := TAIL_ROUND + Vector2.from_angle(TAU * i / 24.0) * 0.042

@@ -46,7 +46,8 @@ const BONNET_MOUNT := Vector3(0.0, 0.93, -0.45)
 const Cockpit := preload("res://godot/assets/car/car_cockpit.gd")
 
 ## Paint for {paint: ""}: the race car's livery white, the road car's red.
-const PAINT_CUP := Color(0.90, 0.91, 0.93)
+const PAINT_CUP := Color(0.70, 0.025, 0.045)
+const PAINT_RALLY := Color(0.90, 0.91, 0.93)     ## under the blue and orange bands
 const LIVERIES := ["plain", "race", "rally"]
 const CAR_KEYS := ["cup", "road", "seven"]      ## colour sets (Game.colours), in menu order
 const BARE_ALUMINIUM := Color(0.60, 0.61, 0.63)
@@ -110,8 +111,9 @@ func set_look(to: Dictionary) -> void:
 	var paint := String(look.get("paint", ""))
 	_show_shell()
 	var body: ShaderMaterial = _mats[&"body"]
-	body.set_shader_parameter(&"base_color", Color(paint) if paint != "" else standard_paint(car_key(look)))
+	body.set_shader_parameter(&"base_color", Color(paint) if paint != "" else PAINT_RALLY if car_key(look) == "cup" and livery_of(look) == 2 else standard_paint(car_key(look)))
 	body.set_shader_parameter(&"livery", livery_of(look))
+	(_mats[&"cage"] as StandardMaterial3D).albedo_color = Color(0.86, 0.87, 0.88) if livery_of(look) == 1 else Color(0.55, 0.57, 0.60)
 	CarDecals.set_paint(_mats, body.get_shader_parameter(&"base_color"))
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"base_color", BARE_ALUMINIUM if is_seven() and String(look.get("livery", "")) == "" else body.get_shader_parameter(&"base_color"))
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"bare_metal", is_seven() and String(look.get("livery", "")) == "")
@@ -336,7 +338,7 @@ func _make_materials() -> void:
 	_mats[&"green"] = _mat(Color(0.08, 0.55, 0.18), 0.45)
 	_mats[&"blue"] = _mat(Color(0.05, 0.25, 0.70), 0.45)
 	_mats[&"yellow"] = _mat(Color(0.90, 0.72, 0.05), 0.45)
-	_mats[&"cage"] = _mat(Color(0.55, 0.57, 0.6), 0.45, 0.6)
+	_mats[&"cage"] = _mat(Color(0.55, 0.57, 0.6), 0.40)
 	_mats[&"tyre"] = _mat(Color(0.045, 0.045, 0.05), 0.92)
 	_mats[&"rim"] = _mat(Color(0.60, 0.61, 0.64), 0.35, 0.65)
 	_mats[&"lip"] = _mat(Color(0.80, 0.81, 0.83), 0.16, 0.95)
@@ -381,7 +383,7 @@ func _make_materials() -> void:
 	drl.emission = Color(0.90, 0.95, 1.0)
 	drl.emission_energy_multiplier = 1.4
 	_mats[&"drl"] = drl
-	for l: Array in [[&"lens", Color(0.85, 0.92, 0.95, 0.10)], [&"lens_red", Color(0.65, 0.03, 0.03, 0.45)]]:
+	for l: Array in [[&"lens", Color(0.85, 0.92, 0.95, 0.10)], [&"lens_red", Color(0.22, 0.005, 0.01, 0.50)]]:
 		var m := _mat(l[1], 0.05)
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.metallic_specular = 0.7
@@ -577,6 +579,8 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String, slick := false)
 	for n in range(half.size() - 1, -1, -1):
 		section.append(half[n])
 	k.lathe(&"tyre", section, 48)
+	if not is_seven() and not bool(look.get("road", false)) and not style.has("blocks"):
+		CarDecals.tyre(k, half[1], half[2])
 	if style.has("blocks"):
 		for n in 30:                          # open tread: staggered blocks standing 7 mm proud
 			for row in 3:
