@@ -434,6 +434,11 @@ A car that leaves the road into a pond drives on the bottom as if on grass: no d
 ### KL-086 The MX-5's look (ADR-076): OPEN
 Compared by eye with photographs of the 2016 Cup car, not with drawings or measurements: curves, lamps and cockpit sizes are by eye. The photographed car's window net and door bars are not modelled. Mirrors show only sky. The frame rate was not measured on a graphics card, only triangles and a software renderer. There is no driver in the car.
 
+### KL-102 New menus and driving displays (ADR-093): OPEN
+- Tried with sent button events and still pictures, not with a real controller in the hand. The frame rate with the new displays was not measured on a graphics card.
+- The steering marker shows how far the steering is turned as a part of full lock, not degrees.
+- The setup explanations are general vehicle dynamics. Not each one was checked against this game's physics.
+
 ### KL-101 The game can get slow after it has been open for a while (ADR-091): OPEN
 - One report: 23 fps after 17 minutes on a GTX 1060 3GB, against 88 fps freshly started with the same settings, triangles and draw calls. Every scene was about four times slower.
 - Suspected, not proven: the card's memory was full. The game used about 1.55 GB and other programs about 1.5 GB of 3 GB. ADR-091 lowers the game's share.
