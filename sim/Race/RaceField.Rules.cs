@@ -262,6 +262,7 @@ public sealed partial class RaceField
             var (i, off) = RestartPlace(k);
             if (!e.Human) Put(e.Car, Line, i, off);
             e.Driver.Rescued();
+            e.Driver.OnGrid();
             e.Driver.Cap = double.PositiveInfinity;
             e.WasIndex = e.Driver.Index;
             e.Laps = laps - (int)Math.Floor((lead - e.Distance) / Line.LengthM);

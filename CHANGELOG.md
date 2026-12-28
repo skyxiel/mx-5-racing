@@ -2,6 +2,12 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Unreleased
+
+### Better
+- **Race starts:** the computer drivers go straight ahead off the grid and take up the racing line at the first corner. Each reacts to the lights in its own time
+- **Racing in a pack:** they leave room side by side, brake in time behind each other, run off the road far less and use the slipstream to pass
+
 ## 0.2.0-alpha.2 (2026-12-28): a launcher, races, British circuits and full controller support
 
 ### New

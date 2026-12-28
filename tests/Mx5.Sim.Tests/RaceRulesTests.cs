@@ -41,6 +41,8 @@ public class RaceRulesTests(ITestOutputHelper log)
     public void InTheFieldOnlyTheCarBehindGetsIt()
     {
         var f = RainRaceTests.Field("silverstone", 2, 1, 0, RainRaceTests.Slick);
+        f.Entries[1].Driver.SetPace(0.88);                       // a little faster than the 0.86 in front, and following as close
+        f.Entries[1].Driver.GapS = 0.28;                         // as an expert: it stays in the tow
         double behind = 1, front = 1;
         while (f.TimeS < 60) { f.Step(); behind = Math.Min(behind, f.Entries[1].Car.AirShare); front = Math.Min(front, f.Entries[0].Car.AirShare); }
         log.WriteLine($"most saved: behind {1 - behind:P0}, in front {1 - front:P0}");

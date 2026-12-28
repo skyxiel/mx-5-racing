@@ -1056,3 +1056,13 @@ Owner: "adding more different types of nature features ... to make the world loo
 2. **Ponds stand in natural hollows** of the height data, found by `tools/track/find_vale_ponds.py` and kept in `track/geometry/vale_ponds.json`: level water, under 0.8 m deep, 9 m or more from roads and buildings.
 3. **Cheap by design**, because the owner's graphics card is the limit. Small plants are drawn within 55 to 130 m only; beyond that a drift is a colour on the ground. Single trees and rocks have one simple mesh. Measured at 18 places: 1.6 to 4 % more primitives and 34 to 119 more draw calls. The foliage setting thins it out; "low" has no flowers or ferns.
 4. Trunks, rocks, logs and stumps are solid. Ponds are looks only (KL-085). Existing woods keep their pattern, but single trees moved a little, because nothing is planted in the ponds.
+
+## ADR-086 Race starts and driving in a pack (2026-12-28)
+Owner: "they always take the driving line [at the start] as that's incorrect, as you would normally go straight ahead at the start. So fix that for lap one of the race", "and overall improve AI". Code: `sim/Race/RaceDriver.cs`.
+1. **Straight ahead off the grid.** From a grid (also after a red flag) a driver keeps its own distance from the middle of the road until the turn-in to the first corner that a car from a standstill has to slow for. It leaves that way only to pass a car it catches by more than 2.5 m/s, or to make room. Then it moves over to the racing line, if there is room.
+2. **Reaction:** each driver leaves 0.18 to 0.35 s after the lights, from the race's seed. ASSUMED.
+3. **Side by side:** a driver plans its speed for the strip of road it really has, not for the racing line, and leaves a car on its outside the width it needs before the edge.
+4. **Moving across the road** starts and ends gently (5 m/s2), and more slowly while the racing line crosses the road the same way. A driver carried more than 2 m off its way goes on from there instead of cutting back.
+5. **Moving in behind another car:** it brakes when its path will meet the car, not when the two already overlap.
+6. **Tow:** in another car's tow a driver may go faster on a straight than its own plan, as far as the brakes allow.
+7. **Measured** (Cup cars, pace 0.88, 12 cars, 8 circuits, 3 seeds, first 60 s): contacts 117 before, 35 after; harder than 2.5 m/s 74 and 16; time off the road 23 s and 0.6 s. No extra grip or power for anybody. The numbers in the code are ASSUMED, chosen with these races.

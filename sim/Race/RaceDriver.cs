@@ -54,7 +54,7 @@ public sealed class RaceDriver
         _boxK = Path.BoxAt(box); WorkS = workS; Pit = PitPhase.Called; _wait = 0;
     }
 
-    private double[] _plan;
+    private double[] _plan, _most;                              // _most: what the next corners and the brakes allow, however the car got that fast
     private readonly double[] _learnt;
     private CarLimits _limits;
     private double _want, _shiftWait, _lastOff, _prevErr;
@@ -68,6 +68,7 @@ public sealed class RaceDriver
         _learnt = new double[line.Count];
         Array.Fill(_learnt, 1);
         _plan = line.Plan(_limits, pace);
+        _most = line.Plan(_limits, pace, brakesOnly: true);
         Locate(true);
     }
 
@@ -86,13 +87,59 @@ public sealed class RaceDriver
         {
             int i = Line.Mod(c), j = Line.Mod(c - 1);
             _plan[j] = Math.Min(_plan[j], Math.Sqrt(_plan[i] * _plan[i] + 2 * a * Line.StepM));
+            _most[j] = Math.Min(_most[j], Math.Sqrt(_most[i] * _most[i] + 2 * a * Line.StepM));
         }
     }
 
     private void Replan()
     {
         _plan = Line.Plan(_limits, Pace);
-        for (int i = 0; i < _plan.Length; i++) _plan[i] *= _learnt[i];
+        _most = Line.Plan(_limits, Pace, brakesOnly: true);
+        for (int i = 0; i < _plan.Length; i++) { _plan[i] *= _learnt[i]; _most[i] *= _learnt[i]; }
+    }
+
+    // ---- the start (ADR-086)
+    private bool _start;                                        // from the grid to the first corner
+    private double _column;                                     // the way straight ahead then, metres left of the centre line
+    private int _startEnd;                                      // sample where the first corner begins
+    /// <summary>Still going straight ahead from the grid place, not on the racing line yet.</summary>
+    public bool Starting => _start;
+    /// <summary>Sample where the drivers stop going straight ahead: the turn-in to the first corner that needs the brakes.</summary>
+    public int StartEnd => _startEnd;
+
+    /// <summary>Standing on the grid: go straight ahead from here, and take up the racing line only for the first corner.</summary>
+    public void OnGrid()
+    {
+        _start = true; _column = Off;
+        _startEnd = FirstCorner();
+    }
+
+    /// <summary>Where the first corner begins that is slower than a car coming from a standstill here arrives at it.</summary>
+    private int FirstCorner()
+    {
+        double v2 = 0;
+        for (int d = 1; d < Line.Count; d++)
+        {
+            int i = Line.Mod(Index + d);
+            double v = Math.Sqrt(v2), a = Math.Min(0.5 * _limits.MuLong * 9.81, _limits.PowerPerKg / Math.Max(v, 5)) - _limits.DragPerKg * v2;
+            v2 += 2 * a * Line.StepM;
+            if (Math.Abs(Line.Curvature[i]) < 1.0 / 400) continue;
+            double corner = Line.CornerSpeed(i, Math.Abs(Line.Curvature[i]), _limits, Pace);
+            if (corner * corner > 0.9 * v2) continue;
+            // From there back to where the line starts to turn in; a road that bends gently all the way there does not count.
+            int back = 0, most = Math.Min(d, (int)(60 / Line.StepM));
+            while (back < most && Math.Abs(Line.Curvature[Line.Mod(i - back)]) > 1.0 / 600) back++;
+            return Line.Mod(i - back);
+        }
+        return Index;
+    }
+
+    /// <summary>Where this driver means to be at sample i, metres left of the centre line. Next to another car it stays in its own
+    /// strip of road, so the bend it drives is not the racing line's.</summary>
+    private double Way(int i)
+    {
+        double way = Line.Clamp(i, _start ? _column : Line.Offset[i] + Lane);
+        return _beside ? Math.Clamp(way, _lo, _hi) : way;
     }
 
     /// <summary>What a lap would take on this share of the dry grip. [s]</summary>
@@ -112,7 +159,7 @@ public sealed class RaceDriver
     {
         Locate(true);
         Lane = _want = Off - Line.Offset[Index];
-        _side = 0; _hold = 0; StuckS = 0; _shiftWait = 0;
+        _side = 0; _hold = 0; StuckS = 0; _shiftWait = 0; _start = false; _laneRate = 0;
         Pit = PitPhase.None;
     }
 
@@ -156,11 +203,14 @@ public sealed class RaceDriver
         Locate(false);
         bool wide = Off > Line.HalfL[Index] + 0.2 || Off < -Line.HalfR[Index] - 0.2;
         if (wide && !_wide && Math.Abs(Lane) < 0.8 && (Pit is PitPhase.None or PitPhase.Called))
-            for (int d = -(int)(110 / Line.StepM); d < (int)(25 / Line.StepM); d++) { _plan[Line.Mod(Index + d)] *= 0.955; _learnt[Line.Mod(Index + d)] *= 0.955; }
+            for (int d = -(int)(110 / Line.StepM); d < (int)(25 / Line.StepM); d++) { _plan[Line.Mod(Index + d)] *= 0.955; _most[Line.Mod(Index + d)] *= 0.955; _learnt[Line.Mod(Index + d)] *= 0.955; }
         _wide = wide;
     }
 
     private bool _wide, _beside;
+    /// <summary>How quickly a driver starts and ends a move across the road, and how far off its way it still aims for that. ASSUMED. [m/s2, m]</summary>
+    private const double SideAcc = 5, LostM = 2.0;
+    private double _laneRate;
     private double _lo, _hi;                                    // free strip next to a car alongside, metres left of the centre line
 
     /// <summary>Controls for this tick. <paramref name="me"/> is this car's row in <paramref name="all"/>.</summary>
@@ -173,10 +223,30 @@ public sealed class RaceDriver
         if (Pit == PitPhase.Called) cap = Math.Min(cap, Approach(v));
         CapNow = cap;
         // Sideways moves are gradual: a car changes lane at about a tenth of its speed.
-        double rate = Math.Clamp(0.09 * v, 0.4, 3.5) * dt;
-        Lane += Math.Clamp(_want - Lane, -rate, rate);
+        // The racing line may be crossing the road the same way already: both together stay an easy move, begun and ended gently.
+        double rate = Math.Clamp(0.09 * v, 0.4, 3.5), sweep = _start ? 0 : (Line.Offset[Line.Mod(Index + 2)] - Line.Offset[Line.Mod(Index - 2)]) / (4 * Line.StepM) * v;
+        double way = _want - Lane, room = Math.Max(Math.Sign(way) * sweep, 0);
+        double go = Math.Sign(way) * Math.Min(Math.Max(rate - room, 0.25 * rate), Math.Sqrt(2 * SideAcc * Math.Abs(way)));
+        _laneRate += Math.Clamp(go - _laneRate, -SideAcc * dt, SideAcc * dt);
+        double move = _laneRate * dt;
+        if (Math.Abs(move) > Math.Abs(way) && move * way >= 0) { move = way; }
+        if (_start)
+        {
+            _column = Line.Clamp(Index, _column + move);
+            Lane = _column - Line.Offset[Index];
+            int left = Line.Mod(_startEnd - Index);
+            if (left * Line.StepM < 0.6 * v || left > Line.Count / 2) _start = false;
+        }
+        else
+        {
+            Lane += move;
+            // Carried wide: go on from where the car is, not from where it should have been.
+            double miss = Off - Line.Offset[Index] - Lane;
+            if (Math.Abs(miss) > LostM) { Lane += miss - Math.Sign(miss) * LostM; _laneRate = 0; }
+        }
         if (_beside)                                            // the racing line may swing over to where another car is: stay out of its strip
             Lane = Math.Clamp(Line.Offset[Index] + Lane, _lo, _hi) - Line.Offset[Index];
+        if (_start) _column = Line.Offset[Index] + Lane;
         var u = new DriverInputs { SteerCmd = Steer(v, dt) };
         Pedals(ref u, v, cap, dt);
         StuckS = v < 1.5 && Cap > 3 ? StuckS + dt : 0;
@@ -290,9 +360,10 @@ public sealed class RaceDriver
         int n = Line.Count;
         double line = Line.Offset[Index], wide = all[me].HalfWid;
         double lo = -Math.Max(Line.HalfR[Index] - RaceLine.MarginM, 0), hi = Math.Max(Line.HalfL[Index] - RaceLine.MarginM, 0);   // free band here, centre-line metres
-        double aim = line + (_hold > 0 ? _want : 0);
+        double edgeL = hi, edgeR = lo;
+        double aim = _start && _hold <= 0 ? _column : line + (_hold > 0 ? _want : 0);
         _hold = Math.Max(_hold - dt, 0);
-        if (_hold <= 0) { _side = 0; Water(wide, v, 0, 0, out double round); aim = line + round; }
+        if (_hold <= 0) { _side = 0; Water(wide, v, 0, 0, out double round); if (!_start) aim = line + round; }
         int front = -1;
         _beside = false;
         double frontGap = double.MaxValue;
@@ -314,7 +385,8 @@ public sealed class RaceDriver
                     continue;
                 }
                 // beside: that strip of road is taken
-                if (r.Off > Off) hi = Math.Min(hi, off - side); else lo = Math.Max(lo, off + side);
+                // and never so near the edge that the other one has no road left
+                if (r.Off > Off) hi = Math.Min(hi, Math.Min(off, edgeL) - side); else lo = Math.Max(lo, Math.Max(off, edgeR) + side);
                 _beside = true;
                 // Too close and not clearly ahead: give way a little.
                 if (ahead > -0.5 && Math.Abs(r.Off - Off) < side - 0.35) cap = Math.Min(cap, Math.Max(r.Speed - 1.2, 3));
@@ -322,16 +394,17 @@ public sealed class RaceDriver
             }
             if (ahead <= 0 || ahead - both >= frontGap) continue;
             // In front, and in the strip this car is going to use?
-            double myWay = Line.Offset[r.Index] + Lane;
-            if (Math.Abs(off - myWay) > side && Math.Abs(r.Off - Off) > side - 0.3) continue;
+            double myWay = Way(r.Index);
+            if (Math.Abs(off - myWay) > side && Math.Abs(r.Off - Off) > side - 0.3 && !(MeetingAt(r, wide, v, ahead - both) < double.MaxValue)) continue;
             frontGap = ahead - both; front = k;
         }
         if (front >= 0)
         {
             ref var r = ref all[front];
-            double closing = v - r.Speed, reach = Math.Max(1.6 * Math.Max(v, 5) * 0.25, 5) + Math.Max(closing, 0) * 2.2;
+            double closing = v - r.Speed, reach = Math.Max(GapS * v + 6, 5) + Math.Max(closing, 0) * 2.2;
             double faster = PlannedSpeed(Index + (int)(20 / step)) - r.Speed;
-            if (frontGap < reach && (closing > 0.3 || faster > 0.8 || r.Speed < 8))
+            // Off the grid everybody is slower than the plan of a flying lap: only a car that is really being caught is passed.
+            if (frontGap < reach && (_start ? closing > 2.5 : closing > 0.3 || faster > 0.8 || r.Speed < 8))
             {
                 int j = r.Index;
                 double side = r.HalfWid + wide + 0.85;
@@ -353,15 +426,30 @@ public sealed class RaceDriver
             {
                 double leave = 1.4 + GapS * Math.Max(r.Speed, 0) * (_side != 0 ? 0.45 : 1);
                 double spare = Math.Max(frontGap - 0.8, 0);
-                double brake = 0.75 * Pace * _limits.MuLong * 9.81;
+                double brake = 0.6 * Pace * _limits.MuLong * 9.81;
                 cap = Math.Min(cap, Math.Min(Math.Max(r.Speed, 0) + (frontGap - leave) * 0.9, Math.Sqrt(r.Speed * r.Speed + 2 * brake * spare)));
                 cap = Math.Max(cap, frontGap > 1.5 ? 2.0 : 0);
             }
+            // Not behind it yet, but this car will be by the time it gets there: brake now, not when the noses line up.
+            else if (MeetingAt(r, wide, v, frontGap) < double.MaxValue)
+                cap = Math.Min(cap, Math.Sqrt(r.Speed * r.Speed + 2 * 0.5 * Pace * _limits.MuLong * 9.81 * Math.Max(frontGap - 1, 0)));
         }
         if (lo > hi) lo = hi = Math.Clamp((lo + hi) / 2, -Line.HalfR[Index] + RaceLine.MarginM, Line.HalfL[Index] - RaceLine.MarginM);   // three wide: share what is left
         _lo = lo; _hi = hi;
         _want = Math.Clamp(aim, lo, hi) - line;
         return cap;
+    }
+
+    /// <summary>Seconds until this car, on the way it is taking, runs into the back of r; MaxValue = it goes past beside it.</summary>
+    private double MeetingAt(in Rival r, double wide, double v, double gap)
+    {
+        double closing = v - r.Speed;
+        if (closing < 0.5) return double.MaxValue;
+        double t = Math.Max(gap, 0) / closing;
+        if (t > 4) return double.MaxValue;
+        double to = Line.Clamp(r.Index, _start ? _want + Line.Offset[Index] : Line.Offset[r.Index] + _want);
+        double mine = Off + Math.Clamp(to - Off, -3 * t, 3 * t), its = r.Off + Math.Clamp(r.OffRate * Math.Min(t, 0.5), -1, 1);
+        return Math.Abs(mine - its) < r.HalfWid + wide + 0.1 ? t : double.MaxValue;
     }
 
     private double Steer(double v, double dt)
@@ -370,8 +458,7 @@ public sealed class RaceDriver
         var sp = Car.Spec;
         double look = Math.Clamp(3.0 + 0.32 * v, 4.5, 22);
         int j = Line.Mod(Index + (int)Math.Round(look / Line.StepM));
-        double way = Line.Clamp(j, Line.Offset[j] + Lane);
-        if (_beside) way = Math.Clamp(way, _lo, _hi);
+        double way = Way(j);
         if (Pit is PitPhase.Lane or PitPhase.Work or PitPhase.Leave) way = Path!.Offset(Path.At(j), _boxK);
         var (tx, ty) = Line.At(j, way);
         var f = s.OrientationEB.ToMatrix() * Vec3.UnitX;
@@ -403,7 +490,7 @@ public sealed class RaceDriver
     {
         int h = Math.Max((int)Math.Round(10 / Line.StepM), 1), n = (int)((25 + v * v / (0.9 * Pace * _limits.MuLong * 9.81)) / (h * Line.StepM));
         double brake = 0.45 * Pace * _limits.MuLong * 9.81, best = double.PositiveInfinity;
-        (double, double) P(int i) { i = Line.Mod(i); return Line.At(i, Line.Clamp(i, Line.Offset[i] + Lane)); }
+        (double, double) P(int i) { i = Line.Mod(i); return Line.At(i, Way(i)); }
         var (a, b) = (P(Index - h), P(Index));
         for (int k = 0; k <= n; k++)
         {
@@ -428,9 +515,11 @@ public sealed class RaceDriver
         // Speed to have a moment from now, and the one here. Off the racing line the bend is another one.
         int ahead = Line.Mod(Index + (int)Math.Round(v * 0.12 / Line.StepM));
         double target = Math.Min(_plan[ahead], _plan[Index] + 1.5);
+        // In another car's tow a straight can be faster than planned alone; the braking point moves with the speed.
+        if (Car.AirShare < 0.99 && Math.Abs(Line.Curvature[Index]) < 1.0 / 500) target = Math.Max(target, Math.Min(_most[ahead], _most[Index]));
         double off = Lane;
-        if (Math.Abs(off) > 0.5) target = Math.Min(target, OffLine(v));
-        if (Math.Abs(off) > 0.8) target *= 0.985;
+        if (Math.Abs(off) > 0.5 || _beside || _start) target = Math.Min(target, OffLine(v));
+        if (Math.Abs(off) > 0.8) target *= 1 - 0.02 * Math.Min(Math.Abs(off), 4);
         if (Math.Abs(off) > 1.5 && _offGrip < 1) target *= Math.Sqrt(_offGrip);      // the wet part of a drying road
         if (_beside) target *= 0.965;                           // two abreast through a bend needs a margin
         double miss = Math.Abs(Off - Line.Offset[Index] - Lane);

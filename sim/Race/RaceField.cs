@@ -44,6 +44,8 @@ public sealed class RaceEntry
     internal int HitBy = -1;
     internal double JudgedS = -99, BigHitS = -99, WarnUntilS = -99, ClearUntilS = -99, StoppedS, SlowS;
     internal bool Hazard, Crawls, OnRoad;
+    /// <summary>Time from the lights going out to this driver's foot. [s]</summary>
+    public double ReactS;
     internal DriverInputs Input;
     public double Braking => Input.Brake;
 }
@@ -77,13 +79,15 @@ public sealed partial class RaceField
 
     private readonly double _dt;
     private readonly double _hold;
+    private readonly Random _rnd;
     private double _count;                                       // to the start, negative while the lights are on
     private Rival[] _seen = [];
 
     public RaceField(RaceLine line, int laps, double dt, int seed)
     {
         Line = line; LapCount = laps; _dt = dt;
-        _hold = 0.6 + 1.6 * new Random(seed).NextDouble();       // the lights stay on for a moment nobody knows
+        _rnd = new Random(seed);
+        _hold = 0.6 + 1.6 * _rnd.NextDouble();                   // the lights stay on for a moment nobody knows
         TimeS = _count = -(6.0 + _hold);
     }
 
@@ -108,6 +112,8 @@ public sealed partial class RaceField
             var (i, off) = GridPlace(k);
             if (!e.Human) Put(e.Car, Line, i, off);
             e.Driver.Placed();
+            e.Driver.OnGrid();
+            e.ReactS = 0.18 + 0.17 * _rnd.NextDouble();          // ASSUMED
             e.WasIndex = e.Driver.Index;
             e.StartM = e.Distance = (e.Driver.Index - Line.Count) * Line.StepM;
         }
@@ -131,13 +137,14 @@ public sealed partial class RaceField
         int n = Entries.Count;
         for (int k = 0; k < n; k++) _seen[k] = Entries[k].Driver.Seen(Entries[k].HalfLen, Entries[k].HalfWid, _dt);
         bool go = State != Phase.Lights;
+        double since = State == Phase.Racing ? TimeS - _goS : double.MaxValue;
         Slip(n);
         void One(int k)
         {
             var e = Entries[k];
             if (e.Human) return;
             var u = e.Driver.Drive(_seen, n, k, _dt);
-            if (!go) { u.Brake = 1; u.Throttle = _count > -2.5 ? 0.45 : 0; u.Clutch = 1; u.GearUp = u.GearDown = false; }
+            if (!go || since < e.ReactS) { u.Brake = 1; u.Throttle = _count > -2.5 ? 0.45 : 0; u.Clutch = 1; u.GearUp = u.GearDown = false; }
             e.Input = u;
             e.Car.Tick(u);
         }
