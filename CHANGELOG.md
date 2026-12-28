@@ -2,6 +2,11 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Unreleased
+
+### New
+- **Brooklands**, the game's only oval: the 1907 to 1939 Outer Circuit, 4.45 km of 100 ft wide concrete with curved bankings up to 8.7 m high. Time trials, races and pit stops as on the other circuits
+
 ## 0.2.0-alpha.2 (2026-12-28): a launcher, races, British circuits and full controller support
 
 ### New

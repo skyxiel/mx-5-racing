@@ -139,7 +139,8 @@ func _build_racing() -> void:
 ## Brooklands: bare concrete laid in bays, darker where cars run, with tar in the joints, and the dotted line down the middle that
 ## drivers had to pass on the outside of. No kerbs, no edge lines. The bankings are lit by their own slope.
 func _build_concrete() -> void:
-	const COLS := 16
+	const COLS := TrackGeometry.BOWL_COLUMNS
+	const LANES := 4
 	const BAY := 6                                   # samples: about 12 m
 	var n := track.size()
 	var rng := RandomNumberGenerator.new()
@@ -148,23 +149,23 @@ func _build_concrete() -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var base := 0
 	for bay in ceili(float(n) / BAY):                # bays do not share points, so each keeps its own shade
-		for lane in 4:
+		for lane in LANES:
 			var tone := Color(0.63, 0.61, 0.56).darkened(rng.randf_range(0.0, 0.11))
 			var first := bay * BAY
 			var last := mini(first + BAY, n)
 			for row in range(first, last + 1):
 				var i := row % n
-				for k in COLS / 4 + 1:
-					var f := 2.0 * (lane * COLS / 4 + k) / COLS - 1.0
+				for k in COLS / LANES + 1:
+					var f := 2.0 * (lane * COLS / LANES + k) / COLS - 1.0
 					var off := f * track.half_width_left[i]
 					var worn := 0.10 * exp(-pow((f + 0.25) / 0.45, 2.0))
 					st.set_color(tone.darkened(worn))
 					st.set_normal(_up(i, off))
 					st.set_uv(Vector2(off, (row + 0.5) / n))
 					st.add_vertex(_edge(i, off, ROAD_Y))
-			var wide := COLS / 4 + 1
+			var wide := COLS / LANES + 1
 			for r in last - first:
-				for k in COLS / 4:
+				for k in COLS / LANES:
 					var a := base + r * wide + k
 					for v: int in [a, a + 1, a + wide + 1, a, a + wide + 1, a + wide]:
 						st.add_index(v)

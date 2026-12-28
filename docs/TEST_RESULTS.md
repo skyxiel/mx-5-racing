@@ -2,6 +2,14 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: Brooklands (ADR-085)
+- Physics suite: 732 of 734 passed; the two known failures (KL-020, KL-022) are unchanged. Three more tests were added after that run and pass on their own: ten cars race two laps (16 changes of place, nobody leaves the concrete or rolls), and a car drives off after standing on each banking.
+- No-steering speeds within 0.3 mph of the published table. At 88 mph on 25 degrees of banking the simulated car needs a side force of 4 % of its weight.
+- Computer driver, Cup car: 75.9 s, top 217 km/h. Laps on four other circuits identical to before.
+- Self-test: circuits 1 to 3, race, drift and main part: no failures, no script errors; input 159, pad menus 68. New: the picture and the sim's road may differ by at most 0.1 m on every circuit (Brooklands 1 cm).
+- Drawing, 12-car race, same moments: 3.8 and 3.4 million triangles, against 4.4 and 3.5 at Silverstone.
+- **Not tested:** KL-099.
+
 ## 2026-12-28: race flags and penalties (ADR-071)
 - Physics suite: 712 of 714 pass; the two known failures (KL-020, KL-022) are unchanged. The car model was not touched.
 - Two-lap races between computer drivers: Knockhill (12 cars, 12 touches), Brands Hatch (12 cars) and Oulton (8 cars, 1 warning): no red flag, and at most one driver in two blamed for a contact.

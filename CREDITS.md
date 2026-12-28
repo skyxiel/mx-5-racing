@@ -10,6 +10,7 @@ The same lines are in `track/geometry/vale_pg_v1.json` (`attribution`) and on th
 ## British circuits
 - Track shapes, corner names, start lines, woods, buildings, gravel traps and other surroundings: © OpenStreetMap contributors, Open Database Licence (ODbL) 1.0. The derived data is in `track/source/osm/uk_circuits_osm.json` and `uk_scenery_osm.json.gz`, and what is built from it in `track/geometry/uk_*` and `track/terrain/uk_*`, under the same licence.
 - Heights: Terrain Tiles by Mapzen, from the AWS open data registry. United Kingdom terrain data © Environment Agency copyright and/or database right 2015, all rights reserved. Europe terrain data produced using Copernicus data and information funded by the European Union (EU-DEM layers). Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+- Brooklands (`track/geometry/uk_brooklands*`, `track/terrain/uk_brooklands*`) uses no OpenStreetMap data: its shape comes from published dimensions (RR-270) and the heights above, its surroundings are made up. Not connected with or approved by the Brooklands Museum.
 
 These are unofficial versions. The game is not connected with, or approved by, any of the circuits.
 

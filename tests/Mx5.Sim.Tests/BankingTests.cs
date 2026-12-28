@@ -115,4 +115,66 @@ public class BankingTests(ITestOutputHelper log)
         Assert.True(Math.Abs(lat) < 0.05);
         Assert.InRange(up, wants - 0.03, wants + 0.05);
     }
+
+    [Fact]
+    public void AFieldRacesOnTheBankings()
+    {
+        var line = RaceTests.LineOf("brooklands");
+        var road = RoadSurface.Load(RaceTests.Csv("brooklands"));
+        var f = new RaceField(line, 2, 1.0 / SimInfo.TickRateHz, 5);
+        for (int k = 0; k < 10; k++)
+        {
+            var v = TestCar.Make();
+            v.AutoClutch = true; v.Ground = road;
+            f.Entries.Add(new RaceEntry { Name = $"{k}", Driver = new RaceDriver(v, line, 0.92 - 0.004 * k) });
+        }
+        f.ToGrid();
+        double furthest = 0, tilt = 1; int passes = 0; bool restarted = false;
+        var was = f.Order().ToArray();
+        for (int k = 0; f.State != RaceField.Phase.Finished && f.TimeS < 300; k++)
+        {
+            f.Step();
+            if (k % 24 != 0) continue;
+            foreach (var e in f.Entries)
+            {
+                int i = e.Driver.Index;
+                furthest = Math.Max(furthest, Math.Max(e.Driver.Off - line.HalfL[i], -e.Driver.Off - line.HalfR[i]));
+                tilt = Math.Min(tilt, e.Car.State.OrientationEB.ToMatrix().M22);
+            }
+            var now = f.Order().ToArray();
+            passes += now.Zip(was).Count(p => p.First != p.Second);
+            was = now;
+        }
+        log.WriteLine($"finished {f.State} at {f.TimeS:F1} s, {passes} changes of place, furthest past the edge {furthest:F2} m, most tilted {Math.Acos(tilt) * 180 / Math.PI:F0} deg, last hit {f.LastHitMs:F1} m/s, times {string.Join(" ", f.Entries.Select(e => e.FinishS.ToString("F1")))}");
+        Assert.Equal(RaceField.Phase.Finished, f.State);
+        Assert.All(f.Entries, e => Assert.True(e.Finished));
+        Assert.True(furthest < 0.9, "nobody leaves the concrete");
+        Assert.True(tilt > Math.Cos(35 * Math.PI / 180), "nobody rolls over");
+    }
+
+    /// <summary>After a spin or a rescue a car can be left standing on the steepest part: it must stay on its wheels and get going again.</summary>
+    [Theory]
+    [InlineData(3450.0, -13.0)]
+    [InlineData(1300.0, -13.0)]
+    public void ACarDrivesOffFromStandingOnTheBanking(double s, double off)
+    {
+        var line = RaceTests.LineOf("brooklands");
+        var v = TestCar.Make();
+        v.AutoClutch = true; v.Ground = RoadSurface.Load(RaceTests.Csv("brooklands"));
+        RaceField.Put(v, line, (int)(s / line.StepM), off);
+        var d = new RaceDriver(v, line, 0.9);
+        d.Placed();
+        var all = new Rival[1];
+        const double dt = 1.0 / SimInfo.TickRateHz;
+        double furthest = -99;
+        for (int k = 0; k < 240 * 12; k++)
+        {
+            all[0] = d.Seen(2, 0.9, dt);
+            v.Tick(d.Drive(all, 1, 0, dt));
+            d.Look();
+            furthest = Math.Max(furthest, Math.Max(d.Off - line.HalfL[d.Index], -d.Off - line.HalfR[d.Index]));
+        }
+        log.WriteLine($"{all[0].Speed:F1} m/s after 12 s, furthest past the edge {furthest:F2} m");
+        Assert.True(all[0].Speed > 20 && furthest < 0.5);
+    }
 }

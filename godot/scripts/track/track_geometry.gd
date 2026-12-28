@@ -101,6 +101,10 @@ func rise(i: int, lateral: float) -> float:
 	return absf(bowl[i]) * ((0.0 if u <= 0.0 else (u * u if u <= 1.0 else 2.0 * u - 1.0)) - low * low / (w * w))
 
 
+## Strips across the road that a curved banking is drawn with (TrackBuilder).
+const BOWL_COLUMNS := 16
+
+
 ## A point of the road's surface, `lateral` metres left of the centre line.
 func at(i: int, lateral: float) -> Vector3:
 	return points[i] + left_normal(i) * lateral + Vector3.UP * rise(i, lateral)
@@ -166,17 +170,21 @@ func sector_at(s: float) -> int:
 ## Used only to compare the mesh with the sim's road surface (self-test); the sim never reads the mesh.
 func mesh_height_at(p: Vector3, i: int) -> float:
 	var n := points.size()
+	var columns := 1 if bowl.is_empty() else BOWL_COLUMNS
 	for k in range(-2, 2):
 		var a0 := posmod(i + k, n)
 		var a1 := (a0 + 1) % n
-		var a := at(a0, -half_width_right[a0])
-		var b := at(a0, half_width_left[a0])
-		var c := at(a1, -half_width_right[a1])
-		var d := at(a1, half_width_left[a1])
-		for tri in [[a, b, d], [a, d, c]]:
-			var y := _tri_height(p, tri[0], tri[1], tri[2])
-			if not is_nan(y):
-				return y
+		for col in columns:
+			var f0 := float(col) / columns
+			var f1 := float(col + 1) / columns
+			var a := at(a0, lerpf(-half_width_right[a0], half_width_left[a0], f0))
+			var b := at(a0, lerpf(-half_width_right[a0], half_width_left[a0], f1))
+			var c := at(a1, lerpf(-half_width_right[a1], half_width_left[a1], f0))
+			var d := at(a1, lerpf(-half_width_right[a1], half_width_left[a1], f1))
+			for tri in [[a, b, d], [a, d, c]]:
+				var y := _tri_height(p, tri[0], tri[1], tri[2])
+				if not is_nan(y):
+					return y
 	return NAN
 
 

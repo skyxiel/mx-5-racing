@@ -1056,3 +1056,12 @@ Owner: "adding more different types of nature features ... to make the world loo
 2. **Ponds stand in natural hollows** of the height data, found by `tools/track/find_vale_ponds.py` and kept in `track/geometry/vale_ponds.json`: level water, under 0.8 m deep, 9 m or more from roads and buildings.
 3. **Cheap by design**, because the owner's graphics card is the limit. Small plants are drawn within 55 to 130 m only; beyond that a drift is a colour on the ground. Single trees and rocks have one simple mesh. Measured at 18 places: 1.6 to 4 % more primitives and 34 to 119 more draw calls. The foliage setting thins it out; "low" has no flowers or ferns.
 4. Trunks, rocks, logs and stumps are solid. Ponds are looks only (KL-085). Existing woods keep their pattern, but single trees moved a little, because nothing is planted in the ponds.
+
+## ADR-085 Brooklands and curved bankings (2026-12-28)
+Owner: "add that then as only the one only oval racetrack"; "for now we'll just use MX5s". So there is no oval racing type and no historic class: Brooklands is a 14th circuit in the same list, with time trials, races and pit stops like the others.
+1. **Shape.** The Outer Circuit as it was before 1939, from published dimensions (RR-270): 2 miles 1,350 yards, 100 ft wide, Members' Banking 1,000 ft inner radius and 28 ft 8 in high, Byfleet Banking 1,500 ft and about 21 ft. `tools/track/trace_brooklands.py` lays that shape over the bankings that still show in open height data, which gives the straights and ground levels the sources do not (best fit misses the ridges by 1.7 and 2.2 m, RMS). `tools/track/build_brooklands.py` makes the files.
+2. **Curved cross-section.** The road file may have a column `bowl_m`: how far the high edge rises above the low one (+ = left edge high), along a parabola that starts level. Any speed up to the lip's then has a height on the banking where the car needs no steering. A file without the column runs through the same maths as before.
+3. **Check.** The speeds that need no side force come out within 0.3 mph of the table the track was designed to (97, 120, 144 and 93, 120, 146 mph).
+4. **Computer drivers** know the slope under each lane when they plan speeds, brake and steer. Their laps on Brands Hatch, Cadwell, Knockhill and Silverstone are the same to 0.01 s as before.
+5. **Look.** Bare concrete in bays with tar joints and the dotted 50 ft line; no kerbs. The Finishing Straight and Members' Bridge are drawn; the Finishing Straight is not part of the lap.
+What is guessed is listed in KL-099.
