@@ -27,6 +27,7 @@ var bush_count := 0
 var hedge_count := 0
 var draw_items := 0
 var foliage := "high"
+var nature: NatureFeatures = null    ## ponds, flowers, boulders and single trees (Vale only)
 
 var _chunks := {}                    ## Vector2i -> {kind: Array[[Transform3D, Color]]}
 var _keep_out: Array[Vector3] = []   ## x, z, radius: buildings and the garage
@@ -49,6 +50,11 @@ func build(roads: ValeRoads, sim: Node, world: Dictionary, obstacles: RefCounted
 		_keep_out.append(Vector3(-float(garage.centre_xy[1]), -float(garage.centre_xy[0]), 70.0))
 	for b: Dictionary in world.get("buildings", []):
 		_keep_out.append(Vector3(-float(b.centre_xy[1]), -float(b.centre_xy[0]), 0.5 * Vector2(b.length_m, b.width_m).length() + 4.0))
+	if vale != null:
+		nature = NatureFeatures.new()
+		nature.name = "Nature"
+		add_child(nature)
+		nature.find_ponds(sim)            # first, so that nothing is planted in the water
 	_roadside(roads, sim, obstacles)
 	var wood := _wood_noise()
 	if vale != null:
@@ -56,6 +62,7 @@ func build(roads: ValeRoads, sim: Node, world: Dictionary, obstacles: RefCounted
 		_infill(sim, vale, wood, obstacles)
 	_road_bushes(roads, sim)
 	if vale != null:
+		nature.build(self, roads, sim, vale, wood, obstacles)
 		_hand_over_forest_map(vale, wood)
 		_grass_field(vale)
 	_commit()
@@ -286,6 +293,8 @@ func _grass_field(vale: Node) -> void:
 
 
 func _blocked(p: Vector3) -> bool:
+	if nature != null and nature.by_water(p):
+		return true
 	for k: Vector3 in _keep_out:
 		if Vector2(p.x - k.x, p.z - k.y).length_squared() < k.z * k.z:
 			return true

@@ -96,14 +96,47 @@ func refresh(focus_key := "") -> void:
 		"Builds": _draw_builds()
 		"Compare": _body.add_child(ModsCompare.new(_sel))
 	_draw_foot()
+	_link_foot()
 	_restore_focus.call_deferred()
+
+
+## Down from the last row of a list always finds the buttons at the bottom, also when most of them are greyed out.
+func _link_foot() -> void:
+	var on := _foot.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return not b.disabled)
+	var rows := _body.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return not b.disabled)
+	if on.is_empty() or rows.is_empty():
+		return
+	var last: Node = rows.back().get_parent()
+	for b: Button in rows:
+		if b.get_parent() == last:
+			b.focus_neighbor_bottom = b.get_path_to(on[0])
 
 
 ## The car as built, or with one more part on trial.
 func _show_car(trial := {}, note := "") -> void:
 	_view.show_look(Game.car_look(_sel if trial.is_empty() else trial, _colours))
-	_view_note.text = note if note != "" else "Your car. Drag to turn it, scroll to zoom."
+	_view_note.text = note if note != "" else ("Your car. Right stick turns it, LT and RT zoom." if PadDevice.on_pad else "Your car. Drag to turn it, scroll to zoom.")
 	_view_note.add_theme_color_override("font_color", Ui.DIM if note == "" else Ui.WARN)
+
+
+## LB / RB: the next tab.
+func switch_tab(step: int) -> void:
+	if _asking or not Game.garage_ok:
+		return
+	_tab = posmod(_tab + step, TABS.size())
+	refresh("tab/%d" % _tab)
+
+
+## Right stick: turns the car and scrolls its details. Triggers: nearer and further.
+func pad_look(stick: Vector2, zoom: float, delta: float) -> void:
+	if _view == null or not _right.visible:
+		return
+	_view.pad(stick.x, zoom, delta)
+	PadMenus.scroll(_side.get_parent().get_parent(), stick.y, delta)
+
+
+func pad_hints() -> Array:
+	return [["Right stick", "Turn the car, scroll its details"], ["LT / RT", "Zoom"]] if _right != null and _right.visible else []
 
 
 func _restore_focus() -> void:

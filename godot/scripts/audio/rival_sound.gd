@@ -1,18 +1,22 @@
 class_name RivalSound
 extends AudioStreamPlayer3D
-## Engine note of another car: one short loop of a four-cylinder engine, made here, played faster or slower with its revs.
-## Simple on purpose: the player's own car is CarAudio.
+## Engine of another car, heard from outside: two loops made by the player's own engine sound (CarSoundSynth.EngineLoop), one
+## pulling and one coasting, played faster or slower with the revs and faded into each other with the throttle.
 
-const RATE := 22050
-const LOOP_RPM := 3000.0
-const NEAR := 160.0                    ## [m] silent beyond this
-static var _loop: AudioStreamWAV
+const CarAudioScript := preload("res://godot/scripts/audio/CarAudio.cs")
+const LOOP_RPM := 5000.0
+const NEAR := 180.0                    ## [m] silent beyond this
+
+var open_exhaust := false
+var _mix := AudioStreamSynchronized.new()
+var _pull := 0.0
 
 
 func _ready() -> void:
-	if _loop == null:
-		_loop = _make()
-	stream = _loop
+	_mix.stream_count = 2
+	_mix.set_sync_stream(0, CarAudioScript.EngineLoop(LOOP_RPM, 1.0, open_exhaust))
+	_mix.set_sync_stream(1, CarAudioScript.EngineLoop(LOOP_RPM, 0.0, open_exhaust))
+	stream = _mix
 	unit_size = 9.0
 	max_distance = NEAR
 	attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
@@ -20,38 +24,17 @@ func _ready() -> void:
 	position = Vector3(0, 0.4, 1.8)
 
 
-func update(s: VehicleState, away: float) -> void:
+func update(s: VehicleState, away: float, throttle: float) -> void:
 	var want := away < NEAR and not Game.paused
 	if want != playing:
 		if want:
-			play(randf() * 0.1)
+			play(randf() * 0.5)
 		else:
 			stop()
-	if want:
-		pitch_scale = clampf(s.engine_rpm / LOOP_RPM, 0.25, 3.2)
-		volume_db = linear_to_db(clampf(0.35 + s.engine_rpm / 9000.0, 0.2, 1.1) * float(Game.settings.get_value("sound", "engine")) + 0.0001)
-
-
-## Eight turns of the crank: two firings a turn, cylinders that differ a little, some breath.
-static func _make() -> AudioStreamWAV:
-	var n := int(RATE * 60.0 / LOOP_RPM * 8.0)
-	var data := PackedByteArray()
-	data.resize(n * 2)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
-	var breath := 0.0
-	for i in n:
-		var turn := 8.0 * i / n
-		var v := 0.0
-		for h: Array in [[2.0, 0.50], [4.0, 0.30], [6.0, 0.20], [8.0, 0.10], [1.0, 0.13], [3.0, 0.08], [0.5, 0.06], [10.0, 0.06]]:
-			v += h[1] * sin(TAU * h[0] * turn + 1.3 * h[0])
-		breath = lerpf(breath, rng.randf_range(-1.0, 1.0), 0.35)
-		v = tanh(1.3 * v) * 0.62 + 0.10 * breath * minf(1.0, 12.0 * minf(turn, 8.0 - turn))
-		data.encode_s16(i * 2, int(clampf(v, -1.0, 1.0) * 30000.0))
-	var w := AudioStreamWAV.new()
-	w.format = AudioStreamWAV.FORMAT_16_BITS
-	w.mix_rate = RATE
-	w.data = data
-	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	w.loop_end = n
-	return w
+	if not want:
+		return
+	_pull = lerpf(_pull, throttle, 0.25)
+	_mix.set_sync_stream_volume(0, linear_to_db(sqrt(_pull) + 0.0001))
+	_mix.set_sync_stream_volume(1, linear_to_db(sqrt(1.0 - _pull) * 1.3 + 0.0001))
+	pitch_scale = clampf(s.engine_rpm / LOOP_RPM, 0.15, 2.0)
+	volume_db = linear_to_db(clampf(0.5 + s.engine_rpm / 8000.0, 0.4, 1.5) * float(Game.settings.get_value("sound", "engine")) + 0.0001)

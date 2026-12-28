@@ -26,6 +26,8 @@ const ACTIONS: Array[StringName] = [
 var config: ControlsConfig
 var raw: RawInputState = RawInputState.new()
 var controls: VehicleControls = VehicleControls.new()
+## The steering now comes from an analogue axis, not from keys.
+var steering_analogue := false
 
 ## Physics frames without update() (paused, in a menu) after which a held shift paddle is
 ## not a new press: closing a menu with a paddle must not change gear.
@@ -33,6 +35,7 @@ const RESUME_GAP_FRAMES := 24
 var _last_physics_frame := -1
 var _handbrake_on := false      ## latched by a press (toggle mode)
 var _snapshot: RawInputState = null
+var _from_axis := false
 static var _hold_until_frame := -1
 
 
@@ -107,6 +110,7 @@ func update(delta: float) -> VehicleControls:
 			_any_edge(p.bindings(&"gear_down"))
 		_last_physics_frame = frame
 		controls.steering = _strongest(p.bindings(&"steering"), delta, -1.0)
+		steering_analogue = _from_axis
 		controls.throttle = _strongest(p.bindings(&"throttle"), delta, 0.0)
 		controls.brake = _strongest(p.bindings(&"brake"), delta, 0.0)
 		controls.clutch = _strongest(p.bindings(&"clutch"), delta, 0.0)
@@ -121,10 +125,12 @@ func update(delta: float) -> VehicleControls:
 ## Every binding is read each tick so slew-limited sources keep their state.
 func _strongest(bindings: Array[InputBinding], delta: float, lo: float) -> float:
 	var best := 0.0
+	_from_axis = false
 	for b: InputBinding in bindings:
 		var v := b.read_value(raw, delta)
 		if absf(v) > absf(best):
 			best = v
+			_from_axis = b.kind == InputBinding.Kind.JOY_AXIS
 	return clampf(best, lo, 1.0)
 
 

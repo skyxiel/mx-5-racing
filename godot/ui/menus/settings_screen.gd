@@ -23,6 +23,14 @@ func build() -> void:
 	_tabs.tab_changed.connect(func(_i: int) -> void: _cancel_pages())
 
 
+## LB / RB: the next page, from anywhere on this one.
+func switch_tab(step: int) -> void:
+	if is_instance_valid(_dialog) and _dialog.is_inside_tree():
+		return
+	_tabs.current_tab = posmod(_tabs.current_tab + step, _tabs.get_tab_count())
+	focus_first()
+
+
 func focus_first() -> void:
 	_tabs.get_tab_bar().grab_focus()
 

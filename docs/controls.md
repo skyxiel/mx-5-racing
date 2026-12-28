@@ -49,15 +49,34 @@ Button names follow the Xbox layout.
 | Brake | Left trigger |
 | Clutch | A |
 | Handbrake | B (while driving) |
-| Shift up | Right shoulder (RB) |
-| Shift down | Left shoulder (LB) |
+| Shift up / down | RB / LB |
+| Look left / right | Right stick (hold) |
+| Look back | X (hold) |
 | Next camera | Y |
-| Reset car | Back / View |
-| Test pad / time-trial start | Start / Menu |
+| **Pause** | **Menu (Start)** |
+| Reset car | View (Back) |
 | Garage | D-pad up |
-| **Pause** | **D-pad down** (not Start) |
-| Menus: move | D-pad or left stick |
+| Headlights | D-pad down |
+| Minimap zoom | D-pad left |
+| Restart lap, stage or run | D-pad right |
+| Screenshot | Right stick click |
+| Menus: move | D-pad or left stick (hold to repeat) |
 | Menus: select / back | A / B |
+| Menus: change tab | LB / RB |
+| Menus: scroll | Right stick |
+| Garage: turn the car, zoom | Right stick, LT / RT |
+| Type a name | A on the text box opens a keyboard on screen |
+
+The time-trial start and test pad are under **Teleport** in the pause menu. A strip at the bottom of each menu shows the buttons.
+If you had saved controls from before with the old game buttons, they move to this layout once. Buttons you had changed yourself stay.
+
+**Driving with a pad** (Settings > Controls):
+
+| Setting | What it does |
+|---|---|
+| Steering help at speed | Full stick gives as much steering as the front tyres can use, not full lock. More is allowed for opposite lock in a slide. It never steers for you. 0 % = always full lock |
+| Steering smoothing | How quickly the wheels follow the stick. 0 % = almost at once |
+| Vibration | Tyres at their limit, ABS, kerbs on Vale, bumps, loose ground, gear changes, rev limiter and hits. 0 % = off |
 
 ## Wheel
 
@@ -89,14 +108,14 @@ These other buttons are guesses and may not match your wheel.
 4. You can skip a step or leave an action with no button.
 5. Finish on the summary screen to save.
 
-Once your wheel is set up, **Automatic** recognises it whenever it is plugged in.
+Once your wheel is set up, **Automatic** recognises it whenever it is plugged in. Touch a pad and the pad takes over; the wheel then gets no force.
 A separate USB handbrake can be set up in the same steps. Only the TMX has been tested on real hardware.
 
 ## Profiles
 
 | Controls profile | Meaning |
 |---|---|
-| Automatic | Wheel profile when the wheel it was set up for is connected, otherwise gamepad |
+| Automatic | The wheel or pad you touched last. It changes over only when the car stands still or the game is paused |
 | Keyboard | Keyboard only |
 | Gamepad | Gamepad, keyboard still works |
 | Wheel | Wheel and pedals, keyboard still works |
@@ -106,7 +125,7 @@ A separate USB handbrake can be set up in the same steps. Only the TMX has been 
 1. In **Settings > Controls**, choose the profile under **Edit bindings of**.
 2. Press **Bind axis**, **Bind button** or **Bind key** next to the action.
 3. For an axis, move it through its full travel, then let go. For a button or key, press it.
-4. Esc cancels.
+4. Esc cancels. With a pad: any button when it asks for a key, otherwise wait 8 seconds.
 5. If the control is already used, choose **Replace**, **Keep both** or **Cancel**.
 
 - **Clear** removes a button from a game or menu action.

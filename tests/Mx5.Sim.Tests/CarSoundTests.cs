@@ -62,11 +62,107 @@ public class CarSoundTests(ITestOutputHelper output)
         output.WriteLine($"inside, flat out: MX-5 {closed:F1}, Seven {seven:F1}");
         Assert.True(seven > closed + 2);
         var s = new CarSoundSynth();
-        var everything = full with { Squeal = 1, Scrub = 1, Loose = 1, Impact = 1, Wet = 1, Rain = 1, Turbo = true, StraightCut = true, OpenExhaust = true, OpenCar = true, InCar = true };
+        var everything = full with { Squeal = 1, SquealRear = 1, Work = 1, Scrub = 1, Loose = 1, Impact = 1, Kerb = 1, Hit = 1, Scrape = 1, TyrePan = 1, KerbPan = 1, HitPan = 1, Wet = 1, Rain = 1, Turbo = true, StraightCut = true, OpenExhaust = true, OpenCar = true, InCar = true };
         var x = Render(s, everything, 2);
         Assert.All(x, v => Assert.True(float.IsFinite(v) && Math.Abs(v) < 0.98f));
         Assert.True(Rms(Render(s, everything with { Squeal = float.NaN }, 0.2)) > 0.01);   // a bad frame is dropped, not kept
         Assert.True(Rms(Render(s, everything with { Audible = false }, 0.2, 1.0)) < 1e-4);
+    }
+
+    private static (double L, double R) Ears(CarSoundState st, double seconds = 0.6)
+    {
+        var s = new CarSoundSynth(); s.Set(st);
+        var l = new float[(int)(0.4 * CarSoundSynth.Rate)]; var r = new float[l.Length];
+        s.Render(l, r);
+        l = new float[(int)(seconds * CarSoundSynth.Rate)]; r = new float[l.Length];
+        s.Render(l, r);
+        return (Rms(l), Rms(r));
+    }
+
+    [Fact]
+    public void TyresAndKerbs_AreHeardOnTheirSide_AndOverTheEngine()
+    {
+        var still = new CarSoundState { Audible = true, SpeedMs = 25 };
+        foreach (var (name, st) in new[] { ("squeal", still with { Squeal = 0.8f, TyrePan = 0.8f }), ("kerb", still with { Kerb = 0.9f, KerbPan = 1 }) })
+        {
+            var (l, r) = Ears(st);
+            output.WriteLine($"{name} on the right: {20 * Math.Log10(r / l):F1} dB louder in the right ear");
+            Assert.True(r > 1.4 * l);
+        }
+        double Db(CarSoundState st) => 20 * Math.Log10(Ears(st).L);
+        var drive = new CarSoundState { Audible = true, Running = true, Rpm = 5500, Throttle = 0.5f, SpeedMs = 25, Gear = 3, InCar = true };
+        double engine = Db(drive with { SpeedMs = 0 }), kerb = Db(still with { InCar = true, Kerb = 0.9f }), work = Db(still with { InCar = true, Work = 1 }), howl = Db(still with { InCar = true, Work = 1, Squeal = 0.8f }), roll = Db(still with { InCar = true });
+        output.WriteLine($"in the cabin at 25 m/s, dB: engine at half throttle {engine:F0}, kerb {kerb:F0}, tyres near the limit {work:F0}, howling {howl:F0}, rolling only {roll:F0}");
+        Assert.True(kerb > engine - 9 && howl > engine - 9 && work > roll + 5 && howl > work + 4);
+    }
+
+    [Fact]
+    public void FrontAndRearTyres_HowlAtDifferentPitch()
+    {
+        var st = new CarSoundState { Audible = true, SpeedMs = 20 };
+        double Pitch(CarSoundState s)
+        {
+            var x = Render(new CarSoundSynth(), s, 1);
+            return Enumerable.Range(0, 80).Select(k => 600.0 + 8 * k).MaxBy(hz => Enumerable.Range(-6, 13).Sum(d => Tone(x, hz + 5 * d)));
+        }
+        double front = Pitch(st with { Squeal = 0.8f }), rear = Pitch(st with { SquealRear = 0.8f });
+        output.WriteLine($"front {front:F0} Hz, rear {rear:F0} Hz");
+        Assert.True(front > rear * 1.12);
+    }
+
+    [Fact]
+    public void AHit_IsHeardOverTheEngine_AndDiesAway()
+    {
+        var s = new CarSoundSynth(); var st = Idle with { Rpm = 4000, Throttle = 0.6f, SpeedMs = 20, Gear = 3, InCar = true };
+        double before = Rms(Render(s, st, 0.2));
+        double hit = Rms(Render(s, st with { Hit = 0.8f }, 0.12, 0)), after = Rms(Render(s, st, 0.2, 1.5));
+        output.WriteLine($"hit {20 * Math.Log10(hit / before):F1} dB over the engine, afterwards {20 * Math.Log10(after / before):F1} dB");
+        Assert.True(hit > 1.5 * before && Math.Abs(20 * Math.Log10(after / before)) < 1);
+        Assert.True(Rms(Render(s, new() { Audible = true, SpeedMs = 15, Scrape = 1 }, 0.3, 1)) > 3 * Rms(Render(new(), new() { Audible = true, SpeedMs = 15 }, 0.3, 1)));
+    }
+
+    /// <summary>The throttle needs 0.05 s to close (CarSpec), so it never drops from full to nothing within one drawn frame.</summary>
+    [Theory]
+    [InlineData(30)]
+    [InlineData(75)]
+    [InlineData(240)]
+    public void LiftingOff_PopsWithAnOpenExhaustOnly_AtAnyFrameRate(int fps)
+    {
+        double Loudest(bool open)
+        {
+            var s = new CarSoundSynth(); double throttle = 1; var all = new System.Collections.Generic.List<float>();
+            for (int f = 0; f < 1.6 * fps; f++)
+            {
+                if (f > fps) throttle *= Math.Exp(-1.0 / fps / 0.05);
+                s.Set(Idle with { Rpm = 6000, Throttle = (float)throttle, OpenExhaust = open });
+                var l = new float[CarSoundSynth.Rate / fps]; s.Render(l, new float[l.Length]);
+                if (f > 1.15 * fps) all.AddRange(l);
+            }
+            return all.Max(Math.Abs) / Rms([.. all]);
+        }
+        double open = Loudest(true), shut = Loudest(false);
+        output.WriteLine($"{fps} fps: peak over average {open:F1} with an open exhaust, {shut:F1} with the standard one");
+        Assert.True(open > 1.25 * shut);
+    }
+
+    [Fact]
+    public void RivalLoops_KeepStep_AndJoinWithoutAClick()
+    {
+        float[] pull = CarSoundSynth.EngineLoop(5000, 1, true, 48), coast = CarSoundSynth.EngineLoop(5000, 0, true, 48);
+        Assert.Equal(48 * 120.0 / 5000 * CarSoundSynth.Rate, pull.Length, 0.5);
+        Assert.Equal(pull.Length, coast.Length);
+        foreach (var x in new[] { pull, coast })
+        {
+            double step = 0;
+            for (int i = 1; i < x.Length; i++) step = Math.Max(step, Math.Abs(x[i] - x[i - 1]));
+            output.WriteLine($"level {20 * Math.Log10(Rms(x)):F0} dB, largest step {step:F3}, at the join {Math.Abs(x[0] - x[^1]):F3}");
+            Assert.True(Math.Abs(x[0] - x[^1]) <= step);
+        }
+        Assert.True(Rms(pull) > 1.5 * Rms(coast));
+        // Faded into each other the firing note must add up, not cancel.
+        var both = pull.Zip(coast, (a, b) => a + b).ToArray();
+        output.WriteLine($"firing note: pulling {Tone(pull, 5000 / 30.0):F3}, coasting {Tone(coast, 5000 / 30.0):F3}, together {Tone(both, 5000 / 30.0):F3}");
+        Assert.True(Tone(both, 5000 / 30.0) > Tone(pull, 5000 / 30.0));
     }
 
     [Fact]

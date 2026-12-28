@@ -124,6 +124,15 @@ func _place() -> void:
 	_cam.look_at(_now[3])
 
 
+## A pad's right stick (turn -1..1) and triggers (zoom -1..1, + = nearer).
+func pad(turn: float, zoom: float, delta: float) -> void:
+	if turn != 0.0:
+		_idle = false
+		_want[0] = float(_want[0]) + turn * 150.0 * delta
+	if zoom != 0.0:
+		_want[2] = clampf(float(_want[2]) * exp(-zoom * 1.2 * delta), 2.8, CarWorkshop.CAMERA_RADIUS)
+
+
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton:
 		if e.button_index == MOUSE_BUTTON_LEFT:
