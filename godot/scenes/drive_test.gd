@@ -352,10 +352,13 @@ func _steer_pad(delta: float) -> void:
 		float(Game.settings.get_value("controls", "pad_smooth")), delta)
 
 
-## Time of day from the settings, or --time= and --pass= (developer options). The speed test always runs by day.
+## Time of day from the settings or the race, or --time= and --pass= (developer options). The speed test always runs by day.
 func _pick_time() -> DayCycle:
 	var t := Conditions.pick("time", Conditions.TIMES)
 	var p := Conditions.pick("time_pass", Conditions.PASSING)
+	if Game.race_setup.has("time"):       # a round of a street season
+		t = String(Game.race_setup.time)
+		p = "off"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--time="):
 			t = a.trim_prefix("--time=")

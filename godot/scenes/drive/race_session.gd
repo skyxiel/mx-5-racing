@@ -7,7 +7,8 @@ const RaceGridScript := preload("res://godot/scripts/race/RaceGrid.cs")
 const RESULTS := "user://race_results.json"
 const KEEP := 200                     ## results kept
 const CAR_SETS := {"cup": ["cup_spec"], "road": ["road_stock", "road_fast", "road_track_day"], "seven": ["seven_stock", "seven_track", "seven_cup"],
-	"seven_road": ["seven_stock"], "seven_cup": ["seven_cup"]}
+	"seven_road": ["seven_stock"], "seven_cup": ["seven_cup"],
+	"street": ["road_fast", "road_track_day"], "street_turbo": ["street_turbo"]}
 const PAINTS := ["#b3202a", "#1f4fa3", "#e2b714", "#2c7a46", "#e6e7e8", "#d9691e", "#5b2c83", "#1c1d20", "#3fa7c4", "#8b9096", "#7a1f35", "#c9d64a"]
 
 var drive: DriveScene

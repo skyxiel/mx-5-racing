@@ -14,8 +14,23 @@ static func data() -> Dictionary:
 	return _data
 
 
+## The seasons that can be driven. One on a circuit that is not in the game yet is left out (ADR-097).
 static func all() -> Array:
-	return data().series
+	return (data().series as Array).filter(func(s: Dictionary) -> bool:
+		return (s.rounds as Array).all(func(c: Variant) -> bool: return not (c is String) or UkCircuits.has(c)))
+
+
+## Laps of round n (from 0): the season's number, or as many as come closest to its race distance on that circuit.
+static func laps(s: Dictionary, n: int) -> int:
+	if not s.has("race_km"):
+		return int(s.laps)
+	var road: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(UkCircuits.circuit(String(s.rounds[n])).json)))
+	return maxi(1, roundi(1000.0 * float(s.race_km) / float(road.length_m)))
+
+
+## Time of day of round n, "" if the player picks it.
+static func time_of(s: Dictionary, n: int) -> String:
+	return String(s.times[n]) if s.has("times") else ""
 
 
 static func of(id: String) -> Dictionary:
@@ -103,7 +118,10 @@ static func setup(id: String) -> Dictionary:
 			grid.append([table[k].name, talent[table[k].name]])
 	if n == 0:
 		start = grid.size() / 2
-	return {"laps": int(s.laps), "rivals": int(s.rivals), "level": s.level, "start": start, "cars": s.cars, "seed": hash("%s %d" % [id, n]), "grid": grid, "series": id, "round": n}
+	var out := {"laps": laps(s, mini(n, (s.rounds as Array).size() - 1)), "rivals": int(s.rivals), "level": s.level, "start": start, "cars": s.cars, "seed": hash("%s %d" % [id, n]), "grid": grid, "series": id, "round": n}
+	if s.has("times"):
+		out["time"] = time_of(s, mini(n, (s.times as Array).size() - 1))
+	return out
 
 
 static func circuit(id: String) -> String:

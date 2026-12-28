@@ -20,7 +20,8 @@ func build() -> void:
 		var b := Ui.button(tabs, String(RaceSeries.of(id).title), func() -> void: _choose(id), 330)
 		b.toggle_mode = true
 		b.set_pressed_no_signal(id == chosen)
-	Ui.para(col, "%s %d races of %d laps against %d rivals. %s" % [s.desc, (s.rounds as Array).size(), int(s.laps), int(s.rivals), s.venues], 18)
+	var far := "about %d km" % int(s.race_km) if s.has("race_km") else "%d laps" % int(s.laps)
+	Ui.para(col, "%s %d races of %s against %d rivals. %s" % [s.desc, (s.rounds as Array).size(), far, int(s.rivals), s.venues], 18)
 	var row := Ui.hbox(col, 40)
 	var left := Ui.vbox(row, 8)
 	left.custom_minimum_size.x = 620
@@ -31,6 +32,8 @@ func build() -> void:
 		var c := Ui.ACCENT if next else (Ui.DIM if k < int(p.round) else Ui.TEXT)
 		Ui.label(line, str(k + 1), 20, c).custom_minimum_size.x = 30
 		Ui.label(line, String(UkCircuits.card(String(s.rounds[k])).title), 20, c).custom_minimum_size.x = 260
+		if s.has("times"):
+			Ui.label(line, "%s, %d laps" % [Conditions.TIMES[RaceSeries.time_of(s, k)].title, RaceSeries.laps(s, k)], 18, c).custom_minimum_size.x = 170
 		Ui.label(line, "you were %s" % RaceResults.ordinal(int(p.places[k])) if k < (p.places as Array).size() else ("next" if next else ""), 18, c)
 	var right := Ui.vbox(row, 4)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL

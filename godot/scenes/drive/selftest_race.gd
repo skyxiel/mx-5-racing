@@ -155,6 +155,15 @@ func _series_rules() -> void:
 	for s: Dictionary in RaceSeries.all():
 		_check((s.rounds as Array).all(func(c: String) -> bool: return UkCircuits.has(c)) and Game.car_key_of(Game.garage.Preset(s.preset)) == s.car
 			and RaceSession.CAR_SETS.has(s.cars), "series: %s, %d rounds on circuits we have, with a car for it" % [s.title, (s.rounds as Array).size()])
+	for x: Dictionary in RaceSeries.data().series:       # street seasons too when their circuits are not in the game yet
+		if x.has("times"):
+			_check((x.times as Array).size() == (x.rounds as Array).size() and (x.times as Array).all(func(w: String) -> bool: return Conditions.TIMES.has(w))
+				and Game.car_key_of(Game.garage.Preset(x.preset)) == x.car and RaceSession.CAR_SETS.has(x.cars), "series: %s has a time of day per round and cars for it" % x.title)
+			var there := (x.rounds as Array).all(func(c: String) -> bool: return UkCircuits.has(c))
+			_check(there == not RaceSeries.of(x.id).is_empty(), "series: %s is %s" % [x.title, "in the career" if there else "hidden until its circuits are there"])
+			if there:
+				var round_ := RaceSeries.setup(x.id)
+				_check(round_.time == x.times[0] and int(round_.laps) >= 1, "series: %s starts with %d laps at %s" % [x.title, round_.laps, round_.time])
 	var s: Dictionary = RaceSeries.all()[0]
 	var id := String(s.id)
 	var first := RaceSeries.setup(id)
@@ -191,7 +200,10 @@ func _career_rules() -> void:
 		ids.append_array(Career.series_of(d))
 	_check(ids.size() == RaceSeries.all().size() and RaceSeries.all().all(func(s: Dictionary) -> bool: return s.id in ids), "career: every season has its place")
 	var open := func() -> Array: return ids.filter(Career.is_open)
-	_check(open.call() == ["road_club", "seven_newcomers"] and Career.next() == "road_club", "career: only the club seasons are open at first (%s)" % [open.call()])
+	var lowest := []
+	for d: Dictionary in Career.divisions():
+		lowest.append_array(Career.seasons(d.tiers[0]))
+	_check(open.call() == lowest and "road_club" in lowest and "mx5_cup" not in lowest and Career.next() == "road_club", "career: only the club seasons are open at first (%s)" % [open.call()])
 	_drive_season("road_club", 4)
 	_check(Career.best("road_club") == 4 and not Career.is_open("mx5_cup"), "career: fourth does not open the next championship")
 	RaceSeries.reset("road_club")
@@ -216,7 +228,8 @@ func _career_rules() -> void:
 	_check(Career.is_open("mx5_cup"), "career: also after it is started again")
 	var scr := CareerScreen.new()
 	drive.add_child(scr)
-	_check(scr.find_children("*", "Button", true, false).size() == 9, "career: the screen builds")
+	var practice := Career.divisions().filter(func(d: Dictionary) -> bool: return d.has("practice")).size()
+	_check(scr.find_children("*", "Button", true, false).size() == ids.size() + practice + 2, "career: the screen builds")
 	scr.queue_free()
 	SaveStore.remove(Career.path)
 	SaveStore.remove(RaceSeries.path)
