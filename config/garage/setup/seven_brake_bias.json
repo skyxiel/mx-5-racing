@@ -1,0 +1,141 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "seven_brake_bias",
+  "label": "Rear brake share",
+  "category": "setup",
+  "layer": 78,
+  "exposed_by": [
+    "brakes.seven_bias_valve"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "range_basis": "A lever-type valve (RR-248); steps ASSUMED.",
+  "options": [
+    {
+      "id": "100",
+      "title": "100 %",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "brakes.brake_torque_hardware_rear_per_wheel",
+          "op": "scale",
+          "value": 1.11111,
+          "range": [
+            1.11111,
+            1.11111
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-248",
+          "confidence": "low",
+          "notes": "With the valve's own 0.9 this gives 100 % of the full rear torque."
+        }
+      ],
+      "caveat": "Share of the full rear brake force. Steps assumed."
+    },
+    {
+      "id": "90",
+      "title": "90 %",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "caterham_420r"
+      ],
+      "entries": []
+    },
+    {
+      "id": "80",
+      "title": "80 %",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "brakes.brake_torque_hardware_rear_per_wheel",
+          "op": "scale",
+          "value": 0.88889,
+          "range": [
+            0.88889,
+            0.88889
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-248",
+          "confidence": "low",
+          "notes": "With the valve's own 0.9 this gives 80 % of the full rear torque."
+        }
+      ],
+      "caveat": "Share of the full rear brake force. Steps assumed."
+    },
+    {
+      "id": "70",
+      "title": "70 %",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "brakes.brake_torque_hardware_rear_per_wheel",
+          "op": "scale",
+          "value": 0.77778,
+          "range": [
+            0.77778,
+            0.77778
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-248",
+          "confidence": "low",
+          "notes": "With the valve's own 0.9 this gives 70 % of the full rear torque."
+        }
+      ],
+      "caveat": "Share of the full rear brake force. Steps assumed."
+    },
+    {
+      "id": "60",
+      "title": "60 %",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "brakes.brake_torque_hardware_rear_per_wheel",
+          "op": "scale",
+          "value": 0.66667,
+          "range": [
+            0.66667,
+            0.66667
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-248",
+          "confidence": "low",
+          "notes": "With the valve's own 0.9 this gives 60 % of the full rear torque."
+        }
+      ],
+      "caveat": "Share of the full rear brake force. Steps assumed."
+    }
+  ]
+}

@@ -69,7 +69,7 @@ public sealed class FfbSettings
     /// <summary>Loads the user file if it exists, else the defaults file, else built-in defaults. Never throws.</summary>
     public static FfbSettings Load(string? userPath, string? defaultsPath, out string source)
     {
-        foreach (var (p, name) in new[] { (userPath, "user"), (defaultsPath, "defaults") })
+        foreach (var (p, name) in new[] { (userPath, "user"), (userPath is null ? null : userPath + ".bak", "backup"), (defaultsPath, "defaults") })
         {
             try
             {
@@ -84,6 +84,9 @@ public sealed class FfbSettings
     public void Save(string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, Sanitised().ToJson());
+        string tmp = path + ".tmp";      // never leave a half-written file
+        File.WriteAllText(tmp, Sanitised().ToJson());
+        if (File.Exists(path)) File.Copy(path, path + ".bak", overwrite: true);
+        File.Move(tmp, path, overwrite: true);
     }
 }

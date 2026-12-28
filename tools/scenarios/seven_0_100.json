@@ -1,0 +1,41 @@
+{
+  "name": "seven_0_100",
+  "description": "Caterham Seven 420R, 0-60 and 0-100 mph (ADR-056). Launch sweep + auto-clutch, upshift at 7550 rpm. Grip is an estimated tyre class, so the times are reported and only loosely bounded.",
+  "duration_s": 30,
+  "initial": {
+    "x_m": 0,
+    "y_m": 0,
+    "yaw_deg": 0,
+    "speed_ms": 0,
+    "gear": 1
+  },
+  "road_test": {
+    "check_id": "SV-1",
+    "base": "caterham_420r",
+    "launch_sweep_rpm": [
+      2500,
+      3000,
+      3500,
+      4000,
+      4500,
+      5000,
+      5500,
+      6000
+    ],
+    "include_auto_clutch_launch": true,
+    "prelaunch_s": 1.5,
+    "shift_up_rpm": 7550,
+    "shift_up_rpm_sensitivity": [],
+    "end_conditions": {
+      "speed_ms": 44.704
+    },
+    "report": {
+      "t_to_speed_ms": [
+        26.8224,
+        44.704
+      ],
+      "rollout_m": 0.3048
+    },
+    "best_by": "t_speed:26.8224"
+  }
+}

@@ -22,6 +22,10 @@ class Joypad:
 		return out
 
 
+## Ids of connected wheels (MenuInput keeps this up to date), and the pad touched last (PadDevice), -1 = none.
+static var wheels := {}
+static var preferred := -1
+
 var joypads: Array[Joypad] = []
 ## Action name (StringName) -> raw strength 0..1, no action dead zone applied.
 var actions: Dictionary = {}
@@ -50,7 +54,8 @@ static func capture(action_names: Array[StringName]) -> RawInputState:
 
 
 ## Finds a joypad: by name substring if given (device ids can change between
-## sessions, names don't), otherwise by id; id -1 means "first connected".
+## sessions, names don't), otherwise by id; id -1 means the pad in use: the one touched last, else the first
+## that is not a wheel, else the first connected.
 func find_joypad(device: int, name_contains: String) -> Joypad:
 	if not name_contains.is_empty():
 		var needle := name_contains.to_lower()
@@ -59,7 +64,15 @@ func find_joypad(device: int, name_contains: String) -> Joypad:
 				return j
 		return null
 	if device < 0:
-		return joypads[0] if not joypads.is_empty() else null
+		var first: Joypad = null
+		for j: Joypad in joypads:
+			if wheels.has(j.id):
+				continue
+			if j.id >= 0 and j.id == preferred:
+				return j
+			if first == null:
+				first = j
+		return first if first != null else (joypads[0] if not joypads.is_empty() else null)
 	for j: Joypad in joypads:
 		if j.id == device:
 			return j

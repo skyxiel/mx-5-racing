@@ -24,17 +24,19 @@ const DEFAULT_KEYS := {
 	"screenshot": KEY_F10,
 	"debug_overlay": KEY_F12,
 	"look_minimap_zoom": KEY_M,
+	"headlights": KEY_L,
 }
 const KEY_TITLES := {
 	"pause": "Pause menu", "pause_alt": "Pause (second key)", "camera_next": "Next camera",
 	"reset_car": "Reset car to the road", "restart_lap": "Restart lap", "garage": "Garage",
 	"ffb_settings": "Force-feedback panel", "test_pad": "Test pad / time-trial start",
 	"screenshot": "Screenshot", "debug_overlay": "Debug overlay", "look_minimap_zoom": "Minimap zoom",
+	"headlights": "Headlights",
 }
 
 const HUD_ITEMS := [
 	["speed", "Speed and gear"], ["rpm", "Rev bar and shift lights"], ["timing", "Lap timing"],
-	["tt", "Time-trial delta and sectors"], ["minimap", "Minimap"], ["inputs", "Input bars"],
+	["tt", "Time-trial delta and sectors"], ["minimap", "Minimap"], ["inputs", "Input bars"], ["tyres", "Tyre temperatures and pressures"], ["fuel", "Fuel"],
 	["hint", "Controls hint"], ["setup", "Setup badge (MODIFIED / estimates)"], ["ffb_graph", "Force-feedback graph"],
 	["debug", "Debug overlay (F12)"],
 ]
@@ -42,13 +44,17 @@ const HUD_ITEMS := [
 const DEFAULTS := {
 	"version": VERSION,
 	"units": "kmh",
-	"hud": {"speed": true, "rpm": true, "timing": true, "tt": true, "minimap": true, "inputs": true,
+	"hud": {"speed": true, "rpm": true, "timing": true, "tt": true, "minimap": true, "inputs": true, "tyres": true, "fuel": true,
 		"hint": true, "setup": true, "ffb_graph": false, "debug": false},
 	"minimap_rotate": true,
 	"graphics": {"window_mode": "windowed", "resolution": "1600x900", "vsync": "on", "aa": "fxaa",
 		"shadows": "medium", "render_scale": 1.0, "fps_cap": 0, "scenery": true, "foliage": "high"},
-	"gameplay": {"auto_pause": true, "ghost": true},
-	"controls": {"profile": "auto"},
+	"conditions": {"weather": "dry", "tyre_temp": "warm", "time": "day", "time_pass": "off", "headlights": "auto"},
+	"sound": {"master": 0.8, "engine": 1.0, "tyres": 1.0, "wind": 1.0},
+	"gameplay": {"auto_pause": true, "ghost": true, "brake_line": true, "fuel_rate": 1.0, "wear_rate": 1.0, "pit_limiter": true},
+	"race": {"laps": 5, "rivals": 11, "level": "medium", "start": "back", "cars": "same"},
+	"ui": {"reduce_motion": false},
+	"controls": {"profile": "auto", "pad_help": 1.0, "pad_smooth": 0.5, "vibration": 0.8},
 	"keys": {},
 	"teleport_last": "",
 }
@@ -68,10 +74,8 @@ static func load_from(file_path: String = PATH, use_file := true) -> GameSetting
 	var s := GameSettings.new()
 	s.path = file_path
 	s.data = DEFAULTS.duplicate(true)
-	if use_file and FileAccess.file_exists(file_path):
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(file_path))
-		if d is Dictionary:
-			_merge(s.data, d)
+	if use_file:
+		_merge(s.data, SaveStore.read(file_path))
 	return s
 
 
@@ -84,12 +88,7 @@ static func _merge(into: Dictionary, from: Dictionary) -> void:
 
 
 func save() -> bool:
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		push_error("GameSettings: cannot write %s" % path)
-		return false
-	f.store_string(JSON.stringify(data, "  "))
-	return true
+	return SaveStore.write(path, data)
 
 
 func get_value(section: String, key: String) -> Variant:

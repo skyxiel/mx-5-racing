@@ -23,13 +23,13 @@ The garage builds a `CarSpec` from **one base file plus a selection of overlays*
 
 | File | What it holds |
 |---|---|
-| `bases.json` | The bases: `cup_2026` → `config/vehicle/mx5_cup_2026.json` (modes cup, open; Cup minimum weight 2475 lb enforced in cup mode, RR-001) and `road_nd2_club` → `config/vehicle/validation/nd2_road_club_6mt.json` (mode open). |
+| `bases.json` | The bases: `cup_2026` → `config/vehicle/mx5_cup_2026.json` (modes cup, open; Cup minimum weight 2475 lb enforced in cup mode, RR-001) and `road_nd2_club` → `config/vehicle/validation/nd2_road_club_6mt.json` (mode open). `caterham_420r` → `config/vehicle/caterham/seven_420r.json` (mode open). |
 | `tyres/<id>.json` | One tyre each, category `tyre`: `cup_slick_h` (Cup base tyre), `r_compound`, `tw200`, `oe_road_summer` (road base tyre), `winter_dry`. |
 | `parts/<category>.json` | One category with its options. Cup-mode setup: `front_arb` (soft/medium/stiff/disconnected), `rear_arb`, `fuel` (−30…+20 L relative to base), `ballast` (0–15 × 10 lb plates). Open mode on the road base: `springs`, `sway_bars`, `wheels`, `ecu`, `roof`. |
 | `presets/<id>.json` | Named selections: `cup_spec`, `cup_low_fuel_ballasted`, `road_stock`, `road_track_day`. |
 
 Option fields: `id`, `title`, `bases`, `modes` (`cup` = Cup-legal), `default_on` (the base(s) on which this option is the as-delivered state; it must have no entries), optional `reference_base`, `caveat`, `metadata` (text only), and `entries`. An entry is `{key, op, value, column?, range, unit, status, ref, confidence, notes}`:
-- `op` `scale` multiplies (unit `none`; `column` picks a table column, e.g. torque); `add` adds `value` in `unit`; `set` replaces with `value` in `unit`. Units are converted to the base entry's unit through `Units` (SI rules unchanged).
+- `op` `scale` multiplies (unit `none`; `column` picks a table column, e.g. torque); `add` adds `value` in `unit`; `set` replaces with `value` in `unit`, or a whole list with `values`. Units are converted to the base entry's unit through `Units` (SI rules unchanged).
 - `reference_base`: a `scale` reads the value from that base, not the active one. Tyre ratios are defined against the Cup slick (`cup_2026`) or, for the winter tyre, against the OE summer tyre (`road_nd2_club`).
 - Result tag of a changed value = the weakest of (base tag, overlay tag) for `scale`/`add`, the overlay tag for `set` (ADR-018 order). A 0.92 ESTIMATED ratio on the ASSUMED placeholder μ stays ASSUMED.
 - The loader refuses: an entry without `range` or RR id, an unknown status or unit, a key absent or UNKNOWN in the base, a different dimension, a default option with entries, two defaults per base.
@@ -96,3 +96,6 @@ T-GAR-3 checks this table for every option: nothing else moves.
 ## 4. Limits (see KNOWN_LIMITATIONS KL-041…043)
 
 Tyre classes change grip level and peak slip only (no shape, camber, pressure, temperature or wear). On the road base the R-compound/200TW absolute μ comes from the Cup placeholder while the OE tyre is its own placeholder, so their order is not meaningful yet (KL-041). Ballast, fuel and roof mass do not move the CG or inertia (positions UNKNOWN); aftermarket dampers are not modelled (c held); the tune is a uniform torque scale (KL-042). Deferred items (camber, toe, damper clicks, ride height, pressures, wet tyres, aero, BBK, LSDs, forced induction) are listed in the research note §4.
+
+## Caterham Seven parts (ADR-058)
+53 parts with `seven` in their id, base `caterham_420r` only. Sizes belong together: ZZR and slick tyres and the wide rears need the 13-inch wheels, the ZT5 needs the 14-inch ones, the rear wing needs a cage. Ready-made builds: `seven_stock`, `seven_track`, `seven_race`, `seven_cup`, `seven_620`. Setup pages: `seven_*`. Drawn by `godot/assets/car/seven/` (`seven_body.gd`, `seven_parts.gd`, `seven_cockpit.gd`).

@@ -1,0 +1,42 @@
+{
+  "schema": "mx5-component/2",
+  "id": "steering.seven_suede_wheel",
+  "name": "Suede quick-release wheel",
+  "description": "A flat-bottomed suede rim that lifts off.",
+  "category": "steering",
+  "slot": "steering_wheel",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 300,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-252 (option price on a new car, inc VAT)"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Makes climbing in easier.",
+    "affects": []
+  },
+  "caveat": "Looks only. It turns the same as the standard one.",
+  "metadata": {}
+}

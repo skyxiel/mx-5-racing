@@ -1,0 +1,178 @@
+name: Release
+
+# Pull requests and work branches: build and test the Windows package, keep it as an artifact only.
+# On main, when VERSION has no release yet: also create a DRAFT pre-release.
+# Nothing is published and no tag is created until the owner publishes the draft.
+on:
+  pull_request:
+    paths:
+      - export_presets.cfg
+      - VERSION
+      - tools/release/**
+      - launcher/app/**
+      - .github/workflows/release.yml
+      - project.godot
+      - Mx5Racing.csproj
+      - godot/scripts/data/**
+  push:
+    branches: [main, 'unfinished*']
+    paths:
+      - export_presets.cfg
+      - VERSION
+      - tools/release/**
+      - launcher/app/**
+      - .github/workflows/release.yml
+      - project.godot
+      - Mx5Racing.csproj
+      - godot/scripts/data/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  checks:
+    # Elsewhere checks.yml already runs by itself.
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/checks.yml
+
+  windows:
+    name: Windows package
+    needs: checks
+    if: ${{ !cancelled() && (needs.checks.result == 'success' || (github.ref != 'refs/heads/main' && needs.checks.result == 'skipped')) }}
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      RELEASES: https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+      EDITOR_ZIP: Godot_v4.8-stable_mono_win64.zip
+      EDITOR_SHA512: 949d5e8cb5c6e59d6c62ba925e41eb944500a11f5bf3f1959bfc6adf7b416b61229814de9a9ab6f834f40db6324c7a7dd76c16bdd631a7829d1e128c234fca79
+      TEMPLATES_TPZ: Godot_v4.8-stable_mono_export_templates.tpz
+      TEMPLATES_SHA512: 50110c0834c8a5bd183aba85842d6836798084f22f25874d8289f2a4605e2192b732aba35d9298deb46314765f36f8461526fa655f0660fc58495535b130992c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the changelog has this version
+        run: |
+          python - <<'PY'
+          import pathlib, re, sys
+          version = pathlib.Path("VERSION").read_text(encoding="utf-8-sig").strip()
+          log = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8-sig")
+          if not re.search(rf"^## {re.escape(version)}(?=[\s(:]|$)", log, re.M):
+              sys.exit(f"CHANGELOG.md has no '## {version}' section")
+          PY
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godot-download
+          key: godot-windows-${{ env.EDITOR_SHA512 }}
+      - name: Install Godot
+        run: |
+          mkdir -p "$HOME/godot-download"
+          zip="$HOME/godot-download/godot.zip"
+          [ -f "$zip" ] || curl -fsSL --retry 3 -o "$zip" "$RELEASES/$EDITOR_ZIP"
+          echo "$EDITOR_SHA512 *$zip" | sha512sum -c -
+          dir="$(cygpath -u "$RUNNER_TEMP")/godot"
+          7z x -y -bso0 -bsp0 -tzip "-o$(cygpath -m "$dir")" "$(cygpath -m "$zip")"
+          echo "GODOT=$(cygpath -m "$dir/${EDITOR_ZIP%.zip}/Godot_v4.8-stable_mono_win64_console.exe")" >> "$GITHUB_ENV"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: templates
+        with:
+          path: ~/AppData/Roaming/Godot/export_templates/4.8.stable.mono
+          key: godot-templates-win-x86_64-${{ env.TEMPLATES_SHA512 }}
+      - name: Install export templates
+        if: steps.templates.outputs.cache-hit != 'true'
+        run: |
+          tpz="$(cygpath -u "$RUNNER_TEMP")/templates.tpz"
+          curl -fsSL --retry 3 -o "$tpz" "$RELEASES/$TEMPLATES_TPZ"
+          echo "$TEMPLATES_SHA512 *$tpz" | sha512sum -c -
+          dest="$(cygpath -u "$APPDATA")/Godot/export_templates/4.8.stable.mono"
+          mkdir -p "$dest"
+          7z e -y -bso0 -bsp0 -tzip "-o$(cygpath -m "$dest")" "$(cygpath -m "$tpz")" templates/version.txt 'templates/windows_*_x86_64.exe' 'templates/windows_*_x86_64_console.exe'
+          rm "$tpz"
+          grep -qx "4.8.stable.mono" <(tr -d '\r' < "$dest/version.txt")
+      - name: Build C#
+        run: dotnet build Mx5Racing.csproj
+      - name: Package
+        run: python tools/release/package.py --platform windows --godot "$GODOT" --out dist
+      - name: Build the launcher
+        run: |
+          dotnet build launcher/app -c Release
+          cp launcher/app/bin/Release/net48/MX-5-Racing-Launcher.exe dist/
+          cd dist && sha256sum MX-5-Racing-Launcher.exe > MX-5-Racing-Launcher.exe.sha256
+      - name: Self-test the unzipped build
+        timeout-minutes: 20
+        run: |
+          tmp="$(cygpath -u "$RUNNER_TEMP")"
+          play="$tmp/play test"
+          mkdir -p "$play"
+          python -m zipfile -e dist/*.zip "$(cygpath -m "$play")"
+          exe="$(echo "$play"/*/"MX-5 Racing.exe")"
+          cd "$tmp"
+          status=0
+          timeout 900 "$exe" --headless --log-file "$(cygpath -m "$tmp/selftest-godot.log")" -- --selftest > selftest.log 2>&1 || status=$?
+          touch selftest-godot.log
+          cat selftest.log selftest-godot.log
+          [ "$status" -eq 0 ]
+          if grep "SCRIPT ERROR" selftest.log selftest-godot.log; then echo "::error::Script errors found"; exit 1; fi
+          grep -q "SELFTEST PASSED" selftest.log selftest-godot.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-package
+          path: |
+            dist/*.zip
+            dist/*.zip.sha256
+            dist/MX-5-Racing-Launcher.exe
+            dist/MX-5-Racing-Launcher.exe.sha256
+          if-no-files-found: error
+          compression-level: 0
+
+  draft:
+    name: Draft pre-release
+    needs: [checks, windows]
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.checks.result == 'success' && needs.windows.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows-package
+          path: dist
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(tr -d '\r\n' < VERSION)"
+          tag="v$version"
+          # Drafts have no tag yet, so list every release instead of looking the tag up.
+          existing="$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')"
+          if grep -Fxq -- "$tag" <<< "$existing"; then
+            echo "::notice::A release named $tag already exists (draft or published), so no new draft was made. Raise VERSION for a new one."
+            exit 0
+          fi
+          VERSION_TEXT="$version" python3 - <<'PY'
+          import os, pathlib, re, sys
+          version = os.environ["VERSION_TEXT"]
+          log = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8-sig")
+          m = re.search(rf"^## {re.escape(version)}(?=[\s(:]|$)[^\n]*\n(.*?)(?=^## |\Z)", log, re.M | re.S)
+          if not m or not m.group(1).strip():
+              sys.exit(f"CHANGELOG.md has no notes for {version}")
+          pathlib.Path("notes.md").write_text(m.group(1).strip() + "\n", encoding="utf-8")
+          PY
+          gh release create "$tag" dist/*.zip dist/*.exe dist/*.sha256 --repo "$GITHUB_REPOSITORY" \
+            --draft --prerelease --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md

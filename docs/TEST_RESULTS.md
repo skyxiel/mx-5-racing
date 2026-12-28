@@ -2,12 +2,170 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: race flags and penalties (ADR-071)
+- Physics suite: 712 of 714 pass; the two known failures (KL-020, KL-022) are unchanged. The car model was not touched.
+- Two-lap races between computer drivers: Knockhill (12 cars, 12 touches), Brands Hatch (12 cars) and Oulton (8 cars, 1 warning): no red flag, and at most one driver in two blamed for a contact.
+- Self-test: circuits 126 + 114 + 112, race 52, drive 156, Vale 30, rally 43, drift and weather 20; no failures, no script errors.
+- Looked at in pictures: green, double yellow and red on the screen, the starter and a marshal, the small line for an invalid lap, the player back on the grid after a red flag.
+- Not tested: a person racing with these rules, so whether the blame feels fair is open; blue, white and slippery flags in a picture; the input-layer test (nothing there changed).
 
+## 2026-12-28: sound, second pass (ADR-053)
+- Physics suite: 709 of 711 pass; the two known failures (KL-020, KL-022) are unchanged. New sound tests: sides, front and rear pitch, hits, pops at 30, 75 and 240 fps, rival loops.
+- The same computer-driven race at Knockhill (12 cars, driver's view) recorded from the old and new game: samples cut off at full scale 297 before, 0 after; average level -12.0 and -12.7 dB; difference between the ears 7 dB larger. Kerbs and two car contacts were picked up. Cost 0.22 ms per frame (0.25 before).
+- Self-test: all parts, no failures, no script errors; input 140.
+- **Not tested:** nobody has listened to it. Wall hits and scraping were tested in the sound itself, not by driving into a wall. Frame rate on the owner's PC.
+
+## 2026-12-28: rivals' fuel, puddles, uneven wear (ADR-070)
+- Physics suite: 702 of 704 pass; the two known failures (KL-020, KL-022) are unchanged. With wear off and no puddles, 34 car and surface runs are bit-identical to the last version.
+- Best lap of a six-car wet race without / with puddles: Brands Hatch 131.7 / 131.7 s, Knockhill 72.5 / 72.6, Croft 118.6 / 121.2, Snetterton 162.6 / 167.2. No car had to be rescued.
+- Contact left in 6 mm of water at 90 km/h: slicks 8 %, road tyres 35 %, rain tyres 86 % (model, not measured).
+- Knockhill, 6 laps at ten times the fuel use: all five cars stop once and finish with 1.8 to 2.4 L.
+- Self-test: circuits 126 + 114 + 112, race 41, drive 156, Vale 30, rally 43, drift and weather 20, input 140; no failures, no script errors.
+- Looked at in pictures: puddles at Knockhill, a wet race at Croft, the tread bars, the pit menu.
+- Not tested: a person driving through a puddle; the wear advice in the pit menu on screen; frame rate on a real graphics card.
+
+## 2026-12-28: slipstream, track limits, the computer's lap (ADR-068, ADR-069)
+- Physics suite: 672 of 674 pass; the two known failures (KL-020, KL-022) are unchanged. Garage cars bit-identical without another car in front.
+- Eight seconds flat out from 45 m/s: 52.8 m/s alone, 54.1 behind another car.
+- The computer's lap, Cup car: Knockhill 62.2 s, Cadwell 110.1 s (14 laps, 9 to 18 s of work). A clean lap on all 13 circuits. No real times were compared.
+- Self-test: circuits 126 + 114 + 112, race 39, drive 156, Vale 30, rally 43, drift and weather 19, input 140; no failures, no script errors.
+- Looked at in pictures: the braking line at Knockhill, spray at Silverstone.
+- Not tested: a person racing with penalties or against the computer's lap; frame rate on a real graphics card with twelve cars in the rain.
+
+## 2026-12-28: racing in the rain (ADR-067)
+- Physics suite: 649 of 651 pass; the two known failures (KL-020, KL-022) are unchanged. New: a car grips more on the dry line; rain tyres win from 32 % wet; a driver stops in its box on all 13 circuits, within the speed limit and never closer than 1.4 m to the pit wall; three of eight cars come in out of traffic on four circuits; a field of six changes to slicks as the road dries and to rain tyres as it gets wet; nobody stops without a reason; traffic stays on the road.
+- Self-test: race 33, drive 156, drift and weather 19; no failures. The race part now sends two rivals through the real pit lane, past walls and buildings.
+- Looked at in pictures: Knockhill and Brands Hatch on a drying road, a rival in its box, the pit menu in a race.
+- **Found and fixed:** cars pushed off the racing line took bends at the racing line's speed and ran wide; a lone car was moved as the race began; a car put back on the road forgot its pit stop.
+- Not tested: a person racing in these conditions.
+
+## 2026-12-28: clean-up and faster physics (ADR-066)
+- Same results: 17 garage cars, two surfaces, 25 s each, bit-identical before and after. A tick of one car took 66 us before and 36 us after; memory made anew per tick 87 kB before, 2 bytes after (this test machine, optimised build).
+- New test: driving makes no garbage. Physics suite: 622 of 624 pass; the two known failures (KL-020, KL-022) are unchanged.
+- Self-test: drive 156, circuits 126 + 114 + 112, Vale 30, rally 43, race 28, drift and weather 19, input 140; no failures.
+- **Found and fixed on the way:** the first version sometimes crashed while the game closed (12 clean runs since); rain did not reach the rivals placed behind the player's slot on the grid (new checks in the race self-test).
+- A five-lap race at Brands Hatch on a drying road, all cars driven by the computer, ran to the end.
+
+## 2026-12-28: changing weather and tyre wear (ADR-065)
+- Physics: 11 new tests (showers wet the road and it dries, same seed same weather, wear per lap, worn tyres stop longer, wear stays after a reset, drivers slow down on less grip). Whole suite: all pass but the two known ones (TNum9 KL-020, TNum11 KL-022). It also found that the second drift car could not be built; fixed.
+- 100 to 0 km/h on slicks: 36.1 m new, 41.1 m worn out. Slicks lose 2 to 3 % of their life per lap of the Brands Hatch GP circuit.
+- Self-test, all parts: drive 156, circuits 126 + 114 + 112, Vale 30, rally 43, race 25, drift and weather 19, input 140; no failures.
+- Pictures looked at: Brands Hatch before, in and after a shower. A race there with the weather changing: rivals kept lapping.
+- **Not tested:** a person's opinion of any of it; how well rivals keep to the road in heavy rain; frame rate on a real graphics card.
+
+## 2026-12-28: drift mode (ADR-064)
+- Eight new physics tests: the drift car holds 20, 30 and 40 degrees; more steering lock holds more angle; points, multiplier, banking and losing. All pass. One of them found that points could start again while still against a wall; fixed.
+- New self-test part drift, 9 checks, no failures: a scripted driver goes round the pad in one long drift through the real mode, and the run is saved.
+- Pictures looked at: a drift on the pad, the menu.
+- **Not tested:** drifting by a person; the circuits in this mode.
+
+## 2026-12-28: race series, rally stages and cars (ADR-063)
+- Self-test parts race 25 and rally 43: no failures. New: series points, table, grid and season end; the autopilot finishes each new stage in a car meant for it without touching a tree. Garage and preset tests: 304 pass.
+- Pictures looked at: series screen, stage screen, race menu, main menu.
+- **Not tested:** a season driven by a person; the stages by eye while driving.
+
+## 2026-12-28: racing against the computer (ADR-062)
+- `dotnet test` in parts, with six new race tests: all pass except the known T-NUM-9 (KL-020) and T-NUM-11 (KL-022). New: a lone driver laps four circuits without leaving the road and within 12 % of its plan; a race is repeatable to the bit; contact keeps momentum.
+- Self-test parts drive 153, rally 25 and the new race part 14: no failures. The race part runs a two-lap, six-car race at Knockhill through the real game.
+- Whole races outside the game, 12 cars and 2 laps at "hard": Knockhill, Brands Hatch, Donington and Castle Combe finish with 10 to 41 counted touches, hardest 13 m/s.
+- First runs found faults, now fixed: a car right behind another did not brake for it; at Cadwell Park a driver at 0.91 runs up to 1.8 m wide, so that test uses "hard" (0.88) and the rest is in KL-075.
+- Pictures looked at: start, first corners and later laps at Brands Hatch, race menu, result screen (with made-up rows).
+- **Not tested:** racing against a person, how hard the levels feel, sound of the rivals, frame rate on a real graphics card.
+
+## 2026-12-28: pit lanes, fuel, race-day circuits (ADR-061)
+- `dotnet test` in three parts: **596 of 598 pass**; the two failures are the known T-NUM-9 (KL-020) and T-NUM-11 (KL-022). New: four fuel tests.
+- Self-test parts drive 153, vale 30, rally 25, uk1 123, uk2 111, uk3 109: no failures. New: on all 13 circuits a scripted car drives in, stops in a box, takes fuel and leaves, without touching anything or leaving the tarmac. Input layer: 140 checks, none failed.
+- That check found real faults first: long pit buildings stuck out over the lane at Silverstone and Donington, and a sliver of grass lay where every lane leaves the road. Both fixed.
+- In the real game at Brands Hatch: rolled into a box, menu opened, refuelled from 5 to 23 litres while held, drove off. Pictures looked at: Brands Hatch, Silverstone, Castle Combe, Anglesey, Cadwell Park, Dunsfold.
+- **Not tested:** driven by a person; changing parts from the pit menu; the other seven circuits by eye; frame rate on a real graphics card.
+
+## 2026-12-28: best times per car (ADR-060)
+- Self-test: 208 checks, uk1 113, uk2 103, uk3 101, no failures. New: each car has its own best lap and sectors, changing car changes the lap to beat. Input layer: 140 checks, none failed.
+- The first run failed one check and found a real fault: a new best was sometimes not recognised because of a rounding difference. Fixed; five faster laps in a row were then all recognised.
+- In the real game on Knockhill, car carried round by a script: race car to Caterham and back, own best and ghost each time, an older ghost file still used, laps from before still listed. Pictures looked at.
+- **Not tested:** by a person driving; the same on Vale and the rally stage outside the self-test.
+
+## 2026-12-28: timed laps on the British circuits (ADR-059)
+- Self-test: 206 checks, uk1 111, uk2 101, uk3 99, no failures. New: on every circuit the autopilot's lap is saved with three splits that add up; a lap across the grass is saved as invalid and the next one counts. Input layer: 140 checks, none failed.
+- In the real game on Knockhill, with the car carried round the road by a script: laps saved, best lap and ghost shown, restart logged, times on the circuit list and Records screen. Pictures looked at.
+- Physics code not touched; its tests were not rerun here, only on GitHub.
+- **Not tested:** a lap driven by a person.
+
+## 2026-12-28: Caterham parts (ADR-058)
+- `dotnet test` in three parts: **592 of 594 pass**; the two failures are the known T-NUM-9 (KL-020) and T-NUM-11 (KL-022). New: TSev7 to TSev11 (engines, wheels and tyres, ready-made builds, setup, parts), and every Caterham part goes through the catalogue drive.
+- Whole self-test (206 checks) and uk1, uk2, uk3 (106, 96, 95): no failures. Run side by side they need a save folder each (`XDG_DATA_HOME`): sharing one gave false save-file failures. Input layer: 140 checks, none failed.
+- Measured in the simulation: skid pad 1.11 g standard, 1.15 g on 13-inch ZZR; 620 style 687 kg with driver, 0-60 mph in 3.23 s (the maker says 2.79 s).
+- Pictures looked at: 420 Cup style, 620R style and classic builds from outside and in the cockpit; engine, tyres, body, brakes, setup and paint pages of the Mods screen.
+- **Not tested:** driven by a person; frame rate on a real graphics card.
+
+## 2026-12-27: British circuits at Vale's level (ADR-057)
+- Self-test parts uk1, uk2, uk3: no failures. All 13 load with their buildings, are lapped by the autopilot without touching a barrier, and the land never shows through the road. Gravel traps are gravel for the car (Brands Hatch); a barrier stops the car flat out (Goodwood).
+- Pictures looked at in the game's own renderer: two or three places on every circuit, Silverstone at night, Brands Hatch in rain.
+- Speed on a real graphics card not measured.
+
+## 2026-12-27: Vale polish (ADR-054)
+- Self-test (full, and the British circuits part): no failures. New checks: test pad drives like tarmac, smoke and marks made by spinning wheels, night, headlights, passing time, bushes off the road, solid arch legs and boards.
+- Physics filters touched by this work: 286 of 286 pass.
+- Pictures looked at in the game's own renderer: dust, smoke, marks, sunset, rain, hedges at night and sunrise. Changed as a result: leaf lighting, paler and thicker dust, no dark ticks in tyre marks. Spray at speed was not seen in a picture.
+
+## 2026-12-27: Caterham Seven 420R (ADR-056)
+- `dotnet test`: **545 of 547 pass**; the two failures are the known T-NUM-9 (slow full lock) and T-NUM-11.
+- Self-test: no failures, with new checks (the Seven drives, wheels follow the physics within 1 cm, own body, wings, lamps and driver position, its own parts only, every Mods tab, back to the MX-5). Input layer: 140 checks, none failed.
+- `CaterhamTests`: 0-60 mph 3.84 s (claim 3.8), 0-100 mph 10.22 s (10.3, excerpt), top speed 135.9 mph (drag was derived from 136), 1.11 g on the skid pad, 60-0 mph in 32.3 m, front wheels lock first, ride 1.55 and 1.59 Hz. The last four have no measured figure to compare with.
+- Sound: inside the car, flat out, 2.6 dB louder than the MX-5.
+- Pictures looked at: both screens, cage, cockpit, dials, driver and bonnet views, night, Mods screen.
+- **Not tested:** by a person on a wheel; frame rate on the owner's PC (about 91,000 triangles including the hidden MX-5 body).
+
+## 2026-12-27: Vale improvements, 13 British circuits (ADR-054, ADR-055)
+Cloud container, Linux, software rendering.
+- Physics tests in three parts: all pass except the same 2 known failures (KL-020, KL-022). New: 5 tests of the worn trails.
+- Whole self-test: passed, 0 failures. Input layer: 140 checks, 0 failed.
+- Every British circuit (`--part=uk`): the scripted driver laps it at up to 45 m/s with all wheels on the road and no barrier touched; length within 4 % of the published one; ground and credits load. A car driven flat out into a barrier does not get through.
+- Pictures seen: Cadwell Park, Dunsfold, Brands Hatch by day and at sunset, the circuit menu; Vale by day, sunset and night.
+- **Not seen or tested:** dust, spray, smoke and tyre marks in a picture; the other ten circuits in a picture; any circuit driven by a person; frame rate on a real graphics card.
+
+## 2026-12-27: rally car, sound, tyre condition, weather (ADR-052, ADR-053)
+Cloud container, Linux, software rendering, no sound device.
+- Physics tests: 517 run in three parts, 515 pass, the same 2 known failures (KL-020, KL-022). Four garage tests had to learn about parts that need a certain tyre; the rally car commit had been made without running them.
+- Packaged Linux build, self-test in three parts: 179 checks pass, 0 failures. Input layer: 140 checks, 0 failed.
+- The first push failed on GitHub: three time-trial checks, only when the whole self-test runs in one process. The rally part left the turbo rally car on the test rig. The test now puts the standard car back; the game was not affected. Run the whole self-test once before a push, not only the parts.
+- Tyre condition: warm tyres at 30 psi in the dry are bit-identical to no model, both cars. 80 to 0 km/h: road tyre 23.4 m dry, 26.2 damp, 32.6 wet; slick 23.2 dry, 51.1 wet. Slicks from 60 km/h: 13.1 m warm, 16.3 cold. Dirt from 60 km/h: 15.7 m dry, 19.2 after rain.
+- Sound, measured: firing frequency right at 850, 3000 and 6800 rpm, never clips, silent when paused, 0.25 ms per frame. The self-test found that a standing car gave a bad number that would have silenced the sound for good; fixed.
+- Pictures seen: rain in the chase and driver views, damp road, both map screens, Sound settings, Setup and Paint tabs.
+- **Not tested:** how it sounds, on speakers, to a person; any of it driven on a pad or wheel; frame rate of the rain on a real graphics card.
+
+## 2026-12-27: rally stage, ABS on loose ground (ADR-051)
+Cloud container, Linux, software rendering.
+- Physics tests: 463 run, 461 pass, the same 2 known failures (KL-020, KL-022).
+- Game self-test: 157 checks pass, 0 failures, run as three parts side by side.
+- ABS against locked wheels, road car, full pedal from 60 km/h: asphalt 13.2 / 14.9 m, gravel 22.6 / 17.8, dirt 15.8 / 15.8, mud 19.2 / 20.4, grass 24.4 / 27.4. Largest slip with ABS on any of them: 0.35.
+- Scripted driver over the whole stage: race car 325 s, road car on gravel tyres 303 s, at most 3.3 m past the edge, no tree touched. With 80 % throttle in second gear the road car spun off at 1.7 km.
+- In the game, by script: held at the line on full throttle, GO, recovery (+10 s), restart, finish, invalid run after a skip, and no clock after a teleport during the countdown.
+- **Not tested:** driven by a person, on a wheel or pad; whether the corner notes come early enough at speed; frame rate on a real graphics card.
+
+## 2026-12-27: overhaul stages 3 to 6, eleven parts, four tyres (ADR-045 to 050)
+Cloud container, Linux, software rendering.
+- Physics tests: 457 run, 455 pass, 2 known failures: T-NUM-11 (KL-020), T-NUM-9 slow full lock (KL-022).
+- Game self-test: 143 checks pass, 0 failures, in the project and in the Linux package. New: safe saves, speed-test maths, and the handbrake key through to the rear wheels, with and without the part.
+- Input layer: 140 checks, 0 failed. New: handbrake hold and toggle, a separate lever, unplugging it, old controls files, presets, key clashes, choosing the wheel profile.
+- Road car with handbrake, clutch automatic, from 8, 15, 25 and 35 m/s: rear wheels lock, front wheels roll, the car turns in more, the engine does not stall. In first gear from 8.4 m/s the rears lock in about 0.4 s.
+- Clash question: cancel, replace and the pause rule checked by script; menus, new parts and workshop looked at in screenshots.
+- Speed test: full and short runs complete. The figures from here mean nothing (no graphics card).
+- **Not tested:** any real wheel, pad, lever, graphics card or force feedback; unplugging a real device; the Windows package on a real screen; how the tyres and handbrake feel to a driver.
+
+## 2026-12-27: overhaul stage 2 (packaged builds, ADR-044)
+Cloud container, Linux, software rendering, unless it says otherwise.
+- Linux package, run from another folder with a space in its name: self-test 135 checks pass, 0 failures. A trace of every file it opened shows none in the project folder.
+- Without its data folder the game stops with a message instead of starting broken.
+- Project version: self-test 135 checks pass, 0 failures. Input layer: 107 checks, 0 failed.
+- Physics tests: 408 run, 406 pass, 2 known failures: T-NUM-11 (KL-020), T-NUM-9 slow full lock (KL-022).
+- Windows package (95 MB zip, 228 MB unpacked), unzipped and run on a GitHub Windows machine without a screen or graphics card: self-test 135 checks pass, 0 failures. GitHub repeats this for every packaging change (`release.yml`).
+- **Not tested:** the Windows package on a real screen, graphics card, wheel or pad; force feedback in the package; the draft release step, which first runs when this reaches `main`.
 
 ## 2026-12-27: overhaul stage 1 (documents and housekeeping, no game code changed)
 Run in the cloud container, Linux, software rendering.
 - Physics tests: 408 run, 406 pass, 2 known failures: T-NUM-11 (KL-020), T-NUM-9 slow full lock (KL-022).
-- Game self-test: 135 PASS, 0 failures. Input layer: 107 checks, 0 failed.
+- Game self-test: 134 checks pass, 0 failures (first written as 135: the summary line had been counted). Input layer: 107 checks, 0 failed.
 - Menu and driving screenshots taken without script errors.
 - **Not tested:** the launcher (one line of on-screen wording changed; needs Windows), a real wheel or pad, the owner's graphics card.
 

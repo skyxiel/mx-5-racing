@@ -1,0 +1,131 @@
+{
+  "schema": "mx5-component/2",
+  "id": "tyres.seven_rear_zzs_215",
+  "name": "Avon ZZS 215/55 R13 on 8 in rears",
+  "description": "Wide rear wheels and tyres, as Caterham pairs with 6-inch fronts.",
+  "category": "tyres",
+  "slot": "tyre_rear",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [
+    "wheels.seven_apollo_13"
+  ],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "per_axle_tyres_v1"
+  ],
+  "effects": [
+    {
+      "key": "tyre.radius_unloaded",
+      "op": "add",
+      "value": 0.0165,
+      "range": [
+        0.0165,
+        0.0165
+      ],
+      "unit": "m",
+      "status": "ESTIMATED",
+      "ref": "RR-245",
+      "confidence": "high",
+      "notes": "215/55 R13 against 185/55 R13 (handbook p. 23)."
+    },
+    {
+      "key": "tyre.radius_effective_rolling",
+      "op": "add",
+      "value": 0.0165,
+      "range": [
+        0.0165,
+        0.0165
+      ],
+      "unit": "m",
+      "status": "ESTIMATED",
+      "ref": "RR-245",
+      "confidence": "high",
+      "notes": "215/55 R13 against 185/55 R13 (handbook p. 23)."
+    },
+    {
+      "key": "tyre.width",
+      "op": "set",
+      "value": 0.215,
+      "range": [
+        0.215,
+        0.215
+      ],
+      "unit": "m",
+      "status": "ESTIMATED",
+      "ref": "RR-245",
+      "confidence": "high",
+      "notes": "215/55 R13."
+    },
+    {
+      "key": "tyre.load_nominal",
+      "op": "scale",
+      "value": 1.1622,
+      "range": [
+        1.0,
+        1.25
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-245",
+      "confidence": "low",
+      "notes": "A wider tyre loses less grip under load: scaled with the width."
+    },
+    {
+      "key": "tyre.wheel_spin_inertia",
+      "op": "scale",
+      "value": 1.15,
+      "range": [
+        1.05,
+        1.35
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-261",
+      "confidence": "low",
+      "notes": "Wider rim and taller tyre; no figure found."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "More hold at the back, so the car pushes wide instead of sliding.",
+    "affects": [
+      "Tyre.UnloadedRadiusM",
+      "Tyre.RollingRadiusM",
+      "Tyre.WidthM",
+      "Tyre.NominalLoadN",
+      "Tyre.WheelSpinInertiaKgM2",
+      "CgHeightM",
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "lateral_grip": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "Pick the same tyre as at the front. What the extra width brings is assumed.",
+  "metadata": {}
+}

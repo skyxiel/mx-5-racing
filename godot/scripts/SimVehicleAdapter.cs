@@ -26,6 +26,15 @@ public partial class SimVehicleAdapter : Node
 
     private Vehicle? _vehicle;
     private readonly double[] _spinAngle = new double[4];
+    private readonly double[] _travel = new double[4];
+
+    /// <summary>GDScript property names, made once: a plain string would make a new StringName on every tick.</summary>
+    private static class Names
+    {
+        public static readonly StringName Steering = "steering", Throttle = "throttle", Brake = "brake", Clutch = "clutch", Handbrake = "handbrake",
+            Position = "position", Orientation = "orientation", Velocity = "velocity", Speed = "speed", EngineRpm = "engine_rpm", Gear = "gear",
+            WheelSpinAngle = "wheel_spin_angle", SuspensionTravel = "suspension_travel", SteeringAngle = "steering_angle", SimTime = "sim_time";
+    }
 
     public Vehicle Vehicle => _vehicle ?? throw new InvalidOperationException("SimVehicleAdapter.Setup() not called");
     public int TickRateHz => SimInfo.TickRateHz;
@@ -65,10 +74,11 @@ public partial class SimVehicleAdapter : Node
     {
         try
         {
-            var settings = _vehicle?.Settings ?? SimSettings.LoadDefault(ProjectSettings.GlobalizePath("res://"));
-            _vehicle = new Vehicle(spec, settings);
+            var settings = _vehicle?.Settings ?? SimSettings.LoadDefault(DataPaths.Root);
+            _vehicle = new Vehicle(spec, settings, SimInfo.TickRateHz, Substeps) { Fuel = _tank };
             _vehicle.AutoClutch = AutoClutch;
             _table = null; // re-check the surface table against the new tyre
+            MakeConditions();
             return _groundKind switch
             {
                 "field" => UseHeightfield(_groundPath),
@@ -85,15 +95,18 @@ public partial class SimVehicleAdapter : Node
     }
     // <<< ui-menus
 
+    /// <summary>Inner physics steps per tick. Rivals in a race use fewer (ADR-062). Set before Setup.</summary>
+    public int Substeps { get; set; } = SimInfo.SubstepsPerTick;
+
     /// <summary>Loads CarSpec and settings from the repo (idempotent). Returns false and sets <see cref="LoadError"/> on failure.</summary>
     public bool Setup()
     {
         if (_vehicle != null) return true;
         try
         {
-            string root = ProjectSettings.GlobalizePath("res://");
+            string root = DataPaths.Root;
             var settings = SimSettings.LoadDefault(root);
-            _vehicle = new Vehicle(CarSpec.LoadDefault(root), settings);
+            _vehicle = new Vehicle(CarSpec.LoadDefault(root), settings, SimInfo.TickRateHz, Substeps);
             AutoClutch = settings.AutoClutchEnabledDefault;
             _vehicle.AutoClutch = AutoClutch;
             return true;
@@ -128,7 +141,7 @@ public partial class SimVehicleAdapter : Node
     /// (<c>track/terrain/*_ground.json</c>, written by tools/track/build_vale_pg.py from the road data file).</summary>
     public static HeightfieldGround LoadHeightfield(string jsonPath)
     {
-        string abs = ProjectSettings.GlobalizePath(jsonPath);
+        string abs = DataPaths.At(jsonPath);
         lock (FieldCache)
         {
             if (!FieldCache.TryGetValue(abs, out var g)) FieldCache[abs] = g = HeightfieldGround.Load(abs);
@@ -170,11 +183,11 @@ public partial class SimVehicleAdapter : Node
     {
         try
         {
-            _road = RoadSurface.Load(ProjectSettings.GlobalizePath(csvPath));
+            _road = RoadSurface.Load(DataPaths.At(csvPath));
             _field = null;
             _groundKind = "road"; _groundPath = csvPath;     // ui-menus: for UseSpec
             Vehicle.Ground = _road;
-            Vehicle.Surfaces = RoadSurfaces(_road, ProjectSettings.GlobalizePath(csvPath));
+            Vehicle.Surfaces = RoadSurfaces(_road, DataPaths.At(csvPath));
             _surfacesOff = null;
             return true;
         }
@@ -202,7 +215,7 @@ public partial class SimVehicleAdapter : Node
     /// GridSurfaceProvider. Null (every surface drives like asphalt, as before) when the map or table is missing.</summary>
     Mx5.Sim.Surface.SurfaceLayer? LoadSurfaceMap(string groundJson)
     {
-        string g = ProjectSettings.GlobalizePath(groundJson);
+        string g = DataPaths.At(groundJson);
         string map = g.EndsWith("_ground.json") ? g[..^"_ground.json".Length] + "_surface_map.json" : "";
         if (map == "" || !System.IO.File.Exists(map)) return null;
         try
@@ -211,7 +224,9 @@ public partial class SimVehicleAdapter : Node
             var warnings = new System.Collections.Generic.List<string>();
             var grid = Mx5.Sim.Surface.GridSurfaceProvider.Load(map, table, warnings);
             foreach (var w in warnings) GD.PushWarning("surface map: " + w);
-            return new Mx5.Sim.Surface.SurfaceLayer(table, grid);
+            var layer = new Mx5.Sim.Surface.SurfaceLayer(table, grid) { Wear = LoadTrailWear(groundJson) };
+            layer.ValidateWear(Vehicle.Tyre);
+            return layer;
         }
         catch (Exception e)
         {
@@ -220,13 +235,164 @@ public partial class SimVehicleAdapter : Node
         }
     }
 
+    private static readonly System.Collections.Generic.Dictionary<string, Mx5.Sim.Surface.TrailWear?> WearCache = new();
+
+    /// <summary>Ruts and patchy grip of the map's dirt trails (ADR-054), from the same road file the trails are drawn from; null
+    /// when the map has none. Shared with the map builder, so the ruts you see are the ruts you drive in.</summary>
+    public static Mx5.Sim.Surface.TrailWear? LoadTrailWear(string groundJson)
+    {
+        string g = DataPaths.At(groundJson).Replace('\\', '/');
+        string roads = g.EndsWith("_ground.json") ? g[..^"_ground.json".Length].Replace("/track/terrain/", "/track/geometry/") + "_roads.csv" : "";
+        if (roads == "" || !System.IO.File.Exists(roads)) return null;
+        lock (WearCache)
+        {
+            if (!WearCache.TryGetValue(roads, out var w))
+                WearCache[roads] = w = Mx5.Sim.Surface.TrailWear.FromRoads(roads, Mx5.Sim.Surface.TrailWearParams.LoadDefault(DataPaths.Root));
+            return w;
+        }
+    }
+
+    /// <summary>Tarmac area beside a single-road track (the mini map's test pad), Godot x and z; empty = none. Set before UseRoad.</summary>
+    public Rect2 PadArea { get; set; }
+
+    // >>> weather and tyre condition (ADR-053, PHYSICS_MODEL §7.17)
+    double _wetness, _airC = 20;
+    string _tyreTemp = "off", _tyreFront = "", _tyreRear = "";
+    bool _conditions;
+    Mx5.Sim.Tyres.TyreConditionData? _conditionData;
+    Mx5.Sim.Tyres.TyreConditionData ConditionData => _conditionData ??= Mx5.Sim.Tyres.TyreConditionData.LoadDefault(DataPaths.Root);
+
+    /// <summary>Weather and tyre temperatures ("warm", "cold" or "off") for this drive. Call before the ground is loaded.</summary>
+    public void SetWeather(double wetness, double airC, string tyreTemp)
+    {
+        _wetness = Math.Clamp(wetness, 0, 1); _airC = airC; _tyreTemp = tyreTemp; _conditions = true;
+        _table = null;
+        MakeConditions();
+    }
+
+    static readonly Mx5.Sim.Surface.SurfaceTable?[] WetSteps = new Mx5.Sim.Surface.SurfaceTable?[21];
+
+    /// <summary>The road gets wetter or dries while driving. Grass, dirt and gravel follow in steps of 5 %, checked by a test
+    /// (WeatherWearTests.EveryStepOfWetnessSuitsTheTyre).</summary>
+    public void SetWetness(double wetness) => SetWetness(wetness, wetness);
+
+    /// <summary>line: wetness of the racing line, when <see cref="SetDryLine"/> has told where that is.</summary>
+    public void SetWetness(double wetness, double line)
+    {
+        _wetness = Math.Clamp(wetness, 0, 1);
+        if (_vehicle == null) return;
+        _vehicle.Conditions?.SetWetness(_wetness, line);
+        int k = (int)Math.Round(_wetness * 20);
+        if (_vehicle.Surfaces is { } layer)
+            layer.Table = WetSteps[k] ??= Mx5.Sim.Surface.SurfaceTable.LoadDefault(DataPaths.Root).Wet(k / 20.0, ConditionData.WetGravelMu);
+    }
+
+    Mx5.Sim.Race.RaceLine? _dryLine;
+    /// <summary>The circuit whose racing line dries first (its csv). Slow the first time per circuit.</summary>
+    public void SetDryLine(string csv)
+    {
+        _dryLine = RaceGrid.LineFor(csv);
+        if (_vehicle?.Conditions is { } c) c.DryLine = _dryLine;
+    }
+
+    Mx5.Sim.Race.Puddles? _water;
+    /// <summary>The circuit whose puddles this car meets when the road is wet enough (its csv).</summary>
+    public void SetPuddles(string csv)
+    {
+        _water = RaceGrid.PuddlesFor(csv);
+        if (_vehicle?.Conditions is { } c) c.Water = _water;
+    }
+    /// <summary>Deepest water under a tyre now. [mm]</summary>
+    public double WaterHere() => _vehicle?.Conditions is { } c ? 1000 * Math.Max(Math.Max(c.WaterM[0], c.WaterM[1]), Math.Max(c.WaterM[2], c.WaterM[3])) : 0;
+
+    /// <summary>Changes the tyres without rebuilding the car: a set from GarageBridge.TyreSets. Until the next car or tyre from the garage.</summary>
+    public void FitSet(Godot.Collections.Dictionary set)
+    {
+        using var _ = set;
+        if (_vehicle?.Conditions is { } c)
+            c.Fit(set["front"].AsString(), set["rear"].AsString(), set["dry_front"].AsDouble(), set["dry_rear"].AsDouble());
+    }
+
+    /// <summary>Wetness under the tyres, mean of the four.</summary>
+    public double WetnessHere() => _vehicle?.Conditions is { } c ? (c.WheelWetness[0] + c.WheelWetness[1] + c.WheelWetness[2] + c.WheelWetness[3]) / 4 : 0;
+
+    public double WetnessNow() => _vehicle?.Conditions?.Wetness ?? 0;
+
+    double _wearRate;
+    /// <summary>0 = tyres do not wear, 1 = real, more = faster.</summary>
+    public void SetWearRate(double rate)
+    {
+        _wearRate = Math.Max(rate, 0);
+        if (_vehicle?.Conditions is { } c) c.WearRate = _wearRate;
+    }
+    public bool TyresWear => _wearRate > 0 && _vehicle?.Conditions != null;
+    public void FitNewTyres() => _vehicle?.Conditions?.FitNew();
+    /// <summary>Wear of the most worn tyre, 0 new .. 1 worn out.</summary>
+    public double WorstWear() => _vehicle?.Conditions is { } c ? c.WorstWorn : 0;
+
+    /// <summary>Where the least evenly worn tyre is worn most and what spreads the wear; "" while they wear evenly.</summary>
+    public string WearAdvice()
+    {
+        if (_vehicle?.Conditions is not { } c || _wearRate <= 0) return "";
+        int wheel = -1; double most = 0.06;
+        for (int i = 0; i < 4; i++)
+        {
+            double hi = Math.Max(c.WearAt(i, 0), Math.Max(c.WearAt(i, 1), c.WearAt(i, 2))), lo = Math.Min(c.WearAt(i, 0), Math.Min(c.WearAt(i, 1), c.WearAt(i, 2)));
+            if (hi - lo > most) { most = hi - lo; wheel = i; }
+        }
+        if (wheel < 0) return "";
+        string name = new[] { "front left", "front right", "rear left", "rear right" }[wheel];
+        double a = c.WearAt(wheel, 0), m = c.WearAt(wheel, 1), b = c.WearAt(wheel, 2);
+        return m > a && m > b ? $"The {name} tyre is worn most in the middle. Less pressure spreads the wear"
+            : m < a && m < b && Math.Abs(a - b) < 0.5 * most ? $"The {name} tyre is worn most at both edges. More pressure spreads the wear"
+            : b > a ? $"The {name} tyre is worn most on its outer edge. More negative camber spreads the wear"
+            : $"The {name} tyre is worn most on its inner edge. Less negative camber spreads the wear";
+    }
+
+    /// <summary>Garage ids of the fitted tyres ("" = not known: the general entry); rear "" = same as front.</summary>
+    public void SetTyres(string front, string rear)
+    {
+        _tyreFront = front; _tyreRear = rear;
+        MakeConditions();
+    }
+
+    void MakeConditions()
+    {
+        if (_vehicle == null || !_conditions) return;
+        var s = _vehicle.Spec;
+        _vehicle.Conditions = new Mx5.Sim.Tyres.TyreConditions(ConditionData, _tyreFront, _tyreRear == "" ? null : _tyreRear,
+            s.TyrePressureDeltaFrontPa, s.TyrePressureDeltaRearPa, _wetness, _airC, _tyreTemp != "off", _tyreTemp == "cold") { WearRate = _wearRate, DryLine = _dryLine, Water = _water };
+    }
+
+    /// <summary>Which entry of tyre_conditions.json the front tyres use ("" = none).</summary>
+    public string TyreName() => _vehicle?.Conditions?.Compound(0).Id ?? "";
+
+    /// <summary>For the HUD, per wheel (FL FR RL RR): [tread °C, pressure psi, -1 too cold .. +1 too hot, tread left 1 .. 0 or -1 without wear,
+    /// and that of its left, middle and right part as seen from the driver]. Empty without the model.</summary>
+    public Godot.Collections.Array TyreRows()
+    {
+        var rows = new Godot.Collections.Array();
+        if (_vehicle?.Conditions is not { Thermal: true } c) return rows;
+        for (int i = 0; i < 4; i++)
+        {
+            var k = c.Compound(i); double t = c.SurfaceC[i];
+            double off = t < k.LowC ? (t - k.LowC) / 30 : t > k.HighC ? (t - k.HighC) / 30 : 0;
+            rows.Add(new Godot.Collections.Array { t, c.PressurePa[i] / 6894.757293168, Math.Clamp(off, -1, 1), _wearRate > 0 ? Math.Max(0, 1 - c.Worn(i)) : -1,
+                Left(i, i % 2 == 0 ? 2 : 0), Left(i, 1), Left(i, i % 2 == 0 ? 0 : 2) });
+        }
+        return rows;
+        double Left(int wheel, int part) => _wearRate > 0 ? Math.Clamp(1 - c.WearAt(wheel, part), 0, 1) : 1;
+    }
+    // <<< weather and tyre condition
+
     static Mx5.Sim.Surface.SurfaceTable? _table;
 
     /// <summary>config/sim/surfaces.json, loaded once and checked against the tyre (throws on a bad table).</summary>
     Mx5.Sim.Surface.SurfaceTable SurfaceTable()
     {
         if (_table != null) return _table;
-        var t = Mx5.Sim.Surface.SurfaceTable.LoadDefault(ProjectSettings.GlobalizePath("res://"));
+        var t = Mx5.Sim.Surface.SurfaceTable.LoadDefault(DataPaths.Root);
+        if (_wetness > 0) t = t.Wet(_wetness, ConditionData.WetGravelMu);
         t.ValidateAgainst(Vehicle.Tyre);
         return _table = t;
     }
@@ -256,7 +422,12 @@ public partial class SimVehicleAdapter : Node
                     }
                 }
             }
-            var verge = new Mx5.Sim.Surface.UniformSurfaceProvider(table.IndexOf("grass"));
+            // British circuits: gravel traps and tarmac run-off where the ground map draws them (ADR-057); grass everywhere on the others.
+            string map = "res://track/terrain/" + System.IO.Path.GetFileNameWithoutExtension(csvAbs) + "_ground.json";
+            Mx5.Sim.Surface.ISurfaceProvider verge = TerrainBuilder.Verges(map, table) ?? new Mx5.Sim.Surface.UniformSurfaceProvider(table.IndexOf("grass"));
+            if (PadArea.HasArea())   // ISO x = -z, y = -x
+                verge = new Mx5.Sim.Surface.RectangleSurfaceProvider(-PadArea.End.Y, -PadArea.End.X, -PadArea.Position.Y, -PadArea.Position.X,
+                    table.IndexOf("asphalt"), verge, table.TransitionWidthM);
             return new Mx5.Sim.Surface.SurfaceLayer(table,
                 new Mx5.Sim.Surface.RoadSurfaceProvider(road, verge, table.TransitionWidthM, segs));
         }
@@ -293,6 +464,18 @@ public partial class SimVehicleAdapter : Node
     /// <summary>Per wheel: the surface's friction scale on the asphalt reference (1 on asphalt or without a layer).</summary>
     public double[] WheelMuScale() => (double[])Vehicle.Diag.SurfaceMuScale.Clone();
 
+    /// <summary>Ground direction (up) under each wheel in the last substep (Godot frame).</summary>
+    public Vector3[] GroundNormals()
+    {
+        var o = new Vector3[4];
+        for (int i = 0; i < 4; i++)
+        {
+            var n = IsoToGodot(Vehicle.Diag.GroundNormal[i]);
+            o[i] = n.LengthSquared() > 0.5f ? n.Normalized() : Vector3.Up;
+        }
+        return o;
+    }
+
     /// <summary>Contact points used by the sim in the last substep (Godot frame): corner position with the sim's road height.</summary>
     public Vector3[] WheelContacts()
     {
@@ -312,6 +495,8 @@ public partial class SimVehicleAdapter : Node
 
     /// <summary>Unloaded tyre radius (DB tyre.radius_unloaded). [m]</summary>
     public double UnloadedRadiusM => Vehicle.Spec.Tyre.UnloadedRadiusM;
+    /// <summary>The same for the rear wheels, when they carry their own tyre. [m]</summary>
+    public double UnloadedRadiusRearM => Vehicle.Spec.TyreAt(2).UnloadedRadiusM;
     /// <summary>Steering-wheel angle / road-wheel angle, constant (δ_H,lock / δ_lock; DB steering, ADR-032). [-]</summary>
     public double SteeringRatio => Vehicle.Spec.SteeringWheelLockRad / Vehicle.Spec.RoadWheelLockRad;
 
@@ -339,7 +524,7 @@ public partial class SimVehicleAdapter : Node
         {
             var c = v.Spec.Corners[i];
             double travel = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - c.DesignCompressionM;
-            o[i] = IsoToGodot(s.PositionE + r * (c.PositionB + new Vec3(0, 0, travel + v.Spec.Tyre.UnloadedRadiusM)));
+            o[i] = IsoToGodot(s.PositionE + r * (c.PositionB + new Vec3(0, 0, travel + v.Spec.TyreAt(i).UnloadedRadiusM)));
         }
         return o;
     }
@@ -374,12 +559,18 @@ public partial class SimVehicleAdapter : Node
         Ffb?.NotifyReset();
     }
 
+    /// <summary>This build has a handbrake that does something (0 torque = none fitted, or no data).</summary>
+    public bool HasHandbrake => Vehicle.Spec.HandbrakeTorqueMaxNm > 0;
+
     /// <summary>One 240 Hz tick. <paramref name="controls"/> is a GDScript VehicleControls; <paramref name="shift"/> +1 up, −1 down, 0 none.</summary>
+    /// <remarks>Lets go of the script object at the end (not the object itself, which the script still owns). Left to the garbage
+    /// collector, thousands pile up, because driving makes no garbage (ADR-066), and the game can crash when it closes.</remarks>
     public void StepTick(GodotObject controls, int shift)
     {
+        using var _ = controls;
         var v = Vehicle;
         v.AutoClutch = AutoClutch;
-        double sIn = (double)controls.Get("steering");
+        double sIn = (double)controls.Get(Names.Steering);
         double lockRad = v.Spec.SteeringWheelLockRad;
         double rotation = Ffb?.WheelRotationDeg ?? WheelRotationDeg;
         double rimRight = WheelMapping ? sIn * rotation / 2 * Math.PI / 180 : sIn * lockRad;
@@ -388,12 +579,11 @@ public partial class SimVehicleAdapter : Node
         var u = new DriverInputs
         {
             SteerCmd = steerCmd,
-            Throttle = (double)controls.Get("throttle"),
-            Brake = (double)controls.Get("brake"),
-            Clutch = (double)controls.Get("clutch"),
-            // Handbrake lever [0, 1] (PHYSICS_MODEL §7.13). Read only if VehicleControls has the field: until the input
-            // layer binds it, nil means 0, and a car without a handbrake ignores it in the sim anyway.
-            Handbrake = controls.Get("handbrake") is { VariantType: Variant.Type.Float or Variant.Type.Int } hb ? Math.Clamp((double)hb, 0, 1) : 0,
+            Throttle = (double)controls.Get(Names.Throttle),
+            Brake = (double)controls.Get(Names.Brake),
+            Clutch = (double)controls.Get(Names.Clutch),
+            // Handbrake lever [0, 1] (PHYSICS_MODEL §7.13). A car without a handbrake ignores it in the sim.
+            Handbrake = controls.Get(Names.Handbrake) is { VariantType: Variant.Type.Float or Variant.Type.Int } hb ? Math.Clamp((double)hb, 0, 1) : 0,
             GearUp = shift > 0,
             GearDown = shift < 0,
         };
@@ -410,14 +600,17 @@ public partial class SimVehicleAdapter : Node
     /// <summary>Ticks with an obstacle contact, and the largest closing speed seen [m/s] (HUD/self-test).</summary>
     public int ObstacleContactTicks { get; private set; }
     public double ObstacleMaxImpactMs { get; private set; }
+    private string _bodyDb = "config/vehicle/mx5_cup_2026.json";
+    /// <summary>The database of the car in use: its length and width are the shape that hits things.</summary>
+    public void UseBody(string database) { _bodyDb = database; _bodyHl = double.NaN; }
     private double _bodyHl = double.NaN, _bodyHw, _obsE, _obsMu;
     private readonly System.Collections.Generic.List<int> _near = [];
 
     /// <summary>Contact parameters and the body rectangle (parameter DB length_max/width_max_outer_rim, RR-001).</summary>
-    public static (double hl, double hw, double e, double mu, double trunkR, double hedgeHw) ObstacleParams()
+    public static (double hl, double hw, double e, double mu, double trunkR, double hedgeHw) ObstacleParams(string database = "config/vehicle/mx5_cup_2026.json")
     {
-        string root = ProjectSettings.GlobalizePath("res://");
-        using var db = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "config/vehicle/mx5_cup_2026.json")));
+        string root = DataPaths.Root;
+        using var db = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, database)));
         var dm = db.RootElement.GetProperty("parameters").GetProperty("dimensions_mass");
         using var oc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(root, "config/world/obstacle_contact.json")));
         double V(System.Text.Json.JsonElement e, string k) => e.GetProperty(k).GetProperty("value").GetDouble();
@@ -437,7 +630,7 @@ public partial class SimVehicleAdapter : Node
         var v = Vehicle;
         if (double.IsNaN(_bodyHl))
         {
-            try { (_bodyHl, _bodyHw, _obsE, _obsMu, _, _) = ObstacleParams(); }
+            try { (_bodyHl, _bodyHw, _obsE, _obsMu, _, _) = ObstacleParams(_bodyDb); }
             catch (Exception e) { GD.PushError("obstacle contact disabled: " + e.Message); Obstacles = null; return; }
         }
         var st = v.State;
@@ -452,7 +645,7 @@ public partial class SimVehicleAdapter : Node
         double cx = gx + off * hx, cy = gy + off * hy;
         Obstacles!.Query(cx, cy, _bodyHl + 25.0, _near);
         if (_near.Count == 0) return;
-        double m = sp.MassKg, izz = sp.InertiaB.M22;
+        double m = v.MassKg, izz = sp.InertiaB.M22;
         bool hit = false;
         foreach (int id in _near)
         {
@@ -494,8 +687,32 @@ public partial class SimVehicleAdapter : Node
     /// <summary>Tick-mean steering torque of the last tick (ISO, + = CCW) [N m]: what the FFB receives.</summary>
     public double SteeringTorqueNm => Vehicle.SteeringWheelTorqueTickMeanNm;
 
+    /// <summary>Ground point between the axles and orientation, Godot frame: what <see cref="FillState"/> gives as position and orientation.</summary>
+    public (Vector3 P, Quaternion Q) Pose()
+    {
+        var s = Vehicle.State; var sp = Vehicle.Spec;
+        var r = s.OrientationEB.ToMatrix();
+        return (IsoToGodot(s.PositionE + r * new Vec3((sp.CgToFrontAxleM - sp.CgToRearAxleM) / 2, 0, -sp.CgHeightM)), IsoToGodot(r).GetRotationQuaternion());
+    }
+
+    /// <summary>Half the car's length and width in plan (parameter DB), for contact.</summary>
+    public (double Length, double Width) BodyHalfSize()
+    {
+        var o = ObstacleParams(_bodyDb);
+        return (o.hl, o.hw);
+    }
+
     /// <summary>Writes the display snapshot into a GDScript VehicleState (Godot frame, floats). Lap fields are left alone.</summary>
+    /// <remarks>Lets go of the script object at the end (not the object itself, which the script still owns). Left to the garbage
+    /// collector, thousands pile up, because driving makes no garbage (ADR-066), and the game can crash when it closes.</remarks>
     public void FillState(GodotObject state)
+    {
+        using var _ = state;
+        Fill(state);
+    }
+
+    /// <summary>As <see cref="FillState"/>, for a caller that still needs the object and lets go of it itself.</summary>
+    internal void Fill(GodotObject state)
     {
         var v = Vehicle;
         var s = v.State;
@@ -503,24 +720,24 @@ public partial class SimVehicleAdapter : Node
         double a = v.Spec.CgToFrontAxleM, b = v.Spec.CgToRearAxleM;
         // Body reference point = ground point midway between the axles at the design pose (vehicle_state.gd).
         var p = s.PositionE + r * new Vec3((a - b) / 2, 0, -v.Spec.CgHeightM);
-        var travel = new double[4];
         for (int i = 0; i < 4; i++)
         {
             // WheelAngle is wrapped in the sim; accumulate the increment so the display angle stays unwrapped.
             double d = Math.IEEERemainder(s.WheelAngle[i] - _spinAngle[i] % (2 * Math.PI), 2 * Math.PI);
             _spinAngle[i] += d;
-            travel[i] = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - v.Spec.Corners[i].DesignCompressionM;
+            _travel[i] = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - v.Spec.Corners[i].DesignCompressionM;
         }
-        state.Set("position", IsoToGodot(p));
-        state.Set("orientation", IsoToGodot(r).GetRotationQuaternion());
-        state.Set("velocity", IsoToGodot(s.VelocityE));
-        state.Set("speed", (float)s.VelocityE.Length);
-        state.Set("engine_rpm", (float)(s.EngineSpeed * Units.RadSToRpm));
-        state.Set("gear", s.Gear);
-        state.Set("wheel_spin_angle", (double[])_spinAngle.Clone());
-        state.Set("suspension_travel", travel);
-        state.Set("steering_angle", (float)v.Diag.SteerAngle[0]);
-        state.Set("sim_time", (float)v.SimTimeS);
+        // Godot copies both arrays into the state, so they can be used again.
+        state.Set(Names.Position, IsoToGodot(p));
+        state.Set(Names.Orientation, IsoToGodot(r).GetRotationQuaternion());
+        state.Set(Names.Velocity, IsoToGodot(s.VelocityE));
+        state.Set(Names.Speed, (float)s.VelocityE.Length);
+        state.Set(Names.EngineRpm, (float)(s.EngineSpeed * Units.RadSToRpm));
+        state.Set(Names.Gear, s.Gear);
+        state.Set(Names.WheelSpinAngle, _spinAngle);
+        state.Set(Names.SuspensionTravel, _travel);
+        state.Set(Names.SteeringAngle, (float)v.Diag.SteerAngle[0]);
+        state.Set(Names.SimTime, (float)v.SimTimeS);
     }
 
     // ------------------------------------------------------- T-AX checks --

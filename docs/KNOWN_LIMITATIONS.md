@@ -256,10 +256,8 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 
 **Status updates 2026-12-18 (ADR-032 applied, schema 1.2.0):** KL-024 **CLOSED**: the stage-1 model reads no TEST-VALUE (the HUD and telemetry list none); the idle controller band and clamp are sim settings. KL-023: rolling resistance is now on (f_r 0.012). KL-022 (still failing, now worse): (a) the wheels roll back 5.7 mm after the 50 % stop (was 3.5 mm; bound 1 mm). The car rests 14.7 mm behind the stop point (was 11 mm). The softer front (MR 0.67) gives more dive to spring back; the slightly higher rear holding torque (335 vs 300 N·m at 50 % pedal) does not offset it. (b) full lock unchanged: yaw −11.6 %. KL-020: T-NUM-11 ζ +9.55 % at 1/1920 s (was +10.4 %; wheel inertia 0.96). KL-030: the trail is now 0.044 m ESTIMATED and the scrub 0.015 m. Rim torque is about 5× larger (peak −18.8 N·m in the T-STR-7 ramp, was −3.85), and it falls only 0.7 % between its peak and the front-force peak (was 8 %). The T-STR-7 car test now **fails** its "already falling" criterion, as steering_geometry.md §5.2 predicted. With the FFB defaults (strength 0.25, full scale 5 N·m), the output reaches the 0.3 cap from about 6 N·m of rim torque, i.e. a_y ≈ 2.5 m/s². Moderate cornering therefore clips.
 
-### KL-044 Vale trees and hedges have no collision: OPEN
-- **What:** the 1226 trees and 991 hedge segments are visual only (MultiMesh), placed on grass only.
-- **Impact:** the car drives through them, as through buildings (KL-039).
-- **Plan:** with the collision pass of KL-039.
+### KL-044 Vale collisions are a simple outline check: OPEN
+- **Now:** buildings, tree trunks, hedges, rally arch legs and board posts stop the car. Bushes, stage tape and rocks do not.
 - **Update 2026-12-21 (map pass):** interim Godot-side contact: `ObstacleField` (garage, 1 shed box each, tree trunks as circles r = 0.3 m × scale, hedges as 6.3 × 1.3 m boxes; spatial hash) and `SimVehicleAdapter.ResolveObstacles()` after every tick: the car's plan rectangle (length_max × width_max_outer_rim, RR-001, centred mid-wheelbase ASSUMED) is pushed out and a planar impulse (mass, Izz, restitution 0.15 and friction 0.4 ASSUMED, `config/world/obstacle_contact.json`) removes the closing velocity. Self-test: 8.3 m/s into a wall and a tree, stops within 0.06 m of the face. Limits: 2-D (no height: a car cannot clip a roof edge or ride a hedge), no damage, no contact forces through the tyres/suspension, push-out happens after the tick (up to one tick of penetration). Proper fix needs the sim interface proposed in the map-pass report. Trees exist only when the scenery setting is on.
 
 ### KL-045 Time-trial ghost and delta use the best lap's 5 m trace: OPEN
@@ -309,7 +307,7 @@ MODIFICATION_ARCHITECTURE §13 asks for a 10 s drive "on the ice surface". `conf
 The road base's tyre μ is a dev placeholder equal to the Cup slick (RR-059, ADR-033 item 4). So on the road base, "R-compound / 200TW grip more than the OE tyre" (engineering expectation) is not true in the sim and T-MOD-CAT-2 does not check it (components record it under `direction_pending`). Closes with the road-tyre vehicle-level fit.
 
 ### KL-053 Rear-only tyre change: no balance direction check: OPEN
-A tyre component scales peak μ and peak slip only (stiffness not scaled, no data). On the rear axle alone it barely changes the linear-range balance, and the stock car is front-limited, so neither peak a_y nor step-steer yaw rate moved in T-MOD-TYRE-1 (0.882 → 0.884 g; 0.2035 → 0.2034 rad/s). The per-axle mechanics are verified exactly (targets, other axle unchanged); a near-limit balance metric is a director decision.
+The older tyres scale peak μ and peak slip only. The four added on 2026-12-27 also scale stiffness and fall-off, with ASSUMED figures. On the rear axle alone it barely changes the linear-range balance, and the stock car is front-limited, so neither peak a_y nor step-steer yaw rate moved in T-MOD-TYRE-1 (0.882 → 0.884 g; 0.2035 → 0.2034 rad/s). The per-axle mechanics are verified exactly (targets, other axle unchanged); a near-limit balance metric is a director decision.
 
 ### KL-054 Longitudinal carcass damping ratio is ASSUMED: OPEN (ADR-036.1)
 `tyre.carcass_damping_ratio_long` = 0.5 reuses the old low-speed ratio; no source has been read (RR-027 candidate, not read). It sets the wheel+tread mode damping (ζ 0.54–0.78 from 0 to 20 m/s) and above ≈ 10 m/s it adds a lead (τ_d = 2ζ_c/ω_n ≈ 7.8 ms) to longitudinal force build-up, so it affects transients and FFB, not steady-state forces (R-047-3: identical within 4e-12). The body sees the damper at the solved tread rate (Vehicle.cs step 6a) to avoid a first-order splitting bias. The lateral low-speed damping still fades over 0–3 m/s (unchanged; lateral F-1 to be decided separately).
@@ -358,3 +356,77 @@ Only front rebound has a published click spread. Front compression and both rear
 
 ### KL-062 Turbo kit has no lag, heat or mass
 Only two points of its torque curve are published. Throttle response is better than a real turbo car's, and the kit's weight is missing from the front axle.
+
+### KL-063 ABS on loose ground: fixed, calibrated to one figure
+Fixed by ADR-051. From 60 km/h on gravel: 22.6 m with ABS, 17.8 m locked (27 % longer, as in RR-142). The figure was read in a citing text, not the report itself. ABS is still an ideal regulator with no pulsing. It no longer locks a wheel on dirt, mud or grass.
+
+### KL-064 Older semi-slick tyres grip gravel too well
+Only the four newer tyres have their own loose-ground grip. `r_compound` and `tw200` still beat the road tyre on gravel. Correcting them changes saved builds that use them, so it needs the owner's go-ahead.
+
+### KL-065 New tyre compounds are mostly estimates
+Differences in stiffness, fall-off and loose-ground grip are ASSUMED, and the drift tyre entirely so. There is no wear, temperature, pressure or wet grip.
+
+### KL-066 Rally stage: simple ground, boards you can drive through
+The trails have one dirt surface: no ruts, loose stones or change in grip during a run, and no dust. Arches, boards and tape have no collision. The steepest climbs are about 28 %: a car stopped there needs full throttle to pull away.
+
+### KL-067 Rally car: estimates and missing effects
+Spring rates come from a search excerpt and damping is ASSUMED. The simulator has no floor contact, wheel droop limit, stone damage or dust, so the sump guard only adds weight. Whether the Cup front brakes fit inside a 15-inch wheel is not known. The scripted driver takes the stage gently (at most 17 m/s), so its times do not rank the cars.
+
+### KL-068 Test pad on the mini track drives like grass: FIXED 2026-12-27 (ADR-054)
+It was drawn as tarmac, but the physics had grass there. The pad now counts as tarmac (`PadArea`). Braking or skid-pad figures taken on it before that date are wrong.
+
+### KL-069 Sound: nobody has judged it against the real car
+Tone and balance were set by measurement and judgement, without listening. No menu sounds, no echo from buildings. The ghost is silent, and rivals have an engine sound only (no tyres). Every hit sounds alike, whatever was struck.
+
+### KL-070 Tyre condition and weather are approximations
+Heat capacities, working ranges, wet factors per tyre and pressure effects are ASSUMED; only the wet asphalt ratio has a source (RR-140). One temperature across the tread, no wear, no blistering. Off the British circuits there is one wetness for the whole map, without puddles (KL-079). Spray is only drawn. Rain does not touch the windscreen.
+
+### KL-071 British circuits are not surveys: OPEN
+Road width is one assumed value per circuit; no banking or camber; heights are smoothed from tiles made from about 2 to 30 m data, so short crests and dips (the Mountain at Cadwell, Deer Leap at Oulton) are softer than the real ones. Croft measures 3.7 % and Anglesey 2.6 % shorter than published, the other eleven are within 1.2 %. Woods, buildings, stands, hedges, gravel traps, tarmac run-off and bridges stand where OpenStreetMap has them (ADR-057); what it lacks is missing here (Snetterton, Thruxton, Croft, Cadwell and Castle Combe have no gravel traps in it). Building looks, most heights, kerbs, barriers, tyre walls, catch fences, boards and marshal posts are made up. Kerbs are flat and drive like tarmac. Pit lanes are drawn but shut off by the barrier. Saved times belong to this version of the road (ADR-059). Beyond the barriers the drawn land and the physics ground differ.
+
+### KL-072 Caterham Seven is mostly estimated where it handles: OPEN
+Size, tyres, gears, power, steering and brakes are published. Tyre grip, dampers, suspension geometry, centre of gravity height, inertia and brake balance are ASSUMED or ESTIMATED; no measured data was found. The de Dion rear axle uses the same independent-corner model as the MX-5, so the wheels' shared camber and mass are not represented. Drag is derived from the claimed top speed. Lift at speed is not modelled (no figure found).
+
+### KL-073 Caterham parts: what is guessed: OPEN
+Only peak engine figures, ratios, sizes and prices are published (ADR-058). Tyre grip steps, the effect of width, damper steps, brake forces, differential locking, flywheel weight and wheel inertia are assumed. The 620's added weight is the whole car's. The 13-inch ZZS and R888R keep the 15-inch pressure settings. Track exhausts only make the sound louder and add pops. Lowered floors move the driver's weight, not the camera. The rear wing, aero arms, carbon panels, cages and seats are looks only.
+
+### KL-074 Fuel and pit lanes: what is guessed: OPEN
+Burn rate, refuelling speed and the Cup car's tank size are assumed (ADR-061); no measured consumption was found. Fuel sits at the centre of gravity, so a full tank changes the weight but not the balance. There is no fuel surge. Pit lane widths, box places and the speed limit are not the real ones. There are no pit crew, tyre change or speeding penalties. A strip of grass can show between the pit lane and the garages.
+
+### KL-075 Racing: what is simple or missing: OPEN
+Rivals (ADR-062) burn no fuel and have tyres that are always at their best temperature. No flags or damage. Slipstream and track limits are built (ADR-068): the front car gains nothing from a car behind, and there is no loss of grip in dirty air. The cars still touch: about one to four touches per car in a two-lap race with twelve cars, most of them light, the hardest seen 13 m/s (Castle Combe). At Cadwell Park the "expert" level runs up to 4.5 m wide at two blind downhill corners. Their engine sound is two loops, pulling and coasting. How good the levels feel to a person is not known.
+
+### KL-076 Drift mode, changing weather and tyre wear are partly game rules (ADR-064, ADR-065)
+- The drift score is this game's own; no judged competition works like it, and nobody has compared the car's drift with a real one.
+- One wetness for the map and one for the racing line of a circuit: puddles on circuits only (KL-079). The road does not cool or warm with the weather.
+- Tyre wear has three parts across the tread (KL-079) but none round it: no flat spots, no graining. The size of every effect is ASSUMED.
+- Rivals change tyres (ADR-067) but burn no fuel.
+
+### KL-077 Racing in the rain: what is assumed (ADR-067): OPEN
+- The Cup rain tyre is real, but no figure for its grip, temperature range or life was found; all are ASSUMED. From 32 % wet it beats the slick in this model. For the MX-5 road car and the Seven no rain tyre was found.
+- The racing line dries with time, the same whether one car laps or twenty.
+- Rivals judge the road as it is now. They do not wait for each other's stops, and in a short race on a drying road they rightly stay out: at Knockhill slicks gain about 2 s a lap and a stop costs about 30 s.
+- A rain tyre looks the same as a slick on the car.
+
+### KL-078 The computer's lap (ADR-069): OPEN
+Its line on the road does not change, only its speeds, so a person can be faster with another line. Tyres are at their best temperature, new, and no fuel is carried beyond the car's own weight. Not for the Vale circuit, rally stages or changing weather. No real lap time was compared with it.
+
+### KL-079 Puddles, uneven wear and rivals' fuel (ADR-070): OPEN
+- Puddles are not where real ones are: the crossfall of the circuits is not in the data. None on the Vale circuit, rally stages or in the pit lane. They follow the road's wetness and do not run or splash away.
+- A floating tyre feels no push from the water on the car's body, only on the wheel, so deep water slows the car too little.
+- Wear across the tread uses the set camber; body roll and camber change with steering are left out. Temperature is still one value across the tread, and camber does not change grip.
+- Rivals do not save fuel, and plan their laps without its weight. The computer's fastest lap carries no fuel use.
+
+### KL-080 Flags and penalties (ADR-071): OPEN
+- Flags inform only: overtaking under yellow or ignoring blue is not punished, and computer drivers do not slow down for yellow.
+- No black flag (disqualification), and no orange-disc flag because there is no damage.
+- Blame is worked out from speeds at the moment of contact, not from who was entitled to the corner.
+- Hitting a wall is not judged. Penalties are added to the race time; there are no drive-throughs.
+
+### KL-090 Xbox controller (ADR-073): OPEN
+- Checked with sent button events and the physics, not with a real controller in the hand: the feel of the steering and the vibration strengths need the owner's opinion.
+- The British circuits have no kerbs in their road data, so kerbs vibrate on Vale only.
+- The triggers have no vibration of their own (Xbox impulse triggers): Godot has no call for them.
+
+### KL-085 Vale's ponds do not act on the car (ADR-075): OPEN
+A car that leaves the road into a pond drives on the bottom as if on grass: no drag, no splash, no loss of grip. The ponds are under 0.8 m deep. Where they stand follows the hollows in the height data, not a survey.

@@ -1,5 +1,7 @@
 # Old C++ physics folder: deletion proposal (P2 §11.4)
 
+> **Done on 2026-12-28** (ADR-066). The files remain in the Git history.
+
 > testing-engineer with software-architect, 2026-12-20. **Nothing has been deleted, moved or edited.** Deletion waits for the owner's explicit approval (P2 §11.4, ADR-030 item 5).
 
 ## 1. What and where

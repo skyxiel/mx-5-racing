@@ -1,0 +1,74 @@
+{
+  "schema": "mx5-component/2",
+  "id": "weight_reduction.seven_gel_battery",
+  "name": "Small gel battery",
+  "description": "An Odyssey PC680 in place of the standard battery.",
+  "category": "weight_reduction",
+  "slot": "weight_reduction",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [
+    {
+      "name": "battery, net of standard",
+      "mass": -6,
+      "mass_unit": "kg",
+      "mass_class": "sprung",
+      "corner": null,
+      "position": null,
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "UNKNOWN",
+      "range": [
+        -7,
+        -4
+      ],
+      "ref": "RR-258",
+      "confidence": "low",
+      "notes": "\"Half the weight of the original factory fit battery\" (owner) and \"Odyssey 680MJ 6kg\" (forum), both search excerpts."
+    }
+  ],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Saves about 6 kg.",
+    "affects": [
+      "MassKg",
+      "Corners",
+      "CgToFrontAxleM",
+      "CgToRearAxleM",
+      "InertiaB"
+    ],
+    "direction": {
+      "*": {
+        "mass": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "One owner says it is half the weight of the original; others give 6 kg for it. Position not known.",
+  "metadata": {}
+}

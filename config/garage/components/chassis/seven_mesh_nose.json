@@ -1,0 +1,42 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.seven_mesh_nose",
+  "name": "420 Cup nosecone",
+  "description": "Painted nose with a mesh grille.",
+  "category": "chassis",
+  "slot": "nosecone",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "The look of the 420 Cup.",
+    "affects": []
+  },
+  "caveat": "Looks only. Shape judged by eye.",
+  "metadata": {}
+}

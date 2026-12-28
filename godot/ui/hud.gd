@@ -27,6 +27,7 @@ var speed_label: Label
 var gear_label: Label
 var rpm_bar: ProgressBar
 var rpm_label: Label
+var fuel_label: Label
 var lap_label: Label
 var sector_label: Label
 var last_lap_label: Label
@@ -39,6 +40,10 @@ var camera_label: Label
 var status_label: Label
 var input_box: VBoxContainer
 var steer_slider: HSlider
+var handbrake_label: Label
+var handbrake_fitted := true         ## false: this build has no handbrake torque, so the lever does nothing
+var _hb_on := Ui.box(Color(0.75, 0.12, 0.10, 0.95), 3, 4)
+var _hb_none := Ui.box(Color(0.25, 0.27, 0.30, 0.95), 3, 4)
 var input_bars: Dictionary = {}   ## &"throttle" / &"brake" / &"clutch" -> ProgressBar
 var ffb_graph: FfbGraph
 var message_label: Label
@@ -51,8 +56,15 @@ var _timing: PanelContainer
 var _in_panel: PanelContainer
 var _lap_panel: PanelContainer
 var _lap_box: VBoxContainer
+var _lap_note: Label                  ## small line at the top: this lap does not count
+var _top: Control = null              ## see add_top_widget
+var _note_time := 0.0
 var _message_time := 0.0
 var _hint_time := 0.0
+const MESSAGE_SIZE := 38
+var tyre_panel: TyrePanel
+var run_word := ""                    ## shown for "Lap 1" on a rally stage
+var _root: Control
 var _lap_time_left := 0.0
 var _debug := false
 var _flash := 0.0
@@ -64,10 +76,11 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = Ui.theme()
 	add_child(root)
+	_root = root
 
 	# Bottom centre: instrument cluster.
 	_cluster = PanelContainer.new()
-	_cluster.add_theme_stylebox_override("panel", Ui.box(Color(0.04, 0.05, 0.06, 0.72), 10, 18))
+	_cluster.add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.72), 10, 18))
 	root.add_child(_cluster)
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 4)
@@ -79,7 +92,7 @@ func _ready() -> void:
 	for k in LIGHTS:
 		var r := ColorRect.new()
 		r.custom_minimum_size = Vector2(30, 13)
-		r.color = Color(1, 1, 1, 0.08)
+		r.color = Ui.LIGHT_OFF
 		lights.add_child(r)
 		_lights.append(r)
 	var top := HBoxContainer.new()
@@ -102,13 +115,15 @@ func _ready() -> void:
 	rpm_label = _label(cv, 18)
 	rpm_label.add_theme_color_override("font_color", Ui.DIM)
 	rpm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fuel_label = _label(cv, 18)
+	fuel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cluster.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_cluster.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_cluster.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 18)
 
 	# Top left: timing.
 	_timing = PanelContainer.new()
-	_timing.add_theme_stylebox_override("panel", Ui.box(Color(0.04, 0.05, 0.06, 0.66), 8, 14))
+	_timing.add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.66), 8, 14))
 	root.add_child(_timing)
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override("separation", 2)
@@ -125,7 +140,7 @@ func _ready() -> void:
 		var c := _label(sr, 20)
 		c.custom_minimum_size = Vector2(116, 0)
 		c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		c.add_theme_stylebox_override("normal", Ui.box(Color(1, 1, 1, 0.06), 3, 4))
+		c.add_theme_stylebox_override("normal", Ui.box(Color(Ui.TEXT, 0.06), 3, 4))
 		sector_cells.append(c)
 	sector_label = _label(tv, 20)
 	sector_label.add_theme_color_override("font_color", Ui.DIM)
@@ -147,7 +162,7 @@ func _ready() -> void:
 
 	# Bottom right: driver inputs as the car receives them (hidden until used).
 	_in_panel = PanelContainer.new()
-	_in_panel.add_theme_stylebox_override("panel", Ui.box(Color(0.04, 0.05, 0.06, 0.6), 8, 12))
+	_in_panel.add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.6), 8, 12))
 	root.add_child(_in_panel)
 	input_box = VBoxContainer.new()
 	input_box.add_theme_constant_override("separation", 3)
@@ -161,7 +176,7 @@ func _ready() -> void:
 	steer_slider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	steer_slider.custom_minimum_size = Vector2(250, 18)
 	input_box.add_child(steer_slider)
-	var cols := {&"throttle": Ui.GOOD, &"brake": Ui.BAD, &"clutch": Color(0.4, 0.6, 1.0)}
+	var cols := {&"throttle": Ui.GOOD, &"brake": Ui.BAD, &"clutch": Ui.CLUTCH}
 	for ch: StringName in [&"throttle", &"brake", &"clutch"]:
 		var bar := ProgressBar.new()
 		bar.max_value = 1.0
@@ -170,15 +185,32 @@ func _ready() -> void:
 		bar.add_theme_stylebox_override("fill", Ui.box(cols[ch], 2, 0))
 		input_box.add_child(bar)
 		input_bars[ch] = bar
+	handbrake_label = Label.new()
+	handbrake_label.text = "HANDBRAKE"
+	handbrake_label.add_theme_font_size_override("font_size", 17)
+	handbrake_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	handbrake_label.add_theme_color_override("font_color", Color.WHITE)
+	handbrake_label.visible = false
+	input_box.add_child(handbrake_label)
+	input_box.move_child(handbrake_label, 0)
 	_in_panel.visible = false
 	_in_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_in_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_in_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 
+	# Right, above the inputs: the tyres.
+	tyre_panel = TyrePanel.new()
+	root.add_child(tyre_panel)
+	tyre_panel.visible = false
+	tyre_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	tyre_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	tyre_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+	tyre_panel.position.y -= 132
+
 	# Bottom left: controls hint.
 	hint_label = _label(root, 19)
 	hint_label.add_theme_color_override("font_color", Ui.TEXT)
-	hint_label.add_theme_stylebox_override("normal", Ui.box(Color(0.05, 0.06, 0.08, 0.72), 8, 14))
+	hint_label.add_theme_stylebox_override("normal", Ui.box(Color(Ui.HUD_BG, 0.72), 8, 14))
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint_label.custom_minimum_size.x = 640  # stays left of the centre cluster
 	hint_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -190,12 +222,12 @@ func _ready() -> void:
 	root.add_child(debug_box)
 	_warn = _label(debug_box, 20)
 	_warn.text = banner_text
-	_warn.add_theme_color_override("font_color", Color(1.0, 0.75, 0.2))
+	_warn.add_theme_color_override("font_color", Ui.WARN)
 	camera_label = _label(debug_box, 18)
 	status_label = _label(debug_box, 18)
 	for l: Label in [_warn, camera_label, status_label]:
 		l.add_theme_constant_override("outline_size", 4)
-		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+		l.add_theme_color_override("font_outline_color", Ui.OUTLINE)
 	debug_box.position = Vector2(20, 330)
 
 	ffb_graph = FfbGraph.new()
@@ -207,20 +239,28 @@ func _ready() -> void:
 
 	# Centre: short messages.
 	message_label = Label.new()
-	message_label.add_theme_font_size_override("font_size", 38)
+	message_label.add_theme_font_size_override("font_size", MESSAGE_SIZE)
+	message_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	message_label.add_theme_constant_override("outline_size", 6)
-	message_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	message_label.add_theme_color_override("font_outline_color", Ui.OUTLINE)
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(message_label)
 	message_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 80)
 
 	# Centre: end-of-lap panel.
 	_lap_panel = PanelContainer.new()
-	_lap_panel.add_theme_stylebox_override("panel", Ui.box(Color(0.04, 0.05, 0.06, 0.86), 10, 22, Ui.ACCENT.darkened(0.3)))
+	_lap_panel.add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.86), 10, 22, Ui.ACCENT.darkened(0.3)))
 	root.add_child(_lap_panel)
 	_lap_box = VBoxContainer.new()
 	_lap_panel.add_child(_lap_box)
 	_lap_panel.visible = false
+
+	# Top centre: an invalid lap, in one small line.
+	_lap_note = _label(root, 18)
+	_lap_note.add_theme_color_override("font_color", Ui.BAD)
+	_lap_note.add_theme_stylebox_override("normal", Ui.box(Color(Ui.HUD_BG, 0.72), 6, 8))
+	_lap_note.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_lap_note.visible = false
 	_apply_visibility()
 
 
@@ -277,6 +317,8 @@ func apply_state(s: VehicleState) -> void:
 	rpm_label.text = "%d rpm" % roundi(s.engine_rpm)
 	_shift_lights(s.engine_rpm)
 	var lap_name := "Out lap" if s.lap_number <= 0 else "Lap %d" % s.lap_number
+	if run_word != "":
+		lap_name = run_word
 	lap_label.text = "%s   %s" % [lap_name, format_time(s.lap_time)]
 	sector_label.text = "S%d     %s" % [s.sector_index + 1, format_time(s.sector_time)]
 	last_lap_label.text = "Last  " + (format_time(s.last_lap_time) if s.last_lap_time >= 0.0 else "--:--.---")
@@ -294,8 +336,8 @@ func _shift_lights(rpm: float) -> void:
 		var on := k < n
 		var col := Ui.GOOD if k < 4 else (Ui.WARN if k < 7 else Ui.BAD)
 		if flash:
-			col = Color(0.4, 0.6, 1.0)
-		_lights[k].color = col if on or flash else Color(1, 1, 1, 0.08)
+			col = Ui.SHIFT_FLASH
+		_lights[k].color = col if on or flash else Ui.LIGHT_OFF
 
 
 func set_camera_name(camera_name: String) -> void:
@@ -311,9 +353,26 @@ func apply_controls(c: VehicleControls) -> void:
 	input_bars[&"throttle"].value = c.throttle
 	input_bars[&"brake"].value = c.brake
 	input_bars[&"clutch"].value = c.clutch
+	handbrake_label.visible = c.handbrake > 0.02
+	if handbrake_label.visible:
+		handbrake_label.text = "HANDBRAKE %d%%" % roundi(c.handbrake * 100.0) if handbrake_fitted else "NO HANDBRAKE ON THIS CAR"
+		handbrake_label.add_theme_stylebox_override("normal", _hb_on if handbrake_fitted else _hb_none)
 
 
 ## Free text in the debug overlay (controller, surface, lap validity...).
+## Empty when the tyre model is off: nothing to show then.
+func apply_tyres(rows: Array) -> void:
+	tyre_panel.visible = _hud("tyres") and not rows.is_empty()
+	if tyre_panel.visible:
+		tyre_panel.show_tyres(rows)
+
+
+## Empty: nothing to show.
+func set_fuel(text: String) -> void:
+	fuel_label.visible = _hud("fuel") and text != ""
+	fuel_label.text = text
+
+
 func set_status(text: String) -> void:
 	if status_label and _debug:
 		status_label.text = text
@@ -326,16 +385,31 @@ func set_timing(delta: float, sectors: Array, best: float, state_text: String) -
 		delta_label.text = ""
 	else:
 		delta_label.text = "%+.2f" % delta
-		delta_label.add_theme_color_override("font_color", Ui.GOOD if delta < 0.0 else Ui.BAD)
+		_tint(delta_label, Ui.GOOD if delta < 0.0 else Ui.BAD)
 	for k in sector_cells.size():
 		var c := sector_cells[k]
 		c.visible = _hud("tt") and not sectors.is_empty()
 		if k < sectors.size():
 			var sec: Array = sectors[k]
 			c.text = "S%d %s" % [k + 1, "--" if float(sec[0]) <= 0.0 else "%.2f" % float(sec[0])]
-			c.add_theme_color_override("font_color", sec[1])
+			_tint(c, sec[1])
 	best_label.text = ("Best  " + format_time(best)) if best > 0.0 else ""
 	tt_label.text = state_text
+
+
+## Text colour, set only when it changes: setting it lays the label out again, which is dear once per frame.
+static func _tint(l: Label, col: Color) -> void:
+	if l.get_theme_color(&"font_color") != col:
+		l.add_theme_color_override(&"font_color", col)
+
+
+## A widget centred at the top, under the short messages' line.
+func add_top_widget(w: Control) -> void:
+	_root.add_child(w)
+	_top = w
+	w.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	w.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 18)
+	message_label.offset_top += 70
 
 
 func set_setup(text: String) -> void:
@@ -362,6 +436,17 @@ func show_lap_panel(lines: Array, seconds := 6.0) -> void:
 	_lap_time_left = seconds
 	_lap_panel.reset_size()
 	_lap_panel.set_anchors_and_offsets_preset.call_deferred(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+
+
+## One small line at the top of the screen, below the widget there if one is showing.
+func show_lap_note(text: String, seconds := 5.0) -> void:
+	_lap_note.text = text
+	_lap_note.visible = true
+	_note_time = seconds
+	_lap_note.reset_size()
+	_lap_note.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 12)
+	if _top != null and _top.visible:
+		_lap_note.position.y = _top.position.y + _top.size.y + 6.0
 
 
 static func gear_text(g: int) -> String:
@@ -401,7 +486,8 @@ func apply_ffb(samples: PackedFloat32Array, requested: PackedFloat32Array, cap: 
 
 
 ## Centre message; seconds <= 0 keeps it until replaced.
-func show_message(text: String, seconds: float) -> void:
+func show_message(text: String, seconds: float, size := MESSAGE_SIZE) -> void:
+	message_label.add_theme_font_size_override("font_size", size)
 	message_label.text = text
 	_message_time = seconds
 
@@ -415,6 +501,10 @@ func _process(delta: float) -> void:
 		_hint_time -= delta
 		if _hint_time < 1.0:
 			hint_label.modulate.a = maxf(_hint_time, 0.0)
+	if _note_time > 0.0:
+		_note_time -= delta
+		if _note_time <= 0.0:
+			_lap_note.visible = false
 	if _lap_time_left > 0.0:
 		_lap_time_left -= delta
 		if _lap_time_left <= 0.0:

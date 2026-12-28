@@ -461,4 +461,41 @@ public class HandlingTests(ITestOutputHelper output)
         output.WriteLine($"extreme: full lever at 45 m/s then steer 0.3: end speed {Speed(x):F2} m/s, max |omega| {maxW:F3} rad/s, finite {double.IsFinite(Speed(x))}");
         Assert.True(double.IsFinite(Speed(x)) && maxW < 10);
     }
+
+    /// <summary>The road car with the hydraulic handbrake fitted, as a player drives it: auto-clutch, in gear, at several speeds.</summary>
+    [Theory]
+    [InlineData(8, 2)]
+    [InlineData(15, 2)]
+    [InlineData(25, 3)]
+    [InlineData(35, 4)]
+    public void TBrk3d_RoadCar_HandbrakeAtSpeed(double speed, int gear)
+    {
+        var sel = G.DefaultSelection("road_nd2_club", GarageMode.Open);
+        var plain = G.Apply(G.ToBuild(sel)).Spec;
+        var road = G.Apply(G.ToBuild(sel).WithComponent("handbrake", "brakes.hydraulic_handbrake")).Spec;
+        Assert.Equal(0.0, plain.HandbrakeTorqueMaxNm);
+        Assert.Equal(1200, road.HandbrakeTorqueMaxNm);
+        Assert.Equal(plain.MassKg, road.MassKg);
+        (double Stop, double Yaw, double RearMin, double FrontMin, bool Stalled) Run(CarSpec spec, double lever, double steer)
+        {
+            var v = TestCar.Make(spec); v.AutoClutch = true; v.Reset(0, 0, 0, speed, gear);
+            double yaw = 0, rear = double.MaxValue, front = double.MaxValue;
+            for (int k = 0; k < 240; k++)
+            {
+                v.Tick(new DriverInputs { Handbrake = lever, SteerCmd = steer });
+                yaw = Math.Max(yaw, Math.Abs(v.State.AngularVelocityB.Z));
+                rear = Math.Min(rear, Math.Abs(v.State.WheelSpin[2])); front = Math.Min(front, Math.Abs(v.State.WheelSpin[0]));
+            }
+            return (speed - Speed(v), yaw, rear, front, v.State.Stalled);
+        }
+        var off = Run(road, 0, 0); var on = Run(road, 1, 0); var none = Run(plain, 1, 0);
+        var turn = Run(road, 0, 0.12); var turnOn = Run(road, 1, 0.12);
+        output.WriteLine($"{speed} m/s gear {gear}: speed lost in 1 s without {off.Stop:F2}, with lever {on.Stop:F2} m/s; slowest rear wheel {on.RearMin:F2} rad/s, front {on.FrontMin:F1}; yaw with steer 0.12: {turn.Yaw:F3} -> {turnOn.Yaw:F3} rad/s; stalled {on.Stalled}");
+        Assert.True(on.Stop > off.Stop + 1.0, "the lever slows the car");
+        Assert.True(on.RearMin < 0.5, "the rear wheels lock");
+        Assert.True(on.FrontMin > 0.5 * (speed - on.Stop) / 0.31, "the front wheels keep rolling");
+        Assert.True(turnOn.Yaw > turn.Yaw, "the lever makes the car rotate more");
+        Assert.False(on.Stalled, "the automatic clutch keeps the engine running");
+        Assert.Equal(off.Stop, none.Stop, 12);    // no part fitted: the lever does nothing
+    }
 }

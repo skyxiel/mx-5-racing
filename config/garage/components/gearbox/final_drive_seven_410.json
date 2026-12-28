@@ -1,0 +1,67 @@
+{
+  "schema": "mx5-component/2",
+  "id": "gearbox.final_drive_seven_410",
+  "name": "Final drive 4.10",
+  "description": "Shorter gears for tight circuits.",
+  "category": "gearbox",
+  "slot": "final_drive",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [
+    "gearbox.seven_sequential"
+  ],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "transmission.ring_and_pinion",
+      "op": "set",
+      "value": 4.1,
+      "range": [
+        4.1,
+        4.1
+      ],
+      "unit": "none",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-257",
+      "confidence": "low",
+      "notes": "Search excerpt. Supplier: 4.10 ring and pinion gears readily available."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Harder pull in every gear, a lower top speed.",
+    "affects": [
+      "Drivetrain.FinalDriveRatio"
+    ],
+    "direction": {
+      "*": {
+        "final_drive": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "Ratio from suppliers and owners, not from a Caterham list. Not for the sequential box, which has its own.",
+  "metadata": {}
+}

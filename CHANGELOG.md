@@ -2,9 +2,11 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
-## Unreleased
+## 0.2.0-alpha (2026-12-28): a launcher, races, British circuits and full controller support
 
 ### New
+- **A new launcher:** installs the game, keeps it and itself up to date, shows what is new and starts it, also with the A button of a controller
+- **A normal Windows download:** unzip it and run the program. Git, Godot and .NET are no longer needed to play
 - **Mods screen** in place of the old garage: parts, paint, setup, saved builds, and a comparison with the standard car
 - Live 3D car in the Mods screen. Highlighted parts show on the car before you fit them
 - Road car look: no cage, number or stripes, with two seats and a folded or hard roof
@@ -14,19 +16,72 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - Front lip, splitter, boot spoiler, rear wing, carbon bonnet and roll bar
 - 13 researched parts for the fourth-generation (ND) MX-5
 - Three ready-made builds: fast road, open-class race, drift starter
+- **Handbrake** on a key, button or separate lever. It needs the hydraulic handbrake part, now also for the road car
+- Eleven more visible parts: canards, side skirts, diffuser, ducktail, twin exhaust tip, tow hook, big brake kit, bucket seat, harness and two wheels
+- Four tyres with their own strengths: touring, drift, soft autocross and gravel rally
+- A workshop behind the car in the main menu and Mods screen
+- Control presets, tuning for every axis, and a question when a control is already used
+- **Speed test** in the graphics settings
+- **Rally stage:** 3.1 km against the clock on the dirt trails, with a countdown, corner notes, splits, saved runs and a ghost
+- **Rally car**, normal and turbo: long suspension, 15-inch gravel wheels, sump guard, light pod, mud flaps, roof and a rally paint design. One button on the Rally stage screen puts it in use
+- **Sound:** engine, gearbox, turbo, tyres, kerbs, hits and scrapes, stones, wind, rain and the stage countdown, with four volume sliders. Tyres are heard on the side and axle that slides, and exhausts pop
+- **Weather:** dry, damp road or rain. Wet times are kept apart from dry ones
+- **Tyre temperature and pressure:** each tyre has its own working range, shown while driving. Pressures are set in the garage
+- **13 British circuits** with their real layouts, hills, woods, buildings, stands, bridges and gravel traps from open map data. Gravel slows the car
+- **Races against up to 19 computer drivers** on all 13 circuits: standing start with lights, four levels, live order and gaps, and a result table. They drive the same cars with the same physics as you
+- **Four race series** with 5 to 7 rounds, the same rivals all season and a points table: two for Caterhams, one for MX-5 race cars, one for road cars
+- **Three more rally stages** (the first one backwards, a woodland sprint, tarmac over Beacon Hill) and two more rally cars (clubman, tarmac)
+- Faster physics: a little over half the time per step, and no memory waste while driving
+- **Changing weather:** showers that come and go, a road that gets wet and dries, and rivals who react to it
+- **Racing in the rain:** rain tyres, a racing line that dries first, and computer drivers who come in for the right tyres
+- **Puddles** on the British circuits in heavy rain: worn tyres and slicks float on them, rain tyres cope better
+- **Rivals use fuel** and stop for it when they need to
+- **Tyres wear unevenly** with camber, cornering and pressure; three bars per tyre show it, and the pit menu says what to change
+- **The computer's fastest lap in your own car,** as a ghost, a time to beat and a coloured braking line on the road
+- **Xbox controller:** every menu works with it alone, with tabs on LB / RB, an on-screen keyboard and button help. Pause is now the Menu button
+- **Better driving with a controller:** full stick gives the steering the tyres can use at that speed, and the controller vibrates with the tyres, bumps and hits
+- **More nature in Vale:** ponds with reeds and willows, wildflowers, bluebells, ferns, tall rocks and boulders, fallen logs, oaks and blossom trees
+- **Slipstream, track limits and penalties** in races, and spray from the other cars
+- **Race flags:** green, yellow, double yellow, white, blue, slippery road, black and white, red and chequered, on the screen and in the marshals' hands. A red flag stops the race and starts it again from the grid
+- **Penalties for causing a collision:** a warning, then 5 seconds, or 10 for a hard one. A big corner cut costs time at once
+- **Tyre wear,** with new tyres in the pits and a setting for how fast
+- **Drift mode** on Vale's round pad and all 13 circuits: points for angle, speed and long drifts, best runs saved, and a second drift car
+- **Pit lanes on all 13 circuits:** stop in a box to refuel or change parts and setup, with a speed limiter
+- **Fuel** burns as you drive and makes the car lighter. The rate is a setting, and can be off
+- **Race day at the circuits:** spectators, more stands, flags, boards, a full paddock, a start gantry with lights, and a numbered grid
+- **Timed laps on every British circuit:** each lap is saved with its splits, and your best one drives along as a ghost. Best times show on the circuit list and the Records screen
+- **Best times per car:** the race car, road car and Caterham each have their own best lap, splits and ghost on every timed course. Old times are sorted by themselves
+- **Caterham Seven 420R:** a second kind of car, with its own handling, sound, cockpit with working dials, open suspension that moves, tyres, springs, wheels, sequential gearbox, aero screen and roll cage. Choose it in the Mods screen
+- **53 parts for the Caterham**, mostly from Caterham's own options list: three more engines up to 310 hp, 13 and 14-inch wheels, wide rears, slicks, gearboxes, final drives, differentials, quick steering, brakes, race dampers with ten settings, exhausts, cages, a wing, carbon panels, seats and belts. New ready-made builds in 420 Cup and 620R style
+- **Day and night:** day, sunset, night or sunrise, standing still or passing, with working headlights (key L) and lit buildings
+- **Dust, spray, tyre smoke and tyre marks**
+- **Vale:** detailed buildings, about 45 % more trees, four kinds of bush, ruts and changing grip on the dirt trails
 - Research database of MX-5 modifications, with sources
 
 ### Improved
-- All menus redesigned to match
+- All menus redesigned: charcoal and red-orange, larger text, clear focus for pad and wheel
+- An invalid lap is one small line at the top of the screen
+- Saves keep a backup and recover from a damaged file
+- Any wheel you have set up is recognised, not only the TMX
+- Unplugging a wheel, pad or pedals while driving pauses the game
+- Restoring default controls asks first
 - Player guides in `docs/`
+- A clear message if the game is started without its data folder, for example from inside the zip
+- Automatic checks on GitHub for every change
 
 ### Fixed
+- The ghost and the live time gap never appeared in the time trial, because the best lap was thrown away as it was saved
+- ABS on loose ground: from 60 km/h on gravel the road car now stops in 23 m instead of 77 m
 - The turbo kit used figures for a smaller engine. It now uses the published 184 PS kit figures
 
 ### Known issues
-- The body parts add no downforce. The wing, bonnet and roll bar change only the car's weight
+- The body parts add no downforce and the big brake kit does not brake harder. The wing, bonnet and roll bar change only the car's weight
 - The drift build has not been shown to hold a drift
-- The handbrake has no key or button yet
+- The handbrake strength and most tyre differences are estimates
+- Controller steering and vibration, and the new sounds, were tuned by measurement and have not been tried by hand or ear yet (KL-090)
+- Flags inform only: ignoring a yellow or blue flag is not punished, and computer drivers do not slow for yellow (KL-080)
+- Vale's ponds do not slow the car (KL-085)
+- The download is not signed, so Windows may warn that the publisher is unknown
 - Two physics tests fail: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022)
 
 ## 0.1.0-alpha (2026-12-25): Visual Update, week 1

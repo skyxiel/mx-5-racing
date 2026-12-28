@@ -11,18 +11,23 @@ const CHUNK := 160.0
 const NEAR_RANGE := 170.0            ## detailed mesh up to here, simple mesh beyond
 const TREE_RANGE := 2600.0
 const HEDGE_RANGE := 650.0
-const SMALL_RANGE := 260.0           ## bushes' and rocks' own range
+const SMALL_RANGE := 260.0           ## rocks
 const TREE_STEP := 10                ## road samples (2 m) between roadside tree candidates
 const HEDGE_STEP := 3
 const WOOD_CELL := 9.5               ## woodland lattice [m], one candidate per cell
 const DENSITY := {"low": 0.35, "medium": 0.65, "high": 1.0}
 const GRASS := {"low": [0, 0.0], "medium": [110, 45.0], "high": [170, 70.0]}   ## [lattice side, half extent m]
 const KINDS := ["round", "conifer", "poplar", "birch"]
+const BUSHES := ["bush", "shrub", "gorse", "bramble"]     ## no trunk to hit: the car goes through them
+const BUSH_NEAR := 120.0
+const BUSH_RANGE := 700.0
 
 var tree_count := 0
+var bush_count := 0
 var hedge_count := 0
 var draw_items := 0
 var foliage := "high"
+var nature: NatureFeatures = null    ## ponds, flowers, boulders and single trees (Vale only)
 
 var _chunks := {}                    ## Vector2i -> {kind: Array[[Transform3D, Color]]}
 var _keep_out: Array[Vector3] = []   ## x, z, radius: buildings and the garage
@@ -45,14 +50,23 @@ func build(roads: ValeRoads, sim: Node, world: Dictionary, obstacles: RefCounted
 		_keep_out.append(Vector3(-float(garage.centre_xy[1]), -float(garage.centre_xy[0]), 70.0))
 	for b: Dictionary in world.get("buildings", []):
 		_keep_out.append(Vector3(-float(b.centre_xy[1]), -float(b.centre_xy[0]), 0.5 * Vector2(b.length_m, b.width_m).length() + 4.0))
+	if vale != null:
+		nature = NatureFeatures.new()
+		nature.name = "Nature"
+		add_child(nature)
+		nature.find_ponds(sim)            # first, so that nothing is planted in the water
 	_roadside(roads, sim, obstacles)
 	var wood := _wood_noise()
 	if vale != null:
 		_woodland(sim, vale, wood, obstacles)
+		_infill(sim, vale, wood, obstacles)
+	_road_bushes(roads, sim)
+	if vale != null:
+		nature.build(self, roads, sim, vale, wood, obstacles)
 		_hand_over_forest_map(vale, wood)
 		_grass_field(vale)
 	_commit()
-	print("SCENERY %d trees, %d hedge segments, %d multimeshes" % [tree_count, hedge_count, draw_items])
+	print("SCENERY %d trees, %d bushes, %d hedge segments, %d multimeshes" % [tree_count, bush_count, hedge_count, draw_items])
 
 
 ## Trees beside the roads and hedges along town and service roads.
@@ -128,14 +142,79 @@ func _woodland(sim: Node, vale: Node, wood: FastNoiseLite, obstacles: RefCounted
 			_plant(sim, p, kind, s, rng, obstacles)
 
 
+## Second planting (2026-12-27): fuller woods, small copses in the open fields, and undergrowth along the edges of both.
+func _infill(sim: Node, vale: Node, wood: FastNoiseLite, obstacles: RefCounted) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 20261227
+	var copse := FastNoiseLite.new()
+	copse.seed = 21
+	copse.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	copse.frequency = 0.011
+	copse.fractal_octaves = 2
+	var r: Vector4 = vale.GroundRect()
+	var dens: float = DENSITY.get(foliage, 1.0)
+	for i in int(r.z / WOOD_CELL):
+		for k in int(r.w / WOOD_CELL):
+			var p := Vector3(r.x + (i + rng.randf()) * WOOD_CELL, 0.0, r.y + (k + rng.randf()) * WOOD_CELL)
+			var inside := _wood(wood, p.x, p.z)
+			var small := smoothstep(0.40, 0.58, copse.get_noise_2d(p.x, p.z)) * (1.0 - inside)
+			var edge := 4.0 * inside * (1.0 - inside) + 0.7 * small
+			var roll := rng.randf()
+			var pick := rng.randf()
+			var s := rng.randf_range(0.7, 1.3)
+			var tree := (0.45 * inside + 0.75 * small) * dens
+			var bush := (0.32 * edge + 0.10 * inside + 0.022) * dens
+			if roll > tree + bush or _blocked(p):
+				continue
+			if roll <= tree:
+				if _grass(sim, p, 9.0):
+					_plant(sim, p, "round" if pick < 0.52 else ("birch" if pick < 0.72 else ("conifer" if pick < 0.94 else "poplar")), s, rng, obstacles)
+			elif _grass(sim, p, 4.5):
+				_clump(sim, p, rng, 1 + int(pick * 3.0))
+
+
+## A few bushes close together.
+func _clump(sim: Node, p: Vector3, rng: RandomNumberGenerator, n: int) -> void:
+	for k in n:
+		var q := p + Vector3(rng.randf_range(-2.2, 2.2), 0, rng.randf_range(-2.2, 2.2)) * (0.0 if k == 0 else 1.0)
+		if k == 0 or _grass(sim, q, 3.0):
+			_plant(sim, q, "bush", rng.randf_range(0.6, 1.25), rng, null)
+
+
+## Bushes along the verges, set back so they never reach the road.
+func _road_bushes(roads: ValeRoads, sim: Node) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4711
+	var dens: float = DENSITY.get(foliage, 1.0)
+	for id: String in roads.ids:
+		if String((roads.meta.get(id, {}) as Dictionary).get("group", "")) == "bowl":
+			continue
+		var a: PackedVector3Array = roads.pts[id]
+		var w: PackedFloat32Array = roads.widths[id]
+		for i in range(3, a.size() - 3, 7):
+			var t := a[i + 1] - a[i - 1]
+			t.y = 0.0
+			var left := Vector3(-t.z, 0.0, t.x).normalized()
+			for side: float in [-1.0, 1.0]:
+				var roll := rng.randf()
+				var p := a[i] + left * side * (w[i] * 0.5 + rng.randf_range(5.5, 15.0))
+				if roll < 0.30 * dens and _grass(sim, p, 4.0) and not _blocked(p):
+					_clump(sim, p, rng, 1 + rng.randi() % 3)
+
+
 func _plant(sim: Node, p: Vector3, kind: String, s: float, rng: RandomNumberGenerator, obstacles: RefCounted) -> void:
 	p.y = float(sim.FieldHeightAt(p)) - 0.12
 	var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.2), s)), p)
 	var col := Color.from_hsv(rng.randf_range(0.20, 0.31), rng.randf_range(0.10, 0.30), rng.randf_range(0.82, 1.0))
 	if kind == "rock":
 		col = Color(1, 1, 1).darkened(rng.randf_range(0.0, 0.2))
+	if kind == "bush":                      # two of the four sorts in each chunk: they grow in drifts, and it halves the draws
+		var h := absi(hash(Vector2i(floori(p.x / CHUNK), floori(p.z / CHUNK))))
+		kind = BUSHES[h % 4] if rng.randf() < 0.6 else BUSHES[(h % 4 + 1 + h / 4 % 3) % 4]
 	_add(p, kind, xf, col)
-	if kind != "rock":
+	if kind in BUSHES:
+		bush_count += 1
+	elif kind != "rock":
 		tree_count += 1
 	if obstacles != null and kind in KINDS:
 		obstacles.AddTree(p, s * (0.7 if kind == "birch" else 1.0))
@@ -214,6 +293,8 @@ func _grass_field(vale: Node) -> void:
 
 
 func _blocked(p: Vector3) -> bool:
+	if nature != null and nature.by_water(p):
+		return true
 	for k: Vector3 in _keep_out:
 		if Vector2(p.x - k.x, p.z - k.y).length_squared() < k.z * k.z:
 			return true
@@ -252,9 +333,9 @@ func _add(p: Vector3, kind: String, xf: Transform3D, col: Color) -> void:
 
 
 func _commit() -> void:
-	var near := {"hedge": _hedge_mesh(), "bush": _tree_mesh("bush"), "rock": _tree_mesh("rock")}
+	var near := {"hedge": _hedge_mesh(), "rock": _tree_mesh("rock")}
 	var far := {}
-	for k: String in KINDS:
+	for k: String in KINDS + BUSHES:
 		near[k] = _tree_mesh(k)
 		far[k] = _tree_mesh(k, true)
 	for key: Vector2i in _chunks:
@@ -264,6 +345,9 @@ func _commit() -> void:
 			if kind in KINDS:
 				_multimesh(near[kind], list, 0.0, NEAR_RANGE, true)
 				_multimesh(far[kind], list, NEAR_RANGE, TREE_RANGE, false)
+			elif kind in BUSHES:
+				_multimesh(near[kind], list, 0.0, BUSH_NEAR, true)
+				_multimesh(far[kind], list, BUSH_NEAR, BUSH_RANGE, false)
 			else:
 				_multimesh(near[kind], list, 0.0, HEDGE_RANGE if kind == "hedge" else SMALL_RANGE, kind != "rock")
 	_chunks.clear()
@@ -307,7 +391,6 @@ static func _foliage_material() -> StandardMaterial3D:
 static func _tree_mesh(kind: String, simple := false) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
 	var bark := Color(0.42, 0.33, 0.25)
 	var lo := Color(0.27, 0.40, 0.16)
 	var hi := Color(0.50, 0.63, 0.25)
@@ -331,9 +414,28 @@ static func _tree_mesh(kind: String, simple := false) -> ArrayMesh:
 			if not simple:
 				_blob(st, Vector3(-0.8, 4.5, 0.6), Vector3(1.3, 1.4, 1.2), lo.lightened(0.05), bh, 3, false)
 				_blob(st, Vector3(0.5, 7.6, -0.4), Vector3(1.1, 1.3, 1.1), lo.lightened(0.15), bh, 4, false)
-		"bush":
-			_blob(st, Vector3(0, 0.6, 0), Vector3(1.4, 1.0, 1.3), lo, hi, 5, false)
-			_blob(st, Vector3(1.0, 0.45, 0.4), Vector3(0.9, 0.7, 0.9), lo, hi, 6, false)
+		"bush":        # three rounded heads, leafy outline
+			_leafy(st, Vector3(0, 0.75, 0), Vector3(1.25, 1.0, 1.2), Color(0.15, 0.25, 0.10), Color(0.44, 0.58, 0.22), 5, simple)
+			_leafy(st, Vector3(1.05, 0.5, 0.35), Vector3(0.85, 0.72, 0.85), Color(0.15, 0.25, 0.10), Color(0.40, 0.54, 0.20), 6, simple)
+			if not simple:
+				_leafy(st, Vector3(-0.85, 0.48, -0.55), Vector3(0.8, 0.66, 0.75), Color(0.15, 0.25, 0.10), Color(0.38, 0.52, 0.20), 16, false)
+		"shrub":       # hazel: several stems, taller than it is wide
+			if not simple:
+				for k in 5:
+					var a := TAU * k / 5.0
+					_stem(st, Vector3(cos(a) * 0.12, -0.1, sin(a) * 0.12), Vector3(cos(a) * 0.75, 1.7, sin(a) * 0.75), 0.05, bark)
+			_leafy(st, Vector3(0, 2.1, 0), Vector3(1.35, 1.25, 1.3), Color(0.19, 0.30, 0.12), Color(0.52, 0.64, 0.26), 21, simple)
+			if not simple:
+				_leafy(st, Vector3(0.75, 1.35, 0.3), Vector3(0.8, 0.75, 0.8), Color(0.18, 0.28, 0.11), Color(0.46, 0.59, 0.24), 22, false)
+				_leafy(st, Vector3(-0.65, 1.45, -0.45), Vector3(0.85, 0.8, 0.8), Color(0.18, 0.28, 0.11), Color(0.46, 0.59, 0.24), 23, false)
+		"gorse":       # dark and dense, yellow flowers on top
+			_leafy(st, Vector3(0, 0.6, 0), Vector3(1.15, 0.85, 1.1), Color(0.11, 0.20, 0.10), Color(0.30, 0.42, 0.17), 31, simple, Color(0.93, 0.76, 0.12))
+			if not simple:
+				_leafy(st, Vector3(-0.9, 0.42, 0.4), Vector3(0.75, 0.6, 0.7), Color(0.11, 0.20, 0.10), Color(0.30, 0.42, 0.17), 32, false, Color(0.93, 0.76, 0.12))
+		"bramble":     # low and spreading
+			_leafy(st, Vector3(0, 0.28, 0), Vector3(1.75, 0.55, 1.4), Color(0.14, 0.21, 0.09), Color(0.36, 0.45, 0.20), 41, simple)
+			if not simple:
+				_leafy(st, Vector3(1.35, 0.2, -0.5), Vector3(0.95, 0.42, 0.85), Color(0.14, 0.21, 0.09), Color(0.40, 0.45, 0.20), 42, false, Color(0.86, 0.80, 0.82))
 		"rock":
 			_blob(st, Vector3(0, 0.15, 0), Vector3(0.75, 0.5, 0.6), Color(0.40, 0.39, 0.36), Color(0.62, 0.61, 0.57), 7, true)
 		_:   # broadleaf
@@ -345,41 +447,85 @@ static func _tree_mesh(kind: String, simple := false) -> ArrayMesh:
 				_blob(st, Vector3(1.7, 4.4, 0.6), Vector3(1.7, 1.5, 1.6), lo, hi, 9, false)
 				_blob(st, Vector3(-1.5, 4.7, -0.9), Vector3(1.8, 1.6, 1.7), lo, hi, 10, false)
 				_blob(st, Vector3(0.2, 7.0, 0.5), Vector3(1.7, 1.4, 1.6), lo.lerp(hi, 0.35), hi.lightened(0.06), 11, false)
-	st.generate_normals()
 	var mesh := st.commit()
 	mesh.surface_set_material(0, _foliage_material())
 	return mesh
 
 
+## A blob with leaves standing out of it, so the outline is ragged instead of round. `flower` colours a few of them.
+static func _leafy(st: SurfaceTool, at: Vector3, size: Vector3, lo: Color, hi: Color, seed_: int, simple: bool, flower := Color(0, 0, 0, 0)) -> void:
+	if simple:
+		_blob(st, at, size * 1.08, lo, hi if flower.a == 0.0 else hi.lerp(flower, 0.35), seed_, true)
+		return
+	_blob(st, at, size, lo, hi, seed_, false)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var n := 64
+	for k in n:                               # evenly round the ball, none under it
+		var y := 1.0 - 1.45 * (k + 0.5) / n
+		var a := k * 2.39996
+		var out := Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y))
+		var side := out.cross(Vector3.UP).normalized() if absf(out.y) < 0.95 else Vector3.RIGHT
+		side = side.rotated(out, rng.randf_range(-1.2, 1.2))
+		var foot := at + out * size * rng.randf_range(0.90, 1.0)
+		var long := rng.randf_range(0.20, 0.36)
+		var tip := foot + (out + Vector3(0, 0.35, 0)).normalized() * long
+		var wide := side * rng.randf_range(0.10, 0.17)
+		var c := lo.lerp(hi, clampf(0.55 + 0.45 * y + rng.randf_range(-0.12, 0.18), 0.0, 1.15))
+		if flower.a > 0.0 and y > 0.0 and rng.randf() < 0.55:
+			c = flower
+		for back: Vector3 in [out.cross(side), -out.cross(side)]:     # both sides
+			_tri(st, foot - wide, foot + wide, tip, c.darkened(0.15), c, minf(foot.y, tip.y), maxf(foot.y, tip.y) + 0.001, back, out)
+
+
+static func _stem(st: SurfaceTool, a: Vector3, b: Vector3, r: float, col: Color) -> void:
+	for k in 3:
+		var p := Vector3(cos(TAU * k / 3.0), 0, sin(TAU * k / 3.0)) * r
+		var q := Vector3(cos(TAU * (k + 1) / 3.0), 0, sin(TAU * (k + 1) / 3.0)) * r
+		_tri(st, a + p, a + q, b, col, col, 0, 1, p + q)
+
+
 static func _hedge_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(-1)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	var lo := Color(0.20, 0.32, 0.14)
-	var hi := Color(0.40, 0.54, 0.23)
-	var n := 6
+	var lo := Color(0.13, 0.22, 0.09)
+	var hi := Color(0.42, 0.55, 0.22)
+	var n := 14
 	var rows: Array = []
 	for i in n + 1:                       # rounded cross-section, a little uneven along its length
 		var z := -3.15 + 6.3 * i / n
-		var e := rng.randf_range(-0.08, 0.08) if i > 0 and i < n else 0.0
-		rows.append([Vector3(-0.68, -0.4, z), Vector3(-0.66 - e, 0.9, z), Vector3(-0.36, 1.42 + e, z), Vector3(0.36, 1.42 + e, z), Vector3(0.66 + e, 0.9, z), Vector3(0.68, -0.4, z)])
+		var j := func(amount: float) -> float: return rng.randf_range(-amount, amount) if i > 0 and i < n else 0.0
+		rows.append([Vector3(-0.60, -0.4, z), Vector3(-0.68 + j.call(0.10), 0.75 + j.call(0.15), z), Vector3(-0.38 + j.call(0.10), 1.42 + j.call(0.13), z),
+			Vector3(0.38 + j.call(0.10), 1.42 + j.call(0.13), z), Vector3(0.68 + j.call(0.10), 0.75 + j.call(0.15), z), Vector3(0.60, -0.4, z)])
+	for k in 110:                         # leaves breaking the outline: over the top and down both sides
+		var a := rng.randf_range(-0.15, PI + 0.15)
+		var out := Vector3(cos(a), sin(a), 0)
+		var foot := Vector3(out.x * 0.62, 0.75 + maxf(out.y, 0.0) * 0.62 + minf(out.y, 0.0), rng.randf_range(-3.05, 3.05))
+		if out.y < 0.25:
+			foot.y = rng.randf_range(0.15, 0.95)
+		var tip := foot + (out + Vector3(0, 0.3, rng.randf_range(-0.5, 0.5))).normalized() * rng.randf_range(0.14, 0.28)
+		var wide := Vector3(0, 0, 0.11).rotated(out, rng.randf_range(-1.0, 1.0))
+		var c := lo.lerp(hi, clampf(foot.y / 1.4 + rng.randf_range(-0.1, 0.2), 0.0, 1.1))
+		for back: Vector3 in [out.cross(wide), -out.cross(wide)]:
+			_tri(st, foot - wide, foot + wide, tip, c.darkened(0.12), c, minf(foot.y, tip.y), maxf(foot.y, tip.y) + 0.001, back, out)
 	for i in n:
 		for k in 5:
 			_quad(st, rows[i][k], rows[i][k + 1], rows[i + 1][k + 1], rows[i + 1][k], lo, hi, 0.0, 1.4)
 	for e in [0, n]:
 		for k in range(1, 5):
 			_tri(st, rows[e][0], rows[e][k], rows[e][k + 1], lo, hi, 0.0, 1.4, Vector3(0, 0, -1 if e == 0 else 1))
-	st.generate_normals()
 	var mesh := st.commit()
 	mesh.surface_set_material(0, _foliage_material())
 	return mesh
 
 
-## Triangle facing `out`, vertex colours by height between y0 (lo) and y1 (hi).
-static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, lo: Color, hi: Color, y0: float, y1: float, out: Vector3) -> void:
-	var v := [a, b, c] if (c - a).cross(b - a).dot(out) >= 0.0 else [a, c, b]
+## Triangle facing `out` (`lit`: a leaf is lit like the bush behind it, so neither of its sides turns black), vertex colours by height between y0 (lo) and y1 (hi).
+static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, lo: Color, hi: Color, y0: float, y1: float, out: Vector3, lit := Vector3.ZERO) -> void:
+	var n := (c - a).cross(b - a)
+	var v := [a, b, c] if n.dot(out) >= 0.0 else [a, c, b]
+	st.set_normal(lit if lit != Vector3.ZERO else (n if n.dot(out) >= 0.0 else -n).normalized())
 	for p: Vector3 in v:
 		st.set_color(lo.lerp(hi, clampf((p.y - y0) / (y1 - y0), 0.0, 1.0)))
 		st.add_vertex(p)

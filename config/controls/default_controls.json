@@ -1,6 +1,7 @@
 {
   "_note": "Controls config for godot/input (MASTER_PROMPT 15). Raw axes are Godot's -1..1 scaling. min/max are the raw readings at rest and at full travel (min > max is allowed and means the axis reads backwards). deadzone is a fraction of normalised travel, curve is the response exponent (1 = linear). All numbers here are ASSUMPTION (comfort defaults for development), not vehicle data. Keys starting with '_' are comments and ignored.",
   "schema_version": 1,
+  "pad_layout": 2,
   "active_profile": "keyboard",
   "profiles": {
     "keyboard": {
@@ -34,6 +35,9 @@
           "action": "clutch",
           "rate_per_s": 5.0
         }
+      ],
+      "handbrake": [
+        { "type": "action", "action": "handbrake", "rate_per_s": 8.0, "_note": "ASSUMPTION: 0.125 s from released to fully pulled." }
       ],
       "gear_up": [
         {
@@ -116,6 +120,10 @@
           "rate_per_s": 5.0
         }
       ],
+      "handbrake": [
+        { "type": "joy_button", "device": -1, "index": 1, "rate_per_s": 8.0, "_note": "B / circle button." },
+        { "type": "action", "action": "handbrake", "rate_per_s": 8.0, "_note": "ASSUMPTION: 0.125 s from released to fully pulled." }
+      ],
       "gear_up": [
         {
           "type": "joy_button",
@@ -141,6 +149,14 @@
         }
       ],
       "commands": {
+        "pause": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 6,
+            "_note": "Menu / Start."
+          }
+        ],
         "camera_next": [
           {
             "type": "joy_button",
@@ -157,12 +173,34 @@
             "_note": "View / Back."
           }
         ],
-        "test_pad": [
+        "look_back": [
           {
             "type": "joy_button",
             "device": -1,
-            "index": 6,
-            "_note": "Menu / Start."
+            "index": 2,
+            "_note": "X, held."
+          }
+        ],
+        "look_left": [
+          {
+            "type": "joy_axis",
+            "device": -1,
+            "index": 2,
+            "min": 0.0,
+            "max": -1.0,
+            "deadzone": 0.1,
+            "_note": "Right stick to the left, held."
+          }
+        ],
+        "look_right": [
+          {
+            "type": "joy_axis",
+            "device": -1,
+            "index": 2,
+            "min": 0.0,
+            "max": 1.0,
+            "deadzone": 0.1,
+            "_note": "Right stick to the right, held."
           }
         ],
         "garage": [
@@ -170,15 +208,39 @@
             "type": "joy_button",
             "device": -1,
             "index": 11,
-            "_note": "D-pad up. Placeholder action."
+            "_note": "D-pad up."
           }
         ],
-        "pause": [
+        "headlights": [
           {
             "type": "joy_button",
             "device": -1,
             "index": 12,
             "_note": "D-pad down."
+          }
+        ],
+        "look_minimap_zoom": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 13,
+            "_note": "D-pad left."
+          }
+        ],
+        "restart_lap": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 14,
+            "_note": "D-pad right."
+          }
+        ],
+        "screenshot": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 8,
+            "_note": "Right stick click."
           }
         ],
         "menu_up": [
@@ -227,6 +289,22 @@
             "device": -1,
             "index": 1,
             "_note": "B / circle."
+          }
+        ],
+        "menu_tab_prev": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 9,
+            "_note": "Left shoulder."
+          }
+        ],
+        "menu_tab_next": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 10,
+            "_note": "Right shoulder."
           }
         ]
       }
@@ -305,6 +383,9 @@
           "action": "clutch",
           "rate_per_s": 5.0
         }
+      ],
+      "handbrake": [
+        { "type": "action", "action": "handbrake", "rate_per_s": 8.0, "_note": "ASSUMPTION: 0.125 s from released to fully pulled." }
       ],
       "gear_up": [
         {

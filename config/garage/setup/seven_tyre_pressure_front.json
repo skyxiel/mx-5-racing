@@ -1,0 +1,162 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "seven_tyre_pressure_front",
+  "label": "Tyre pressure, front (warm)",
+  "category": "setup",
+  "layer": 76,
+  "exposed_by": [
+    "tyres.seven_zzs",
+    "tyres.seven_r888r"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "unit_si": "Pa",
+  "unit_display": "psi",
+  "maps_to": [
+    {
+      "model_input": "tyre_pressure_delta_front"
+    }
+  ],
+  "range_basis": "20 to 30 psi warm round 24, which is about the handbook's 18 psi cold (RR-245); ASSUMED sensible limits.",
+  "options": [
+    {
+      "id": "-4psi",
+      "title": "20 psi",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "tyre_pressure_delta_front": {
+          "value": -4,
+          "unit": "psi",
+          "status": "ASSUMED",
+          "ref": "RR-240",
+          "range": [
+            -4,
+            -4
+          ]
+        }
+      },
+      "caveat": "Warm pressure. 24 psi warm is about the handbook's 18 psi cold. The size of each effect is ASSUMED, and the figures on the Compare tab do not include it."
+    },
+    {
+      "id": "-2psi",
+      "title": "22 psi",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "tyre_pressure_delta_front": {
+          "value": -2,
+          "unit": "psi",
+          "status": "ASSUMED",
+          "ref": "RR-240",
+          "range": [
+            -2,
+            -2
+          ]
+        }
+      },
+      "caveat": "Warm pressure. 24 psi warm is about the handbook's 18 psi cold. The size of each effect is ASSUMED, and the figures on the Compare tab do not include it."
+    },
+    {
+      "id": "standard",
+      "title": "24 psi",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "caterham_420r"
+      ],
+      "entries": []
+    },
+    {
+      "id": "+2psi",
+      "title": "26 psi",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "tyre_pressure_delta_front": {
+          "value": 2,
+          "unit": "psi",
+          "status": "ASSUMED",
+          "ref": "RR-240",
+          "range": [
+            2,
+            2
+          ]
+        }
+      },
+      "caveat": "Warm pressure. 24 psi warm is about the handbook's 18 psi cold. The size of each effect is ASSUMED, and the figures on the Compare tab do not include it."
+    },
+    {
+      "id": "+4psi",
+      "title": "28 psi",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "tyre_pressure_delta_front": {
+          "value": 4,
+          "unit": "psi",
+          "status": "ASSUMED",
+          "ref": "RR-240",
+          "range": [
+            4,
+            4
+          ]
+        }
+      },
+      "caveat": "Warm pressure. 24 psi warm is about the handbook's 18 psi cold. The size of each effect is ASSUMED, and the figures on the Compare tab do not include it."
+    },
+    {
+      "id": "+6psi",
+      "title": "30 psi",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "tyre_pressure_delta_front": {
+          "value": 6,
+          "unit": "psi",
+          "status": "ASSUMED",
+          "ref": "RR-240",
+          "range": [
+            6,
+            6
+          ]
+        }
+      },
+      "caveat": "Warm pressure. 24 psi warm is about the handbook's 18 psi cold. The size of each effect is ASSUMED, and the figures on the Compare tab do not include it."
+    }
+  ]
+}

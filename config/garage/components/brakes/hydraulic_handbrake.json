@@ -7,7 +7,8 @@
   "slot": "handbrake",
   "compatible": {
     "bases": [
-      "cup_2026"
+      "cup_2026",
+      "road_nd2_club"
     ],
     "classes": [
       "open"

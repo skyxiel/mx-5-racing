@@ -52,8 +52,8 @@ public sealed class SurfaceTable
     private static void Validate(SurfaceParams p)
     {
         var t = p.Tyre;
-        if (!(t.MuScale > 0) || !(t.StiffnessScale > 0) || !(t.PeakSlipScale > 0) || !(t.RollingResistanceExtra >= 0))
-            throw new ArgumentException($"surface {p.Name}: scales must be > 0 and extra rolling resistance >= 0");
+        if (!(t.MuScale > 0) || !(t.StiffnessScale > 0) || !(t.PeakSlipScale > 0) || !(t.RollingResistanceExtra >= 0) || !(t.Looseness is >= 0 and <= 1))
+            throw new ArgumentException($"surface {p.Name}: scales must be > 0, extra rolling resistance >= 0 and looseness in [0, 1]");
         foreach (double r in new[] { t.SlidingRatioX, t.SlidingRatioY })
             if (!double.IsNaN(r) && !(r > 0 && r < 1))
                 throw new ArgumentException($"surface {p.Name}: sliding ratio must be in (0, 1) (tyres.md §4.4), got {r}");
@@ -95,18 +95,18 @@ public sealed class SurfaceTable
     public TyreSurface BlendTyre(in SurfaceMix m, double tyreRx = double.NaN, double tyreRy = double.NaN)
     {
         if (m.N == 1) return _p[m.I0].Tyre;
-        double mu = 0, k = 0, ps = 0, rx = 0, ry = 0, rr = 0;
+        double mu = 0, k = 0, ps = 0, rx = 0, ry = 0, rr = 0, loose = 0;
         bool rxNaN = true, ryNaN = true;
         for (int j = 0; j < m.N; j++)
         {
             var t = _p[m.Id(j)].Tyre;
             double w = m.W(j);
-            mu += w * t.MuScale; k += w * t.StiffnessScale; ps += w * t.PeakSlipScale; rr += w * t.RollingResistanceExtra;
+            mu += w * t.MuScale; k += w * t.StiffnessScale; ps += w * t.PeakSlipScale; rr += w * t.RollingResistanceExtra; loose += w * t.Looseness;
             rxNaN &= double.IsNaN(t.SlidingRatioX); ryNaN &= double.IsNaN(t.SlidingRatioY);
             rx += w * (double.IsNaN(t.SlidingRatioX) ? tyreRx : t.SlidingRatioX);
             ry += w * (double.IsNaN(t.SlidingRatioY) ? tyreRy : t.SlidingRatioY);
         }
-        return new TyreSurface(mu, k, ps, rxNaN ? double.NaN : rx, ryNaN ? double.NaN : ry, rr);
+        return new TyreSurface(mu, k, ps, rxNaN ? double.NaN : rx, ryNaN ? double.NaN : ry, rr, loose);
     }
 
     /// <summary>Roughness height and its gradient at (x, y) for a mix: Σ w_j h_j(x, y). [m], [–]</summary>
@@ -122,6 +122,37 @@ public sealed class SurfaceTable
             h += w * hj; dx += w * dxj; dy += w * dyj;
         }
         return (h, dx, dy);
+    }
+
+    /// <summary>The same table after rain (PHYSICS_MODEL §7.17): dirt goes towards mud, dry grass towards wet grass, gravel loses a
+    /// little. Same names and indices, so surface maps still fit. Asphalt stays the reference: its wet grip depends on the tyre.</summary>
+    public SurfaceTable Wet(double wetness, double gravelMu)
+    {
+        double w = Math.Clamp(wetness, 0, 1);
+        if (w == 0) return this;
+        SurfaceParams Towards(SurfaceParams a, string name)
+        {
+            var b = _p[IndexOf(name)];
+            double L(double x, double y) => x + w * (y - x);
+            // A missing sliding ratio means "the tyre's own"; the wetter ground's takes over from half way.
+            double S(double x, double y) => double.IsNaN(x) || double.IsNaN(y) ? (w < 0.5 ? x : y) : L(x, y);
+            TyreSurface s = a.Tyre, t = b.Tyre;
+            return a with
+            {
+                Tyre = new TyreSurface(L(s.MuScale, t.MuScale), L(s.StiffnessScale, t.StiffnessScale), L(s.PeakSlipScale, t.PeakSlipScale),
+                    S(s.SlidingRatioX, t.SlidingRatioX), S(s.SlidingRatioY, t.SlidingRatioY), L(s.RollingResistanceExtra, t.RollingResistanceExtra), L(s.Looseness, t.Looseness)),
+            };
+        }
+        var list = new List<SurfaceParams>();
+        foreach (var p in _p)
+            list.Add(p.Name switch
+            {
+                "dirt" => Towards(p, "mud"),
+                "grass" => Towards(p, "grass_wet"),
+                "gravel" => p with { Tyre = p.Tyre with { MuScale = p.Tyre.MuScale * (1 + w * (gravelMu - 1)) } },
+                _ => p,
+            });
+        return new SurfaceTable(list, TransitionWidthM, SourcePath);
     }
 
     // ------------------------------------------------------------------ load --
@@ -148,7 +179,7 @@ public sealed class SurfaceTable
             var tyre = new TyreSurface(
                 V(s, "mu_scale", 1.0), V(s, "stiffness_scale", 1.0), V(s, "peak_slip_scale", 1.0),
                 V(s, "sliding_ratio_x", double.NaN), V(s, "sliding_ratio_y", double.NaN),
-                V(s, "rolling_resistance_extra", 0.0));
+                V(s, "rolling_resistance_extra", 0.0), V(s, "looseness", 0.0));
             list.Add(new SurfaceParams(name, tyre, V(s, "roughness_rms", 0.0),
                 V(s, "roughness_wavelength_min", 1.0), V(s, "roughness_wavelength_max", 10.0)));
         }

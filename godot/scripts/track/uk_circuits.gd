@@ -1,0 +1,49 @@
+class_name UkCircuits
+## The British circuits, made by tools/track/build_uk_circuits.py. The list is a data file, so a new
+## circuit needs no code. A circuit's id is "uk_" and its name in the list.
+
+const LIST := "res://track/geometry/uk_circuits.json"
+
+static var _rows: Array = []
+
+
+## [{id, title, layout, length_m, height_range_m, corners}]
+static func rows() -> Array:
+	if _rows.is_empty():
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(LIST)))
+		if d is Dictionary:
+			_rows = (d as Dictionary).get("circuits", [])
+		else:
+			push_error("cannot read " + LIST)
+	return _rows
+
+
+static func ids() -> Array[String]:
+	var out: Array[String] = []
+	for r: Dictionary in rows():
+		out.append("uk_" + String(r.id))
+	return out
+
+
+static func has(id: String) -> bool:
+	return id in ids()
+
+
+static func csv(id: String) -> String:
+	return "res://track/geometry/%s.csv" % id
+
+
+## The entry the drive scene loads (see DriveScene.CIRCUITS).
+static func circuit(id: String) -> Dictionary:
+	return {"csv": csv(id), "json": "res://track/geometry/%s.json" % id, "terrain": "res://track/terrain/%s_ground.json" % id,
+		"grid_before": 12.0, "pad": false, "sketch": true, "scene": "res://track/geometry/%s_scene.json" % id}
+
+
+## Title and text for the map list and the loading screen; {} if unknown.
+static func card(id: String) -> Dictionary:
+	for r: Dictionary in rows():
+		if "uk_" + String(r.id) == id:
+			return {"id": id, "title": String(r.title), "tt": false,
+				"desc": "%s, %.2f km, %d m between the lowest and highest point. Woods, buildings and gravel traps are where the map has them." % [
+					r.layout, float(r.length_m) / 1000.0, roundi(float(r.height_range_m))]}
+	return {}

@@ -1,0 +1,83 @@
+{
+  "schema": "mx5-component/2",
+  "id": "tyres.seven_slick",
+  "name": "Avon slick, 13 in",
+  "description": "The race car's kind of tyre: no tread at all. Only for the 13-inch wheels.",
+  "category": "tyres",
+  "slot": "tyre",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [
+    "wheels.seven_apollo_13"
+  ],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "tyre.mu_y_peak_nominal",
+      "op": "scale",
+      "value": 1.0638,
+      "range": [
+        0.98,
+        1.15
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-248, RR-110, RR-111",
+      "confidence": "low",
+      "notes": "The project's slick class (the MX-5 Cup tyre's estimated grip). Not Avon data."
+    },
+    {
+      "key": "tyre.mu_x_peak_nominal",
+      "op": "scale",
+      "value": 1.0582,
+      "range": [
+        0.98,
+        1.15
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-248, RR-110, RR-111",
+      "confidence": "low",
+      "notes": "The project's slick class (the MX-5 Cup tyre's estimated grip). Not Avon data."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "The most grip when hot and dry. Very poor in the rain.",
+    "affects": [
+      "Tyre.MuX0",
+      "Tyre.MuY0"
+    ],
+    "direction": {
+      "*": {
+        "lateral_grip": "+",
+        "longitudinal_grip": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "The grip step is an estimate for slicks in general; size taken as the road tyre's.",
+  "metadata": {}
+}

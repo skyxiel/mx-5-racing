@@ -1,0 +1,229 @@
+{
+  "schema": "mx5-component/2",
+  "id": "tyres.touring_all_season",
+  "name": "Touring all-season 205/45 R17 (CrossClimate2 class)",
+  "description": "Hard-wearing grand-touring all-season tyre. Less grip than the standard summer tyre, but it lets go late and gently and rolls more easily.",
+  "category": "tyres",
+  "slot": "tyre",
+  "slots": [
+    "tyre",
+    "tyre_rear"
+  ],
+  "legacy_option_id": "touring_all_season",
+  "compatible": {
+    "bases": [
+      "cup_2026",
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "reference_base": "road_nd2_club",
+  "effects": [
+    {
+      "key": "tyre.mu_y_peak_nominal",
+      "op": "scale",
+      "value": 0.977,
+      "range": [
+        0.93,
+        1.02
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-114",
+      "confidence": "low",
+      "notes": "All-season / summer, dry skidpad 0.84/0.86 g (Edmunds, Civic Si, all Michelin 215/45 R17)."
+    },
+    {
+      "key": "tyre.mu_x_peak_nominal",
+      "op": "scale",
+      "value": 0.916,
+      "range": [
+        0.87,
+        0.96
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-114",
+      "confidence": "low",
+      "notes": "All-season / summer, dry 60-0 mph 120/131 ft (same test)."
+    },
+    {
+      "key": "tyre.cornering_stiffness_y_normalised",
+      "op": "scale",
+      "value": 0.85,
+      "range": [
+        0.7,
+        1.0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-232",
+      "confidence": "low",
+      "notes": "Deep, siped tread is softer than a summer tread. Direction: lower tread depth gives higher cornering stiffness (RR-232, excerpt only). Size of the effect is not sourced."
+    },
+    {
+      "key": "tyre.slip_stiffness_x_normalised",
+      "op": "scale",
+      "value": 0.85,
+      "range": [
+        0.7,
+        1.0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-232",
+      "confidence": "low",
+      "notes": "Deep, siped tread is softer than a summer tread. Direction: lower tread depth gives higher cornering stiffness (RR-232, excerpt only). Size of the effect is not sourced."
+    },
+    {
+      "key": "tyre.slip_angle_at_peak",
+      "op": "scale",
+      "value": 1.1494,
+      "range": [
+        0.977,
+        1.322
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-027",
+      "confidence": "low",
+      "notes": "Brush theory: slip at the peak scales with f_mu / f_K (garage_tyres_and_mods.md §1.4), here 0.977/0.85."
+    },
+    {
+      "key": "tyre.slip_ratio_at_peak",
+      "op": "scale",
+      "value": 1.0776,
+      "range": [
+        0.916,
+        1.239
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-027",
+      "confidence": "low",
+      "notes": "Brush theory: slip at the peak scales with f_mu / f_K (garage_tyres_and_mods.md §1.4), here 0.916/0.85."
+    },
+    {
+      "key": "tyre.sliding_ratio_y",
+      "op": "scale",
+      "value": 1.0875,
+      "range": [
+        1.0,
+        1.175
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-140",
+      "confidence": "low",
+      "notes": "Force left when fully sliding / peak = 0.87 (road tyre here 0.80). Inside the 0.83-0.94 spread of the Wong dry-asphalt values (0.75 / 0.80-0.90); that spread is for road tyres in general, not for this class."
+    },
+    {
+      "key": "tyre.sliding_ratio_x",
+      "op": "scale",
+      "value": 1.0875,
+      "range": [
+        1.0,
+        1.175
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-140",
+      "confidence": "low",
+      "notes": "Force left when fully sliding / peak = 0.87 (road tyre here 0.80). Inside the 0.83-0.94 spread of the Wong dry-asphalt values (0.75 / 0.80-0.90); that spread is for road tyres in general, not for this class."
+    },
+    {
+      "key": "tyre.rolling_resistance_coeff",
+      "op": "scale",
+      "value": 0.8333,
+      "range": [
+        0.58,
+        1.17
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-234",
+      "confidence": "low",
+      "notes": "0.010 / 0.012: 0.010 is the average of new passenger tyres (TRB SR 286, range 0.007-0.014; excerpt)."
+    },
+    {
+      "key": "tyre.loose_grip_scale",
+      "op": "scale",
+      "value": 1.0571,
+      "range": [
+        0.9514,
+        1.1628
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-235",
+      "confidence": "low",
+      "notes": "Grip on loose ground = 1.0 x the road tyre (range 0.9-1.1), divided by the asphalt factor 0.946. No all-season against summer test on loose ground was found, so no difference is claimed. This holds at the peak; past it on grass the tyre still keeps its own fall-off."
+    },
+    {
+      "key": "tyre.loose_peak_slip_scale",
+      "op": "scale",
+      "value": 0.8985,
+      "range": [
+        0.764,
+        1.033
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-235",
+      "confidence": "low",
+      "notes": "Cancels this tyre's own asphalt peak-slip factor (0.946/0.85): on loose ground the ground, not the tread rubber, sets how much slip is needed."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Lower peak friction and stiffness, a later and flatter peak, less rolling resistance. On loose ground about equal to the road tyre.",
+    "affects": [
+      "Tyre.MuY0",
+      "Tyre.MuX0",
+      "Tyre.CorneringStiffnessYNorm",
+      "Tyre.SlipStiffnessXNorm",
+      "Tyre.SlipAngleAtPeakRad",
+      "Tyre.SlipRatioAtPeak",
+      "Tyre.SlidingRatioY",
+      "Tyre.SlidingRatioX",
+      "Tyre.RollingResistanceCoeff",
+      "Tyre.LooseGripScale",
+      "Tyre.LoosePeakSlipScale"
+    ],
+    "direction": {
+      "road_nd2_club": {
+        "lateral_grip": "-",
+        "longitudinal_grip": "-"
+      },
+      "cup_2026": {
+        "lateral_grip": "-",
+        "longitudinal_grip": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation on asphalt relative to the base car with this slot at its default (checked by T-MOD-CAT-2; loose ground and breakaway: TyreCompoundTests)."
+  },
+  "caveat": "Grip ratios come from one old test (RR-114). Stiffness and fall-off are ASSUMED. \"Hard-wearing\" describes the product, the simulator has no wear. All factors are ratios to the standard road tyre; its own stiffness and fall-off are ASSUMED placeholders, so only differences between tyres mean anything. Not modelled: wear, temperature and warm-up, wet grip, pressure, tyre mass, size, and any difference in load sensitivity or response lag (no data).",
+  "metadata": {
+    "examples": "Michelin CrossClimate2, Pilot HX MXM4 (the tyre tested in RR-114)"
+  }
+}

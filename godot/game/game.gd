@@ -38,13 +38,17 @@ var ffb: Node = null            ## ForceFeedback (C#), lives for the whole run
 var garage: Node = null         ## GarageBridge (C#)
 var garage_ok := false
 var garage_selection: Dictionary = {}   ## applied selection {base, mode, options}
-var colours := {"road": {"paint": "", "rims": ""}, "cup": {"paint": "", "rims": ""}}   ## "#rrggbb" or "" = standard; per car, looks only
+var colours := {"road": {"paint": "", "rims": "", "livery": ""}, "cup": {"paint": "", "rims": "", "livery": ""},
+	"seven": {"paint": "", "rims": "", "livery": ""}}   ## "#rrggbb", a Mx5Car.LIVERIES name, or "" = standard; per car, looks only
 var garage_info: Dictionary = {}        ## GarageBridge.Evaluate(garage_selection)
 var map_id := "vale"
-var mode := "drive"             ## "drive" | "time_trial"
+var mode := "drive"             ## "drive" | "time_trial" | "rally"
+var _speed_test := {}           ## {short, quit} while a speed test waits for the map
 var selftest := false
+var race_setup := {}                  ## the race to run; {} = as chosen in the race menu
 var drive: Node = null          ## the drive scene while driving
 var paused := false
+var _controllers := {}          ## joypad id -> name: the name is gone once a device is unplugged
 var flow_failures := PackedStringArray()
 
 var _ui: CanvasLayer
@@ -57,6 +61,12 @@ var _shot_seq := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	selftest = "--selftest" in OS.get_cmdline_user_args()
+	if not FileAccess.file_exists(DataPath.at("res://VERSION")):
+		# Usually the program was started from inside the zip, or moved out of its folder.
+		push_error("Game data not found in " + DataPath.root())
+		OS.alert("The game's data folder is missing.\n\nUnzip the whole download first, then start the game from that folder. Keep the program and the 'data' folder together.\n\nLooked in: " + DataPath.root(), "MX-5 Racing")
+		OS.kill(OS.get_process_id())
+		return
 	settings = GameSettings.load_from("user://settings_selftest.json" if selftest else GameSettings.PATH, not selftest)
 	if not selftest:
 		ControlsStore.apply_keybinds()
@@ -70,6 +80,8 @@ func _ready() -> void:
 	garage_ok = garage.Load()
 	if garage_ok:
 		_load_garage_current()
+	Input.joy_connection_changed.connect(_on_controller_changed)
+	add_child(PadMenus.new())   # before the screens, so a screen that is reading a button gets it first
 	_ui = CanvasLayer.new()
 	_ui.layer = 20
 	add_child(_ui)
@@ -91,7 +103,8 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		if drive != null and not paused and loading == null and bool(settings.get_value("gameplay", "auto_pause")) and not selftest:
+		if drive != null and not paused and loading == null and bool(settings.get_value("gameplay", "auto_pause")) and not selftest \
+				and not drive.speed_test_running():
 			open_pause()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if ffb != null:
@@ -171,15 +184,19 @@ func on_menu_scene_ready() -> void:
 			push_screen(MainMenu.new())
 			run_ui_shots.call_deferred(a.trim_prefix("--ui-shots="))
 			return
+	for a in args:   # `-- --speed-test[=short]`: run it, print the result and quit
+		if a == "--speed-test" or a.begins_with("--speed-test="):
+			start_speed_test(a == "--speed-test=short", true)
+			return
 	# Dev options that drive straight away (no menus): see drive_test.gd.
 	for a in args:
-		for p: String in ["--perf", "--shot=", "--shot-still=", "--spawn=", "--spawn-s=", "--circuit=", "--topcam=", "--tt", "--drive", "--camera="]:
+		for p: String in ["--perf", "--shot=", "--shot-still=", "--spawn=", "--spawn-s=", "--circuit=", "--topcam=", "--tt", "--rally", "--drive", "--camera="]:
 			if a.begins_with(p):
 				var map := "vale"
 				for b in args:
 					if b.begins_with("--circuit="):
 						map = b.trim_prefix("--circuit=")
-				start_drive(map, "time_trial" if "--tt" in args else "drive")
+				start_drive(map, "race" if "--race" in args else ("drift" if "--drift" in args else ("rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive"))))
 				return
 	push_screen(MainMenu.new())
 
@@ -204,9 +221,29 @@ func quit_game() -> void:
 
 # ------------------------------------------------------------------ driving --
 
+## A race on a British circuit. setup: {} = the choices of the race menu, else a round of a series.
+func start_race(circuit: String, setup := {}) -> void:
+	if setup.is_empty() and not selftest:
+		settings.save()
+	start_drive(circuit, "race")
+	race_setup = setup
+
+
+## The race is over for the player.
+func open_results(result: Dictionary) -> void:
+	if drive == null or loading != null:
+		return
+	clear_screens()
+	paused = true
+	drive.set_paused(true)
+	push_screen(RaceResults.new(result))
+
+
 func start_drive(map: String, drive_mode: String) -> void:
+	_speed_test = {}
+	race_setup = {}
 	map_id = map
-	mode = drive_mode if map == "vale" else "drive"
+	mode = drive_mode if map == "vale" else ((drive_mode if drive_mode in ["race", "drift"] else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
 	ffb.Paused = true
 	if drive != null and drive.has_method("set_paused"):
 		drive.set_paused(true)
@@ -221,11 +258,23 @@ func start_drive(map: String, drive_mode: String) -> void:
 	_load_and_go(map)
 
 
+## Loads the Vale map as for a normal drive, then runs the speed test (godot/scenes/drive/speed_test.gd).
+func start_speed_test(short := false, quit_after := false) -> void:
+	start_drive("vale", "drive")
+	_speed_test = {"short": short, "quit": quit_after}
+
+
+## True while a speed test has been asked for and the map is still loading.
+func speed_test_waiting() -> bool:
+	return not _speed_test.is_empty()
+
+
 func _map_card(map: String) -> Dictionary:
 	for m: Dictionary in MAPS:
 		if m.id == map:
 			return m
-	return MAPS[0]
+	var uk := UkCircuits.card(map)
+	return uk if not uk.is_empty() else MAPS[0]
 
 
 func _load_and_go(map: String) -> void:
@@ -234,7 +283,7 @@ func _load_and_go(map: String) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	if map == "vale":
-		var world: Variant = JSON.parse_string(FileAccess.get_file_as_string(VALE_WORLD))
+		var world: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(VALE_WORLD)))
 		var ground := "res://" + String((world as Dictionary).get("ground", "")) if world is Dictionary else ""
 		var t0 := Time.get_ticks_msec()
 		var th := Thread.new()
@@ -269,10 +318,15 @@ func drive_ready(scene: Node) -> void:
 		loading = null
 		(l as LoadingScreen).finish()
 	ffb.Paused = false
+	if not _speed_test.is_empty():
+		drive.start_speed_test.call_deferred(_speed_test.short, _speed_test.quit)
+		_speed_test = {}
 
 
 func restart_session() -> void:
+	var again := race_setup
 	start_drive(map_id, mode)
+	race_setup = again
 
 
 # -------------------------------------------------------------------- pause --
@@ -310,14 +364,21 @@ func open_garage(context: String) -> void:
 	push_screen(ModsScreen.new(context))
 
 
+## The car stopped in a pit box.
+func open_pit() -> void:
+	if drive == null or loading != null or not _stack.is_empty():
+		return
+	paused = true
+	drive.set_paused(true)
+	push_screen(PitScreen.new())
+
+
 # ------------------------------------------------------------------- garage --
 
 func _load_garage_current() -> void:
 	var sel: Dictionary = {}
-	if not selftest and FileAccess.file_exists(GARAGE_CURRENT):
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(GARAGE_CURRENT))
-		if d is Dictionary:
-			sel = d
+	if not selftest:
+		sel = SaveStore.read(GARAGE_CURRENT)
 	if sel.is_empty():
 		sel = garage.DefaultSelection("cup_2026", "cup")
 	var info: Dictionary = garage.Evaluate(sel)
@@ -327,13 +388,19 @@ func _load_garage_current() -> void:
 		info = garage.Evaluate(sel)
 	garage_selection = sel
 	garage_info = info
-	if not selftest and FileAccess.file_exists(COLOURS):
-		var c: Variant = JSON.parse_string(FileAccess.get_file_as_string(COLOURS))
-		if c is Dictionary:
-			for k: String in colours:
-				for f: String in colours[k]:
-					var v := String((c.get(k, {}) as Dictionary).get(f, "")) if c.get(k, {}) is Dictionary else ""
-					colours[k][f] = v if Color.html_is_valid(v) else ""
+	for a in OS.get_cmdline_user_args():   # dev: `-- --car=seven_track` uses a ready-made build for this run, nothing saved
+		if a.begins_with("--car="):
+			var built: Dictionary = garage.Preset(a.trim_prefix("--car="))
+			var got: Dictionary = garage.Evaluate(built)
+			if bool(got.get("ok", false)):
+				garage_selection = built
+				garage_info = got
+	if not selftest:
+		var c := SaveStore.read(COLOURS)
+		for k: String in colours:
+			for f: String in colours[k]:
+				var v := String((c.get(k, {}) as Dictionary).get(f, "")) if c.get(k, {}) is Dictionary else ""
+				colours[k][f] = v if (v in Mx5Car.LIVERIES if f == "livery" else Color.html_is_valid(v)) else ""
 
 
 ## Makes sel the car for the next (or current) drive. Returns "" or why not.
@@ -344,9 +411,7 @@ func set_garage_selection(sel: Dictionary) -> String:
 	garage_selection = sel.duplicate(true)
 	garage_info = info
 	if not selftest:
-		var f := FileAccess.open(GARAGE_CURRENT, FileAccess.WRITE)
-		if f != null:
-			f.store_string(JSON.stringify(sel, "  "))
+		SaveStore.write(GARAGE_CURRENT, sel)
 	return ""
 
 
@@ -355,7 +420,7 @@ func car_look(sel := {}, cols := {}) -> Dictionary:
 	if not garage_ok:
 		return {"road": false, "parts": {}}
 	var l: Dictionary = garage.Look(garage_selection if sel.is_empty() else sel)
-	l.merge((colours if cols.is_empty() else cols)["road" if l.road else "cup"])
+	l.merge((colours if cols.is_empty() else cols)[Mx5Car.car_key(l)])
 	return l
 
 
@@ -363,18 +428,73 @@ func set_colours(c: Dictionary) -> void:
 	colours = c.duplicate(true)
 	if selftest:
 		return
-	var f := FileAccess.open(COLOURS, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(colours, "  "))
+	SaveStore.write(COLOURS, colours)
+
+
+## Puts a ready-made build in use from a menu. A car that was never saved is kept as a build of its own first.
+## Returns "" or why not.
+func use_preset(id: String) -> String:
+	var kept := ""
+	if setup_name().begins_with("Unsaved ") and not selftest:
+		kept = garage.FreeBuildName("My build")
+		var e: String = garage.SaveSetup(kept, garage_selection)
+		if e != "":
+			return "Your unsaved car could not be kept: " + e
+	var err := set_garage_selection(garage.Preset(id))
+	if err == "":
+		toast("Car ready: %s%s" % [setup_name(), "" if kept == "" else ". Your other car is saved as " + kept], 4.0)
+	return err
+
+
+## Which car a selection is: "road", "cup" or "seven" (the colour sets).
+static func car_key_of(sel: Dictionary) -> String:
+	var b := String(sel.get("base", ""))
+	return "seven" if b.begins_with("caterham") else ("road" if b.begins_with("road") else "cup")
+
+
+## The car's name for menus; with_rules adds the race car's rule set.
+static func car_title(sel: Dictionary, with_rules := false) -> String:
+	match car_key_of(sel):
+		"seven": return "Caterham Seven 420R"
+		"road": return "Road car"
+	return "Cup race car" if not with_rules else ("Cup race car, race rules" if String(sel.get("mode", "")) == "cup" else "Cup race car, open class")
 
 
 func setup_name() -> String:
 	if not garage_ok:
 		return "base"
-	return garage.NameForSetupId(String(garage_info.get("setup_id", "base")))
+	var id := String(garage_info.get("setup_id", "base"))
+	var n: String = garage.NameForSetupId(id)
+	if n != id:
+		return n
+	# Not saved under a name: say what it is. The end of the id keeps two such builds apart in the records.
+	return "Unsaved %s build %s" % [{"road": "road car", "cup": "race car", "seven": "Seven"}[car_key_of(garage_selection)], id.right(4)]
 
 
 # ------------------------------------------------------------- QoL helpers --
+
+## A wheel, pad or pedal set was plugged in or dropped out. Losing one while driving pauses the game.
+func _on_controller_changed(id: int, connected: bool) -> void:
+	if selftest:
+		return
+	if connected:
+		_controllers[id] = Input.get_joy_name(id)
+		toast("Connected: %s" % _controllers[id], 4.0)
+		return
+	toast("Disconnected: %s" % _controllers.get(id, "a controller"), 8.0, Ui.WARN)
+	_controllers.erase(id)
+	if drive != null and not paused and loading == null and not drive.speed_test_running():
+		open_pause()
+
+
+## A save that failed or had to be recovered is always said on screen.
+func _process(_delta: float) -> void:
+	if not SaveStore.notices.is_empty() and _toast_box != null:
+		var n := SaveStore.notices
+		SaveStore.notices = PackedStringArray()
+		for line: String in n:
+			toast(line, 8.0, Ui.WARN)
+
 
 func toast(text: String, seconds := 2.5, color := Ui.TEXT) -> void:
 	var p := PanelContainer.new()
@@ -419,7 +539,19 @@ func flow_check(ok: bool, what: String) -> void:
 
 ## Headless flow checks, then the drive scene's self-test through the loading screen.
 func run_flow_selftest() -> void:
+	if DriveSelftest.part() == "race":
+		start_race("uk_knockhill", DriveSelftestRace.SETUP)
+		return
+	if DriveSelftest.part() == "drift":
+		set_garage_selection(garage.Preset("drift_starter"))
+		start_drive("vale", "drift")
+		return
+	if DriveSelftest.part() in ["vale", "rally"]:   # one part only: no menu checks
+		start_drive("mini", "drive")
+		return
 	flow_check(Ui.theme() != null, "flow: UI theme builds")
+	flow_check(garage.DataRoot == DataPath.root() and FileAccess.file_exists(DataPath.at("res://CREDITS.md")),
+		"flow: both data-path helpers agree (%s)" % DataPath.root())
 	# Settings round trip on a self-test file.
 	var p := "user://settings_selftest.json"
 	var s := GameSettings.load_from(p, false)
@@ -432,7 +564,7 @@ func run_flow_selftest() -> void:
 		"flow: settings save/load round trip (units, HUD item, key; missing keys default)")
 	flow_check(absf(s2.speed_value(44.704) - 100.0) < 1e-6 and absf(settings.speed_value(10.0) - 36.0) < 1e-6,
 		"flow: speed display 44.704 m/s = 100 mph, 10 m/s = 36 km/h")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	SaveStore.remove(p)
 	settings = GameSettings.load_from(p, false)
 	# Controls store: a rebind round trip on a self-test copy.
 	var cp := "user://controls_selftest.json"
@@ -444,7 +576,7 @@ func run_flow_selftest() -> void:
 	var tb: Array[InputBinding] = cfg.profiles["wheel"].bindings(&"throttle")
 	flow_check(cfg.problems.is_empty() and tb[0].index == 4 and cfg.profiles["wheel"].command_bindings(&"restart_lap").size() == 1,
 		"flow: controls rebind saves a config the mapper loads (%s)" % [cfg.problems])
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(cp))
+	SaveStore.remove(cp)
 	# Garage bridge.
 	flow_check(garage_ok, "flow: garage data loads (%s)" % garage.LoadError)
 	if garage_ok:
@@ -464,7 +596,7 @@ func run_flow_selftest() -> void:
 			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
-	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), SettingsScreen.new(), ModsScreen.new("menu"),
+	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), MapSelect.new("rally"), RaceSetup.new(), SeriesScreen.new(), DriftSetup.new(), SettingsScreen.new(), ModsScreen.new("menu"),
 			ResultsScreen.new("user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
 		await get_tree().process_frame
@@ -473,6 +605,7 @@ func run_flow_selftest() -> void:
 	if garage_ok:
 		await _selftest_mods()
 	_selftest_results_file()
+	_selftest_saves()
 	await get_tree().process_frame
 	# On to the drive scene's self-test through the loading screen.
 	start_drive("mini", "drive")
@@ -512,6 +645,27 @@ func _selftest_mods() -> void:
 	m._colours.road.paint = "#123f8c"
 	m.refresh()
 	flow_check(m._view.car.look.parts.has("rear_wing") and m._view.car.look.paint == "#123f8c" and is_equal_approx(m._view.car.wheel_centre_global(0).y, m._view.car.wheel_radius), "mods: wing and paint show, wheels stay on the ground")
+	m._sel = garage.Preset("seven_track")
+	m.refresh()
+	var seven := m._view.car
+	flow_check(seven.is_seven() and seven.look.car == "seven" and is_equal_approx(seven.wheel_radius, 0.288) and is_equal_approx(seven.wheel_centre_global(0).y, 0.288)
+		and is_equal_approx(seven.wheel_centre_global(3).z - seven.wheel_centre_global(1).z, 2.225), "mods: the Seven shows on its own 15 in wheels and 2.225 m wheelbase")
+	var shared := 0
+	var own := 0
+	for s: Dictionary in garage.ModShelves(garage.DefaultSelection("caterham_420r", "open")):
+		for it: Dictionary in s.items:
+			own += 1 if String(it.id).contains("seven") else 0
+			shared += 1 if not String(it.id).contains("seven") else 0
+	flow_check(own >= 45 and shared == 0, "mods: the Seven lists only its own parts (%d, %d from the MX-5)" % [own, shared])
+	for i in ModsScreen.TABS.size():
+		m._tab = i
+		m.refresh()
+		await get_tree().process_frame
+		flow_check(m._body.get_child_count() > 0, "mods: %s tab builds for the Seven" % ModsScreen.TABS[i])
+	m._sel = garage.DefaultSelection("cup_2026", "cup")
+	m.refresh()
+	flow_check(not m._view.car.is_seven() and is_equal_approx(m._view.car.wheel_centre_global(3).z - m._view.car.wheel_centre_global(1).z, 2.310), "mods: back to the MX-5")
+	m._sel = fitted
 	m.back()
 	await get_tree().process_frame
 	flow_check(top_screen() == m and m._asking, "mods: leaving with changes asks first")
@@ -532,7 +686,33 @@ func _selftest_results_file() -> void:
 	flow_check(is_equal_approx(TimeTrial.theoretical_best("c", p), 98.0), "flow: theoretical best = sum of best sectors (98.000)")
 	flow_check(TimeTrial.delete_lap("c", 1, p) and TimeTrial.laps("c", p).size() == 2 and float(TimeTrial.best_lap("c", p).lap_time_s) == 100.0,
 		"flow: delete lap removes it from the log")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	data.courses.c.laps[1].setup_id = garage.SetupId(garage.DefaultSelection("caterham_420r", "open"))
+	data.courses.c.laps.append({"lap_time_s": 120.0, "sector_times_s": [40.0, 40.0, 40.0], "setup_id": garage.SetupId(garage.DefaultSelection("road_nd2_club", "open")), "valid": true, "invalid_reason": ""})
+	SaveStore.write(p, data, "")
+	var by_car := ["cup", "seven", "road", ""].map(func(k: String) -> float: return float(TimeTrial.best_times(p, k).get("c", 0.0)))
+	flow_check(by_car == [100.0, 99.0, 120.0, 99.0] and is_equal_approx(TimeTrial.theoretical_best("c", p, "seven"), 99.0), "flow: each car has its own best lap and sectors %s" % [by_car])
+	var trial := TimeTrial.new(LapTimer.new(TrackGeometry.new()), "c", p)
+	trial.set_setup(data.courses.c.laps[1].setup_id, "x")
+	flow_check(trial.best_lap_time == 99.0, "flow: changing the car changes the best lap to beat")
+	SaveStore.remove(p)
+
+
+## Saves survive a damaged file, and a deliberate delete stays deleted.
+func _selftest_saves() -> void:
+	var p := "user://save_selftest.json"
+	SaveStore.remove(p)
+	flow_check(SaveStore.read(p).is_empty() and SaveStore.write(p, {"n": 1}) and SaveStore.write(p, {"n": 2}), "saves: two versions written")
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	f.store_string("{ \"n\": 3, cut off")
+	f.close()
+	var before := SaveStore.notices.size()
+	flow_check(int(SaveStore.read(p).get("n", 0)) == 1 and SaveStore.notices.size() == before + 1, "saves: a damaged file falls back to the last good copy and says so")
+	flow_check(SaveStore.write(p, {"n": 4}) and int(SaveStore.read(p).n) == 4 and int(SaveStore.read(p + ".bak").n) == 1,
+		"saves: a damaged file never replaces the good copy")
+	SaveStore.remove(p)
+	flow_check(not SaveStore.exists(p) and FileAccess.file_exists(p + ".damaged"), "saves: a deleted file stays deleted, the damaged one is kept")
+	SaveStore.notices.resize(before)
+	SaveStore.remove(p + ".damaged")
 
 
 # ------------------------------------------------------------ UI screenshots --
@@ -561,6 +741,29 @@ func _mods_shots(shot: Callable) -> void:
 	m.refresh("part/wheels/wheels.kogeki_17x8")
 	await get_tree().create_timer(1.0).timeout
 	await shot.call("06c_mods_wheels")
+	var road_sel: Dictionary = m._sel
+	m._sel = garage.DefaultSelection("caterham_420r", "open")
+	m._shelf = "suspension"
+	m.refresh("part/springs/suspension.seven_track")
+	await get_tree().create_timer(1.0).timeout
+	await shot.call("06e_mods_seven")
+	for v: Array in [["g_engine", "seven_620", "engine", "engine/engine.seven_620"], ["h_tyres", "seven_stock", "tyres", "tyre/tyres.seven_zzr"], ["i_body", "seven_620", "chassis", "nosecone/chassis.seven_carbon_nose"],
+			["j_brakes", "seven_cup", "brakes", "brake_front/brakes.seven_vented_front"]]:
+		m._sel = garage.Preset(v[1])
+		m._shelf = v[2]
+		m.refresh("part/" + String(v[3]))
+		await get_tree().create_timer(1.0).timeout
+		await shot.call("06%s_seven" % v[0])
+	m._sel = garage.Preset("seven_race")
+	m._tab = 2
+	m.refresh()
+	await shot.call("06k_seven_setup")
+	m._shelf = "chassis"
+	m._tab = 1
+	m.refresh("livery/Bare aluminium")
+	await get_tree().create_timer(1.0).timeout
+	await shot.call("06f_mods_seven_paint")
+	m._sel = road_sel
 	m._tab = 1
 	m.refresh("paint/Blue")
 	await get_tree().create_timer(1.0).timeout
@@ -603,11 +806,39 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 		print("UI shot " + name)
 	await get_tree().create_timer(1.5).timeout
 	await shot.call("01_main_menu")
+	push_screen(RaceSetup.new())
+	await shot.call("01b_race_setup")
+	pop_screen()
+	var demo_rows: Array = []
+	for k in 12:
+		demo_rows.append({"name": "You" if k == 3 else RaceSession.RaceGridScript.Names()[k], "car": "DEMO DATA", "player": k == 3, "laps": 5, "best": 61.2 + 0.31 * ((k * 5) % 7), "finish": 318.4 + 2.7 * k, "gap": 2.7 * k, "laps_down": 0})
+	push_screen(RaceResults.new({"place": 4, "cars": 12, "circuit": "uk_knockhill", "laps": 5, "rows": demo_rows}))
+	await shot.call("01c_race_results_demo")
+	pop_screen()
+	push_screen(SeriesScreen.new())
+	await shot.call("01d_series")
+	pop_screen()
+	push_screen(DriftSetup.new())
+	await shot.call("01f_drift")
+	pop_screen()
+	Courses.stage = 2
+	push_screen(MapSelect.new("rally"))
+	await shot.call("01e_stages")
+	pop_screen()
+	Courses.stage = 0
 	push_screen(MapSelect.new("drive"))
 	await shot.call("02_map_select")
 	pop_screen()
+	var uk := MapSelect.new("drive")
+	uk.tab = "uk"
+	push_screen(uk)
+	await shot.call("02b_map_select_uk")
+	pop_screen()
 	push_screen(MapSelect.new("time_trial"))
 	await shot.call("03_map_select_time_trial")
+	pop_screen()
+	push_screen(MapSelect.new("rally"))
+	await shot.call("03_map_select_rally")
 	pop_screen()
 	var ss: SettingsScreen = push_screen(SettingsScreen.new())
 	await get_tree().process_frame
@@ -632,7 +863,7 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 	push_screen(ResultsScreen.new(demo))
 	await shot.call("09_time_trial_records_demo")
 	pop_screen()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(demo))
+	SaveStore.remove(demo)
 	push_screen(CreditsScreen.new())
 	await shot.call("10_credits")
 	pop_screen()

@@ -1,0 +1,1505 @@
+{
+  "_note": "CATERHAM SEVEN 420R (S3 chassis, R pack), ADR-056. Same layout as config/vehicle/mx5_cup_2026.json, so CarSpec.FromDatabase reads it unchanged; where a key name says 'cup', 'max', 'road' or '4000_7500' the entry holds this car's value. Every value is tagged (ADR-018).",
+  "schema_version": "1.2.0",
+  "vehicle": {
+    "name": "Caterham Seven 420R, S3 chassis, 5-speed",
+    "base_id": "caterham_420r",
+    "definition_version": "seven v1",
+    "purpose": "Second car (ADR-056).",
+    "owner": "technical-researcher (edits with director approval, ADR-019)",
+    "decision": "ADR-056",
+    "register": "docs/RESEARCH_REGISTER.md",
+    "created": "2026-12-27",
+    "updated": "2026-12-27",
+    "not_yet_car_data": "Centre of gravity height, inertias, anti-roll bars, damping, motion ratios, brake torque, diff locking and tyre force data. See KNOWN_LIMITATIONS KL-072."
+  },
+  "conventions": {
+    "dev_placeholder": "ASSUMED values whose notes say 'dev placeholder' exist only to exercise code paths and tests; no handling conclusion may rest on them.",
+    "status_values": [
+      "VERIFIED",
+      "PUBLISHED-INCOMPLETE",
+      "ESTIMATED",
+      "ASSUMED",
+      "UNKNOWN"
+    ],
+    "units": "Published units kept where they are in the PHYSICS_MODEL.md C1-C18 table (in, lb, lbf/in, psi, bar, hp, rpm, deg, km/h); otherwise SI. 'none' = dimensionless; 'text' = descriptive, not read by the solver; 'teeth' = gear tooth counts. The loader must accept m^3, m^2, N*m, kg*m^2, N*m/rad, N*m*s/rad, N*m*s^2/rad^2, rad, rad/s, 1/rad, 1/rad^2, s, m/s, N/m, Pa, m, kg, N, none, text, teeth, table[rpm, N*m] (list of [rpm, torque] knots) and table[m/s, N] (damper velocity, force).",
+    "unknown_rule": "value null + status UNKNOWN; the simulation must not run on an UNKNOWN value (ADR-018).",
+    "gap_ids": "'gap' = G-number in VEHICLE_SPECIFICATION.md section 10 and docs/UNKNOWN_PARAMETERS.md"
+  },
+  "parameters": {
+    "engine": {
+      "engine_family": {
+        "value": "Ford Duratec 2.0, Caterham 420 tune, dry sump",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-245, RR-246",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook 2024 ed. 1.4, p. 20, column 420. "
+      },
+      "layout": {
+        "value": "inline 4, 16-valve DOHC, naturally aspirated",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook 2024 ed. 1.4, p. 20, column 420. "
+      },
+      "displacement": {
+        "value": 0.001999,
+        "unit": "m^3",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook 2024 ed. 1.4, p. 20, column 420. "
+      },
+      "bore": {
+        "value": 0.0875,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook 2024 ed. 1.4, p. 20, column 420. "
+      },
+      "stroke": {
+        "value": 0.0831,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook 2024 ed. 1.4, p. 20, column 420. "
+      },
+      "compression_ratio": {
+        "value": 10.8,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook 2024 ed. 1.4, p. 20, column 420. "
+      },
+      "peak_power_road": {
+        "value": 210,
+        "unit": "hp",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook 2024 ed. 1.4, p. 20, column 420. 210 bhp at the crankshaft, as claimed by the maker. Owners' rolling-road figures vary widely (RR-250)."
+      },
+      "peak_power_rpm_road": {
+        "value": 7600,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook 2024 ed. 1.4, p. 20, column 420. "
+      },
+      "peak_torque_road": {
+        "value": 203.4,
+        "unit": "N*m",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook 2024 ed. 1.4, p. 20, column 420. 150 lbf ft."
+      },
+      "peak_torque_rpm_road": {
+        "value": 6300,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook 2024 ed. 1.4, p. 20, column 420. "
+      },
+      "rev_limit": {
+        "value": 7600,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook 2024 ed. 1.4, p. 20, column 420. 'Maximum RPM' 7600. Owners report the limiter a little higher; the maker's figure is used."
+      },
+      "wot_torque_curve_4000_7500": {
+        "value": [
+          [
+            4000,
+            170
+          ],
+          [
+            4500,
+            178
+          ],
+          [
+            5000,
+            187
+          ],
+          [
+            5500,
+            196
+          ],
+          [
+            5900,
+            201.8
+          ],
+          [
+            6300,
+            203.4
+          ],
+          [
+            6700,
+            202.8
+          ],
+          [
+            7100,
+            200.6
+          ],
+          [
+            7600,
+            196.8
+          ]
+        ],
+        "unit": "table[rpm, N*m]",
+        "status": "ESTIMATED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "low",
+        "notes": "Only two points are published: 203.4 N m at 6300 rpm and 210 bhp (196.8 N m) at 7600 rpm. The curve passes through both; the shape between and below is ours. The key name comes from the MX-5; this table runs to 7600 rpm."
+      },
+      "wot_torque_curve_below_4000": {
+        "value": [
+          [
+            900,
+            105
+          ],
+          [
+            1500,
+            120
+          ],
+          [
+            2000,
+            132
+          ],
+          [
+            2500,
+            142
+          ],
+          [
+            3000,
+            152
+          ],
+          [
+            3500,
+            161
+          ]
+        ],
+        "unit": "table[rpm, N*m]",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "No published figures. A peaky engine with long cams is weak low down (owners: 'just starting to pull at 5k', RR-250); the sizes are assumed."
+      },
+      "rev_limiter_type": {
+        "value": null,
+        "unit": "text",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": ""
+      },
+      "limiter_hysteresis": {
+        "value": 50,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rotating_inertia": {
+        "value": 0.15,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "closed_throttle_c0": {
+        "value": 15,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "closed_throttle_c1": {
+        "value": 0.03,
+        "unit": "N*m*s/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "closed_throttle_c2": {
+        "value": 0,
+        "unit": "N*m*s^2/rad^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "throttle_map": {
+        "value": "linear pedal -> throttle fraction",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "throttle_time_constant": {
+        "value": 0.05,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "idle_speed": {
+        "value": 900,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "stall_speed": {
+        "value": 300,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      }
+    },
+    "transmission": {
+      "gearbox": {
+        "value": "Mazda 5-speed manual",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-245, RR-246",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook p. 23, '5 speed, all models except 170'. "
+      },
+      "ring_and_pinion": {
+        "value": 3.91,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook p. 23, final drive for the 5 speed. An owner forum excerpt gives 3.62 for some cars (RR-250); the handbook governs."
+      },
+      "gear_ratios_1st_to_6th": {
+        "value": [
+          3.14,
+          1.89,
+          1.33,
+          1.0,
+          0.81
+        ],
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook p. 23, '5 speed, all models except 170'. Five gears; the key name comes from the MX-5."
+      },
+      "reverse_gear_ratio": {
+        "value": 3.37,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook p. 23, '5 speed, all models except 170'. "
+      },
+      "differential": {
+        "value": "limited-slip differential (R pack)",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-246",
+        "url": "https://caterhamcars.com/us/models/the-range/seven-420",
+        "confidence": "high",
+        "notes": "Listed as standard with the R pack. Type, preload and ramps not published."
+      },
+      "lsd_preload": {
+        "value": 50,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. Same placeholder as the MX-5."
+      },
+      "lsd_locking_coefficient_accel": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published; a mild plate diff is assumed."
+      },
+      "lsd_locking_coefficient_decel": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published; as accel."
+      },
+      "clutch_torque_capacity": {
+        "value": 305,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1.5 x peak engine torque, the rule used for the MX-5."
+      },
+      "efficiency_per_gear_mesh": {
+        "value": 0.98,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "efficiency_hypoid": {
+        "value": 0.96,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "driveline_inertias": {
+        "value": 0,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "blip_band": {
+        "value": 10,
+        "unit": "rad/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "clutch_engagement_curve": {
+        "value": "linear",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "shift_time_up": {
+        "value": 0.35,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "shift_time_down": {
+        "value": 0.35,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      }
+    },
+    "dimensions_mass": {
+      "wheelbase_max": {
+        "value": 2.225,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook p. 21, 'Standard S3 chassis, sport and track suspension'. This car's value; the key name comes from the Cup rules."
+      },
+      "track_front_max": {
+        "value": 1.336,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook p. 21, 'Standard S3 chassis, sport and track suspension'. This car's value."
+      },
+      "track_rear_max": {
+        "value": 1.336,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook p. 21, 'Standard S3 chassis, sport and track suspension'. This car's value."
+      },
+      "length_max": {
+        "value": 3.1,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook p. 21, 'Standard S3 chassis, sport and track suspension'. "
+      },
+      "width_max_outer_rim": {
+        "value": 1.575,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook p. 21, 'Standard S3 chassis, sport and track suspension'. Overall width over the front wings."
+      },
+      "height_road": {
+        "value": 0.99,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "Owner's Handbook p. 21, 'Standard S3 chassis, sport and track suspension'. Hood down (1.115 m hood up)."
+      },
+      "curb_weight_road": {
+        "value": 560,
+        "unit": "kg",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-247",
+        "url": "https://www.ultimatecarpage.com/spec/6207/Caterham-Seven-420R.html",
+        "confidence": "medium",
+        "notes": "560 kg; a magazine excerpt agrees (RR-250). Fluids and equipment not stated. The handbook gives no weight."
+      },
+      "driver_and_equipment": {
+        "value": 170,
+        "unit": "lb",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Same driver as the MX-5, so the cars compare."
+      },
+      "sim_total_mass": {
+        "value": 637.1,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "560 kg car + 77.1 kg driver."
+      },
+      "front_weight_fraction_road": {
+        "value": 0.525,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-250",
+        "url": null,
+        "confidence": "low",
+        "notes": "From one owner's scales without driver, about 310 kg front and 280 kg rear. Excerpt only, not read."
+      },
+      "front_weight_fraction_cup": {
+        "value": 0.486,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-250",
+        "url": null,
+        "confidence": "low",
+        "notes": "With driver: (0.525 x 560 + 0.20 x 77.1) / 637.1. The driver sits just ahead of the rear axle; 0.45 m ahead is assumed. Read by the solver; this car's value."
+      },
+      "fuel_capacity_road": {
+        "value": 0.036,
+        "unit": "m^3",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "36 l, S3 chassis, p. 24."
+      },
+      "cg_height": {
+        "value": 0.42,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. Car 0.99 m high with the occupants low between the rails; 0.40 to 0.46 m is plausible."
+      },
+      "cg_lateral_offset": {
+        "value": 0,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "inertia_product_Ixz": {
+        "value": 0,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "anti_dive_anti_squat": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "unsprung_mass_front": {
+        "value": 24,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published: small wheel, upright and disc."
+      },
+      "unsprung_mass_rear": {
+        "value": 28,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published: as the front plus half the de Dion tube."
+      },
+      "inertia_roll_Ixx": {
+        "value": 185,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. The MX-5's radius of gyration scaled with the track: 410 x (637/1138) x (1.336/1.50)^2."
+      },
+      "inertia_pitch_Iyy": {
+        "value": 690,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. A little under m a b (787): the masses sit between the axles."
+      },
+      "inertia_yaw_Izz": {
+        "value": 750,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. 0.95 x m a b."
+      }
+    },
+    "suspension": {
+      "front_architecture": {
+        "value": "double wishbone, coil springs over dampers, anti-roll bar",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "p. 22."
+      },
+      "rear_architecture": {
+        "value": "de Dion axle on lower A-frame and radius arms, coil springs over dampers, adjustable anti-roll bar",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-245, RR-246",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "p. 22. The model treats the rear wheels as independent, so a bump under one rear wheel does not tilt the other (KL-072)."
+      },
+      "motion_ratio_front": {
+        "value": 0.7,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. Inclined damper on the lower wishbone, seen in photographs only as a layout."
+      },
+      "motion_ratio_rear": {
+        "value": 0.92,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. Nearly upright damper on the axle."
+      },
+      "hard_points": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheel_travel_and_bump_stop_gap": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "bump_stop_rate_factor": {
+        "value": 10,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "bump_stops": {
+        "value": "linear (n = 1), rate 10 x wheel rate; gap UNKNOWN",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "bump_stop_gap_from_static": {
+        "value": 0.045,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published."
+      },
+      "dampers": {
+        "value": "Bilstein",
+        "unit": "text",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-249",
+        "url": "https://usa7s.net/ips/topic/14039-spring-rates/",
+        "confidence": "medium",
+        "notes": "Owners name standard Bilstein dampers; no damper curve published."
+      },
+      "spring_rate_front": {
+        "value": 170,
+        "unit": "lbf/in",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-249",
+        "url": "https://usa7s.net/ips/topic/14039-spring-rates/",
+        "confidence": "low",
+        "notes": "Owners' measured or quoted rate for the standard road set (150 to 170 lb/in). Not confirmed by the maker."
+      },
+      "spring_rate_rear": {
+        "value": 110,
+        "unit": "lbf/in",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-249",
+        "url": "https://usa7s.net/ips/topic/14039-spring-rates/",
+        "confidence": "low",
+        "notes": "Owners' figure, 'probably 110', for the progressive rear springs. A constant rate is used."
+      },
+      "damping_ratio_bump_front": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "No damper curves published."
+      },
+      "damping_ratio_rebound_front": {
+        "value": 0.45,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "No damper curves published."
+      },
+      "damping_ratio_bump_rear": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "No damper curves published."
+      },
+      "damping_ratio_rebound_rear": {
+        "value": 0.45,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "No damper curves published."
+      },
+      "arb_front_stiffness": {
+        "value": 5200,
+        "unit": "N*m/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Bar sizes not found. Chosen for about 3 degrees of roll at 1 g."
+      },
+      "arb_rear_stiffness": {
+        "value": 2600,
+        "unit": "N*m/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Bar sizes not found; half the front."
+      }
+    },
+    "steering": {
+      "steering_turns_lock_to_lock": {
+        "value": 2.46,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "p. 22, standard rack."
+      },
+      "steering_wheel_lock_each_side": {
+        "value": 442.8,
+        "unit": "deg",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "2.46 turns / 2."
+      },
+      "turning_circle_kerb_to_kerb": {
+        "value": 10,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "p. 21."
+      },
+      "mean_road_wheel_lock": {
+        "value": 30.3,
+        "unit": "deg",
+        "status": "ESTIMATED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "medium",
+        "notes": "From the 10 m circle and the 2.225 m wheelbase: outer wheel asin(2.225/5) = 26.4 deg, bicycle angle atan(2.225/(4.477-0.668)) = 30.3 deg."
+      },
+      "steering_ratio": {
+        "value": 14.6,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "medium",
+        "notes": "442.8 / 30.3."
+      },
+      "max_wheel_angle_inner": {
+        "value": 35.3,
+        "unit": "deg",
+        "status": "ESTIMATED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "medium",
+        "notes": "Same circle, inner wheel."
+      },
+      "max_wheel_angle_outer": {
+        "value": 26.4,
+        "unit": "deg",
+        "status": "ESTIMATED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "medium",
+        "notes": "Same circle, outer wheel."
+      },
+      "eps": {
+        "value": "none, unassisted rack and pinion",
+        "unit": "text",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "medium",
+        "notes": "p. 22 says rack and pinion; no assistance is mentioned anywhere."
+      },
+      "caster_angle": {
+        "value": 5,
+        "unit": "deg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published for this car."
+      },
+      "mechanical_trail": {
+        "value": 0.025,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "0.288 m x tan(5 deg)."
+      },
+      "scrub_radius": {
+        "value": 0.015,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published."
+      },
+      "kingpin_inclination": {
+        "value": null,
+        "unit": "deg",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": ""
+      },
+      "kingpin_track": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": ""
+      },
+      "coulomb_friction_at_wheel": {
+        "value": null,
+        "unit": "N*m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": ""
+      },
+      "viscous_damping_at_wheel": {
+        "value": null,
+        "unit": "N*m*s/rad",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": ""
+      },
+      "steering_inertia_at_wheel": {
+        "value": null,
+        "unit": "kg*m^2",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": ""
+      },
+      "rack_c_factor": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": ""
+      },
+      "ackermann_fraction": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      }
+    },
+    "tyres_wheels": {
+      "tyre_dry": {
+        "value": "195/50 R15 W, Avon ZZS",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "p. 23, 15 in Orcus wheel. US cars come with Toyo R888R in the same wheel size (RR-246)."
+      },
+      "tyre_max_load": {
+        "value": 4658,
+        "unit": "N",
+        "status": "ESTIMATED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Load index 82 is usual for this size (475 kg); not read for this tyre."
+      },
+      "rim_width": {
+        "value": 6.5,
+        "unit": "in",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "p. 23, 6.5J x 15."
+      },
+      "rim_diameter": {
+        "value": 15,
+        "unit": "in",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "p. 23."
+      },
+      "wheel": {
+        "value": "Caterham Orcus 15 in alloy",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-246",
+        "url": "https://caterhamcars.com/us/models/the-range/seven-420",
+        "confidence": "high",
+        "notes": ""
+      },
+      "wheel_rim_mass": {
+        "value": null,
+        "unit": "kg",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": ""
+      },
+      "tyre_pressure_cold": {
+        "value": 18,
+        "unit": "psi",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "high",
+        "notes": "p. 23, front and rear, cold."
+      }
+    },
+    "tyre": {
+      "model": {
+        "value": "MX5-T1: simplified Magic Formula from physical targets; normalised-slip combined slip; brush-trail Mz; relaxation states. Camber off in v1; temperature, pressure, wear deferred.",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "load_nominal": {
+        "value": 2750.0,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Project reference load (ADR-037), kept so that tyre classes compare. This car's corner load is about 1560 N."
+      },
+      "load_max": {
+        "value": 4658,
+        "unit": "N",
+        "status": "ESTIMATED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "As tyres_wheels.tyre_max_load."
+      },
+      "load_clamp_model": {
+        "value": 6987,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1.5 x rated load; numerical clamp (same rule as the other cars)."
+      },
+      "radius_unloaded": {
+        "value": 0.288,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "medium",
+        "notes": "From the size: 15 in / 2 + 0.50 x 195 mm."
+      },
+      "radius_effective_rolling": {
+        "value": 0.283,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "0.984 x unloaded, the MX-5's proportion."
+      },
+      "width": {
+        "value": 0.195,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "medium",
+        "notes": "Nominal section width."
+      },
+      "contact_pressure": {
+        "value": 124106,
+        "unit": "Pa",
+        "status": "VERIFIED",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "medium",
+        "notes": "18 psi, the maker's cold pressure. The warm pressure is not published."
+      },
+      "mu_x_peak_nominal": {
+        "value": 1.2656,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-110, RR-111",
+        "url": null,
+        "confidence": "low",
+        "notes": "Grip class only: a road-legal track-day tyre put halfway between the project's 200TW and R-compound classes, x 1.0735 on the road tyre. Not Avon data."
+      },
+      "mu_y_peak_nominal": {
+        "value": 1.1736,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-110, RR-111",
+        "url": null,
+        "confidence": "low",
+        "notes": "As mu_x, x 1.0678. Not Avon data."
+      },
+      "mu_load_sensitivity_x": {
+        "value": -0.09842519685039368,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "mu_load_sensitivity_y": {
+        "value": -0.09842519685039368,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_stiffness_x_normalised": {
+        "value": 20,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "cornering_stiffness_y_normalised": {
+        "value": 20.29090909090909,
+        "unit": "1/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "load_at_max_cornering_stiffness_factor": {
+        "value": 2.0290909090909093,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_stiffness_x_load_factor": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_ratio_at_peak": {
+        "value": 0.1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_angle_at_peak": {
+        "value": 0.1,
+        "unit": "rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "sliding_ratio_x": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "sliding_ratio_y": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "camber_mu_loss": {
+        "value": 0,
+        "unit": "1/rad^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "camber_stiffness": {
+        "value": 0,
+        "unit": "1/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "relaxation_length_long": {
+        "value": 0.3,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "relaxation_length_lat": {
+        "value": 0.3,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "low_speed_blend_speed": {
+        "value": 3,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "low_speed_damping_ratio": {
+        "value": 0.5,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "carcass_damping_ratio_long": {
+        "value": 0.5,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rolling_resistance_smoothing_speed": {
+        "value": 0.1,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rolling_resistance_coeff": {
+        "value": 0.012,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "vertical_stiffness": {
+        "value": null,
+        "unit": "N/m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheel_mass": {
+        "value": null,
+        "unit": "kg",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheel_spin_inertia": {
+        "value": 0.7,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. Tyre about 8 kg and rim about 6.5 kg assumed."
+      }
+    },
+    "brakes": {
+      "front_kit": {
+        "value": "254 mm vented discs, quad-piston calipers (R pack)",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-246",
+        "url": "https://caterhamcars.com/us/models/the-range/seven-420",
+        "confidence": "high",
+        "notes": ""
+      },
+      "front_disc_diameter": {
+        "value": 0.254,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-246",
+        "url": "https://caterhamcars.com/us/models/the-range/seven-420",
+        "confidence": "high",
+        "notes": ""
+      },
+      "rear_brake": {
+        "value": "discs, sliding calipers assumed",
+        "unit": "text",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-245",
+        "url": "https://caribbean.caterhamcars.com/assets/Documents/Owner-Downloads/Owners%20Handbook%20All%20Models_2024_ED1.4.pdf",
+        "confidence": "medium",
+        "notes": "p. 22: discs front and rear, twin circuit split front to rear, hand lever on the rear wheels."
+      },
+      "rear_disc_diameter": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": ""
+      },
+      "ebd_enabled": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "No electronic brake distribution is mentioned in the handbook."
+      },
+      "abs_enabled": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "No ABS is mentioned in the handbook or price lists."
+      },
+      "brake_torque_max_front_per_wheel": {
+        "value": 1050,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Pad area, pedal ratio and line pressure not published. About a quarter above the front lock torque on dry tarmac."
+      },
+      "brake_torque_hardware_rear_per_wheel": {
+        "value": 370,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. Set so that the front wheels lock first in a straight stop at up to about 1.2 g."
+      },
+      "handbrake_torque_max_per_wheel": {
+        "value": 0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "As the MX-5: the lever holds the car, its capacity is not published."
+      },
+      "ebd_cutout_speed": {
+        "value": 2.0,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_target_slip_fraction": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_target_slip_max": {
+        "value": 0.3,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      }
+    },
+    "aero": {
+      "drag_area_CdA": {
+        "value": 0.89,
+        "unit": "m^2",
+        "status": "ESTIMATED",
+        "ref": "RR-247, RR-245",
+        "url": "https://www.ultimatecarpage.com/spec/6207/Caterham-Seven-420R.html",
+        "confidence": "medium",
+        "notes": "From the published 136 mph (60.8 m/s): 203 N m at 6500 rpm in fifth gives 2094 N at the wheels, less 75 N rolling, / (0.5 x 1.225 x 60.8^2). A quoted Cd of 0.70 (RR-251) would then mean 1.27 m^2 of frontal area, reasonable for a car 1.575 m wide."
+      },
+      "lift_area_ClA_front": {
+        "value": 0,
+        "unit": "m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. Cars of this shape are known to lift at speed; no number was found, so none is used."
+      },
+      "lift_area_ClA_rear": {
+        "value": 0,
+        "unit": "m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. Cars of this shape are known to lift at speed; no number was found, so none is used."
+      },
+      "environment_default": {
+        "value": "ISA sea level (ISO 2533), dry air, no wind",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      }
+    }
+  },
+  "reference_results": {
+    "RT-2_zero_to_60": {
+      "value": 3.8,
+      "unit": "s",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-247",
+      "url": "https://www.ultimatecarpage.com/spec/6207/Caterham-Seven-420R.html",
+      "confidence": "medium",
+      "notes": "Maker's claim; method not stated."
+    },
+    "RT-5_top_speed": {
+      "value": 136,
+      "unit": "mph",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-247, RR-246",
+      "url": "https://www.ultimatecarpage.com/spec/6207/Caterham-Seven-420R.html",
+      "confidence": "medium",
+      "notes": "Used to set the drag area, so it is not an independent check."
+    },
+    "RT-6_zero_to_100": {
+      "value": 10.3,
+      "unit": "s",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-250",
+      "url": "https://fastestlaps.com/models/caterham-seven-420r",
+      "confidence": "low",
+      "notes": "Excerpt, not read."
+    }
+  }
+}

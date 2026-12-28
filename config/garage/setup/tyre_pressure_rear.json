@@ -1,0 +1,229 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "tyre_pressure_rear",
+  "label": "Tyre pressure, rear (warm)",
+  "category": "setup",
+  "layer": 76,
+  "exposed_by": [
+    "tyres.autocross_soft",
+    "tyres.cup_slick_h",
+    "tyres.drift_street",
+    "tyres.gravel_rally",
+    "tyres.oe_road_summer",
+    "tyres.r_compound",
+    "tyres.touring_all_season",
+    "tyres.tw200",
+    "tyres.winter_dry"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "unit_si": "Pa",
+  "unit_display": "psi",
+  "maps_to": [
+    {
+      "model_input": "tyre_pressure_delta_rear"
+    }
+  ],
+  "options": [
+    {
+      "id": "-8psi",
+      "title": "22 psi",
+      "bases": [
+        "cup_2026",
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "tyre_pressure_delta_rear": {
+          "value": -8,
+          "unit": "psi",
+          "status": "ASSUMED",
+          "ref": "RR-240",
+          "range": [
+            -8,
+            -8
+          ]
+        }
+      },
+      "caveat": "Warm pressure. Within 2 psi little changes. Lower helps on gravel and dirt and drags more; higher feels sharper on tarmac. The size of each effect is ASSUMED, and the figures on the Compare tab do not include it."
+    },
+    {
+      "id": "-6psi",
+      "title": "24 psi",
+      "bases": [
+        "cup_2026",
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "tyre_pressure_delta_rear": {
+          "value": -6,
+          "unit": "psi",
+          "status": "ASSUMED",
+          "ref": "RR-240",
+          "range": [
+            -6,
+            -6
+          ]
+        }
+      },
+      "caveat": "Warm pressure. Within 2 psi little changes. Lower helps on gravel and dirt and drags more; higher feels sharper on tarmac. The size of each effect is ASSUMED, and the figures on the Compare tab do not include it."
+    },
+    {
+      "id": "-4psi",
+      "title": "26 psi",
+      "bases": [
+        "cup_2026",
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "tyre_pressure_delta_rear": {
+          "value": -4,
+          "unit": "psi",
+          "status": "ASSUMED",
+          "ref": "RR-240",
+          "range": [
+            -4,
+            -4
+          ]
+        }
+      },
+      "caveat": "Warm pressure. Within 2 psi little changes. Lower helps on gravel and dirt and drags more; higher feels sharper on tarmac. The size of each effect is ASSUMED, and the figures on the Compare tab do not include it."
+    },
+    {
+      "id": "-2psi",
+      "title": "28 psi",
+      "bases": [
+        "cup_2026",
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "tyre_pressure_delta_rear": {
+          "value": -2,
+          "unit": "psi",
+          "status": "ASSUMED",
+          "ref": "RR-240",
+          "range": [
+            -2,
+            -2
+          ]
+        }
+      },
+      "caveat": "Warm pressure. Within 2 psi little changes. Lower helps on gravel and dirt and drags more; higher feels sharper on tarmac. The size of each effect is ASSUMED, and the figures on the Compare tab do not include it."
+    },
+    {
+      "id": "standard",
+      "title": "30 psi",
+      "bases": [
+        "cup_2026",
+        "road_nd2_club"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [
+        "cup_2026",
+        "road_nd2_club"
+      ],
+      "entries": []
+    },
+    {
+      "id": "+2psi",
+      "title": "32 psi",
+      "bases": [
+        "cup_2026",
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "tyre_pressure_delta_rear": {
+          "value": 2,
+          "unit": "psi",
+          "status": "ASSUMED",
+          "ref": "RR-240",
+          "range": [
+            2,
+            2
+          ]
+        }
+      },
+      "caveat": "Warm pressure. Within 2 psi little changes. Lower helps on gravel and dirt and drags more; higher feels sharper on tarmac. The size of each effect is ASSUMED, and the figures on the Compare tab do not include it."
+    },
+    {
+      "id": "+4psi",
+      "title": "34 psi",
+      "bases": [
+        "cup_2026",
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "tyre_pressure_delta_rear": {
+          "value": 4,
+          "unit": "psi",
+          "status": "ASSUMED",
+          "ref": "RR-240",
+          "range": [
+            4,
+            4
+          ]
+        }
+      },
+      "caveat": "Warm pressure. Within 2 psi little changes. Lower helps on gravel and dirt and drags more; higher feels sharper on tarmac. The size of each effect is ASSUMED, and the figures on the Compare tab do not include it."
+    },
+    {
+      "id": "+6psi",
+      "title": "36 psi",
+      "bases": [
+        "cup_2026",
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "tyre_pressure_delta_rear": {
+          "value": 6,
+          "unit": "psi",
+          "status": "ASSUMED",
+          "ref": "RR-240",
+          "range": [
+            6,
+            6
+          ]
+        }
+      },
+      "caveat": "Warm pressure. Within 2 psi little changes. Lower helps on gravel and dirt and drags more; higher feels sharper on tarmac. The size of each effect is ASSUMED, and the figures on the Compare tab do not include it."
+    }
+  ],
+  "range_basis": "22 to 36 psi, ASSUMED sensible limits; the Cup tyre needs at least 2.0 bar hot (RR-004), so race rules keep the standard."
+}

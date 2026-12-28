@@ -1,0 +1,24 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "seven_cup",
+  "name": "Caterham Seven, 420 Cup style",
+  "base": "caterham_420r",
+  "class": "open",
+  "components": {
+    "tyre": "tyres.seven_zzr",
+    "tyre_rear": "tyres.seven_rear_zzr_215",
+    "wheels": "wheels.seven_apollo_13",
+    "springs": "suspension.seven_race",
+    "gearbox": "gearbox.seven_sequential",
+    "steering": "steering.seven_quick",
+    "exhaust_tip": "intake_exhaust.seven_track_exhaust",
+    "roof": "chassis.seven_aero_screen",
+    "roll_bar": "chassis.seven_track_bar",
+    "nosecone": "chassis.seven_mesh_nose",
+    "harness": "chassis.seven_six_point",
+    "steering_wheel": "steering.seven_suede_wheel"
+  },
+  "setup": {},
+  "notes": "The equipment on Caterham's own 420 Cup list."
+}

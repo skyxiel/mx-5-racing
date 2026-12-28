@@ -1,0 +1,45 @@
+{
+  "schema": "mx5-component/2",
+  "id": "aerodynamics.seven_rear_wing",
+  "name": "Carbon rear wing",
+  "description": "A 225 mm deep wing carried by the roll cage.",
+  "category": "aerodynamics",
+  "slot": "rear_wing",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [
+    "chassis.seven_roll_cage",
+    "chassis.seven_race_cage"
+  ],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 1460.7,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-260 (from, ex VAT)"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Looks the part on a track car.",
+    "affects": []
+  },
+  "caveat": "Looks only. No downforce or drag figure is published for it, so none is used.",
+  "metadata": {}
+}

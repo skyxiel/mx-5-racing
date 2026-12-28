@@ -1,5 +1,5 @@
 extends Node3D
-## Main menu backdrop: the car on a slowly turning turntable. The menu itself is
+## Main menu backdrop: the car turning slowly in the workshop. The menu itself is
 ## Game's UI (MainMenu screen); this scene only tells Game it is ready.
 
 @onready var table: Node3D = $Turntable
@@ -7,6 +7,7 @@ extends Node3D
 
 
 func _ready() -> void:
+	($WorldEnvironment as WorldEnvironment).environment = ($Workshop as CarWorkshop).environment()
 	show_car()
 	cam.look_at(Vector3(-2.3, 0.45, 0.0))
 	Game.settings.apply_scene(get_tree())
@@ -17,7 +18,7 @@ func _ready() -> void:
 func show_car() -> void:
 	var car := $Turntable/Car as Mx5Car
 	car.set_look(Game.car_look())
-	car.stand(Transform3D(Basis.IDENTITY, Vector3(0, 0.04, 0)))
+	car.stand()
 
 
 func _process(delta: float) -> void:

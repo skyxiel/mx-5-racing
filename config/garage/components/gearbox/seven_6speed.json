@@ -1,0 +1,90 @@
+{
+  "schema": "mx5-component/2",
+  "id": "gearbox.seven_6speed",
+  "name": "Caterham 6-speed manual",
+  "description": "Six close gears with a normal clutch and H-gate.",
+  "category": "gearbox",
+  "slot": "gearbox",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "gearsets_v1"
+  ],
+  "effects": [
+    {
+      "key": "transmission.gear_ratios_1st_to_6th",
+      "op": "set",
+      "values": [
+        2.69,
+        2.01,
+        1.59,
+        1.32,
+        1.13,
+        1.0
+      ],
+      "range": [
+        1.0,
+        2.69
+      ],
+      "unit": "none",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-245",
+      "confidence": "medium",
+      "notes": "Handbook p. 23, \"6 SPEED, all models\"."
+    },
+    {
+      "key": "transmission.reverse_gear_ratio",
+      "op": "set",
+      "value": 2.96,
+      "range": [
+        2.96,
+        2.96
+      ],
+      "unit": "none",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-245",
+      "confidence": "medium",
+      "notes": "Handbook p. 23."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Closer gears: less drop in revs at each change, and a taller first.",
+    "affects": [
+      "Drivetrain.GearRatios",
+      "Drivetrain.GearCount",
+      "Drivetrain.ReverseGearRatio"
+    ],
+    "direction": {
+      "*": {
+        "first_gear": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "Ratios from the handbook. Shift time as the 5-speed; the standard final drive is kept.",
+  "metadata": {}
+}

@@ -42,6 +42,23 @@ They are saved when you leave the settings screen.
 
 Ambient occlusion, bloom (glow) and fog cannot be turned off yet.
 
+## Speed test
+
+1. Close other programs and plug a laptop in.
+2. Open **Settings > Graphics** and press **Run speed test**. It takes about a minute, plus loading.
+3. The camera flies four places on Vale with your settings. V-sync and the frame-rate cap are off while it runs, then go back.
+4. Press **Copy results** to paste them somewhere.
+
+| Column | Meaning |
+|---|---|
+| Average fps | Frames per second over the whole scene |
+| 1 % low fps | The slowest moments. Low numbers here feel like stutter |
+| GPU ms / CPU render ms | Whether the graphics card or the processor is the slow part |
+| Video memory MB | How much graphics memory is used |
+
+Esc cancels. A value your graphics driver does not give says "not available".
+The last 20 results are kept in `speed_tests.json`.
+
 ## Good to know
 
 - The physics always runs at 240 Hz, whatever the frame rate.

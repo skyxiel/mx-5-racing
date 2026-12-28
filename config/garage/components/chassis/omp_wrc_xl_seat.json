@@ -1,0 +1,47 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.omp_wrc_xl_seat",
+  "name": "Bucket seat (OMP WRC XL)",
+  "description": "Fixed-back fibreglass racing seat for the driver (FIA 8855-1999, 10.7 kg).",
+  "category": "chassis",
+  "slot": "driver_seat",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 663.27,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-219"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "A deeper seat with head side supports.",
+    "affects": [],
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Looks only: the standard seat's weight is not published, so the change in weight is unknown.",
+  "metadata": {
+    "source": "https://www.tegiwa.com/products/omp-wrc-xl-seat-black",
+    "mount": "PCI Racing ND mount, GBP 268.04, sold separately: https://www.tegiwa.com/products/pci-racing-adjustable-seat-mount-mazda-mx5-nd-16",
+    "looks_only": "true"
+  }
+}

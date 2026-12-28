@@ -4,10 +4,14 @@ extends Control
 
 var _roads: Array[PackedVector2Array] = []
 var _course: Array[PackedVector2Array] = []
+var _zoom := false
 
 
-func _init(csv: String, course := "") -> void:
-	custom_minimum_size = Vector2(440, 300)
+## zoom: show the course and what is round it, not the whole map.
+func _init(csv: String, course := "", zoom := false, small := false) -> void:
+	_zoom = zoom
+	clip_contents = true
+	custom_minimum_size = Vector2(440, 300) if not small else Vector2(250, 150)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_roads = _load(csv)
 	if course != "":
@@ -17,7 +21,7 @@ func _init(csv: String, course := "") -> void:
 ## One line per road_id (or one line for a file without that column); every fourth point is plenty at this size.
 static func _load(path: String) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
-	var f := FileAccess.open(path, FileAccess.READ)
+	var f := FileAccess.open(DataPath.at(path), FileAccess.READ)
 	if f == null:
 		return out
 	var head := f.get_csv_line()
@@ -49,8 +53,9 @@ func _draw() -> void:
 	draw_style_box(Ui.box(Color(0.045, 0.055, 0.075), 6, 0), Rect2(Vector2.ZERO, size))
 	if _roads.is_empty():
 		return
-	var r := Rect2(_roads[0][0], Vector2.ZERO)
-	for l in _roads:
+	var frame := _course if _zoom and not _course.is_empty() else _roads
+	var r := Rect2(frame[0][0], Vector2.ZERO)
+	for l in frame:
 		for p in l:
 			r = r.expand(p)
 	var s := minf((size.x - 32) / maxf(r.size.x, 1), (size.y - 32) / maxf(r.size.y, 1))

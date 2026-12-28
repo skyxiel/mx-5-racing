@@ -1,6 +1,6 @@
 # VEHICLE SPECIFICATION — Whelen Mazda MX-5 Cup, ND2, 2026 IMSA rules
 
-Human-readable view of the parameter database **`config/vehicle/mx5_cup_2026.json`** (ADR-019). The tables in §2–§9 are generated from the same data as the JSON, so the two match row for row. Only `technical-researcher` edits either file, and only with director approval. One car only (ADR-010).
+Human-readable view of the parameter database **`config/vehicle/mx5_cup_2026.json`** (ADR-019). The tables in §2–§9 are generated from the same data as the JSON, so the two match row for row. Only `technical-researcher` edits either file, and only with director approval. This page covers the Cup car only. The Caterham Seven 420R (ADR-056) is in `config/vehicle/caterham/seven_420r.json`, with a source and status for every value.
 
 - Last updated: 2026-12-18 (schema_version 1.2.0 = vehicle definition v1.1; director decisions ADR-022 to ADR-027 and ADR-032 applied). Change log in the JSON `vehicle.change_log`.
 - **Reference configuration:** **one 2025-model-year ND2** MX-5 Cup car (ADR-022) built by Flis Performance, to the IMSA 2026 MX-5 Cup Technical Regulations (rev. 2026-01-14, RR-001), the 2026 ND.2 Homologation Document **Version #20** (2026-01-15, RR-011) and the TSBs published up to 2026-12-15. It uses the Mazda 2023 OEM ABS unit, sensors, steering rack and ECU (RR-012), so 2019–2023 road-car steering values apply.

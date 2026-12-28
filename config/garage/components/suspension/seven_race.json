@@ -1,0 +1,135 @@
+{
+  "schema": "mx5-component/2",
+  "id": "suspension.seven_race",
+  "name": "Race springs and dampers, 250 and 215 lb/in",
+  "description": "Stiffer springs with adjustable Bilstein dampers, ten settings (Setup page).",
+  "category": "suspension",
+  "slot": "springs",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "suspension.spring_rate_front",
+      "op": "set",
+      "value": 250,
+      "range": [
+        250,
+        250
+      ],
+      "unit": "lbf/in",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-249",
+      "confidence": "low",
+      "notes": "'The race rates were 250F 215R'. Owners' forum, read."
+    },
+    {
+      "key": "suspension.spring_rate_rear",
+      "op": "set",
+      "value": 215,
+      "range": [
+        215,
+        215
+      ],
+      "unit": "lbf/in",
+      "status": "PUBLISHED-INCOMPLETE",
+      "ref": "RR-249",
+      "confidence": "low",
+      "notes": "'The race rates were 250F 215R'. Owners' forum, read."
+    },
+    {
+      "key": "suspension.damping_ratio_bump_front",
+      "op": "scale",
+      "value": 1.0,
+      "range": [
+        1.0,
+        1.0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-253",
+      "confidence": "low",
+      "notes": "Dampers matched to the springs: the same share of critical damping as the standard set."
+    },
+    {
+      "key": "suspension.damping_ratio_rebound_front",
+      "op": "scale",
+      "value": 1.0,
+      "range": [
+        1.0,
+        1.0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-253",
+      "confidence": "low",
+      "notes": "Dampers matched to the springs: the same share of critical damping as the standard set."
+    },
+    {
+      "key": "suspension.damping_ratio_bump_rear",
+      "op": "scale",
+      "value": 1.0,
+      "range": [
+        1.0,
+        1.0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-253",
+      "confidence": "low",
+      "notes": "Dampers matched to the springs: the same share of critical damping as the standard set."
+    },
+    {
+      "key": "suspension.damping_ratio_rebound_rear",
+      "op": "scale",
+      "value": 1.0,
+      "range": [
+        1.0,
+        1.0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-253",
+      "confidence": "low",
+      "notes": "Dampers matched to the springs: the same share of critical damping as the standard set."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 1600,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-252 (option price on a new car, inc VAT)"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Less roll and dive, a firmer ride.",
+    "affects": [
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "roll_stiffness": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "Spring rates quoted by owners, not confirmed by Caterham. The dampers are assumed to suit the springs; no curve is published.",
+  "metadata": {}
+}

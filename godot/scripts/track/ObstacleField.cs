@@ -45,6 +45,21 @@ public partial class ObstacleField : RefCounted
             }
     }
 
+    /// <summary>What stands within r metres of a Godot position, in words (test messages).</summary>
+    public string Near(Vector3 p, float r)
+    {
+        var ids = new List<int>();
+        Query(-p.Z, -p.X, r, ids);
+        var words = new List<string>();
+        foreach (int id in ids)
+        {
+            var s = _shapes[id];
+            double dx = -p.Z - s.Cx, dy = -p.X - s.Cy, along = dx * s.Ux + dy * s.Uy, across = dy * s.Ux - dx * s.Uy;
+            words.Add(FormattableString.Invariant($"{s.K} {2 * s.Hl:0.0}x{2 * s.Hw:0.0} m at {along:0.0}/{across:0.0}"));
+        }
+        return string.Join("; ", words);
+    }
+
     /// <summary>ISO circle.</summary>
     public void AddCircleIso(double x, double y, double radius) => Insert(new Shape(Kind.Circle, x, y, 1, 0, radius, radius));
 

@@ -99,6 +99,7 @@ public static class CarSpecAssembler
         double ebdCut = p.Scalar("brakes.ebd_cutout_speed");
         bool abs = p.Scalar("brakes.abs_enabled") != 0;
         double absFrac = p.Scalar("brakes.abs_target_slip_fraction");
+        double absMax = p.Scalar("brakes.abs_target_slip_max");
         double wheelLock = p.Scalar("steering.mean_road_wheel_lock");
         double swLock = p.Scalar("steering.steering_wheel_lock_each_side");
         double ratio = p.Scalar("steering.steering_ratio");
@@ -193,6 +194,7 @@ public static class CarSpecAssembler
             EbdCutoutSpeedMs = ebdCut,
             AbsEnabled = abs,
             AbsTargetSlipFraction = absFrac,
+            AbsTargetSlipMax = absMax,
             SteeringWheelLockRad = swLock,
             SteeringRatio = ratio,
             MechanicalTrailM = trailM,
@@ -267,6 +269,8 @@ public static class CarSpecAssembler
         RollingResistanceCoeff = p.Scalar("tyre.rolling_resistance_coeff"),
         RollingResistanceSmoothingSpeedMs = p.Scalar("tyre.rolling_resistance_smoothing_speed"),
         WheelSpinInertiaKgM2 = p.Scalar("tyre.wheel_spin_inertia"),
+        LooseGripScale = p.Scalar(Tyres.TyreReference.LooseGripKey),
+        LoosePeakSlipScale = p.Scalar(Tyres.TyreReference.LoosePeakSlipKey),
     };
 
     /// <summary>The key's SI value, or <paramref name="fallback"/> when the base does not have it or it is UNKNOWN.</summary>

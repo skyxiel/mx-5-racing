@@ -65,7 +65,7 @@ public partial class ForceFeedback : Node
     public double MaxOutput => _settings.MaxOutput;
 
     public static string UserPath => ProjectSettings.GlobalizePath("user://ffb_settings.json");
-    public static string DefaultsPath => ProjectSettings.GlobalizePath("res://config/ffb/ffb_defaults.json");
+    public static string DefaultsPath => DataPaths.At("res://config/ffb/ffb_defaults.json");
 
     public override void _Ready()
     {

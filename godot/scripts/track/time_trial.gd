@@ -1,10 +1,12 @@
 class_name TimeTrial
 extends RefCounted
-## Time trial on a closed course (Vale: the owner's custom circuit), on top of LapTimer.
+## Timed laps on a closed course (Vale: the owner's custom circuit; the British circuits), on top of LapTimer.
 ##
 ## Flow: drive into the yellow start box (ValeWorld signal TimeTrialStartEntered -> arm()),
 ## cross the start/finish line -> lap 1 starts; every lap completed while armed is
 ## saved. Disarmed by a reset/teleport, or after OFF_COURSE_DISARM_S away from the course.
+##
+## British circuits: `always` is set, so it is armed from the start and stays so. Every lap counts.
 ##
 ## Lap log (every completed lap, not just the best), file `user://time_trials.json`:
 ##   {"version": 1, "courses": {"<course id>": {"laps": [
@@ -14,7 +16,8 @@ extends RefCounted
 ## an edge ("off_track"), a sector was skipped ("missed_sector"), or the car was reset
 ## during the lap ("reset" - the lap is then aborted and logged as invalid, lap time
 ## = time until the reset, no sector list beyond what was reached).
-## Read API (for the later menus session): best_lap(course), best_sectors(course),
+## Best times are per car (ADR-060): which car drove a lap is the start of its setup_id. The log keeps every car's laps together.
+## Read API, car = "cup" | "road" | "seven", "" = any: best_lap(course), best_sectors(course),
 ## laps(course), courses(). Static helpers read the file; no node needed.
 
 const FILE_VERSION := 1
@@ -27,6 +30,7 @@ var path: String
 var setup_id := "base"
 var setup_name := ""            ## readable setup name saved with each lap (menus session, 2026-12-19)
 var armed := false
+var always := false            ## every lap is timed; nothing disarms it
 var recorded_laps := 0
 ## Splits of the lap in progress: lap time when each sector (1..n-1) was entered.
 var _splits: PackedFloat64Array = []
@@ -48,8 +52,26 @@ func _init(t: LapTimer, id: String, file_path: String = DEFAULT_PATH) -> void:
 
 
 func _refresh_best() -> void:
-	var b := TimeTrial.best_lap(course_id, path)
+	var b := TimeTrial.best_lap(course_id, path, car_of(setup_id))
 	best_lap_time = float(b.lap_time_s) if not b.is_empty() else -1.0
+
+
+## The car and setup driven from now on. A lap in progress belongs to the old one: it ends as a reset.
+func set_setup(id: String, name: String) -> void:
+	if id != setup_id:
+		on_reset()
+	setup_id = id
+	setup_name = name
+	_refresh_best()
+
+
+## Which car a setup id belongs to; ids start with the garage's name for the car, "base" is the race car.
+static func car_of(id: String) -> String:
+	return Game.car_key_of({"base": id})
+
+
+static func _is_car(lap: Dictionary, car: String) -> bool:
+	return car == "" or car_of(String(lap.get("setup_id", "base"))) == car
 
 
 func arm() -> void:
@@ -61,7 +83,7 @@ func arm() -> void:
 func on_reset() -> void:
 	if armed and _lap_armed and timer.lap_number > 0 and timer.lap_time > 0.0:
 		_record(timer.lap_time, _sectors_so_far(timer.lap_time, false), false, "reset")
-	armed = false
+	armed = always
 	_lap_armed = false
 	_splits.clear()
 	_last_lap_number = 0
@@ -72,7 +94,7 @@ func on_reset() -> void:
 func observe(dt: float) -> void:
 	if not timer.near_track:
 		_away += dt
-		if _away > OFF_COURSE_DISARM_S:
+		if _away > OFF_COURSE_DISARM_S and not always:
 			armed = false
 	else:
 		_away = 0.0
@@ -81,7 +103,9 @@ func observe(dt: float) -> void:
 			var lt := timer.last_lap_time
 			var secs := _sectors_so_far(lt, true)
 			var reason := ""
-			if not timer.last_lap_valid:
+			if timer.invalid_reason != "":
+				reason = timer.invalid_reason
+			elif not timer.last_lap_valid:
 				reason = "missed_sector" if _splits.size() < timer.track.sector_starts.size() - 1 else "off_track"
 			_record(lt, secs, timer.last_lap_valid, reason)
 		_last_lap_number = timer.lap_number
@@ -107,7 +131,7 @@ func _sectors_so_far(lap_time: float, complete: bool) -> PackedFloat64Array:
 
 func _record(lap_time: float, sectors: PackedFloat64Array, valid: bool, reason: String) -> void:
 	var data := TimeTrial.load_file(path)
-	var best_before := TimeTrial.best_sectors_in(data, course_id)
+	var best_before := TimeTrial.best_sectors_in(data, course_id, car_of(setup_id))
 	var courses: Dictionary = data["courses"]
 	if not courses.has(course_id):
 		courses[course_id] = {"laps": []}
@@ -121,12 +145,8 @@ func _record(lap_time: float, sectors: PackedFloat64Array, valid: bool, reason: 
 		"valid": valid,
 		"invalid_reason": reason,
 	})
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		push_error("TimeTrial: cannot write %s" % path)
+	if not SaveStore.write(path, data, " "):
 		return
-	f.store_string(JSON.stringify(data, " "))
-	f.close()
 	recorded_laps += 1
 	last_lap = (courses[course_id]["laps"] as Array).back()
 	_refresh_best()
@@ -141,12 +161,12 @@ func _record(lap_time: float, sectors: PackedFloat64Array, valid: bool, reason: 
 
 static func load_file(file_path: String = DEFAULT_PATH) -> Dictionary:
 	var empty := {"version": FILE_VERSION, "courses": {}}
-	if not FileAccess.file_exists(file_path):
+	var d := SaveStore.read(file_path)
+	if d.is_empty():
 		return empty
-	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(file_path))
-	if not (d is Dictionary) or int((d as Dictionary).get("version", 0)) != FILE_VERSION or not (d as Dictionary).has("courses"):
-		push_warning("TimeTrial: %s has an unknown format; starting a new log (old file kept as .bak)" % file_path)
-		DirAccess.copy_absolute(ProjectSettings.globalize_path(file_path), ProjectSettings.globalize_path(file_path + ".bak"))
+	if int(d.get("version", 0)) != FILE_VERSION or not d.has("courses"):
+		push_warning("TimeTrial: %s has an unknown format; starting a new log (old file kept as .old)" % file_path)
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(file_path), ProjectSettings.globalize_path(file_path + ".old"))
 		return empty
 	return d
 
@@ -161,22 +181,22 @@ static func laps(course: String, file_path: String = DEFAULT_PATH) -> Array:
 
 
 ## Best valid lap (the whole record) or {} if none.
-static func best_lap(course: String, file_path: String = DEFAULT_PATH) -> Dictionary:
+static func best_lap(course: String, file_path: String = DEFAULT_PATH, car := "") -> Dictionary:
 	var best := {}
 	for l: Dictionary in laps(course, file_path):
-		if l.valid and (best.is_empty() or float(l.lap_time_s) < float(best.lap_time_s)):
+		if l.valid and _is_car(l, car) and (best.is_empty() or float(l.lap_time_s) < float(best.lap_time_s)):
 			best = l
 	return best
 
 
 ## Best time of each sector over all valid laps (the "ideal lap" parts).
-static func best_sectors(course: String, file_path: String = DEFAULT_PATH) -> PackedFloat64Array:
-	return best_sectors_in(load_file(file_path), course)
+static func best_sectors(course: String, file_path: String = DEFAULT_PATH, car := "") -> PackedFloat64Array:
+	return best_sectors_in(load_file(file_path), course, car)
 
 
 ## Sum of the best sectors (the "ideal lap"), or -1 without a complete set.
-static func theoretical_best(course: String, file_path: String = DEFAULT_PATH) -> float:
-	var b := best_sectors(course, file_path)
+static func theoretical_best(course: String, file_path: String = DEFAULT_PATH, car := "") -> float:
+	var b := best_sectors(course, file_path, car)
 	if b.is_empty():
 		return -1.0
 	var t := 0.0
@@ -187,6 +207,17 @@ static func theoretical_best(course: String, file_path: String = DEFAULT_PATH) -
 	return t
 
 
+## The best valid lap time of every course, from one read of the file: {course id: seconds}.
+static func best_times(file_path: String = DEFAULT_PATH, car := "") -> Dictionary:
+	var out := {}
+	var c: Dictionary = load_file(file_path)["courses"]
+	for id: String in c:
+		for l: Dictionary in c[id]["laps"]:
+			if l.valid and _is_car(l, car) and float(l.lap_time_s) < float(out.get(id, INF)):
+				out[id] = float(l.lap_time_s)
+	return out
+
+
 ## Removes lap `index` (position in laps(course)) from the log. Returns false if there is no such lap.
 static func delete_lap(course: String, index: int, file_path: String = DEFAULT_PATH) -> bool:
 	var data := load_file(file_path)
@@ -194,20 +225,16 @@ static func delete_lap(course: String, index: int, file_path: String = DEFAULT_P
 	if not c.has(course) or index < 0 or index >= (c[course]["laps"] as Array).size():
 		return false
 	(c[course]["laps"] as Array).remove_at(index)
-	var f := FileAccess.open(file_path, FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(JSON.stringify(data, " "))
-	return true
+	return SaveStore.write(file_path, data, " ")
 
 
-static func best_sectors_in(data: Dictionary, course: String) -> PackedFloat64Array:
+static func best_sectors_in(data: Dictionary, course: String, car := "") -> PackedFloat64Array:
 	var out := PackedFloat64Array()
 	var c: Dictionary = data["courses"]
 	if not c.has(course):
 		return out
 	for l: Dictionary in c[course]["laps"]:
-		if not l.valid:
+		if not l.valid or not _is_car(l, car):
 			continue
 		var s: Array = l.sector_times_s
 		if out.is_empty():

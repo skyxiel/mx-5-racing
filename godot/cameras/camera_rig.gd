@@ -38,6 +38,8 @@ func _ready() -> void:
 	for c in get_children():
 		if c is Camera3D:
 			cameras.append(c)
+			# Without this a car running beside the player sounds as if it drove away from a standing listener.
+			(c as Camera3D).doppler_tracking = Camera3D.DOPPLER_TRACKING_IDLE_STEP
 	settings = load_settings() if persist else default_settings()
 	apply_settings()
 	if cameras.is_empty():
@@ -54,6 +56,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _is_cycle_key(event):
 		cycle()
 		get_viewport().set_input_as_handled()
+
+
+## True in the driver's view, where the car sounds duller.
+func inside_car() -> bool:
+	return active_index < cameras.size() and cameras[active_index].name in [&"Driver"]
 
 
 func cycle() -> void:
@@ -114,10 +121,7 @@ static func default_settings() -> Dictionary:
 
 static func load_settings() -> Dictionary:
 	var s := default_settings()
-	if FileAccess.file_exists(SETTINGS_PATH):
-		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
-		if d is Dictionary:
-			s.merge(d, true)
+	s.merge(SaveStore.read(SETTINGS_PATH), true)
 	return s
 
 
@@ -127,9 +131,7 @@ func save_settings() -> void:
 
 ## Writes a settings dictionary (the Settings screen uses this while not driving).
 static func write_settings(s: Dictionary) -> void:
-	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(s, "  "))
+	SaveStore.write(SETTINGS_PATH, s)
 
 
 ## Vertical FOV [deg] the screen fills at the viewer's eye, or 0 if unknown.

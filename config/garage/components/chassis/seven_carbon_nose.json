@@ -1,0 +1,42 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.seven_carbon_nose",
+  "name": "Carbon nosecone",
+  "description": "The nose in bare carbon weave.",
+  "category": "chassis",
+  "slot": "nosecone",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 750,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-252 (option price on a new car, inc VAT)"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Bare carbon instead of paint.",
+    "affects": []
+  },
+  "caveat": "Looks only. No weight was found, so the car drives the same.",
+  "metadata": {}
+}

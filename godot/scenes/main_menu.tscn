@@ -1,66 +1,18 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://godot/scenes/main_menu_scene.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://godot/assets/car/mx5_car.tscn" id="2_car"]
-[ext_resource type="Shader" path="res://godot/assets/track/sky.gdshader" id="3_sky"]
-
-[sub_resource type="ShaderMaterial" id="sky_mat"]
-shader = ExtResource("3_sky")
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
-
-[sub_resource type="Environment" id="env"]
-background_mode = 2
-sky = SubResource("sky")
-ambient_light_source = 3
-tonemap_mode = 2
-ssao_enabled = true
-glow_enabled = true
-glow_intensity = 0.4
-fog_enabled = true
-fog_light_color = Color(0.55, 0.6, 0.66, 1)
-fog_density = 0.006
-
-[sub_resource type="StandardMaterial3D" id="floor_mat"]
-albedo_color = Color(0.11, 0.12, 0.13, 1)
-roughness = 0.6
-
-[sub_resource type="PlaneMesh" id="floor_mesh"]
-material = SubResource("floor_mat")
-size = Vector2(120, 120)
-
-[sub_resource type="StandardMaterial3D" id="disc_mat"]
-albedo_color = Color(0.22, 0.23, 0.25, 1)
-roughness = 0.45
-
-[sub_resource type="CylinderMesh" id="disc_mesh"]
-material = SubResource("disc_mat")
-top_radius = 3.6
-bottom_radius = 3.6
-height = 0.04
-radial_segments = 64
+[ext_resource type="Script" path="res://godot/ui/car_workshop.gd" id="3_room"]
 
 [node name="MainMenu" type="Node3D"]
 script = ExtResource("1_menu")
 
+[node name="Workshop" type="Node3D" parent="."]
+script = ExtResource("3_room")
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("env")
-
-[node name="Sun" type="DirectionalLight3D" parent="." groups=["sun"]]
-transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 20, 0)
-light_energy = 1.1
-shadow_enabled = true
-directional_shadow_max_distance = 40.0
-
-[node name="Floor" type="MeshInstance3D" parent="."]
-mesh = SubResource("floor_mesh")
 
 [node name="Turntable" type="Node3D" parent="."]
-
-[node name="Disc" type="MeshInstance3D" parent="Turntable"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
-mesh = SubResource("disc_mesh")
 
 [node name="Car" parent="Turntable" instance=ExtResource("2_car")]
 

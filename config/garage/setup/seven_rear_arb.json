@@ -1,0 +1,115 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "seven_rear_arb",
+  "label": "Rear anti-roll bar",
+  "category": "setup",
+  "layer": 71,
+  "exposed_by": [
+    "suspension.seven_road",
+    "suspension.seven_track",
+    "suspension.seven_race"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "range_basis": "Four holes (owners' forum, RR-249); steps ASSUMED.",
+  "options": [
+    {
+      "id": "hole1",
+      "title": "Hole 1 (softest)",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.arb_rear_stiffness",
+          "op": "scale",
+          "value": 0.7,
+          "range": [
+            0.5599999999999999,
+            0.84
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-249",
+          "confidence": "low",
+          "notes": "Four holes are real; the step per hole is not published."
+        }
+      ],
+      "caveat": "Stiffer makes the tail move sooner. The size of each step is ASSUMED."
+    },
+    {
+      "id": "hole2",
+      "title": "Hole 2 (standard)",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "caterham_420r"
+      ],
+      "entries": []
+    },
+    {
+      "id": "hole3",
+      "title": "Hole 3",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.arb_rear_stiffness",
+          "op": "scale",
+          "value": 1.35,
+          "range": [
+            1.08,
+            1.62
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-249",
+          "confidence": "low",
+          "notes": "Four holes are real; the step per hole is not published."
+        }
+      ],
+      "caveat": "Stiffer makes the tail move sooner. The size of each step is ASSUMED."
+    },
+    {
+      "id": "hole4",
+      "title": "Hole 4 (stiffest)",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.arb_rear_stiffness",
+          "op": "scale",
+          "value": 1.8,
+          "range": [
+            1.4400000000000002,
+            2.16
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-249",
+          "confidence": "low",
+          "notes": "Four holes are real; the step per hole is not published."
+        }
+      ],
+      "caveat": "Stiffer makes the tail move sooner. The size of each step is ASSUMED."
+    }
+  ]
+}

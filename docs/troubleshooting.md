@@ -4,6 +4,7 @@
 
 | Problem | What to do |
 |---|---|
+| "The game's data folder is missing" | Unzip the whole download, and keep the program and the `data` folder together |
 | The game will not run in Steam's Godot | Use Godot 4.8 **.NET**. The Steam version cannot run C# |
 | The launcher says the code did not compile | Look in the log box for the first line with `error CS` |
 | "A file is in use" | Close the game and the Godot editor, then try again |
@@ -12,7 +13,17 @@
 | The Godot download does not match its checksum | It was not unpacked. Try again |
 | The first start is slow | This is expected while the game builds and imports |
 
-## Updating
+## The players' launcher
+
+| Problem | What to do |
+|---|---|
+| "GitHub could not be reached" | Check your connection. You can still play the installed version |
+| "The download was damaged" or "stopped" | Try again. It carries on where it stopped when it can |
+| "The game is still running" | Close the game, then try again |
+| "The game closed straight away" | Press **Repair game** |
+| "There is no version to download yet" | No release with a Windows download has been published |
+
+## Updating from the source
 
 | Problem | What to do |
 |---|---|
@@ -32,7 +43,7 @@
 | Steering is reversed | Tick **Invert** next to Steering |
 | Steam takes over the controller or wheel | Do not run the game through Steam's Godot |
 | Force feedback stops and does not come back | Pause and resume. A fix is in but not yet tried on a wheel. If there is no "FFB dropout" line in the game's log, check whether the wheel is overheating |
-| Start does not pause on a gamepad | Pause is D-pad down by default |
+| Start does not pause on a gamepad | You had set your own pad buttons, so they were kept. Bind "Pause menu" in Settings > Controls |
 
 ## In the game
 
@@ -45,7 +56,7 @@
 
 | Limit | Note |
 |---|---|
-| No handbrake control | No key or button yet |
+| Handbrake strength | An estimate. It needs the hydraulic handbrake part |
 | Camber has no effect on grip | Not modelled yet |
 | No downforce | Body parts are looks and weight only |
 | Gravel does not trap the car | There is no sinking model |
@@ -66,12 +77,17 @@ Paste that into the File Explorer address bar.
 |---|---|
 | `settings.json` | Graphics, HUD, units, gameplay and game keys |
 | `controls.json`, `keybinds.json` | Wheel, pad and driving key bindings |
+| `control_presets.json` | Your saved control presets |
 | `ffb_settings.json` | Force feedback |
 | `camera_settings.json` | Cameras and field of view |
 | `garage_current.json`, `garage_setups.json` | Your current car and saved builds |
 | `car_colours.json` | Paint and wheel colours |
 | `time_trials.json` | Lap times |
+| `speed_tests.json` | Speed test results |
 | `screenshots` | F10 screenshots |
+
+A file ending in `.bak` is the previous good copy, used automatically if the main one is damaged.
+A damaged file is kept with `.damaged` on the end, and the game tells you.
 
 Some files only appear after you change or save something.
 

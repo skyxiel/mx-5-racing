@@ -21,11 +21,15 @@ func _initialize() -> void:
 	_test_store_rules()
 	_test_menu_input()
 	_test_hat_axis()
+	_test_handbrake()
+	_test_presets_and_clashes()
+	_test_pad_layout()
+	_test_pad_choice()
 	# From here on the tree runs, so fake events travel through Input like real ones.
 	await process_frame
 	await _test_wizard_events()
 	await _test_wizard_screen()
-	_true("all 11 test functions ran to the end (no script errors)", _completed == 11)
+	_true("all 15 test functions ran to the end (no script errors)", _completed == 15)
 	print("input layer tests: %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -346,7 +350,11 @@ func _test_wizard_events() -> void:
 	_true("throttle axis, rest and full", w.step().id == "brake" and int(t.index) == 5 and t.min == 1.0 and t.max == -1.0)
 	await _pedal(f, 6)
 	w.skip()
-	_true("skipped clutch keeps its axis", w.step().id == "gear_up" and int(s.device_binding("wheel", "clutch").index) == 2)
+	_true("skipped clutch keeps its axis", w.step().id == "handbrake" and int(s.device_binding("wheel", "clutch").index) == 2)
+	await _send(_motion(0, 2, 1.0))
+	await _send(_motion(0, 2, -1.0))
+	_true("the clutch pedal is not taken as a handbrake", w.step().id == "handbrake")
+	w.skip()
 	await _send(_button(0, 4, true))
 	_true("held button is shown", w.held.size() == 1)
 	await _send(_button(0, 4, false))
@@ -403,4 +411,196 @@ func _test_wizard_screen() -> void:
 	await _send(esc)
 	_true("screen: second Esc cancels", game.top_screen() == null)
 	_true("screen: cancel wrote nothing", FileAccess.file_exists(ControlsStore.USER_PATH) == had_file)
+	_completed += 1
+
+
+# ------------------------------------------------ handbrake and presets (2026-12-27) --
+
+func _pad(name: String) -> RawInputState.Joypad:
+	var j := RawInputState.Joypad.new()
+	j.name = name
+	j.axes.resize(JOY_AXIS_MAX)
+	j.buttons.resize(JOY_BUTTON_MAX)
+	return j
+
+
+func _test_handbrake() -> void:
+	var m := InputMapper.new()
+	m.auto_update = false
+	m.load_config()
+	_near("handbrake released", m.update(0.1).handbrake, 0.0)
+	Input.action_press(&"handbrake")
+	_near("handbrake key held for 0.1 s", m.update(0.1).handbrake, 0.8)
+	_near("handbrake key held on", m.update(0.1).handbrake, 1.0)
+	_near("the brake pedal is not touched", m.controls.brake, 0.0)
+	Input.action_release(&"handbrake")
+	m.update(0.1)
+	_near("handbrake key released", m.update(0.1).handbrake, 0.0)
+	m.config.active().handbrake_toggle = true
+	for want: float in [1.0, 0.0]:
+		Input.action_press(&"handbrake")
+		m.update(0.01)
+		_near("toggle: stays put while the key is held", m.update(0.01).handbrake, want)
+		Input.action_release(&"handbrake")
+		_near("toggle: stays put after release", m.update(0.01).handbrake, want)
+	m.free()
+
+	# A separate analogue lever, on its own device, with a dead zone and full force before the end of its travel.
+	var problems := PackedStringArray()
+	var lever := InputBinding.from_dict({"type": "joy_axis", "device_name": "USB Handbrake", "index": 2, "min": -1.0, "max": 1.0,
+		"deadzone": 0.1, "saturation": 0.8}, false, problems)
+	var raw := RawInputState.new()
+	raw.joypads.append(_pad(TMX))
+	_near("lever not plugged in", lever.read_value(raw, 0.01), 0.0)
+	var j := _pad("Generic USB Handbrake")
+	raw.joypads.append(j)
+	_near("lever plugged in, not moved yet", lever.read_value(raw, 0.01), 0.0)
+	j.axes[2] = -0.1
+	_near("lever at 45 % travel", lever.read_value(raw, 0.01), 0.5)
+	j.axes[2] = 0.6
+	_near("lever at 80 % travel is full", lever.read_value(raw, 0.01), 1.0)
+	raw.joypads.erase(j)
+	_near("lever unplugged", lever.read_value(raw, 0.01), 0.0)
+	j.axes[2] = 0.0
+	raw.joypads.append(j)
+	_near("plugged in again: released until it moves", lever.read_value(raw, 0.01), 0.0)
+	_true("no problems reading a lever binding", problems.is_empty())
+	var bad := AxisCalibration.new()
+	_true("saturation below the dead zone is refused", bad.load_from({"deadzone": 0.5, "saturation": 0.4}, false).size() == 1 and bad.saturation == 1.0)
+
+	# A controls file from before the handbrake existed: the key works, and a button in use is not taken.
+	var s := _store("test_old_handbrake")
+	for p: String in s.profile_names():
+		s.profile(p).erase("handbrake")
+	s.set_device_binding("gamepad", "gear_up", {"type": "joy_button", "device": -1, "index": 1})
+	s.save()
+	var cfg := ControlsConfig.load_file(s.path)
+	_true("old file still loads cleanly, with the key", cfg.problems.is_empty() and cfg.profiles["wheel"].bindings(&"handbrake").size() == 1)
+	var again := ControlsStore.open(s.path)
+	_true("old file: the B button stays on shift up", again.device_binding("gamepad", "handbrake").is_empty() and (again.profile("gamepad").handbrake as Array).size() == 1)
+	SaveStore.remove(s.path)
+	_completed += 1
+
+
+# ------------------------------------------------ pad layout 2 (2026-12-28) --
+
+func _old_pad_store(name: String) -> ControlsStore:
+	var s := _store(name)
+	s.raw.erase("pad_layout")
+	var cmds: Dictionary = s.profile("gamepad").commands
+	for c: String in cmds.keys():
+		if not c.begins_with("menu_") or c.begins_with("menu_tab"):
+			cmds.erase(c)
+	for c: String in ControlsStore.OLD_PAD:
+		s.set_command_binding("gamepad", c, {"type": "joy_button", "device": -1, "index": ControlsStore.OLD_PAD[c]})
+	return s
+
+
+func _pad_index(s: ControlsStore, cmd: String) -> int:
+	return int(s.command_binding("gamepad", cmd).get("index", -1))
+
+
+## A controls file saved with the first pad layout: Start becomes pause, unless the player had made it their own.
+func _test_pad_layout() -> void:
+	var s := _old_pad_store("test_pad_layout")
+	s.set_command_binding("wheel", "pause", _tmx_button(6))
+	s.save()
+	var n := ControlsStore.open(s.path)
+	_true("old pad layout: pause moves to Start", n.upgraded and _pad_index(n, "pause") == 6)
+	_true("old pad layout: the rest follows", _pad_index(n, "headlights") == 12 and _pad_index(n, "look_back") == 2 and n.command_binding("gamepad", "test_pad").is_empty())
+	_true("old pad layout: the wheel is not touched", int(n.command_binding("wheel", "pause").index) == 6)
+	_true("old pad layout: tabs on LB and RB", _pad_index(n, "menu_tab_prev") == 9 and _pad_index(n, "menu_tab_next") == 10)
+	n.save()
+	_true("moved once only", not ControlsStore.open(s.path).upgraded and ControlsConfig.load_file(s.path).problems.is_empty())
+	SaveStore.remove(s.path)
+	s = _old_pad_store("test_pad_own")
+	s.set_command_binding("gamepad", "pause", {"type": "joy_button", "device": -1, "index": 7})
+	s.save()
+	n = ControlsStore.open(s.path)
+	_true("own pad buttons stay", _pad_index(n, "pause") == 7 and _pad_index(n, "test_pad") == 6)
+	_true("free buttons get the new actions, used ones do not", _pad_index(n, "look_back") == 2 and _pad_index(n, "headlights") == 12 and _pad_index(n, "restart_lap") == 14)
+	SaveStore.remove(s.path)
+	s = _old_pad_store("test_pad_start")
+	s.set_device_binding("gamepad", "gear_up", {"type": "joy_button", "device": -1, "index": 6})
+	s.save()
+	n = ControlsStore.open(s.path)
+	_true("Start used for shifting: pause stays where it was", _pad_index(n, "pause") == 12)
+	SaveStore.remove(s.path)
+	_completed += 1
+
+
+## Wheel and pad both plugged in: the pad profile reads the pad, whichever came first.
+func _test_pad_choice() -> void:
+	var raw := RawInputState.new()
+	for d: Array in [[0, TMX], [1, "Xbox Controller"], [2, "Xbox Controller"]]:
+		var j := _pad(d[1])
+		j.id = d[0]
+		raw.joypads.append(j)
+	MenuInput.apply(_store("test_choice"), {0: TMX, 1: "Xbox Controller", 2: "Xbox Controller"})
+	_true("the wheel is passed over", raw.find_joypad(-1, "").id == 1)
+	RawInputState.preferred = 2
+	_true("the pad touched last is used", raw.find_joypad(-1, "").id == 2)
+	RawInputState.preferred = 5
+	_true("one that is gone is not", raw.find_joypad(-1, "").id == 1)
+	RawInputState.preferred = -1
+	RawInputState.wheels = {}
+	# Right stick as a held button.
+	var m := InputMapper.new()
+	m.auto_update = false
+	m.load_config()
+	m.set_profile("gamepad")
+	var one := RawInputState.new()
+	one.joypads.append(_pad("Xbox Controller"))
+	m._snapshot = one
+	m.command_held(&"look_left")
+	one.joypads[0].axes[JOY_AXIS_RIGHT_X] = -0.9
+	_true("right stick to the left looks left", m.command_held(&"look_left") and not m.command_held(&"look_right"))
+	one.joypads[0].axes[JOY_AXIS_LEFT_X] = 0.8
+	one.joypads[0].buttons[JOY_BUTTON_START] = 1
+	_true("Start fires pause", m.commands_from(one) == [&"pause"])
+	_true("LB: name for the screen", PadDevice.label_of({"type": "joy_button", "index": 9}) == "LB" and PadDevice.label_of({"type": "joy_axis", "index": 2, "min": 0.0, "max": -1.0}) == "Right stick left")
+	m.free()
+	# Stick steering: follows at a limited speed, goes back faster, and keeps to the usable range.
+	var p := PadSteering.new()
+	var quarter := p.step(1.0, Vector2.ONE, 1.0, 1.0, 0.1)
+	_near("smoothing: 3 per second", quarter, 0.3)
+	_near("no smoothing: at once", PadSteering.new().step(1.0, Vector2.ONE, 1.0, 0.0, 0.1), 1.0)
+	for k in 200:
+		quarter = p.step(1.0, Vector2(0.5, 0.25), 1.0, 0.5, 0.01)
+	_near("full stick right = the usable range", quarter, 0.25)
+	for k in 200:
+		quarter = p.step(-1.0, Vector2(0.5, 0.25), 1.0, 0.5, 0.01)
+	_near("and to the side of a slide there is more", quarter, -0.5)
+	for k in 200:
+		quarter = p.step(1.0, Vector2(0.5, 0.25), 0.0, 0.5, 0.01)
+	_near("help off: full lock", quarter, 1.0)
+	_completed += 1
+
+
+func _test_presets_and_clashes() -> void:
+	var path := "user://test_presets.json"
+	var binds := "user://test_preset_keys.json"
+	SaveStore.remove(path)
+	var s := _store("test_preset_controls")
+	var g := GameSettings.load_from("user://test_preset_settings.json", false)
+	_true("preset saved", ControlPresets.save_current("Drift", s, g, false, path) == "")
+	_true("same name needs a yes", ControlPresets.save_current("Drift", s, g, false, path) != "" and ControlPresets.save_current("Drift", s, g, true, path) == "")
+	_true("empty name refused", ControlPresets.save_current("  ", s, g, false, path) != "")
+	s.set_device_binding("gamepad", "handbrake", {"type": "joy_button", "device": -1, "index": 7})
+	g.set_key("pause", KEY_O)
+	_true("preset put back", ControlPresets.load_into("Drift", s, g, path, binds) == "" and int(s.device_binding("gamepad", "handbrake").index) == 1 and g.key("pause") == KEY_ESCAPE)
+	_true("copy and rename", ControlPresets.duplicate_as("Drift", "Wet", path) == "" and ControlPresets.rename("Wet", "Rain", path) == ""
+		and ControlPresets.names(path) == PackedStringArray(["Drift", "Rain"]))
+	_true("rename onto a used name refused", ControlPresets.rename("Rain", "Drift", path) != "")
+	_true("deleted", ControlPresets.delete("Rain", path) == "" and ControlPresets.names(path) == PackedStringArray(["Drift"]))
+	_true("key clash found across driving and game keys", ControlsStore.key_users(KEY_SPACE, "", g)[0][0] == "handbrake"
+		and ControlsStore.key_users(KEY_R, "handbrake", g)[0][0] == "reset_car" and ControlsStore.key_users(KEY_SPACE, "handbrake", g).is_empty())
+	var cfg := ControlsConfig.load_file("res://config/controls/default_controls.json")
+	_true("a wheel profile is chosen for its own wheel only", ControlsStore.wheel_connected(cfg, PackedStringArray(["Xbox Controller", "Thrustmaster " + TMX]))
+		and not ControlsStore.wheel_connected(cfg, PackedStringArray(["Logitech G29"])))
+	s.set_device_binding("wheel", "steering", {"type": "joy_axis", "device_name": "Logitech G29", "index": 0, "min": -1.0, "max": 1.0})
+	s.save()
+	_true("after its set-up, another wheel is chosen too", ControlsStore.wheel_connected(ControlsConfig.load_file(s.path), PackedStringArray(["Logitech G29 Racing Wheel"])))
+	for f: String in [path, binds, s.path, g.path]:
+		SaveStore.remove(f)
 	_completed += 1

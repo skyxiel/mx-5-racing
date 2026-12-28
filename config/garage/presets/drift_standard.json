@@ -1,0 +1,17 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "drift_standard",
+  "name": "Drift car, standard engine",
+  "base": "cup_2026",
+  "components": {
+    "differential": "differential.plate_lsd_2way",
+    "steering": "steering.angle_kit_65_analogue",
+    "tyre": "tyres.tw200",
+    "tyre_rear": "tyres.drift_street",
+    "handbrake": "brakes.hydraulic_handbrake"
+  },
+  "setup": {},
+  "notes": "The race car with a locking differential, big steering angle, a handbrake and harder rear tyres. Its own engine: slower and easier to learn on than the turbo car.",
+  "class": "open"
+}

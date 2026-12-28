@@ -1,0 +1,42 @@
+{
+  "schema": "mx5-component/2",
+  "id": "tyres.seven_zzs",
+  "name": "Avon ZZS 195/50 R15",
+  "description": "The road-legal track-day tyre the Seven's handbook lists for its 15 inch wheel.",
+  "category": "tyres",
+  "slot": "tyre",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes nothing (as delivered).",
+    "affects": []
+  },
+  "caveat": "Grip is an estimated tyre class, not Avon data.",
+  "metadata": {}
+}

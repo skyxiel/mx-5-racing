@@ -8,7 +8,7 @@ extends RefCounted
 ## wheel. See config/controls/default_controls.json for the format.
 
 const SCHEMA_VERSION := 1
-const ANALOG_CHANNELS: Array[StringName] = [&"steering", &"throttle", &"brake", &"clutch"]
+const ANALOG_CHANNELS: Array[StringName] = [&"steering", &"throttle", &"brake", &"clutch", &"handbrake"]
 const BUTTON_CHANNELS: Array[StringName] = [&"gear_up", &"gear_down"]
 ## Where a command is listened for. The same button may do one thing while driving and another in a menu.
 enum Use { PRESS, HOLD, MENU }
@@ -31,6 +31,7 @@ const COMMAND_INFO := [
 	[&"ffb_settings", "Force-feedback panel", Use.PRESS],
 	[&"screenshot", "Screenshot", Use.PRESS],
 	[&"debug_overlay", "Debug overlay", Use.PRESS],
+	[&"headlights", "Headlights", Use.PRESS],
 	[&"next_profile", "Next controls profile", Use.PRESS],
 	[&"next_map", "Next map", Use.PRESS],
 	[&"menu_up", "Menu up", Use.MENU],
@@ -39,6 +40,8 @@ const COMMAND_INFO := [
 	[&"menu_right", "Menu right", Use.MENU],
 	[&"menu_accept", "Menu select", Use.MENU],
 	[&"menu_back", "Menu back", Use.MENU],
+	[&"menu_tab_prev", "Menu previous tab", Use.MENU],
+	[&"menu_tab_next", "Menu next tab", Use.MENU],
 ]
 static var COMMANDS: Array[StringName] = _command_names()
 
@@ -50,6 +53,8 @@ class Profile:
 	var channels: Dictionary = {}
 	## Command name -> Array[InputBinding] (only joy_button / action bindings make sense here).
 	var commands: Dictionary = {}
+	## One press pulls the handbrake, the next releases it (buttons and keys; a lever axis is never latched).
+	var handbrake_toggle := false
 
 	func command_bindings(command: StringName) -> Array[InputBinding]:
 		var out: Array[InputBinding] = []
@@ -69,6 +74,9 @@ class Profile:
 			for b: InputBinding in list:
 				b.reset_state()
 
+
+## Channels added after files were already saved: a file without one gets this, so the key works at once.
+const ADDED_LATER := {&"handbrake": [{"type": "action", "action": "handbrake", "rate_per_s": 8.0}]}
 
 var path: String = ""
 var profiles: Dictionary = {}  # String -> Profile, in file order
@@ -94,7 +102,7 @@ static func command_use(command: StringName) -> Use:
 static func load_file(file_path: String) -> ControlsConfig:
 	var cfg := ControlsConfig.new()
 	cfg.path = file_path
-	var text := FileAccess.get_file_as_string(file_path)
+	var text := FileAccess.get_file_as_string(DataPath.at(file_path))
 	if text.is_empty():
 		cfg.problems.append("cannot read %s (%s)" % [file_path, error_string(FileAccess.get_open_error())])
 		return cfg
@@ -145,13 +153,14 @@ func _parse_profile(pname: String, pd: Dictionary) -> Profile:
 	var p := Profile.new()
 	p.name = pname
 	p.description = String(pd.get("description", ""))
+	p.handbrake_toggle = bool(pd.get("handbrake_toggle", false))
 	for channel: StringName in ANALOG_CHANNELS + BUTTON_CHANNELS:
 		var list: Array[InputBinding] = []
-		var entries: Variant = pd.get(String(channel), [])
+		var entries: Variant = pd.get(String(channel), ADDED_LATER.get(channel, []))
 		if typeof(entries) != TYPE_ARRAY:
 			problems.append("%s.%s must be a list" % [pname, channel])
 			entries = []
-		if (entries as Array).is_empty():
+		if (entries as Array).is_empty() and not ADDED_LATER.has(channel):
 			problems.append("%s.%s has no bindings" % [pname, channel])
 		for e: Variant in entries:
 			if typeof(e) != TYPE_DICTIONARY:

@@ -1,0 +1,177 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "seven_ride_height",
+  "label": "Ride height",
+  "category": "setup",
+  "layer": 75,
+  "exposed_by": [
+    "suspension.seven_track",
+    "suspension.seven_race"
+  ],
+  "requires_capability": "ride_height_v1",
+  "kind": "discrete",
+  "range_basis": "Adjustable spring platforms are real (RR-245, RR-254); the range is ASSUMED.",
+  "unit_si": "m",
+  "unit_display": "mm",
+  "maps_to": [
+    {
+      "model_input": "ride_height_delta_front"
+    }
+  ],
+  "options": [
+    {
+      "id": "up20",
+      "title": "20 mm higher",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": 20,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-245, RR-254",
+          "range": [
+            20,
+            20
+          ]
+        },
+        "ride_height_delta_rear": {
+          "value": 20,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-245, RR-254",
+          "range": [
+            20,
+            20
+          ]
+        }
+      },
+      "caveat": "Raises the centre of gravity and adds bump travel. The change in wheel angles is not simulated."
+    },
+    {
+      "id": "up10",
+      "title": "10 mm higher",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": 10,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-245, RR-254",
+          "range": [
+            10,
+            10
+          ]
+        },
+        "ride_height_delta_rear": {
+          "value": 10,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-245, RR-254",
+          "range": [
+            10,
+            10
+          ]
+        }
+      },
+      "caveat": "Raises the centre of gravity and adds bump travel. The change in wheel angles is not simulated."
+    },
+    {
+      "id": "base",
+      "title": "As fitted",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "caterham_420r"
+      ],
+      "entries": []
+    },
+    {
+      "id": "down10",
+      "title": "10 mm lower",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": -10,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-245, RR-254",
+          "range": [
+            -10,
+            -10
+          ]
+        },
+        "ride_height_delta_rear": {
+          "value": -10,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-245, RR-254",
+          "range": [
+            -10,
+            -10
+          ]
+        }
+      },
+      "caveat": "Lowers the centre of gravity and uses up bump travel. The change in wheel angles is not simulated."
+    },
+    {
+      "id": "down20",
+      "title": "20 mm lower",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": -20,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-245, RR-254",
+          "range": [
+            -20,
+            -20
+          ]
+        },
+        "ride_height_delta_rear": {
+          "value": -20,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-245, RR-254",
+          "range": [
+            -20,
+            -20
+          ]
+        }
+      },
+      "caveat": "Lowers the centre of gravity and uses up bump travel. The change in wheel angles is not simulated."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "rally_road",
+  "name": "Clubman rally car",
+  "base": "road_nd2_club",
+  "components": {
+    "tyre": "tyres.gravel_rally",
+    "handbrake": "brakes.hydraulic_handbrake",
+    "springs": "suspension.rally_long_travel",
+    "wheels": "wheels.rally_15x7",
+    "sump_guard": "chassis.rally_sump_guard",
+    "mud_flaps": "chassis.rally_mud_flaps"
+  },
+  "setup": {},
+  "notes": "A road car made ready for gravel: tyres, 15-inch wheels, long suspension, sump guard and handbrake. Its own engine and differential, so it is the gentle one.",
+  "class": "open"
+}

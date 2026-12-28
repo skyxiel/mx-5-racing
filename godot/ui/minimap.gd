@@ -15,6 +15,7 @@ var _lines: Array = []            ## [PackedVector2Array, width_m, Color]
 var _car_pos := Vector2.ZERO
 var _car_heading := 0.0           ## Godot yaw (rotation.y)
 var _ghost := Vector2.INF
+var _rivals := PackedVector2Array()
 var _clip: Control
 var _overlay: Control
 
@@ -65,6 +66,11 @@ func set_car(pos: Vector3, yaw: float, ghost := Vector3.INF) -> void:
 	_overlay.queue_redraw()
 
 
+## The other cars of a race, as dots.
+func set_rivals(at: PackedVector2Array) -> void:
+	_rivals = at
+
+
 func _draw_overlay() -> void:
 	var c := SIZE * 0.5
 	var s := SIZE.x / metres_across
@@ -72,6 +78,8 @@ func _draw_overlay() -> void:
 	if _ghost != Vector2.INF:
 		var g := c + (_ghost - _car_pos).rotated(rot) * s
 		_overlay.draw_circle(g, 4.0, Color(0.7, 0.45, 1.0, 0.9))
+	for r in _rivals:
+		_overlay.draw_circle(c + (r - _car_pos).rotated(rot) * s, 4.5, Color(0.30, 0.78, 0.95))
 	var heading := 0.0 if rotate_with_car else -_car_heading
 	var fwd := Vector2(0, -1).rotated(heading)
 	var right := Vector2(fwd.y * -1, fwd.x)

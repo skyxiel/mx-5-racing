@@ -480,6 +480,14 @@ public sealed partial class GarageService
                 SuspensionSetup.CheckRideHeight(effectiveDb, rideHeight, sel.Mode);
                 mass = SuspensionSetup.RaiseSprungMass(mass ?? CarSpecAssembler.BaseMassProperties(effectiveDb), effectiveDb, rideHeight);
             }
+            var tyreLift = SuspensionSetup.TyreLift(nonDefault);   // taller tyre: body and wheels rise, bump travel stays
+            if (tyreLift != (0, 0))
+            {
+                mass ??= CarSpecAssembler.BaseMassProperties(effectiveDb);
+                double atCg = tyreLift.Front == tyreLift.Rear ? tyreLift.Front
+                    : tyreLift.Front + (tyreLift.Rear - tyreLift.Front) * mass.CgToFrontAxleM / effectiveDb.Scalar("dimensions_mass.wheelbase_max");
+                mass = mass with { CgHeightM = mass.CgHeightM + atCg };
+            }
             var rearDb = rearSlot ? baseDb.WithOverrides(currentRear.Values) : null;
             spec = CarSpecAssembler.Assemble(effectiveDb, _settings, mass, rearDb);
             spec = SuspensionSetup.ShiftBumpStops(spec, rideHeight);
@@ -583,6 +591,12 @@ public sealed partial class GarageService
                         spec = spec with { ToeRad = toe };
                         break;
                     }
+                    case "tyre_pressure_delta_front":
+                        spec = spec with { TyrePressureDeltaFrontPa = Units.ToSi(mi.Value, mi.Unit, mi.Name) };
+                        break;
+                    case "tyre_pressure_delta_rear":
+                        spec = spec with { TyrePressureDeltaRearPa = Units.ToSi(mi.Value, mi.Unit, mi.Name) };
+                        break;
                     case "engine_curve":
                         spec = spec with { Engine = PowertrainParts.Compose(spec.Engine, opt.EngineCurve!) };
                         break;
@@ -662,6 +676,13 @@ public sealed partial class GarageService
             {
                 if (table) throw new FormatException($"'{e.Key}': 'set' on a table is not supported.");
                 CheckSameDimension(e, unit);
+                if (e.Values != null)
+                {
+                    if (before.Value.ValueKind != JsonValueKind.Array || e.Unit != unit) throw new FormatException($"'{e.Key}': a list can only replace a list in the same unit.");
+                    value = JsonSerializer.SerializeToElement(e.Values);
+                    status = e.Status;
+                    break;
+                }
                 Number(before, e.Key);
                 value = JsonSerializer.SerializeToElement(Units.FromSi(Units.ToSi(e.Value, e.Unit, e.Key), unit));
                 status = e.Status; // the base value is replaced, so its tag no longer applies
@@ -861,10 +882,11 @@ public sealed partial class GarageService
     private static IEnumerable<OverlayEntry> ReadEntries(JsonElement o, string name, string file) =>
         o.TryGetProperty(name, out var es) && es.ValueKind == JsonValueKind.Array
             ? es.EnumerateArray().Select(x => new OverlayEntry(
-                Req(x, "key", file), Req(x, "op", file), x.GetProperty("value").GetDouble(),
+                Req(x, "key", file), Req(x, "op", file), x.TryGetProperty("values", out var vs) ? vs[0].GetDouble() : x.GetProperty("value").GetDouble(),
                 x.TryGetProperty("column", out var c) && c.ValueKind == JsonValueKind.Number ? c.GetInt32() : null,
                 x.TryGetProperty("range", out var r) && r.ValueKind == JsonValueKind.Array ? r.EnumerateArray().Select(y => y.GetDouble()).ToArray() : [],
-                Req(x, "unit", file), Req(x, "status", file), Str(x, "ref"), Str(x, "confidence"), Str(x, "notes"))).ToArray()
+                Req(x, "unit", file), Req(x, "status", file), Str(x, "ref"), Str(x, "confidence"), Str(x, "notes"))
+            { Values = x.TryGetProperty("values", out var l) ? l.EnumerateArray().Select(y => y.GetDouble()).ToArray() : null }).ToArray()
             : [];
 
     private static MassItem ParseMassItem(JsonElement x, string file)

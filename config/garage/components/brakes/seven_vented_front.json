@@ -1,0 +1,42 @@
+{
+  "schema": "mx5-component/2",
+  "id": "brakes.seven_vented_front",
+  "name": "Vented discs, four-piston calipers",
+  "description": "254 mm vented discs, as the R-pack car comes.",
+  "category": "brakes",
+  "slot": "brake_front",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes nothing (as delivered).",
+    "affects": []
+  },
+  "caveat": "Brake force is assumed; none is published.",
+  "metadata": {}
+}

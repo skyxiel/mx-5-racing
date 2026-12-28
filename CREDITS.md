@@ -6,3 +6,12 @@
 
 The map, its road names and the "Vale Proving Ground" name are our own. No aerial or satellite imagery is used.
 The same lines are in `track/geometry/vale_pg_v1.json` (`attribution`) and on the in-game HUD status line on the Vale map.
+
+## British circuits
+- Track shapes, corner names, start lines, woods, buildings, gravel traps and other surroundings: © OpenStreetMap contributors, Open Database Licence (ODbL) 1.0. The derived data is in `track/source/osm/uk_circuits_osm.json` and `uk_scenery_osm.json.gz`, and what is built from it in `track/geometry/uk_*` and `track/terrain/uk_*`, under the same licence.
+- Heights: Terrain Tiles by Mapzen, from the AWS open data registry. United Kingdom terrain data © Environment Agency copyright and/or database right 2015, all rights reserved. Europe terrain data produced using Copernicus data and information funded by the European Union (EU-DEM layers). Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+
+These are unofficial versions. The game is not connected with, or approved by, any of the circuits.
+
+## Cars
+The game is not connected with, or approved by, Mazda or Caterham Cars. Car names only say what a model represents. The 3D models are our own, made in code, with no badges or logos. Sources for the figures are in `docs/RESEARCH_REGISTER.md`.

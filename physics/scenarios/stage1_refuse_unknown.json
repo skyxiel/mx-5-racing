@@ -1,5 +1,0 @@
-{
-  "description": "Database only, no test values: the load must be refused and every missing name listed",
-  "vehicle_config": "../../config/vehicle/mx5_cup_2026.json",
-  "duration_s": 1.0
-}

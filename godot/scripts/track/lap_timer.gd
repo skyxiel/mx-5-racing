@@ -21,6 +21,9 @@ var on_track := true
 var near_track := true
 var lap_valid := true
 var last_lap_valid := false
+var invalid_reason := ""             ## set by StageTimer or a visit to the pits; empty: TimeTrial works it out
+var pit: PitLane = null              ## the circuit's pit lane: driving on it is not leaving the track, but the lap is no timed lap
+var pitted := false                  ## this lap went behind the pit wall
 var best_lap_time := -1.0            ## [s], valid laps only
 var lap_number := 0                  ## 0 = out lap
 var lap_time := 0.0
@@ -46,6 +49,7 @@ func reset(position: Vector3) -> void:
 	sector_index = track.sector_at(s)
 	_next_sector = (sector_index + 1) % track.sector_starts.size()
 	lap_valid = true
+	pitted = false
 
 
 func step(dt: float, position: Vector3) -> void:
@@ -55,10 +59,20 @@ func step(dt: float, position: Vector3) -> void:
 	var hw_r := track.half_width_right[index]
 	on_track = lat <= hw_l + OFF_TRACK_MARGIN and lat >= -hw_r - OFF_TRACK_MARGIN
 	near_track = lat <= hw_l + NEAR_TRACK and lat >= -hw_r - NEAR_TRACK
+	if pit != null and pit.on_lane(position, index):
+		on_track = true
+		near_track = true
+		if pit.behind_wall(position, index):
+			pitted = true
+			lap_valid = false
 	if not near_track:
 		# Away from the circuit (e.g. on the test pad): re-find the track from
-		# scratch next time, and don't time anything.
+		# scratch next time. The clock runs on, but this lap no longer counts.
 		index = -1
+		on_track = false
+		lap_valid = false
+		lap_time += dt
+		sector_time += dt
 		return
 	s = track.s_at(position, index)
 	lap_time += dt
@@ -96,6 +110,8 @@ func _cross_start_finish() -> void:
 	if lap_number > 0:
 		last_lap_time = lap_time
 		last_lap_valid = lap_valid and complete
+		if pit != null:
+			invalid_reason = "pits" if pitted else ""
 		if last_lap_valid and (best_lap_time < 0.0 or lap_time < best_lap_time):
 			best_lap_time = lap_time
 	lap_number += 1
@@ -103,4 +119,5 @@ func _cross_start_finish() -> void:
 	sector_time = 0.0
 	sector_index = 0
 	_next_sector = 1 % track.sector_starts.size()
+	pitted = false
 	lap_valid = true

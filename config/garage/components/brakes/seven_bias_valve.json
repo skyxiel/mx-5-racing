@@ -1,0 +1,65 @@
+{
+  "schema": "mx5-component/2",
+  "id": "brakes.seven_bias_valve",
+  "name": "Brake balance valve",
+  "description": "The lever-type AP valve from the race car. Set it on the Setup page.",
+  "category": "brakes",
+  "slot": "brake_bias",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "brakes.brake_torque_hardware_rear_per_wheel",
+      "op": "scale",
+      "value": 0.9,
+      "range": [
+        0.9,
+        0.9
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-248",
+      "confidence": "low",
+      "notes": "A pressure-reducing valve modelled as a constant share of rear torque; the knee is not modelled."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Turns the rear brakes down, so the front locks first with sticky tyres or in the rain.",
+    "affects": [
+      "BrakeTorqueMaxNm"
+    ],
+    "direction": {
+      "*": {
+        "rear_brake": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "Starts at 90 %. The steps are assumed.",
+  "metadata": {}
+}

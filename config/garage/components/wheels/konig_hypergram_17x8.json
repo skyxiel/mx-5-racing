@@ -1,0 +1,47 @@
+{
+  "schema": "mx5-component/2",
+  "id": "wheels.konig_hypergram_17x8",
+  "name": "Konig Hypergram 17 x 8",
+  "description": "Flow-formed twelve-spoke wheel.",
+  "category": "wheels",
+  "slot": "wheels",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": "RR-222"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "A multi-spoke look.",
+    "affects": [],
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Looks only: the page gives no weight and no clear price per wheel, so nothing changes.",
+  "metadata": {
+    "source": "https://mossmiata.com/911-315-cp-flow-formed-hypergram-wheels-by-konig-metallic-carbon",
+    "fitment": "ND 2016-2025.",
+    "looks_only": "true"
+  }
+}

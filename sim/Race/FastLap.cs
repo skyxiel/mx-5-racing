@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using Mx5.Sim.Model;
+
+namespace Mx5.Sim.Race;
+
+/// <summary>
+/// The fastest lap the computer finds in a given car (ADR-069). A <see cref="RaceDriver"/> drives lap after lap through the
+/// normal pedals and wheel; after each lap every piece of the circuit it got through cleanly is planned a little faster, and a
+/// piece where it ran wide or missed its line a little slower. No extra grip or power, and always the same result for the same car.
+/// </summary>
+public sealed class FastLap
+{
+    public sealed record Point(double S, double T, double X, double Y, double Z, Quat Q, double Speed, double Throttle, double Brake);
+
+    public double LapS { get; private set; } = double.PositiveInfinity;
+    /// <summary>The best lap at 60 points a second, from the start line.</summary>
+    public List<Point> Points { get; private set; } = [];
+    public List<double> Laps { get; } = [];
+
+    private const double PieceM = 60;
+
+    /// <param name="car">A fresh car on its road, at most half the player's inner steps; it is driven here and thrown away.</param>
+    /// <param name="progress">After every lap: laps done, best time so far.</param>
+    public static FastLap Find(Vehicle car, RaceLine line, int laps = 14, Action<int, double>? progress = null, CancellationToken stop = default)
+    {
+        var found = new FastLap();
+        var driver = new RaceDriver(car, line, 0.90) { SlipUse = 1 };
+        double dt = 1.0 / SimInfo.TickRateHz;
+        int back = Math.Min((int)(400 / line.StepM), line.Count / 3), pieces = Math.Max((int)(line.LengthM / PieceM), 8);
+        var gain = new double[pieces];                           // speed of each piece against the plan
+        var step = new double[pieces];
+        Array.Fill(gain, 1); Array.Fill(step, 0.03);
+        var keep = (double[])gain.Clone();
+        int Piece(int i) => Math.Min(line.Mod(i) * pieces / line.Count, pieces - 1);
+        for (int lap = 0; lap < laps && !stop.IsCancellationRequested; lap++)
+        {
+            driver.Learn(i => gain[Piece(i)]);
+            // A flying start: 400 m before the line, at the speed planned there.
+            int from = line.Mod(-back);
+            Place(car, line, from, driver.PlannedSpeed(from));
+            driver.Placed();
+            var bad = new bool[pieces];
+            var points = new List<Point>();
+            var self = new Rival[1];
+            double t = 0, started = -1, gone = -back * line.StepM; int was = driver.Index, tick = 0;
+            bool over = false; int offAt = -1;
+            while (t < 60 + 3 * line.LengthM / 25 && !stop.IsCancellationRequested)
+            {
+                self[0] = driver.Seen(2, 0.87, dt);
+                var u = driver.Drive(self, 1, 0, dt);
+                car.Tick(u);
+                driver.Look();
+                t += dt;
+                int d = driver.Index - was;
+                if (d > line.Count / 2) d -= line.Count; else if (d < -line.Count / 2) d += line.Count;
+                was = driver.Index; gone += d * line.StepM;
+                int k = driver.Index;
+                double edge = Math.Max(driver.Off - line.HalfL[k], -driver.Off - line.HalfR[k]), miss = Math.Abs(driver.Off - line.Offset[k] - driver.Lane);
+                if (edge > -0.55 || miss > 1.6) bad[Piece(k)] = true;
+                if (edge > 1.5) { over = true; offAt = Piece(k); break; }        // the car's middle off the road: no lap
+                if (started < 0 && gone >= 0) started = t;
+                if (started >= 0 && tick++ % 4 == 0)
+                {
+                    var p = car.State.PositionE;
+                    points.Add(new Point(gone, t - started, p.X, p.Y, p.Z, car.State.OrientationEB, car.State.VelocityE.Length, u.Throttle, u.Brake));
+                }
+                if (gone >= line.LengthM) break;
+            }
+            double time = gone >= line.LengthM && started >= 0 ? t - started : double.PositiveInfinity;
+            bool clean = !over && double.IsFinite(time);
+            found.Laps.Add(clean ? time : double.PositiveInfinity);
+            if (clean && time < found.LapS)
+            {
+                found.LapS = time; found.Points = points; keep = (double[])gain.Clone();
+            }
+            progress?.Invoke(lap + 1, found.LapS);
+            if (over)
+            {
+                for (int b = 0; b < 4; b++)                      // it began before the car left the road
+                {
+                    int q = (offAt - b + pieces) % pieces;
+                    gain[q] = Math.Max(Math.Min(gain[q], keep[q]) - (b == 3 ? 0.03 : 0.06), 0.6);
+                    keep[q] = Math.Min(keep[q], gain[q] + 0.02); step[q] = 0.01;
+                }
+                continue;
+            }
+            // A mistake shows where the car leaves the line; its cause is the speed into that piece and the one before.
+            for (int q = 0; q < pieces; q++)
+            {
+                if (bad[q] || bad[(q + 1) % pieces]) { step[q] *= 0.5; gain[q] = Math.Min(gain[q], keep[q]) - step[q]; }
+                else gain[q] += step[q];
+                gain[q] = Math.Clamp(gain[q], 0.6, 1.2);
+            }
+        }
+        return found;
+    }
+
+    private static void Place(Vehicle v, RaceLine line, int i, double speed)
+    {
+        var (x, y) = line.At(i, line.Offset[i]);
+        var (x1, y1) = line.At(line.Mod(i + 2), line.Offset[line.Mod(i + 2)]);
+        double yaw = Math.Atan2(y1 - y, x1 - x), back = (v.Spec.CgToFrontAxleM - v.Spec.CgToRearAxleM) / 2;
+        int gear = 1;
+        while (gear < v.Spec.Drivetrain.GearCount && speed / v.Spec.TyreAt(2).RollingRadiusM * v.Spec.Drivetrain.OverallRatio(gear) > 0.85 * v.Spec.Engine.RevLimitRadS) gear++;
+        v.Reset(x - back * Math.Cos(yaw), y - back * Math.Sin(yaw), yaw, speed, gear);
+    }
+}

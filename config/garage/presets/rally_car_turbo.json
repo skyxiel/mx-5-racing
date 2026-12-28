@@ -1,0 +1,26 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "rally_car_turbo",
+  "name": "Rally car, turbo",
+  "base": "cup_2026",
+  "components": {
+    "engine": "engine.bbr_turbo_stage1_class",
+    "clutch": "clutch.act_hd_street_class",
+    "differential": "differential.plate_lsd_2way",
+    "tyre": "tyres.gravel_rally",
+    "handbrake": "brakes.hydraulic_handbrake",
+    "springs": "suspension.rally_long_travel",
+    "wheels": "wheels.rally_15x7",
+    "roof": "chassis.rally_hardtop",
+    "sump_guard": "chassis.rally_sump_guard",
+    "light_pod": "chassis.rally_light_pod",
+    "mud_flaps": "chassis.rally_mud_flaps"
+  },
+  "setup": {
+    "front_arb": "soft",
+    "rear_arb": "disconnected"
+  },
+  "notes": "The rally car with the turbo engine. Much more wheelspin: learn the standard one first.",
+  "class": "open"
+}

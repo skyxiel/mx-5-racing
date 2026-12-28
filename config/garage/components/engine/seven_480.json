@@ -1,0 +1,164 @@
+{
+  "schema": "mx5-component/2",
+  "id": "engine.seven_480",
+  "name": "Duratec 2.0, 480 tune",
+  "description": "237 hp at 8500 rpm, 13:1 compression and roller barrel throttles.",
+  "category": "engine",
+  "slot": "engine",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [
+    "intake_exhaust.seven_roller_barrels"
+  ],
+  "provides": [],
+  "model_requirements": [
+    "engine_curve_mods_v1"
+  ],
+  "effects": [
+    {
+      "key": "engine.rev_limit",
+      "op": "set",
+      "value": 8500,
+      "range": [
+        8500,
+        8500
+      ],
+      "unit": "rpm",
+      "status": "VERIFIED",
+      "ref": "RR-245",
+      "confidence": "high",
+      "notes": "Handbook p. 20, maximum rpm."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "More power at the very top, and 900 rpm more to use.",
+    "affects": [
+      "Engine.WotTorqueNm",
+      "Engine.WotSpeedRadS",
+      "Engine.RevLimitRadS"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "The maker's peak figures; the curve between them is estimated.",
+  "metadata": {},
+  "engine_curve": {
+    "kind": "table",
+    "points": [
+      [
+        900,
+        105.0
+      ],
+      [
+        1000,
+        107.5
+      ],
+      [
+        1500,
+        120.0
+      ],
+      [
+        2000,
+        132.2
+      ],
+      [
+        2500,
+        142.4
+      ],
+      [
+        3000,
+        152.6
+      ],
+      [
+        3500,
+        161.9
+      ],
+      [
+        4000,
+        171.2
+      ],
+      [
+        4500,
+        179.5
+      ],
+      [
+        5000,
+        188.8
+      ],
+      [
+        5500,
+        198.2
+      ],
+      [
+        6000,
+        204.7
+      ],
+      [
+        6300,
+        206.1
+      ],
+      [
+        7026,
+        204.8
+      ],
+      [
+        7752,
+        202.2
+      ],
+      [
+        8500,
+        198.5
+      ],
+      [
+        8700,
+        194.0
+      ]
+    ],
+    "unit": "rpm, N*m",
+    "status": "ESTIMATED",
+    "ref": "RR-245",
+    "notes": "Handbook p. 20: 152 lb-ft at 6300 rpm and 237 bhp at 8500 rpm. Between and below the two points ESTIMATED from the 420 curve; constant power above the power peak (limiter overrun only)."
+  },
+  "data": {
+    "peak_power": {
+      "value": 237,
+      "unit": "hp",
+      "rpm": 8500,
+      "status": "VERIFIED",
+      "ref": "RR-245"
+    },
+    "peak_torque": {
+      "value": 152,
+      "unit": "lbf*ft",
+      "rpm": 6300,
+      "status": "VERIFIED",
+      "ref": "RR-245"
+    }
+  }
+}

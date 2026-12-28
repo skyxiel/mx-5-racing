@@ -1,0 +1,24 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "seven_620",
+  "name": "Caterham Seven, 620R style",
+  "base": "caterham_420r",
+  "class": "open",
+  "components": {
+    "engine": "engine.seven_620",
+    "clutch": "clutch.seven_light_flywheel",
+    "tyre": "tyres.seven_zzr",
+    "tyre_rear": "tyres.seven_rear_zzr_215",
+    "wheels": "wheels.seven_apollo_13",
+    "springs": "suspension.seven_race",
+    "gearbox": "gearbox.seven_sequential",
+    "exhaust_tip": "intake_exhaust.seven_track_exhaust",
+    "roof": "chassis.seven_aero_screen",
+    "wings": "chassis.seven_carbon_wings",
+    "nosecone": "chassis.seven_carbon_nose",
+    "wishbones": "aerodynamics.seven_aero_wishbones"
+  },
+  "setup": {},
+  "notes": "310 hp and 610 kg. The equipment on Caterham's own 620R list."
+}

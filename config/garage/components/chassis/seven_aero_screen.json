@@ -1,0 +1,42 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.seven_aero_screen",
+  "name": "Carbon aero screen",
+  "description": "A low carbon deflector in place of the windscreen.",
+  "category": "chassis",
+  "slot": "roof",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 450,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-252 (option price on a new car, inc VAT)"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Clears the view over the bonnet.",
+    "affects": []
+  },
+  "caveat": "Looks only. It must save weight and drag, but no figures were found, so the car drives the same.",
+  "metadata": {}
+}

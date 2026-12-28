@@ -5,25 +5,37 @@ extends MenuScreen
 
 func build() -> void:
 	var veil := ColorRect.new()
-	veil.color = Color(0, 0, 0, 0.45)
+	veil.color = Ui.VEIL
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(veil)
 	var col := Ui.side_menu(self)
 	var d: Node = Game.drive
 	Ui.gap(col, 30)
 	Ui.label(col, "Paused", 46)
-	Ui.label(col, "%s  ·  %s" % [String(Game._map_card(Game.map_id).title), "Time trial" if Game.mode == "time_trial" else "Free drive"], 18, Ui.DIM)
+	Ui.label(col, "%s  ·  %s" % [String(Game._map_card(Game.map_id).title), Courses.mode_title(Game.mode)], 18, Ui.DIM)
 	Ui.gap(col, 26)
 	_first = Ui.primary(Ui.menu_button(col, "Resume", Game.close_pause))
-	Ui.menu_button(col, "Restart lap" if Game.mode == "time_trial" else "Back to the start", func() -> void:
+	Ui.menu_button(col, {"time_trial": "Restart lap", "rally": "Restart stage", "race": "Restart the race", "drift": "Start a new run"}.get(Game.mode, "Back to the start"), func() -> void:
+		if Game.mode == "race":
+			Game.restart_session()
+			return
 		Game.close_pause()
 		d.run_command(&"restart_lap"))
-	Ui.menu_button(col, "Reset car to the road", func() -> void:
+	Ui.menu_button(col, "Reset car to the road" if Game.mode != "rally" else "Put car back on the stage (+10 s)", func() -> void:
 		Game.close_pause()
 		d.run_command(&"reset_car"))
-	if d.has_method("teleport_targets") and not d.teleport_targets().is_empty():
+	var computer: ComputerLap = d.laps.computer
+	if computer != null and computer.possible():
+		var b := Ui.menu_button(col, computer.button_text(), func() -> void:
+			computer.press()
+			Game.close_pause())
+		b.disabled = computer.busy()
+	if d.pit.in_box():
+		Ui.menu_button(col, "Pit stop", func() -> void: Game.push_screen(PitScreen.new()))
+	if Game.mode != "race" and d.has_method("teleport_targets") and not d.teleport_targets().is_empty():
 		Ui.menu_button(col, "Teleport", func() -> void: Game.push_screen(TeleportMenu.new()))
-	Ui.menu_button(col, "Mods and garage", func() -> void: Game.push_screen(ModsScreen.new("drive")))
+	if Game.mode != "race":
+		Ui.menu_button(col, "Mods and garage", func() -> void: Game.push_screen(ModsScreen.new("drive")))
 	Ui.menu_button(col, "Settings", func() -> void: Game.push_screen(SettingsScreen.new()))
 	Ui.gap(col, 6)
 	Ui.menu_button(col, "Reload the map", Game.restart_session)

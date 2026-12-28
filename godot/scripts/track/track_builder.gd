@@ -10,10 +10,18 @@ const KERB_WIDTH := 0.9       ## [m] PLACEHOLDER
 const KERB_CURVATURE := 1.0 / 45.0  ## [1/m] kerbs where radius < 45 m (cosmetic)
 
 var track: TrackGeometry
+## Where kerbs are drawn, one flag per track sample, and how far they reach from the road's edge [m, + = beyond it]: for the sound.
+var kerb_left := PackedByteArray()
+var kerb_right := PackedByteArray()
+var kerb_span := Vector2(0.0, KERB_WIDTH)
+var racing := false           ## a British circuit: rubbered-in line, kerbs at the apex and the exit
 
 
 func build(t: TrackGeometry) -> void:
 	track = t
+	if racing:
+		_build_racing()
+		return
 	var n := t.size()
 	var road: Array[Vector2] = []
 	var left_line: Array[Vector2] = []
@@ -33,6 +41,8 @@ func build(t: TrackGeometry) -> void:
 	_add_strip("RightLine", right_line, ROAD_Y + 0.005, func(_i: int) -> Color: return Color(0.92, 0.92, 0.92))
 	# Kerbs only in corners, on both sides; red/white every 2 samples (~2 m).
 	var kerb_mask := _corner_mask()
+	kerb_left = _flags(kerb_mask)
+	kerb_right = kerb_left
 	var kerb_colour := func(i: int) -> Color:
 		if not kerb_mask[i]:
 			return Color(0, 0, 0, 0)
@@ -44,6 +54,149 @@ func build(t: TrackGeometry) -> void:
 		var i := t.nearest_index(t.points[0], -1) if k == 0 else _index_at_s(t.sector_starts[k])
 		var colour := Color(1, 1, 1) if k == 0 else Color(1.0, 0.85, 0.1)
 		_add_line_marker(i, colour, "S/F" if k == 0 else "S%d" % (k + 1))
+
+
+## Road with a darker driving line, edge lines, and red and white kerbs inside the bends and at their exits. The kerbs lie on
+## the road's own edge, so they are tarmac for the physics too.
+func _build_racing() -> void:
+	var n := track.size()
+	var curv := CircuitDressing.curvature(track)
+	var line := PackedFloat32Array()                 # driving line: -1 right edge .. 1 left edge
+	line.resize(n)
+	for i in n:
+		var c := curv[i]                             # inside at the apex, outside before and after it
+		var around := 0.5 * (curv[posmod(i - 24, n)] + curv[(i + 24) % n])
+		line[i] = clampf((c - 0.9 * around) * 60.0, -0.62, 0.62)
+	for pass_ in 6:
+		var was := line.duplicate()
+		for i in n:
+			line[i] = (was[posmod(i - 5, n)] + 2.0 * was[i] + was[(i + 5) % n]) / 4.0
+	# The surface was laid in lengths of different age, and it is blacker where everyone brakes.
+	var shade := PackedFloat32Array()
+	shade.resize(n)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = n
+	var tone := 0.0
+	var left := 0
+	for i in n:
+		if left == 0:
+			tone = rng.randf_range(-0.03, 0.07)
+			left = rng.randi_range(20, 130)
+		left -= 1
+		var ahead := 0.0
+		for k in range(6, 40, 4):
+			ahead = maxf(ahead, absf(curv[(i + k) % n]))
+		shade[i] = tone + (0.07 if ahead > 1.0 / 90.0 and absf(curv[i]) < 1.0 / 200.0 else 0.0)
+	const COLS := 10
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for row in n + 1:
+		var i := row % n
+		for k in COLS + 1:
+			var f := 2.0 * k / COLS - 1.0
+			var half := track.half_width_left[i] if f > 0.0 else track.half_width_right[i]
+			var rubber := exp(-pow((f - line[i]) / 0.34, 2.0))
+			st.set_color(Color(0.36, 0.36, 0.38).darkened(clampf(0.24 * rubber + shade[i], 0.0, 0.5)))
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(f * half, (row + 0.5) / n))          # metres left of the centre, share of the lap: for the drying line
+			st.add_vertex(_edge(i, f * half, ROAD_Y))
+	for i in n:
+		var a := i * (COLS + 1)
+		var b := (i + 1) * (COLS + 1)
+		for k in COLS:
+			for v: int in [a + k, a + k + 1, b + k + 1, a + k, b + k + 1, b + k]:
+				st.add_index(v)
+	_surface("Road", st.commit())
+	for side: float in [1.0, -1.0]:
+		var name_ := "Left" if side > 0.0 else "Right"
+		var ln: Array[Vector2] = []
+		var kb: Array[Vector2] = []
+		var mask: Array[bool] = []
+		for i in n:
+			var w := (track.half_width_left[i] if side > 0.0 else track.half_width_right[i]) * side
+			ln.append(Vector2(minf(w - side * 0.18, w - side * 0.34), maxf(w - side * 0.18, w - side * 0.34)))
+			kb.append(Vector2(minf(w, w - side * 1.1), maxf(w, w - side * 1.1)))
+			var on := false
+			for k in range(-3, 4):
+				on = on or curv[posmod(i + k, n)] * side > 1.0 / 170.0               # inside of the bend
+			for back in range(6, 20, 3):                                            # outside, where the bend opens
+				on = on or (-curv[posmod(i - back, n)] * side > 1.0 / 120.0 and absf(curv[i]) < 1.0 / 200.0)
+			mask.append(on)
+		_add_strip(name_ + "Line", ln, ROAD_Y + 0.006, func(_i: int) -> Color: return Color(0.90, 0.90, 0.90))
+		_kerb(name_ + "Kerb", kb, mask)
+		if side > 0.0:
+			kerb_left = _flags(mask)
+		else:
+			kerb_right = _flags(mask)
+	kerb_span = Vector2(-1.1, 0.0)
+	for name_: String in ["LeftLine", "RightLine"]:
+		(get_node(name_) as MeshInstance3D).material_override = _road_material()
+
+
+static func _flags(mask: Array[bool]) -> PackedByteArray:
+	var out := PackedByteArray()
+	for on in mask:
+		out.append(1 if on else 0)
+	return out
+
+
+## Red and white blocks, one sample (2 m) for each pair.
+func _kerb(node_name: String, offs: Array[Vector2], mask: Array[bool]) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var y := ROAD_Y + 0.014
+	for i in track.size():
+		if not mask[i]:
+			continue
+		var j := (i + 1) % track.size()
+		for half in 2:
+			st.set_color(Color(0.76, 0.12, 0.10) if half == 0 else Color(0.92, 0.92, 0.91))
+			st.set_normal(Vector3.UP)
+			var r0 := _edge(i, offs[i].x, y).lerp(_edge(j, offs[j].x, y), 0.5 * half)
+			var l0 := _edge(i, offs[i].y, y).lerp(_edge(j, offs[j].y, y), 0.5 * half)
+			var r1 := _edge(i, offs[i].x, y).lerp(_edge(j, offs[j].x, y), 0.5 * half + 0.5)
+			var l1 := _edge(i, offs[i].y, y).lerp(_edge(j, offs[j].y, y), 0.5 * half + 0.5)
+			for v: Vector3 in [r0, l0, l1, r0, l1, r1]:
+				st.add_vertex(v)
+	_surface(node_name, st.commit())
+
+
+## The racing line dries before the rest of the road. offsets: metres left of the centre, per sample.
+func show_line(offsets: PackedFloat32Array) -> void:
+	var road := get_node_or_null("Road") as MeshInstance3D
+	if road == null or offsets.is_empty():
+		return
+	var img := Image.create_from_data(offsets.size(), 1, false, Image.FORMAT_RF, offsets.to_byte_array())
+	var m := road.material_override as ShaderMaterial
+	m.set_shader_parameter("line_at", ImageTexture.create_from_image(img))
+	m.set_shader_parameter("dry_line", true)
+
+
+## Standing water in heavy rain. rows: as RaceGrid.PuddleRows gives them, length: metres round the lap.
+func show_puddles(rows: PackedFloat32Array, length: float) -> void:
+	var road := get_node_or_null("Road") as MeshInstance3D
+	if road == null or rows.is_empty():
+		return
+	var n := rows.size() / 8
+	var img := Image.create_from_data(n, 2, false, Image.FORMAT_RGBAF, rows.to_byte_array())
+	var m := road.material_override as ShaderMaterial
+	m.set_shader_parameter("puddle_at", ImageTexture.create_from_image(img))
+	m.set_shader_parameter("puddles", n)
+	m.set_shader_parameter("lap_length", length)
+
+
+func _surface(node_name: String, mesh: Mesh) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = mesh
+	mi.material_override = _road_material()
+	add_child(mi)
+
+
+static func _road_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://godot/assets/track/world_surface.gdshader")
+	return m
 
 
 ## Index of the sample nearest distance s.

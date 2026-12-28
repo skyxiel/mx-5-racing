@@ -1,0 +1,170 @@
+{
+  "schema": "mx5-component/2",
+  "id": "suspension.rally_long_travel",
+  "name": "Long-travel gravel coilovers (Paco ND class)",
+  "description": "Tall springs and dampers for unsealed roads. The car sits 50 mm higher.",
+  "category": "suspension",
+  "slot": "springs",
+  "compatible": {
+    "bases": [
+      "cup_2026",
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "ride_height_v1"
+  ],
+  "effects": [
+    {
+      "key": "suspension.spring_rate_front",
+      "op": "set",
+      "value": 250,
+      "range": [
+        200,
+        300
+      ],
+      "unit": "lbf/in",
+      "status": "ESTIMATED",
+      "ref": "RR-237",
+      "confidence": "low",
+      "notes": "250 / 175 lb/in seen in a search excerpt of the seller's pages, not confirmed as this exact kit."
+    },
+    {
+      "key": "suspension.spring_rate_rear",
+      "op": "set",
+      "value": 175,
+      "range": [
+        140,
+        225
+      ],
+      "unit": "lbf/in",
+      "status": "ESTIMATED",
+      "ref": "RR-237",
+      "confidence": "low",
+      "notes": "As front."
+    },
+    {
+      "key": "suspension.damping_ratio_bump_front",
+      "op": "set",
+      "value": 0.4,
+      "range": [
+        0.3,
+        0.6
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-237",
+      "confidence": "low",
+      "notes": "No damper data for a gravel kit was found. ASSUMED share of critical damping: soft in bump so a stone does not kick the body, firmer in rebound."
+    },
+    {
+      "key": "suspension.damping_ratio_rebound_front",
+      "op": "set",
+      "value": 0.65,
+      "range": [
+        0.45,
+        0.85
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-237",
+      "confidence": "low",
+      "notes": "No damper data for a gravel kit was found. ASSUMED share of critical damping: soft in bump so a stone does not kick the body, firmer in rebound."
+    },
+    {
+      "key": "suspension.damping_ratio_bump_rear",
+      "op": "set",
+      "value": 0.4,
+      "range": [
+        0.3,
+        0.6
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-237",
+      "confidence": "low",
+      "notes": "No damper data for a gravel kit was found. ASSUMED share of critical damping: soft in bump so a stone does not kick the body, firmer in rebound."
+    },
+    {
+      "key": "suspension.damping_ratio_rebound_rear",
+      "op": "set",
+      "value": 0.65,
+      "range": [
+        0.45,
+        0.85
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-237",
+      "confidence": "low",
+      "notes": "No damper data for a gravel kit was found. ASSUMED share of critical damping: soft in bump so a stone does not kick the body, firmer in rebound."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [
+    "rally_ride_height"
+  ],
+  "constraints": [],
+  "cost": {
+    "value": 2095.0,
+    "currency": "USD",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-237"
+  },
+  "installation": {
+    "requires_alignment": true,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Soaks up bumps and keeps the wheels on rough ground, with a higher centre of gravity. Much softer than the race car's springs, a little firmer than the road car's.",
+    "affects": [
+      "Corners",
+      "CgHeightM"
+    ],
+    "direction": {
+      "cup_2026": {
+        "cg_height": "+",
+        "roll_stiffness": "-"
+      },
+      "road_nd2_club": {
+        "cg_height": "+",
+        "roll_stiffness": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Lift is the middle of the seller's 1 to 3 inches, measured from this car's own height. Damping is ASSUMED. Wheel angles and roll centres do not move with height, and there is no limit on how far a wheel can hang down.",
+  "metadata": {
+    "source": "https://pacomotorsports.com/products/nd-long-travel-coilovers"
+  },
+  "model_inputs": {
+    "ride_height_delta_front": {
+      "value": 50,
+      "unit": "mm",
+      "status": "ESTIMATED",
+      "ref": "RR-237",
+      "range": [
+        25,
+        76
+      ]
+    },
+    "ride_height_delta_rear": {
+      "value": 50,
+      "unit": "mm",
+      "status": "ESTIMATED",
+      "ref": "RR-237",
+      "range": [
+        25,
+        76
+      ]
+    }
+  }
+}

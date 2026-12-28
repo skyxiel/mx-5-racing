@@ -85,6 +85,8 @@ func read_value(raw: RawInputState, delta: float) -> float:
 			var j := raw.find_joypad(device, device_name)
 			# No device connected: report rest, not a stale or random value.
 			if j == null:
+				_axis_first = NAN      # plugged in again: at rest until it moves, or a pedal reads half pressed
+				_axis_live = false
 				return 0.0
 			var a: float = j.axes[index]
 			if not _axis_live:

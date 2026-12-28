@@ -1,4 +1,4 @@
-// Clean daytime sky: gradient, sun glow and soft flat-bottomed clouds. No TIME, so its light map is baked once.
+// Clean sky: gradient, sun or moon glow, stars after dark (DayCycle) and soft flat-bottomed clouds. No TIME, so its light map is baked once.
 shader_type sky;
 
 uniform vec3 top : source_color = vec3(0.20, 0.42, 0.75);
@@ -6,6 +6,8 @@ uniform vec3 horizon : source_color = vec3(0.74, 0.84, 0.92);
 uniform vec3 cloud_lit : source_color = vec3(1.0, 0.99, 0.97);
 uniform vec3 cloud_shade : source_color = vec3(0.72, 0.79, 0.88);
 uniform float cover = 0.50;
+uniform float glow = 1.0;             // of the sun, or the moon at night
+uniform float stars = 0.0;            // 0 day .. 1 clear night
 
 float hash(vec2 p) {
 	uvec2 q = uvec2(ivec2(p) + ivec2(65536)) * uvec2(1597334673u, 3812015801u);
@@ -36,10 +38,21 @@ void sky() {
 	vec3 c = mix(horizon, top, pow(h, 0.45));
 	if (LIGHT0_ENABLED) {
 		float d = max(dot(EYEDIR, LIGHT0_DIRECTION), 0.0);
-		c += LIGHT0_COLOR * (0.10 * pow(d, 12.0) + 0.35 * pow(d, 220.0));
+		c += glow * LIGHT0_COLOR * (0.10 * pow(d, 12.0) + 0.35 * pow(d, 220.0));
 		if (!AT_CUBEMAP_PASS) {
-			c += LIGHT0_COLOR * 6.0 * smoothstep(0.99985, 0.99993, d);
+			c += max(glow, 0.3) * LIGHT0_COLOR * 6.0 * smoothstep(0.99985, 0.99993, d);
 		}
+	}
+	if (stars > 0.0 && !AT_CUBEMAP_PASS && h > 0.0) {
+		// One star at most per cell of a cube face: small round dots, a few of them brighter.
+		vec3 a = abs(EYEDIR);
+		vec2 f = a.y > max(a.x, a.z) ? EYEDIR.xz / a.y : (a.x > a.z ? vec2(EYEDIR.y, EYEDIR.z) / a.x + vec2(7.0) * sign(EYEDIR.x) : vec2(EYEDIR.y, EYEDIR.x) / a.z + vec2(19.0) * sign(EYEDIR.z));
+		vec2 q = f * 90.0;
+		vec2 cell = floor(q);
+		float r = hash(cell);
+		vec2 at = vec2(0.25) + 0.5 * vec2(hash(cell + 31.0), hash(cell + 57.0));
+		float bright = r > 0.90 ? 0.25 + 0.9 * pow((r - 0.90) * 10.0, 6.0) : 0.0;
+		c += stars * bright * vec3(0.90, 0.94, 1.0) * smoothstep(0.11, 0.03, distance(fract(q), at)) * smoothstep(0.0, 0.25, h);
 	}
 	if (h > 0.02) {
 		vec2 p = EYEDIR.xz / (h + 0.12) * 1.1;

@@ -565,6 +565,13 @@ Interface `ISurfaceProvider.Sample(x, y, in GroundSample g) → SurfaceMix`: a p
 - A gravel drive with roughness: stable and repeatable.
 - The PGM map loader.
 
+#### 4.6.7 Worn trails (`TrailWear`, ADR-054, RR-241)
+Adds two wheel ruts and patchy grip to surfaces marked "dirt", as a fixed function of position. All numbers ASSUMED (`trail_wear` in `config/sim/surfaces.json`).
+- **Rut shape:** r = exp(−z²/2)·deep·ends, with z = (d − 0.75 m)/0.16 m and d the distance to the centre line. `deep` varies along the trail between 0.25 and 1; `ends` fades the ruts out over 8 m where trails meet.
+- **Height:** −0.025 m · r, with its slope added to the ground normal (the slope of the end fade is left out).
+- **Grip:** ×(1 + 0.10·patch + 0.05·r − 0.03·(1 − r)); `patch` is a smooth wave of 12 to 60 m, from −1 to 1.
+- Weighted by the dirt share of the contact, so asphalt stays bit-identical.
+
 ## 5. Required tests for this document (for `testing-engineer`)
 
 Detailed scenarios and proposed thresholds: `docs/research/numerical_simulation.md` §9 (thresholds marked *proposed* need director approval).
@@ -757,7 +764,7 @@ The existing friction-pair law is the right core: `differential.md` L1–L5, T_l
 - Retires the 670 N·m rear calibration (KL-032). Diagnostic `StepDiagnostics.EbdLimited[i]`.
 
 ### 7.13b ABS (ADR-036.2 stage D, implemented 2026-12-21)
-- Per wheel, after EBD: Cap = min(Cap, R_e |F_x0(κ_t, F_N)|), κ_t = `brakes.abs_target_slip_fraction` × κ_peak, when `brakes.abs_enabled` and |V_cx| > `brakes.ebd_cutout_speed`.
+- Per wheel, after EBD: Cap = min(Cap, R_e |F_x0(κ_t, F_N)|·min(1, κ_rel/|κ′|)), κ_t = min(`brakes.abs_target_slip_fraction` × κ_peak(surface), `brakes.abs_target_slip_max`), when `brakes.abs_enabled` and |V_cx| > `brakes.ebd_cutout_speed`. κ_peak(surface) is the peak slip of this tyre on this ground; κ_rel = κ_t / fraction (the peak itself while the limit is not reached): beyond it the wheel is let go, otherwise it runs on to lock-up. The limit 0.30 is calibrated to RR-142 (gravel stops 27 % longer than locked) and is never reached on a sealed surface (ADR-051).
 - An idealised slip regulator below the force peak (stable: dF/dκ > 0 there). No valve cycling. Road car on, Cup off (KL-056). Diagnostic `StepDiagnostics.AbsLimited[i]`.
 
 ### 7.14 Tyre pressure (`tyre_pressure_v1`) — M (needs PB Stage 6.1)
@@ -777,17 +784,51 @@ The existing friction-pair law is the right core: `differential.md` L1–L5, T_l
 - **Until this exists:** **cooling components are not offered** (architecture §5, row 4), and brake kits show "thermal effect not modelled". The data for the disc mass and specific heat is UNKNOWN (DB `disc_mass_thermal_properties`).
 - **Tests:** T-THM-1: an energy balance (∫P_brake dt = ΔU + ∫losses); T-THM-2: repeated stops give rising temperature and, with μ(T), falling deceleration (direction).
 
+### 7.17 Tyre condition and wet road (`TyreConditions`, ADR-053)
+Optional. `Vehicle.Conditions = null` gives the model without it. It changes `TyreSurface` after the surface lookup (§4.6) and before the tyre, by factors f (grip) and k (stiffness):
+MuScale·f, StiffnessScale·k, PeakSlipScale·f/k, RollingResistanceExtra + c_rr(r − 1).
+- **Two temperatures per tyre.** Surface: C_s dT_s/dt = share·(|F_x v_sx| + |F_y v_sy|) − h_road(T_s − T_air) − h_air(T_s − T_air) − h_sc(T_s − T_c). Core: C_c dT_c/dt = 0.9·c_rr F_N v + h_sc(T_s − T_c) − 0.15 h_air(T_c − T_air). Stepped once per tick (240 Hz) from the last substep.
+- **Grip by temperature:** 1 inside the tyre's range, 1 − loss·(ΔT/30)² outside, at least 0.6. Not applied on loose ground.
+- **Pressure:** p_abs ∝ T_core; the setting is the pressure at the tyre's warm temperature. Within 6 % of the tyre's standard pressure (30 psi; 24 psi for the Seven's 15-inch tyres, 29 psi for its 13-inch ones) nothing changes. Beyond that grip falls with the square of the distance, stiffness ∝ p^0.25, rolling resistance ∝ p^−0.4. On loose ground lower pressure grips slightly better.
+- **Wet sealed road:** f = max(0.45, 0.706 − 0.004(v − 14))·(tyre's wet factor), blended by wetness. Dirt → mud, dry grass → wet grass, gravel × 0.92 (`SurfaceTable.Wet`).
+- **Wear** W per tyre (ADR-065): dW/dt = rate·(1 − loose)·(|F_x v_sx| + |F_y v_sy|)·(1 + 2·max(0, T_s − T_high)/30) / (12 MJ·life). Grip × (1 − 0.12 W²); the wet factor × (1 − 0.25 min(W, 1)), never below the 0.45 floor, which slicks are already at. W stops at 1.5.
+Tyre lift: an "add" on the unloaded radius raises the body by the same amount (§7.6, ADR-052).
+
 ### 7.16 Unsprung degrees of freedom (`unsprung_dof_v1`) — L (PHYSICS_MODEL §4 block 3, "stage 4")
 - **Model:** spring, damper and ARB act between the body and an unsprung mass per corner. The tyre is a vertical spring–damper k_t, c_t to the road (≥ 0). m_u,i comes from the composer (7.1).
 - **Why:** only with this does unsprung mass (wheels, brakes) affect wheel hop, kerb response and the tyre's load variation (MB §A "suspension characteristics").
 - **Data:** k_t UNKNOWN (tyres.md); unsprung masses ASSUMED.
 - **Tests:** the quarter-car eigenfrequencies (T-NUM-10 extended), with energy and convergence at 1/1920 s.
 
+### 7.18 Fuel (`FuelTank`, ADR-061)
+Optional. `Vehicle.Fuel = null` gives the model without it. Once per tick: dV/dt = max(T_engine − T_closed throttle, 0)·ω / (η_i·H_u·ρ), with η_i = 0.37, H_u = 43 MJ/kg, ρ = 0.745 kg/L, all ASSUMED. Mass change (V − V_ref)·ρ at the CG, where V_ref is the level the listed weight belongs to. Empty: closed-throttle torque only.
+
 ### 7.17 Not modelled (stated so the shop never implies otherwise)
 - Chassis torsional stiffness: the body is rigid, so bracing is mass only.
 - Roll centres, anti-dive/squat, camber gain, bump steer: hard points UNKNOWN (S5 path in `suspension.md` §7).
 - Aero ride-height and yaw sensitivity.
-- Tyre wear and temperature: PB Stage 6.
+- Uneven tyre wear, graining and flat spots (KL-076).
 - Weight jacking of the steering axis: KL-030.
 
 Each one becomes a KL entry when the first component touching it is catalogued.
+
+## 9. Racing (ADR-062)
+Code in `sim/Race/`, step 240 Hz. Everything here acts through `DriverInputs` or, for contact, on the state after the tick.
+
+- **Line:** offset n(s) from the centre line, moved point by point so that curvature varies linearly between neighbours (K1999, Coulom 2002), kept a car's width inside the edges.
+- **Plan:** cornering speed from v^2 |k| = mu g_eff p, with g_eff = g cos(grade) + v^2 k_vertical and p the driver's pace; then a backward pass for braking with a_x = 0.88 a_max (1 - (a_y/a_max)^1.6) and a forward pass for engine force less drag. p is ASSUMED per level.
+- **Steering:** aim point ahead on the line (distance grows with speed), curvature to steer angle through wheelbase and understeer, front wheels pointed along the car's motion when it slides.
+- **Contact:** separating-axis test of two rectangles in plan; impulse j = -(1+e) v_n / (1/m_a + 1/m_b + (r_a x n)^2/I_a + (r_b x n)^2/I_b), Coulomb friction along the side, positions parted by the overlap. Momentum is kept (test `ContactKeepsMomentumAndPartsTheCars`).
+- **Beside the line:** a driver off the racing line takes its speed from the curvature of its own path (three points 10 m apart), with braking for the bends ahead.
+- **Slipstream (ADR-068):** drag times 1 - 0.30 e^(-gap/(4 L)) b, with L the front car's length and b = clamp(1.5 - |side|/w, 0, 1), w its width growing by 12 % per length of gap. RR-265 for the size, the rest ASSUMED.
+- **Puddles (ADR-070):** depth d = D (1 - (ds/L)^2 - (do/W)^2) f, f = (wetness - 0.55)/0.45. Water a tyre clears: 4 mm (wet value - 0.62)/0.38 (1 - 0.7 wear). Share s = (d - cleared)/3 mm, within 0..1. Contact left: 1 - s min((v/Vp)^2, 1), at least 0.08, Vp = 6.35 sqrt(p [kPa]) km/h. It scales friction and stiffness alike. Rolling coefficient + 38 d v^2 / 1000 (d in m).
+- **Wear across the tread (ADR-070):** shares of the sliding work 1/3 (1 - t - p/2), 1/3 (1 + p), 1/3 (1 + t - p/2) for inner edge, middle, outer edge; t = 0.35 outward Fy/Fz + 0.12 camber [deg, top out +], p = 0.5 (pressure ratio - 1)/0.3, both within 0.6. Grip uses the root mean square of the three.
+- **Fuel stops (ADR-070):** need = use per lap (laps to go + 0.2) - level; in when the level is below one lap and 600 m.
+- **Fastest lap (ADR-069):** speeds per 60 m learnt lap by lap; steps start at 3 % and halve where the car missed its line.
+
+## 10. Changing weather (ADR-065)
+Code in `sim/Weather/WeatherCycle.cs`. Dry spells and showers follow each other with random lengths from a seed. Rain R moves to the shower's strength in 20 s, cloud arrives 45 s earlier. Wetness w: rises by R/100 s up to min(1, 1.25 R), falls by 1.5 (0.4 + 0.6 w)/330 s. All ASSUMED. w is the wetness of §7.17; loose ground follows in steps of 5 %, each checked against the tyre.
+
+**Drying line (ADR-067).** The racing line has its own wetness w_L <= w, which rises alike and falls 2.5 times as fast (ASSUMED). A tyre d metres from the line feels w + s(d)(w_L - w), with s = 1 up to 1.3 m, 0 from 2.8 m, smooth between. The distance is taken at each wheel, once a tick.
+
+**Other tyres on the same car.** `TyreConditions.Fit` swaps the compound and multiplies the grip by the new tyre's dry peak over the old one's.

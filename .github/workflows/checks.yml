@@ -1,0 +1,132 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main, 'unfinished*']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  physics:
+    name: Physics tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Run tests
+        # The exit code is ignored here only because of the known failures.
+        # The next step decides the result and fails if there is no trx.
+        run: dotnet test tests/Mx5.Sim.Tests --logger "trx;LogFileName=results.trx" --results-directory TestResults || echo "dotnet test exit code $?"
+      - name: Judge results
+        run: python3 tools/ci/check_tests.py TestResults/results.trx
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: physics-trx
+          path: TestResults/results.trx
+          if-no-files-found: warn
+
+  launcher:
+    name: Launcher
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Test
+        env:
+          MX5_LAUNCHER_SCREENSHOTS: ${{ github.workspace }}\TestResults\launcher
+        run: dotnet test launcher/tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: launcher-screenshots
+          path: TestResults/launcher/*.png
+          if-no-files-found: warn
+
+  game:
+    name: Game checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GODOT_DIR: Godot_v4.8-stable_mono_linux_x86_64
+      GODOT_BIN: Godot_v4.8-stable_mono_linux.x86_64
+      GODOT_URL: https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_mono_linux_x86_64.zip
+      GODOT_SHA512: 1f1c74707951bb597000bdeaabf5b2ce3df30db558abb5c6a8acd626893bd2cce17b53bca544e1f5ef7431e24670195220e77c236cf4c6eb84e07b0dd337ca6c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Test the test checker
+        run: python3 tools/ci/check_tests.py --self-test
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godot-download
+          key: godot-linux-${{ env.GODOT_SHA512 }}
+      - name: Install Godot
+        run: |
+          mkdir -p "$HOME/godot-download"
+          zip="$HOME/godot-download/godot.zip"
+          [ -f "$zip" ] || curl -fsSL --retry 3 -o "$zip" "$GODOT_URL"
+          echo "$GODOT_SHA512  $zip" | sha512sum -c -
+          unzip -q "$zip" -d "$RUNNER_TEMP/godot"
+          echo "GODOT=$RUNNER_TEMP/godot/$GODOT_DIR/$GODOT_BIN" >> "$GITHUB_ENV"
+      - name: Build C#
+        run: dotnet build Mx5Racing.csproj
+      - name: Import project
+        shell: bash
+        run: |
+          timeout 900 "$GODOT" --headless --path . --import 2>&1 | tee "$RUNNER_TEMP/import.log"
+          if grep "SCRIPT ERROR" "$RUNNER_TEMP/import.log"; then echo "::error::Script errors found"; exit 1; fi
+      - name: Self-test
+        shell: bash
+        run: |
+          timeout 900 "$GODOT" --headless --path . -- --selftest 2>&1 | tee "$RUNNER_TEMP/selftest.log"
+          if grep "SCRIPT ERROR" "$RUNNER_TEMP/selftest.log"; then echo "::error::Script errors found"; exit 1; fi
+          grep -q "SELFTEST PASSED" "$RUNNER_TEMP/selftest.log"
+      - name: British circuits
+        shell: bash
+        run: |
+          timeout 900 "$GODOT" --headless --path . -- --selftest --part=uk 2>&1 | tee "$RUNNER_TEMP/uk.log"
+          if grep "SCRIPT ERROR" "$RUNNER_TEMP/uk.log"; then echo "::error::Script errors found"; exit 1; fi
+          grep -q "SELFTEST PASSED" "$RUNNER_TEMP/uk.log"
+      - name: Race and drift
+        shell: bash
+        run: |
+          for part in race drift; do
+            timeout 600 "$GODOT" --headless --path . -- --selftest --part=$part 2>&1 | tee "$RUNNER_TEMP/$part.log"
+            if grep "SCRIPT ERROR" "$RUNNER_TEMP/$part.log"; then echo "::error::Script errors found"; exit 1; fi
+            grep -q "SELFTEST PASSED" "$RUNNER_TEMP/$part.log"
+          done
+      - name: Input layer tests
+        shell: bash
+        run: |
+          timeout 600 "$GODOT" --headless --path . -s res://tests/godot/test_input_layer.gd 2>&1 | tee "$RUNNER_TEMP/input.log"
+          if grep "SCRIPT ERROR" "$RUNNER_TEMP/input.log"; then echo "::error::Script errors found"; exit 1; fi
+          grep -Eq "input layer tests: [0-9]+ checks, 0 failed" "$RUNNER_TEMP/input.log"
+      - name: Menus with a gamepad only
+        shell: bash
+        run: |
+          timeout 300 "$GODOT" --headless --path . -s res://tests/godot/test_pad_menus.gd -- --selftest 2>&1 | tee "$RUNNER_TEMP/pad.log"
+          if grep "SCRIPT ERROR" "$RUNNER_TEMP/pad.log"; then echo "::error::Script errors found"; exit 1; fi
+          grep -Eq "pad menu tests: [0-9]+ checks, 0 failed" "$RUNNER_TEMP/pad.log"

@@ -1,0 +1,13 @@
+{
+  "_note": "Fuel tank and consumption (ADR-061). Read by sim/Powertrain/FuelTank.cs. No measured consumption exists for these cars in this project: the burn follows from engine work, a typical petrol engine's efficiency and petrol's heating value.",
+  "density_kg_per_l": { "value": 0.745, "status": "ASSUMED", "notes": "same value as the garage's fuel load options (config/garage/setup/fuel.json)" },
+  "heating_value_mj_per_kg": { "value": 43.0, "status": "ASSUMED", "notes": "textbook lower heating value of petrol, about 42-44" },
+  "indicated_efficiency": { "value": 0.37, "status": "ASSUMED", "notes": "work on the pistons / heat in the fuel; gives about 0.30 at the flywheel at full load" },
+  "start_fraction": { "value": 0.5, "status": "ASSUMED", "notes": "how full the tank is at the car's listed weight, and at the start of a drive" },
+  "refuel_l_per_s": { "value": 2.0, "status": "ASSUMED", "notes": "pit stop filling rate" },
+  "tank_l": {
+    "cup": { "value": 45.0, "status": "ASSUMED", "notes": "Cup tank capacity UNKNOWN; the road car's size is used" },
+    "road": { "value": 45.0, "status": "VERIFIED", "ref": "RR-005", "notes": "11.89 US gal" },
+    "seven": { "value": 36.0, "status": "PUBLISHED-INCOMPLETE", "notes": "36 L, Caterham handbook, as in config/garage/setup/seven_fuel.json" }
+  }
+}

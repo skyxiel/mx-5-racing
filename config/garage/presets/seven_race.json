@@ -1,0 +1,17 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "seven_race",
+  "name": "Caterham Seven, sequential",
+  "base": "caterham_420r",
+  "class": "open",
+  "components": {
+    "tyre": "tyres.seven_r888r",
+    "springs": "suspension.seven_race",
+    "roof": "chassis.seven_aero_screen",
+    "roll_bar": "chassis.seven_roll_cage",
+    "gearbox": "gearbox.seven_sequential"
+  },
+  "setup": {},
+  "notes": "The track-day car with the race car's gearbox."
+}

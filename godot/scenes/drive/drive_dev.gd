@@ -1,0 +1,265 @@
+class_name DriveDev
+extends Node
+## Developer options of the drive scene: screenshots, top camera, perf print.
+
+var drive: DriveScene
+
+
+func _init(scene: DriveScene) -> void:
+	drive = scene
+
+
+## `-- --camera=... --spawn=... --shot=...`: see the list at the top of drive_test.gd.
+func apply_args() -> void:
+	var spawned := false
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--camera="):
+			# >>> car model + cameras: dev option, never overwrites the saved camera
+			drive.rig.persist = false
+			drive.rig.select(maxi(drive.rig.index_of(a.trim_prefix("--camera=")), 0))
+			# <<< car model + cameras
+		elif a.begins_with("--spawn=") and drive.vale != null:
+			drive.spawner._spawn_vale(a.trim_prefix("--spawn="))
+			spawned = true
+		elif a == "--perf":
+			_print_perf.call_deferred()
+		elif a.begins_with("--shot-still="):
+			_still_and_quit.call_deferred(a.trim_prefix("--shot-still="))
+		elif a.begins_with("--topcam="):
+			_top_camera(a.trim_prefix("--topcam="))
+		elif a.begins_with("--spawn-s="):
+			var i := drive._index_at_s(fposmod(float(a.trim_prefix("--spawn-s=")), drive.track.length))
+			drive.spawner._place(drive.track.points[i], drive.track.tangents[i])
+			spawned = true
+		elif a.begins_with("--tour="):
+			_tour.call_deferred(a.trim_prefix("--tour="))
+		elif a.begins_with("--race-shots=") and drive.race != null:
+			_race_shots.call_deferred(a.trim_prefix("--race-shots="))
+		elif a.begins_with("--drift-shot=") and drive.drift != null:
+			_drift_shot.call_deferred(a.trim_prefix("--drift-shot="))
+		elif a == "--ffb-panel":
+			drive.ffb_panel.toggle.call_deferred()
+		elif a.begins_with("--shot="):
+			# Known trap (fixed 2026-12-19): from the Vale garage spawn the 4 s gentle-left drive hit the
+			# workshop. Without an explicit spawn, --shot now starts on bowl lane 3 (open road ahead).
+			if drive.vale != null and not spawned and drive.rally == null:
+				drive.spawner._spawn_vale("bowl")
+			_screenshot_and_quit.call_deferred(a.trim_prefix("--shot="))
+
+
+## Dev: `-- --shot=C:/path/file.png` drives gently left for 4 s, saves the window and quits.
+## With --drive-for=S[,steer] it instead holds full throttle for S seconds, changing up, and steers left (0..1) from the
+## first second on, e.g. to see smoke and dust.
+func _screenshot_and_quit(path: String) -> void:
+	var hold := PackedFloat64Array()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--drive-for="):
+			hold = a.trim_prefix("--drive-for=").split_floats(",")
+	Input.action_press(&"throttle")
+	if hold.is_empty():
+		await get_tree().create_timer(2.5).timeout
+		Input.action_press(&"steer_left")
+		await get_tree().create_timer(0.15).timeout
+		Input.action_release(&"steer_left")
+		await get_tree().create_timer(1.5).timeout
+	else:
+		var t := 0.0
+		while t < hold[0]:
+			await get_tree().create_timer(0.25).timeout
+			t += 0.25
+			if hold.size() > 1 and hold[1] > 0.0 and t >= 1.0:
+				Input.action_press(&"steer_left", hold[1])
+			elif drive.current.engine_rpm > 0.93 * drive.sim.RevLimitRpm and drive.current.speed > 8.0:
+				Input.action_press(&"gear_up")
+				await get_tree().process_frame
+				await get_tree().process_frame
+				Input.action_release(&"gear_up")
+	# car model + cameras: frame time and primitives for the report
+	print("camera %s at car-local %s: %.2f ms/frame (%.0f fps), %d primitives in frame" % [drive.rig.active_camera_name(),
+		drive.car_visual.global_transform.affine_inverse() * drive.rig.active_camera().global_position,
+		1000.0 / maxf(Engine.get_frames_per_second(), 1.0), Engine.get_frames_per_second(),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+	get_viewport().get_texture().get_image().save_png(path)
+	print("screenshot saved: " + path)
+	get_tree().quit()
+
+
+## Dev: `-- --shot-still=C:/path.png` waits 3 s (car at rest), saves the window and quits.
+func _still_and_quit(path: String) -> void:
+	await get_tree().create_timer(3.0).timeout
+	get_viewport().get_texture().get_image().save_png(path)
+	print("screenshot saved: " + path)
+	get_tree().quit()
+
+
+## Dev: `-- --race --race-auto --race-shots=FOLDER,t1,t2,...`: a race with the computer in every car; saves a picture at
+## each race time [s] ("end" = the result screen, "pits" = a rival called in, standing in its box, "menu" = the pit menu,
+## "red" = a red flag, "yellow" = a rival parked ahead of the camera, "note" = an invalid lap, "starter" and "marshal" = a close look at them) and quits.
+func _race_shots(list: String) -> void:
+	var a := list.split(",")
+	for k in range(1, a.size()):
+		var until := INF if a[k] == "end" else 0.0 if a[k] in ["pits", "menu", "red", "yellow", "note", "starter", "marshal"] else float(a[k]) - 0.5
+		while drive.race.grid.TimeS < until and not drive.race.grid.Over:   # stepped here, not frame by frame: much quicker
+			drive.race.step(1.0 / 240.0)
+			drive.weather.step(1.0 / 240.0)
+		if a[k] == "pits":
+			drive.race.grid.CallIn(1)
+			while not drive.race.grid.AtWork(1) and not drive.race.grid.Over:
+				drive.race.step(1.0 / 240.0)
+				drive.weather.step(1.0 / 240.0)
+			var cam := Camera3D.new()
+			drive.add_child(cam)
+			var at: Vector3 = drive.race.grid.PositionOf(1)
+			var to_road := (drive.track.points[drive.track.nearest_index(at, -1)] - at).slide(Vector3.UP).normalized()
+			cam.look_at_from_position(at + to_road * 7.0 + to_road.rotated(Vector3.UP, 1.3) * 7.0 + Vector3.UP * 3.0, at + Vector3.UP * 0.6)
+			cam.make_current()
+		if a[k] in ["starter", "marshal"]:
+			drive.race._refresh()
+			var arm: Node3D = drive.race._marshals._posts[0 if a[k] == "starter" else 1].arm
+			var close := Camera3D.new()
+			drive.add_child(close)
+			close.look_at_from_position(arm.global_transform * Vector3(1.5, 1.0, 7.0), arm.global_position)
+			close.make_current()
+		if a[k] == "note":
+			drive.hud.show_lap_note(LapSession.invalid_note("LAP", 94.518, "off_track"), 30.0)
+		if a[k] == "red":
+			drive.race.grid.ThrowRed()
+		if a[k] in ["red", "yellow"]:
+			for t in 480:
+				if a[k] == "yellow":           # the leader breaks down
+					drive.race.grid.Hold(int(drive.race.grid.Order()[0]))
+				drive.race.step(1.0 / 240.0)
+			drive.race._refresh()
+		if a[k] == "menu":
+			Game.push_screen(PitScreen.new())
+		if a[k] == "end":
+			drive.race._finish()
+		print("race at %s s: road %d %% wet, rivals' best %s" % [a[k], roundi(100.0 * drive.weather.wetness), drive.race.rows.map(func(x: Dictionary) -> String: return "%.1f" % float(x.best)).slice(0, 4)])
+		for f in 5:
+			var t0 := Time.get_ticks_msec()
+			await get_tree().process_frame
+			print("race shot %s frame %d: %d ms, %d triangles, %d draws" % [a[k], f, Time.get_ticks_msec() - t0,
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/race_%s_%s.png" % [a[0], drive.circuit, a[k]])
+	print("race shots saved")
+	get_tree().quit()
+
+
+## Dev: `-- --circuit=vale --drift --car=drift_starter --drift-shot=FILE`: the self-test's scripted slide, a picture in the middle of it.
+func _drift_shot(path: String) -> void:
+	drive.set_physics_process(false)
+	var driver := DriftSelftest.new(drive)
+	driver.slide(28.0, 14.0)
+	driver.free()
+	for f in 5:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(path)
+	print("screenshot saved: " + path)
+	get_tree().quit()
+
+
+## Dev: `-- --tour=FOLDER,s1,s2,...`: puts the car at each distance [m] along the lap ("pit" = its box, "pitmenu" = a whole stop there, "lap" = work out the computer's lap first, "s@o" = o metres to the left), saves a picture of each, quits.
+func _tour(list: String) -> void:
+	var a := list.split(",")
+	for k in range(1, a.size()):
+		var spot := a[k].split("@")
+		var i := drive._index_at_s(fposmod(float(spot[0]), drive.track.length))
+		if a[k] == "pitmenu":
+			await _tour_stop(a[0])
+			continue
+		if a[k] == "lap":                     # the computer's lap in this car, then on to the next place
+			drive.laps.computer.press()
+			while drive.laps.computer.busy():
+				await get_tree().process_frame
+			continue
+		if a[k] == "pit":
+			drive.spawner.to_pit_box()
+		else:
+			drive.spawner._place(drive.track.points[i] + drive.track.left_normal(i) * (float(spot[1]) if spot.size() > 1 else 0.0), drive.track.tangents[i])
+		await get_tree().create_timer(1.0).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [a[0], drive.circuit, a[k]])
+	print("tour saved")
+	get_tree().quit()
+
+
+## A pit stop as the player does it: roll in the box, stop, the menu opens, refuel, go.
+func _tour_stop(folder: String) -> void:
+	drive.spawner.to_pit_box()
+	drive.sim.SetFuel(5.0)
+	Input.action_press(&"throttle")
+	var t := 0.0
+	while drive.current.speed < 2.0 and t < 5.0:
+		await get_tree().process_frame
+		t += 0.02
+	Input.action_release(&"throttle")
+	Input.action_press(&"brake")
+	for w in 40:
+		await get_tree().create_timer(0.25).timeout
+		if not Game._stack.is_empty():
+			break
+	print("PITSTOP menu open %s, box %s" % [not Game._stack.is_empty(), drive.pit.in_box()])
+	if Game._stack.is_empty():
+		return
+	await get_tree().create_timer(0.6).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s_pitmenu.png" % [folder, drive.circuit])
+	Input.action_release(&"brake")
+	(Game._stack[-1] as PitScreen)._first.pressed.emit()
+	await get_tree().create_timer(1.0).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("%s/%s_pitfill.png" % [folder, drive.circuit])
+	var held: float = drive.current.speed
+	for w in 60:
+		await get_tree().create_timer(0.25).timeout
+		if drive.pit.service_left <= 0.0:
+			break
+	Input.action_press(&"throttle")
+	await get_tree().create_timer(2.0).timeout
+	Input.action_release(&"throttle")
+	print("PITSTOP held at %.2f m/s, fuel now %.1f L, away at %.1f m/s, menu closed %s" % [held, drive.sim.FuelL, drive.current.speed, Game._stack.is_empty()])
+
+
+## Dev: `-- --topcam=x,y,height,look_x,look_y` (ISO metres) adds a fixed camera for overview screenshots.
+func _top_camera(spec: String) -> void:
+	var v := spec.split_floats(",")
+	var cam := Camera3D.new()
+	cam.far = 4000.0
+	drive.add_child(cam)
+	var at := TrackGeometry.iso_to_godot(Vector3(v[0], v[1], v[2]))
+	var look := TrackGeometry.iso_to_godot(Vector3(v[3], v[4], 0.0))
+	if drive.sim != null and drive.vale != null:
+		look.y = drive.sim.FieldHeightAt(look)
+	cam.look_at_from_position(at, look)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	cam.make_current()
+	drive.hud.visible = false
+
+
+## Dev: `-- --perf` prints frame time, our own script time and draw calls after 5 s of rendering.
+func _print_perf() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)   # dev measurement only; settings untouched
+	Engine.max_fps = 0
+	await get_tree().create_timer(5.0).timeout
+	var prims := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+	var draws := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	# Our own per-frame work, timed directly (the engine's process monitor also contains the render sync wait).
+	var t0 := Time.get_ticks_usec()
+	for k in 20:
+		drive._process(1.0 / 60.0)
+	var ours := (Time.get_ticks_usec() - t0) / 20.0 / 1000.0
+	var t1 := Time.get_ticks_usec()
+	var frames := 0
+	while Time.get_ticks_usec() - t1 < 2000000:
+		await get_tree().process_frame
+		frames += 1
+	var mean := (Time.get_ticks_usec() - t1) / 1000.0 / frames
+	print("PERF fps %.0f, frame %.2f ms (mean over 2 s %.2f ms), process monitor %.2f ms, physics monitor %.2f ms, drive-scene _process %.2f ms, primitives in frame %d, draw calls %d, vsync %s%s" % [
+		Engine.get_frames_per_second(), 1000.0 / maxf(Engine.get_frames_per_second(), 1.0), mean,
+		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+		ours, prims, draws, DisplayServer.window_get_vsync_mode(),
+		(", world triangles %d (terrain near LOD %d), roads %d" % [drive.vale.TriangleCount, drive.vale.TerrainTriangleCount, drive.vale.RoadCount]) if drive.vale != null else ""])
+	get_tree().quit()

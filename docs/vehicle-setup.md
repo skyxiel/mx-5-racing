@@ -50,6 +50,23 @@ Some body parts change how the car looks but add no downforce, because the simul
 - The front lip, splitter and boot spoiler do not change how the car drives. Their weight is not published.
 - The wing, roll bar and bonnet change weight only. Those weights are assumptions.
 
+- Canards, side skirts, diffuser, ducktail, exhaust tip, tow hook, seat and harness are looks only.
+- The big brake kit is looks only too: no published figure says how much harder it brakes.
+
+## Tyres
+
+Each tyre gives something up. Figures are for the road car in the simulator.
+
+| Tyre | Dry corner grip | 60-0 mph | When it slides | On gravel |
+|---|---|---|---|---|
+| Road (standard) | 0.95 g | 34.1 m | Keeps 86% of its grip | 0.66 g |
+| Touring all-season | 0.94 g | 36.9 m | Gentle, 91% | 0.67 g |
+| Drift street | 0.89 g | 36.1 m | Gentlest, 94% | 0.66 g |
+| Soft autocross | 1.04 g | 31.6 m | Sharp, 82% | 0.60 g |
+| Gravel rally | 0.78 g | 41.6 m | Soft and slow, 87% | 0.75 g |
+
+The differences are mostly estimates. There is no wear, temperature, pressure or wet grip yet.
+
 ## Race rules
 
 On the Cup race car you can tick **Race rules (only legal Cup parts)**.

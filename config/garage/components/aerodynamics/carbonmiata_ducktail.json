@@ -1,0 +1,48 @@
+{
+  "schema": "mx5-component/2",
+  "id": "aerodynamics.carbonmiata_ducktail",
+  "name": "Ducktail spoiler (CarbonMiata)",
+  "description": "Fibreglass ducktail on the boot lid, shown in body colour.",
+  "category": "aerodynamics",
+  "slot": "rear_wing",
+  "compatible": {
+    "bases": [
+      "cup_2026",
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": "RR-215"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "A tall kick at the tail.",
+    "affects": [],
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "Looks only: the simulator has no downforce or drag change for this part. Its weight is not published. No price on the page: the listing is marked no longer available.",
+  "metadata": {
+    "source": "https://rimmerbros.com/Item--i-MXV4CM011F",
+    "fitment": "ND, all models 2015-24.",
+    "looks_only": "true"
+  }
+}

@@ -81,6 +81,7 @@ public static class GarageSetupStore
         if (dir != null) Directory.CreateDirectory(dir);
         string tmp = path + ".tmp";
         File.WriteAllText(tmp, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+        if (File.Exists(path)) File.Copy(path, path + ".bak", overwrite: true);
         File.Move(tmp, path, overwrite: true);
     }
 }

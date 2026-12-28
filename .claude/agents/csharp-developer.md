@@ -19,4 +19,3 @@ Rules
 - Numbers come from CarSpec or data files, never hard-coded magic numbers.
 - Work in small increments, and finish one drivable slice before starting the next. Explain the code to the owner afterwards.
 - Check licences before adding any NuGet package.
-- `physics/` (C++) is read-only reference material for the port. Don't build or extend it.

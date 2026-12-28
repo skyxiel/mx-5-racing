@@ -98,6 +98,10 @@ public sealed record TyreSpec
     public double RollingResistanceCoeff { get; init; }
     public double RollingResistanceSmoothingSpeedMs { get; init; }
     public double WheelSpinInertiaKgM2 { get; init; }
+    /// <summary>Loose ground only: factor on the whole force curve (tread that digs in &gt; 1, slick &lt; 1). 1 = no tyre effect. [-]</summary>
+    public double LooseGripScale { get; init; } = 1.0;
+    /// <summary>Loose ground only: factor on the slip at the peak. 1 = no tyre effect. [-]</summary>
+    public double LoosePeakSlipScale { get; init; } = 1.0;
 }
 
 /// <summary>Engine (docs/research/engine.md), SI.</summary>
@@ -202,6 +206,8 @@ public sealed record CarSpec
     public bool AbsEnabled { get; init; }
     /// <summary>ABS target slip as a fraction of the tyre's peak slip ratio (ASSUMED). [-]</summary>
     public double AbsTargetSlipFraction { get; init; }
+    /// <summary>Largest slip ratio the ABS target may reach on loose ground (calibrated, ADR-051). [-]</summary>
+    public double AbsTargetSlipMax { get; init; }
     /// <summary>Road-wheel angle at full steering command (both fronts, no Ackermann in v1). [rad]</summary>
     public double RoadWheelLockRad { get; init; }
     /// <summary>Steering-wheel angle at full lock, each side, delta_H,lock (steering.md §2.2). [rad]</summary>
@@ -230,6 +236,9 @@ public sealed record CarSpec
     public double CamberRollFactorRear { get; init; } = 1;
     /// <summary>Handbrake capacity per rear wheel at full lever (PHYSICS_MODEL §7.13); 0 = not modelled. [N m]</summary>
     public double HandbrakeTorqueMaxNm { get; init; }
+    /// <summary>Tyre pressure setting against the standard, front and rear (PHYSICS_MODEL §7.17). Acts only with <c>Vehicle.Conditions</c>. [Pa]</summary>
+    public double TyrePressureDeltaFrontPa { get; init; }
+    public double TyrePressureDeltaRearPa { get; init; }
     /// <summary>Per-corner unsprung mass FL FR RL RR, recorded only: no separate dynamics until the unsprung DOF (PM §7.16). [kg]</summary>
     public double[] UnsprungMassKg { get; init; } = [];
     public AeroSpec Aero { get; init; } = new();
@@ -263,6 +272,8 @@ public sealed record CarSpec
         {
             foreach (var (r, name) in new[] { (tyre.SlidingRatioX, "tyre.sliding_ratio_x"), (tyre.SlidingRatioY, "tyre.sliding_ratio_y") })
                 if (!(r > 0 && r < 1)) throw new FormatException($"{name} = {r} must be in (0, 1) (tyres.md §4.4).");
+            if (!(tyre.LooseGripScale > 0 && tyre.LoosePeakSlipScale > 0))
+                throw new FormatException("tyre loose-ground factors must be > 0.");
             var t = new Tyres.Mx5T1(tyre);
             var (ex, ey) = t.CurvatureFactorsAt(tyre.NominalLoadN);
             if (ex >= 1 || ey >= 1)

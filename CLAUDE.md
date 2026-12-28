@@ -9,8 +9,8 @@
 ## Layout
 - The repo root **is** the Godot 4.8 **.NET** project (`project.godot`, Forward+, Jolt; Jolt is NOT used for the car). Language: C# (ADR-030). The Steam build of Godot cannot run C#; use the .NET editor.
 - Godot-facing content lives under `godot/` (scenes, scripts, ui, cameras, input, assets) → `res://godot/...`.
-- Non-Godot folders (`sim/`, `physics/`, `tests/`, `tools/`, `telemetry/`, `research/`, `scripts/`, `build/`) get an empty `.gdignore` so the editor doesn't scan them.
-- Physics library `sim/`: plain .NET, no Godot references, `double`, 240 Hz tick with 8 internal substeps (ADR-031); builds and tests headless with `dotnet test`. A thin C# adapter under `godot/` drives it and converts axes and floats. `physics/` (C++) is read-only reference for the port, to be deleted once covered.
+- Non-Godot folders (`sim/`, `tests/`, `tools/`, `telemetry/`, `research/`, `build/`) get an empty `.gdignore` so the editor doesn't scan them.
+- Physics library `sim/`: plain .NET, no Godot references, `double`, 240 Hz tick with 8 internal substeps (ADR-031); builds and tests headless with `dotnet test`. A thin C# adapter under `godot/` drives it and converts axes and floats. The old C++ version was removed on 2026-12-28 (ADR-066); it is in the Git history.
 - Numbers live in data files and `CarSpec` (loaded from the parameter DB), never buried in code.
 - Status/management docs (§25) live in `docs/` root: MASTER_ROADMAP, CURRENT_STATUS, NEXT_TASKS, DECISIONS, KNOWN_LIMITATIONS, RESEARCH_REGISTER, VEHICLE_SPECIFICATION, PHYSICS_MODEL, TEST_RESULTS, DEVELOPMENT_LOG.
 

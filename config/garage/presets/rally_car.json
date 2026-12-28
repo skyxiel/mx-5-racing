@@ -1,0 +1,24 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "rally_car",
+  "name": "Rally car",
+  "base": "cup_2026",
+  "components": {
+    "differential": "differential.plate_lsd_2way",
+    "tyre": "tyres.gravel_rally",
+    "handbrake": "brakes.hydraulic_handbrake",
+    "springs": "suspension.rally_long_travel",
+    "wheels": "wheels.rally_15x7",
+    "roof": "chassis.rally_hardtop",
+    "sump_guard": "chassis.rally_sump_guard",
+    "light_pod": "chassis.rally_light_pod",
+    "mud_flaps": "chassis.rally_mud_flaps"
+  },
+  "setup": {
+    "front_arb": "soft",
+    "rear_arb": "disconnected"
+  },
+  "notes": "Gravel tyres on 15-inch wheels, long-travel suspension, two-way differential, handbrake and sump guard. Standard engine.",
+  "class": "open"
+}

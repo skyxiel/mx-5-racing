@@ -116,6 +116,24 @@ public sealed class GridSurfaceProvider : ISurfaceProvider
     }
 }
 
+/// <summary>One surface inside a rectangle aligned with the axes (ISO x, y), another provider outside; blended across the edge.</summary>
+public sealed class RectangleSurfaceProvider(double x0, double y0, double x1, double y1, int insideId, ISurfaceProvider outside, double transitionWidthM) : ISurfaceProvider
+{
+    public SurfaceMix Sample(double x, double y, in GroundSample g)
+    {
+        // Distance beyond the edge: < 0 inside.
+        double d = Math.Max(Math.Max(x0 - x, x - x1), Math.Max(y0 - y, y - y1));
+        double w = Blend.Edge(d, transitionWidthM);
+        if (w <= 0) return SurfaceMix.Pure(insideId);
+        var o = outside.Sample(x, y, g);
+        if (w >= 1) return o;
+        var m = new SurfaceMix();
+        m.AddScaled(SurfaceMix.Pure(insideId), 1 - w);
+        m.AddScaled(o, w);
+        return m.N == 1 ? SurfaceMix.Pure(m.I0) : m;
+    }
+}
+
 /// <summary>
 /// Surface from the road data (PHYSICS_MODEL §4.6.5): on the road, the surface of the station segment (blended over
 /// the transition width at each segment start); beyond the road edge, <see cref="OffRoad"/> (a terrain map or a

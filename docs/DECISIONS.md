@@ -783,6 +783,57 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 3. **Left out of the 24 candidates:** ENG-076, 112, 113 (other engines); ENG-192 (no torque curve); SUS-009, SUS-027 (already in the garage); SUS-044, 045 (front bar wall thickness not published); WHT-006 (needs a 16 in tyre); WHT-025 (spacers need their own slot and scrub model); DRV-040 (the garage cannot set a new list of gear ratios yet).
 4. The hand-calculation launch model now shifts 50 rpm below the car's own limit when that is lower than 7450 rpm. Stock results are unchanged.
 
+## ADR-051 — Rally stage and ABS on loose ground (2026-12-27)
+1. The owner asked for a rally stage on the existing trails. `tools/track/build_vale_rally.py` joins 24 dirt trails into 3,075 m; no road was added or changed, and the self-test checks that the whole line is on dirt. The first 135 m of the first trail are left out: a 30 % climb is too steep for a standing start.
+2. **Timing** is `StageTimer`, a `LapTimer` for one run from a standing start, so saved times, splits, the ghost and the records screen are the time trial's. `courses.gd` lists the timed courses. Course ids never change, because saved times use them.
+3. **Rules are our own**, not a championship's: the car is held until GO, running wide only costs time, being put back on the stage costs 10 s, and skipping more than 30 m makes the run invalid.
+4. **Corner notes** (1 tight to 6 nearly straight, or hairpin) come from the shape of the line. The radius limits are ASSUMED. There is no voice.
+5. Arches, boards and tape are looks only: the car drives through them.
+6. **ABS (KL-063):** the slip target now follows the ground's own peak, up to 0.30, and lets go of a wheel that has passed the peak. 0.30 is calibrated to one figure: ABS stops 27 % longer than locked wheels on loose gravel (RR-142, seen in a citing text). On asphalt the limit is never reached; a test checks a braking turn there bit for bit with and without it.
+7. The best run's trace was cleared one step before it was saved, in the time trial too, so the ghost and live gap had never worked. Fixed and tested.
+
+## ADR-050 — Speed test (2026-12-27)
+1. Settings > Graphics runs a fixed 60 s camera route over four places on Vale with the player's own settings and reports what was measured: frame times, 1 % low, graphics and processor time, video memory. Nothing is estimated; a missing value says so.
+2. It is the measurement for stage 3, and the before-and-after for stages 8 and 15. `-- --speed-test` runs it from the command line.
+3. `drive_test.gd` was split into parts under `godot/scenes/drive/`, with the same checks passing before and after.
+
+## ADR-049 — Tyre compounds that trade one thing for another (2026-12-27)
+1. Four tyres added: touring all-season, drift street, soft autocross, gravel rally (RR-230...236). Each differs in peak grip, stiffness, slip at the peak, how much grip it keeps when sliding, rolling resistance, and grip on loose ground.
+2. The tyre model gained two factors for loose ground, 1 by default. Existing tyres and the stock cars are bit-identical.
+3. Older tyres keep their figures (KL-064). Temperature and wear are not started: no source gives the curves, so everything would be ASSUMED.
+
+## ADR-047 — The new look, and the workshop (2026-12-27)
+1. Charcoal with red-orange for the main action, the selected item and nothing else. Yellow means an estimate or a warning. The owner chose the accent and asked not to wait for a sample screen; no reference screenshots had been supplied.
+2. All colours, sizes and shared controls are in `ui_theme.gd` and `ui_style.gd`. Settings is one file per page. Anything that cannot be undone asks first, with Cancel selected.
+3. The car stands in a workshop built from simple shapes (`car_workshop.gd`), shared by the main menu and Mods. No image files, one shadow light, and a reflection capture drawn once.
+4. A control already in use asks: replace, keep both or cancel. Pause can never be left without a control.
+
+## ADR-048 — Eleven more visible parts (2026-12-27)
+1. Canards, side skirts, rear diffuser, ducktail, twin exhaust tip, front tow hook, big brake kit, bucket seat, harness and two wheels (RR-212...222), each drawn as our own shape in the style of the real part.
+2. **Looks only, except the Evolver wheel**, which has a published weight. The big brake kit does not brake harder: no torque, fade or weight figure is published. Each part says so.
+3. The bucket seat's weight is published but the standard seat's is not, so no weight change is claimed.
+
+## ADR-046 — Handbrake control and control presets (2026-12-27)
+1. The handbrake is a normal analogue channel, 0 to 1, from a key, a button or a lever on its own axis or device. It only feeds the existing physics input (PM §7.13): torque on the rear wheels, past ABS and brake distribution. The game adds no steering, slowing or slide of its own.
+2. Fitted only by the hydraulic handbrake part. **The road car can now have it.** Its strength, 1200 N·m per rear wheel, is ESTIMATED from the Cup rear brake (RR-099, RR-005), the same figure the road car's data already uses for its rear brake. The stock mechanical handbrake stays unmodelled because no capacity is published; the HUD says so if the control is used without the part. `handbrake_torque_max_per_wheel` = 0 (identity) was added to the road car's data to allow this.
+3. Keyboard and button travel take 0.125 s to full (ASSUMED). Hold is the default; toggle is a choice. A lever is never latched.
+4. Controls files from before this get the default key, and the pad button only if the player has not used it for something else.
+5. An axis that drops out reads "released", and stays so after it comes back until it moves. Losing a controller while driving pauses the game.
+6. Automatic profile choice looks for the wheel named in the player's own wheel profile, not only the TMX.
+7. Control presets hold all bindings, in one file (`user://control_presets.json`). The defaults cannot be overwritten.
+
+## ADR-045 — Safe saves (2026-12-27)
+1. Every player file goes through `SaveStore`: write to a temporary file, keep the last good one as `.bak`, then swap. The C# writers do the same.
+2. A file that cannot be read is renamed `.damaged` and the backup is used. The player is told. Nothing is deleted or silently reset.
+
+## ADR-044 — Packaged builds: data beside the program (2026-12-27)
+1. `config/` and `track/` stay hidden from Godot (`.gdignore`) and are read as ordinary files. A packaged game has them in `data/` beside the program. `DataPaths.cs` and `data_path.gd` are the only places that know where; the self-test checks that they agree. New code must use them for any `res://config` or `res://track` file.
+2. `tools/release/data_files.txt` lists what ships. Map source material (`track/source`, 52 MB) does not.
+3. `tools/release/package.py` exports, adds data and licence texts, and zips. The Windows package is unzipped on a Windows machine on GitHub and must pass the full self-test there.
+4. A new `VERSION` on `main` makes a **draft** pre-release. The owner publishes it, and only then does GitHub create the tag. An existing release is never overwritten.
+5. The two known failing tests are in `tests/known_failures.txt`. The check fails if any other test fails, if one is skipped, or if a listed one starts passing.
+6. Saves are not affected: `user://` is the same folder for the packaged and the project version.
+
 ## ADR-043 — Staged overhaul; agents by cost (2026-12-27)
 1. The owner's overhaul brief has two phase orders. They are combined into 15 stages (`NEXT_TASKS.md`), each ending with a report and the owner's approval. Real builds come early because the launcher depends on them; a measurement on the owner's older graphics card comes before the graphics presets.
 2. Controls for things that do not exist (sound, temperatures, tyre pressure, damage, weather, traction control) are left out until they do.
@@ -803,3 +854,205 @@ After applying, csharp-developer re-runs every test and the KL-022 checks on the
 2. Part states come from `GarageService.CatalogueFor`; reasons are written for the player. Tags, ranges and RR ids are under "Engineering detail".
 3. Figures come from `BuildAnalyzer`: hand calculations, plus test drives with the same `Vehicle` as the game. **Not built:** uncertainty bands on the figures (architecture §11.1), so a small difference may be within the error of an estimated part.
 4. Three ready-made builds added: Fast road ND2, Open-class race car, Drift starter. The drift build has not been shown to hold a drift.
+
+## ADR-052 Rally car (2026-12-27)
+Owner: "focus on making a rally car then and doing everything for that". Two ready-made builds on the Cup car in open class (`rally_car`, `rally_car_turbo`), because it already has the cage and sequential gearbox a real two-wheel-drive rally car has. Reference idea: Abarth 124 Rally (same platform); its figures were only seen in search excerpts, so none are used.
+1. New parts: long-travel suspension (RR-237), 15-inch gravel wheels, sump guard (RR-238), light pod, mud flaps, hardtop. The last three are looks only and say so.
+2. **Taller tyre:** an "add" on `tyre.radius_unloaded` lifts the body and centre of gravity by the same amount, without changing bump travel (`SuspensionSetup.TyreLift`). No older part changes the radius, so no older build changes.
+3. Damping for this kit is ASSUMED (0.40 bump, 0.65 rebound).
+4. The Rally stage screen can put either build in use. An unsaved car is first saved as "My build", so nothing is lost.
+5. Paint has a design choice (standard, plain, stripes, rally). Our own artwork.
+6. Not done: slick tyres still grip dirt about as well as gravel tyres (KL-064). Correcting that changes saved builds, so it waits for the owner.
+
+## ADR-053 Sound, tyre temperature and pressure, weather (2026-12-27)
+Owner: "sound and focus on weather and tire pressures and stuff like that".
+1. **Sound** is generated while driving from the car's state (`godot/scripts/audio/CarSoundSynth.cs`, no Godot types, measured by `CarSoundTests`). No recordings and no new dependency. The pitch is exact (two firings per crank turn); tone and balance are our judgement, not a recording of an MX-5. It reads the physics and never writes to it.
+2. **Tyre condition** (`sim/Tyres/TyreConditions.cs`, PHYSICS_MODEL §7.17) only changes the ground factors a tyre is given, so MX5-T1 is untouched. A car without it, or with warm tyres at 30 psi on a dry road, is **bit-identical** to before (tested for both cars).
+3. Numbers are in `config/sim/tyre_conditions.json`, tagged; nearly all ASSUMED. They are simulation data like `surfaces.json`, so the vehicle database is unchanged.
+4. **Pressure** is a garage setup per axle, 22 to 36 psi warm, open class only. Its default leaves every saved build and setup id as it was. The Compare figures do not include it.
+5. **Weather**: dry, damp road, rain, chosen before a drive. Sealed roads lose grip per tyre, dirt goes to the existing mud values, grass to wet grass.
+6. **Times** in damp and rain are saved under their own course name (`<course>@rain`), so older dry times stay valid. Tyre temperature choices share one table.
+7. The self-test and the speed test's driving route keep the plain dry car; one self-test block switches the new parts on.
+
+**Sound, second pass (2026-12-28).** Owner: "just try and improve audio". Still generated, still by judgement, still read-only.
+1. **Engine:** unequal manifold pipes, suction behind each pulse, intake roar from the seat, burble on the overrun, echoes that differ between the ears. Turbo cars blow off when the throttle closes.
+2. **Tyres** howl per axle (rear lower than front) and on their own side, and scrub before they howl, so the limit can be heard coming.
+3. **Kerbs** come from where they are drawn on circuits and from the surface map in Vale. The physics kerbs stay flat; the ridge spacing is made up.
+4. **Hits** are read from what they do to the car: a jump in its ground speed beyond 25 m/s² plus 0.25 m/s. This covers walls, trees and cars alike without the physics reporting them. Scraping uses the obstacle contact count.
+5. **Rivals** use two loops made by the player's own engine sound, pulling and coasting, in step and faded with their throttle.
+6. **Faults fixed:** exhaust pops could never fire (they waited for the throttle to shut within one frame); cars running alongside were pitched as if the listener stood still; a full grid clipped the output, which now has a limiter.
+
+## ADR-054 Vale: buildings, day and night, dust, tyre marks, worn trails (2026-12-27)
+Owner: improve the current map, more building detail, more trees and bushes, a day and night cycle, tyre marks. Damage is off the list. **Status:** built and polished. Judge colours only in the Forward+ renderer: the simpler one used for quick pictures draws dark browns nearly black.
+1. **Worn trails** (`sim/Surface/TrailWear.cs`, `trail_wear` in `config/sim/surfaces.json`, RR-241) give loose trails shallow ruts and patchy grip in the physics itself. All ASSUMED. Asphalt is bit-identical. Saved rally times are kept: the scripted runs moved by at most 0.3 s in 330.
+2. **Day and night** is display only. Time can stand still or pass; headlights are automatic or on key L.
+3. **Dust, spray, smoke and tyre marks** read the wheels' slip and ground and never write to the physics.
+4. The test pad on the mini track now drives like tarmac (KL-068). Rally arches and boards are solid; the tape is not.
+
+## ADR-055 British circuits as first sketches (2026-12-27)
+Owner: 12 real circuits, with Castle Combe and Goodwood, plus the Top Gear test track; "keep it bare bones and we can improve it later".
+1. **13 circuits** made by one tool, `tools/track/build_uk_circuits.py`, from OpenStreetMap race-track pieces (ODbL) and open height tiles. The tool picks the clockwise lap nearest to the published length. Same input, same files. `track/source/osm/uk_circuits_osm.json` is the derived map data and stays under the ODbL.
+2. **Sketch means:** layout, corner names, start line and hills are real data. Road width, flat cross-section, kerbs and barriers are ASSUMED. Pit lanes, buildings, trees and run-off areas are missing (KL-071).
+3. **Barriers** stand 9 m from the road, or halfway where another stretch is close, because off the road the physics extends the nearest road section. Dunsfold is an airfield and has none.
+4. The menu reads `track/geometry/uk_circuits.json`; a new circuit needs no code. Vale stays the default map.
+5. **Names:** the circuits' names are used to say what the sketch is of. No logos, and the loading screen says it is not connected with the circuit. A paid or official release needs the circuits' permission first.
+6. Alternative rejected: laser height data (1 m) for all 13. Better hills, but hundreds of MB to fetch and Knockhill and Anglesey need other sources. Good next step per circuit.
+7. The circuit ground was lit from below, on the custom circuit too. Fixed, with a darker grass colour.
+
+## ADR-056 Caterham Seven 420R as a third car (2026-12-27)
+Owner: "start modeling a Caterham 7" and "make sure that is the same level detail as the MX5". This lifts ADR-010's one-car limit.
+1. **Version:** Seven 420R, S3 chassis, five-speed. It has the most published figures (maker's handbook, RR-245) and a race version. Data: `config/vehicle/caterham/seven_420r.json`, 36 VERIFIED, 6 PUBLISHED-INCOMPLETE, 15 ESTIMATED, 81 ASSUMED, 13 UNKNOWN. The MX-5 database is untouched.
+2. **Same physics code.** The car is only data, as a garage base (`caterham_420r`) with its own tyres, springs, wheels, gearbox, screens, cage and three ready-made builds. MX-5 parts do not fit it and its parts do not fit the MX-5.
+3. **Not tuned to the claims.** Drag is derived from the maker's top speed, so top speed proves nothing. 0-60 mph is a real check: 3.84 s simulated, 3.8 s claimed.
+4. **Garage data:** an overlay entry can now `set` a list (`values`), needed for gear ratios. A tyre may name its own standard pressure (24 psi for the Seven's).
+5. **Model:** `Mx5Car` stays the one car node; `seven/seven_body.gd` and `seven/seven_cockpit.gd` hold the Seven's shapes. Cameras, lamps, ghost, menus and tests therefore work for both. Overall sizes are the maker's; shapes between them are by eye. Right-hand drive is ASSUMED.
+6. **Moving parts:** front wings steer and rise with the wheels, wishbones, dampers and de Dion tube follow them, dials and gear lever are live. The four small dials stay at rest because oil, water, fuel and battery are not simulated.
+7. **Collision size** and **sound** follow the car: shorter, sharper exhaust echo, louder engine and more wind in the open cockpit. By judgement, not from a recording.
+8. **Names:** the car is named to say what it represents. No badges or logos. A paid or official release needs the maker's permission first.
+
+## ADR-057 British circuits brought up to Vale's level (2026-12-27)
+Owner: "Now improve all tracks to the same level as Valley."
+1. **Real surroundings, not invented ones.** `tools/track/uk_scenery.py` takes woods, buildings, stands, hedges, fences, water, other tarmac, gravel traps and bridges from OpenStreetMap (derived data `track/source/osm/uk_scenery_osm.json.gz`, ODbL). Where the map has nothing, nothing is claimed; see KL-071.
+2. **One ground map per circuit** (`uk_*_cover.bin`, signed distances at 2 m) is used three times: the ground shader paints from it, the scenery plants by it, and the sim reads gravel and tarmac beside the road from it. So a gravel trap that is drawn is a gravel trap for the car.
+3. **Barriers** stand past the run-off (12 m by default, up to 48 m) and never closer than another road or building allows. The land is level out to them, as the physics has it.
+4. **Road files are unchanged**, so lengths, lines and driving on the road are as before. Off the road it differs where there is gravel or tarmac.
+5. **Vale's own parts are reused:** trees, bushes, hedges, grass, building details and lamps. New: `CircuitBuildings`, `CircuitScenery`, `circuit_ground.gdshader`.
+6. **No sponsors or logos.** Stands appear here because the real places have them; Vale stays without.
+7. **Cost:** 945 to 1,064 draw calls and 1.7 to 2.5 million primitives in the pictures measured, against 1,344 and 3.1 million on Vale.
+
+## ADR-058 Caterham parts to the MX-5's level (2026-12-27)
+Owner: the Caterham should be "at the same level of modification as the MX-5 has".
+1. **Which parts:** mostly Caterham's own options, from its UK price lists and handbook (RR-245, RR-248, RR-252 to RR-255). The gaps (roller barrel throttles, final drives, quick rack, battery, rear wing) rest on search excerpts and say so (RR-256 to RR-261). 53 parts in 13 shelves. No cooling shelf: there is no heat model, as on the MX-5.
+2. **Numbers:** peak power, torque, rev limits, gear ratios, tyre sizes and pressures are the maker's. The shape of each engine curve is scaled from the 420's. Grip, damper steps, wheel inertia, flywheel, front brake and plate differential figures are ASSUMED or ESTIMATED and tagged. A part without a figure is marked "Looks only" and does not touch the physics; no downforce is claimed for the wing.
+3. **Supercharged engine:** carries the 50 kg the maker gives the 620 over the 420, for the whole car. The 620 style build does 0-60 mph in 3.23 s against the maker's 2.79 s. Not tuned to match.
+4. **Wide rear tyres:** a rear-axle part may now change its tyre's radius. `SuspensionSetup.TyreLift` returns front and rear; the centre of gravity rises by the share at its own position. Cars without such a part are unchanged.
+5. **Race suspension** now means springs and matched dampers (same share of critical damping), because the maker sells it as a set with ten damper settings. Before, the standard dampers were kept.
+6. **New slots:** brake balance, wings, nosecone, floor, steering wheel, suspension arms. New setup pages for the Seven: dampers, ride height, fuel, brake balance, 13-inch tyre pressures. Camber and toe are not offered: camber has no effect in the tyre model yet, and no toe setting for the Seven was found.
+7. **Refusals name the part:** "Avon ZZR 185/55 R13 needs Apollo 13 in, 6 in wide."
+
+## ADR-059 Timed laps on the British circuits (2026-12-28)
+1. **Always timed:** a British circuit has no separate free drive. The time trial is armed from the start (`TimeTrial.always`), needs no start box, and a reset only ends the lap in progress. Same log, records screen, splits and ghost as the Vale time trial.
+2. **Ids** are `<circuit>_v1` (`Courses.for_circuit`). If a circuit's road changes enough that old times no longer compare, the number goes up and old times stay in the log.
+3. **Leaving the circuit** by more than 8 m now always voids the lap and the clock runs on. Before, the clock stopped out there, on Vale's course too.
+4. (Replaced by ADR-060.) One list per circuit and weather for all cars, as on Vale; each lap names its setup. The ghost is drawn as the car now in use.
+
+## ADR-060 Best times per car (2026-12-28)
+Owner's choice. The best lap, best splits, delta and ghost now belong to the car: race car, road car (rally builds included) or Caterham. On every timed course: Vale, the rally stage and the British circuits.
+1. **No new file format.** Each lap already names its setup, and a setup id starts with the car, so old laps sort themselves (`TimeTrial.car_of`). Nothing saved is changed or lost.
+2. **Ghosts** are kept per car from now on. An older ghost is used for the car that drove it; the other cars get one with their next best lap.
+3. **Changing car while driving** ends the lap in progress under the old car, then loads the new car's best and ghost.
+4. Parts do not split the times: a tuned car and a standard one of the same kind share a best. Each lap still shows its setup.
+5. Menus show the times of the car in use. Records can show one car or all.
+
+## ADR-061 Fuel, pit lanes and race-day circuits (2026-12-28)
+Owner's order: more realistic tracks, pit lanes that work, fuel.
+1. **Fuel burns from engine work**, not from a made-up litres-per-lap figure: work on the pistons / (efficiency x heating value). The numbers are ASSUMED (`config/sim/fuel.json`); only the road and Caterham tank sizes have a source. The car's listed weight belongs to a half-full tank, so a car without a `FuelTank` is unchanged to the last bit.
+2. **Pit lanes** follow the lane in OpenStreetMap, squeezed between road and garages. Silverstone's ramps and Brands Hatch's entry are shortened, Anglesey's entry ramp and all of Dunsfold are made up. Widths, box places and the 60 km/h limit are ASSUMED everywhere.
+3. **A pit stop:** stand still in a box, the menu opens; refuel, or change parts and setup. A limiter holds the speed (can be switched off). A lap through the pits is saved but does not count.
+4. **Race-day dressing is made up** and says so in the data (`made_up`): up to six extra stands, spectators, parked cars and tents, boards with invented firms, flags, cones, and something typical of each place. The map only says where there is room.
+5. A long bent pit building is stored as one box; what would stick out over the pit lane is cut off its front.
+
+## ADR-062 Racing against the computer (2026-12-28)
+Owner's order: "start making racing ai and everything to do with that".
+1. **Rivals are real cars.** Each is a full `Vehicle` on the same road with the same parts data as the player's: no extra grip, power or pull towards the line. They press pedals and turn the wheel (`DriverInputs`), nothing else.
+2. **They run 4 inner steps per tick instead of 8** (`RaceGrid.RivalSubsteps`). Lap times agree to a hundredth or so; twelve cars cost about 0.6 ms of the 4.2 ms tick on four cores. The player's car is unchanged.
+3. **Racing line** (`RaceLine`): smoothed for the least bend between the road's edges (after Coulom's K1999), then a speed plan from the car's own grip, power and brakes, with hills and crests. A driver that runs wide lowers its plan there by 4.5 %.
+4. **How good they are** is the share of the grip they plan with (0.70 / 0.80 / 0.88 / 0.94), the slip they accept and the gap they keep. ASSUMED, `config/race/ai.json`. Names are invented.
+5. **Traffic:** a car next to another keeps to its own strip of road; behind one it brakes for it or picks the freer side.
+6. **Car against car** is a flat rectangle contact with an impulse (`CarContact`): restitution 0.15 and friction 0.35, ASSUMED. No damage.
+7. **Race:** five lights, standing start on the painted 20-place grid, the flag falls when the first car is done and the others finish on their next crossing. A car stuck for five seconds is put back on the road when nobody is near.
+8. Results are kept in `user://race_results.json`. A race lap is also saved to the lap records, like any other lap.
+
+## ADR-063 Race series, more rally stages and cars (2026-12-28)
+Owner's order: "making other british racing series and adding more to the rally areas so more range of cars and tracks for that".
+1. **Four series** in `config/race/series.json`: an MX-5 cup on the seven SuperCup venues of 2026, a Caterham newcomers' series on the five Academy venues, a Caterham 420 series and a road car trophy (both made-up calendars). Our own names: no series, team or driver is copied, and each says on screen where its calendar comes from.
+2. **Points** are Caterham Academy's published table for all four, with 1 for the fastest lap. No dropped rounds.
+3. **Grid:** middle for the player in round one, then by points. There is no qualifying. Progress is in `user://series.json`; a round counts once.
+4. **Three more stages** on roads that are already there: the first stage backwards (3.2 km), a 1.4 km sprint and a 2.3 km tarmac stage over Beacon Hill. Stage 1 and its saved times are unchanged.
+5. **Two more rally cars** from existing parts: a clubman road car and a tarmac car.
+
+## ADR-064 Drift mode (2026-12-28)
+Owner's order: "start building a drift mode".
+1. **No change to the physics.** A scripted driver was used first to ask whether the car can hold a drift at all: the turbo drift car holds 20, 30 and 40 degrees for as long as asked; a standard road car holds about 20 to 26 degrees and loses it at 40, because it has 31 degrees of lock instead of 65. That is what theory predicts; there is no measured drift to compare with.
+2. **Score** (`sim/Drift/DriftScore.cs`): angle x speed x time, a multiplier that grows with time and with each change of side, points safe after 1.2 s straight, lost by a spin, a touch or leaving the tarmac. All numbers are game rules, ASSUMED.
+3. **Where:** Vale's round pad (90 s, with cones to slide round) and every British circuit (150 s). The clock starts with the first drift.
+4. **Cars:** the turbo drift car and a new one with the standard engine, both on the race car: the two-way differential and the angle kit are not offered for the road car. (The first version of the second car was built on the road car and was refused by the garage; corrected the same day.)
+5. The ten best runs per place, weather and kind of car are in `user://drift_scores.json`.
+
+## ADR-065 Changing weather and tyre wear (2026-12-28)
+Owner's order: "start by making dynamic weather and improving tyre physics".
+1. **Two new weathers,** "Changing: showers" and "Changing: after rain". One state for the whole map: cloud, rain, wetness (`sim/Weather/WeatherCycle.cs`). The same seed gives the same weather; a restart begins it again. Times and rates are ASSUMED and compressed, so that a short race sees a change. Dry, damp and rain are unchanged.
+2. **Everything follows the same number:** the grip of every car, grass and dirt, the look of the road, sky, haze, rain, spray, sound and headlights. The rivals plan their lap again when their grip moves by 2 %.
+3. **Tyre wear** from the work done sliding on sealed ground, faster above the working temperature. Grip falls with the square of wear, 12 % at the end of the tyre's life; tyres with tread lose 25 % more in the wet. All ASSUMED: no measured wear was found. The life is set so that slicks last about an hour of racing.
+4. **A setting** (Off, Real, 3 or 6 times) like fuel use, Real by default. With "Tyre temperature: Off" there is no wear. Without the condition model the car is bit-identical to before.
+5. **New tyres in the pits:** 12 s, at the same time as the fuel. Putting the car back on the road keeps the worn tyres.
+
+## ADR-066 Clean-up and a faster physics step (2026-12-28)
+Owner's order: "if there is any un needed folders or something remove it" and "start optimising".
+1. **Removed:** `physics/` (the old C++ version; ADR-030 item 5, checked in `docs/phase2/Old_Cpp_Folder_Deletion_Proposal.md`), the empty `scripts/`, and the two telemetry files that version wrote. All remain in the Git history.
+2. **Physics step:** work arrays are kept and reused (`sim/Scratch.cs`) instead of made anew in every substep. The arithmetic and its order are unchanged: 17 garage cars on two surfaces, 25 s each, give bit-identical states before and after.
+   Consequence: the garbage collector now hardly runs, so script objects handed to C# every tick must be let go by hand (`SimVehicleAdapter.StepTick`, `FillState`). Without that they piled up and the game sometimes crashed while closing.
+3. **Optimised builds always,** also for the Debug build that the editor and the launcher run.
+4. Kept: the older screenshots in `docs/screenshots`, which the status documents point to as evidence.
+
+## ADR-067 Racing in the rain: rain tyre, drying line, pit stops of the computer drivers (2026-12-28)
+Owner's order: "do the rain racing improvements".
+1. **Rain tyre:** `tyres.cup_wet_p2h`, the Michelin P2H of the Cup rules (MSPN 18613, RR-003). The tyre is documented, its behaviour is not: dry grip 0.90 of the slick, wet factor 1.15, half the life are ASSUMED. For the other cars no rain tyre was found; they change to the best wet-road tyre in the catalogue that fits their wheels (`config/race/ai.json`, "race_tyres"). A Seven on its road tyre has nothing better.
+2. **Tyres are changed without rebuilding the car** (`TyreConditions.Fit`): compound, plus a factor for its dry grip against the tyres in the car's description. Peak slip follows grip as for temperature. Only offered in a race; elsewhere the garage does it.
+3. **Drying line:** a second wetness, 2.5 times quicker to dry (ASSUMED), within 1.3 m of the racing line, fading out at 2.8 m. Each tyre feels the wetness under it. Only on circuits, only with changing weather. It dries with time, not with the number of cars.
+4. **Pit stops:** 300 m before the pit entry each driver compares the laps left on its tyres with the same laps on each set it could take, less the time of a stop. It knows the road as it is, not the forecast. 12 s for four wheels, as for the player. Cars in the lane and on the road ignore each other. No fuel for rivals yet.
+5. **Everyone starts a race on the tyres that suit the road,** the player too, with a message.
+6. **Beside the racing line a driver plans for its own path,** not for the racing line's bends. On four circuits with eight cars, wet and dry, this took trips wide from 75 to 18 in two laps each; a lap alone is unchanged.
+7. **Fault fixed:** waiting for the lights counted as being stuck, so a car with nobody near was put on the racing line as the race began.
+
+## ADR-068 Slipstream, track limits and rivals' spray (2026-12-28)
+Owner's order: "keep improving everything".
+1. **Slipstream** (`sim/Race/Slipstream.cs`): a car behind another has up to 30 % less drag, fading with e^(-gap / 4 car lengths) and to nothing one and a half car widths to the side. The size close up is in line with wind-tunnel platoons (RR-265); the fading is ASSUMED. Races only; one factor of 1 on the drag otherwise, so all garage cars stay bit-identical.
+2. **Track limits** (game rules): with the whole car beyond the edge a driver has to lose time against the planned speed. Trips that do not are cuts: three warnings, then 5 s each. Too fast in the pits: 5 s. Penalties count in the result, for the computer drivers too.
+3. **Rivals' wheels throw up spray, dust and smoke** within 90 m of the player. Puffs stand on the road and are lit once per puff: no more hard edges.
+
+## ADR-069 The computer's fastest lap in the player's own car (2026-12-28)
+Owner's wish of 2025-12-25 ("Optimised AI lap"). `sim/Race/FastLap.cs`: a computer driver laps with the same pedals and wheel as the player. After each of 14 laps every 60 m it got through cleanly is planned faster, and a piece where it ran wide slower. Same car, same result.
+- In the game: pause menu on a British circuit in steady weather. It works beside the game for about ten seconds, then the lap is the ghost, the time to beat and a line on the road (green throttle, amber neither, red brake; can be switched off). Kept per circuit, weather, setup and game version.
+- It is a good lap, not the best possible one: the line on the road is fixed beforehand and only the speeds are learnt.
+
+## ADR-070 Rivals' fuel, puddles and uneven tyre wear (2026-12-28)
+Owner's order: "do the rivals fuel, puddles and uneven tyre wear".
+1. **Rivals' fuel.** Rivals have the player's tank, starting level and fuel-use setting. 300 m before the pit entry a driver compares its use per lap with what the race still needs, and comes in when the fuel will not last another lap. It takes enough for the rest of the race plus a fifth of a lap. A fuel stop and a tyre stop are combined: once a stop has to come, new tyres cost only the extra time. A car that runs dry gets 4 L, as the player does.
+2. **Puddles** (`sim/Race/Puddles.cs`), British circuits only, from 55 % wet. They stand in the low points of the road and at the flattest place of every 450 m, always the same for a circuit. The places are worked out from the height along the road, not surveyed. The road's shader draws the same ovals the tyres feel.
+3. **Aquaplaning.** A tyre clears some water (none for slicks, more for rain tyres, less when worn). What is left lifts it with the square of speed, fully at Horne's speed (RR-266, about 91 km/h at 30 psi). Lifted share = less grip and less stiffness alike. Water also drags on the wheel, so one side in a puddle pulls the car that way. Drivers go round a puddle where there is room, else slow to what the bend needs.
+4. **Uneven wear.** Wear is kept for the inner edge, middle and outer edge. Side force and positive camber wear the outer edge, negative camber the inner one, too much pressure the middle, too little both edges. Total wear is as before; grip follows the root mean square, so an uneven tyre is worse. Shown as three bars per tyre, with advice in the pit menu.
+All sizes except Horne's speed are ASSUMED. With wear off and no puddles the cars are bit-identical to before.
+
+## ADR-071 Race flags, blame for contacts and the red flag (2026-12-28)
+Owner's order: "create all the red flags and the checkered flag and stuff like that" and "add penalties for corner cutting and if you cause like an accident". Rules in `sim/Race/RaceField.Rules.cs`; every size is a game rule (ASSUMED), not a championship's regulation. Meanings of the flags follow the FIA International Sporting Code, Appendix H (from memory, not checked against the current text).
+1. **Flags.** Green, yellow, double yellow, white, blue, yellow-red stripes, black and white, red, chequered. Shown to the player at the top of the screen, and held out by the starter and by a marshal at every post. Yellow: a car stopped within 400 m ahead, double when it is on the road.
+2. **Contacts.** At a closing speed of 2.5 m/s or more the stewards look for the driver who brought along at least 75 % of it, along the line between the cars. First time a warning, then 5 s; 10 s at once above 8 m/s. Nobody is blamed when both moved over, when the other car stood still or had just moved across, or when the driver was pushed. Computer drivers are judged by the same rules.
+3. **Corner cutting.** As in ADR-068 (three warnings, then 5 s each), but a cut that gains more than 2 s costs 5 s plus the gain at once.
+4. **Red flag.** Three cars standing within 100 m on the road, or a car left on the road by a crash of 15 m/s or more. The clock stops, everybody slows down, and 8 s later the race starts again from the grid in the order it had, on the interrupted lap. At most twice a race and never once somebody has finished.
+5. **An invalid lap** is now one small line at the top of the screen (owner's order), in place of the large panel in the middle.
+
+## ADR-072 A launcher for players (2026-12-28)
+Owner: "The launcher needs to be able to kind of run like how every other game. You can just update it whenever a new update comes out." The existing launcher needs Git, Godot and .NET and shows build steps, so it stays as the developer's launcher.
+1. **What it is.** `launcher/app/`, one WPF program of about 0.2 MB. It uses .NET Framework 4.8 because Windows 10 and 11 already have it; the .NET 10 the game uses would add over 60 MB or an extra installation.
+2. **Where updates come from.** The newest published GitHub release with a Windows zip, alphas included. Nothing reaches players until the owner publishes a draft, as before.
+3. **Safe updates.** SHA-256 is checked before unpacking. Each version has its own folder and gets its final name only when complete; the old one goes after that, and stays while it is being played. Saves are never touched.
+4. **The launcher updates itself** from the same release. It carries the game's version number.
+5. **Automatic by default,** with a tick box to turn it off.
+Not done: code signing (Windows warns the first time), choosing another folder, an uninstaller.
+
+## ADR-073 Xbox controller: menus, steering and vibration (2026-12-28)
+Owner's order: the whole game must work with the controller, drive better with it, and vibrate.
+1. **Menus.** `PadMenus` does what all screens share: LB / RB tabs, repeat while held, right-stick scrolling, an on-screen keyboard, never losing the focus, and a strip with the buttons. `tests/godot/test_pad_menus.gd` walks every screen with the D-pad and fails if a control cannot be reached; it is part of the checks.
+2. **Pad layout 2.** Pause moves from D-pad down to Start. Saved controls move over once, only if the player had not changed the pad's game buttons, and never take a button in use (`pad_layout` in the file).
+3. **Automatic profile** follows the controller touched last, only at a standstill or paused. While the pad drives, the wheel gets no force: nobody is holding it. The pad profile no longer reads a wheel that happens to be the first device.
+4. **Steering.** Full stick asks for the road-wheel angle the corner needs at the tyres' grip plus 1.25 times the slip angle of peak grip (from the car's own tyre data), and opens up on the side the front axle slides to. It limits, it never steers. From 30 m/s in the Cup car, full stick now moves the car 17 m sideways in 2 s; full lock 14 m. Pad only: wheel and keyboard are unchanged.
+5. **Vibration** is read from the physics and never written to it. Never sent to a wheel. Every command ends after 0.15 s by itself.
+The factor 1.25, the stick rates and the vibration amounts are comfort values (ASSUMED), not car data.
+
+## ADR-075 More nature in Vale (2026-12-28)
+Owner: "adding more different types of nature features ... to make the world look more interesting", "add rocks into Vale", with Art of Rally as the target look. Code: `godot/scripts/track/nature_features.gd`, called by `ValeScenery`.
+1. **New:** 14 ponds with reeds, water lilies and willows; wildflower drifts and verge flowers; bluebells and ferns in the woods; tall rocks and boulders; fallen logs and stumps; oaks, hawthorn in white or pink blossom, dead trees. Which plant stands where is made up.
+2. **Ponds stand in natural hollows** of the height data, found by `tools/track/find_vale_ponds.py` and kept in `track/geometry/vale_ponds.json`: level water, under 0.8 m deep, 9 m or more from roads and buildings.
+3. **Cheap by design**, because the owner's graphics card is the limit. Small plants are drawn within 55 to 130 m only; beyond that a drift is a colour on the ground. Single trees and rocks have one simple mesh. Measured at 18 places: 1.6 to 4 % more primitives and 34 to 119 more draw calls. The foliage setting thins it out; "low" has no flowers or ferns.
+4. Trunks, rocks, logs and stumps are solid. Ponds are looks only (KL-085). Existing woods keep their pattern, but single trees moved a little, because nothing is planted in the ponds.

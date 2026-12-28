@@ -1554,6 +1554,15 @@
         "confidence": "low",
         "notes": "Shared with the Cup DB (same estimate). ABS target slip as a fraction of tyre.slip_ratio_at_peak (below the peak so a torque limit is stable). No source read; real ABS calibration UNKNOWN. Not tuned to RT-4 (ADR-036.2 stage D, KL-056)."
       },
+      "abs_target_slip_max": {
+        "value": 0.3,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-142",
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same calibration). Largest slip ratio the ABS target may reach where the force peak lies at high slip (loose ground). Calibrated so a full stop from 60 km/h on gravel is 27 % longer than with locked wheels, the figure for ABS on loose gravel in RR-142 (seen in a citing text, primary not read). No effect on sealed surfaces (ADR-051)."
+      },
       "abs_active": {
         "value": "modelled: idealised slip regulator (abs_enabled 1, ADR-036.2 stage D)",
         "unit": "text",
@@ -1580,6 +1589,15 @@
         "url": null,
         "confidence": "low",
         "notes": "Dev placeholder: the Cup ESTIMATED front value reused. The road caliper piston size is UNKNOWN. Stops are tyre-limited: any cap above the front lock torque (about 1180 N m at mu 1.0) gives the same stopping distance; pedal-to-lock travel differs."
+      },
+      "handbrake_torque_max_per_wheel": {
+        "value": 0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Same identity entry as the Cup DB (ADR-046, director-approved 2026-12-27). The stock mechanical handbrake is not modelled (its capacity is UNKNOWN), so 0 = no effect. A hydraulic handbrake component sets it."
       },
       "brake_torque_hardware_rear_per_wheel": {
         "value": 1200,

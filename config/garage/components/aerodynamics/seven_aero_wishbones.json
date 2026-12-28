@@ -1,0 +1,42 @@
+{
+  "schema": "mx5-component/2",
+  "id": "aerodynamics.seven_aero_wishbones",
+  "name": "Aero wishbones",
+  "description": "Front suspension arms with a flattened, wing-shaped section.",
+  "category": "aerodynamics",
+  "slot": "wishbones",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 450,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-252 (option price on a new car, inc VAT)"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Less drag from the arms that stand in the wind.",
+    "affects": []
+  },
+  "caveat": "Looks only. Caterham gives no drag figure, so the car drives the same.",
+  "metadata": {}
+}

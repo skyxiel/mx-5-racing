@@ -1,0 +1,150 @@
+{
+  "schema": "mx5-component/2",
+  "id": "wheels.evolver_17x8",
+  "name": "Evolver 17 x 8 flow-formed (7.94 kg)",
+  "description": "Five-spoke flow-formed wheel made for the ND.",
+  "category": "wheels",
+  "slot": "wheels",
+  "compatible": {
+    "bases": [
+      "road_nd2_club"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "mass_composition_v1"
+  ],
+  "effects": [
+    {
+      "key": "tyre.wheel_spin_inertia",
+      "op": "add",
+      "value": -0.0046,
+      "range": [
+        -0.0057,
+        -0.0037
+      ],
+      "unit": "kg*m^2",
+      "status": "ASSUMED",
+      "ref": "RR-221, RR-127",
+      "confidence": "medium",
+      "notes": "0.0348 m^2 x -0.132 kg: same method as the TE37 part (70 % of the mass in the barrel, ASSUMED; stage1_test_values_research.md \u00a75). Range -20 / +25 % for that split (ASSUMED)."
+    }
+  ],
+  "mass_items": [
+    {
+      "name": "wheel FL, net of stock",
+      "mass": -0.132,
+      "mass_unit": "kg",
+      "mass_class": "unsprung",
+      "corner": "FL",
+      "position": [
+        0.0,
+        0.748,
+        0.308
+      ],
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "ESTIMATED",
+      "ref": "RR-221, RR-127",
+      "notes": "17.5 lb (seller's page) minus the 8.07 kg OEM 17x7 (enthusiast table, RR-127). At the wheel centre: half the road track, wheelbase 90.9 in."
+    },
+    {
+      "name": "wheel FR, net of stock",
+      "mass": -0.132,
+      "mass_unit": "kg",
+      "mass_class": "unsprung",
+      "corner": "FR",
+      "position": [
+        0.0,
+        -0.748,
+        0.308
+      ],
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "ESTIMATED",
+      "ref": "RR-221, RR-127",
+      "notes": "17.5 lb (seller's page) minus the 8.07 kg OEM 17x7 (enthusiast table, RR-127). At the wheel centre: half the road track, wheelbase 90.9 in."
+    },
+    {
+      "name": "wheel RL, net of stock",
+      "mass": -0.132,
+      "mass_unit": "kg",
+      "mass_class": "unsprung",
+      "corner": "RL",
+      "position": [
+        -2.3089,
+        0.751,
+        0.308
+      ],
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "ESTIMATED",
+      "ref": "RR-221, RR-127",
+      "notes": "17.5 lb (seller's page) minus the 8.07 kg OEM 17x7 (enthusiast table, RR-127). At the wheel centre: half the road track, wheelbase 90.9 in."
+    },
+    {
+      "name": "wheel RR, net of stock",
+      "mass": -0.132,
+      "mass_unit": "kg",
+      "mass_class": "unsprung",
+      "corner": "RR",
+      "position": [
+        -2.3089,
+        -0.751,
+        0.308
+      ],
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "ESTIMATED",
+      "ref": "RR-221, RR-127",
+      "notes": "17.5 lb (seller's page) minus the 8.07 kg OEM 17x7 (enthusiast table, RR-127). At the wheel centre: half the road track, wheelbase 90.9 in."
+    }
+  ],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 1036.0,
+    "currency": "USD",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-221 (4 x USD 259)"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Very slightly less weight than the standard wheels.",
+    "affects": [
+      "Tyre.WheelSpinInertiaKgM2",
+      "MassKg",
+      "CgToFrontAxleM",
+      "CgToRearAxleM",
+      "CgHeightM",
+      "InertiaB",
+      "UnsprungMassKg",
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "wheel_inertia": "-",
+        "mass": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
+  },
+  "caveat": "The tyre stays the same: the extra width has no effect in the model.",
+  "metadata": {
+    "source": "https://flyinmiata.com/products/wheel-17-x-8-nd-evolver"
+  }
+}

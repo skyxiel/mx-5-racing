@@ -4,14 +4,17 @@ extends MenuScreen
 ## best lap, best sectors and theoretical best, and every lap with date, setup and
 ## valid/invalid reason. A lap can be deleted (asks twice).
 
-const COURSE_NAMES := {"vale_custom_circuit_v1": "Vale Proving Ground: custom circuit v1"}
-const REASONS := {"reset": "reset", "missed_sector": "missed sector", "off_track": "off track"}
+const REASONS := {"reset": "reset", "missed_sector": "missed sector", "off_track": "off track", "cut": "cut part of the stage", "pits": "went through the pits"}
+
+const CARS := [["", "All cars"], ["cup", "Cup race car"], ["road", "Road car"], ["seven", "Caterham Seven"]]
 
 var _path := TimeTrial.DEFAULT_PATH
 var _course := ""
+var _car := ""                ## "cup" | "road" | "seven", "" = all cars
 var _course_opt: OptionButton
 var _summary: VBoxContainer
 var _tree: Tree
+var _top: Control              ## where up from the first lap goes
 var _sort_time := false
 var _valid_only := false
 var _delete_btn: Button
@@ -25,14 +28,14 @@ func _init(file_path := TimeTrial.DEFAULT_PATH) -> void:
 
 func build() -> void:
 	var col := Ui.screen(self, 1500)
-	Ui.title(col, "Records", "Every time-trial lap driven on this PC.")
+	Ui.title(col, "Records", "Every timed lap and rally run driven on this PC.")
 	var top := Ui.hbox(col, 14)
 	_course_opt = OptionButton.new()
 	_course_opt.custom_minimum_size = Vector2(460, 40)
 	top.add_child(_course_opt)
 	var courses := TimeTrial.courses(_path)
 	for c: String in courses:
-		_course_opt.add_item(COURSE_NAMES.get(c, c))
+		_course_opt.add_item(Courses.title(c))
 		_course_opt.set_item_metadata(_course_opt.item_count - 1, c)
 	if courses.is_empty():
 		_course_opt.add_item("No laps yet")
@@ -42,6 +45,18 @@ func build() -> void:
 	_course_opt.item_selected.connect(func(i: int) -> void:
 		_course = String(_course_opt.get_item_metadata(i))
 		_refresh())
+	var cars := OptionButton.new()
+	cars.custom_minimum_size = Vector2(240, 40)
+	top.add_child(cars)
+	for c: Array in CARS:
+		cars.add_item(c[1])
+	_car = Game.car_key_of(Game.garage_selection)
+	if _course != "" and not TimeTrial.laps(_course, _path).any(func(l: Dictionary) -> bool: return TimeTrial._is_car(l, _car)):
+		_car = ""
+	cars.select(CARS.find_custom(func(c: Array) -> bool: return c[0] == _car))
+	cars.item_selected.connect(func(i: int) -> void:
+		_car = CARS[i][0]
+		_refresh())
 	Ui.check_row(top, "Sort by lap time", false, func(on: bool) -> void:
 		_sort_time = on
 		_refresh())
@@ -50,14 +65,14 @@ func build() -> void:
 		_refresh())
 	_summary = Ui.vbox(col, 4)
 	_tree = Tree.new()
-	_tree.columns = 8
+	_tree.columns = 9
 	_tree.column_titles_visible = true
 	_tree.hide_root = true
 	_tree.select_mode = Tree.SELECT_ROW
 	_tree.custom_minimum_size = Vector2(1200, 400)
 	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var titles := ["#", "Date", "Lap", "S1", "S2", "S3", "Setup", "Status"]
-	var widths := [50, 260, 130, 120, 120, 120, 360, 240]
+	var titles := ["#", "Date", "Lap", "S1", "S2", "S3", "Setup", "Status", "Car"]
+	var widths := [50, 220, 120, 110, 110, 110, 300, 220, 170]
 	for k in titles.size():
 		_tree.set_column_title(k, titles[k])
 		_tree.set_column_custom_minimum_width(k, widths[k])
@@ -66,6 +81,8 @@ func build() -> void:
 	_tree.item_selected.connect(func() -> void:
 		_armed_delete = -1
 		_delete_btn.text = "Delete selected lap")
+	_tree.gui_input.connect(_leave_table)
+	_top = cars if courses.is_empty() else _course_opt
 	var row := Ui.hbox(col)
 	_delete_btn = Ui.button(row, "Delete selected lap", _delete, 240)
 	_first = back_button(row)
@@ -81,6 +98,24 @@ func focus_first() -> void:
 		super.focus_first()
 
 
+## The table keeps every arrow and D-pad press for itself; at its edges they go on to the controls around it.
+func _leave_table(event: InputEvent) -> void:
+	var root := _tree.get_root()
+	var now := _tree.get_selected()
+	var to: Control = null
+	if event.is_action_pressed(&"ui_up", true) and (now == null or now == root.get_first_child()):
+		to = _top
+	elif event.is_action_pressed(&"ui_down", true) and (root.get_child_count() == 0 or (now != null and now.get_next() == null)):
+		to = _delete_btn if not _delete_btn.disabled else _first
+	elif event.is_action_pressed(&"ui_right"):
+		to = _delete_btn if not _delete_btn.disabled else _first
+	elif event.is_action_pressed(&"ui_left"):
+		to = _top
+	if to != null:
+		to.grab_focus()
+		_tree.accept_event()
+
+
 func _setup_name(lap: Dictionary) -> String:
 	if String(lap.get("setup_name", "")) != "":
 		return String(lap.setup_name)
@@ -90,27 +125,33 @@ func _setup_name(lap: Dictionary) -> String:
 	return _names_cache[id]
 
 
+func _car_name(lap: Dictionary) -> String:
+	var key := TimeTrial.car_of(String(lap.get("setup_id", "base")))
+	return CARS[CARS.find_custom(func(c: Array) -> bool: return c[0] == key)][1]
+
+
 func _refresh() -> void:
 	for c in _summary.get_children():
 		c.queue_free()
 	_tree.clear()
 	var root := _tree.create_item()
 	if _course == "":
-		Ui.para(_summary, "No time-trial laps saved yet. Main menu > Time Trial, drive through the yellow start box and across the line.", 17)
+		Ui.para(_summary, "No times saved yet. Drive a British circuit, the time trial or the rally stage.", 17)
 		_delete_btn.disabled = true
 		return
 	_delete_btn.disabled = false
 	var laps: Array = TimeTrial.laps(_course, _path)
-	var best := TimeTrial.best_lap(_course, _path)
-	var bs := TimeTrial.best_sectors(_course, _path)
-	var theo := TimeTrial.theoretical_best(_course, _path)
-	var valid_n := laps.filter(func(l: Dictionary) -> bool: return bool(l.valid)).size()
+	var best := TimeTrial.best_lap(_course, _path, _car)
+	var bs := TimeTrial.best_sectors(_course, _path, _car)
+	var theo := TimeTrial.theoretical_best(_course, _path, _car)
+	var shown := laps.filter(func(l: Dictionary) -> bool: return TimeTrial._is_car(l, _car))
+	var valid_n := shown.filter(func(l: Dictionary) -> bool: return bool(l.valid)).size()
 	var h := Ui.hbox(_summary, 30)
 	_stat(h, "Best lap", Ui.time(float(best.lap_time_s)) if not best.is_empty() else "-", Ui.BEST)
 	_stat(h, "Theoretical best", Ui.time(theo), Ui.ACCENT)
 	for k in bs.size():
 		_stat(h, "Best S%d" % (k + 1), Ui.time(bs[k]), Ui.BEST)
-	_stat(h, "Laps", "%d (%d valid)" % [laps.size(), valid_n], Ui.TEXT)
+	_stat(h, "Laps", "%d (%d valid)" % [shown.size(), valid_n], Ui.TEXT)
 	if not best.is_empty():
 		Ui.label(_summary, "Best lap set %s with %s" % [String(best.date).replace("T", " "), _setup_name(best)], 15, Ui.DIM)
 	var order: Array = range(laps.size())
@@ -125,7 +166,7 @@ func _refresh() -> void:
 		order.reverse()
 	for i: int in order:
 		var l: Dictionary = laps[i]
-		if _valid_only and not bool(l.valid):
+		if not TimeTrial._is_car(l, _car) or (_valid_only and not bool(l.valid)):
 			continue
 		var it := _tree.create_item(root)
 		it.set_metadata(0, i)
@@ -141,6 +182,7 @@ func _refresh() -> void:
 			else:
 				it.set_text(3 + k, "-")
 		it.set_text(6, _setup_name(l))
+		it.set_text(8, _car_name(l))
 		if bool(l.valid):
 			it.set_text(7, "valid")
 			it.set_custom_color(7, Ui.GOOD)

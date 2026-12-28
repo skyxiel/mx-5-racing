@@ -12,6 +12,15 @@ uniform float patch_strength = 0.08;
 uniform float roughness_base = 0.88;
 uniform float specular_level = 0.2;
 uniform float depth_pull = 0.0;
+global uniform float wetness;           // 0 dry .. 1 wet (DriveWeather)
+
+global uniform float line_wetness;      // the racing line
+uniform bool dry_line = false;          // UV: metres left of the centre, share of the lap
+uniform sampler2D line_at : repeat_enable, filter_linear;   // where the line runs, metres left of the centre
+
+uniform int puddles = 0;                 // Puddles.cs; the same ovals the tyres feel, with a ragged edge
+uniform sampler2D puddle_at : filter_nearest;
+uniform float lap_length = 1.0;
 
 varying vec3 wp;
 
@@ -41,7 +50,33 @@ void fragment() {
 	float patches = smoothstep(0.35, 0.75, 0.7 * vnoise(q * patch_scale) + 0.3 * vnoise(q * patch_scale * 3.7 + 9.0));
 	vec3 base = pow(max(COLOR.rgb, vec3(0.0)), vec3(2.2))   /* MSAA can extrapolate below 0: NaN */;
 	base *= (1.0 + grain_strength * grain) * (1.0 - patch_strength * patches);
-	ALBEDO = base;
-	ROUGHNESS = clamp(roughness_base - 0.06 * patches, 0.0, 1.0);
-	SPECULAR = specular_level;
+	// Wet: darker, and glossy where the water stands (the same patches).
+	float wet = wetness;
+	if (dry_line) {
+		float off = abs(UV.x - texture(line_at, vec2(UV.y, 0.5)).r) + 0.5 * (vnoise(q * 0.6) - 0.5);   // the middle of the edge in RaceLine.Share, crisper and ragged
+		float on = 1.0 - smoothstep(1.75, 2.3, off);
+		wet = mix(wet, line_wetness, on);
+		base *= 1.0 + 1.5 * on * (wetness - line_wetness);      // pale dry tarmac between wet: it would be lost against the rubber on the line
+	}
+	float film = wet * (0.65 + 0.35 * patches);
+	float water = 0.0;                                    // mm
+	float fill = clamp((wetness - 0.55) / 0.45, 0.0, 1.0);
+	if (puddles > 0 && fill > 0.0) {
+		float at = UV.y * lap_length;
+		for (int i = 0; i < puddles; i++) {
+			vec4 p = texelFetch(puddle_at, ivec2(i, 0), 0);
+			float ds = abs(at - p.x);
+			ds = min(ds, lap_length - ds) / p.y;
+			if (ds < 1.0) {
+				float dw = (UV.x - p.z) / p.w;
+				water = max(water, fill * texelFetch(puddle_at, ivec2(i, 1), 0).r * (1.0 - ds * ds - dw * dw + 0.35 * (vnoise(q * 0.9) - 0.5)));
+			}
+		}
+	}
+	float pool = smoothstep(0.2, 1.4, water);
+	film = mix(film, 1.25, pool);
+	ALBEDO = base * (1.0 - 0.45 * film);
+	ROUGHNESS = clamp(mix(roughness_base - 0.06 * patches, 0.22, film * film), 0.0, 1.0);
+	ROUGHNESS = mix(ROUGHNESS, 0.04, pool);
+	SPECULAR = mix(specular_level, 0.5, min(film, 1.0));
 }

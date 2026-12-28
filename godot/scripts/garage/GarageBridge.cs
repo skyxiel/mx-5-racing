@@ -20,6 +20,8 @@ public partial class GarageBridge : Node
 {
     private static GarageService? _service;
     public string LoadError { get; private set; } = "";
+    /// <summary>The C# side's data folder, for the self-test (data_path.gd must agree).</summary>
+    public string DataRoot => DataPaths.Root;
     public string SetupsPath => ProjectSettings.GlobalizePath(OS.GetCmdlineUserArgs().Any(a => a == "--selftest" || a.StartsWith("--mods-shots") || a.StartsWith("--ui-shots")) ? "user://garage_setups_selftest.json" : "user://garage_setups.json");
 
     private GarageService Svc => _service ?? throw new InvalidOperationException("GarageBridge.Load() not called or failed");
@@ -28,7 +30,7 @@ public partial class GarageBridge : Node
     public bool Load()
     {
         if (_service != null) return true;
-        try { _service = GarageService.LoadDefault(ProjectSettings.GlobalizePath("res://")); return true; }
+        try { _service = GarageService.LoadDefault(DataPaths.Root); return true; }
         catch (Exception e) { LoadError = e.Message; GD.PushError("GarageBridge: " + e.Message); return false; }
     }
 
@@ -152,12 +154,40 @@ public partial class GarageBridge : Node
 
     /// <summary>Builds the car for <paramref name="sel"/> and gives it to the adapter (new Vehicle; caller resets the car).
     /// Returns "" on success, else the reason.</summary>
+    /// <summary>Tyres a car can take in a race stop (config/race/ai.json "race_tyres"): its own first, then the other kind.
+    /// Per set: id "dry" or "wet", title, front, rear, and dry grip against the car's own tyres.</summary>
+    public Godot.Collections.Array<GDict> TyreSets(GDict sel)
+    {
+        var a = new Godot.Collections.Array<GDict>();
+        try
+        {
+            var own = ToSelection(sel);
+            using var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(DataPaths.Root, "config/race/ai.json")));
+            var pair = doc.RootElement.GetProperty("race_tyres").GetProperty(own.BaseId);
+            string wet = pair.GetProperty("wet").GetString()!, dry = pair.GetProperty("dry").GetString()!;
+            string front = Svc.ActiveOption(own, "tyre")!.Id, rear = Svc.ActiveOption(own, "tyre_rear")?.Id ?? front;
+            var spec = Svc.Apply(own).Spec;
+            GDict Row(string id, string title, string f, string r, double mf, double mr) => new() { ["id"] = id, ["title"] = title, ["front"] = Full(f), ["rear"] = Full(r), ["dry_front"] = mf, ["dry_rear"] = mr };
+            bool onWet = front == wet;
+            a.Add(Row(onWet ? "wet" : "dry", onWet ? "Rain tyres" : "Dry tyres", front, rear, 1, 1));
+            string other = onWet ? dry : wet;
+            if (other == front || !Svc.Check(own.Without("tyre_rear").With("tyre", other)).All(m => m.Length == 0)) return a;      // nothing else, or it needs other wheels
+            var o = Svc.Apply(own.Without("tyre_rear").With("tyre", other)).Spec;
+            a.Add(Row(onWet ? "dry" : "wet", onWet ? "Dry tyres" : "Rain tyres", other, other, o.Tyre.MuY0 / spec.Tyre.MuY0, (o.TyreRear ?? o.Tyre).MuY0 / (spec.TyreRear ?? spec.Tyre).MuY0));
+        }
+        catch (Exception e) { GD.PushWarning("GarageBridge: no other tyres for the race: " + e.Message); }
+        return a;
+        static string Full(string id) => id.StartsWith("tyres.") ? id : "tyres." + id;
+    }
+
     public string ApplyTo(Node adapter, GDict sel)
     {
         if (adapter is not SimVehicleAdapter a) return "no sim adapter";
         try
         {
-            var r = Svc.Apply(ToSelection(sel));
+            var chosen = ToSelection(sel);
+            var r = Svc.Apply(chosen);
+            a.UseBody(Svc.Bases.First(b => b.Id == chosen.BaseId).DatabasePath);
             return a.UseSpec(r.Spec) ? "" : a.LoadError;
         }
         catch (GarageRuleException e) { return string.Join(" ", e.Reasons); }
@@ -203,7 +233,7 @@ public partial class GarageBridge : Node
         if (id == "" || id == "base") return "Cup race car (standard)";
         foreach (var b in Svc.Bases)
             foreach (var m in b.Modes)
-                if (SetupId(FromSelection(Svc.DefaultSelection(b.Id, m))) == id) return b.Id.StartsWith("road") ? "Road car (standard)" : "Cup race car (standard)";
+                if (SetupId(FromSelection(Svc.DefaultSelection(b.Id, m))) == id) return b.Id.StartsWith("road") ? "Road car (standard)" : b.Id.StartsWith("cup") ? "Cup race car (standard)" : b.Title + " (standard)";
         try
         {
             foreach (var s in GarageSetupStore.LoadAll(SetupsPath))
