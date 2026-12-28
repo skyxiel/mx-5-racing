@@ -430,3 +430,13 @@ Its line on the road does not change, only its speeds, so a person can be faster
 
 ### KL-085 Vale's ponds do not act on the car (ADR-075): OPEN
 A car that leaves the road into a pond drives on the bottom as if on grass: no drag, no splash, no loss of grip. The ponds are under 0.8 m deep. Where they stand follows the hollows in the height data, not a survey.
+
+### KL-100 Motorsport events (ADR-090): OPEN
+- Nobody has driven them with a controller or a wheel yet: tested by scripted drivers and by looking at still pictures.
+- Levels, spreads, reaction times and fuel and wear rates of the events are ASSUMED game rules. No real results were compared.
+- Rallycross has no joker lap (the longer way round that real races ask for once), because a circuit here has one road only. Both circuits are invented.
+- Rallycross circuits have no pit lane.
+- The others in time attack, sprint and autotest are times only; they are not seen.
+- Autotest reference times are for a scripted driver, one per kind of car, and do not follow parts from the garage. In the wet they are scaled by an ASSUMED factor.
+- The drag strip has no rubber, no burnout and no handicap start.
+- Godot reports a few leaked objects when it closes after an event self-test. Cause not found; no effect seen in play.

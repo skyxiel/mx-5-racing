@@ -63,7 +63,10 @@ var _message_time := 0.0
 var _hint_time := 0.0
 const MESSAGE_SIZE := 38
 var tyre_panel: TyrePanel
-var own_clock := false               ## an event keeps its own time: no timing panel
+var own_clock := false:              ## an event keeps its own time: no timing panel
+	set(v):
+		own_clock = v
+		_timing.visible = not v and _hud("timing")
 var run_word := ""                    ## shown for "Lap 1" on a rally stage
 var _root: Control
 var _lap_time_left := 0.0

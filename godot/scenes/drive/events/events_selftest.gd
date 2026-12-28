@@ -62,7 +62,7 @@ func _race(r: RaceSession) -> void:
 	var set_ := Game.race_setup
 	var timed := e.has("minutes")
 	check(Game.mode == "race" and r.rows.size() == set_.rivals + 1, "race: %s starts with %d cars" % [e.id, r.rows.size()])
-	check(not timed or PitStop.rate() == float(set_.fuel_rate) and r._rivals.all(func(x: Variant) -> bool: return x == null or x.sim.HasFuel), "race: everyone burns fuel at the event's rate")
+	check(PitStop.rate() == float(set_.fuel_rate) and r._rivals.all(func(x: Variant) -> bool: return x == null or x.sim.HasFuel), "race: everyone burns fuel at the event's rate")
 	Game.event_finished.connect(_hear)
 	r.grid.DrivePlayer("hard")
 	var n := 0
@@ -420,5 +420,5 @@ func _table() -> void:
 	var mine := MotorEvents.times(e, 100.0, "hard", {"rivals": [["X", 1.0], ["Y", -1.0]]})
 	check(mine.size() == 2 and mine[0][0] == "X" and mine[0][1] < mine[1][1], "event: the caller's own rivals")
 	for x: Dictionary in MotorEvents.all():
-		if x.type in ["time_attack", "sprint"] and not UkCircuits.has(String(x.venue)):
+		if x.type in ["time_attack", "sprint", "endurance", "rallycross"] and not UkCircuits.has(String(x.venue)):
 			check(false, "event: %s has a circuit" % x.id)

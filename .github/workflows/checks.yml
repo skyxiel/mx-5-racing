@@ -118,6 +118,14 @@ jobs:
             if grep "SCRIPT ERROR" "$RUNNER_TEMP/$part.log"; then echo "::error::Script errors found"; exit 1; fi
             grep -q "SELFTEST PASSED" "$RUNNER_TEMP/$part.log"
           done
+      - name: Motorsport events
+        shell: bash
+        run: |
+          for part in ta_knockhill sprint_dunsfold autotest_slalom autotest_garage drag_eighth endurance_snetterton rallycross_clay_pit; do
+            timeout 600 "$GODOT" --headless --path . -- --selftest --part=event:$part 2>&1 | tee "$RUNNER_TEMP/$part.log"
+            if grep "SCRIPT ERROR" "$RUNNER_TEMP/$part.log"; then echo "::error::Script errors found"; exit 1; fi
+            grep -q "SELFTEST PASSED" "$RUNNER_TEMP/$part.log"
+          done
       - name: Input layer tests
         shell: bash
         run: |

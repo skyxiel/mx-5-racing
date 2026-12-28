@@ -57,6 +57,17 @@
    ]
   },
   {
+   "id": "rallycross",
+   "title": "Rallycross",
+   "text": "Short, close races on circuits that are part tarmac and part dirt. Six cars, wheel to wheel.",
+   "rules": [
+    "Six cars start together, and the first over the line after the last lap wins.",
+    "Dirt has less grip than tarmac: brake earlier, and let the car slide.",
+    "Road tyres and slicks slide most on dirt. Gravel tyres from the garage dig in better, but lose time on the tarmac.",
+    "Cutting corners and running into others costs time, as in any race."
+   ]
+  },
+  {
    "id": "endurance",
    "title": "Endurance",
    "text": "A race against the clock, not over laps. Fuel and tyres go quickly, so when you stop is as important as how fast you drive.",
@@ -646,6 +657,36 @@
    "fuel_rate": 4,
    "wear_rate": 2,
    "text": "The long one. Three stops or so, and tyres to look after."
+  },
+  {
+   "id": "rallycross_clay_pit",
+   "type": "rallycross",
+   "title": "Clay Pit",
+   "venue": "rx_clay_pit",
+   "laps": 5,
+   "rivals": 5,
+   "text": "Tight and nearly flat, round an old clay working.",
+   "fuel_rate": 1
+  },
+  {
+   "id": "rallycross_beacon_hill",
+   "type": "rallycross",
+   "title": "Beacon Hill",
+   "venue": "rx_beacon_hill",
+   "laps": 5,
+   "rivals": 5,
+   "text": "Faster and wider, over the top of a hill and down again.",
+   "fuel_rate": 1
+  },
+  {
+   "id": "rallycross_clay_pit_final",
+   "type": "rallycross",
+   "title": "Clay Pit final",
+   "venue": "rx_clay_pit",
+   "laps": 10,
+   "rivals": 5,
+   "text": "Twice as long, so there is time to fight back.",
+   "fuel_rate": 1
   }
  ],
  "autotest": {

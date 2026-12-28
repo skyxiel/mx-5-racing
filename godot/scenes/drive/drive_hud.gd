@@ -78,7 +78,7 @@ func _status_text() -> String:
 	if drive.tt != null:
 		text += "\n" + drive.laps._tt_text()
 	if drive._attribution != "":
-		text += "\nTerrain: " + (drive._attribution if not drive._circuit.has("sketch") else "track © OpenStreetMap contributors, ODbL. Heights: Mapzen Terrain Tiles. See CREDITS.md")
+		text += "\nTerrain: " + (drive._attribution if not drive._circuit.has("sketch") or drive.circuit.begins_with("rx_") else "track © OpenStreetMap contributors, ODbL. Heights: Mapzen Terrain Tiles. See CREDITS.md")
 	if drive.ffb != null:
 		text += "\nFFB latency " + drive.ffb.LatencyText()
 	return text

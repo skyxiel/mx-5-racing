@@ -175,13 +175,13 @@ public sealed class RaceLine : Tyres.IDryLine
     /// Highest speed at every sample: cornering grip with the load a dip or crest adds or takes, then what acceleration and
     /// braking can reach, with the grip a corner leaves over (friction ellipse).
     /// </summary>
-    /// <param name="offsets">null = the racing line's own curvature.</param>
-    public double[] Plan(CarLimits car, double pace)
+    /// <param name="ground">Grip of the ground under the line against tarmac, per sample; null = tarmac all round.</param>
+    public double[] Plan(CarLimits car, double pace, double[]? ground = null)
     {
         int n = Count;
         var v = new double[n];
-        double Load(int i, double speed) => PerKg(i, speed, car);
-        for (int i = 0; i < n; i++) v[i] = CornerSpeed(i, Math.Max(Math.Abs(Curvature[i]), 1e-5), car, pace);
+        double Load(int i, double speed) => PerKg(i, speed, car) * (ground?[i] ?? 1);
+        for (int i = 0; i < n; i++) v[i] = CornerSpeed(i, Math.Max(Math.Abs(Curvature[i]), 1e-5), car, pace * (ground?[i] ?? 1));
         for (int pass = 0; pass < 2; pass++)
         {
             for (int c = 0; c < n; c++)

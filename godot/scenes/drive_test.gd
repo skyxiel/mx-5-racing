@@ -154,8 +154,6 @@ func _setup() -> void:
 			_mode = "drift"
 		elif a == "--race":
 			_mode = "race"
-		elif a.begins_with("--event="):
-			_mode = "event"
 	var sketch := UkCircuits.has(circuit)
 	if (_selftest and _mode not in Game.OWN_MODES) or not (CIRCUITS.has(circuit) or sketch):
 		circuit = "mini"
