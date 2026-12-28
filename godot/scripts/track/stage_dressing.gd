@@ -28,8 +28,8 @@ func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, _
 	_end(0, -1.0, obstacles)
 	_end(track.size() - 1, 1.0, obstacles)
 	if ground != null:
-		_lines(scene.get("fence", []), ground, false)
-		_lines(scene.get("wall", []), ground, true)
+		_lines(scene.get("fence", []), ground, false, obstacles)
+		_lines(scene.get("wall", []), ground, true, obstacles)
 
 
 ## Metres from the road edge to the solid edge at sample i.

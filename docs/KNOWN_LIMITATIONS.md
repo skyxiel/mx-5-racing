@@ -434,9 +434,9 @@ A car that leaves the road into a pond drives on the bottom as if on grass: no d
 ### KL-086 The MX-5's look (ADR-076): OPEN
 Compared by eye with photographs of the 2016 Cup car, not with drawings or measurements: curves, lamps and cockpit sizes are by eye. The photographed car's window net and door bars are not modelled. Mirrors show only sky. The frame rate was not measured on a graphics card, only triangles and a software renderer. There is no driver in the car.
 
-### KL-095 The game can get slow after it has been open for a while (ADR-080): OPEN
+### KL-101 The game can get slow after it has been open for a while (ADR-091): OPEN
 - One report: 23 fps after 17 minutes on a GTX 1060 3GB, against 88 fps freshly started with the same settings, triangles and draw calls. Every scene was about four times slower.
-- Suspected, not proven: the card's memory was full. The game used about 1.55 GB and other programs about 1.5 GB of 3 GB. ADR-080 lowers the game's share.
+- Suspected, not proven: the card's memory was full. The game used about 1.55 GB and other programs about 1.5 GB of 3 GB. ADR-091 lowers the game's share.
 - Not the cause as far as checked: the engine's memory figures stay level over three races and menus in a row, and a 12-car race takes about 0.3 ms per physics tick on the processor (measured on a server, not on that PC).
 - Not reproduced on that PC on 2026-12-28: a 12-minute session of the new build ended at 85 fps. Next: a speed test after normal play, with the card's memory read while it is slow.
 
@@ -450,9 +450,6 @@ Compared by eye with photographs of the 2016 Cup car, not with drawings or measu
 
 ### KL-092 Trackside models (ADR-078): OPEN
 All shapes and sizes are made up to look right. Nobody moves: the crowd, the flags on poles and the wind turbine stand still. A model changes to its plain version in whole 50 m squares, which can be seen if you look for it. Frame rate not measured on a real graphics card.
-
-### KL-096 Road MX-5: outside size taken from the Cup car (ADR-081): OPEN
-`nd2_road_club_6mt.json` has no length or width, so contact uses the Cup car's 3.915 x 1.735 m. ASSUMED. The road car's own figures need a source.
 
 ### KL-098 British hill climbs and rally stages (ADR-084): OPEN
 - Not surveys. Road widths, camber (none), verges and the exact start points are ASSUMED. The height data smooths out small crests, dips and jumps, and forest roads have no ruts or loose-line grip of their own.

@@ -4,7 +4,7 @@
 Each stage ends with a report and waits for the owner's approval.
 1. **Protect and tidy:** personal details, README, changelog, guides, pull request to `main`. Done, merged.
 2. **Real builds:** done (ADR-044). Waiting for the owner to try the Windows download and publish the draft release.
-3. **Baseline on the owner's PC:** done 2026-12-28 on a GTX 1060 3GB at 2560x1440 (ADR-080): 88 fps freshly started, but 23 fps once after 17 minutes (KL-095, open).
+3. **Baseline on the owner's PC:** done 2026-12-28 on a GTX 1060 3GB at 2560x1440 (ADR-091): 88 fps freshly started, but 23 fps once after 17 minutes (KL-101, open).
 4. **Foundations:** done (ADR-045). `drive_test.gd` and `settings_screen.gd` are split.
 5. **Design system:** done on all menus (ADR-047). The reference board still needs screenshots from the owner. Old colours remain in the force-feedback panel and graph, the minimap and the engine plot.
 6. **Handbrake and input core:** done (ADR-046). Not tried on a real wheel, pad or lever.

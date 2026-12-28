@@ -312,7 +312,7 @@ public partial class ValeWorld : Node3D
     {
         var mi = acc.Instance(name, mat);
         if (mi == null) return;
-        mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;    // flat on the ground: a shadow nobody can see (ADR-080)
+        mi.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;    // flat on the ground: a shadow nobody can see (ADR-091)
         parent.AddChild(mi);
         TriangleCount += acc.Tris;
         if (terrain) TerrainTriangleCount += acc.Tris;

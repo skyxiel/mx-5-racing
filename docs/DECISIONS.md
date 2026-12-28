@@ -1088,14 +1088,14 @@ Owner's order: "improve all the other models in the game", in the look of Art of
 4. **Two levels of detail**, switched per 50 m square: the detailed model near (70 to 130 m from the square's middle), a plain one beyond it without a shadow.
 5. **Also new:** aeroplanes, airliner, wind turbine, sheep, bales, pit wall stands with timing screens, tyres on rims, tool chests, fuel drum, marshal posts and marshals, and Vale's containers, skips, drums and bins. The solid shapes the car hits are unchanged. Buildings, barriers and the Caterham were looked at and left as they are.
 
-## ADR-081 The Art of Rally look (2026-12-28)
+## ADR-092 The Art of Rally look (2026-12-28)
 Owner: "if we could go for an Art of Rally type look, that would be good", with cars more realistic than in that game and no full black windows. The rules are in `docs/STYLE_GUIDE.md`. This replaces "something like base game Assetto Corsa, but low poly" as the target look.
 1. **Light:** a warmer sun at 33 degrees instead of 45, cool blue shade, haze in the colour of the horizon, a teal sky with a few flat clouds.
 2. **Colour:** a 1D colour grade (cool darks, warm lights), warmer and lighter greens, about one round tree or birch in ten in gold or copper (the crown only: `foliage.gdshader` leaves bark alone). The colour comes from the tree's place, so no trunk moved.
 3. **Cost:** no new passes, textures or render targets. The sky needs 5 noise calls per pixel instead of 10, the ground one fewer. The lower sun puts more in the shadow maps: 2.5 to 4 % more triangles and 2 to 10 % more objects at three places in Vale. Timed on the owner's GTX 1060 at 2560x1440 (Vale, fresh starts, two runs each): 91 and 87 fps against 89 and 84 before, which is equal within the 4 fps between identical runs.
 4. **Not covered:** with time passing, the sun follows the real height for the hour, so 13:00 is higher than the still "Day" picture. The workshop behind the menus keeps its own light.
 
-## ADR-080 Less graphics memory and fewer shadow triangles (2026-12-28)
+## ADR-091 Less graphics memory and fewer shadow triangles (2026-12-28)
 Owner's order: "start optimizing the game". Their speed test on a GTX 1060 3GB at 2560x1440 gave 23 fps.
 1. **Measured on that PC, fresh start, same settings: 88 fps** (11.0 ms on the graphics card: opaque 4.7, shadows 1.6, glow 1.2, depth 1.0, SSAO 0.9, tonemap 0.8, sky 0.6). The settings do not explain 23 fps; see KL-095.
 2. **Reflection atlas:** `reflection_count` 64 -> 2. The main menu's workshop has one reflection probe. The engine reserved room for 64, about 460 MB, and kept it for as long as the game ran. Each view has its own atlas, so 2 is enough; **raise it before adding a third probe to one view**.
