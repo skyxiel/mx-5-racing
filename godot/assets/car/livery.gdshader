@@ -9,7 +9,7 @@ uniform vec3 stripe_color : source_color = vec3(0.04, 0.28, 0.52);
 uniform vec3 accent_color : source_color = vec3(0.95, 0.42, 0.04);
 
 uniform bool bare_metal = false;   // unpainted aluminium (the Seven)
-uniform bool side_band = true;
+uniform bool side_band = true;     // colours along the flanks (not on the Seven)
 uniform float metallic_paint = 0.35;   // share of metal flake in the paint
 uniform int livery = 1;   // 0 plain, 1 race stripes, 2 rally
 
@@ -26,12 +26,17 @@ void fragment() {
 	float ax = abs(obj.x);
 	bool upper = abs(onrm.y) > 0.45 || (obj.z > 1.70 && obj.y > 0.59);     // runs on over the edge of the boot
 	bool header = obj.y > 1.05 && obj.z < 0.30;                            // not on the windscreen frame
-	if (livery == 1 && upper && !header && ax > 0.06 && ax < 0.16 && obj.y > 0.4) {
+	if (livery == 1 && upper && !header && ax > 0.06 && ax < 0.16 && obj.y > (side_band ? 0.53 : 0.4)) {
 		c = stripe_color;
 	}
-	float band = obj.y - (0.40 + 0.06 * obj.z);
-	if (side_band && livery == 1 && abs(onrm.x) > 0.55 && band > 0.0 && band < 0.045) {
-		c = accent_color;
+	if (side_band && livery == 1 && obj.y < 0.75) {
+		// Blue lower flank that sweeps up over the rear wing, under an orange line with a gap of paint between them.
+		float edge = 0.375 + 0.05 * smoothstep(-0.8, 0.8, obj.z) + 0.17 * smoothstep(0.75, 1.60, obj.z);
+		edge = mix(0.235, edge, smoothstep(-1.80, -0.85, obj.z));          // low on the front bumper
+		float over = obj.y - edge;
+		bool flank = ax > 0.56;
+		if (flank && over < 0.0) c = stripe_color;
+		if (flank && over > 0.014 && over < 0.040) c = accent_color;
 	}
 	float rough = 0.22;
 	if (livery == 2) {

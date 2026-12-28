@@ -13,19 +13,24 @@ const R_WHEEL := VehicleVisual.WHEEL_RADIUS
 const AXLES := [VehicleVisual.FRONT_AXLE_Z, VehicleVisual.REAR_AXLE_Z]
 const OPENING := Rect2(-0.655, -0.302, 1.310, 1.352)      ## cockpit: x, z
 const FLOOR_Y := 0.20
+const POINTS := 35                          ## in the half section
 
 ## [z, value], metres.
 const KEY_W := [[-1.995, 0.40], [-1.988, 0.50], [-1.965, 0.60], [-1.92, 0.69], [-1.86, 0.738], [-1.78, 0.790], [-1.65, 0.830], [-1.45, 0.850],
-	[-1.155, 0.852], [-0.85, 0.842], [-0.50, 0.828], [-0.10, 0.822], [0.30, 0.828], [0.65, 0.840], [0.90, 0.850], [1.155, 0.853], [1.40, 0.842],
+	[-1.155, 0.852], [-0.85, 0.840], [-0.50, 0.823], [-0.10, 0.815], [0.30, 0.820], [0.65, 0.837], [0.90, 0.850], [1.155, 0.853], [1.40, 0.842],
 	[1.60, 0.806], [1.74, 0.752], [1.83, 0.690], [1.88, 0.62], [1.91, 0.53], [1.92, 0.46]]
-const KEY_SHOULDER := [[-1.995, 0.46], [-1.988, 0.49], [-1.965, 0.525], [-1.90, 0.580], [-1.80, 0.640], [-1.60, 0.722], [-1.35, 0.785], [-1.155, 0.803],
-	[-0.90, 0.798], [-0.60, 0.793], [-0.30, 0.803], [0.30, 0.812], [0.70, 0.836], [0.95, 0.866], [1.155, 0.880], [1.35, 0.880], [1.55, 0.856],
+const KEY_SHOULDER := [[-1.995, 0.46], [-1.988, 0.49], [-1.965, 0.525], [-1.90, 0.580], [-1.80, 0.640], [-1.60, 0.732], [-1.35, 0.800], [-1.155, 0.820],
+	[-0.90, 0.814], [-0.60, 0.800], [-0.30, 0.803], [0.30, 0.812], [0.70, 0.836], [0.95, 0.866], [1.155, 0.880], [1.35, 0.880], [1.55, 0.856],
 	[1.70, 0.822], [1.80, 0.776], [1.87, 0.71], [1.91, 0.63], [1.92, 0.57]]
 const KEY_TOP := [[-1.995, 0.465], [-1.988, 0.500], [-1.965, 0.530], [-1.90, 0.566], [-1.80, 0.603], [-1.60, 0.657], [-1.30, 0.718], [-1.00, 0.763],
-	[-0.70, 0.795], [-0.40, 0.820], [-0.30, 0.826], [0.30, 0.832], [1.10, 0.868], [1.30, 0.876], [1.50, 0.872], [1.65, 0.866], [1.765, 0.864],
-	[1.795, 0.848], [1.815, 0.790], [1.87, 0.720], [1.91, 0.64], [1.92, 0.58]]
+	[-0.70, 0.795], [-0.40, 0.820], [-0.30, 0.826], [0.30, 0.832], [1.10, 0.868], [1.30, 0.876], [1.50, 0.872], [1.65, 0.868], [1.765, 0.878],
+	[1.795, 0.858], [1.815, 0.790], [1.87, 0.720], [1.91, 0.64], [1.92, 0.58]]
 const KEY_BOTTOM := [[-1.995, 0.345], [-1.988, 0.285], [-1.965, 0.215], [-1.92, 0.168], [-1.86, 0.145], [-1.60, 0.130], [1.50, 0.130], [1.70, 0.170],
 	[1.82, 0.225], [1.88, 0.280], [1.91, 0.35], [1.92, 0.40]]
+
+## Height of the crease along the flank, as a share of the height from sill to shoulder: high over the front wheel,
+## falling through the door, and up again into the rear haunch.
+const KEY_CREASE := [[-1.995, 0.70], [-1.60, 0.80], [-1.155, 0.86], [-0.70, 0.80], [-0.10, 0.70], [0.35, 0.655], [0.75, 0.70], [1.155, 0.80], [1.55, 0.76], [1.92, 0.66]]
 
 ## Outlines in the front or rear view, right-hand side (x, y).
 const HEADLAMP := [[0.420, 0.502], [0.500, 0.488], [0.620, 0.490], [0.705, 0.508], [0.752, 0.540], [0.766, 0.580], [0.742, 0.592], [0.660, 0.572], [0.540, 0.544], [0.440, 0.520]]
@@ -68,19 +73,29 @@ static func curve(keys: Array, z: float) -> float:
 	return (2 * t3 - 3 * t2 + 1) * v0 + (t3 - 2 * t2 + t) * h * m0 + (-2 * t3 + 3 * t2) * v1 + (t3 - t2) * h * m1
 
 
-## Right half of the section at z: from under the sill, over the shoulder, to the middle of the top. Always 25 points.
+## Right half of the section at z: from under the sill, over the shoulder, to the middle of the top. Always 35 points
+## (POINTS), so a crease is one row of the mesh from end to end and stays sharp.
 static func section(z: float) -> PackedVector2Array:
 	var w := curve(KEY_W, z)
 	var ys := curve(KEY_SHOULDER, z)
 	var yt := curve(KEY_TOP, z)
 	var yb := curve(KEY_BOTTOM, z)
 	var h := ys - yb
-	# The flank is hollow low down between the arches and turns out again at the sill.
-	var hollow := smoothstep(-0.95, -0.45, z) * (1.0 - smoothstep(0.60, 1.0, z))
-	var c := PackedVector2Array([Vector2(0.90 * w, yb), Vector2(0.962 * w, yb + 0.045 * h), Vector2(0.985 * w, yb + 0.15 * h),
-		Vector2((0.992 - 0.034 * hollow) * w, yb + 0.31 * h), Vector2((1.0 - 0.018 * hollow) * w, yb + 0.52 * h), Vector2(1.0 * w, yb + 0.72 * h),
-		Vector2(0.982 * w, yb + 0.885 * h), Vector2(0.945 * w, yb + 0.965 * h), Vector2(0.875 * w, ys), Vector2(0.76 * w, lerpf(ys, yt, 0.45)),
-		Vector2(0.58 * w, lerpf(ys, yt, 0.92)), Vector2(0.30 * w, yt + 0.001), Vector2(0.0, yt)])
+	# Between the arches the flank is cut in under the crease and turns out again to a sill that catches the light.
+	var cut_in := smoothstep(-1.02, -0.52, z) * (1.0 - smoothstep(0.52, 1.02, z)) * 0.052
+	var fc := curve(KEY_CREASE, z)
+	var ends := smoothstep(-1.93, -1.62, z) * (1.0 - smoothstep(1.62, 1.84, z))
+	var open := smoothstep(-0.46, -0.32, z) * (1.0 - smoothstep(1.06, 1.24, z))      # along the cockpit the top stays plain
+	var dip := 0.017 * ends * (1.0 - open)                      # valley between the wing crest and the bonnet or boot lid
+	var bulge := 0.022 * smoothstep(-1.82, -1.45, z) * (1.0 - smoothstep(-0.44, -0.34, z))
+	var bw := lerpf(0.27, 0.43, smoothstep(-1.80, -0.45, z))    # raised middle of the bonnet, narrower towards the nose
+	var c := PackedVector2Array([Vector2(0.90 * w, yb), Vector2(0.968 * w, yb + 0.030 * h), Vector2(0.990 * w, yb + 0.095 * h),
+		Vector2(0.988 * w, yb + 0.155 * h), Vector2(0.990 * w - 0.85 * cut_in, yb + 0.235 * h), Vector2(0.994 * w - cut_in, yb + 0.37 * h),
+		Vector2(0.998 * w - 0.62 * cut_in, yb + (fc - 0.15) * h), Vector2(1.0 * w - 0.10 * cut_in, yb + (fc - 0.024) * h), Vector2(0.998 * w, yb + (fc + 0.009) * h),
+		Vector2(0.978 * w, yb + lerpf(fc, 0.965, 0.55) * h), Vector2(0.940 * w, yb + 0.965 * h), Vector2(0.868 * w, ys + 0.10 * dip),
+		Vector2(0.775 * w, lerpf(ys, yt, 0.42) - 0.75 * dip), Vector2(0.67 * w, lerpf(ys, yt, 0.80) - dip),
+		Vector2((bw + 0.050) * w, lerpf(ys, yt, 0.97) - 0.25 * dip), Vector2(bw * w, yt + 0.80 * bulge),
+		Vector2(bw * 0.72 * w, yt + bulge), Vector2(0.0, yt + 1.12 * bulge)])
 	var o := PackedVector2Array()
 	var n := c.size()
 	for i in n - 1:
@@ -90,7 +105,7 @@ static func section(z: float) -> PackedVector2Array:
 		o.append((c[i] + c[i + 1]) * 0.5625 - (p0 + p3) * 0.0625)      # Catmull-Rom at the half-way point
 	o.append(c[n - 1])
 	# Flared lips round the arches.
-	for i in 16:
+	for i in 21:
 		for axle: float in AXLES:
 			var d := Vector2(z - axle, o[i].y - R_WHEEL).length() - (R_WHEEL + ARCH_GAP + 0.012)
 			o[i].x += 0.014 * exp(-d * d / 0.0036)
@@ -111,10 +126,10 @@ static func outline(z: float) -> PackedVector2Array:
 static func skin_y(x: float, z: float) -> float:
 	var o := outline(z)
 	x = absf(x)
-	for i in range(o.size() - 1, 9, -1):
+	for i in range(o.size() - 1, 17, -1):
 		if o[i - 1].x >= x and o[i].x <= x:
 			return lerpf(o[i].y, o[i - 1].y, (x - o[i].x) / maxf(o[i - 1].x - o[i].x, 1e-6))
-	return o[13].y
+	return o[19].y
 
 
 ## Outermost x of the skin at height y, station z.
@@ -174,7 +189,7 @@ static func _build(k: CarMeshKit) -> void:
 
 static func _skin(k: CarMeshKit) -> void:
 	var zs: Array[float] = []
-	for q: Array in [[0.0, 0.34, 15, 1.8], [0.34, 3.60, 56, 1.0], [3.60, 3.915, 14, 0.55]]:      # close together where the ends curve in
+	for q: Array in [[0.0, 0.34, 15, 1.8], [0.34, 3.60, 72, 1.0], [3.60, 3.915, 14, 0.55]]:      # close together where the ends curve in
 		for i in q[2]:
 			zs.append(Z_NOSE + lerpf(q[0], q[1], pow(float(i) / q[2], q[3])))
 	zs.append(Z_TAIL)
@@ -191,7 +206,7 @@ static func _skin(k: CarMeshKit) -> void:
 		floor_rows.append(PackedVector3Array([Vector3(s[0].x, s[0].y, z), Vector3(0, s[0].y, z), Vector3(-s[0].x, s[0].y, z)]))
 	for end in 2:                               # close the ends with rings drawn in to a flat middle
 		var last: PackedVector3Array = skin[0 if end == 0 else skin.size() - 1]
-		var mid := (last[0].y + last[24].y) * 0.5
+		var mid := (last[0].y + last[POINTS - 1].y) * 0.5
 		for f: float in [0.72, 0.36, 0.0]:
 			var row := PackedVector3Array()
 			for p in last:
@@ -204,7 +219,7 @@ static func _skin(k: CarMeshKit) -> void:
 		for f: float in [1.0, 0.72, 0.36, 0.0]:
 			var row := PackedVector3Array()
 			for i in 9:
-				row.append(Vector3(lerpf(last[0].x, last[24 * 2].x, i / 8.0) * f, lerpf(mid, last[0].y, f), last[0].z + (-0.004 if end == 0 else 0.004) * (1.0 - f)))
+				row.append(Vector3(lerpf(last[0].x, last[(POINTS - 1) * 2].x, i / 8.0) * f, lerpf(mid, last[0].y, f), last[0].z + (-0.004 if end == 0 else 0.004) * (1.0 - f)))
 			chord.append(row)
 		k.grid(&"body", chord)
 	k.grid(&"body", skin)

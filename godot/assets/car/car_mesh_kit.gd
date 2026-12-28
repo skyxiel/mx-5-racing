@@ -20,6 +20,7 @@ class Part:
 
 var _parts := {}          ## key -> Part
 var materials := {}       ## key -> Material
+var coarser := true                          ## make coarser versions for a distance (not for small letters: they fall apart)
 var _origin: CarMeshKit   ## the kit this one shares its triangles with
 var _shared: ArrayMesh    ## on an origin: the one mesh all its copies show
 
@@ -403,7 +404,8 @@ func node(node_name: String) -> MeshInstance3D:
 		for k: StringName in _origin._parts:
 			if not (_origin._parts[k] as Part).idx.is_empty():
 				im.add_surface(Mesh.PRIMITIVE_TRIANGLES, _arrays(_origin._parts[k]), [], {}, null, String(k))
-		im.generate_lods(60.0, -1.0, [])
+		if _origin.coarser:
+			im.generate_lods(60.0, -1.0, [])
 		_origin._shared = im.get_mesh()
 	mi.mesh = _origin._shared
 	for s in mi.mesh.get_surface_count():

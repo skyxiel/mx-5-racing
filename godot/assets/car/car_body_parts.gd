@@ -295,8 +295,8 @@ func _carbon_bonnet() -> void:
 		var z := lerpf(-1.735, -0.365, t)
 		var hw := lerpf(0.596, 0.656, t)
 		var row := PackedVector3Array()
-		for i in 21:
-			var x := lerpf(-hw, hw, i / 20.0)
+		for i in 41:
+			var x := lerpf(-hw, hw, i / 40.0)
 			row.append(Vector3(x, car.skin_y(x, z) + 0.0035, z))
 		rows.append(row)
 	k.grid(&"carbon", rows)

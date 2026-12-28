@@ -45,7 +45,6 @@ const BONNET_MOUNT := Vector3(0.0, 0.93, -0.45)
 
 const Cockpit := preload("res://godot/assets/car/car_cockpit.gd")
 
-const LIVERY_NUMBER := "42"
 ## Paint for {paint: ""}: the race car's livery white, the road car's red.
 const PAINT_CUP := Color(0.90, 0.91, 0.93)
 const LIVERIES := ["plain", "race", "rally"]
@@ -67,14 +66,14 @@ var tri_count := 0
 var _corner_base: Array[Vector3] = []
 var _cockpit: RefCounted                     ## car_cockpit.gd: wheel and instruments
 static var _trim_kit: CarMeshKit             ## windscreen and mirrors, shared by every car
-static var _number_kit: CarMeshKit
+var _names: MeshInstance3D                   ## stickers of the race livery (CarDecals)
 var _lamp_mat: StandardMaterial3D            ## the MX-5's headlamp projectors
 var _tail_mat: StandardMaterial3D
 var _tail_base := 0.6
 var _head_mat: StandardMaterial3D
 var _head_idle := 0.0
 var _mats := {}
-var _extras: Node3D                          ## cage, roof, splitter ... (CarBodyParts) and race numbers
+var _extras: Node3D                          ## cage, roof, splitter ... (CarBodyParts) and stickers
 var _wheel_nodes: Array[Node] = []           ## wheel and caliper meshes, rebuilt with the wheel style
 var _from_sim := false                       ## wheel size comes from the running sim, not from the look
 var _seven: SevenBody                        ## the other car's body, built when it is first shown
@@ -113,6 +112,7 @@ func set_look(to: Dictionary) -> void:
 	var body: ShaderMaterial = _mats[&"body"]
 	body.set_shader_parameter(&"base_color", Color(paint) if paint != "" else standard_paint(car_key(look)))
 	body.set_shader_parameter(&"livery", livery_of(look))
+	CarDecals.set_paint(_mats, body.get_shader_parameter(&"base_color"))
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"base_color", BARE_ALUMINIUM if is_seven() and String(look.get("livery", "")) == "" else body.get_shader_parameter(&"base_color"))
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"bare_metal", is_seven() and String(look.get("livery", "")) == "")
 	for k: StringName in [&"tub", &"body"]:
@@ -139,6 +139,7 @@ func set_look(to: Dictionary) -> void:
 	if swapped or was.get("parts") != parts:
 		if _extras != null:
 			_extras.queue_free()
+		_names = null
 		_extras = Node3D.new()
 		_extras.name = "Extras"
 		add_child(_extras)
@@ -149,7 +150,12 @@ func set_look(to: Dictionary) -> void:
 			CarBodyParts.new(self, k).build(look)
 			_add_mesh(_extras, k, "Parts")
 			if not road:
-				_add_numbers(_extras)
+				_add_mesh(_extras, CarDecals.numbers(_mats), "Numbers").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				_names = _add_mesh(_extras, CarDecals.names(_mats), "Names")
+				_names.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				_names.visibility_range_end = 50.0          # too small to read beyond that
+	if _names != null:
+		_names.visible = livery_of(look) == 1 and not is_seven()
 	var before: Dictionary = was.get("parts", {})
 	if swapped or ["wheels", "brake_front", "tyre", "tyre_rear", "wings"].any(func(s: String) -> bool: return before.get(s, "") != parts.get(s, "")):
 		for n in _wheel_nodes:
@@ -380,8 +386,7 @@ func _make_materials() -> void:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		m.metallic_specular = 0.7
 		_mats[l[0]] = m
-	_mats[&"roundel"] = _mat(Color(0.95, 0.95, 0.94), 0.45)
-	_mats[&"digit"] = _mat(Color(0.04, 0.04, 0.045), 0.5)
+	CarDecals.materials(_mats)
 
 
 func _mat(c: Color, rough: float, metal := 0.0) -> StandardMaterial3D:
@@ -526,41 +531,6 @@ func _patch(k: CarMeshKit, key: StringName, q: Array, nx: int, ny: int, off: flo
 			row.append(Vector3(p.x, p.y + off * 0.4, _end_z(p.x, p.y, front) + (-off if front else off)))
 		rows.append(row)
 	k.grid(key, rows)
-
-
-## Race number on a white disc, on both doors and the bonnet. Laid onto the skin, so it follows its curves.
-func _add_numbers(parent: Node3D) -> void:
-	if _number_kit == null:
-		_number_kit = _kit()
-		const R := 0.165
-		var disc := []
-		for r in 5:
-			var ring := PackedVector3Array()
-			for i in 33:
-				var a := TAU * i / 32.0
-				ring.append(Vector3(cos(a), sin(a), 0.0) * R * r / 4.0)
-			disc.append(ring)
-		var digits := CarMeshKit.text_arrays(LIVERY_NUMBER, 0.25)
-		for side: int in [-1, 1, 0]:
-			var on := func(p: Vector3, off: float) -> Vector3:
-				if side == 0:
-					return Vector3(p.x, skin_y(p.x, -1.42 - p.y) + off, -1.42 - p.y)
-				var z := 0.26 - p.x * side
-				return Vector3((CarShell.skin_x(0.53 + p.y, z) + off) * side, 0.53 + p.y, z)
-			var rows := []
-			for ring: PackedVector3Array in disc:
-				var row := PackedVector3Array()
-				for p in ring:
-					row.append(on.call(p, 0.0025))
-				rows.append(row)
-			_number_kit.grid(&"roundel", rows)
-			var verts := PackedVector3Array()
-			var normals := PackedVector3Array()
-			for p: Vector3 in digits[0]:
-				verts.append(on.call(p, 0.0050))
-				normals.append(Vector3(side, 1.0 if side == 0 else 0.0, 0))
-			_number_kit.add_tris(&"digit", verts, normals, digits[2])
-	_add_mesh(parent, _number_kit.share(_mats), "Numbers")
 
 
 # ------------------------------------------------------------------- interior --

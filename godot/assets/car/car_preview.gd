@@ -145,7 +145,8 @@ func _looks(out: String) -> void:
 		await _shot("%s/%s_driver.png" % [out, n])
 		if not n.begins_with("seven"):           # cockpit from above, the lamps and the tail, close up
 			for v: Array in [["cabin", Vector3(0.30, 1.42, 0.95), Vector3(-0.22, 0.62, 0.02), 62.0], ["dash", Vector3(SEAT.x, 0.98, 0.66), Vector3(SEAT.x + 0.10, 0.76, 0.05), 48.0], ["seats", Vector3(-0.1, 1.45, -0.15), Vector3(-0.15, 0.55, 0.85), 55.0],
-					["nose", Vector3(-1.5, 0.85, -3.3), Vector3(-0.25, 0.42, -1.85), 32.0], ["tail", Vector3(1.3, 0.95, 3.5), Vector3(0.2, 0.52, 1.8), 32.0]]:
+					["nose", Vector3(-1.5, 0.85, -3.3), Vector3(-0.25, 0.42, -1.85), 32.0], ["tail", Vector3(1.3, 0.95, 3.5), Vector3(0.2, 0.52, 1.8), 32.0],
+					["bonnet", Vector3(-0.5, 2.0, -3.2), Vector3(0.0, 0.70, -1.0), 38.0], ["door", Vector3(-3.6, 0.9, -1.0), Vector3(-0.8, 0.48, 0.0), 32.0]]:
 				cam.fov = v[3]
 				cam.position = v[1]
 				cam.look_at(v[2])
