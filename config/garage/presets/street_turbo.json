@@ -7,13 +7,12 @@
   "components": {
     "engine": "engine.bbr_turbo_stage1_class",
     "clutch": "clutch.act_hd_street_class",
-    "differential": "differential.plate_lsd_1way",
     "tyre": "tyres.tw200",
     "springs": "suspension.koni_gts",
     "sway_bars": "suspension.fm_sway_bars",
     "wheels": "wheels.kogeki_17x8"
   },
   "setup": {},
-  "notes": "The fast road car with the turbo engine, a stronger clutch and a locking differential, for the World street tour.",
+  "notes": "The fast road car with the turbo engine and a stronger clutch, for the World street tour.",
   "class": "open"
 }

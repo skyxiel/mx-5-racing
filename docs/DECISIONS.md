@@ -1088,6 +1088,14 @@ Owner's order: "improve all the other models in the game", in the look of Art of
 4. **Two levels of detail**, switched per 50 m square: the detailed model near (70 to 130 m from the square's middle), a plain one beyond it without a shadow.
 5. **Also new:** aeroplanes, airliner, wind turbine, sheep, bales, pit wall stands with timing screens, tyres on rims, tool chests, fuel drum, marshal posts and marshals, and Vale's containers, skips, drums and bins. The solid shapes the car hits are unchanged. Buildings, barriers and the Caterham were looked at and left as they are.
 
+## ADR-097 Street racing in the career (2026-12-28)
+Owner: "a street racing series as well", on Tokyo, Monaco and London street tracks (built separately).
+1. **A fifth division, three seasons:** London street nights (London), Two cities cup (London, Monaco), World street tour (all three). The rule for moving up and the points are the same as in the other divisions. No traffic, police or money: the streets are closed.
+2. **Each round has its own time of day** (`times` in `series.json`), mostly night. It replaces the player's choice for that race and time stands still. Weather stays the player's choice.
+3. **Races are set by distance** (`race_km`), so the laps follow from the length of each track.
+4. **A season is hidden until all its circuits are in the game** (`RaceSeries.all`); the career card then shows its plan. The ids are `st_london`, `st_monaco` and `st_tokyo`.
+5. **Cars:** the fast road MX-5s, and a new build "Street racer, turbo" for the top season, from parts the garage already has. Other makes can replace them through `car`, `cars` and `preset`.
+
 ## ADR-092 The Art of Rally look (2026-12-28)
 Owner: "if we could go for an Art of Rally type look, that would be good", with cars more realistic than in that game and no full black windows. The rules are in `docs/STYLE_GUIDE.md`. This replaces "something like base game Assetto Corsa, but low poly" as the target look.
 1. **Light:** a warmer sun at 33 degrees instead of 45, cool blue shade, haze in the colour of the horizon, a teal sky with a few flat clouds.

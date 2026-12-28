@@ -6,6 +6,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 
 ### New
 - **Career:** rally, drifting, hill climb and circuit racing, each from Club to National to British level. Circuit racing can be driven now: finish a season in the top three to open the next championship. It replaces "Race series" in the main menu, and seasons you already started carry on
+- **Street racing**, a fifth career division with three seasons, mostly at night: London, then London and Monaco, then a tour with Tokyo. Each season appears once its street tracks are in the game
 - **Five British hill climbs:** Shelsley Walsh, Craigantlet, Cairncastle, Rest and Be Thankful and Goodwood
 - **Six British rally stages:** Great Orme and Mishnish Lochs on tarmac, Myherin, Sweet Lamb, Grizedale and Kielder on gravel. Real roads and hills, with pace notes, splits, saved runs and a ghost
 - **Events**, a new button in the main menu, with six kinds of motorsport: time attack, sprint, autotest, drag racing, endurance and rallycross. 30 events in all, each with a result table and your best saved
