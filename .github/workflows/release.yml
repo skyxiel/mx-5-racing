@@ -173,6 +173,10 @@ jobs:
           if not m or not m.group(1).strip():
               sys.exit(f"CHANGELOG.md has no notes for {version}")
           pathlib.Path("notes.md").write_text(m.group(1).strip() + "\n", encoding="utf-8")
+          # The title is the changelog heading without its date, so versions can be told apart in the list.
+          head = re.match(r"## \S+(?: \([^)]*\))?(?:: *(.+))?", m.group(0)).group(1)
+          title = f"{version}: {head[0].upper()}{head[1:]}" if head else f"v{version}"
+          pathlib.Path("title.txt").write_text(title.strip(), encoding="utf-8")
           PY
           gh release create "$tag" dist/*.zip dist/*.exe dist/*.sha256 --repo "$GITHUB_REPOSITORY" \
-            --draft --prerelease --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
+            --draft --prerelease --target "$GITHUB_SHA" --title "$(cat title.txt)" --notes-file notes.md
