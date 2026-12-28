@@ -157,14 +157,16 @@ public partial class ValeWorld : Node3D
     {
         public readonly List<Vector3> V = new(), Nn = new();
         public readonly List<Color> C = new();
+        public readonly List<Vector2> U = new(), U2 = new();      // roads: (metres left of the centre, metres along), (metres to each edge)
         public readonly List<int> I = new();
         public int Tris => I.Count / 3;
 
         /// <summary>Grid of rows × cols vertices (row-major); quads between neighbours.</summary>
-        public void Grid(Vector3[] v, Vector3[] n, Color[] c, int rows, int cols, bool[]? quadMask = null)
+        public void Grid(Vector3[] v, Vector3[] n, Color[] c, int rows, int cols, bool[]? quadMask = null, Vector2[]? uv = null, Vector2[]? uv2 = null)
         {
             int b = V.Count;
             V.AddRange(v); Nn.AddRange(n); C.AddRange(c);
+            U.AddRange(uv ?? new Vector2[v.Length]); U2.AddRange(uv2 ?? new Vector2[v.Length]);
             // Godot front faces are clockwise seen from the front, i.e. (p1−p0)×(p2−p0) points AWAY from the
             // viewer. Pick the order per grid so the front face is the side the vertex normals point to
             // (otherwise the back face is drawn, lit with the flipped normal, and looks dark).
@@ -192,6 +194,11 @@ public partial class ValeWorld : Node3D
             arrays[(int)Mesh.ArrayType.Vertex] = V.ToArray();
             arrays[(int)Mesh.ArrayType.Normal] = Nn.ToArray();
             arrays[(int)Mesh.ArrayType.Color] = C.ToArray();
+            if (U2.Exists(e => e != Vector2.Zero))
+            {
+                arrays[(int)Mesh.ArrayType.TexUV] = U.ToArray();
+                arrays[(int)Mesh.ArrayType.TexUV2] = U2.ToArray();
+            }
             arrays[(int)Mesh.ArrayType.Index] = I.ToArray();
             var m = new ArrayMesh();
             m.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
@@ -203,9 +210,12 @@ public partial class ValeWorld : Node3D
 
     /// <summary>Vertex-coloured (sRGB) surface; <paramref name="pull"/> layers stacked surfaces without distance flicker
     /// (godot/assets/track/world_surface.gdshader).</summary>
-    private static ShaderMaterial SurfaceMat(float grain, float patch, float rough, float pull)
+    private static ShaderMaterial SurfaceMat(float grain, float patch, float rough, float pull, int kind = 0)
     {
         var m = new ShaderMaterial { Shader = SurfaceShader };
+        m.SetShaderParameter("detail", GD.Load<Texture2D>("res://godot/assets/track/road_detail.png"));
+        m.SetShaderParameter("kind", kind);
+        m.SetShaderParameter("track_strength", 0.09f);
         m.SetShaderParameter("grain_strength", grain);
         m.SetShaderParameter("patch_strength", patch);
         m.SetShaderParameter("roughness_base", rough);
@@ -214,8 +224,10 @@ public partial class ValeWorld : Node3D
     }
 
     private readonly ShaderMaterial _vergeMat = SurfaceMat(0.10f, 0.10f, 1.0f, 0.0004f);
-    private readonly ShaderMaterial _roadMat = SurfaceMat(0.16f, 0.10f, 0.9f, 0.0010f);
-    private readonly ShaderMaterial _courseMat = SurfaceMat(0.16f, 0.10f, 0.9f, 0.0016f);
+    private readonly ShaderMaterial _roadMat = SurfaceMat(0.10f, 0.10f, 0.9f, 0.0010f, 1);
+    private readonly ShaderMaterial _concreteMat = SurfaceMat(0.08f, 0.10f, 0.9f, 0.0010f, 2);
+    private readonly ShaderMaterial _dirtMat = SurfaceMat(0.18f, 0.10f, 1.0f, 0.0010f, 3);
+    private readonly ShaderMaterial _courseMat = SurfaceMat(0.10f, 0.10f, 0.9f, 0.0016f, 1);
     private readonly ShaderMaterial _paintMat = SurfaceMat(0.05f, 0.12f, 0.7f, 0.0030f);
     private readonly ShaderMaterial _kerbMat = SurfaceMat(0.05f, 0.05f, 0.6f, 0.0022f);
     /// <summary>The ground material (terrain.gdshader); ValeScenery hands it the woodland map.</summary>
@@ -231,6 +243,27 @@ public partial class ValeWorld : Node3D
         var m = new bool[pts.Count];
         for (int i = 0; i < m.Length; i++) m[i] = Paved(o[i]);
         return m;
+    }
+
+    /// <summary>Per sample: 1 along the road, falling to 0 at junction mouths and open ends, where roads lie over each other
+    /// and must look the same whichever is on top.</summary>
+    private float[] ClearOfJunctions(List<Vector2> pts, List<float> hwL, List<float> hwR, bool closed)
+    {
+        const int Fade = 4;
+        int n = pts.Count;
+        bool[] l = Mouth(pts, hwL, true, 1.6f), r = Mouth(pts, hwR, false, 1.6f);
+        var c = new float[n];
+        for (int i = 0; i < n; i++)
+        {
+            float near = closed ? Fade + 1 : Math.Min(i, n - 1 - i);
+            for (int k = -Fade; k <= Fade; k++)
+            {
+                int j = closed ? (i + k + n) % n : Math.Clamp(i + k, 0, n - 1);
+                if (l[j] || r[j]) near = Math.Min(near, Math.Abs(k));
+            }
+            c[i] = Math.Clamp((near - 1) / Fade, 0f, 1f);
+        }
+        return c;
     }
 
     /// <summary>Clears runs of true shorter than <paramref name="minRun"/> samples (closed = the ends join up).</summary>
@@ -414,9 +447,10 @@ public partial class ValeWorld : Node3D
         _ => LiftAsphalt,
     };
 
-    /// <summary>Ribbon draped on the drive surface. pts: ISO centre line; hwL/hwR half widths; lateral spacing ~2.5 m.</summary>
+    /// <summary>Ribbon draped on the drive surface. pts: ISO centre line; hwL/hwR half widths; lateral spacing ~2.5 m.
+    /// clear (roads only, see <see cref="ClearOfJunctions"/>): also tells the shader where on the road each point is.</summary>
     private void Ribbon(MeshAcc acc, IList<Vector2> pts, IList<float> hwL, IList<float> hwR, float lift, Func<int, Color> colour, bool closed,
-        float e0Frac = -1, float e1Frac = 1, bool[]? mask = null, float maxLat = 2.5f)
+        float e0Frac = -1, float e1Frac = 1, bool[]? mask = null, float maxLat = 2.5f, float[]? clear = null)
     {
         int n = pts.Count;
         int rows = closed ? n + 1 : n;
@@ -424,9 +458,13 @@ public partial class ValeWorld : Node3D
         for (int i = 0; i < n; i++) wmax = Math.Max(wmax, hwL[i] + hwR[i]);
         int cols = Math.Max(2, (int)Math.Ceiling(wmax * (e1Frac - e0Frac) / 2 / maxLat) + 1);
         var v = new Vector3[rows * cols]; var nn = new Vector3[rows * cols]; var c = new Color[rows * cols];
+        var uv = clear == null ? null : new Vector2[v.Length];
+        var uv2 = clear == null ? null : new Vector2[v.Length];
+        float along = 0;
         for (int r = 0; r < rows; r++)
         {
             int i = r % n;
+            if (r > 0) along += pts[i].DistanceTo(pts[r - 1]);
             Vector2 a = pts[closed ? (i - 1 + n) % n : Math.Max(0, i - 1)], b = pts[closed ? (i + 1) % n : Math.Min(n - 1, i + 1)];
             Vector2 t = (b - a).Normalized();
             Vector2 left = new(-t.Y, t.X);
@@ -439,6 +477,10 @@ public partial class ValeWorld : Node3D
                 v[idx] = G(p.X, p.Y, H(p.X, p.Y) + lift);
                 nn[idx] = N(p.X, p.Y);
                 c[idx] = colour(i);
+                if (clear == null) continue;
+                c[idx].A = clear[i];
+                uv![idx] = new Vector2(e, along);
+                uv2![idx] = new Vector2(hwL[i] - e, hwR[i] + e);
             }
         }
         bool[]? qm = null;
@@ -448,7 +490,7 @@ public partial class ValeWorld : Node3D
             for (int r = 0; r + 1 < rows; r++)
                 for (int k = 0; k + 1 < cols; k++) qm[r * (cols - 1) + k] = mask[r % n] && mask[(r + 1) % n];
         }
-        acc.Grid(v, nn, c, rows, cols, qm);
+        acc.Grid(v, nn, c, rows, cols, qm, uv, uv2);
     }
 
     private void BuildRoads(string csvPath)
@@ -494,8 +536,8 @@ public partial class ValeWorld : Node3D
             var acc = new MeshAcc();
             var col = SurfaceColour(surf);
             if (surf == "dirt" && _wear != null) TrailRibbon(acc, pts, w, col, _wear);
-            else Ribbon(acc, pts, w, w, SurfaceLift(surf), _ => col, false);
-            AddMesh(acc, "Road_" + id, _roadMat, node, true);
+            else Ribbon(acc, pts, w, w, SurfaceLift(surf), _ => col, false, clear: surf is "dirt" or "gravel" ? null : ClearOfJunctions(pts, w, w, false));
+            AddMesh(acc, "Road_" + id, surf switch { "concrete" => _concreteMat, "dirt" or "gravel" => _dirtMat, _ => _roadMat }, node, true);
             Verge(verge, pts, w, false);
             RoadCount++;
             _postRoads.Add((pts, w, groups.GetValueOrDefault(id, "")));
@@ -644,7 +686,7 @@ public partial class ValeWorld : Node3D
             }
         var acc = new MeshAcc();
         acc.Grid(v, n, c, nr, na + 1);
-        AddMesh(acc, "RoundPad", _roadMat, this, true);
+        AddMesh(acc, "RoundPad", _concreteMat, this, true);
     }
 
     // ------------------------------------------------------------------------------------------ time trial --
@@ -663,7 +705,7 @@ public partial class ValeWorld : Node3D
         }
         int n = pts.Count;
         var road = new MeshAcc();
-        Ribbon(road, pts, wl, wr, LiftCourse, _ => new Color(0.30f, 0.305f, 0.315f), true);
+        Ribbon(road, pts, wl, wr, LiftCourse, _ => new Color(0.30f, 0.305f, 0.315f), true, clear: ClearOfJunctions(pts, wl, wr, true));
         AddMesh(road, "CourseRoad", _courseMat, node, true);
         var verge = new MeshAcc();
         Verge(verge, pts, wl, true);
@@ -790,7 +832,7 @@ public partial class ValeWorld : Node3D
         Vector2 u = new(Mathf.Cos(yaw), Mathf.Sin(yaw));      // along the building (apron length)
         var apron = new MeshAcc();
         Rect(apron, ac, u, ahl, ahd, LiftConcrete, SurfaceColour("concrete"), 2f);
-        AddMesh(apron, "Apron", _roadMat, node, true);
+        AddMesh(apron, "Apron", _concreteMat, node, true);
         var bay = (Godot.Collections.Dictionary)g["bay"];
         _bayC = V2(bay["centre_xy"]); _bayU = ds.Normalized();
         _bayHw = (float)(double)bay["half_width_m"]; _bayHd = (float)(double)bay["half_depth_m"];

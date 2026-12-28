@@ -24,6 +24,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Rally stage:** 3.1 km against the clock on the dirt trails, with a countdown, corner notes, splits, saved runs and a ghost
 - **Rally car**, normal and turbo: long suspension, 15-inch gravel wheels, sump guard, light pod, mud flaps, roof and a rally paint design. One button on the Rally stage screen puts it in use
 - **Sound:** engine, gearbox, turbo, tyres, stones, wind, rain and the stage countdown, with four volume sliders
+- **Road surface:** older and newer tarmac, repairs, sealed cracks, dusty edges and stones that catch the light; slabs on concrete
 - **Weather:** dry, damp road or rain. Wet times are kept apart from dry ones
 - **Tyre temperature and pressure:** each tyre has its own working range, shown while driving. Pressures are set in the garage
 - **13 British circuits** with their real layouts, hills, woods, buildings, stands, bridges and gravel traps from open map data. Gravel slows the car

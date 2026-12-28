@@ -1015,3 +1015,10 @@ Owner's order: "do the rivals fuel, puddles and uneven tyre wear".
 3. **Aquaplaning.** A tyre clears some water (none for slicks, more for rain tyres, less when worn). What is left lifts it with the square of speed, fully at Horne's speed (RR-266, about 91 km/h at 30 psi). Lifted share = less grip and less stiffness alike. Water also drags on the wheel, so one side in a puddle pulls the car that way. Drivers go round a puddle where there is room, else slow to what the bend needs.
 4. **Uneven wear.** Wear is kept for the inner edge, middle and outer edge. Side force and positive camber wear the outer edge, negative camber the inner one, too much pressure the middle, too little both edges. Total wear is as before; grip follows the root mean square, so an uneven tyre is worse. Shown as three bars per tyre, with advice in the pit menu.
 All sizes except Horne's speed are ASSUMED. With wear off and no puddles the cars are bit-identical to before.
+
+## ADR-074 Road surface with one small picture (2026-12-28)
+Owner's order: "improve the road textures as they look very flat", with "an Art of Rally type look". (071 to 073 are taken by open pull requests.)
+1. **One repeating picture,** `godot/assets/track/road_detail.png` (512 px, made by `tools/track/build_road_texture.py`), replaces most of the noise worked out per pixel in `world_surface.gdshader`. It is laid flat over the world, so roads that lie over each other at a junction match.
+2. **What it draws:** large areas of older and newer tarmac, small stones close to the car that catch the light, and a few sealed cracks in the oldest parts. Concrete gets 5 m slabs; dirt gets coarser stones. Paddocks and run-off on the British circuits use the same surface.
+3. **Along each road** also square repairs, a middle joint, dusty edges and, on Vale, worn wheel tracks. The meshes say how far the edges are (UV2); at junctions these fade out (COLOR.a).
+4. **Display only.** The physics does not know about repairs, cracks or stones: they are made up and do not change grip. Base colours are unchanged.
