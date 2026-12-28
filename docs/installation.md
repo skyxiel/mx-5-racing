@@ -8,6 +8,8 @@ Version 0.2.0-alpha is the first with a normal download. If the [Releases page](
 2. Press **Install**. The game goes into `%LOCALAPPDATA%\MX-5 Racing`, with shortcuts on the desktop and in the Start menu.
 3. Press **Play**, or A on an Xbox controller.
 
+![The launcher](screenshots/launcher.jpg)
+
 From then on the launcher gets new versions, of the game and of itself, whenever you open it.
 
 - Untick **Update automatically** to choose when. An update is installed beside the old version, which stays playable until the new one is complete.

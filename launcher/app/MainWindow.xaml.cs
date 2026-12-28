@@ -211,7 +211,7 @@ public partial class MainWindow : Window
         TaskbarItemInfo.ProgressValue = Bar.Value;
         StatusText.Text = p.Stage switch
         {
-            Stage.Downloading => $"Downloading {_latest!.Version}: {Megabytes(p.Done)} of {Megabytes(p.Total)} MB, {p.BytesPerSecond / 1e6:0.0} MB/s",
+            Stage.Downloading => $"Downloading: {Megabytes(p.Done)} of {Megabytes(p.Total)} MB, {p.BytesPerSecond / 1e6:0.0} MB/s",
             Stage.Checking => "Checking the download...",
             _ => "Unpacking...",
         };
@@ -230,10 +230,9 @@ public partial class MainWindow : Window
         {
             var text = new TextBlock { TextWrapping = TextWrapping.Wrap, LineHeight = 21 };
             for (int i = 0; i < line.Pieces.Length; i++)
-                text.Inlines.Add(new Run(line.Pieces[i]) { FontWeight = i % 2 == 1 ? FontWeights.SemiBold : FontWeights.Normal });
+                text.Inlines.Add(new Run(line.Pieces[i]) { FontWeight = i % 2 == 1 || line.Kind == NoteKind.Heading ? FontWeights.SemiBold : FontWeights.Normal });
             if (line.Kind == NoteKind.Heading)
             {
-                text.FontWeight = FontWeights.SemiBold;
                 text.Foreground = (Brush)FindResource("Accent");
                 text.Margin = new Thickness(0, Notes.Children.Count == 0 ? 0 : 12, 0, 4);
                 Notes.Children.Add(text);
