@@ -2,6 +2,20 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version (not published yet): new menus and driving displays
+
+### New
+- **New main menu:** a side menu that stays on every page, and one button that starts what you drove last
+- **Cards instead of long lists:** each way of driving has one page with a card for the car, the track and the weather. Press a card to change it, with pictures of every car, track and sky
+- **Setup page:** tyres, chassis, dampers and fuel in tabs. Change a value with left and right, see at once what you changed, and read in plain words what each setting does. Also in the pause and pit menus
+- **Pedals on screen:** throttle and brake as lines over the last five seconds, with a bar for each pedal
+- **Round dial** with gear, speed, revs and a marker for the steering
+
+### Improved
+- The race order marks your own line, and the time difference to your best lap has a bar
+- Timing takes less room, and the tyres moved to the bottom corner
+- "Mods" is now "Parts and paint"; "Race series" is under "Career"
+
 ## 0.2.1-alpha (not published yet): a career, real rally stages and hill climbs, events and a new look
 
 ### New

@@ -40,14 +40,9 @@ func build() -> void:
 	var ids: Array = tabs().map(func(t: Array) -> String: return t[0])
 	if tab not in ids:
 		tab = "race" if "race" in ids else ids[0]
-	var col := Ui.screen(self, 1500)
+	var col := page("debug")
 	Ui.title(col, "Debug menu", "Jump straight to what you want to check. Drives changed from here are not saved in your records.")
-	var row := Ui.hbox(col, 12)
-	row.alignment = BoxContainer.ALIGNMENT_BEGIN
-	for t: Array in tabs():
-		var b := Ui.button(row, t[1], func() -> void: _show(t[0]), 240)
-		b.toggle_mode = true
-		b.set_pressed_no_signal(tab == t[0])
+	PlacePicker.tab_row(col, tabs(), tab, _show)
 	var edge := MarginContainer.new()        # room for the ring round the chosen control
 	edge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side: String in ["left", "top", "right", "bottom"]:
@@ -169,10 +164,10 @@ func _go(body: Node) -> void:
 	pick.time = Conditions.pick("time", Conditions.TIMES)
 	_pick_row(body, "Time of day", Conditions._titles(Conditions.TIMES), pick, "time")
 	if pick.mode == "race":
-		_pick_row(body, "Laps", RaceSetup.LAPS, pick, "laps")
-		_pick_row(body, "Other cars", RaceSetup.RIVALS, pick, "rivals")
+		_pick_row(body, "Laps", SessionScreen.LAPS, pick, "laps")
+		_pick_row(body, "Other cars", SessionScreen.RIVALS, pick, "rivals")
 		_pick_row(body, "How good they are", Array(RaceSession.RaceGridScript.Levels()), pick, "level")
-		_pick_row(body, "Start", RaceSetup.STARTS, pick, "start")
+		_pick_row(body, "Start", SessionScreen.STARTS, pick, "start")
 	Ui.para(body, "The car is only for now: your own saved car and builds stay as they are.", 18)
 
 

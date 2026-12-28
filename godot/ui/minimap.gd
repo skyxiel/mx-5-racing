@@ -21,7 +21,7 @@ var _overlay: Control
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", Ui.box(Color(0.05, 0.06, 0.08, 0.72), 10, 0, Color(1, 1, 1, 0.15)))
+	add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.66), 10, 0))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_clip = Control.new()
 	_clip.custom_minimum_size = SIZE

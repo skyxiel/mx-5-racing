@@ -2,7 +2,7 @@
 
 A Mazda MX-5 driving simulator for Windows, built in Godot 4.8 with its own physics engine in C#. Every number in the car has a source or is openly marked as an estimate, and every physics change is tested.
 
-![The Mods screen, trying a rear wing on the road car](docs/screenshots/readme/mods.png)
+![The Parts and paint page, trying a rear wing on the road car](docs/screenshots/readme/mods.png)
 
 **Status:** alpha, updated weekly. Newest version: 0.2.1-alpha, with a launcher and a normal Windows download, on the [Releases page](https://github.com/skyxiel/mx-5-racing/releases). What is new: [CHANGELOG.md](CHANGELOG.md). Which version is which: [VERSIONS.md](docs/VERSIONS.md).
 
@@ -23,7 +23,7 @@ A Mazda MX-5 driving simulator for Windows, built in Godot 4.8 with its own phys
 - Race the fastest lap the computer can do in your own car, with a braking line on the road.
 - Run a 3.1 km rally stage on dirt trails, with a countdown and corner notes. A rally car is ready to use.
 - Choose dry, damp or rain, and set tyre pressures. Tyres warm up, cool down and lose grip outside their range.
-- Change parts, paint and setup in the Mods screen, with the car in 3D as you do it. Estimated parts are flagged, and race rules are checked.
+- Change parts and paint with the car in 3D as you do it, and the setup on its own page that explains each setting. Estimated parts are flagged, and race rules are checked.
 - Switch between driver, bonnet, chase, far chase and replay cameras.
 
 ## Screenshots
@@ -44,7 +44,7 @@ All taken from the current version of the game.
 | Road-car tyres | Fitted to published test figures |
 | Cup-car tyres and drag | **Estimates.** No measured data found yet |
 | Force feedback | Working on the wheel. It sometimes cut out; a fix is in, not yet tried on the wheel |
-| Vale map, menus, Mods screen, time trial, rally stage | Working |
+| Vale map, menus, Parts and paint page, setup page, time trial, rally stage | Working |
 | Sound, weather, tyre temperature and pressure | Working; most tyre and weather figures are estimates |
 | Handbrake, control presets, speed test | Working. Not yet tried on real hardware |
 | Lap graphs, HUD layouts | Planned |

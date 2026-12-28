@@ -30,6 +30,22 @@ func focus_first() -> void:
 		_first.grab_focus()
 
 
+## A page with the side menu on its left, unless the game is being driven. here = its entry in SideNav.
+## Returns the column to fill.
+func page(here: String, width := 1500.0) -> VBoxContainer:
+	var in_menu: bool = Game.drive == null
+	var col := Ui.screen(self, width)
+	if in_menu:
+		(col.get_parent() as Control).offset_left = SideNav.WIDTH
+		SideNav.add(self, here)
+	return col
+
+
+## Asked before another page is opened from the side menu. False keeps this screen open.
+func leave() -> bool:
+	return true
+
+
 ## ui_cancel / Back button.
 func back() -> void:
 	Game.pop_screen()

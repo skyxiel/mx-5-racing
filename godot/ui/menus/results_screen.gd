@@ -27,7 +27,7 @@ func _init(file_path := TimeTrial.DEFAULT_PATH) -> void:
 
 
 func build() -> void:
-	var col := Ui.screen(self, 1500)
+	var col := page("records")
 	Ui.title(col, "Records", "Every timed lap and rally run driven on this PC.")
 	var top := Ui.hbox(col, 14)
 	_course_opt = OptionButton.new()
