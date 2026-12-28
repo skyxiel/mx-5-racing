@@ -4,10 +4,13 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 
 ## 0.2.1-alpha (not published yet)
 
+### New
+- **Frame-rate counter:** a small counter in the corner, off by default. F11 switches it on, then to details (slowest frames, frame time, graphics memory), then off
+
 ### Better
 - **Lighter on the graphics card:** about 350 MB less graphics memory at 2560x1440, steadier slow moments, and a fifth to a third fewer triangles on Vale and at Brands Hatch, with the same picture
 
-## 0.2.0-alpha (2026-12-28): a launcher, races, British circuits and full controller support
+## 0.2.0-alpha.2 (2026-12-28): a launcher, races, British circuits and full controller support
 
 ### New
 - **A new launcher:** installs the game, keeps it and itself up to date, shows what is new and starts it, also with the A button of a controller
