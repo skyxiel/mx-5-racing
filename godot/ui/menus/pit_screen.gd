@@ -52,6 +52,11 @@ func build() -> void:
 		Ui.check_row(col, "New tyres (%d %% tread left)" % roundi(100.0 * maxf(0.0, 1.0 - sim.WorstWear())), _tyres, func(on: bool) -> void:
 			_tyres = on
 			_show())
+	var advice: String = sim.WearAdvice() if sim != null else ""
+	if advice != "":
+		var note := Ui.label(col, advice, 18, Ui.DIM)
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size.x = 320
 	if fuel or sets.size() > 1 or (sim != null and sim.TyresWear):
 		_time = Ui.label(col, "", 20, Ui.DIM)
 		_show()

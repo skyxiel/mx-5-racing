@@ -29,7 +29,7 @@ public static class PitStrategy
     public static TyreSet? Decide(RaceDriver d, IReadOnlyList<TyreSet> sets, TyreSet now, double wearPerLap, int lapsLeft, double lossS)
     {
         if (lapsLeft < 1 || d.Car.Conditions is not { } c) return null;
-        double worst = Math.Max(Math.Max(c.Wear[0], c.Wear[1]), Math.Max(c.Wear[2], c.Wear[3])), half = 0.5 * lapsLeft * wearPerLap;
+        double worst = c.WorstWorn, half = 0.5 * lapsLeft * wearPerLap;
         double Lap(TyreSet s, double wear) => d.LapTimeAt(Grip(c, s, Math.Min(wear, 1.5), c.LineWetness));
         double stay = Lap(now, worst + half), gain = lossS / lapsLeft;
         TyreSet? pick = null;

@@ -2,6 +2,15 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: rivals' fuel, puddles, uneven wear (ADR-070)
+- Physics suite: 702 of 704 pass; the two known failures (KL-020, KL-022) are unchanged. With wear off and no puddles, 34 car and surface runs are bit-identical to the last version.
+- Best lap of a six-car wet race without / with puddles: Brands Hatch 131.7 / 131.7 s, Knockhill 72.5 / 72.6, Croft 118.6 / 121.2, Snetterton 162.6 / 167.2. No car had to be rescued.
+- Contact left in 6 mm of water at 90 km/h: slicks 8 %, road tyres 35 %, rain tyres 86 % (model, not measured).
+- Knockhill, 6 laps at ten times the fuel use: all five cars stop once and finish with 1.8 to 2.4 L.
+- Self-test: circuits 126 + 114 + 112, race 41, drive 156, Vale 30, rally 43, drift and weather 20, input 140; no failures, no script errors.
+- Looked at in pictures: puddles at Knockhill, a wet race at Croft, the tread bars, the pit menu.
+- Not tested: a person driving through a puddle; the wear advice in the pit menu on screen; frame rate on a real graphics card.
+
 ## 2026-12-28: slipstream, track limits, the computer's lap (ADR-068, ADR-069)
 - Physics suite: 672 of 674 pass; the two known failures (KL-020, KL-022) are unchanged. Garage cars bit-identical without another car in front.
 - Eight seconds flat out from 45 m/s: 52.8 m/s alone, 54.1 behind another car.

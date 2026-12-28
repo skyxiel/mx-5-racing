@@ -18,6 +18,10 @@ global uniform float line_wetness;      // the racing line
 uniform bool dry_line = false;          // UV: metres left of the centre, share of the lap
 uniform sampler2D line_at : repeat_enable, filter_linear;   // where the line runs, metres left of the centre
 
+uniform int puddles = 0;                 // Puddles.cs; the same ovals the tyres feel, with a ragged edge
+uniform sampler2D puddle_at : filter_nearest;
+uniform float lap_length = 1.0;
+
 varying vec3 wp;
 
 float hash(vec2 p) {   // integer hash: no float-precision streaks at large world coordinates
@@ -55,7 +59,24 @@ void fragment() {
 		base *= 1.0 + 1.5 * on * (wetness - line_wetness);      // pale dry tarmac between wet: it would be lost against the rubber on the line
 	}
 	float film = wet * (0.65 + 0.35 * patches);
+	float water = 0.0;                                    // mm
+	float fill = clamp((wetness - 0.55) / 0.45, 0.0, 1.0);
+	if (puddles > 0 && fill > 0.0) {
+		float at = UV.y * lap_length;
+		for (int i = 0; i < puddles; i++) {
+			vec4 p = texelFetch(puddle_at, ivec2(i, 0), 0);
+			float ds = abs(at - p.x);
+			ds = min(ds, lap_length - ds) / p.y;
+			if (ds < 1.0) {
+				float dw = (UV.x - p.z) / p.w;
+				water = max(water, fill * texelFetch(puddle_at, ivec2(i, 1), 0).r * (1.0 - ds * ds - dw * dw + 0.35 * (vnoise(q * 0.9) - 0.5)));
+			}
+		}
+	}
+	float pool = smoothstep(0.2, 1.4, water);
+	film = mix(film, 1.25, pool);
 	ALBEDO = base * (1.0 - 0.45 * film);
 	ROUGHNESS = clamp(mix(roughness_base - 0.06 * patches, 0.22, film * film), 0.0, 1.0);
-	SPECULAR = mix(specular_level, 0.5, film);
+	ROUGHNESS = mix(ROUGHNESS, 0.04, pool);
+	SPECULAR = mix(specular_level, 0.5, min(film, 1.0));
 }

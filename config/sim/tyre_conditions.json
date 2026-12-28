@@ -32,7 +32,19 @@
     "hot_gain_at_30": { "value": 2.0, "unit": "none", "status": "ASSUMED", "basis": "Three times the wear at 30 degrees above the working range. Direction only." },
     "grip_loss_when_worn": { "value": 0.12, "unit": "none", "status": "ASSUMED", "basis": "Dry grip lost at the end of the tyre's life, growing with the square of wear." },
     "wet_loss_when_worn": { "value": 0.25, "unit": "none", "status": "ASSUMED", "basis": "Less tread to clear water. Direction only." },
-    "most": { "value": 1.5, "unit": "none", "status": "ASSUMED", "basis": "Driving on worn-out tyres gets no worse than this." }
+    "most": { "value": 1.5, "unit": "none", "status": "ASSUMED", "basis": "Driving on worn-out tyres gets no worse than this." },
+    "across_per_camber_degree": { "value": 0.12, "unit": "share per degree", "status": "ASSUMED", "basis": "Negative camber wears the inner edge. Set so that the race alignment wears about evenly in hard cornering." },
+    "across_per_side_force": { "value": 0.35, "unit": "share per unit of side force over load", "status": "ASSUMED", "basis": "Cornering loads the outer edge of the outside tyre. Direction only." },
+    "across_at_30_percent_pressure": { "value": 0.5, "unit": "share", "status": "ASSUMED", "basis": "Too much pressure wears the middle, too little both edges. Direction only." }
+  },
+  "puddles": {
+    "fill_from_wetness": { "value": 0.55, "unit": "none", "status": "ASSUMED", "basis": "Puddles stand once the road is wetter than this, and are full on a fully wet road." },
+    "cleared_by_road_tyre_mm": { "value": 4.0, "unit": "mm", "status": "ASSUMED", "basis": "Water a new road tyre presses away. Other tyres by their wet value: slicks none, rain tyres more." },
+    "cleared_loss_when_worn": { "value": 0.7, "unit": "none", "status": "ASSUMED", "basis": "A worn tread clears less (direction: RR-266)." },
+    "full_effect_above_cleared_mm": { "value": 3.0, "unit": "mm", "status": "ASSUMED" },
+    "speed_per_sqrt_kpa": { "value": 6.35, "unit": "km/h per sqrt(kPa)", "status": "PUBLISHED-INCOMPLETE", "ref": "RR-266", "basis": "Horne: 10.35 sqrt(psi) mph for water deeper than the tread can clear, about 91 km/h at 30 psi. Below it the lift grows with the square of speed." },
+    "grip_floor": { "value": 0.08, "unit": "none", "status": "ASSUMED", "basis": "Contact left when the tyre floats." },
+    "drag": { "value": 0.038, "unit": "rolling coefficient per m of water per (m/s)^2", "status": "ASSUMED", "basis": "0.5 x 1000 kg/m3 x 0.2 m of tyre width / 2600 N of wheel load: pushing the water out of the way." }
   },
   "compounds": {
     "default":                     { "low": 15, "high": 95,  "loss_at_30": 0.05, "wet": 1.0, "life": 3,  "status": "ASSUMED" },

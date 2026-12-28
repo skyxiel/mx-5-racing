@@ -58,7 +58,7 @@ public sealed class FastLap
                 if (d > line.Count / 2) d -= line.Count; else if (d < -line.Count / 2) d += line.Count;
                 was = driver.Index; gone += d * line.StepM;
                 int k = driver.Index;
-                double edge = Math.Max(driver.Off - line.HalfL[k], -driver.Off - line.HalfR[k]), miss = Math.Abs(driver.Off - line.Offset[k]);
+                double edge = Math.Max(driver.Off - line.HalfL[k], -driver.Off - line.HalfR[k]), miss = Math.Abs(driver.Off - line.Offset[k] - driver.Lane);
                 if (edge > -0.55 || miss > 1.6) bad[Piece(k)] = true;
                 if (edge > 1.5) { over = true; offAt = Piece(k); break; }        // the car's middle off the road: no lap
                 if (started < 0 && gone >= 0) started = t;

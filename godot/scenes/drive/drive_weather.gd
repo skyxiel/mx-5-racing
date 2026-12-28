@@ -1,7 +1,7 @@
 class_name DriveWeather
 extends Node
 ## Weather in the drive scene: hands it to the physics, and shows the sky, the wet road and the rain. An approximation:
-## one wetness for the whole map and one for the racing line of a circuit, no puddles to avoid.
+## one wetness for the whole map and one for the racing line of a circuit. Circuits have puddles in heavy rain (ADR-070).
 ## The two changing weathers (ADR-065) move the same numbers while driving; DayCycle then paints the sky.
 
 const RAIN_SHADER := preload("res://godot/assets/track/rain.gdshader")
@@ -60,6 +60,10 @@ func to_sim() -> void:
 
 func show_it(we: WorldEnvironment, sun: DirectionalLight3D) -> void:
 	var w := Conditions.row(id)
+	if drive._circuit.has("sketch") and has_puddles(id):
+		puddles_to(drive.sim, id, drive._circuit.csv)
+		var csv: String = drive._circuit.csv
+		drive.track_builder.show_puddles(RaceSession.RaceGridScript.PuddleRows(csv), RaceSession.RaceGridScript.LengthOf(csv))
 	RenderingServer.global_shader_parameter_set(&"wetness", w.wetness)
 	if id == "dry":
 		return
@@ -89,6 +93,18 @@ func show_it(we: WorldEnvironment, sun: DirectionalLight3D) -> void:
 			mat.roughness = lerpf(mat.roughness, 0.25, w.wetness)
 	if rain > 0.0:
 		_make_rain()
+
+
+## Can the road get wet enough for standing water?
+static func has_puddles(weather: String) -> bool:
+	var w := Conditions.row(weather)
+	return float(w.wetness) > 0.55 or bool(w.get("changes", false))
+
+
+## Any car that drives on this circuit in this weather: the player's, a rival's, the computer's lap.
+static func puddles_to(sim: Node, weather: String, csv: String) -> void:
+	if has_puddles(weather):
+		sim.SetPuddles(csv)
 
 
 ## Streaks in a box round the camera; the shader moves and wraps them, so nothing is updated per frame here.

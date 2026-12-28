@@ -154,6 +154,19 @@ func show_line(offsets: PackedFloat32Array) -> void:
 	m.set_shader_parameter("dry_line", true)
 
 
+## Standing water in heavy rain. rows: as RaceGrid.PuddleRows gives them, length: metres round the lap.
+func show_puddles(rows: PackedFloat32Array, length: float) -> void:
+	var road := get_node_or_null("Road") as MeshInstance3D
+	if road == null or rows.is_empty():
+		return
+	var n := rows.size() / 8
+	var img := Image.create_from_data(n, 2, false, Image.FORMAT_RGBAF, rows.to_byte_array())
+	var m := road.material_override as ShaderMaterial
+	m.set_shader_parameter("puddle_at", ImageTexture.create_from_image(img))
+	m.set_shader_parameter("puddles", n)
+	m.set_shader_parameter("lap_length", length)
+
+
 func _surface(node_name: String, mesh: Mesh) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = node_name

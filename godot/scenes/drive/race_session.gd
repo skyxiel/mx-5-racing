@@ -99,6 +99,8 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	sim.SetWearRate(PitStop.wear_rate() if drive.weather != null else 0.0)
 	if drive.weather != null and drive.weather.changes:
 		sim.SetDryLine(drive._circuit.csv)
+	if drive.weather != null:
+		DriveWeather.puddles_to(sim, drive.weather.id, drive._circuit.csv)
 	if not sim.UseRoad(drive._circuit.csv):
 		return false
 	var err: String = Game.garage.ApplyTo(sim, sel) if Game.garage_ok else ""
@@ -108,6 +110,8 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	var look: Dictionary = Game.garage.Look(sel) if Game.garage_ok else {"road": false, "parts": {}}
 	var parts: Dictionary = look.get("parts", {})
 	sim.SetTyres(String(parts.get("tyre", "")), String(parts.get("tyre_rear", "")))
+	if not drive._selftest:                # the same tank and thirst as the player's car
+		sim.FitTank(Game.car_key_of(sel), PitStop.option_litres(sel), PitStop.rate())
 	sim.Obstacles = drive.dressing_obstacles
 	look["paint"] = PAINTS[n % PAINTS.size()]
 	var car: Mx5Car = drive.CarScene.instantiate()

@@ -33,6 +33,9 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - Faster physics: a little over half the time per step, and no memory waste while driving
 - **Changing weather:** showers that come and go, a road that gets wet and dries, and rivals who react to it
 - **Racing in the rain:** rain tyres, a racing line that dries first, and computer drivers who come in for the right tyres
+- **Puddles** on the British circuits in heavy rain: worn tyres and slicks float on them, rain tyres cope better
+- **Rivals use fuel** and stop for it when they need to
+- **Tyres wear unevenly** with camber, cornering and pressure; three bars per tyre show it, and the pit menu says what to change
 - **The computer's fastest lap in your own car,** as a ghost, a time to beat and a coloured braking line on the road
 - **Slipstream, track limits and penalties** in races, and spray from the other cars
 - **Tyre wear,** with new tyres in the pits and a setting for how fast

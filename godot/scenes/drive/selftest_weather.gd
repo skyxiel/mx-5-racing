@@ -41,6 +41,8 @@ func _selftest_weather() -> void:
 		sim.StepTick(c, 1 if k == 480 else 0)
 	var worn: float = sim.WorstWear()
 	_check(worn > 0.001 and float(sim.TyreRows()[2][3]) < 1.0, "tyres: hard driving wears them (%.2f %% in 8 s at 6 times)" % (100.0 * worn))
+	var across: Array = sim.TyreRows()[0]
+	_check(across.size() == 7 and absf((across[4] + across[5] + across[6]) / 3.0 - across[3]) < 0.02 and across[4] != across[6], "tyres: worn unevenly across the tread (%.2f %.2f %.2f)" % [across[4], across[5], across[6]])
 	drive.pit.serve(0.0, true)
 	_check(is_equal_approx(drive.pit.service_left, PitStop.TYRES_S), "tyres: a change takes %d s" % int(PitStop.TYRES_S))
 	drive.pit._service(PitStop.TYRES_S + 0.1)

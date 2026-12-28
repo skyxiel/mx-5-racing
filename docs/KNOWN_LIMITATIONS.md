@@ -379,7 +379,7 @@ It was drawn as tarmac, but the physics had grass there. The pad now counts as t
 Tone and balance were set by measurement and judgement, without listening. No sound for collisions with walls, no menu sounds, no echo from buildings. Other cars (the ghost) are silent.
 
 ### KL-070 Tyre condition and weather are approximations
-Heat capacities, working ranges, wet factors per tyre and pressure effects are ASSUMED; only the wet asphalt ratio has a source (RR-140). One temperature across the tread, no wear, no blistering. One wetness for the whole map: no puddles, no aquaplaning, no drying line, no change during a drive. Spray is only drawn. Rain does not touch the windscreen.
+Heat capacities, working ranges, wet factors per tyre and pressure effects are ASSUMED; only the wet asphalt ratio has a source (RR-140). One temperature across the tread, no wear, no blistering. Off the British circuits there is one wetness for the whole map, without puddles (KL-079). Spray is only drawn. Rain does not touch the windscreen.
 
 ### KL-071 British circuits are not surveys: OPEN
 Road width is one assumed value per circuit; no banking or camber; heights are smoothed from tiles made from about 2 to 30 m data, so short crests and dips (the Mountain at Cadwell, Deer Leap at Oulton) are softer than the real ones. Croft measures 3.7 % and Anglesey 2.6 % shorter than published, the other eleven are within 1.2 %. Woods, buildings, stands, hedges, gravel traps, tarmac run-off and bridges stand where OpenStreetMap has them (ADR-057); what it lacks is missing here (Snetterton, Thruxton, Croft, Cadwell and Castle Combe have no gravel traps in it). Building looks, most heights, kerbs, barriers, tyre walls, catch fences, boards and marshal posts are made up. Kerbs are flat and drive like tarmac. Pit lanes are drawn but shut off by the barrier. Saved times belong to this version of the road (ADR-059). Beyond the barriers the drawn land and the physics ground differ.
@@ -398,8 +398,8 @@ Rivals (ADR-062) burn no fuel and have tyres that are always at their best tempe
 
 ### KL-076 Drift mode, changing weather and tyre wear are partly game rules (ADR-064, ADR-065)
 - The drift score is this game's own; no judged competition works like it, and nobody has compared the car's drift with a real one.
-- One wetness for the map and one for the racing line of a circuit: no puddles, no aquaplaning. The road does not cool or warm with the weather.
-- Tyre wear is one number per tyre: no flat spots, no graining, no uneven wear across the tread. The size of every effect is ASSUMED.
+- One wetness for the map and one for the racing line of a circuit: puddles on circuits only (KL-079). The road does not cool or warm with the weather.
+- Tyre wear has three parts across the tread (KL-079) but none round it: no flat spots, no graining. The size of every effect is ASSUMED.
 - Rivals change tyres (ADR-067) but burn no fuel.
 
 ### KL-077 Racing in the rain: what is assumed (ADR-067): OPEN
@@ -410,3 +410,9 @@ Rivals (ADR-062) burn no fuel and have tyres that are always at their best tempe
 
 ### KL-078 The computer's lap (ADR-069): OPEN
 Its line on the road does not change, only its speeds, so a person can be faster with another line. Tyres are at their best temperature, new, and no fuel is carried beyond the car's own weight. Not for the Vale circuit, rally stages or changing weather. No real lap time was compared with it.
+
+### KL-079 Puddles, uneven wear and rivals' fuel (ADR-070): OPEN
+- Puddles are not where real ones are: the crossfall of the circuits is not in the data. None on the Vale circuit, rally stages or in the pit lane. They follow the road's wetness and do not run or splash away.
+- A floating tyre feels no push from the water on the car's body, only on the wheel, so deep water slows the car too little.
+- Wear across the tread uses the set camber; body roll and camber change with steering are left out. Temperature is still one value across the tread, and camber does not change grip.
+- Rivals do not save fuel, and plan their laps without its weight. The computer's fastest lap carries no fuel use.

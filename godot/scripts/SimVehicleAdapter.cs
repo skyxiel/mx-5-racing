@@ -295,6 +295,16 @@ public partial class SimVehicleAdapter : Node
         if (_vehicle?.Conditions is { } c) c.DryLine = _dryLine;
     }
 
+    Mx5.Sim.Race.Puddles? _water;
+    /// <summary>The circuit whose puddles this car meets when the road is wet enough (its csv).</summary>
+    public void SetPuddles(string csv)
+    {
+        _water = RaceGrid.PuddlesFor(csv);
+        if (_vehicle?.Conditions is { } c) c.Water = _water;
+    }
+    /// <summary>Deepest water under a tyre now. [mm]</summary>
+    public double WaterHere() => _vehicle?.Conditions is { } c ? 1000 * Math.Max(Math.Max(c.WaterM[0], c.WaterM[1]), Math.Max(c.WaterM[2], c.WaterM[3])) : 0;
+
     /// <summary>Changes the tyres without rebuilding the car: a set from GarageBridge.TyreSets. Until the next car or tyre from the garage.</summary>
     public void FitSet(Godot.Collections.Dictionary set)
     {
@@ -318,7 +328,26 @@ public partial class SimVehicleAdapter : Node
     public bool TyresWear => _wearRate > 0 && _vehicle?.Conditions != null;
     public void FitNewTyres() => _vehicle?.Conditions?.FitNew();
     /// <summary>Wear of the most worn tyre, 0 new .. 1 worn out.</summary>
-    public double WorstWear() => _vehicle?.Conditions is { } c ? Math.Max(Math.Max(c.Wear[0], c.Wear[1]), Math.Max(c.Wear[2], c.Wear[3])) : 0;
+    public double WorstWear() => _vehicle?.Conditions is { } c ? c.WorstWorn : 0;
+
+    /// <summary>Where the least evenly worn tyre is worn most and what spreads the wear; "" while they wear evenly.</summary>
+    public string WearAdvice()
+    {
+        if (_vehicle?.Conditions is not { } c || _wearRate <= 0) return "";
+        int wheel = -1; double most = 0.06;
+        for (int i = 0; i < 4; i++)
+        {
+            double hi = Math.Max(c.WearAt(i, 0), Math.Max(c.WearAt(i, 1), c.WearAt(i, 2))), lo = Math.Min(c.WearAt(i, 0), Math.Min(c.WearAt(i, 1), c.WearAt(i, 2)));
+            if (hi - lo > most) { most = hi - lo; wheel = i; }
+        }
+        if (wheel < 0) return "";
+        string name = new[] { "front left", "front right", "rear left", "rear right" }[wheel];
+        double a = c.WearAt(wheel, 0), m = c.WearAt(wheel, 1), b = c.WearAt(wheel, 2);
+        return m > a && m > b ? $"The {name} tyre is worn most in the middle. Less pressure spreads the wear"
+            : m < a && m < b && Math.Abs(a - b) < 0.5 * most ? $"The {name} tyre is worn most at both edges. More pressure spreads the wear"
+            : b > a ? $"The {name} tyre is worn most on its outer edge. More negative camber spreads the wear"
+            : $"The {name} tyre is worn most on its inner edge. Less negative camber spreads the wear";
+    }
 
     /// <summary>Garage ids of the fitted tyres ("" = not known: the general entry); rear "" = same as front.</summary>
     public void SetTyres(string front, string rear)
@@ -332,13 +361,14 @@ public partial class SimVehicleAdapter : Node
         if (_vehicle == null || !_conditions) return;
         var s = _vehicle.Spec;
         _vehicle.Conditions = new Mx5.Sim.Tyres.TyreConditions(ConditionData, _tyreFront, _tyreRear == "" ? null : _tyreRear,
-            s.TyrePressureDeltaFrontPa, s.TyrePressureDeltaRearPa, _wetness, _airC, _tyreTemp != "off", _tyreTemp == "cold") { WearRate = _wearRate, DryLine = _dryLine };
+            s.TyrePressureDeltaFrontPa, s.TyrePressureDeltaRearPa, _wetness, _airC, _tyreTemp != "off", _tyreTemp == "cold") { WearRate = _wearRate, DryLine = _dryLine, Water = _water };
     }
 
     /// <summary>Which entry of tyre_conditions.json the front tyres use ("" = none).</summary>
     public string TyreName() => _vehicle?.Conditions?.Compound(0).Id ?? "";
 
-    /// <summary>For the HUD, per wheel (FL FR RL RR): [tread °C, pressure psi, -1 too cold .. +1 too hot, tread left 1 .. 0 or -1 without wear]. Empty without the model.</summary>
+    /// <summary>For the HUD, per wheel (FL FR RL RR): [tread °C, pressure psi, -1 too cold .. +1 too hot, tread left 1 .. 0 or -1 without wear,
+    /// and that of its left, middle and right part as seen from the driver]. Empty without the model.</summary>
     public Godot.Collections.Array TyreRows()
     {
         var rows = new Godot.Collections.Array();
@@ -347,9 +377,11 @@ public partial class SimVehicleAdapter : Node
         {
             var k = c.Compound(i); double t = c.SurfaceC[i];
             double off = t < k.LowC ? (t - k.LowC) / 30 : t > k.HighC ? (t - k.HighC) / 30 : 0;
-            rows.Add(new Godot.Collections.Array { t, c.PressurePa[i] / 6894.757293168, Math.Clamp(off, -1, 1), _wearRate > 0 ? Math.Max(0, 1 - c.Wear[i]) : -1 });
+            rows.Add(new Godot.Collections.Array { t, c.PressurePa[i] / 6894.757293168, Math.Clamp(off, -1, 1), _wearRate > 0 ? Math.Max(0, 1 - c.Worn(i)) : -1,
+                Left(i, i % 2 == 0 ? 2 : 0), Left(i, 1), Left(i, i % 2 == 0 ? 0 : 2) });
         }
         return rows;
+        double Left(int wheel, int part) => _wearRate > 0 ? Math.Clamp(1 - c.WearAt(wheel, part), 0, 1) : 1;
     }
     // <<< weather and tyre condition
 

@@ -58,6 +58,21 @@ public partial class RaceGrid : Node
         return Lines.TryGetValue(path, out var l) ? l : Lines[path] = LoadLine(path);
     }
 
+    private static readonly Dictionary<string, Puddles> Waters = [];
+    public static Puddles PuddlesFor(string csv)
+    {
+        string path = DataPaths.At(csv);
+        return Waters.TryGetValue(path, out var w) ? w : Waters[path] = new Puddles(LineFor(csv));
+    }
+
+    /// <summary>For the road's shader: per puddle its middle along the lap [m], half length, middle left of the centre line, half width; then the depths [mm].</summary>
+    public static float[] PuddleRows(string csv)
+    {
+        var all = PuddlesFor(csv).All;
+        return [.. all.SelectMany(p => new[] { (float)p.S, (float)p.HalfLengthM, (float)p.Off, (float)p.HalfWidthM }), .. all.SelectMany(p => new[] { (float)(p.DepthM * 1000), 0f, 0f, 0f })];
+    }
+    public static double LengthOf(string csv) => LineFor(csv).LengthM;
+
     /// <summary>Metres left of the centre line where the racing line runs, per lap sample: for the road's shader.</summary>
     public static float[] LineOffsets(string csv) => [.. LineFor(csv).Offset.Select(o => (float)o)];
 
@@ -250,6 +265,12 @@ public partial class RaceGrid : Node
         var e = _field!.Entries[_slot];
         e.On = e.Sets.Find(s => s.Id == id) ?? e.On; e.Stops++;
     }
+
+    /// <summary>Laps the player still has to drive.</summary>
+    public double PlayerToGo => Math.Max(_field!.LapCount - _field.Entries[_slot].Distance / _line!.LengthM, 0);
+    /// <summary>Litres in driver k's tank, and stops it made for fuel.</summary>
+    public double FuelOf(int k) => _field!.Entries[k].Car.Fuel?.LevelL ?? 0;
+    public int FuelStopsOf(int k) => _field!.Entries[k].FuelStops;
 
     public string TyresOf(int k) => _field!.Entries[k].On?.Id ?? "";
     /// <summary>Driver k stands in its pit box.</summary>

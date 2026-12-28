@@ -30,8 +30,9 @@ func busy() -> bool:
 	return _finder != null
 
 
+## The last figure goes up when the driving itself changes, so old laps are worked out again (2: puddles).
 func key() -> String:
-	return "%s|%s|%s" % [drive.tt.course_id, drive.tt.setup_id, FileAccess.get_file_as_string(DataPath.at("res://VERSION")).strip_edges()]
+	return "%s|%s|%s|2" % [drive.tt.course_id, drive.tt.setup_id, FileAccess.get_file_as_string(DataPath.at("res://VERSION")).strip_edges()]
 
 
 ## What the pause menu offers now.
@@ -63,6 +64,7 @@ func _search() -> void:
 	if ok and drive.weather != null:
 		var w := Conditions.row(drive.weather.id)
 		_sim.SetWeather(w.wetness, w.air_c, "off")
+		DriveWeather.puddles_to(_sim, drive.weather.id, drive._circuit.csv)
 	ok = ok and _sim.UseRoad(drive._circuit.csv)
 	if ok and Game.garage_ok:
 		ok = Game.garage.ApplyTo(_sim, Game.garage_selection) == ""

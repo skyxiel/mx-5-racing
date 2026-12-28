@@ -29,6 +29,18 @@ public sealed record TyreConditionData(
     double StandardPa, double DeadBand, double LossAt30Pct, double StiffExp, double RollExp, double LooseGain,
     double WetMu, double WetMuPerMs, double WetMuFloor, double WetGravelMu, double WornWorkJ, double WearHotGain, double WornLoss, double WornWetLoss, double WornMax, IReadOnlyDictionary<string, TyreCompound> Compounds)
 {
+    /// <summary>Uneven wear: share of the work moved to one shoulder per degree of camber and per unit of side force over load, and to the middle per 30 % too much pressure.</summary>
+    public double WearCamber { get; init; }
+    public double WearSide { get; init; }
+    public double WearPressure { get; init; }
+    /// <summary>Standing water (see the file).</summary>
+    public double FillsFrom { get; init; }
+    public double ClearM { get; init; }
+    public double ClearLossWorn { get; init; }
+    public double PlaneDepthM { get; init; }
+    public double PlaneSpeed { get; init; }
+    public double PlaneFloor { get; init; }
+    public double WaterDrag { get; init; }
     public TyreCompound For(string? tyreId) => tyreId != null && (Compounds.TryGetValue(tyreId, out var c) || Compounds.TryGetValue("tyres." + tyreId, out c)) ? c : Compounds["default"];
 
     public static TyreConditionData LoadDefault(string? start = null)
@@ -45,7 +57,13 @@ public sealed record TyreConditionData(
             V(t, "air_conductance"), V(t, "air_conductance_per_speed"), V(t, "slip_heat_share"), V(t, "slip_heat_share_loose"), V(t, "rolling_heat_share"),
             V(p, "standard"), V(p, "dead_band"), V(p, "grip_loss_at_30_percent_off"), V(p, "stiffness_exponent"), V(p, "rolling_exponent"), V(p, "loose_grip_gain_at_30_percent_low"),
             V(w, "asphalt_mu"), V(w, "asphalt_mu_per_speed"), V(w, "asphalt_mu_floor"), V(w, "gravel_mu"),
-            V("wear", "work_to_worn"), V("wear", "hot_gain_at_30"), V("wear", "grip_loss_when_worn"), V("wear", "wet_loss_when_worn"), V("wear", "most"), comp);
+            V("wear", "work_to_worn"), V("wear", "hot_gain_at_30"), V("wear", "grip_loss_when_worn"), V("wear", "wet_loss_when_worn"), V("wear", "most"), comp)
+        {
+            WearCamber = V("wear", "across_per_camber_degree"), WearSide = V("wear", "across_per_side_force"), WearPressure = V("wear", "across_at_30_percent_pressure"),
+            FillsFrom = V("puddles", "fill_from_wetness"), ClearM = V("puddles", "cleared_by_road_tyre_mm") / 1000, ClearLossWorn = V("puddles", "cleared_loss_when_worn"),
+            PlaneDepthM = V("puddles", "full_effect_above_cleared_mm") / 1000, PlaneSpeed = V("puddles", "speed_per_sqrt_kpa") / 3.6, PlaneFloor = V("puddles", "grip_floor"),
+            WaterDrag = V("puddles", "drag"),
+        };
     }
 }
 
@@ -56,11 +74,18 @@ public interface IDryLine
     double Share(double x, double y, ref int hint);
 }
 
+/// <summary>Puddles.</summary>
+public interface IStandingWater
+{
+    /// <summary>Water over the road when it is fully wet [m], at a point of the ISO ground plane; hint as in <see cref="IDryLine"/>.</summary>
+    double DepthM(double x, double y, ref int hint);
+}
+
 /// <summary>
 /// Tyre temperature, pressure and wet road (PHYSICS_MODEL §7.17). It only changes the ground factors each tyre is given
 /// (<see cref="TyreSurface"/>), so the tyre model itself is untouched, and a Vehicle without it is bit-identical to before.
 /// Two temperatures per tyre: the tread surface sets grip, the core sets pressure. One value across the tread.
-/// Wear: 0 new, 1 worn out, from the work done sliding on sealed ground.
+/// Wear: 0 new, 1 worn out, from the work done sliding on sealed ground, shared between the inner edge, middle and outer edge.
 /// </summary>
 public sealed class TyreConditions
 {
@@ -83,6 +108,17 @@ public sealed class TyreConditions
     public double WearRate { get; set; }
     /// <summary>0 new .. 1 worn out; driving on goes a little beyond.</summary>
     public double[] Wear { get; } = new double[4];
+    private readonly double[,] _across = new double[4, 3];
+    /// <summary>Wear of one part of the tread: 0 the edge towards the car's middle, 1 the middle, 2 the outer edge.</summary>
+    public double WearAt(int wheel, int part) => Wear[wheel] + _across[wheel, part];
+    /// <summary>Wear that counts for grip: the root mean square across the tread, so an unevenly worn tyre is worse than an even one.</summary>
+    public double Worn(int i)
+    {
+        double a = _across[i, 0], b = _across[i, 1], c = _across[i, 2], uneven = a * a + b * b + c * c;
+        return uneven == 0 ? Wear[i] : Math.Min(Math.Sqrt(Wear[i] * Wear[i] + uneven / 3), _d.WornMax);
+    }
+    /// <summary>Of the most worn tyre.</summary>
+    public double WorstWorn => Math.Max(Math.Max(Worn(0), Worn(1)), Math.Max(Worn(2), Worn(3)));
     public TyreCompound Compound(int wheel) => _c[wheel];
     private double StandardPa(int i) => _c[i].StandardPa > 0 ? _c[i].StandardPa : _d.StandardPa;
     /// <summary>Grip left by temperature alone, 0.6..1.</summary>
@@ -107,7 +143,13 @@ public sealed class TyreConditions
     public IDryLine? DryLine { get; set; }
     /// <summary>Wetness under each tyre.</summary>
     public double[] WheelWetness { get; } = new double[4];
-    private readonly int[] _hint = [-1, -1, -1, -1];
+    /// <summary>Null: no puddles.</summary>
+    public IStandingWater? Water { get; set; }
+    /// <summary>Water under each tyre now. [m]</summary>
+    public double[] WaterM { get; } = new double[4];
+    /// <summary>How full the puddles are, 0..1.</summary>
+    public double Fill => Math.Clamp((Wetness - _d.FillsFrom) / (1 - _d.FillsFrom), 0, 1);
+    private readonly int[] _hint = [-1, -1, -1, -1], _wetHint = [-1, -1, -1, -1];
     private readonly double[] _dry = [1, 1, 1, 1];
     private readonly double _deltaF, _deltaR;
 
@@ -121,13 +163,16 @@ public sealed class TyreConditions
 
     private void Under(Vehicle v)
     {
-        if (DryLine == null) return;
-        if (LineWetness == Wetness) { Array.Fill(WheelWetness, Wetness); return; }
+        double fill = Water == null ? 0 : Fill;
+        if (DryLine == null && fill == 0) { if (Water != null) { Array.Clear(WaterM); Array.Fill(WheelWetness, Wetness); } return; }
+        if (LineWetness == Wetness && fill == 0) { Array.Clear(WaterM); Array.Fill(WheelWetness, Wetness); return; }
         var r = v.State.OrientationEB.ToMatrix();
         for (int i = 0; i < 4; i++)
         {
             var p = v.State.PositionE + r * v.Spec.Corners[i].PositionB;
-            WheelWetness[i] = Wetness + DryLine.Share(p.X, p.Y, ref _hint[i]) * (LineWetness - Wetness);
+            WheelWetness[i] = DryLine == null || LineWetness == Wetness ? Wetness : Wetness + DryLine.Share(p.X, p.Y, ref _hint[i]) * (LineWetness - Wetness);
+            WaterM[i] = fill == 0 ? 0 : fill * Water!.DepthM(p.X, p.Y, ref _wetHint[i]);
+            if (WaterM[i] > 0) WheelWetness[i] = Math.Max(WheelWetness[i], Math.Min(WaterM[i] / 0.001, 1));
         }
     }
 
@@ -148,21 +193,51 @@ public sealed class TyreConditions
     public double GripOf(string id, double wear, double wetness) => (1 - _d.WornLoss * wear * wear) * Wet(_d.For(id), wear, wetness, 30);
 
     /// <summary>A new set, at its starting temperature.</summary>
-    public void FitNew() { Array.Clear(Wear); Reset(); }
+    public void FitNew() { Array.Clear(Wear); Array.Clear(_across); Reset(); }
 
     /// <summary>Grip left by wear alone.</summary>
-    public double WearGrip(int i) => Wear[i] == 0 ? 1 : 1 - _d.WornLoss * Wear[i] * Wear[i];
+    public double WearGrip(int i) { double w = Worn(i); return w == 0 ? 1 : 1 - _d.WornLoss * w * w; }
 
-    private void AddWear(int i, double work, double loose, double dt)
+    /// <summary>Speed at which a tyre floats on water it cannot clear, and how much of that water's effect it feels at this depth, 0..1.</summary>
+    private (double SpeedMs, double Share) Plane(TyreCompound c, double wear, double pressurePa, double depthM)
+    {
+        double clear = _d.ClearM * Math.Clamp((c.Wet - 0.62) / 0.38, 0, 1.5) * (1 - _d.ClearLossWorn * Math.Min(wear, 1));
+        return (_d.PlaneSpeed * Math.Sqrt(pressurePa / 1000), Math.Clamp((depthM - clear) / _d.PlaneDepthM, 0, 1));
+    }
+
+    /// <summary>Contact left to tyre i in this depth of water: 1 = all, falling with the square of speed.</summary>
+    public double Contact(int i, double depthM, double speedMs)
+    {
+        if (depthM <= 0) return 1;
+        var (v, share) = Plane(_c[i], Worn(i), PressurePa[i], depthM);
+        double r = speedMs / v;
+        return Math.Max(_d.PlaneFloor, 1 - share * Math.Min(r * r, 1));
+    }
+
+    /// <summary>For the worse axle in this depth: the speed at which it floats, and the share of contact it then loses.</summary>
+    public (double SpeedMs, double Loss) Floats(double depthM)
+    {
+        var f = Plane(_c[0], Worn(0) > Worn(1) ? Worn(0) : Worn(1), PressurePa[0], depthM);
+        var r = Plane(_c[2], Worn(2) > Worn(3) ? Worn(2) : Worn(3), PressurePa[2], depthM);
+        return f.Share / (f.SpeedMs * f.SpeedMs) > r.Share / (r.SpeedMs * r.SpeedMs) ? f : r;
+    }
+
+    /// <param name="tilt">+ = this much more of the work on the outer edge and less on the inner one; from camber and side force.</param>
+    private void AddWear(int i, double work, double loose, double tilt, double dt)
     {
         double hot = Thermal ? Math.Max(0, SurfaceC[i] - _c[i].HighC) / 30 : 0;
-        Wear[i] = Math.Min(_d.WornMax, Wear[i] + WearRate * work * (1 - loose) * (1 + _d.WearHotGain * hot) * dt / (_d.WornWorkJ * _c[i].Life));
+        double was = Wear[i];
+        Wear[i] = Math.Min(_d.WornMax, was + WearRate * work * (1 - loose) * (1 + _d.WearHotGain * hot) * dt / (_d.WornWorkJ * _c[i].Life));
+        double t = Math.Clamp(tilt, -0.6, 0.6), p = Math.Clamp((PressurePa[i] / StandardPa(i) - 1) / 0.3 * _d.WearPressure, -0.6, 0.6), add = Wear[i] - was;
+        _across[i, 0] += add * (-t - p / 2);
+        _across[i, 1] += add * p;
+        _across[i, 2] += add * (t - p / 2);
     }
 
     /// <summary>Back to the starting temperature. Wear stays: these are the same tyres.</summary>
     public void Reset()
     {
-        Array.Fill(_hint, -1);
+        Array.Fill(_hint, -1); Array.Fill(_wetHint, -1); Array.Clear(WaterM);
         for (int i = 0; i < 4; i++) { SurfaceC[i] = CoreC[i] = Thermal && StartCold ? AirC : _c[i].WarmC; Update(i); }
     }
 
@@ -182,7 +257,7 @@ public sealed class TyreConditions
     /// <summary>Wet-road factor of tyre i at a speed on a sealed road.</summary>
     public double WetFactor(int i, double speedMs)
     {
-        return Wet(_c[i], Wear[i], WheelWetness[i], speedMs);
+        return Wet(_c[i], Worn(i), WheelWetness[i], speedMs);
     }
 
     private double Wet(TyreCompound c, double wear, double wetness, double speedMs)
@@ -198,13 +273,20 @@ public sealed class TyreConditions
         double l = sf.Looseness;
         double rubber = _muF[i] * WearGrip(i), pressure = rubber + l * (_loose[i] - rubber);        // rubber temperature matters on sealed roads, footprint on loose ground
         double f = _dry[i] * pressure * (1 + (1 - l) * (WetFactor(i, speedMs) - 1));
-        double k = 1 + (1 - l) * (_kF[i] - 1);
+        double k = 1 + (1 - l) * (_kF[i] - 1), roll = rollingCoeff * (_rollF[i] - 1);
+        if (WaterM[i] > 0)                                      // less of the footprint touches the road: less grip and less stiffness alike
+        {
+            double c = 1 + (1 - l) * (Contact(i, WaterM[i], speedMs) - 1);
+            f *= c; k *= c;
+            roll += (1 - l) * _d.WaterDrag * WaterM[i] * speedMs * speedMs;
+            return sf with { MuScale = sf.MuScale * f, StiffnessScale = sf.StiffnessScale * k, PeakSlipScale = sf.PeakSlipScale * f / k, RollingResistanceExtra = sf.RollingResistanceExtra + roll };
+        }
         if (f == 1 && k == 1 && _rollF[i] == 1) return sf;
         // Peak slip follows grip / stiffness (brush theory), which also keeps the curve single-peaked (tyres.md §4.4).
         return sf with
         {
             MuScale = sf.MuScale * f, StiffnessScale = sf.StiffnessScale * k, PeakSlipScale = sf.PeakSlipScale * f / k,
-            RollingResistanceExtra = sf.RollingResistanceExtra + rollingCoeff * (_rollF[i] - 1),
+            RollingResistanceExtra = sf.RollingResistanceExtra + roll,
         };
     }
 
@@ -222,7 +304,12 @@ public sealed class TyreConditions
             double rolling = Math.Abs(s.WheelSpin[i]) * ty.RollingRadiusM;
             double vx = v.ContactVx[i], slipX = Math.Abs(s.WheelSpin[i] * ty.RollingRadiusM - vx), slipY = Math.Abs(v.ContactVy[i]);
             double work = d.Contact[i] ? Math.Abs(d.Fx[i]) * slipX + Math.Abs(d.Fy[i]) * slipY : 0;
-            if (WearRate > 0) AddWear(i, work, loose, dt);
+            if (WearRate > 0 && work > 0)
+            {
+                // A force to the left loads the right edge of the footprint. Camber + = top outwards: the outer edge.
+                double outer = (i % 2 == 0 ? -1 : 1) * d.Fy[i] / Math.Max(d.NormalLoad[i], 100);
+                AddWear(i, work, loose, _d.WearSide * outer + _d.WearCamber * v.Spec.StaticCamberRad[i] * 180 / Math.PI, dt);
+            }
             if (!Thermal) continue;
             double heat = work * (_d.SlipShare + loose * (_d.SlipShareLoose - _d.SlipShare));
             double roll = ty.RollingResistanceCoeff * d.NormalLoad[i] * rolling * _d.RollShare;

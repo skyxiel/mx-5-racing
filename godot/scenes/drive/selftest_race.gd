@@ -45,6 +45,10 @@ func _selftest_race() -> void:
 	held.brake = 0.0
 	r.hold_car(held)
 	_check(held.brake == 0.0, "race: the player is let go")
+	for x: Dictionary in others:
+		x.sim.FitTank("cup", 0.0, 10.0)
+	var thirsty := 2
+	r._rivals[thirsty].sim.SetFuel(5.0)    # not enough for two laps at ten times the use
 	r.grid.CallIn(1)                       # two stops, past the real pit wall and buildings
 	r.grid.CallIn(3)
 	var pitted := {}
@@ -57,9 +61,11 @@ func _selftest_race() -> void:
 			for x: Dictionary in r.grid.Table():
 				if x.pits:
 					pitted[int(x.index)] = true
+	_check(r.grid.FuelStopsOf(thirsty) == 1 and r.grid.FuelOf(thirsty) > 0.0, "race: a rival short of fuel came in for it (%.1f L left at the end)" % r.grid.FuelOf(thirsty))
+	_check(r.grid.FuelStopsOf(4) == 0 and r.grid.FuelOf(4) > 0.0 and r.grid.FuelOf(4) < 22.0, "race: one with enough did not (%.1f L left)" % r.grid.FuelOf(4))
 	var us := 1000.0 * (Time.get_ticks_msec() - t0) / maxi(n, 1)
 	r._refresh()
-	_check(pitted.keys().size() == 2 and pitted.has(1) and pitted.has(3), "race: two rivals go through the pits (%s; %d cars put back on the road in the race)" % [pitted.keys(), r.grid.Restarts])
+	_check(pitted.keys().size() == 3 and pitted.has(1) and pitted.has(3) and pitted.has(thirsty), "race: the called and the thirsty go through the pits (%s; %d cars put back on the road in the race)" % [pitted.keys(), r.grid.Restarts])
 	var home := r.rows.filter(func(x: Dictionary) -> bool: return float(x.finish) > 0.0).size()
 	_check(r.grid.Over and home == 6, "race: all six finish two laps (%d, %.0f s, %.0f us a tick)" % [home, r.grid.TimeS, us])
 	var last := 0.0

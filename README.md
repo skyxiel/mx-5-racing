@@ -16,6 +16,7 @@ A Mazda MX-5 driving simulator for Windows, built in Godot 4.8 with its own phys
 - Explore the **Vale Proving Ground**, an open map with 173 roads: banked bowl, hill routes, town, skid pad, dirt and gravel trails.
 - Run a time trial on a 5.3 km custom circuit, with sector splits, a live time gap, a ghost and saved laps.
 - Race up to 19 computer drivers on 13 British circuits, with pit lanes, fuel, showers, rain tyres, slipstream and track limits.
+- Puddles, fuel stops for everyone, and tyres that wear unevenly with your setup.
 - Race the fastest lap the computer can do in your own car, with a braking line on the road.
 - Run a 3.1 km rally stage on dirt trails, with a countdown and corner notes. A rally car is ready to use.
 - Choose dry, damp or rain, and set tyre pressures. Tyres warm up, cool down and lose grip outside their range.

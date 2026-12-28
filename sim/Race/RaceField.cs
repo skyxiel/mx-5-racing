@@ -28,6 +28,9 @@ public sealed class RaceEntry
     /// <summary>Seconds of gain a driver wants before stopping, on top of what the stop costs. Differs per driver.</summary>
     public double Patience;
     internal TyreSet? Next;
+    /// <summary>Litres ordered for the stop, stops with fuel, and where the car stood on the grid.</summary>
+    internal double AddL, StartM;
+    public int FuelStops;
     internal bool Decided;
     /// <summary>Trips off the road that gained time (or lost none), and the seconds added to the race time for them and for speeding in the pits.</summary>
     public int Cuts;
@@ -99,7 +102,7 @@ public sealed class RaceField
             if (!e.Human) Put(e.Car, Line, i, off);
             e.Driver.Placed();
             e.WasIndex = e.Driver.Index;
-            e.Distance = (e.Driver.Index - Line.Count) * Line.StepM;
+            e.StartM = e.Distance = (e.Driver.Index - Line.Count) * Line.StepM;
         }
         _seen = new Rival[Entries.Count];
     }
@@ -222,7 +225,18 @@ public sealed class RaceField
         }
     }
 
-    /// <summary>Once a lap, 300 m before the pit entry, each computer driver thinks about new tyres.</summary>
+    /// <summary>What the marshals put in a car that ran dry. [L] The same for the player (PitStop.SPLASH_L).</summary>
+    public const double SplashL = 4;
+
+    /// <summary>Litres a lap so far, and what is missing to the flag (with a fifth of a lap in hand). Zero without a tank or with fuel use off.</summary>
+    public (double PerLapL, double MissingL) FuelNeed(RaceEntry e)
+    {
+        if (e.Car.Fuel is not { Rate: > 0 } f) return (0, 0);
+        double perLap = f.BurnedL / Math.Max((e.Distance - e.StartM) / Line.LengthM, 0.1), toGo = LapCount - e.Distance / Line.LengthM;
+        return (perLap, Math.Max(perLap * (toGo + 0.2) - f.LevelL, 0));
+    }
+
+    /// <summary>Once a lap, 300 m before the pit entry, each computer driver thinks about fuel and new tyres.</summary>
     private void Stops(int k)
     {
         var e = Entries[k];
@@ -230,27 +244,46 @@ public sealed class RaceField
         if (d.Serviced)
         {
             d.Serviced = false;
+            if (e.AddL > 0 || e.Next != null) e.Stops++;
+            if (e.AddL > 0 && e.Car.Fuel is { } tank) { tank.Set(tank.LevelL + e.AddL); e.FuelStops++; }
             if (e.Next is { } t && e.Car.Conditions is { } c)
             {
                 c.Fit(t.Front, t.Rear, t.DryFront, t.DryRear);
-                e.On = t; e.Stops++; e.SetSinceLap = e.Laps;
+                e.On = t; e.SetSinceLap = e.Laps;
                 var (grip, off) = GripNow(e);
                 d.SetGrip(grip, off);
             }
+            e.Next = null; e.AddL = 0;
         }
         double before = -Pits!.At(d.Index) * Line.StepM;
         if (before is < 260 or > 320) { e.Decided = false; return; }
-        if (e.Decided || e.Finished || e.Sets.Count == 0 || d.Pit != RaceDriver.PitPhase.None) return;
+        if (e.Decided || e.Finished || d.Pit != RaceDriver.PitPhase.None) return;
         e.Decided = true;
+        // Fuel: in when it will not last to the same place a lap from now. Then as much as the race still needs.
+        var (perLap, missing) = FuelNeed(e);
+        double add = 0, fuelS = 0;
+        bool must = false, once = false;
+        if (missing > 0)
+        {
+            var f = e.Car.Fuel!;
+            add = Math.Min(missing, f.Data.TankL - f.LevelL);
+            fuelS = Math.Max(add / f.Data.RefuelLPerS, 2);
+            must = f.LevelL < perLap * (1 + 600 / Line.LengthM);
+            once = add >= missing;                               // one stop is enough, whenever it is
+        }
         bool startInLane = Pits.At(0) >= 0;                      // the lap ends on the way through the pits
         int left = LapCount - e.Laps - 1;
-        if (e.Car.Conditions is not { } now || left < 1) return;
-        double worst = Math.Max(Math.Max(now.Wear[0], now.Wear[1]), Math.Max(now.Wear[2], now.Wear[3]));
-        double perLap = worst / Math.Max(e.Laps + (startInLane ? 1 : 0.5) - e.SetSinceLap, 0.5);
-        var pick = PitStrategy.Decide(d, e.Sets, e.On ?? e.Sets[0], perLap, left, Pits.LossS(d.PlannedSpeed, TyreWorkS) + e.Patience);
-        if (pick == null) return;
-        e.Next = pick;
-        d.CallIn(k * Pits.Boxes / Entries.Count, TyreWorkS);
+        TyreSet? pick = null;
+        if (e.Sets.Count > 0 && e.Car.Conditions is { } now && left >= 1)
+        {
+            double wear = now.WorstWorn / Math.Max(e.Laps + (startInLane ? 1 : 0.5) - e.SetSinceLap, 0.5);
+            // A stop that has to come anyway costs the tyres only the time they take longer than the fuel.
+            double loss = must || once ? Math.Max(TyreWorkS - fuelS, 0) + 1 : Pits.LossS(d.PlannedSpeed, TyreWorkS);
+            pick = PitStrategy.Decide(d, e.Sets, e.On ?? e.Sets[0], wear, left, loss + e.Patience);
+        }
+        if (pick == null && !must) return;
+        e.Next = pick; e.AddL = add;
+        d.CallIn(k * Pits.Boxes / Entries.Count, Math.Max(fuelS, pick != null ? TyreWorkS : 0));
     }
 
     /// <summary>Grip on the racing line against new dry tyres on a dry road, and beside the line against on it.</summary>
@@ -258,7 +291,7 @@ public sealed class RaceField
     {
         if (e.Car.Conditions is not { } c) return (1, 1);
         var on = e.On ?? new TyreSet("", c.Compound(0).Id, c.Compound(2).Id);
-        double worst = Math.Max(Math.Max(c.Wear[0], c.Wear[1]), Math.Max(c.Wear[2], c.Wear[3]));
+        double worst = c.WorstWorn;
         double g = PitStrategy.Grip(c, on, worst, c.LineWetness);
         return (g, PitStrategy.Grip(c, on, worst, c.Wetness) / g);
     }
@@ -277,6 +310,7 @@ public sealed class RaceField
         }
         Put(e.Car, Line, i, Line.Offset[i]);
         e.Driver.Rescued();
+        if (e.Car.Fuel is { Empty: true } dry) dry.Set(SplashL);
         Restarts++;
     }
 

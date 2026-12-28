@@ -95,7 +95,8 @@ public partial class WheelEffects : Node3D
             }
             else
             {
-                Owe(i, Puff.Spray, Wet > 0.05f ? 30f * Wet * Mathf.Clamp((speed - 6) / 22f, 0, 1.4f) : 0, at[i], car, new Color(0.80f, 0.84f, 0.88f), thrown, dt);
+                float splash = v.Conditions is { } c ? (float)Math.Min(c.WaterM[i] / 0.004, 1.5) : 0;      // through a puddle
+                Owe(i, Puff.Spray, Wet > 0.05f ? (1 + 2.5f * splash) * 30f * Wet * Mathf.Clamp((speed - 6) / 22f, 0, 1.4f) : 0, at[i], car, new Color(0.80f, 0.84f, 0.88f), thrown + 0.5f * splash, dt);
                 float burn = (float)(Math.Clamp((use - 1.0) / 1.2, 0, 1) * Math.Clamp((slide - 1.0) / 4.0, 0, 1)) * Math.Min(load, 1f);
                 Owe(i, Puff.Smoke, burn > 0.25f ? 34f * burn * dry * dry : 0, at[i], car, new Color(0.86f, 0.87f, 0.89f), burn, dt);
                 if (marks) Marks.Put(i, at[i], up[i], 0.19f, new Color(0.035f, 0.035f, 0.04f), 0.62f * burn * dry, dt);

@@ -5,7 +5,7 @@ extends Node
 
 const STOP_S := 0.6           ## [s] standing still in a box before the pit menu opens
 const HELD := 0.3             ## [m/s] slower than this is standing still
-const SPLASH_L := 4.0         ## put in when the car ran dry and is reset
+const SPLASH_L := 4.0         ## (as RaceField.SplashL) put in when the car ran dry and is reset
 const SERVICE_MIN_S := 2.0    ## [s] a stop never takes less
 const TYRES_S := 12.0         ## [s] four wheels changed, at the same time as the fuel (a game rule)
 
@@ -186,7 +186,10 @@ func fuel_text() -> String:
 	if drive.sim == null or not drive.sim.HasFuel or rate() <= 0.0:
 		return ""
 	var t := "Fuel %.1f L" % drive.sim.FuelL
-	return t + ("  ·  %.1f laps" % (drive.sim.FuelL / per_lap) if per_lap > 0.05 else "")
+	if per_lap <= 0.05:
+		return t
+	t += "  ·  %.1f laps" % (drive.sim.FuelL / per_lap)
+	return t + (" of %.1f" % drive.race.grid.PlayerToGo if drive.race != null and drive.race.grid.Player >= 0 and not drive.race.grid.PlayerFinished else "")
 
 
 func _limit_text() -> String:

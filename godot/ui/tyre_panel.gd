@@ -1,6 +1,7 @@
 class_name TyrePanel
 extends PanelContainer
-## Four tyres: temperature of the tread, pressure, and a colour for how well the temperature suits them.
+## Four tyres: temperature of the tread, pressure, and a colour for how well the temperature suits them. Three bars per tyre
+## show the tread left on its left, middle and right part.
 
 const COLD := Color(0.35, 0.62, 1.0)
 
@@ -18,8 +19,8 @@ func _init() -> void:
 	for i in 4:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 7)
-		var bar := ColorRect.new()
-		bar.custom_minimum_size = Vector2(9, 40)
+		var bar := Tread.new()
+		bar.custom_minimum_size = Vector2(21, 40)
 		h.add_child(bar)
 		var l := Label.new()
 		l.add_theme_font_size_override("font_size", 17)
@@ -29,15 +30,41 @@ func _init() -> void:
 		_cells.append([bar, l])
 
 
-## rows: per wheel (FL FR RL RR) [tread °C, pressure psi, -1 too cold .. 0 right .. +1 too hot, tread left or -1].
+## rows: per wheel (FL FR RL RR) [tread °C, pressure psi, -1 too cold .. 0 right .. +1 too hot, tread left or -1,
+## then that of its left, middle and right part].
 func show_tyres(rows: Array) -> void:
 	for i in 4:
 		var r: Array = rows[i]
-		_cells[i][0].color = colour(float(r[2]))
+		_cells[i][0].show_tread(colour(float(r[2])), [r[4], r[5], r[6]])
 		_cells[i][1].text = "%.0f °C\n%.1f psi" % [r[0], r[1]]
 		if float(r[3]) >= 0.0:
 			_cells[i][1].text += "\n%d %% left" % roundi(100.0 * float(r[3]))
 			_cells[i][1].add_theme_color_override("font_color", Ui.BAD if float(r[3]) < 0.2 else Ui.TEXT)
+
+
+class Tread extends Control:
+	var _colour := Color.WHITE
+	var _left := [1.0, 1.0, 1.0]
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func show_tread(c: Color, left: Array) -> void:
+		var same := c.is_equal_approx(_colour)
+		for k in 3:
+			same = same and absf(float(left[k]) - float(_left[k])) < 0.01
+		if same:
+			return
+		_colour = c
+		_left = left
+		queue_redraw()
+
+	func _draw() -> void:
+		var w := (size.x - 6.0) / 3.0
+		for k in 3:
+			var h := size.y * float(_left[k])
+			draw_rect(Rect2(k * (w + 3.0), 0.0, w, size.y), Color(1, 1, 1, 0.12))
+			draw_rect(Rect2(k * (w + 3.0), size.y - h, w, h), _colour)
 
 
 static func colour(k: float) -> Color:

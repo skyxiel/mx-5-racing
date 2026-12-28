@@ -169,6 +169,7 @@ public sealed class RaceDriver
         double v = Math.Max(all[me].Speed, 0);
         if (Pit is PitPhase.Lane or PitPhase.Work or PitPhase.Leave) return DrivePit(all, count, me, v, dt);
         double cap = Math.Min(Race(all, count, me, v, dt), Cap);
+        cap = Math.Min(cap, Water(all[me].HalfWid, v, Lane, _want, out _));
         if (Pit == PitPhase.Called) cap = Math.Min(cap, Approach(v));
         CapNow = cap;
         // Sideways moves are gradual: a car changes lane at about a tenth of its speed.
@@ -180,6 +181,45 @@ public sealed class RaceDriver
         Pedals(ref u, v, cap, dt);
         StuckS = v < 1.5 && Cap > 3 ? StuckS + dt : 0;
         return u;
+    }
+
+    /// <summary>Puddles ahead that matter to these tyres. round = metres beside the racing line that miss the next one, if there is
+    /// room close by. Returns the speed that keeps enough of the tyres on the road through those a car this far off the line
+    /// (laneNow, on its way to laneSoon) meets.</summary>
+    private double Water(double halfWid, double v, double laneNow, double laneSoon, out double round)
+    {
+        round = 0;
+        if (Car.Conditions is not { Water: Puddles w, Fill: > 0 } c) return double.PositiveInfinity;
+        double best = double.PositiveInfinity, brake = 0.6 * Pace * _limits.MuLong * 9.81, sight = 25 + v * v / (2 * brake), nearest = double.MaxValue;
+        for (int k = 0; k < w.All.Count; k++)
+        {
+            var p = w.All[k];
+            double ahead = w.Ahead(k, Index);
+            if (ahead < -p.HalfLengthM - 2 || ahead - p.HalfLengthM > sight) continue;
+            int i = Line.Mod((int)Math.Round(p.S / Line.StepM));
+            double far = Math.Max(ahead - p.HalfLengthM, 0), lane = laneNow + Math.Clamp(laneSoon - laneNow, -0.07 * far, 0.07 * far);
+            double depth = p.DepthM * c.Fill, off = Line.Offset[i] + lane - p.Off, reach = 0.85 * p.HalfWidthM + halfWid;
+            if (Math.Abs(off) > reach) continue;
+            double deepest = Math.Max(Math.Abs(off) - halfWid, 0) / p.HalfWidthM;
+            depth *= 1 - deepest * deepest;
+            // The contact left, 1 - loss (v / floats)^2, has to cover what the bend needs, v^2 bend / grip.
+            var (floats, loss) = c.Floats(depth);
+            if (loss <= 0) continue;
+            double needs = 1.15 * Math.Abs(Line.Curvature[i]) / (Pace * _limits.MuLat * 9.81), plan = PlannedSpeed(i);
+            if (needs * plan * plan <= Math.Max(1 - loss * Math.Min(plan * plan / (floats * floats), 1), 0.08)) continue;
+            // Past it on the nearer side, or the other one where the road ends, begun in time for an easy move.
+            bool later = false;
+            foreach (int side in (ReadOnlySpan<int>)[off >= 0 ? 1 : -1, off >= 0 ? -1 : 1])
+            {
+                double move = (side * reach - off) * 1.05, there = Line.Offset[i] + lane + move;
+                if (Math.Abs(move) > 3.6 || Line.Clamp(i, there) != there) continue;
+                later = far >= 12 + 14 * Math.Abs(move);
+                if (!later && far < nearest) { nearest = far; round = move; }
+                break;
+            }
+            if (!later) best = Math.Min(best, Math.Sqrt(1 / (loss / (floats * floats) + needs) + 2 * brake * far));
+        }
+        return best;
     }
 
     /// <summary>On the way to the pit entry: over to the middle of the road, and slow enough for the ramp.</summary>
@@ -252,7 +292,7 @@ public sealed class RaceDriver
         double lo = -Math.Max(Line.HalfR[Index] - RaceLine.MarginM, 0), hi = Math.Max(Line.HalfL[Index] - RaceLine.MarginM, 0);   // free band here, centre-line metres
         double aim = line + (_hold > 0 ? _want : 0);
         _hold = Math.Max(_hold - dt, 0);
-        if (_hold <= 0) { _side = 0; aim = line; }
+        if (_hold <= 0) { _side = 0; Water(wide, v, 0, 0, out double round); aim = line + round; }
         int front = -1;
         _beside = false;
         double frontGap = double.MaxValue;

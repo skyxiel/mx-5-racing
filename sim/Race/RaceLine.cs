@@ -61,6 +61,14 @@ public sealed class RaceLine : Tyres.IDryLine
     /// <summary>1 within 1.3 m of the racing line, 0 from 2.8 m: the strip the cars dry. Widths ASSUMED.</summary>
     public double Share(double x, double y, ref int hint)
     {
+        int best = Nearest(x, y, ref hint);
+        double off = Math.Abs((x - X[best]) * Nx[best] + (y - Y[best]) * Ny[best] - Offset[best]), t = Math.Clamp((2.8 - off) / 1.5, 0, 1);
+        return t * t * (3 - 2 * t);
+    }
+
+    /// <summary>Lap sample nearest a point; hint = the one last time, -1 = unknown.</summary>
+    public int Nearest(double x, double y, ref int hint)
+    {
         double D(int i) => (x - X[i]) * (x - X[i]) + (y - Y[i]) * (y - Y[i]);
         int best = hint;
         if (best < 0)
@@ -73,9 +81,7 @@ public sealed class RaceLine : Tyres.IDryLine
             int a = Mod(best + 1), b = Mod(best - 1);
             if (D(a) < D(best)) best = a; else if (D(b) < D(best)) best = b; else break;
         }
-        hint = best;
-        double off = Math.Abs((x - X[best]) * Nx[best] + (y - Y[best]) * Ny[best] - Offset[best]), t = Math.Clamp((2.8 - off) / 1.5, 0, 1);
-        return t * t * (3 - 2 * t);
+        return hint = best;
     }
 
     public int Mod(int i) => ((i % Count) + Count) % Count;
