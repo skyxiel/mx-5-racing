@@ -10,8 +10,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="sim/**;tests/**;tools/**;build/**" />
-    <None Remove="sim/**;tests/**" />
+    <Compile Remove="sim/**;tests/**;tools/**;build/**;launcher/**" />
+    <None Remove="sim/**;tests/**;launcher/**" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="sim/Mx5.Sim.csproj" />

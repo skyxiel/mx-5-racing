@@ -1,0 +1,218 @@
+<Window x:Class="Mx5Launcher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="1080" Height="660" WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanMinimize"
+        Icon="Assets/launcher.ico" Background="{DynamicResource Back}" Foreground="{DynamicResource Text}"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" SnapsToDevicePixels="True">
+  <!-- Colours are those of the game's menus (godot/ui/ui_theme.gd). -->
+  <Window.Resources>
+    <SolidColorBrush x:Key="Back" Color="#121315" />
+    <SolidColorBrush x:Key="Button" Color="#2B2D32" />
+    <SolidColorBrush x:Key="Inset" Color="#0C0D0F" />
+    <SolidColorBrush x:Key="Line" Color="#3D4046" />
+    <SolidColorBrush x:Key="LineHi" Color="#8F949E" />
+    <SolidColorBrush x:Key="Text" Color="#F2F4F6" />
+    <SolidColorBrush x:Key="Dim" Color="#A8AFBA" />
+    <SolidColorBrush x:Key="Ink" Color="#130905" />
+    <SolidColorBrush x:Key="Accent" Color="#FF6021" />
+    <SolidColorBrush x:Key="AccentHi" Color="#FF7C47" />
+    <SolidColorBrush x:Key="Bad" Color="#FF7482" />
+
+    <Style x:Key="Focus">
+      <Setter Property="Control.Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Rectangle Margin="-3" RadiusX="5" RadiusY="5" Stroke="White" StrokeThickness="2" />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="BaseButton" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Background" Value="{StaticResource Button}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+      <Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="13,0" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="3" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="BorderBrush" Value="{StaticResource LineHi}" />
+        </Trigger>
+        <Trigger Property="IsEnabled" Value="False">
+          <Setter Property="Foreground" Value="{StaticResource Dim}" />
+          <Setter Property="Opacity" Value="0.6" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+      <Setter Property="Height" Value="64" />
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="18,0" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="{StaticResource Accent}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{StaticResource AccentHi}" />
+          <Setter Property="BorderBrush" Value="{StaticResource AccentHi}" />
+        </Trigger>
+        <Trigger Property="IsEnabled" Value="False">
+          <Setter Property="Background" Value="{StaticResource Button}" />
+          <Setter Property="BorderBrush" Value="{StaticResource Line}" />
+          <Setter Property="Foreground" Value="{StaticResource Dim}" />
+          <Setter Property="Opacity" Value="1" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="WindowButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+      <Setter Property="Width" Value="46" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="#99121315" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets" />
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{StaticResource Button}" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style TargetType="ProgressBar">
+      <Setter Property="Height" Value="6" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ProgressBar">
+            <Border x:Name="PART_Track" Background="{StaticResource Inset}" CornerRadius="3">
+              <Border x:Name="PART_Indicator" Background="{StaticResource Accent}" CornerRadius="3" HorizontalAlignment="Left" />
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="CheckBox">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+      <Setter Property="Foreground" Value="{StaticResource Text}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <StackPanel Orientation="Horizontal" Background="Transparent">
+              <Border x:Name="Box" Width="18" Height="18" CornerRadius="3" Background="{StaticResource Inset}"
+                      BorderBrush="{StaticResource LineHi}" BorderThickness="1">
+                <Path x:Name="Tick" Data="M3,8 L7,12 L13,4" Stroke="{StaticResource Ink}" StrokeThickness="2" Visibility="Hidden" />
+              </Border>
+              <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Box" Property="Background" Value="{StaticResource Accent}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Accent}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="8" />
+      <Setter Property="MinWidth" Value="8" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.Thumb>
+                <Thumb>
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Border Background="{StaticResource Line}" CornerRadius="4" />
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="32" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1" CornerRadius="0" />
+  </WindowChrome.WindowChrome>
+  <Window.TaskbarItemInfo>
+    <TaskbarItemInfo />
+  </Window.TaskbarItemInfo>
+
+  <Grid x:Name="Page" Background="{StaticResource Back}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="340" />
+      <ColumnDefinition />
+    </Grid.ColumnDefinitions>
+
+    <DockPanel Margin="32,40,32,28" LastChildFill="False">
+      <TextBlock DockPanel.Dock="Top" Text="MX-5 RACING" FontSize="34" FontWeight="SemiBold" />
+      <TextBlock x:Name="VersionText" DockPanel.Dock="Top" Foreground="{StaticResource Dim}" Margin="1,2,0,0" />
+
+      <Button x:Name="Primary" DockPanel.Dock="Top" Style="{StaticResource PrimaryButton}" IsDefault="True"
+              Margin="0,32,0,0" Click="OnPrimary">
+        <Grid>
+          <TextBlock x:Name="PrimaryText" VerticalAlignment="Center" />
+          <Border x:Name="PadHint" Width="28" Height="28" CornerRadius="14" HorizontalAlignment="Right"
+                  Background="{StaticResource Ink}" Visibility="Collapsed" ToolTip="Press A on the controller">
+            <TextBlock Text="A" FontSize="15" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </Grid>
+      </Button>
+      <ProgressBar x:Name="Bar" DockPanel.Dock="Top" Margin="0,16,0,0" Maximum="1" Visibility="Collapsed" />
+      <TextBlock x:Name="StatusText" DockPanel.Dock="Top" Margin="0,14,0,0" TextWrapping="Wrap" Foreground="{StaticResource Dim}"
+                 AutomationProperties.LiveSetting="Polite" />
+      <Button x:Name="Secondary" DockPanel.Dock="Top" Style="{StaticResource BaseButton}" Height="40" Margin="0,14,0,0"
+              Visibility="Collapsed" Click="OnSecondary" />
+
+      <Button DockPanel.Dock="Bottom" Style="{StaticResource BaseButton}" Height="38" Margin="0,8,0,0" Click="OnSaves">Open saves folder</Button>
+      <Button x:Name="Repair" DockPanel.Dock="Bottom" Style="{StaticResource BaseButton}" Height="38" Margin="0,18,0,0" Click="OnRepair">Repair game</Button>
+      <CheckBox x:Name="AutoUpdate" DockPanel.Dock="Bottom" Click="OnAutoUpdate">Update automatically</CheckBox>
+    </DockPanel>
+
+    <Grid Grid.Column="1">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="396" />
+        <RowDefinition />
+      </Grid.RowDefinitions>
+      <Image Source="Assets/hero.jpg" Stretch="UniformToFill" VerticalAlignment="Bottom" RenderOptions.BitmapScalingMode="HighQuality" />
+      <DockPanel Grid.Row="1" Margin="32,22,12,20">
+        <TextBlock x:Name="NotesTitle" DockPanel.Dock="Top" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,10" />
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <StackPanel x:Name="Notes" Margin="0,0,16,0" />
+        </ScrollViewer>
+      </DockPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+        <Button Style="{StaticResource WindowButton}" Content="&#xE921;" AutomationProperties.Name="Minimise" IsTabStop="False" Click="OnMinimise" />
+        <Button Style="{StaticResource WindowButton}" Content="&#xE8BB;" AutomationProperties.Name="Close" IsTabStop="False" Click="OnClose" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

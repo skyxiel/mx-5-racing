@@ -9,6 +9,7 @@ on:
       - export_presets.cfg
       - VERSION
       - tools/release/**
+      - launcher/app/**
       - .github/workflows/release.yml
       - project.godot
       - Mx5Racing.csproj
@@ -19,6 +20,7 @@ on:
       - export_presets.cfg
       - VERSION
       - tools/release/**
+      - launcher/app/**
       - .github/workflows/release.yml
       - project.godot
       - Mx5Racing.csproj
@@ -102,6 +104,11 @@ jobs:
         run: dotnet build Mx5Racing.csproj
       - name: Package
         run: python tools/release/package.py --platform windows --godot "$GODOT" --out dist
+      - name: Build the launcher
+        run: |
+          dotnet build launcher/app -c Release
+          cp launcher/app/bin/Release/net48/MX-5-Racing-Launcher.exe dist/
+          cd dist && sha256sum MX-5-Racing-Launcher.exe > MX-5-Racing-Launcher.exe.sha256
       - name: Self-test the unzipped build
         timeout-minutes: 20
         run: |
@@ -124,6 +131,8 @@ jobs:
           path: |
             dist/*.zip
             dist/*.zip.sha256
+            dist/MX-5-Racing-Launcher.exe
+            dist/MX-5-Racing-Launcher.exe.sha256
           if-no-files-found: error
           compression-level: 0
 
@@ -165,5 +174,5 @@ jobs:
               sys.exit(f"CHANGELOG.md has no notes for {version}")
           pathlib.Path("notes.md").write_text(m.group(1).strip() + "\n", encoding="utf-8")
           PY
-          gh release create "$tag" dist/*.zip dist/*.zip.sha256 --repo "$GITHUB_REPOSITORY" \
+          gh release create "$tag" dist/*.zip dist/*.exe dist/*.sha256 --repo "$GITHUB_REPOSITORY" \
             --draft --prerelease --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
