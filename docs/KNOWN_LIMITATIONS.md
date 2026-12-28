@@ -475,7 +475,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - The drag strip has no rubber, no burnout and no handicap start.
 - Godot reports a few leaked objects when it closes after an event self-test. Cause not found; no effect seen in play.
 
-### KL-110 Midnight Docks (ADR-100): OPEN
+### KL-110 Midnight Docks (ADR-110): OPEN
 - Not driven by a person yet: how dark it is, the width and the places of the clipping points were judged from pictures and a scripted driver.
 - Frame rate not measured on a real graphics card.
 - The lamps throw no shadows, so their light also falls behind containers.

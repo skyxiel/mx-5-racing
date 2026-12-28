@@ -28,11 +28,14 @@ const MOONLIGHT := 0.55
 const DEEP_AMBIENT := 0.30
 const DEEP_MOON := 0.22
 const DEEP_SKY := 0.42
+## There the lamps are many, so few are real at once: beyond this [m] a light painted on the ground takes over (DockDressing).
+const LAMP_NEAR := 85.0
+const LAMP_FADE := 30.0
 
 var drive: DriveScene
 var hour := 13.0
 var passing := 0.0                  ## [hours per second]
-var deep := false                   ## late and dark whatever the clock says: the lamps and headlights do the work (ADR-100)
+var deep := false                   ## late and dark whatever the clock says: the lamps and headlights do the work (ADR-110)
 var still_day := false              ## the untouched daytime picture
 var dark := 0.0                     ## 0 day .. 1 night: lamps, windows, stars
 var _due := 0.0
@@ -197,8 +200,8 @@ func _make_lamps() -> void:
 		s.light_energy = 26.0
 		s.light_specular = 0.2
 		s.distance_fade_enabled = true
-		s.distance_fade_begin = 160.0
-		s.distance_fade_length = 40.0
+		s.distance_fade_begin = 160.0 if not deep else (LAMP_NEAR if p.w > 20.0 else 50.0)
+		s.distance_fade_length = 40.0 if not deep else LAMP_FADE
 		s.visible = false
 		add_child(s)
 		_lamps.append(s)

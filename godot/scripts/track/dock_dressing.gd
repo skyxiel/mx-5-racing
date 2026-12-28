@@ -1,6 +1,6 @@
 class_name DockDressing
 extends CircuitDressing
-## The container dockyard of the night drift map (ADR-100): barriers with reflectors, stacks of containers, lamp masts, quay
+## The container dockyard of the night drift map (ADR-110): barriers with reflectors, stacks of containers, lamp masts, quay
 ## cranes, a moored ship, the lights of a town across the water, and striped boxes at the clipping points. Where things
 ## stand comes from tools/track/build_drift_docks.py; how they look is made up.
 ## Cheap on purpose: repeated things are MultiMeshes, what glows is a colour and not a light, nothing throws a shadow.
@@ -176,11 +176,36 @@ func _masts(list: Array, buildings: Node3D) -> void:
 		t.box(Vector3(0.5, 0.10, 1.1), Vector3(0, 0.04, 0), DARK)
 		if buildings != null:
 			buildings.LampPoints.append(Vector4(head.x, head.y - 0.15, head.z, LIGHT_REACH))
+			_pool(Vector3(head.x, p.y + 0.07, head.z))
 		masts += 1
 	t.finish(self, "Masts", 0.0, false)
 	var lamp := ShaderMaterial.new()
 	lamp.shader = load("res://godot/assets/track/building.gdshader")
 	_finish(glow, "MastLamps", lamp, 0.0, false)
+
+
+static var _disc: ArrayMesh
+
+
+## Lamplight painted on the ground, seen from where the real light has faded out.
+func _pool(p: Vector3) -> void:
+	if _disc == null:
+		var st := _start()
+		for k in 20:
+			for q: Array in [[0.0, 0.0], [k, 1.0], [k + 1, 1.0]]:
+				var a := TAU * float(q[0]) / 20.0
+				st.set_color(Color(1.0, 0.62, 0.30, 0.20 * (1.0 - float(q[1]))))
+				st.set_normal(Vector3.UP)
+				st.add_vertex(Vector3(cos(a), 0, sin(a)) * 15.0 * float(q[1]))
+		st.set_material(_glow_material(true))
+		_disc = st.commit()
+	var mi := MeshInstance3D.new()
+	mi.mesh = _disc
+	mi.position = p
+	mi.visibility_range_begin = DayCycle.LAMP_NEAR + DayCycle.LAMP_FADE * 0.5
+	mi.visibility_range_begin_margin = DayCycle.LAMP_FADE * 0.5
+	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	add_child(mi)
 
 
 # ------------------------------------------------------------------ the water side --
