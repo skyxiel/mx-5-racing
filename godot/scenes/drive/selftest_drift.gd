@@ -27,6 +27,11 @@ func _selftest_drift() -> void:
 	SaveStore.remove(SCORES)
 	d.start()
 	_check(not d.over and d.judge.Banked == 0.0, "drift: a new run starts from nothing")
+	d.left = 25.0
+	slide(28.0, 60.0, true)
+	_check(d.judge.LongestS > 8.0, "drift: a pad has enough opposite lock to hold a drift (%.1f s)" % d.judge.LongestS)
+	SaveStore.remove(SCORES)
+	d.start()
 	var scr := DriftSetup.new()
 	drive.add_child(scr)
 	_check(scr.find_children("*", "Button", true, false).size() >= 5, "drift: the menu builds")
@@ -36,7 +41,8 @@ func _selftest_drift() -> void:
 
 
 ## Gets up to speed, flicks the car left and holds `deg` until the run is over. Returns the furthest it got from the pad's middle.
-func slide(deg: float, seconds: float) -> float:
+## pad: the steering is held to what a pad's full stick can give.
+func slide(deg: float, seconds: float, pad := false) -> float:
 	var d := drive.drift
 	var c := VehicleControls.new()
 	var dt := 1.0 / 240.0
@@ -77,6 +83,9 @@ func slide(deg: float, seconds: float) -> float:
 			var front := atan2(side + yaw * 1.1, maxf(fw, 1.0))
 			c.steering = -clampf((front + clampf(0.06 + 0.55 * err + 0.22 * rate, -0.16, 0.16)) / lock, -1.0, 1.0)
 			c.throttle = clampf(0.75 + 0.8 * err + (0.4 if st.engine_rpm < 4200.0 else 0.0) - 0.12 * maxf(st.speed - 15.0, 0.0), 0.25, 1.0)
+		if pad:
+			var room: Vector2 = drive.sim.PadSteerRange()
+			c.steering = clampf(c.steering, -room.x, room.y)
 		was = beta
 		drive.sim.StepTick(c, shift)
 		drive.previous = drive.current

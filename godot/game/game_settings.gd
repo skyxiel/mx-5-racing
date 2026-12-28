@@ -54,7 +54,7 @@ const DEFAULTS := {
 	"gameplay": {"auto_pause": true, "ghost": true, "brake_line": true, "fuel_rate": 1.0, "wear_rate": 1.0, "pit_limiter": true},
 	"race": {"laps": 5, "rivals": 11, "level": "medium", "start": "back", "cars": "same"},
 	"ui": {"reduce_motion": false},
-	"controls": {"profile": "auto"},
+	"controls": {"profile": "auto", "pad_help": 1.0, "pad_smooth": 0.5, "vibration": 0.8},
 	"keys": {},
 	"teleport_last": "",
 }

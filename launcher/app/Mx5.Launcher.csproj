@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The players' launcher (ADR-072). .NET Framework 4.8 comes with Windows 10 and 11, so this is one small
+       program with nothing to install first. Framework libraries only: a package would add files beside it. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Mx5Launcher</RootNamespace>
+    <!-- GitHub replaces spaces in the names of release files, so the program is built without any. -->
+    <AssemblyName>MX-5-Racing-Launcher</AssemblyName>
+    <ApplicationIcon>Assets\launcher.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The launcher has the game's version; that is how it knows a release brings a newer launcher. -->
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\..\VERSION').Trim())</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>MX-5 Racing</Product>
+    <AssemblyTitle>MX-5 Racing Launcher</AssemblyTitle>
+    <Company>MX-5 Racing</Company>
+    <DebugType>none</DebugType>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="Microsoft.CSharp" />
+    <Resource Include="Assets\hero.jpg" />
+    <Resource Include="Assets\launcher.ico" />
+  </ItemGroup>
+</Project>

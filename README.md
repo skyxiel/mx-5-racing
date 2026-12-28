@@ -4,7 +4,7 @@ A Mazda MX-5 driving simulator for Windows, built in Godot 4.8 with its own phys
 
 ![The Mods screen, trying a rear wing on the road car](docs/screenshots/readme/mods.png)
 
-**Status:** alpha, updated weekly. Last release: 0.1.0-alpha. What has changed since: [CHANGELOG.md](CHANGELOG.md). Version 0.2.0-alpha is the first with a normal Windows download: look on the [Releases page](https://github.com/skyxiel/mx-5-racing/releases). Until it is there, [run it from the source](#run-it).
+**Status:** alpha, updated weekly. Newest version: 0.2.0-alpha, the first with a launcher and a normal Windows download, on the [Releases page](https://github.com/skyxiel/mx-5-racing/releases). What is new: [CHANGELOG.md](CHANGELOG.md).
 
 > Picking this project up, person or AI? Read this page, then [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md) for the live state and [docs/NEXT_TASKS.md](docs/NEXT_TASKS.md) for what comes next. This page is the overview; those two change more often.
 
@@ -68,10 +68,15 @@ The Cup car reaches 0–60 mph in 6.64 s, 64.1 m/s (143 mph) and 1.054 g in the 
 
 The full list is in [CHANGELOG.md](CHANGELOG.md).
 
-### Since week 1 (not released yet)
-- Mods screen with a live 3D car, paint, five wheel designs, lowering and body parts
-- 13 researched parts for the ND, with sources
-- All menus redesigned
+### Since week 1 (v0.2.0-alpha)
+- A launcher that installs the game and keeps it up to date
+- 13 British circuits with pit lanes, races against up to 19 computer drivers, race series, flags and penalties
+- Four rally stages, rally cars, and a drift mode
+- A second car, the Caterham Seven 420R, with 53 parts
+- Changing weather, tyre wear and temperature, fuel, day and night
+- Sound, and the whole game usable with an Xbox controller, with vibration
+- Mods screen with a live 3D car, paint, wheels, lowering and body parts, and 13 researched parts for the ND
+- Ponds, rocks, wildflowers and new trees in Vale
 
 ### Week 1 (v0.1.0-alpha)
 Built and passing the automated tests. Only partly tried on a real wheel so far.
@@ -95,15 +100,20 @@ Built and passing the automated tests. Only partly tried on a real wheel so far.
 
 ### Next
 1. Speed measured on an older graphics card
-2. Handbrake control, controller calibration and saved control presets
+2. Separate pages and a live view for control calibration
 3. Fuller graphics settings, with presets for older graphics cards
 4. New main menu, garage pages, and setup with number boxes
 5. HUD layouts, lap graphs and session results
-6. A new launcher that updates safely
 
-After that: sound, rain, day and night. The working list is in [NEXT_TASKS.md](docs/NEXT_TASKS.md).
+The working list is in [NEXT_TASKS.md](docs/NEXT_TASKS.md).
+
+## Play it
+
+Download `MX-5-Racing-Launcher.exe` from the newest version on the [Releases page](https://github.com/skyxiel/mx-5-racing/releases) and run it. It installs the game and updates it. Windows may warn about an unknown publisher, because the program is not signed. More: [installation.md](docs/installation.md).
 
 ## Run it
+
+This is for running the game from its source code.
 
 **You need:** Windows 11, [Godot 4.8 **.NET**](https://godotengine.org/download/windows/) and the [.NET 10 SDK](https://dotnet.microsoft.com/download).
 

@@ -14,6 +14,7 @@ var _car := ""                ## "cup" | "road" | "seven", "" = all cars
 var _course_opt: OptionButton
 var _summary: VBoxContainer
 var _tree: Tree
+var _top: Control              ## where up from the first lap goes
 var _sort_time := false
 var _valid_only := false
 var _delete_btn: Button
@@ -80,6 +81,8 @@ func build() -> void:
 	_tree.item_selected.connect(func() -> void:
 		_armed_delete = -1
 		_delete_btn.text = "Delete selected lap")
+	_tree.gui_input.connect(_leave_table)
+	_top = cars if courses.is_empty() else _course_opt
 	var row := Ui.hbox(col)
 	_delete_btn = Ui.button(row, "Delete selected lap", _delete, 240)
 	_first = back_button(row)
@@ -93,6 +96,24 @@ func focus_first() -> void:
 		_tree.grab_focus()
 	else:
 		super.focus_first()
+
+
+## The table keeps every arrow and D-pad press for itself; at its edges they go on to the controls around it.
+func _leave_table(event: InputEvent) -> void:
+	var root := _tree.get_root()
+	var now := _tree.get_selected()
+	var to: Control = null
+	if event.is_action_pressed(&"ui_up", true) and (now == null or now == root.get_first_child()):
+		to = _top
+	elif event.is_action_pressed(&"ui_down", true) and (root.get_child_count() == 0 or (now != null and now.get_next() == null)):
+		to = _delete_btn if not _delete_btn.disabled else _first
+	elif event.is_action_pressed(&"ui_right"):
+		to = _delete_btn if not _delete_btn.disabled else _first
+	elif event.is_action_pressed(&"ui_left"):
+		to = _top
+	if to != null:
+		to.grab_focus()
+		_tree.accept_event()
 
 
 func _setup_name(lap: Dictionary) -> String:

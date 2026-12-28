@@ -162,9 +162,11 @@ public partial class RaceGrid : Node
     }
 
     /// <summary>Where the player's car belongs on the grid: [ground point, Godot yaw].</summary>
-    public Godot.Collections.Array PlayerPlace()
+    public Godot.Collections.Array PlayerPlace() => PlaceOf(_field!.GridPlace(_player));
+
+    private Godot.Collections.Array PlaceOf((int Index, double Off) place)
     {
-        var (i, off) = _field!.GridPlace(_player);
+        var (i, off) = place;
         var (x, y) = _line!.At(i, off);
         return [SimVehicleAdapter.IsoToGodot(new Vec3(x, y, _line.Z[i])), (float)Math.Atan2(-_line.Nx[i], _line.Ny[i])];
     }
@@ -207,6 +209,7 @@ public partial class RaceGrid : Node
     }
 
     public Vector3 PositionOf(int k) => _cars[k].Pose().P;
+    public float ThrottleOf(int k) => (float)_cars[k].Vehicle.State.ThrottleEff;
     public float BrakeOf(int k) => (float)_field!.Entries[k].Braking;
 
     // ------------------------------------------------------------ what the screens show --
@@ -244,13 +247,30 @@ public partial class RaceGrid : Node
     public double PlayerPenalty => _field!.Entries[_slot].PenaltyS;
     public int PlayerCuts => _field!.Entries[_slot].Cuts;
     public static int FreeCuts() => RaceField.FreeCuts;
-    /// <summary>Too fast in the pit lane: seconds on the race time. Returns how many.</summary>
-    public double PitSpeeding()
+    /// <summary>Too fast in the pit lane: seconds on the race time.</summary>
+    public void PitSpeeding() => _field!.PitSpeeding(_slot);
+
+    // ------------------------------------------------------------ flags and stewards (ADR-071) --
+
+    /// <summary>What the player is shown, and what the marshal at lap sample i holds out: a <see cref="RaceFlag"/>.</summary>
+    public int PlayerFlag => (int)_field!.Entries[_slot].Flag;
+    public int FlagAt(int i, bool starter) => (int)_field!.FlagAt(i, starter);
+    public int RulingCount => _field!.Rulings.Count;
+    /// <summary>[why: "cut", "contact" or "pitspeed", name, is it the player, seconds (0 = warning), was the player hit, name of the car hit, cuts so far]</summary>
+    public Godot.Collections.Array RulingAt(int i)
     {
-        var e = _field!.Entries[_slot];
-        if (!e.Finished) e.PenaltyS += RaceField.PitSpeedingS;
-        return RaceField.PitSpeedingS;
+        var r = _field!.Rulings[i];
+        return [r.Why.ToString().ToLowerInvariant(), _field.Entries[r.Car].Name, r.Car == _slot, r.Seconds, r.Other == _slot, r.Other >= 0 ? _field.Entries[r.Other].Name : "", _field.Entries[r.Car].Cuts];
     }
+    public bool Stopped => _field!.State == RaceField.Phase.Red;
+    public bool RestartDue => _field!.RestartDue;
+    /// <summary>Self-test and screenshots: stop the race.</summary>
+    public bool ThrowRed() => _field!.ThrowRed();
+    /// <summary>Screenshots: car k stands still.</summary>
+    public void Hold(int k) => _field!.Entries[k].Car.State.VelocityE = Vec3.Zero;
+    /// <summary>Everyone to the grid for a new start; the player's car has to stand on <see cref="PlayerRestartPlace"/> already.</summary>
+    public void Restart() { _field!.Restart(); Keep(); Keep(); }
+    public Godot.Collections.Array PlayerRestartPlace() => PlaceOf(_field!.RestartPlace(_player));
     /// <summary>Drag the player saves behind another car, 0..1.</summary>
     public double PlayerTow => 1 - _field!.Entries[_slot].Car.AirShare;
     /// <summary>Is rival k within r metres of p?</summary>
