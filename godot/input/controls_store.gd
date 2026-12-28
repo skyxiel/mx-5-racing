@@ -20,14 +20,19 @@ const DEVICE_TYPES := ["joy_axis", "joy_button"]
 const TMX_NAME := "B67F"
 ## Godot always reports a D-pad (hat) as buttons 11-14, also on a device it has no mapping for.
 const DPAD_NAMES := {11: "D-pad up", 12: "D-pad down", 13: "D-pad left", 14: "D-pad right"}
+## The pad's game buttons before layout 2: Start was "test pad" and pause was on the D-pad.
+const PAD_LAYOUT := 2
+const OLD_PAD := {"camera_next": 3, "reset_car": 4, "test_pad": 6, "garage": 11, "pause": 12}
 const PADDLE_NAMES := {0: "Left paddle", 1: "Right paddle"}   ## TMX, measured 2026-12-18
 const PAD_NAMES := {0: "A / Cross", 1: "B / Circle", 2: "X / Square", 3: "Y / Triangle", 4: "View / Back", 5: "Guide",
 	6: "Menu / Start", 7: "Left stick click", 8: "Right stick click", 9: "Left shoulder", 10: "Right shoulder"}
+const PAD_STICKS := {0: "Left stick, left and right", 1: "Left stick, up and down", 2: "Right stick, left and right", 3: "Right stick, up and down", 4: "Left trigger", 5: "Right trigger"}
 ## Command -> title, from ControlsConfig.COMMAND_INFO.
 static var COMMAND_TITLES: Dictionary = _command_titles()
 
 var raw: Dictionary = {}
 var path := USER_PATH
+var upgraded := false          ## open() moved an old pad layout to the new one; not written until save()
 
 
 static func _command_titles() -> Dictionary:
@@ -57,6 +62,7 @@ func add_missing() -> void:
 	var defaults: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(DEFAULT_PATH)))
 	if not (defaults is Dictionary):
 		return
+	_upgrade_pad(defaults)
 	for p: String in profile_names():
 		var from: Variant = (defaults.get("profiles", {}) as Dictionary).get(p, {}).get("commands", {})
 		var prof := profile(p)
@@ -73,6 +79,32 @@ func add_missing() -> void:
 			var cmd := String(c[0])
 			if c[2] == ControlsConfig.Use.MENU and from.has(cmd) and not prof["commands"].has(cmd):
 				prof["commands"][cmd] = from[cmd]
+
+
+## Files from before pad layout 2 (ADR-073). Game buttons nobody changed move to the new layout as a whole; if the player
+## changed any, theirs stay and only new actions are added. A button already in use is never taken.
+func _upgrade_pad(defaults: Dictionary) -> void:
+	if int(raw.get("pad_layout", 1)) >= PAD_LAYOUT or not (raw.get("profiles", {}) as Dictionary).has("gamepad"):
+		return
+	raw["pad_layout"] = PAD_LAYOUT
+	upgraded = true
+	var fresh: Dictionary = defaults.profiles.gamepad.commands
+	var prof := profile("gamepad")
+	if not (prof.get("commands") is Dictionary):
+		prof["commands"] = {}
+	var mine: Dictionary = prof["commands"]
+	var game_cmds := fresh.keys().filter(func(c: String) -> bool: return ControlsConfig.command_use(StringName(c)) != ControlsConfig.Use.MENU)
+	var own := OLD_PAD.keys().any(func(c: String) -> bool:
+		var b := command_binding("gamepad", c)
+		return b.get("type") != "joy_button" or int(b.get("index", -1)) != int(OLD_PAD[c]))
+	own = own or game_cmds.any(func(c: String) -> bool: return not OLD_PAD.has(c) and mine.has(c))
+	own = own or not users_of("gamepad", fresh.pause[0], "pause").filter(func(u: Array) -> bool: return not OLD_PAD.has(u[0])).is_empty()
+	if not own:
+		for c: String in OLD_PAD:
+			mine.erase(c)
+	for c: String in game_cmds:
+		if not mine.has(c) and users_of("gamepad", fresh[c][0], c).is_empty():
+			mine[c] = (fresh[c] as Array).duplicate(true)
 
 
 func save() -> bool:
@@ -244,6 +276,8 @@ static func describe(b: Dictionary) -> String:
 	if b.is_empty():
 		return "(none)"
 	match String(b.get("type", "")):
+		"joy_axis" when String(b.get("device_name", "")) == "":
+			return "%s  (dead zone %.2f)" % [PadDevice.label_of(b) if float(b.get("min", -1)) == 0.0 else PAD_STICKS.get(int(b.get("index", 0)), "Axis %d" % int(b.get("index", 0))), float(b.get("deadzone", 0))]
 		"joy_axis":
 			return "Axis %d  (%.2f -> %.2f, dead zone %.2f)" % [int(b.get("index", 0)), float(b.get("min", -1)), float(b.get("max", 1)), float(b.get("deadzone", 0))]
 		"joy_button":
@@ -258,6 +292,10 @@ static func describe(b: Dictionary) -> String:
 ## Applies saved keyboard keys to the project input actions (replacing their key events),
 ## and the wheel/pad menu buttons to the ui_* actions. Game calls this once at start.
 static func apply_keybinds(file_path: String = KEYBINDS_PATH) -> void:
+	if SaveStore.exists(USER_PATH):
+		var store := ControlsStore.open()   # the drive scene reads the file itself, so a moved layout is written now
+		if store.upgraded:
+			store.save()
 	MenuInput.start()
 	var d := SaveStore.read(file_path)
 	for action: String in d:

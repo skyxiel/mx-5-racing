@@ -81,6 +81,7 @@ func _ready() -> void:
 	if garage_ok:
 		_load_garage_current()
 	Input.joy_connection_changed.connect(_on_controller_changed)
+	add_child(PadMenus.new())   # before the screens, so a screen that is reading a button gets it first
 	_ui = CanvasLayer.new()
 	_ui.layer = 20
 	add_child(_ui)

@@ -101,6 +101,9 @@ func _finish() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# A pad only works the buttons on this screen, or a player without a wheel could not leave it.
+	if (event is InputEventJoypadButton or event is InputEventJoypadMotion) and PadDevice.is_pad(event.device):
+		return
 	if is_visible_in_tree() and setup.handle(event, Time.get_ticks_msec()):
 		get_viewport().set_input_as_handled()
 

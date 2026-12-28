@@ -10,6 +10,10 @@ const KERB_WIDTH := 0.9       ## [m] PLACEHOLDER
 const KERB_CURVATURE := 1.0 / 45.0  ## [1/m] kerbs where radius < 45 m (cosmetic)
 
 var track: TrackGeometry
+## Where kerbs are drawn, one flag per track sample, and how far they reach from the road's edge [m, + = beyond it]: for the sound.
+var kerb_left := PackedByteArray()
+var kerb_right := PackedByteArray()
+var kerb_span := Vector2(0.0, KERB_WIDTH)
 var racing := false           ## a British circuit: rubbered-in line, kerbs at the apex and the exit
 
 
@@ -37,6 +41,8 @@ func build(t: TrackGeometry) -> void:
 	_add_strip("RightLine", right_line, ROAD_Y + 0.005, func(_i: int) -> Color: return Color(0.92, 0.92, 0.92))
 	# Kerbs only in corners, on both sides; red/white every 2 samples (~2 m).
 	var kerb_mask := _corner_mask()
+	kerb_left = _flags(kerb_mask)
+	kerb_right = kerb_left
 	var kerb_colour := func(i: int) -> Color:
 		if not kerb_mask[i]:
 			return Color(0, 0, 0, 0)
@@ -118,8 +124,20 @@ func _build_racing() -> void:
 			mask.append(on)
 		_add_strip(name_ + "Line", ln, ROAD_Y + 0.006, func(_i: int) -> Color: return Color(0.90, 0.90, 0.90))
 		_kerb(name_ + "Kerb", kb, mask)
+		if side > 0.0:
+			kerb_left = _flags(mask)
+		else:
+			kerb_right = _flags(mask)
+	kerb_span = Vector2(-1.1, 0.0)
 	for name_: String in ["LeftLine", "RightLine"]:
 		(get_node(name_) as MeshInstance3D).material_override = _road_material()
+
+
+static func _flags(mask: Array[bool]) -> PackedByteArray:
+	var out := PackedByteArray()
+	for on in mask:
+		out.append(1 if on else 0)
+	return out
 
 
 ## Red and white blocks, one sample (2 m) for each pair.

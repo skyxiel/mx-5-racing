@@ -38,6 +38,8 @@ func _ready() -> void:
 	for c in get_children():
 		if c is Camera3D:
 			cameras.append(c)
+			# Without this a car running beside the player sounds as if it drove away from a standing listener.
+			(c as Camera3D).doppler_tracking = Camera3D.DOPPLER_TRACKING_IDLE_STEP
 	settings = load_settings() if persist else default_settings()
 	apply_settings()
 	if cameras.is_empty():

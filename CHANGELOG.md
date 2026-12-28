@@ -2,10 +2,15 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
-## 0.2.0-alpha (not published yet): Mods and a normal Windows download
+## 0.2.1-alpha (not published yet)
+
+### Better
+- **Lighter on the graphics card:** about 460 MB less graphics memory, and a fifth to a third fewer triangles on Vale and at Brands Hatch, with the same picture
+
+## 0.2.0-alpha (2026-12-28): a launcher, races, British circuits and full controller support
 
 ### New
-- **Lighter on the graphics card:** about 460 MB less graphics memory, and a fifth to a third fewer triangles on Vale and at Brands Hatch, with the same picture
+- **A new launcher:** installs the game, keeps it and itself up to date, shows what is new and starts it, also with the A button of a controller
 - **A normal Windows download:** unzip it and run the program. Git, Godot and .NET are no longer needed to play
 - **Mods screen** in place of the old garage: parts, paint, setup, saved builds, and a comparison with the standard car
 - Live 3D car in the Mods screen. Highlighted parts show on the car before you fit them
@@ -24,7 +29,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Speed test** in the graphics settings
 - **Rally stage:** 3.1 km against the clock on the dirt trails, with a countdown, corner notes, splits, saved runs and a ghost
 - **Rally car**, normal and turbo: long suspension, 15-inch gravel wheels, sump guard, light pod, mud flaps, roof and a rally paint design. One button on the Rally stage screen puts it in use
-- **Sound:** engine, gearbox, turbo, tyres, stones, wind, rain and the stage countdown, with four volume sliders
+- **Sound:** engine, gearbox, turbo, tyres, kerbs, hits and scrapes, stones, wind, rain and the stage countdown, with four volume sliders. Tyres are heard on the side and axle that slides, and exhausts pop
 - **Weather:** dry, damp road or rain. Wet times are kept apart from dry ones
 - **Tyre temperature and pressure:** each tyre has its own working range, shown while driving. Pressures are set in the garage
 - **13 British circuits** with their real layouts, hills, woods, buildings, stands, bridges and gravel traps from open map data. Gravel slows the car
@@ -38,7 +43,12 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Rivals use fuel** and stop for it when they need to
 - **Tyres wear unevenly** with camber, cornering and pressure; three bars per tyre show it, and the pit menu says what to change
 - **The computer's fastest lap in your own car,** as a ghost, a time to beat and a coloured braking line on the road
+- **Xbox controller:** every menu works with it alone, with tabs on LB / RB, an on-screen keyboard and button help. Pause is now the Menu button
+- **Better driving with a controller:** full stick gives the steering the tyres can use at that speed, and the controller vibrates with the tyres, bumps and hits
+- **More nature in Vale:** ponds with reeds and willows, wildflowers, bluebells, ferns, tall rocks and boulders, fallen logs, oaks and blossom trees
 - **Slipstream, track limits and penalties** in races, and spray from the other cars
+- **Race flags:** green, yellow, double yellow, white, blue, slippery road, black and white, red and chequered, on the screen and in the marshals' hands. A red flag stops the race and starts it again from the grid
+- **Penalties for causing a collision:** a warning, then 5 seconds, or 10 for a hard one. A big corner cut costs time at once
 - **Tyre wear,** with new tyres in the pits and a setting for how fast
 - **Drift mode** on Vale's round pad and all 13 circuits: points for angle, speed and long drifts, best runs saved, and a second drift car
 - **Pit lanes on all 13 circuits:** stop in a box to refuel or change parts and setup, with a speed limiter
@@ -55,6 +65,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 
 ### Improved
 - All menus redesigned: charcoal and red-orange, larger text, clear focus for pad and wheel
+- An invalid lap is one small line at the top of the screen
 - Saves keep a backup and recover from a damaged file
 - Any wheel you have set up is recognised, not only the TMX
 - Unplugging a wheel, pad or pedals while driving pauses the game
@@ -72,7 +83,9 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - The body parts add no downforce and the big brake kit does not brake harder. The wing, bonnet and roll bar change only the car's weight
 - The drift build has not been shown to hold a drift
 - The handbrake strength and most tyre differences are estimates
-- Stopping on gravel with ABS takes far too long (KL-063)
+- Controller steering and vibration, and the new sounds, were tuned by measurement and have not been tried by hand or ear yet (KL-090)
+- Flags inform only: ignoring a yellow or blue flag is not punished, and computer drivers do not slow for yellow (KL-080)
+- Vale's ponds do not slow the car (KL-085)
 - The download is not signed, so Windows may warn that the publisher is unknown
 - Two physics tests fail: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022)
 

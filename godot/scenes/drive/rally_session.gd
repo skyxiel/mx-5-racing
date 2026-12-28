@@ -153,4 +153,4 @@ func _check_direction(speed: float) -> void:
 
 
 func _restart_key() -> String:
-	return OS.get_keycode_string(Game.settings.key("restart_lap"))
+	return PadDevice.prompt(&"restart_lap")
