@@ -41,6 +41,10 @@ func apply_args() -> void:
 			var costs := SpeedCosts.new(drive, a.ends_with("=quick"))
 			drive.add_child(costs)
 			costs.run.call_deferred()
+		elif a == "--budget" or a.begins_with("--budget="):
+			var budget := DrawBudget.new(drive, int(a.trim_prefix("--budget=")) if a.contains("=") else 8)
+			drive.add_child(budget)
+			budget.run.call_deferred()
 		elif a == "--race-perf" and drive.race != null:
 			_race_perf.call_deferred()
 		elif a.begins_with("--drift-shot=") and drive.drift != null:
