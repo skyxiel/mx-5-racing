@@ -42,11 +42,11 @@ func _selftest_rally(s2: Node, w: Node3D) -> void:
 	_check(dress.placed_boards >= 15 and in_way == 0, "rally: %d corner boards, nothing standing on the stage (%d)" % [dress.placed_boards, in_way])
 	_check(solid.Count >= dress.placed_boards + 4, "rally: arch legs and board posts stop the car (%d shapes)" % solid.Count)
 	dress.queue_free()
-	_rally_run(s2, w, t)
+	_rally_run(s2, w.Obstacles, t)
 	for id: String in ["rally_car", "rally_car_turbo"]:
 		var err := String(Game.garage.ApplyTo(s2, Game.garage.Preset(id)))
 		_check(err == "", "rally car: %s goes on the car %s" % [id, err])
-		_rally_run(s2, w, t, id)
+		_rally_run(s2, w.Obstacles, t, id)
 	for k in range(1, Courses.STAGES.size()):
 		_other_stage(s2, w, Courses.STAGES[k])
 	# The bowl and time-trial checks that follow in a full run are for the standard car.
@@ -65,7 +65,7 @@ func _other_stage(s2: Node, w: Node3D, course: Dictionary) -> void:
 	var id := "rally_tarmac" if tarmac else "rally_road"
 	var err := String(Game.garage.ApplyTo(s2, Game.garage.Preset(id)))
 	_check(err == "", "rally car: %s goes on the car %s" % [id, err])
-	_rally_run(s2, w, t, "%s, %s" % [id, course.title], course)
+	_rally_run(s2, w.Obstacles, t, "%s, %s" % [id, course.title], course)
 
 
 func _at(t: TrackGeometry, s: float, side := 0.0) -> Vector3:
@@ -111,8 +111,9 @@ func _rally_timer_rules(t: TrackGeometry) -> void:
 	_check(lt.state == StageTimer.State.FINISHED and not lt.last_lap_valid and lt.invalid_reason == "cut", "rally timer: a cut run finishes but does not count (%s)" % lt.invalid_reason)
 
 
-## A full run on the sim with the trees in place, with the same session code as the game: times, splits, reference run.
-func _rally_run(s2: Node, w: Node3D, t: TrackGeometry, car := "race car", course: Dictionary = Courses.RALLY) -> void:
+## A full run on the sim with what stands beside the road (field) in place, with the same session code as the game: times, splits, reference run.
+## grip: how hard the driver corners [m/s2].
+func _rally_run(s2: Node, field: RefCounted, t: TrackGeometry, car := "race car", course: Dictionary = Courses.RALLY, grip := 3.2) -> void:
 	const LOG := "user://rally_selftest.json"
 	SaveStore.remove(LOG)
 	var lt := StageTimer.new(t)
@@ -123,7 +124,7 @@ func _rally_run(s2: Node, w: Node3D, t: TrackGeometry, car := "race car", course
 	drive.track = t
 	drive.course = course
 	drive.laps._load_reference()
-	s2.Obstacles = w.Obstacles
+	s2.Obstacles = field
 	var st := VehicleState.new()
 	s2.ResetCar(_at(t, -2.0), atan2(-t.tangents[3].x, -t.tangents[3].z))
 	s2.FillState(st)
@@ -144,9 +145,9 @@ func _rally_run(s2: Node, w: Node3D, t: TrackGeometry, car := "race car", course
 	while lt.running() and ticks < 240 * 700 and s2.StateFinite():
 		var v := st.speed
 		var v_t := 17.0
-		for k in int((v * v / 5.0 + 16.0) / ds):
+		for k in int((v * v / (1.5625 * grip) + 16.0) / ds):
 			var j := mini(lt.index + k, t.size() - 1)
-			v_t = minf(v_t, sqrt(3.2 / maxf(kappa[j], 1e-4) + 5.0 * k * ds))
+			v_t = minf(v_t, sqrt(grip / maxf(kappa[j], 1e-4) + 1.5625 * grip * k * ds))
 		v_t = maxf(v_t, 3.5)
 		c.throttle = clampf((v_t - v) * 0.4, 0.0, 0.8 if st.gear < 2 else 0.55) * (1.0 - 0.4 * absf(c.steering))
 		c.brake = clampf((v - v_t) * 0.2, 0.0, 0.6)

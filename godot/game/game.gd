@@ -258,7 +258,7 @@ func start_drive(map: String, drive_mode: String) -> void:
 	_speed_test = {}
 	race_setup = {}
 	map_id = map
-	mode = drive_mode if map == "vale" else ((drive_mode if drive_mode in ["race", "drift"] else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
+	mode = drive_mode if map == "vale" else "rally" if UkStages.has(map) else ((drive_mode if drive_mode in ["race", "drift"] else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
 	ffb.Paused = true
 	if drive != null and drive.has_method("set_paused"):
 		drive.set_paused(true)
@@ -289,6 +289,8 @@ func _map_card(map: String) -> Dictionary:
 		if m.id == map:
 			return m
 	var uk := UkCircuits.card(map)
+	if uk.is_empty():
+		uk = UkStages.card(map)
 	return uk if not uk.is_empty() else MAPS[0]
 
 
@@ -561,7 +563,7 @@ func run_flow_selftest() -> void:
 		set_garage_selection(garage.Preset("drift_starter"))
 		start_drive("vale", "drift")
 		return
-	if DriveSelftest.part() in ["vale", "rally"]:   # one part only: no menu checks
+	if DriveSelftest.part() in ["vale", "rally"] or DriveSelftest.part().begins_with("stages"):   # one part only: no menu checks
 		start_drive("mini", "drive")
 		return
 	flow_check(Ui.theme() != null, "flow: UI theme builds")
@@ -858,6 +860,12 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 	push_screen(MapSelect.new("rally"))
 	await shot.call("03_map_select_rally")
 	pop_screen()
+	for list: String in ["rally", "hill"]:
+		var british := MapSelect.new("rally")
+		british.tab = list
+		push_screen(british)
+		await shot.call("03b_british_" + list)
+		pop_screen()
 	var ss: SettingsScreen = push_screen(SettingsScreen.new())
 	await get_tree().process_frame
 	for i in ss._tabs.get_tab_count():

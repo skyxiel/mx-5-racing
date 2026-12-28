@@ -12,6 +12,8 @@ namespace Mx5Racing;
 public partial class TerrainBuilder : Node3D
 {
     private const int ChunkCells = 64;
+    /// <summary>Whether the land itself throws shadows. Off for the stages, whose land is several times larger; it shows only with a low sun.</summary>
+    public bool Shadows { get; set; } = true;
 
     public string Attribution { get; private set; } = "";
     public int Nx { get; private set; }
@@ -69,7 +71,7 @@ public partial class TerrainBuilder : Node3D
                 CullMode = BaseMaterial3D.CullModeEnum.Disabled,
                 Roughness = 1.0f,
             };
-            // In squares, so that what is behind the camera or out of reach of the shadows is not drawn (ADR-080).
+            // In squares, so that what is behind the camera or out of reach of the shadows is not drawn.
             for (int y0c = 0; y0c + 1 < ny; y0c += ChunkCells)
                 for (int x0c = 0; x0c + 1 < nx; x0c += ChunkCells)
                 {
@@ -99,7 +101,7 @@ public partial class TerrainBuilder : Node3D
                     arrays[(int)Mesh.ArrayType.Index] = idx;
                     var mesh = new ArrayMesh();
                     mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-                    AddChild(new MeshInstance3D { Name = $"Ground_{x0c}_{y0c}", Mesh = mesh, MaterialOverride = mat });
+                    AddChild(new MeshInstance3D { Name = $"Ground_{x0c}_{y0c}", Mesh = mesh, MaterialOverride = mat, CastShadow = Shadows ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off });
                 }
             if (header.ContainsKey("far")) BuildFar((Godot.Collections.Dictionary)header["far"], dir);
             return true;

@@ -115,6 +115,12 @@ func _reach_all() -> void:
 		debug._show(t[0])
 		await _check_screen("debug: " + t[1], debug)
 	game.clear_screens()
+	for list: String in ["rally", "hill"]:           # the British stages and hill climbs
+		var maps := _new("map_select", ["rally"])
+		maps.tab = list
+		game.push_screen(maps)
+		await _check_screen("map_select rally: " + list, maps)
+		game.clear_screens()
 	var set_screen := _new("settings_screen")
 	game.push_screen(set_screen)
 	await process_frame

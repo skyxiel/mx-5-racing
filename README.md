@@ -13,6 +13,7 @@ A Mazda MX-5 driving simulator for Windows, built in Godot 4.8 with its own phys
 - Drive the MX-5 Cup race car, an ND2 road car or a **Caterham Seven 420R** with a wheel, controller or keyboard.
 - Feel the front tyres through the steering wheel (force feedback).
 - Drive **13 British circuits**, from Silverstone to Knockhill, with their real layout, hills, woods, buildings and gravel traps. Every lap is timed and saved.
+- Climb **5 British hills** and run **6 British rally stages** on real roads, from Shelsley Walsh to Kielder, on tarmac and gravel, one at a time against the clock.
 - Explore the **Vale Proving Ground**, an open map with 173 roads: banked bowl, hill routes, town, skid pad, dirt and gravel trails.
 - Run a time trial on a 5.3 km custom circuit, with sector splits, a live time gap, a ghost and saved laps.
 - Race up to 19 computer drivers on 13 British circuits, with pit lanes, fuel, showers, rain tyres, slipstream and track limits.
@@ -47,6 +48,7 @@ All taken from the current version of the game.
 | Lap graphs, HUD layouts | Planned |
 | Caterham Seven 420R | Working. Size, gears and power are published figures; grip and dampers are estimates. 53 parts to fit |
 | British circuits | Real layouts and surroundings from open map data; not surveys |
+| British hill climbs and rally stages | Real roads and hills from open map data; widths and start points are estimates |
 | Opponents | Later |
 
 **Last recorded test run** (28 December): 622 of 624 physics tests pass, and the game's own self-test has no failures. The two failures are known and written up: T-NUM-11 and T-NUM-9 at slow full lock (KL-020, KL-022).

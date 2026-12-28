@@ -453,3 +453,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 
 ### KL-096 Road MX-5: outside size taken from the Cup car (ADR-081): OPEN
 `nd2_road_club_6mt.json` has no length or width, so contact uses the Cup car's 3.915 x 1.735 m. ASSUMED. The road car's own figures need a source.
+
+### KL-098 British hill climbs and rally stages (ADR-084): OPEN
+- Not surveys. Road widths, camber (none), verges and the exact start points are ASSUMED. The height data smooths out small crests, dips and jumps, and forest roads have no ruts or loose-line grip of their own.
+- Prescott, Harewood, Doune, Loton Park, Gurston Down, Wiscombe and Barbon are missing: the map source used here (Overture Maps) leaves out roads marked as race tracks. The OpenStreetMap server itself has them.
+- Nobody can run wide: the edge is solid from start to finish, also where the real road has an open drop or a field.
+- No spectators, service park or marshals, no other cars and no computer's lap. Side roads end in coloured blocks.
+- Not driven by a person yet, and frame rate not measured on the owner's PC.

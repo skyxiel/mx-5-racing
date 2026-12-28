@@ -26,7 +26,7 @@ extends Node3D
 ## This script is the coordinator; the parts are in godot/scenes/drive/: DriveSpawn (start,
 ## reset, teleport), DriveGarage, LapSession (time trial, ghost, timing HUD), DriveDisplay
 ## (profile, hint, status, minimap), DriveDev (dev options), DriveSelftest*.
-## Dev options (skip the menus): --circuit=vale|mini|custom|uk_<name> --tt --camera=Driver
+## Dev options (skip the menus): --circuit=vale|mini|custom|uk_<name>|uks_<name> --tt --camera=Driver
 ## --spawn=garage|tt|bowl --spawn-s=1900 --perf --shot=FILE --shot-still=FILE --topcam=...
 
 ## Road data files; the sim reads the SAME csv the road mesh is built from.
@@ -94,7 +94,7 @@ var _attribution := ""
 var ffb: Node = null                  ## ForceFeedback (Game's) when use_sim_physics
 var ffb_panel: FfbPanel
 var paused := false
-var dressing: CircuitDressing = null   ## start line, signs, stands and pits of a British circuit
+var dressing: CircuitDressing = null   ## start line, signs, stands and pits of a British circuit, or the edges of a stage
 var dressing_obstacles: RefCounted = null   ## what stops the car on a British circuit
 var circuit_buildings: Node3D = null  ## CircuitBuildings of a British circuit
 var vale: Node3D = null               ## ValeWorld when circuit == "vale"
@@ -156,15 +156,19 @@ func _setup() -> void:
 		elif a == "--race":
 			_mode = "race"
 	var sketch := UkCircuits.has(circuit)
-	if (_selftest and _mode not in ["race", "drift"]) or not (CIRCUITS.has(circuit) or sketch):
+	if (_selftest and _mode not in ["race", "drift"]) or not (CIRCUITS.has(circuit) or sketch or UkStages.has(circuit)):
 		circuit = "mini"
 	if circuit != "vale":
 		_mode = (_mode if _mode in ["race", "drift"] and use_sim_physics else "time_trial") if sketch and (not _selftest or _mode in ["race", "drift"]) else "drive"   # laps of a British circuit are always timed
-	_circuit = CIRCUITS[circuit] if CIRCUITS.has(circuit) else UkCircuits.circuit(circuit)
+	if UkStages.has(circuit):
+		_mode = "rally"                   # a hill climb or a stage is always run against the clock
+	_circuit = CIRCUITS[circuit] if CIRCUITS.has(circuit) else (UkStages.circuit(circuit) if UkStages.has(circuit) else UkCircuits.circuit(circuit))
 	if circuit == "vale":
 		course = Courses.for_mode(_mode)
 	elif UkCircuits.has(circuit):
 		course = Courses.for_circuit(circuit)
+	elif UkStages.has(circuit):
+		course = Courses.for_stage(circuit)
 	hud.settings = Game.settings
 	_progress(0.02, "Track data")
 	track = TrackGeometry.load_files(course.csv if circuit == "vale" else _circuit.csv, course.json if circuit == "vale" else _circuit.json)
@@ -206,12 +210,12 @@ func _setup() -> void:
 	if _mode == "drift" and sim != null:
 		drift = DriftSession.new(self)
 		add_child(drift)
-	if vale != null and _mode == "rally":
+	if _mode == "rally":
 		rally = RallySession.new(self)
 		add_child(rally)
-	if vale != null or _circuit.has("sketch"):
+	if vale != null or _circuit.has("sketch") or _circuit.has("stage"):
 		tt = TimeTrial.new(timer, Conditions.course_key(course.id, weather.id if weather != null else "dry"))
-		tt.always = vale == null
+		tt.always = _circuit.has("sketch")
 		laps.computer = ComputerLap.new(self)
 		add_child(laps.computer)
 		laps._load_reference()

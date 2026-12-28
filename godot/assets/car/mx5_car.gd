@@ -32,9 +32,9 @@ const RIM_WIDTH := 7.5 * 0.0254              ## 0.191 m
 const DISC_RADIUS := 11.0 * 0.0254 * 0.5     ## 0.140 m (rear ASSUMED, front UNKNOWN)
 const BIG_DISC_RADIUS := 12.19 * 0.0254 * 0.5   ## 0.155 m, published for the big kit (RR-217)
 const MIRRORS := Vector2(1.022, 0.17)         ## half the width over the mirrors, and how far ahead of the middle they are
-const BODY_HALF_WIDTH := 0.868                ## widest part of the skin, without mirrors
+const BODY_HALF_WIDTH := 0.867                ## widest part of the skin, without mirrors
 ## Lowest points of the body from nose to tail, right side; measured on the finished mesh.
-const UNDERSIDE: Array[Vector3] = [Vector3(0.31, 0.207, -1.97), Vector3(0.683, 0.109, -1.71), Vector3(0.682, 0.106, -0.714), Vector3(0.679, 0.101, 0.71), Vector3(0.648, 0.128, 1.706), Vector3(0.357, 0.237, 1.872)]
+const UNDERSIDE: Array[Vector3] = [Vector3(0.540, 0.215, -1.965), Vector3(0.664, 0.145, -1.86), Vector3(0.750, 0.126, -0.714), Vector3(0.757, 0.124, 0.71), Vector3(0.694, 0.170, 1.70), Vector3(0.558, 0.280, 1.88)]
 const FLOOR_Y := CarShell.FLOOR_Y            ## ASSUMED
 const SEAT_X := -0.36                        ## ASSUMED: left-hand drive, seat centreline
 

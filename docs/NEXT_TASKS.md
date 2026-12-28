@@ -13,6 +13,8 @@ Each stage ends with a report and waits for the owner's approval.
 
 **Extra, asked for by the owner:** rally stage on the dirt trails, done (ADR-051). Waiting for the owner to drive it. About 1.1 km of western trails are still free for a second stage.
 
+**Extra, asked for by the owner (2026-12-28):** British hill climbs and rally stages, first 11 done (ADR-084). Waiting for the owner to drive them. Next: Prescott, Harewood, Doune, Loton Park, Gurston Down and Wiscombe, once the OpenStreetMap server can be reached (KL-098); spectators and a service area.
+
 **Now, in the owner's order (2026-12-27):**
 1. British circuits: done to Vale's level (ADR-055, ADR-057). Later, per circuit: laser heights, real widths, open pit lanes, raised kerbs. Saved lap times: done (ADR-059).
 2. **Caterham Seven:** done (ADR-056, KL-072), with parts to the MX-5's level (ADR-058, KL-073). Waiting for the owner to drive it.
