@@ -2,6 +2,11 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Unreleased
+
+### New
+- **Road surface:** older and newer tarmac, repairs, sealed cracks, dusty edges and stones that catch the light; slabs on concrete
+
 ## 0.2.0-alpha (2026-12-28): a launcher, races, British circuits and full controller support
 
 ### New
@@ -25,7 +30,6 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Rally stage:** 3.1 km against the clock on the dirt trails, with a countdown, corner notes, splits, saved runs and a ghost
 - **Rally car**, normal and turbo: long suspension, 15-inch gravel wheels, sump guard, light pod, mud flaps, roof and a rally paint design. One button on the Rally stage screen puts it in use
 - **Sound:** engine, gearbox, turbo, tyres, kerbs, hits and scrapes, stones, wind, rain and the stage countdown, with four volume sliders. Tyres are heard on the side and axle that slides, and exhausts pop
-- **Road surface:** older and newer tarmac, repairs, sealed cracks, dusty edges and stones that catch the light; slabs on concrete
 - **Weather:** dry, damp road or rain. Wet times are kept apart from dry ones
 - **Tyre temperature and pressure:** each tyre has its own working range, shown while driving. Pressures are set in the garage
 - **13 British circuits** with their real layouts, hills, woods, buildings, stands, bridges and gravel traps from open map data. Gravel slows the car
