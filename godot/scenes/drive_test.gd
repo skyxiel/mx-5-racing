@@ -361,13 +361,21 @@ func apply_sound() -> void:
 	sound.SetVolumes(float(s.get_value("sound", "engine")), float(s.get_value("sound", "tyres")), float(s.get_value("sound", "wind")))
 	var l: Dictionary = Game.car_look()
 	var parts: Dictionary = l.get("parts", {})
-	var exhaust := String(parts.get("intake_exhaust", ""))
 	sound.Turbo = String(parts.get("engine", "")).contains("turbo")
 	sound.StraightCut = String(parts.get("gearbox", "")).contains("sadev") or String(parts.get("gearbox", "")).contains("sequential")
 	sound.Rain = weather.rain if weather != null else 0.0
 	sound.Wet = weather.wetness if weather != null else 0.0
 	sound.OpenCar = Mx5Car.car_key(l) == "seven"
-	sound.OpenExhaust = Mx5Car.car_key(l) == "cup" or exhaust.contains("roadstersport") or exhaust.contains("catback")
+	sound.OpenExhaust = open_exhaust(l)
+	sound.KerbLeft = track_builder.kerb_left
+	sound.KerbRight = track_builder.kerb_right
+	sound.KerbSpan = track_builder.kerb_span
+
+
+## Racing silencer or a sports exhaust: louder, sharper, and it pops when the throttle closes.
+static func open_exhaust(look: Dictionary) -> bool:
+	var exhaust := String((look.get("parts", {}) as Dictionary).get("intake_exhaust", ""))
+	return Mx5Car.car_key(look) == "cup" or exhaust.contains("roadstersport") or exhaust.contains("catback") or exhaust.contains("track_exhaust")
 
 
 func _process(delta: float) -> void:

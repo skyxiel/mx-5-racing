@@ -376,7 +376,7 @@ Spring rates come from a search excerpt and damping is ASSUMED. The simulator ha
 It was drawn as tarmac, but the physics had grass there. The pad now counts as tarmac (`PadArea`). Braking or skid-pad figures taken on it before that date are wrong.
 
 ### KL-069 Sound: nobody has judged it against the real car
-Tone and balance were set by measurement and judgement, without listening. No sound for collisions with walls, no menu sounds, no echo from buildings. Other cars (the ghost) are silent.
+Tone and balance were set by measurement and judgement, without listening. No menu sounds, no echo from buildings. The ghost is silent, and rivals have an engine sound only (no tyres). Every hit sounds alike, whatever was struck.
 
 ### KL-070 Tyre condition and weather are approximations
 Heat capacities, working ranges, wet factors per tyre and pressure effects are ASSUMED; only the wet asphalt ratio has a source (RR-140). One temperature across the tread, no wear, no blistering. Off the British circuits there is one wetness for the whole map, without puddles (KL-079). Spray is only drawn. Rain does not touch the windscreen.
@@ -388,13 +388,13 @@ Road width is one assumed value per circuit; no banking or camber; heights are s
 Size, tyres, gears, power, steering and brakes are published. Tyre grip, dampers, suspension geometry, centre of gravity height, inertia and brake balance are ASSUMED or ESTIMATED; no measured data was found. The de Dion rear axle uses the same independent-corner model as the MX-5, so the wheels' shared camber and mass are not represented. Drag is derived from the claimed top speed. Lift at speed is not modelled (no figure found).
 
 ### KL-073 Caterham parts: what is guessed: OPEN
-Only peak engine figures, ratios, sizes and prices are published (ADR-058). Tyre grip steps, the effect of width, damper steps, brake forces, differential locking, flywheel weight and wheel inertia are assumed. The 620's added weight is the whole car's. The 13-inch ZZS and R888R keep the 15-inch pressure settings. Track exhausts do not change the sound. Lowered floors move the driver's weight, not the camera. The rear wing, aero arms, carbon panels, cages and seats are looks only.
+Only peak engine figures, ratios, sizes and prices are published (ADR-058). Tyre grip steps, the effect of width, damper steps, brake forces, differential locking, flywheel weight and wheel inertia are assumed. The 620's added weight is the whole car's. The 13-inch ZZS and R888R keep the 15-inch pressure settings. Track exhausts only make the sound louder and add pops. Lowered floors move the driver's weight, not the camera. The rear wing, aero arms, carbon panels, cages and seats are looks only.
 
 ### KL-074 Fuel and pit lanes: what is guessed: OPEN
 Burn rate, refuelling speed and the Cup car's tank size are assumed (ADR-061); no measured consumption was found. Fuel sits at the centre of gravity, so a full tank changes the weight but not the balance. There is no fuel surge. Pit lane widths, box places and the speed limit are not the real ones. There are no pit crew, tyre change or speeding penalties. A strip of grass can show between the pit lane and the garages.
 
 ### KL-075 Racing: what is simple or missing: OPEN
-Rivals (ADR-062) burn no fuel and have tyres that are always at their best temperature. No flags or damage. Slipstream and track limits are built (ADR-068): the front car gains nothing from a car behind, and there is no loss of grip in dirty air. The cars still touch: about one to four touches per car in a two-lap race with twelve cars, most of them light, the hardest seen 13 m/s (Castle Combe). At Cadwell Park the "expert" level runs up to 4.5 m wide at two blind downhill corners. Their engine sound is one simple loop. How good the levels feel to a person is not known.
+Rivals (ADR-062) burn no fuel and have tyres that are always at their best temperature. No flags or damage. Slipstream and track limits are built (ADR-068): the front car gains nothing from a car behind, and there is no loss of grip in dirty air. The cars still touch: about one to four touches per car in a two-lap race with twelve cars, most of them light, the hardest seen 13 m/s (Castle Combe). At Cadwell Park the "expert" level runs up to 4.5 m wide at two blind downhill corners. Their engine sound is two loops, pulling and coasting. How good the levels feel to a person is not known.
 
 ### KL-076 Drift mode, changing weather and tyre wear are partly game rules (ADR-064, ADR-065)
 - The drift score is this game's own; no judged competition works like it, and nobody has compared the car's drift with a real one.

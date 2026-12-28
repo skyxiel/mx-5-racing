@@ -19,7 +19,7 @@ Each stage ends with a report and waits for the owner's approval.
 3. **Vale polish:** done. Waiting for the owner to look at it.
 
 ## Week 2
-1. **Sound:** done 2026-12-27 (ADR-053), except kerbs, wall hits and menus.
+1. **Sound:** done 2026-12-27, second pass with kerbs and hits 2026-12-28 (ADR-053), except menus.
 2. **Wheels:** dial in all the wheel types already in the garage.
 3. **Car modding:** start from what the garage already has (`GARAGE.md`, `MODIFICATION_ARCHITECTURE.md`). Research is written (`research/modifications/`); the first ND parts are in the garage (ADR-040); the Mods screen is built (ADR-041). Still open: uncertainty bands, checking the drift build, ABS on gravel (KL-063), older semi-slicks on gravel (KL-064). Suggested order: `PHYSICS_INTEGRATION.md` section 6.
 4. **Rain, first step:** done 2026-12-27 (ADR-053).

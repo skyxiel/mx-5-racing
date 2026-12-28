@@ -128,6 +128,7 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	car.configure_from_sim(sim)
 	_lighten(car)
 	var sound := RivalSound.new()
+	sound.open_exhaust = drive.open_exhaust(look)
 	car.add_child(sound)
 	grid.Add(sim, who, Game.car_title(sel), String(_setup.level), talent + rng.randf_range(-0.02, 0.02), Game.garage.TyreSets(sel) if drive.weather != null else ([] as Array[Dictionary]))
 	_rivals.append({"sim": sim, "car": car, "state": VehicleState.new(), "sound": sound})
@@ -270,7 +271,7 @@ func draw(alpha: float, delta: float) -> void:
 		var car: Mx5Car = r.car
 		car.apply_state(r.state)
 		car.set_brake(grid.BrakeOf(k))
-		(r.sound as RivalSound).update(r.state, here.distance_to((r.state as VehicleState).position))
+		(r.sound as RivalSound).update(r.state, here.distance_to((r.state as VehicleState).position), grid.ThrottleOf(k))
 	if _marshals != null:
 		_marshals.wave(delta)
 	_clock -= delta
