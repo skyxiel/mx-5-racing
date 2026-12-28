@@ -430,3 +430,6 @@ Its line on the road does not change, only its speeds, so a person can be faster
 
 ### KL-085 Vale's ponds do not act on the car (ADR-075): OPEN
 A car that leaves the road into a pond drives on the bottom as if on grass: no drag, no splash, no loss of grip. The ponds are under 0.8 m deep. Where they stand follows the hollows in the height data, not a survey.
+
+### KL-096 Road MX-5: outside size taken from the Cup car (ADR-081): OPEN
+`nd2_road_club_6mt.json` has no length or width, so contact uses the Cup car's 3.915 x 1.735 m. ASSUMED. The road car's own figures need a source.
