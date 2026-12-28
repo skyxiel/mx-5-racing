@@ -1,6 +1,6 @@
 class_name Courses
 extends RefCounted
-## The timed courses: one row per game mode on the Vale map, and every British circuit. The id is the key of the saved
+## The timed courses: one row per game mode on the Vale map, every British circuit, hill climb and stage. The id is the key of the saved
 ## times (user://time_trials.json) and of the reference run, so it never changes.
 
 const TIME_TRIAL := {"id": "vale_custom_circuit_v1", "title": "Vale Proving Ground: custom circuit v1", "word": "lap",
@@ -30,21 +30,32 @@ static func for_circuit(circuit: String) -> Dictionary:
 	return {"id": circuit + "_v1", "title": String(UkCircuits.card(circuit).get("title", circuit)), "word": "lap"}
 
 
+## A British hill climb or rally stage: one run from A to B.
+static func for_stage(stage_id: String) -> Dictionary:
+	var c := UkStages.circuit(stage_id)
+	return {"id": stage_id + "_v1", "title": String(UkStages.card(stage_id).get("title", stage_id)), "word": "run", "csv": c.csv, "json": c.json}
+
+
 static func title(id: String) -> String:
 	var part := id.split("@")   # "<course>@<weather>": see Conditions.course_key
 	for c: Dictionary in [TIME_TRIAL] + STAGES:
 		if c.id == part[0]:
 			return c.title if part.size() < 2 else "%s, %s" % [c.title, String(Conditions.row(part[1]).title).to_lower()]
-	for c in UkCircuits.ids():
+	for c in UkCircuits.ids() + UkStages.ids():
 		if part[0] == c + "_v1":
-			var name := String(UkCircuits.card(c).title)
+			var name := String((UkStages.card(c) if UkStages.has(c) else UkCircuits.card(c)).title)
 			return name if part.size() < 2 else "%s, %s" % [name, String(Conditions.row(part[1]).title).to_lower()]
+	var event := MotorEvents.course_title(part[0])
+	if event != "":
+		return event if part.size() < 2 else "%s, %s" % [event, String(Conditions.row(part[1]).title).to_lower()]
 	return id
 
 
 ## Main heading of a game mode, for the loading and pause screens.
 static func mode_title(mode: String) -> String:
-	return {"time_trial": "Time trial", "rally": "Rally stage", "race": "Race", "drift": "Drift"}.get(mode, "Free drive")
+	if mode == "event":
+		return MotorEvents.full_title(MotorEvents.current())
+	return {"time_trial": "Time trial", "rally": "Rally and hill climb", "race": "Race", "drift": "Drift"}.get(mode, "Free drive")
 
 
 static func is_timed(mode: String) -> bool:

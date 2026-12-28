@@ -22,6 +22,7 @@ func build() -> void:
 	Ui.option_row(v, "Window size (windowed)", GameSettings.RESOLUTIONS.map(func(r: String) -> Array: return [r, r.replace("x", " x ")]), g.call("resolution"), func(x: Variant) -> void: set_g.call("resolution", x))
 	Ui.option_row(v, "V-sync", [["on", "On"], ["adaptive", "Adaptive"], ["off", "Off"]], g.call("vsync"), func(x: Variant) -> void: set_g.call("vsync", x))
 	Ui.option_row(v, "Frame-rate cap", GameSettings.FPS_CAPS.map(func(f: int) -> Array: return [f, "None" if f == 0 else "%d fps" % f]), int(g.call("fps_cap")), func(x: Variant) -> void: set_g.call("fps_cap", x))
+	Ui.option_row(v, "Frame-rate counter (%s)" % OS.get_keycode_string(s.key("fps_counter")), FpsCounter.MODES, g.call("fps_counter"), func(x: Variant) -> void: s.set_value("graphics", "fps_counter", x))
 	Ui.section(v, "Picture")
 	Ui.option_row(v, "Anti-aliasing", [["off", "Off"], ["fxaa", "FXAA (cheap)"], ["msaa2", "MSAA 2x"], ["msaa4", "MSAA 4x"], ["msaa8", "MSAA 8x"], ["taa", "TAA"]], g.call("aa"), func(x: Variant) -> void: set_g.call("aa", x))
 	Ui.option_row(v, "Shadow quality", [["off", "Off"], ["low", "Low"], ["medium", "Medium"], ["high", "High"]], g.call("shadows"), func(x: Variant) -> void: set_g.call("shadows", x))

@@ -102,11 +102,24 @@ func _check_screen(title: String, screen: Control) -> void:
 
 
 func _reach_all() -> void:
-	for s: Array in [["main_menu"], ["map_select", ["drive"]], ["map_select", ["time_trial"]], ["map_select", ["rally"]], ["race_setup"], ["series_screen"],
-			["drift_setup"], ["results_screen", ["user://pad_test_times.json"]], ["credits_screen"]]:
+	for s: Array in [["main_menu"], ["map_select", ["drive"]], ["map_select", ["time_trial"]], ["map_select", ["rally"]], ["race_setup"], ["career_screen"], ["series_screen"],
+			["drift_setup"], ["events_screen"], ["results_screen", ["user://pad_test_times.json"]], ["credits_screen"], ["debug_menu"]]:
 		var c := _new(s[0], s[1] if s.size() > 1 else [])
 		game.push_screen(c)
 		await _check_screen(" ".join(PackedStringArray([s[0]] + (s[1] if s.size() > 1 else []))), c)
+		game.clear_screens()
+	var debug := _new("debug_menu")
+	game.push_screen(debug)
+	await process_frame
+	for t: Array in debug.tabs():
+		debug._show(t[0])
+		await _check_screen("debug: " + t[1], debug)
+	game.clear_screens()
+	for list: String in ["rally", "hill"]:           # the British stages and hill climbs
+		var maps := _new("map_select", ["rally"])
+		maps.tab = list
+		game.push_screen(maps)
+		await _check_screen("map_select rally: " + list, maps)
 		game.clear_screens()
 	var set_screen := _new("settings_screen")
 	game.push_screen(set_screen)

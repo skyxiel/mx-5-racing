@@ -2,11 +2,35 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
-## Unreleased
+## 0.2.1-alpha (not published yet): a career, real rally stages and hill climbs, events and a new look
 
-### Better
+### New
+- **Career:** rally, drifting, hill climb and circuit racing, each from Club to National to British level. Circuit racing can be driven now: finish a season in the top three to open the next championship. It replaces "Race series" in the main menu, and seasons you already started carry on
+- **Five British hill climbs:** Shelsley Walsh, Craigantlet, Cairncastle, Rest and Be Thankful and Goodwood
+- **Six British rally stages:** Great Orme and Mishnish Lochs on tarmac, Myherin, Sweet Lamb, Grizedale and Kielder on gravel. Real roads and hills, with pace notes, splits, saved runs and a ghost
+- **Events**, a new button in the main menu, with six kinds of motorsport: time attack, sprint, autotest, drag racing, endurance and rallycross. 30 events in all, each with a result table and your best saved
+- **Two rallycross circuits**, Clay Pit and Beacon Hill, part tarmac and part dirt
+- **Brooklands**, the game's only oval: the 1907 to 1939 Outer Circuit, 4.45 km of 100 ft wide concrete with curved bankings up to 8.7 m high. Time trials, races and pit stops as on the other circuits
+- **New MX-5 body and cockpits**, one cockpit for the road car and one for the race car, and a race paint design with made-up sponsors
+- **Debug menu** in the main and pause menus: jump to any track, car, weather, flag, penalty, pit stop, last lap or championship round. Your records and progress stay safe. Settings > Gameplay turns it off
+- **Frame-rate counter:** a small counter in the corner, off by default. F11 switches it on, then to details (slowest frames, frame time, graphics memory), then off
+
+### Improved
 - **Race starts:** the computer drivers go straight ahead off the grid and take up the racing line at the first corner. Each reacts to the lights in its own time
 - **Racing in a pack:** they leave room side by side, brake in time behind each other, run off the road far less and use the slipstream to pass
+- **A new look:** warm low sun, cool shade, soft haze, a teal sky with a few flat clouds, fresher greens and some gold and copper trees
+- **Road surface:** older and newer tarmac, repairs, sealed cracks, dusty edges and stones that catch the light; slabs on concrete
+- **New models beside the track:** parked cars, vans, lorries and campers with see-through windows and seats, spectators who no longer look like boxes, marshals, tents, sheep, bales, aeroplanes, pit equipment, and the containers, skips and bins in Vale
+- **Lighter on the graphics card:** about 350 MB less graphics memory at 2560x1440, steadier slow moments, and a fifth to a third fewer triangles on Vale and at Brands Hatch, measured before the new models were added
+- Rivals in the Club road car trophy are easier
+- Computer drivers brake earlier and slide more on dirt
+
+### Fixed
+- The car no longer sinks into the road, banks and walls, and walls, fences and tyre stacks on the British circuits are solid
+- The button after a season race takes you to the season instead of the main menu
+
+### Known issues
+- The game was once seen to slow down after a while on one PC. It did not happen again in tests (KL-101)
 
 ## 0.2.0-alpha.2 (2026-12-28): a launcher, races, British circuits and full controller support
 

@@ -84,14 +84,17 @@ func _check_menus_flow() -> void:
 ## along body z, SimVehicleAdapter.WheelCentres) within 1 cm, on the exact (not
 ## interpolated) state, while driving and steering.
 func _check_wheels_follow_sim() -> void:
+	drive.seat.settle(drive.car_visual as Mx5Car, drive.current, 0.0)
 	drive.car_visual.apply_state(drive.current)
+	var lift := (drive.car_visual as Mx5Car).road_lift
 	var sim_c: Array = drive.sim.WheelCentres()
 	var worst := 0.0
 	for i in VehicleState.WHEEL_COUNT:
-		worst = maxf(worst, (drive.car_visual as Mx5Car).wheel_centre_global(i).distance_to(sim_c[i]))
+		worst = maxf(worst, (drive.car_visual as Mx5Car).wheel_centre_global(i).distance_to(sim_c[i] + Vector3.UP * lift[i]))
 	var travel := drive.current.suspension_travel
 	_check(worst < 0.01, "wheel meshes follow the sim wheel centres: worst %.2f mm (travel %+.1f/%+.1f/%+.1f/%+.1f mm, steer %.2f deg)" % [
 		worst * 1000.0, travel[0] * 1000.0, travel[1] * 1000.0, travel[2] * 1000.0, travel[3] * 1000.0, rad_to_deg(drive.current.steering_angle)])
+	_check(absf(lift[0] - TrackBuilder.ROAD_Y) < 0.012, "tyres stand on the drawn road, not in it: raised %.1f mm with it" % (lift[0] * 1000.0))
 	var fl := (drive.car_visual as Mx5Car).get_node("WheelFL") as Node3D
 	_check(is_equal_approx(fl.rotation.y, drive.current.steering_angle), "front wheel mesh steers with the sim road-wheel angle")
 
@@ -233,6 +236,17 @@ func _check_ffb_while_steering_left() -> void:
 
 ## Commands through the real controls config with fake devices (no hardware in the self-test).
 func _check_commands() -> void:
+	var modes := [FpsCounter.mode()]
+	for i in 3:
+		drive.run_command(&"fps_counter")
+		modes.append(FpsCounter.mode())
+	_check(modes == ["off", "on", "details", "off"], "frame-rate counter command: %s" % [modes])
+	var fc := FpsCounter.new()
+	for i in 200:
+		fc.add_frame(100.0)
+	fc._trim()
+	_check(fc._ms.size() == 100, "frame-rate counter keeps the last 10 s: %d frames of 100 ms" % fc._ms.size())
+	fc.free()
 	var saved := drive.mapper.config.active_profile
 	var fired := func(profile: String, pad_name: String, buttons: Array) -> Array[StringName]:
 		drive.mapper.set_profile(profile)

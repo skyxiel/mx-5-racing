@@ -57,6 +57,7 @@ public sealed partial class RaceField
     public int Reds { get; private set; }
     /// <summary>The cars have slowed down after a red flag: put the player on <see cref="RestartPlace"/>, then call <see cref="Restart"/>.</summary>
     public bool RestartDue => State == Phase.Red && _redS >= RedDriveS;
+    private int _goLaps;
     private double _redS, _goS, _slipUntilS = -1, _wetWas;
     private int[] _redOrder = [];
 

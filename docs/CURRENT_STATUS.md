@@ -7,8 +7,13 @@
 - **Newest on `unfinished2` (2026-12-28):** racing in the rain (ADR-067), slipstream and track limits (ADR-068), the computer's lap in your car (ADR-069), rivals' fuel, puddles and uneven tyre wear (ADR-070), race flags and penalties for collisions (ADR-071). **0.2.0-alpha.2 (2026-12-28)** (the first draft, 0.2.0-alpha, was not published: races with a road MX-5 failed, KL-096) combines pull requests 2 to 6: flags and penalties, Xbox controller, sound, nature in Vale, and the launcher. Finished later work goes into 0.2.1.
 - **Race starts and pack driving (2026-12-28, ADR-086):** computer drivers go straight ahead off the grid until the first corner, and touch each other far less. Not raced against by the owner yet.
 - **Xbox controller (2026-12-28, ADR-073):** every menu works with a pad alone, new button layout, speed-sensitive steering and vibration. Not tried on a real pad yet (KL-090).
+- **Look:** an Art of Rally type look with more realistic cars (`STYLE_GUIDE.md`, ADR-092).
+- **British hill climbs and rally stages (2026-12-28, ADR-084):** 11 courses on real roads, from A to B, in the menu "Rally and hill climb". Tested by a computer driver, not yet driven by a person (KL-098).
+- **Motorsport events (2026-12-28, ADR-090):** time attack, sprint, autotest, drag racing, endurance and rallycross, from the "Events" button. List in `config/events/events.json`. Test one with `--selftest --part=event:<id>`. Not driven by hand yet (KL-100).
 - **Look:** clean low poly, "something like base game Assetto Corsa, but low poly".
 - **Owner's PC:** RX 6600, Ryzen 5 PRO 5650GE, 1080p at 75 Hz, Thrustmaster TMX.
+- **Look:** clean low poly, "something like base game Assetto Corsa, but low poly".
+- **Owner's PC:** RX 6600, Ryzen 5 PRO 5650GE, 1080p at 75 Hz, Thrustmaster TMX. The PC they test-drive on since 2026-12-28 has a GTX 1060 3GB at 2560x1440 and an Xbox controller: graphics memory is tight there (ADR-080, KL-095).
 
 ## Set up on another PC
 1. Get the `launcher` folder (USB, or download from GitHub while signed in) and run `launcher/MX-5 Racing.cmd`.

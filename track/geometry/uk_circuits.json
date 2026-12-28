@@ -104,6 +104,15 @@
    "length_m": 2848,
    "height_range_m": 3.1,
    "corners": 9
+  },
+  {
+   "id": "brooklands",
+   "title": "Brooklands",
+   "layout": "Outer Circuit, 1907 to 1939",
+   "length_m": 4453,
+   "height_range_m": 17.8,
+   "corners": 3,
+   "about": "The first banked circuit, as it was before 1939: 100 feet of concrete, bankings up to 8.7 m high. The only oval."
   }
  ]
 }

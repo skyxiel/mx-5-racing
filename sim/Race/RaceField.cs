@@ -61,7 +61,12 @@ public sealed partial class RaceField
     public const double FirstM = 8.1, GapM = 8.0;                // as painted by start_line.gd
     public RaceLine Line { get; }
     public List<RaceEntry> Entries { get; } = [];
-    public int LapCount { get; }
+    /// <summary>Laps of the race. In a timed race (<see cref="TimedS"/>) this is the best guess so far, exact once somebody has finished.</summary>
+    public int LapCount { get; private set; }
+    /// <summary>Above 0: a race over this time [s]. It ends for everybody at the line after the leader has crossed it with the time up.</summary>
+    public double TimedS { get; set; }
+    /// <summary>Time left in a timed race; 0 in the last lap. [s]</summary>
+    public double LeftS => Math.Max(TimedS - Math.Max(TimeS, 0), 0);
     public Phase State { get; private set; } = Phase.Lights;
     /// <summary>Race time [s]; negative before the first start, and standing still from a red flag to the next start.</summary>
     public double TimeS { get; private set; }
@@ -118,6 +123,24 @@ public sealed partial class RaceField
             e.StartM = e.Distance = (e.Driver.Index - Line.Count) * Line.StepM;
         }
         _seen = new Rival[Entries.Count];
+        if (TimedS > 0) LapCount = LapsIn(TimedS, Entries.Min(e => PlannedLapS(e.Driver)));
+    }
+
+    /// <summary>What a driver's plan takes for one lap. [s]</summary>
+    private double PlannedLapS(RaceDriver d)
+    {
+        double t = 0;
+        for (int i = 0; i < Line.Count; i++) t += Line.StepM / Math.Max(d.PlannedSpeed(i), 5);
+        return t;
+    }
+
+    private static int LapsIn(double left, double lapS) => Math.Max((int)Math.Ceiling(left / lapS), 1);
+
+    /// <summary>A timed race is counted again each time the leader crosses the line: over, or so many laps more at the pace so far.</summary>
+    private void Recount(RaceEntry e)
+    {
+        if (TimedS <= 0 || Entries.Any(o => o.Finished || o != e && o.Laps >= e.Laps)) return;
+        LapCount = e.Laps + (LeftS <= 0 ? 0 : LapsIn(LeftS, (TimeS - _goS) / Math.Max(e.Laps - _goLaps, 1)));
     }
 
     /// <summary>After the player's car was reset or carried somewhere: no distance is gained or lost beyond half a lap.</summary>
@@ -130,7 +153,7 @@ public sealed partial class RaceField
             _count += _dt;
             if (Reds == 0) TimeS = _count;
             LightsOn = _count < 0 ? Math.Clamp((int)Math.Floor(_count + 6.0 + _hold - 0.999), 0, 5) : 0;
-            if (_count >= 0) { State = Phase.Racing; _goS = Reds == 0 ? 0 : TimeS; foreach (var e in Entries) e.LapStartS = _goS; }
+            if (_count >= 0) { State = Phase.Racing; _goS = Reds == 0 ? 0 : TimeS; _goLaps = Entries.Max(e => e.Laps); foreach (var e in Entries) e.LapStartS = _goS; }
         }
         else if (State == Phase.Red) _redS += _dt;
         else TimeS += _dt;
@@ -149,8 +172,8 @@ public sealed partial class RaceField
             e.Car.Tick(u);
         }
         if (n > 4) Parallel.For(0, n, One); else for (int k = 0; k < n; k++) One(k);
-        for (int k = 0; k < n; k++) if (!Entries[k].Human) Walls?.Invoke(k);
         Contacts(n);
+        for (int k = 0; k < n; k++) Walls?.Invoke(k);       // last: a car pushed by another must not end up in the wall
         for (int k = 0; k < n; k++)
         {
             var e = Entries[k];
@@ -220,6 +243,7 @@ public sealed partial class RaceField
             if (e.Finished) continue;
             e.LastLapS = TimeS - e.LapStartS;
             e.LapStartS = TimeS;
+            Recount(e);
             if (e.BestLapS < 0 || e.LastLapS < e.BestLapS) e.BestLapS = e.LastLapS;
             if (e.Laps >= LapCount || Entries.Any(o => o.Finished))
             {
@@ -237,6 +261,7 @@ public sealed partial class RaceField
     {
         if (e.Car.Fuel is not { Rate: > 0 } f) return (0, 0);
         double perLap = f.BurnedL / Math.Max((e.Distance - e.StartM) / Line.LengthM, 0.1), toGo = LapCount - e.Distance / Line.LengthM;
+        if (TimedS > 0 && toGo > 2) toGo++;                      // the count may still go up by one
         return (perLap, Math.Max(perLap * (toGo + 0.2) - f.LevelL, 0));
     }
 

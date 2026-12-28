@@ -11,6 +11,8 @@ var drive: DriveScene
 var lap: Dictionary = {}              ## as LapSession._ref, with path and pedals; empty = none yet
 var shown := false                    ## it is the ghost and the time to beat now
 var path := PATH
+var quiet := false                    ## the search is for an event's times to beat: nothing is shown
+var run: Array = []                   ## [start, length, metres before the line]: a sprint from rest in place of a lap
 var _finder: RefCounted
 var _sim: Node
 var _line: MeshInstance3D
@@ -23,7 +25,7 @@ func _init(scene: DriveScene) -> void:
 
 
 func possible() -> bool:
-	return drive.tt != null and drive.tt.always and drive.race == null and drive.sim != null and (drive.weather == null or not drive.weather.changes)
+	return drive.tt != null and (drive.tt.always or not run.is_empty()) and drive.race == null and drive.sim != null and (drive.weather == null or not drive.weather.changes)
 
 
 func busy() -> bool:
@@ -56,6 +58,17 @@ func press() -> void:
 		show_it()
 
 
+## The lap for an event's times to beat, from the file or searched for beside the game. Changing weather: for the road as it is at the start.
+func find_quietly() -> void:
+	if drive.tt == null or drive.sim == null or busy():
+		return
+	if lap.is_empty():
+		lap = SaveStore.read(path).get("laps", {}).get(key(), {})
+	if lap.is_empty():
+		quiet = true
+		_search()
+
+
 func _search() -> void:
 	_sim = drive.SimAdapter.new()
 	_sim.Substeps = RaceSession.RaceGridScript.RivalSteps()
@@ -72,12 +85,17 @@ func _search() -> void:
 		_sim.SetTyres(String(parts.get("tyre", "")), String(parts.get("tyre_rear", "")))
 	if not ok:
 		_drop()
+		quiet = false
 		Game.toast("The computer cannot drive this car here", 4.0, Ui.BAD)
 		return
 	_for = key()
 	_finder = FinderScript.new()
-	_finder.Begin(_sim, drive._circuit.csv)
-	drive.hud.show_message("The computer is practising in your car", 3.0)
+	if run.is_empty():
+		_finder.Begin(_sim, drive._circuit.csv)
+	else:
+		_finder.BeginRun(_sim, drive._circuit.csv, run[0], run[1], run[2])
+	if not quiet:
+		drive.hud.show_message("The computer is practising in your car", 3.0)
 
 
 func _process(_delta: float) -> void:
@@ -91,7 +109,11 @@ func finish() -> void:
 	if _finder.Error != "":
 		push_error("Computer's lap: " + _finder.Error)
 	_drop()
+	var hidden := quiet
+	quiet = false
 	if found.is_empty():
+		if hidden:
+			return
 		Game.toast("The computer found no clean lap in this car", 4.0, Ui.BAD)
 		return
 	lap = found
@@ -102,7 +124,8 @@ func finish() -> void:
 		laps.erase(laps.keys()[0])
 	d["laps"] = laps
 	SaveStore.write(path, d, "")
-	show_it()
+	if not hidden:
+		show_it()
 
 
 func show_it() -> void:

@@ -31,6 +31,7 @@ const COMMAND_INFO := [
 	[&"ffb_settings", "Force-feedback panel", Use.PRESS],
 	[&"screenshot", "Screenshot", Use.PRESS],
 	[&"debug_overlay", "Debug overlay", Use.PRESS],
+	[&"fps_counter", "Frame-rate counter", Use.PRESS],
 	[&"headlights", "Headlights", Use.PRESS],
 	[&"next_profile", "Next controls profile", Use.PRESS],
 	[&"next_map", "Next map", Use.PRESS],

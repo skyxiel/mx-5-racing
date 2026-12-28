@@ -20,6 +20,7 @@ const GRASS := {"low": [0, 0.0], "medium": [110, 45.0], "high": [170, 70.0]}   #
 const KINDS := ["round", "conifer", "poplar", "birch"]
 const BUSHES := ["bush", "shrub", "gorse", "bramble"]     ## no trunk to hit: the car goes through them
 const BUSH_NEAR := 120.0
+const BARK := Vector2(0.0, 1.0)                           ## UV of trunks and stems: they do not take the plant's tint
 const BUSH_RANGE := 700.0
 
 var tree_count := 0
@@ -206,6 +207,12 @@ func _plant(sim: Node, p: Vector3, kind: String, s: float, rng: RandomNumberGene
 	p.y = float(sim.FieldHeightAt(p)) - 0.12
 	var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.2), s)), p)
 	var col := Color.from_hsv(rng.randf_range(0.20, 0.31), rng.randf_range(0.10, 0.30), rng.randf_range(0.82, 1.0))
+	if kind == "round" or kind == "birch":     # a few warm crowns among the greens (docs/STYLE_GUIDE.md). From the place, not from rng: that would move every solid trunk after it
+		var turn := absi(hash(Vector2i(roundi(p.x * 10.0), roundi(p.z * 10.0)))) % 1000 / 1000.0
+		if turn < 0.07:
+			col = Color(1.50, 0.94, 0.50)      # gold
+		elif turn < 0.10:
+			col = Color(1.30, 0.62, 0.60)      # copper
 	if kind == "rock":
 		col = Color(1, 1, 1).darkened(rng.randf_range(0.0, 0.2))
 	if kind == "bush":                      # two of the four sorts in each chunk: they grow in drifts, and it halves the draws
@@ -264,6 +271,7 @@ func _grass_field(vale: Node) -> void:
 	mat.set_shader_parameter("extent", half)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_uv(Vector2.ZERO)
 	for b in 4:                           # four leaning blades per tuft
 		var a := TAU * b / 4.0 + 0.4
 		var out := Vector3(cos(a), 0, sin(a))
@@ -356,12 +364,12 @@ func _commit() -> void:
 func _multimesh(mesh: Mesh, list: Array, from: float, to: float, shadow: bool) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
+	mm.use_custom_data = true     # the tint (foliage.gdshader)
 	mm.mesh = mesh
 	mm.instance_count = list.size()
 	for k in list.size():
 		mm.set_instance_transform(k, list[k][0])
-		mm.set_instance_color(k, list[k][1])
+		mm.set_instance_custom_data(k, list[k][1])
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.visibility_range_begin = from
@@ -373,16 +381,13 @@ func _multimesh(mesh: Mesh, list: Array, from: float, to: float, shadow: bool) -
 
 # ------------------------------------------------------------------- meshes --
 
-static var _mat: StandardMaterial3D = null
+static var _mat: ShaderMaterial = null
 
 
-static func _foliage_material() -> StandardMaterial3D:
+static func _foliage_material() -> ShaderMaterial:
 	if _mat == null:
-		_mat = StandardMaterial3D.new()
-		_mat.vertex_color_use_as_albedo = true
-		_mat.vertex_color_is_srgb = true
-		_mat.roughness = 1.0
-		_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+		_mat = ShaderMaterial.new()
+		_mat.shader = preload("res://godot/assets/track/foliage.gdshader")
 	return _mat
 
 
@@ -391,6 +396,7 @@ static func _foliage_material() -> StandardMaterial3D:
 static func _tree_mesh(kind: String, simple := false) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_uv(Vector2.ZERO)
 	var bark := Color(0.42, 0.33, 0.25)
 	var lo := Color(0.27, 0.40, 0.16)
 	var hi := Color(0.50, 0.63, 0.25)
@@ -479,15 +485,18 @@ static func _leafy(st: SurfaceTool, at: Vector3, size: Vector3, lo: Color, hi: C
 
 
 static func _stem(st: SurfaceTool, a: Vector3, b: Vector3, r: float, col: Color) -> void:
+	st.set_uv(BARK)
 	for k in 3:
 		var p := Vector3(cos(TAU * k / 3.0), 0, sin(TAU * k / 3.0)) * r
 		var q := Vector3(cos(TAU * (k + 1) / 3.0), 0, sin(TAU * (k + 1) / 3.0)) * r
 		_tri(st, a + p, a + q, b, col, col, 0, 1, p + q)
+	st.set_uv(Vector2.ZERO)
 
 
 static func _hedge_mesh() -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_uv(Vector2.ZERO)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
 	var lo := Color(0.13, 0.22, 0.09)
@@ -539,12 +548,14 @@ static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector
 
 
 static func _trunk(st: SurfaceTool, r0: float, r1: float, h: float, col: Color) -> void:
+	st.set_uv(BARK)
 	for k in 5:
 		var a := Vector3(cos(TAU * k / 5), 0, sin(TAU * k / 5))
 		var b := Vector3(cos(TAU * (k + 1) / 5), 0, sin(TAU * (k + 1) / 5))
 		var up := Vector3(0, h, 0)
 		_tri(st, a * r0, b * r0, b * r1 + up, col, col, 0, 1, a + b)
 		_tri(st, a * r0, b * r1 + up, a * r1 + up, col, col, 0, 1, a + b)
+	st.set_uv(Vector2.ZERO)
 
 
 static func _cone(st: SurfaceTool, seg: int, y: float, h: float, r: float, turn: float, lo: Color, hi: Color) -> void:

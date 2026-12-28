@@ -70,6 +70,7 @@ func _selftest_vale(with_rally: bool) -> void:
 	_check(obs.Count > 1000, "Vale obstacles: garage, sheds, trunks and hedges in the contact field (%d shapes)" % obs.Count)
 	sc.queue_free()
 	_selftest_obstacles(s2, w)
+	_selftest_no_clipping(s2, w)
 	_selftest_every_car_hits_walls(w)
 	_selftest_surfaces(s2)
 	if with_rally:
@@ -172,7 +173,72 @@ func _selftest_obstacles(s2: Node, w: Node) -> void:
 	s2.Obstacles = null
 
 
-## Every ready-made car stops at a wall, whatever its database leaves out (KL-096).
+## What is drawn does not sink into what it touches (ADR-079): the MX-5's nose and mirrors stop at a wall, its tyres stand on the
+## drawn road, and its nose stays out of a bank it is driven into.
+func _selftest_no_clipping(s2: Node, w: Node) -> void:
+	var car := Mx5Car.new()
+	drive.add_child(car)
+	car.configure_from_sim(s2)
+	car.give_shape(s2)
+	var shape := car.body_shape()
+	_check_body_shape(car, shape)
+	var st := VehicleState.new()
+	var c := VehicleControls.new()
+	var sp: Array = w.SpawnGarage()
+	for case: Array in [["nose", 0.0, shape.front], ["tail", PI, shape.rear], ["mirror", PI / 2.0, shape.mirrors.x]]:
+		var yaw: float = sp[1]
+		var to := Vector3(-sin(yaw), 0.0, -cos(yaw))
+		var field := drive.ObstacleFieldScript.new()
+		field.AddWall(sp[0] + to * 4.0, yaw + PI / 2.0, 6.0, 0.5)
+		s2.Obstacles = field
+		s2.ResetCar(sp[0] + to * (3.5 - case[2] + 0.2), yaw + case[1])        # 20 cm in already: pushed out again
+		for k in 24:
+			s2.StepTick(c, 0)
+		s2.FillState(st)
+		var gap: float = 3.5 - (st.position - sp[0]).dot(to) - case[2]
+		_check(gap > -0.01 and gap < 0.1, "no clipping: the drawn %s ends %.0f mm short of a wall" % [case[0], gap * 1000.0])
+	s2.Obstacles = null
+	sp = w.SpawnTimeTrial()
+	s2.ResetCar(sp[0], sp[1])
+	for k in 240:
+		s2.StepTick(c, 0)
+	s2.FillState(st)
+	for k in 4:
+		car.road_lift[k] = w.DrawnLift(Transform3D(Basis(st.orientation), st.position) * car.corner_point(k))
+	car.apply_state(st)
+	var worst := 0.0
+	for k in 4:
+		var at := car.wheel_centre_global(k)
+		worst = maxf(worst, absf(at.y - car.wheel_radius - w.MeshHeightAt(at)))
+	_check(worst < 0.01, "no clipping: tyres stand on the drawn course within %.1f mm (%.0f mm above the physics ground)" % [worst * 1000.0, car.road_lift[0] * 1000.0])
+	# Across country at a few places: with the underside solid it does not go deep.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var deep := 0.0
+	var ticks := 0
+	var finite := true
+	for run in 20:
+		var p := Vector3(rng.randf_range(-900, 900), 0, rng.randf_range(-900, 900))
+		p.y = s2.FieldHeightAt(p)
+		s2.ResetCar(p, rng.randf() * TAU)
+		c.throttle = 0.6
+		for k in 240 * 8:
+			s2.StepTick(c, 1 if k == 500 else 0)
+			if k < 60 or k % 8 != 0:                       # put down on a slope it may start in the ground
+				continue
+			s2.FillState(st)
+			var body := Transform3D(Basis(st.orientation), st.position)
+			for q: Vector3 in shape.under:
+				var g := body * q
+				deep = maxf(deep, s2.FieldHeightAt(g) - g.y)
+		ticks += s2.BodyGroundTicks
+		finite = finite and s2.StateFinite()
+	_check(finite and ticks > 0 and deep < 0.06, "no clipping: 20 drives over rough land, the body goes %.0f mm into the ground at most (%d ticks of contact)" % [deep * 1000.0, ticks])
+	s2.UseBody("config/vehicle/mx5_cup_2026.json")
+	car.free()
+
+
+## Every ready-made car stops at a wall and has a solid underside, whatever its database leaves out.
 func _selftest_every_car_hits_walls(w: Node) -> void:
 	var s2: Node = drive.SimAdapter.new()
 	s2.Setup()
@@ -180,17 +246,49 @@ func _selftest_every_car_hits_walls(w: Node) -> void:
 	var sp: Array = w.SpawnGarage()
 	var yaw: float = sp[1]
 	var to := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var st := VehicleState.new()
 	var c := VehicleControls.new()
 	for id: String in ["cup_spec", "road_stock", "drift_starter", "rally_road", "rally_car_turbo", "seven_stock"]:
 		var err := String(Game.garage.ApplyTo(s2, Game.garage.Preset(id)))
+		var car := Mx5Car.new()
+		drive.add_child(car)
+		car.configure_from_sim(s2)
+		car.give_shape(s2)
+		var front: float = car.body_shape().front
 		var field := drive.ObstacleFieldScript.new()
-		field.AddBox(sp[0] + to * 4.0, yaw + PI / 2.0, 6.0, 0.5)      # its near side is 3.5 m away
+		field.AddWall(sp[0] + to * 4.0, yaw + PI / 2.0, 6.0, 0.5)
 		s2.Obstacles = field
-		s2.ResetCar(sp[0] + to * 2.0, yaw)                              # any of them reaches at least 1.7 m forward: 0.2 m into it
+		s2.ResetCar(sp[0] + to * (3.5 - front + 0.2), yaw)
 		for k in 24:
 			s2.StepTick(c, 0)
-		_check(err == "" and s2.ObstacleContactTicks > 0, "contact: %s hits a wall %s" % [id, err])
+		s2.FillState(st)
+		var gap: float = 3.5 - (st.position - sp[0]).dot(to) - front
+		_check(err == "" and gap > -0.01 and gap < 0.1 and s2.ObstacleContactTicks > 0, "no clipping: %s stops at a wall (%.0f mm short) %s" % [id, gap * 1000.0, err])
+		car.free()
 	s2.free()
+
+
+## The written sizes in body_shape() still belong to the mesh: a new body needs new ones.
+func _check_body_shape(car: Mx5Car, shape: Dictionary) -> void:
+	var low := INF
+	var wide := 0.0
+	var over_mirrors := 0.0
+	var inv := car.global_transform.affine_inverse()
+	for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+		if not mi.is_visible_in_tree() or String(car.get_path_to(mi)).begins_with("Wheel"):
+			continue
+		for k in mi.mesh.get_surface_count():
+			for v: Vector3 in mi.mesh.surface_get_arrays(k)[Mesh.ARRAY_VERTEX]:
+				var p := inv * (mi.global_transform * v)
+				low = minf(low, p.y)
+				over_mirrors = maxf(over_mirrors, absf(p.x))
+				if p.y < 0.7:
+					wide = maxf(wide, absf(p.x))
+	var low_said := INF
+	for p: Vector3 in shape.under:
+		low_said = minf(low_said, p.y)
+	_check(absf(low - low_said) < 0.015 and absf(wide - shape.half_width) < 0.015 and absf(over_mirrors - shape.mirrors.x) < 0.015,
+		"no clipping: the contact shape fits the drawn body (lowest %.3f / %.3f m, half width %.3f / %.3f, mirrors %.3f / %.3f)" % [low_said, low, shape.half_width, wide, shape.mirrors.x, over_mirrors])
 
 
 func _selftest_surfaces(s2: Node) -> void:

@@ -1,0 +1,30 @@
+{
+  "_note": "The career (ADR-080). Four divisions; tiers from the lowest up. 'series' names seasons in series.json. A tier without one is planned: 'plan' says what will be driven. The top places of a season open the next tier. Game rules, not a real championship's.",
+  "top": 3,
+  "divisions": [
+    { "id": "circuit", "title": "Circuit racing",
+      "tiers": [
+        { "title": "Club", "series": ["road_club", "seven_newcomers"] },
+        { "title": "National", "series": ["mx5_cup"] },
+        { "title": "British", "series": ["seven_cup"] }
+      ] },
+    { "id": "rally", "title": "Rally", "practice": "Rally stages",
+      "tiers": [
+        { "title": "Club", "plan": "Clubman rally car on the four Vale stages" },
+        { "title": "National", "plan": "Rally car on UK forest stages" },
+        { "title": "British", "plan": "Turbo rally car on gravel and tarmac" }
+      ] },
+    { "id": "drift", "title": "Drifting", "practice": "Drift mode",
+      "tiers": [
+        { "title": "Club", "plan": "Standard-engine drift car on Vale's round pad" },
+        { "title": "National", "plan": "Turbo drift car on British circuits" },
+        { "title": "British", "plan": "Turbo drift car, side-by-side battles" }
+      ] },
+    { "id": "hill", "title": "Hill climb", "practice": "Beacon Hill",
+      "tiers": [
+        { "title": "Club", "plan": "Fast road MX-5, starting at Beacon Hill" },
+        { "title": "National", "plan": "Open-class MX-5 on UK hills" },
+        { "title": "British", "plan": "Caterham Seven, 620R style, with run-offs" }
+      ] }
+  ]
+}

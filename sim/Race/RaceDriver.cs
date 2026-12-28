@@ -67,8 +67,9 @@ public sealed class RaceDriver
         _limits = CarLimits.Of(car, grip);
         _learnt = new double[line.Count];
         Array.Fill(_learnt, 1);
-        _plan = line.Plan(_limits, pace);
-        _most = line.Plan(_limits, pace, brakesOnly: true);
+        ReadGround();
+        _plan = line.Plan(_limits, pace, _ground);
+        _most = line.Plan(_limits, pace, _ground, brakesOnly: true);
         Locate(true);
     }
 
@@ -93,8 +94,8 @@ public sealed class RaceDriver
 
     private void Replan()
     {
-        _plan = Line.Plan(_limits, Pace);
-        _most = Line.Plan(_limits, Pace, brakesOnly: true);
+        _plan = Line.Plan(_limits, Pace, _ground);
+        _most = Line.Plan(_limits, Pace, _ground, brakesOnly: true);
         for (int i = 0; i < _plan.Length; i++) { _plan[i] *= _learnt[i]; _most[i] *= _learnt[i]; }
     }
 
@@ -124,13 +125,16 @@ public sealed class RaceDriver
             double v = Math.Sqrt(v2), a = Math.Min(0.5 * _limits.MuLong * 9.81, _limits.PowerPerKg / Math.Max(v, 5)) - _limits.DragPerKg * v2;
             v2 += 2 * a * Line.StepM;
             if (Math.Abs(Line.Curvature[i]) < 1.0 / 400) continue;
-            double corner = Line.CornerSpeed(i, Math.Abs(Line.Curvature[i]), _limits, Pace);
+            double corner = Line.CornerSpeed(i, Line.Curvature[i], _limits, Pace * Ground(i), Line.Offset[i]);
             if (corner * corner > 0.9 * v2) continue;
             // From there back to where the line starts to turn in; a road that bends gently all the way there does not count.
             int back = 0, most = Math.Min(d, (int)(60 / Line.StepM));
             while (back < most && Math.Abs(Line.Curvature[Line.Mod(i - back)]) > 1.0 / 600) back++;
             return Line.Mod(i - back);
         }
+        // Nothing to slow for, as on an oval: straight ahead as long as the road is.
+        for (int d = (int)(50 / Line.StepM); d < Line.Count / 2; d++)
+            if (Math.Abs(Line.CentreCurvature[Line.Mod(Index + d)]) > 1.0 / 1000) return Line.Mod(Index + d);
         return Index;
     }
 
@@ -146,13 +150,43 @@ public sealed class RaceDriver
     public double LapTimeAt(double grip)
     {
         double t = 0;
-        foreach (double v in Line.Plan(CarLimits.Of(Car, grip), Pace)) t += Line.StepM / Math.Max(v, 3);
+        foreach (double v in Line.Plan(CarLimits.Of(Car, grip), Pace, _ground)) t += Line.StepM / Math.Max(v, 3);
         return t;
     }
 
     /// <summary>The road or the tyres changed: plan the lap again for this share of the dry grip on new tyres.
     /// offLine: grip beside the racing line against on it.</summary>
-    public void SetGrip(double grip, double offLine = 1) { _limits = CarLimits.Of(Car, grip); _offGrip = Math.Min(offLine, 1); Replan(); }
+    public void SetGrip(double grip, double offLine = 1) { _limits = CarLimits.Of(Car, grip); _offGrip = Math.Min(offLine, 1); ReadGround(); Replan(); }
+
+    // ---- loose ground (rallycross, ADR-090)
+    private double[]? _ground, _slide;
+
+    /// <summary>Share of the way from a tyre's best slip on tarmac to its best slip on the loose that a driver uses there: past the peak the car is hard to hold.</summary>
+    private const double UseOfSlide = 0.6;
+
+    /// <summary>Per lap sample, the grip of the ground under the racing line against tarmac and how much further the tyres have to slide for it.
+    /// Null where the lap is sealed all round, so nothing changes there.</summary>
+    private void ReadGround()
+    {
+        _ground = _slide = null;
+        if (Car.Surfaces is not { } layer || Car.Ground is not { } road) return;
+        var tyre = Car.Spec.Tyre;
+        int hint = -1;
+        for (int i = 0; i < Line.Count; i++)
+        {
+            var (x, y) = Line.At(i, Line.Offset[i]);
+            var on = layer.Query(x, y, road.Sample(x, y, ref hint), tyre).Tyre;
+            if (on.Looseness <= 0) continue;
+            if (_ground == null) { _ground = new double[Line.Count]; _slide = new double[Line.Count]; Array.Fill(_ground, 1); Array.Fill(_slide, 1); }
+            _ground[i] = on.MuScale * (1 + on.Looseness * (tyre.LooseGripScale - 1));
+            _slide![i] = 1 + UseOfSlide * (Math.Max(Car.Tyre.PeakSlipRatioOn(on) / tyre.SlipRatioAtPeak, 1) - 1);
+        }
+    }
+
+    private double Ground(int i) => _ground?[Line.Mod(i)] ?? 1;
+    /// <summary>The ground the car is on, and the best slip there against tarmac.</summary>
+    private double Here => _ground?[Index] ?? 1;
+    private double SlideHere => _slide?[Index] ?? 1;
 
     /// <summary>After the car was put somewhere.</summary>
     public void Placed()
@@ -260,7 +294,7 @@ public sealed class RaceDriver
     {
         round = 0;
         if (Car.Conditions is not { Water: Puddles w, Fill: > 0 } c) return double.PositiveInfinity;
-        double best = double.PositiveInfinity, brake = 0.6 * Pace * _limits.MuLong * 9.81, sight = 25 + v * v / (2 * brake), nearest = double.MaxValue;
+        double best = double.PositiveInfinity, brake = 0.6 * Pace * Here * _limits.MuLong * 9.81, sight = 25 + v * v / (2 * brake), nearest = double.MaxValue;
         for (int k = 0; k < w.All.Count; k++)
         {
             var p = w.All[k];
@@ -401,10 +435,12 @@ public sealed class RaceDriver
         if (front >= 0)
         {
             ref var r = ref all[front];
-            double closing = v - r.Speed, reach = Math.Max(GapS * v + 6, 5) + Math.Max(closing, 0) * 2.2;
-            double faster = PlannedSpeed(Index + (int)(20 / step)) - r.Speed;
+            double closing = v - r.Speed, near = 0.7 * GapS * v + 3;
+            // Everybody bunches up under braking. What counts is how much faster this driver would be where the other car is now.
+            double faster = PlannedSpeed(r.Index) - r.Speed;
             // Off the grid everybody is slower than the plan of a flying lap: only a car that is really being caught is passed.
-            if (frontGap < reach && (_start ? closing > 2.5 : closing > 0.3 || faster > 0.8 || r.Speed < 8))
+            if (_start ? closing > 2.5 && frontGap < near + 2.2 * closing
+                : frontGap < near + 2.2 * Math.Max(Math.Min(faster, closing), 0) && (faster > 0.8 || r.Speed < 8))
             {
                 int j = r.Index;
                 double side = r.HalfWid + wide + 0.85;
@@ -424,15 +460,15 @@ public sealed class RaceDriver
             // Keep off its bumper unless this car is already past the corner of it.
             if (Math.Abs(Off - r.Off) < r.HalfWid + wide + 0.1)
             {
-                double leave = 1.4 + GapS * Math.Max(r.Speed, 0) * (_side != 0 ? 0.45 : 1);
+                double leave = 1.4 + 0.7 * GapS * Math.Max(r.Speed, 0) * (_side != 0 ? 0.45 : 1);
                 double spare = Math.Max(frontGap - 0.8, 0);
-                double brake = 0.6 * Pace * _limits.MuLong * 9.81;
+                double brake = 0.6 * Pace * Here * _limits.MuLong * 9.81;
                 cap = Math.Min(cap, Math.Min(Math.Max(r.Speed, 0) + (frontGap - leave) * 0.9, Math.Sqrt(r.Speed * r.Speed + 2 * brake * spare)));
                 cap = Math.Max(cap, frontGap > 1.5 ? 2.0 : 0);
             }
             // Not behind it yet, but this car will be by the time it gets there: brake now, not when the noses line up.
             else if (MeetingAt(r, wide, v, frontGap) < double.MaxValue)
-                cap = Math.Min(cap, Math.Sqrt(r.Speed * r.Speed + 2 * 0.5 * Pace * _limits.MuLong * 9.81 * Math.Max(frontGap - 1, 0)));
+                cap = Math.Min(cap, Math.Sqrt(r.Speed * r.Speed + 2 * 0.5 * Pace * Here * _limits.MuLong * 9.81 * Math.Max(frontGap - 1, 0)));
         }
         if (lo > hi) lo = hi = Math.Clamp((lo + hi) / 2, -Line.HalfR[Index] + RaceLine.MarginM, Line.HalfL[Index] - RaceLine.MarginM);   // three wide: share what is left
         _lo = lo; _hi = hi;
@@ -446,7 +482,7 @@ public sealed class RaceDriver
         double closing = v - r.Speed;
         if (closing < 0.5) return double.MaxValue;
         double t = Math.Max(gap, 0) / closing;
-        if (t > 4) return double.MaxValue;
+        if (t > 2.5) return double.MaxValue;
         double to = Line.Clamp(r.Index, _start ? _want + Line.Offset[Index] : Line.Offset[r.Index] + _want);
         double mine = Off + Math.Clamp(to - Off, -3 * t, 3 * t), its = r.Off + Math.Clamp(r.OffRate * Math.Min(t, 0.5), -1, 1);
         return Math.Abs(mine - its) < r.HalfWid + wide + 0.1 ? t : double.MaxValue;
@@ -472,12 +508,12 @@ public sealed class RaceDriver
         if (v > 6)
         {
             // Understeer at speed: more lock until the car turns as fast as the path asks. A sliding tail is caught.
-            double want = Math.Clamp(bend * v, -Pace * _limits.MuLat * 9.81 / v * 1.15, Pace * _limits.MuLat * 9.81 / v * 1.15), err = want - yaw;
+            double turnMost = (Pace * Here * _limits.MuLat * 9.81 * 1.15 + Math.Max(Line.BankPull(Index, Off, bend), 0)) / v, want = Math.Clamp(bend * v, -turnMost, turnMost), err = want - yaw;
             steer += 0.10 * err + 0.004 * Math.Clamp((err - _prevErr) / dt, -8, 8);
             _prevErr = err;
-            double rear = Math.Atan2(vy - yaw * sp.CgToRearAxleM, v), limit = sp.TyreAt(2).SlipAngleAtPeakRad;
+            double rear = Math.Atan2(vy - yaw * sp.CgToRearAxleM, v), limit = sp.TyreAt(2).SlipAngleAtPeakRad * SlideHere;
             // No more front slip than the tyre can use.
-            double front = Math.Atan2(vy + yaw * sp.CgToFrontAxleM, v), most = 1.05 * sp.Tyre.SlipAngleAtPeakRad;
+            double front = Math.Atan2(vy + yaw * sp.CgToFrontAxleM, v), most = 1.05 * sp.Tyre.SlipAngleAtPeakRad * SlideHere;
             steer = Math.Clamp(steer, front - most, front + most);
             // The tail steps out: point the front wheels where the car is going until it comes back.
             steer += (front - steer) * Math.Clamp((Math.Abs(rear) - 0.9 * limit) / (0.7 * limit), 0, 1);
@@ -489,7 +525,7 @@ public sealed class RaceDriver
     private double OffLine(double v)
     {
         int h = Math.Max((int)Math.Round(10 / Line.StepM), 1), n = (int)((25 + v * v / (0.9 * Pace * _limits.MuLong * 9.81)) / (h * Line.StepM));
-        double brake = 0.45 * Pace * _limits.MuLong * 9.81, best = double.PositiveInfinity;
+        double brake = 0.45 * Pace * Here * _limits.MuLong * 9.81, best = double.PositiveInfinity;
         (double, double) P(int i) { i = Line.Mod(i); return Line.At(i, Way(i)); }
         var (a, b) = (P(Index - h), P(Index));
         for (int k = 0; k <= n; k++)
@@ -497,10 +533,10 @@ public sealed class RaceDriver
             int i = Line.Mod(Index + k * h);
             var c = P(i + h);
             double ux = b.Item1 - a.Item1, uy = b.Item2 - a.Item2, wx = c.Item1 - b.Item1, wy = c.Item2 - b.Item2;
-            double turn = Math.Abs(Math.Atan2(ux * wy - uy * wx, ux * wx + uy * wy)), bend = turn / (0.5 * (Math.Sqrt(ux * ux + uy * uy) + Math.Sqrt(wx * wx + wy * wy)));
-            if (bend > 1.0 / 500)
+            double turn = Math.Atan2(ux * wy - uy * wx, ux * wx + uy * wy), bend = turn / (0.5 * (Math.Sqrt(ux * ux + uy * uy) + Math.Sqrt(wx * wx + wy * wy)));
+            if (Math.Abs(bend) > 1.0 / 500)
             {
-                double c1 = Line.CornerSpeed(i, bend, _limits, Pace);
+                double c1 = Line.CornerSpeed(i, bend, _limits, Pace * Ground(i), Way(i));
                 best = Math.Min(best, c1 * c1 + 2 * brake * k * h * Line.StepM);
             }
             (a, b) = (b, c);
@@ -526,22 +562,22 @@ public sealed class RaceDriver
         if (miss > 1.2) target *= 1 - Math.Min(0.06 * (miss - 1.2), 0.25);
         target = Math.Min(target, cap);
         double e = target - v;
-        double vy = Math.Abs(s.AngularVelocityB.Z * v) / (_limits.MuLat * 9.81);      // share of the grip the corner uses
+        double vy = Math.Abs(Math.Abs(s.AngularVelocityB.Z * v) - Line.BankPull(Index, Off, s.AngularVelocityB.Z)) / (Here * _limits.MuLat * 9.81);      // share of the grip the corner uses
         double free = Math.Sqrt(Math.Max(1 - Math.Min(vy * vy, 1), 0));
         if (e > -0.4)
         {
             u.Throttle = Math.Clamp(0.55 * (e + 0.4) + (v < 4 ? 0.35 : 0.1), 0, 1);
-            double slip = Math.Max(s.SlipKappa[2], s.SlipKappa[3]), most = SlipUse * sp.TyreAt(2).SlipRatioAtPeak * (0.25 + 0.75 * free);
+            double slip = Math.Max(s.SlipKappa[2], s.SlipKappa[3]), most = SlipUse * SlideHere * sp.TyreAt(2).SlipRatioAtPeak * (0.25 + 0.75 * free);
             if (slip > most && v > 1) u.Throttle *= Math.Clamp(1 - (slip - most) / most * 1.6, 0.05, 1);
         }
         else
         {
             double max = 0;
             for (int i = 0; i < 4; i++) max += sp.BrakeTorqueMaxNm[i] / sp.TyreAt(i).RollingRadiusM;
-            double need = Math.Min(-e * 5.0, Pace * _limits.MuLong * 9.81 * 1.05);
+            double need = Math.Min(-e * 5.0, Pace * Here * _limits.MuLong * 9.81 * 1.05);
             u.Brake = Math.Clamp(need * Car.MassKg / Math.Max(max, 1), 0, 1);
             double slip = Math.Max(Math.Max(-s.SlipKappa[0], -s.SlipKappa[1]), Math.Max(-s.SlipKappa[2], -s.SlipKappa[3]));
-            double most = SlipUse * sp.Tyre.SlipRatioAtPeak * (0.3 + 0.7 * free);
+            double most = SlipUse * SlideHere * sp.Tyre.SlipRatioAtPeak * (0.3 + 0.7 * free);
             if (slip > most) u.Brake *= Math.Clamp(1 - (slip - most) / most * 1.6, 0.1, 1);
         }
         if (cap <= 0.01) { u.Throttle = 0; u.Brake = 1; }

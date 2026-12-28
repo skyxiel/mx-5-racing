@@ -4,7 +4,7 @@ extends MenuScreen
 
 const LINES := {"vale": "res://track/geometry/vale_pg_v1_roads.csv", "mini": "res://track/geometry/mini_test_track.csv", "custom": "res://track/geometry/custom_circuit_v1.csv"}
 
-var tab := "main"             ## "main" (Vale and the test tracks) | "uk" (British circuits)
+var tab := "main"             ## "main" (Vale and the test tracks) | "uk" (British circuits); in mode "rally": "main" | "rally" | "hill" (British stages and hill climbs)
 var _mode := "drive"
 var _weather: OptionButton
 var _tab_button: Button
@@ -18,15 +18,18 @@ func build() -> void:
 	var col := Ui.screen(self, 1500)
 	Ui.title(col, "Drive" if not Courses.is_timed(_mode) else Courses.mode_title(_mode),
 		"Choose where to drive." if not Courses.is_timed(_mode) else "Every run is saved with its splits. Your best one drives along as a ghost.")
-	if _mode != "rally":
-		var tabs := Ui.hbox(col, 12)
-		tabs.alignment = BoxContainer.ALIGNMENT_BEGIN
-		for t: Array in [["main", "Vale and test tracks" if _mode == "drive" else "Vale custom circuit"], ["uk", "British circuits"]]:
-			var b := Ui.button(tabs, t[1], func() -> void: _show_tab(t[0]), 240)
-			b.toggle_mode = true
-			b.set_pressed_no_signal(tab == t[0])
-			if tab == t[0]:
-				_tab_button = b
+	var tabs := Ui.hbox(col, 12)
+	tabs.alignment = BoxContainer.ALIGNMENT_BEGIN
+	for t: Array in _tabs():
+		var b := Ui.button(tabs, t[1], func() -> void: _show_tab(t[0]), 240)
+		b.toggle_mode = true
+		b.set_pressed_no_signal(tab == t[0])
+		if tab == t[0]:
+			_tab_button = b
+	if _mode == "rally" and tab != "main":
+		_british(col)
+		_conditions(col)
+		return
 	if _mode == "rally":
 		var stages := Ui.hbox(col, 12)
 		stages.alignment = BoxContainer.ALIGNMENT_BEGIN
@@ -90,14 +93,61 @@ func _circuits(col: Node) -> void:
 			_first = b
 
 
-## LB / RB: the other list of maps, or the next rally stage.
+## The British rally stages or hill climbs, with the best run in this car.
+func _british(col: Node) -> void:
+	Ui.para(col, ("Real mountain, coast and forest roads, tarmac or gravel." if tab == "rally" else "Real hills where the clock is the only rival: one car at a time, from the start line to the top.")
+		+ " Standing start after a countdown, two splits, and your best run drives along as a ghost. Best runs shown: %s." % Game.car_title(Game.garage_selection), 18)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	col.add_child(grid)
+	var best := TimeTrial.best_times(TimeTrial.DEFAULT_PATH, Game.car_key_of(Game.garage_selection))
+	for id in UkStages.ids(tab):
+		var c := UkStages.card(id)
+		var time := float(best.get(Conditions.course_key(Courses.for_stage(id).id, Conditions.weather()), 0.0))
+		var p := Ui.panel(grid, Ui.PANEL_LIGHT)
+		p.custom_minimum_size.x = 484
+		var row := Ui.hbox(p, 14)
+		var map := MapPreview.new(UkStages.csv(id), "", false, true)
+		map.custom_minimum_size = Vector2(170, 170)
+		row.add_child(map)
+		var v := Ui.vbox(row, 5)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		Ui.label(v, String(c.title), 22)
+		Ui.label(v, String(c.area), 15, Ui.DIM)
+		Ui.para(v, String(c.facts), 15)
+		Ui.label(v, "Best run  " + Ui.time(time) if time > 0.0 else "No run yet", 17, Ui.BEST if time > 0.0 else Ui.DIM)
+		Ui.spring(v)
+		var b := Ui.button(v, "Start the run", func() -> void: Game.start_drive(id, "rally"))
+		if _first == null or not is_instance_valid(_first):
+			_first = b
+	if Game.garage_ok:
+		var cars := Ui.hbox(col, 14)
+		cars.alignment = BoxContainer.ALIGNMENT_BEGIN
+		_car_buttons(cars, [["rally_tarmac", "Use the tarmac rally car"], ["rally_road", "Use the clubman rally car (gravel)"], ["rally_car_turbo", "Use the turbo rally car (gravel)"]] if tab == "rally" else [["rally_tarmac", "Use the tarmac rally car"]])
+
+
+func _car_buttons(parent: Node, cars: Array) -> void:
+	for c: Array in cars:
+		var b := Ui.button(parent, c[1], func() -> void: _take(c[0]), 280)
+		b.disabled = Game.garage.SetupId(Game.garage.Preset(c[0])) == String(Game.garage_info.get("setup_id", ""))
+
+
+## [[id, title]] of the lists of maps in this mode.
+func _tabs() -> Array:
+	match _mode:
+		"rally":
+			return [["main", "Vale stages"], ["rally", "British rally stages"], ["hill", "British hill climbs"]]
+		"drive":
+			return [["main", "Vale and test tracks"], ["uk", "British circuits"]]
+	return [["main", "Vale custom circuit"], ["uk", "British circuits"]]
+
+
+## LB / RB: the other lists of maps.
 func switch_tab(step: int) -> void:
-	if _mode == "rally":
-		Courses.stage = posmod(Courses.stage + step, Courses.STAGES.size())
-		on_return()
-		focus_first.call_deferred()
-	else:
-		_show_tab("uk" if tab == "main" else "main")
+	var ids := _tabs().map(func(t: Array) -> String: return t[0])
+	_show_tab(ids[posmod(ids.find(tab) + step, ids.size())])
 
 
 func _show_tab(id: String) -> void:
@@ -149,9 +199,7 @@ func _course_card(row: Node) -> void:
 			cars.add_theme_constant_override("h_separation", 14)
 			cars.add_theme_constant_override("v_separation", 10)
 			side.add_child(cars)
-			for c2: Array in [["rally_road", "Use the clubman rally car"], ["rally_car", "Use the rally car"], ["rally_car_turbo", "Use the turbo rally car"], ["rally_tarmac", "Use the tarmac rally car"]]:
-				var b := Ui.button(cars, c2[1], func() -> void: _take(c2[0]), 280)
-				b.disabled = Game.garage.SetupId(Game.garage.Preset(c2[0])) == String(Game.garage_info.get("setup_id", ""))
+			_car_buttons(cars, [["rally_road", "Use the clubman rally car"], ["rally_car", "Use the rally car"], ["rally_car_turbo", "Use the turbo rally car"], ["rally_tarmac", "Use the tarmac rally car"]])
 
 
 func _take(id: String) -> void:

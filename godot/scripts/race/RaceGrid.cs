@@ -32,7 +32,8 @@ public partial class RaceGrid : Node
     public int Player => _player;
 
     /// <summary>The racing line of a circuit; slow the first time (about a second), so call it while loading.</summary>
-    public bool Prepare(string csv, int laps, int seed)
+    /// <param name="timedS">Above 0: a race over this time instead of laps. [s]</param>
+    public bool Prepare(string csv, int laps, int seed, double timedS = 0)
     {
         try
         {
@@ -45,7 +46,7 @@ public partial class RaceGrid : Node
             {
                 Restitution = c.GetProperty("restitution").GetDouble(), Friction = c.GetProperty("friction").GetDouble(),
                 Walls = k => { if (_cars[k].Obstacles != null) _cars[k].ResolveObstacles(); },
-                Pits = PitPath.Load(_line, Path.ChangeExtension(DataPaths.At(csv), ".json")),
+                TimedS = timedS, Pits = PitPath.Load(_line, Path.ChangeExtension(DataPaths.At(csv), ".json")),
             };
             return true;
         }
@@ -79,10 +80,11 @@ public partial class RaceGrid : Node
     private static RaceLine LoadLine(string csv)
     {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
+        bool banked = File.ReadLines(csv).First().EndsWith(",bowl_m");
         var rows = File.ReadLines(csv).Where(l => l.Length > 0 && (char.IsDigit(l[0]) || l[0] == '-'))
-            .Select(l => l.Split(',').Take(6).Select(t => double.Parse(t, inv)).ToArray()).ToArray();
+            .Select(l => l.Split(',').Take(banked ? 8 : 7).Select(t => double.Parse(t, inv)).ToArray()).ToArray();
         double[] C(int k) => [.. rows.Select(r => r[k])];
-        return new RaceLine(C(1), C(2), C(3), C(4), C(5));
+        return new RaceLine(C(1), C(2), C(3), C(4), C(5), banked ? C(7) : null);
     }
 
     /// <summary>[id, title] of the difficulty levels.</summary>
@@ -168,7 +170,7 @@ public partial class RaceGrid : Node
     {
         var (i, off) = place;
         var (x, y) = _line!.At(i, off);
-        return [SimVehicleAdapter.IsoToGodot(new Vec3(x, y, _line.Z[i])), (float)Math.Atan2(-_line.Nx[i], _line.Ny[i])];
+        return [SimVehicleAdapter.IsoToGodot(new Vec3(x, y, _line.HeightAt(i, off))), (float)Math.Atan2(-_line.Nx[i], _line.Ny[i])];
     }
 
     /// <summary>After the player's car stands on its place.</summary>
@@ -219,6 +221,9 @@ public partial class RaceGrid : Node
     public bool Racing => _field!.State != RaceField.Phase.Lights;
     public bool Over => _field!.State == RaceField.Phase.Finished;
     public int Laps => _field!.LapCount;
+    /// <summary>Time left in a race over time [s]; -1 in a race over laps.</summary>
+    public double LeftS => _field!.TimedS > 0 ? _field.LeftS : -1;
+    public double LapM => _line!.LengthM;
     public bool PlayerFinished => _field!.Entries[_player].Finished;
     public int[] Order() => _field!.Order();
     /// <summary>Hardest touch the player had [m/s], and how many.</summary>
@@ -253,8 +258,8 @@ public partial class RaceGrid : Node
     // ------------------------------------------------------------ flags and stewards (ADR-071) --
 
     /// <summary>What the player is shown, and what the marshal at lap sample i holds out: a <see cref="RaceFlag"/>.</summary>
-    public int PlayerFlag => (int)_field!.Entries[_slot].Flag;
-    public int FlagAt(int i, bool starter) => (int)_field!.FlagAt(i, starter);
+    public int PlayerFlag => ShownFlag >= 0 ? ShownFlag : (int)_field!.Entries[_slot].Flag;
+    public int FlagAt(int i, bool starter) => ShownFlag >= 0 ? ShownFlag : (int)_field!.FlagAt(i, starter);
     public int RulingCount => _field!.Rulings.Count;
     /// <summary>[why: "cut", "contact" or "pitspeed", name, is it the player, seconds (0 = warning), was the player hit, name of the car hit, cuts so far]</summary>
     public Godot.Collections.Array RulingAt(int i)

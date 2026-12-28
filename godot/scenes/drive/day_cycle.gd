@@ -12,12 +12,12 @@ const MOONRISE := -6.0              ## sun height [deg] where the one light in t
 ## Colours by height of the sun [deg]; "day" is whatever the weather has set. b: brightness against day.
 const STOPS := [-14.0, -5.0, 2.0, 11.0, 30.0]
 const PAL := {
-	"top": [Color(0.055, 0.075, 0.140), Color(0.13, 0.19, 0.38), Color(0.22, 0.36, 0.60), Color(0.21, 0.41, 0.72)],
-	"horizon": [Color(0.150, 0.185, 0.270), Color(0.66, 0.44, 0.42), Color(0.98, 0.70, 0.45), Color(0.90, 0.81, 0.72)],
+	"top": [Color(0.055, 0.075, 0.140), Color(0.13, 0.19, 0.38), Color(0.22, 0.36, 0.60), Color(0.21, 0.46, 0.72)],
+	"horizon": [Color(0.150, 0.185, 0.270), Color(0.66, 0.44, 0.42), Color(0.98, 0.70, 0.45), Color(0.98, 0.83, 0.65)],
 	"cloud_lit": [Color(0.20, 0.23, 0.31), Color(0.60, 0.42, 0.46), Color(1.0, 0.74, 0.55), Color(1.0, 0.91, 0.80)],
 	"cloud_shade": [Color(0.12, 0.14, 0.20), Color(0.26, 0.25, 0.36), Color(0.52, 0.44, 0.52), Color(0.67, 0.67, 0.75)],
-	"fog": [Color(0.110, 0.135, 0.200), Color(0.36, 0.31, 0.38), Color(0.80, 0.64, 0.54), Color(0.77, 0.78, 0.79)],
-	"ambient": [Color(0.40, 0.46, 0.60), Color(0.60, 0.60, 0.76), Color(0.84, 0.78, 0.78), Color(0.87, 0.86, 0.84)],
+	"fog": [Color(0.110, 0.135, 0.200), Color(0.36, 0.31, 0.38), Color(0.80, 0.64, 0.54), Color(0.87, 0.79, 0.71)],
+	"ambient": [Color(0.40, 0.46, 0.60), Color(0.60, 0.60, 0.76), Color(0.78, 0.75, 0.86), Color(0.80, 0.80, 0.89)],
 	"sun": [Color(0.74, 0.83, 1.0), Color(1.0, 0.50, 0.30), Color(1.0, 0.60, 0.32), Color(1.0, 0.83, 0.62)],
 }
 const BRIGHT := [0.10, 0.32, 0.66, 0.88, 1.0]          ## grey sky under cloud, against day

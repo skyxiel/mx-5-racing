@@ -82,6 +82,26 @@ public sealed class BuildingKit
         Box(new Vector3(Mathf.Min(a.X, b.X), Mathf.Min(a.Y, b.Y), z0), new Vector3(Mathf.Max(a.X, b.X), Mathf.Max(a.Y, b.Y), z1), col, mat);
     }
 
+    /// <summary>As Panel, but with a different width and depth at the top: width, and how far out from the wall it starts and ends.</summary>
+    public void Taper(int side, float t, float z0, Vector3 low, float z1, Vector3 high, Color col, Mat mat = Mat.Plain)
+    {
+        Vector3 C(int x, int y, bool up)
+        {
+            var q = up ? high : low;
+            var p = On(side, t + (x - 0.5f) * q.X, y == 0 ? q.Y : q.Z);
+            return new Vector3(p.X, p.Y, up ? z1 : z0);
+        }
+        var mid = (C(0, 0, false) + C(1, 1, false)) / 2;
+        int[,] ring = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } };
+        for (int i = 0; i < 4; i++)
+        {
+            int j = (i + 1) % 4;
+            Vector3 a = C(ring[i, 0], ring[i, 1], false), b = C(ring[j, 0], ring[j, 1], false);
+            Quad(a, b, C(ring[j, 0], ring[j, 1], true), C(ring[i, 0], ring[i, 1], true), (a + b) / 2 - mid, col, mat);
+        }
+        Quad(C(0, 0, true), C(1, 0, true), C(1, 1, true), C(0, 1, true), new Vector3(0, 0, 1), col, mat);
+    }
+
     /// <summary>Upright post, six-sided.</summary>
     public void Post(Vector2 at, float r, float z0, float z1, Color col, Mat mat = Mat.Plain)
     {

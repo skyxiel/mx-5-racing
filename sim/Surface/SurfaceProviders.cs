@@ -157,7 +157,7 @@ public sealed class RoadSurfaceProvider : ISurfaceProvider
         var segs = new List<(double, int)>(segments ?? []);
         if (segs.Count == 0) segs.Add((0.0, defaultRoadId));
         segs.Sort((p, q) => p.Item1.CompareTo(q.Item1));
-        _segStart = segs.ConvertAll(t => road.LengthM > 0 ? ((t.Item1 % road.LengthM) + road.LengthM) % road.LengthM : t.Item1).ToArray();
+        _segStart = segs.ConvertAll(t => road.Closed && road.LengthM > 0 ? ((t.Item1 % road.LengthM) + road.LengthM) % road.LengthM : t.Item1).ToArray();
         _segId = segs.ConvertAll(t => t.Item2).ToArray();
         Array.Sort(_segStart, _segId);
     }
@@ -168,6 +168,14 @@ public sealed class RoadSurfaceProvider : ISurfaceProvider
         int n = _segStart.Length;
         if (n == 1) return SurfaceMix.Pure(_segId[0]);
         double L = _road.LengthM;
+        if (!_road.Closed)
+        {
+            int i = 0;
+            while (i + 1 < n && _segStart[i + 1] <= s) i++;
+            if (i > 0 && s - _segStart[i] < 0.5 * TransitionWidthM) return SurfaceMix.Pair(_segId[i - 1], _segId[i], Blend.Edge(s - _segStart[i], TransitionWidthM));
+            if (i + 1 < n && _segStart[i + 1] - s < 0.5 * TransitionWidthM) return SurfaceMix.Pair(_segId[i], _segId[i + 1], Blend.Edge(s - _segStart[i + 1], TransitionWidthM));
+            return SurfaceMix.Pure(_segId[i]);
+        }
         s = ((s % L) + L) % L;
         int k = n - 1;
         for (int j = 0; j < n; j++) if (_segStart[j] <= s) k = j;
