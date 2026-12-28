@@ -5,7 +5,8 @@ extends RefCounted
 ##   spokes, pair: spoke count; pair > 0 splits each into two, that far apart [rad]
 ##   hub_w, rim_w: half width of a spoke at the hub and at the rim [m]; dish: how far the hub sits behind the rim [m]
 ##   width: rim width [in]; color, metal, rough: the finish it comes in; lip: polished lip
-##   rim_r, tyre_r: radii [m] when not 17 in and the standard tyre; blocks: open gravel tread
+##   rim_r, tyre_r, tyre_w: radii and tyre width [m] when not 17 in and the standard tyre; blocks: open gravel tread
+##   rear: what differs at the back with wide rear tyres
 
 const DEFAULT := "rays_17x75_cup"
 const STYLES := {
@@ -20,11 +21,20 @@ const STYLES := {
 		"rim_r": 0.1905, "tyre_r": 0.3238, "blocks": true},
 	"wheels.seven_orcus_15": {"title": "Seven eight-spoke", "spokes": 8, "pair": 0.0, "hub_w": 0.013, "rim_w": 0.017, "dish": 0.018, "width": 6.5, "color": Color(0.07, 0.07, 0.075), "metal": 0.55, "rough": 0.35,
 		"rim_r": 0.1905, "tyre_r": 0.288, "disc_r": 0.127},
+	"wheels.seven_apollo_13": {"title": "Seven thirteen-inch", "spokes": 6, "pair": 0.16, "hub_w": 0.010, "rim_w": 0.013, "dish": 0.012, "width": 6.0, "color": Color(0.045, 0.045, 0.05), "metal": 0.5, "rough": 0.32,
+		"rim_r": 0.1651, "tyre_r": 0.2668, "tyre_w": 0.185, "disc_r": 0.127, "rear": {"width": 8.0, "tyre_r": 0.2833, "tyre_w": 0.215, "dish": 0.045}},
+	"wheels.seven_classic_14": {"title": "Seven classic", "spokes": 8, "pair": 0.0, "hub_w": 0.019, "rim_w": 0.012, "dish": 0.008, "width": 6.0, "color": Color(0.74, 0.75, 0.77), "metal": 0.9, "rough": 0.2, "lip": true,
+		"rim_r": 0.1778, "tyre_r": 0.2888, "tyre_w": 0.185, "disc_r": 0.127},
 }
 
 
 static func of(id: String) -> Dictionary:
 	return STYLES.get(id, STYLES[DEFAULT])
+
+
+## The rear wheel's style: the same design, wider when wide rear tyres are fitted.
+static func rear_of(s: Dictionary, parts: Dictionary) -> Dictionary:
+	return s.merged(s.rear, true) if s.has("rear") and String(parts.get("tyre_rear", "")).contains("_215") else s
 
 
 ## Barrel, lip, spokes, nuts and centre cap into k, outer side +X. rim_r: rim radius [m]. Materials: rim, lip, black.

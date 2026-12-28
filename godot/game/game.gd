@@ -617,7 +617,7 @@ func _selftest_mods() -> void:
 		for it: Dictionary in s.items:
 			own += 1 if String(it.id).contains("seven") else 0
 			shared += 1 if not String(it.id).contains("seven") else 0
-	flow_check(own >= 10 and shared == 0, "mods: the Seven lists only its own parts (%d, %d from the MX-5)" % [own, shared])
+	flow_check(own >= 45 and shared == 0, "mods: the Seven lists only its own parts (%d, %d from the MX-5)" % [own, shared])
 	for i in ModsScreen.TABS.size():
 		m._tab = i
 		m.refresh()
@@ -700,7 +700,17 @@ func _mods_shots(shot: Callable) -> void:
 	m.refresh("part/springs/suspension.seven_track")
 	await get_tree().create_timer(1.0).timeout
 	await shot.call("06e_mods_seven")
+	for v: Array in [["g_engine", "seven_620", "engine", "engine/engine.seven_620"], ["h_tyres", "seven_stock", "tyres", "tyre/tyres.seven_zzr"], ["i_body", "seven_620", "chassis", "nosecone/chassis.seven_carbon_nose"],
+			["j_brakes", "seven_cup", "brakes", "brake_front/brakes.seven_vented_front"]]:
+		m._sel = garage.Preset(v[1])
+		m._shelf = v[2]
+		m.refresh("part/" + String(v[3]))
+		await get_tree().create_timer(1.0).timeout
+		await shot.call("06%s_seven" % v[0])
 	m._sel = garage.Preset("seven_race")
+	m._tab = 2
+	m.refresh()
+	await shot.call("06k_seven_setup")
 	m._shelf = "chassis"
 	m._tab = 1
 	m.refresh("livery/Bare aluminium")

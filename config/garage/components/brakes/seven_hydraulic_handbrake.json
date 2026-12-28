@@ -1,0 +1,67 @@
+{
+  "schema": "mx5-component/2",
+  "id": "brakes.seven_hydraulic_handbrake",
+  "name": "Hydraulic handbrake",
+  "description": "A lever that locks the rear wheels.",
+  "category": "brakes",
+  "slot": "handbrake",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "handbrake_v1"
+  ],
+  "effects": [
+    {
+      "key": "brakes.handbrake_torque_max_per_wheel",
+      "op": "set",
+      "value": 600,
+      "range": [
+        370,
+        800
+      ],
+      "unit": "N*m",
+      "status": "ASSUMED",
+      "ref": "RR-099",
+      "confidence": "low",
+      "notes": "Enough to lock the rear wheels. The 370 N m end is the car's own ASSUMED rear pedal torque."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Lets you throw the tail out with your hand.",
+    "affects": [
+      "HandbrakeTorqueMaxNm"
+    ],
+    "direction": {
+      "*": {
+        "handbrake": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "No kit for the Seven was found. The force is assumed.",
+  "metadata": {}
+}

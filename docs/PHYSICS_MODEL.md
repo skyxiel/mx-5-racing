@@ -789,7 +789,7 @@ Optional. `Vehicle.Conditions = null` gives the model without it. It changes `Ty
 MuScale·f, StiffnessScale·k, PeakSlipScale·f/k, RollingResistanceExtra + c_rr(r − 1).
 - **Two temperatures per tyre.** Surface: C_s dT_s/dt = share·(|F_x v_sx| + |F_y v_sy|) − h_road(T_s − T_air) − h_air(T_s − T_air) − h_sc(T_s − T_c). Core: C_c dT_c/dt = 0.9·c_rr F_N v + h_sc(T_s − T_c) − 0.15 h_air(T_c − T_air). Stepped once per tick (240 Hz) from the last substep.
 - **Grip by temperature:** 1 inside the tyre's range, 1 − loss·(ΔT/30)² outside, at least 0.6. Not applied on loose ground.
-- **Pressure:** p_abs ∝ T_core; the setting is the pressure at the tyre's warm temperature. Within 6 % of the tyre's standard pressure (30 psi; 24 psi for the Seven's tyres) nothing changes. Beyond that grip falls with the square of the distance, stiffness ∝ p^0.25, rolling resistance ∝ p^−0.4. On loose ground lower pressure grips slightly better.
+- **Pressure:** p_abs ∝ T_core; the setting is the pressure at the tyre's warm temperature. Within 6 % of the tyre's standard pressure (30 psi; 24 psi for the Seven's 15-inch tyres, 29 psi for its 13-inch ones) nothing changes. Beyond that grip falls with the square of the distance, stiffness ∝ p^0.25, rolling resistance ∝ p^−0.4. On loose ground lower pressure grips slightly better.
 - **Wet sealed road:** f = max(0.45, 0.706 − 0.004(v − 14))·(tyre's wet factor), blended by wetness. Dirt → mud, dry grass → wet grass, gravel × 0.92 (`SurfaceTable.Wet`).
 Tyre lift: an "add" on the unloaded radius raises the body by the same amount (§7.6, ADR-052).
 

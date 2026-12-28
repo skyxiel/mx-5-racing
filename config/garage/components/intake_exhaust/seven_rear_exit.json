@@ -1,0 +1,42 @@
+{
+  "schema": "mx5-component/2",
+  "id": "intake_exhaust.seven_rear_exit",
+  "name": "Rear-exit exhaust",
+  "description": "The pipe runs on under the wing and comes out at the back, as offered for the 620.",
+  "category": "intake_exhaust",
+  "slot": "exhaust_tip",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Moves the noise behind you.",
+    "affects": []
+  },
+  "caveat": "Looks only. No power or weight figure is published, and the sound does not change yet.",
+  "metadata": {}
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "mx5-component/2",
+  "id": "intake_exhaust.seven_track_exhaust",
+  "name": "Track day exhaust",
+  "description": "A longer, fatter silencer for circuits with noise limits.",
+  "category": "intake_exhaust",
+  "slot": "exhaust_tip",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 800,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-252 (option price on a new car, inc VAT)"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Quieter, for noise-limited track days.",
+    "affects": []
+  },
+  "caveat": "Looks only. No power or weight figure is published, and the sound does not change yet.",
+  "metadata": {}
+}

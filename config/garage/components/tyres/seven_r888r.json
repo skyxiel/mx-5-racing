@@ -1,8 +1,8 @@
 {
   "schema": "mx5-component/2",
   "id": "tyres.seven_r888r",
-  "name": "Toyo Proxes R888R 195/50 R15",
-  "description": "The stickier tyre fitted to Sevens sold in the USA, in the same size.",
+  "name": "Toyo Proxes R888R",
+  "description": "The stickier tyre fitted to Sevens sold in the USA, in the size of your wheels.",
   "category": "tyres",
   "slot": "tyre",
   "compatible": {

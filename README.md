@@ -42,7 +42,7 @@ All taken from the current version of the game.
 | Sound, weather, tyre temperature and pressure | Working; most tyre and weather figures are estimates |
 | Handbrake, control presets, speed test | Working. Not yet tried on real hardware |
 | Lap graphs, HUD layouts | Planned |
-| Caterham Seven 420R | Working. Size, gears and power are published figures; grip and dampers are estimates |
+| Caterham Seven 420R | Working. Size, gears and power are published figures; grip and dampers are estimates. 53 parts to fit |
 | British circuits | Real layouts and surroundings from open map data; not surveys |
 | Opponents | Later |
 

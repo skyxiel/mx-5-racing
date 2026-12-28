@@ -28,6 +28,9 @@ const PAINT := Color(0.012, 0.085, 0.045)
 const TO_Z := Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0))    ## lathe axis X -> +Z
 const TO_FRONT := Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0))   ## lathe axis X -> -Z
 
+const FRONT_ARMS := 4                      ## the first links of each side are its front wishbones
+const LINKS_PER_SIDE := 13
+
 const Cockpit := preload("res://godot/assets/car/seven/seven_cockpit.gd")
 
 # Nose and bonnet sections by z: half width, crown height, shoulder height, underside, lower corner radius.
@@ -42,22 +45,19 @@ var cockpit: RefCounted
 var tri_count := 0
 
 var _mats := {}
-var _roof: MeshInstance3D                  ## windscreen or aero screen
-var _cage: MeshInstance3D
+var _dressed: MeshInstance3D               ## everything dress() draws
 var _links: Array[Dictionary] = []         ## suspension tubes that follow the wheels
 
 
 func build(mats: Dictionary) -> void:
 	_mats = mats
 	var k := kit()
-	_nose_and_bonnet(k)
+	_bonnet(k)
 	_tub(k)
 	_boot(k)
 	for sgn: float in [-1.0, 1.0]:
-		_rear_wing(k, sgn)
-		_headlamp(k, sgn)
 		_rear_lamp(k, sgn)
-	_exhaust(k)
+	_manifold(k)
 	_details(k)
 	mesh(self, k, "SevenPanels")
 	_suspension()
@@ -65,22 +65,44 @@ func build(mats: Dictionary) -> void:
 	cockpit.build(self)
 
 
-## parts: the garage's {slot: option id}.
+## Draws everything the garage can change. parts: the garage's {slot: option id}.
 func dress(parts: Dictionary) -> void:
-	for n: Node in [_roof, _cage]:
-		if n != null:
-			n.queue_free()
+	if _dressed != null:
+		_dressed.queue_free()
 	var k := kit()
+	var p := SevenParts.new(k)
+	var nose := String(parts.get("nosecone", ""))
+	_nose(k, &"carbon" if nose.contains("carbon") else &"body", nose.contains("mesh"))
+	for sgn: float in [-1.0, 1.0]:
+		_rear_wing(k, sgn, &"carbon" if parts.has("wings") else &"body")
+		_headlamp(k, sgn, parts.has("light_pod"))
+	var pipe := String(parts.get("exhaust_tip", ""))
+	if pipe.contains("track"):
+		p.track_silencer()
+	elif pipe.contains("rear_exit"):
+		p.rear_exit()
+	else:
+		_silencer(k)
 	if String(parts.get("roof", "")) == "chassis.seven_aero_screen":
 		_aero_screen(k)
 	else:
 		_windscreen(k)
-	_roof = mesh(self, k, "Screen")
-	k = kit()
-	_roll_bar(k)
-	if parts.has("roll_bar"):
-		_roll_cage(k)
-	_cage = mesh(self, k, "RollBar")
+	var bar := String(parts.get("roll_bar", ""))
+	if bar.contains("track_bar"):
+		p.track_bar()
+	else:
+		_roll_bar(k)
+		if bar != "":
+			_roll_cage(k)
+		if bar.contains("race"):
+			p.race_extras()
+	if parts.has("rear_wing"):
+		p.rear_wing()
+	_dressed = mesh(self, k, "Dressed")
+	for i in FRONT_ARMS:                       # aero wishbones: the same arms, flat and deep like a wing
+		for side: int in [0, 1]:
+			(_links[side * LINKS_PER_SIDE + i].node as Node3D).set_meta("section", Vector2(3.0, 0.62) if parts.has("wishbones") else Vector2.ONE)
+	cockpit.dress(parts)
 
 
 func kit() -> CarMeshKit:
@@ -139,13 +161,12 @@ static func _half(s: Array) -> PackedVector3Array:
 	return o
 
 
-func _nose_and_bonnet(k: CarMeshKit) -> void:
-	var nose := []
+func _bonnet(k: CarMeshKit) -> void:
 	var tail := []
 	for s: Array in STATIONS:
-		(nose if s[0] <= -0.999 else tail).append(_half(s))
+		if s[0] > -0.999:
+			tail.append(_half(s))
 	for sgn: float in [-1.0, 1.0]:
-		k.grid(&"body", nose, mirrored(sgn))
 		k.grid(&"tub", tail, mirrored(sgn))
 		# Panel gaps: nose to bonnet, bonnet to scuttle, bonnet to side.
 		for z: float in [-0.998, -0.358]:
@@ -173,14 +194,26 @@ func _nose_and_bonnet(k: CarMeshKit) -> void:
 			var s := station(z)
 			k.rbox(&"black", Vector3(0.010, 0.062, 0.020), 0.004, Transform3D(Basis.IDENTITY, Vector3((float(s[1]) + 0.004) * sgn, float(s[3]) - 0.006, z)))
 			k.cylinder(&"alu", 0.008, 0.008, 10, Transform3D(Basis.IDENTITY, Vector3((float(s[1]) + 0.010) * sgn, float(s[3]) - 0.030, z)))
-	# Grille: a rolled lip, a dark well and a bar mesh.
+
+
+## The nosecone and its grille: a rolled lip, a dark well and bars, or the fine mesh of the 420 Cup's.
+func _nose(k: CarMeshKit, mat: StringName, fine: bool) -> void:
+	var rows := []
+	for s: Array in STATIONS:
+		if s[0] <= -0.999:
+			rows.append(_half(s))
+	for sgn: float in [-1.0, 1.0]:
+		k.grid(mat, rows, mirrored(sgn))
 	var ring := _closed(_half(STATIONS[0]))
 	var well := [ring]
 	for step: Array in [[0.965, -1.603], [0.930, -1.598], [0.915, -1.560]]:
 		well.append(_shrunk(ring, step[0], step[1]))
-	k.grid(&"body", well.slice(0, 3), Transform3D.IDENTITY, true)
+	k.grid(mat, well.slice(0, 3), Transform3D.IDENTITY, true)
 	k.grid(&"black", well.slice(2), Transform3D.IDENTITY, true)
 	k.cap(&"under", _shrunk(ring, 0.915, -1.555), Vector3(0, 0, -1))
+	if fine:
+		SevenParts.new(k).mesh_grille(Vector3(0, 0.350, -1.577))
+		return
 	for i in range(-6, 7):
 		var x := i * 0.021
 		var h := 0.090 * sqrt(maxf(0.0, 1.0 - pow(absf(x) / 0.148, 3.0)))
@@ -278,7 +311,7 @@ func _boot(k: CarMeshKit) -> void:
 # ------------------------------------------------------------------------- wings --
 
 ## Clamshell over the rear wheel, joined to the body side: an arc with a rolled outer edge.
-func _rear_wing(k: CarMeshKit, sgn: float) -> void:
+func _rear_wing(k: CarMeshKit, sgn: float, mat: StringName) -> void:
 	var rows := []
 	for i in 33:
 		var t := i / 32.0
@@ -290,7 +323,7 @@ func _rear_wing(k: CarMeshKit, sgn: float) -> void:
 				Vector2(HALF_WIDTH, r - 0.042), Vector2(HALF_WIDTH - 0.004, r - 0.062), Vector2(HALF_WIDTH - 0.014, r - 0.064)]:
 			row.append(b * Vector3(p.x, p.y, 0) + Vector3(0, HUB_Y, HALF_BASE))
 		rows.append(row)
-	k.grid(&"body", rows, mirrored(sgn))
+	k.grid(mat, rows, mirrored(sgn))
 	# Black piping between wing and body, and a stone guard on the leading edge.
 	var bead := PackedVector3Array()
 	for i in range(3, 33):
@@ -306,7 +339,7 @@ func _rear_wing(k: CarMeshKit, sgn: float) -> void:
 
 
 ## The cycle wing over a front wheel, in the wheel's own frame: it rises and steers with the wheel.
-static func front_wing(k: CarMeshKit, sgn: float, tyre_r: float) -> void:
+static func front_wing(k: CarMeshKit, sgn: float, tyre_r: float, mat: StringName) -> void:
 	var rows := []
 	for i in 23:
 		var a := lerpf(deg_to_rad(-32.0), deg_to_rad(112.0), i / 22.0)
@@ -315,7 +348,7 @@ static func front_wing(k: CarMeshKit, sgn: float, tyre_r: float) -> void:
 		for p: Vector2 in [Vector2(-0.112, -0.020), Vector2(-0.108, 0.0), Vector2(-0.060, 0.010), Vector2(0.0, 0.013), Vector2(0.060, 0.010), Vector2(0.108, 0.0), Vector2(0.112, -0.020)]:
 			row.append(b * Vector3(p.x, tyre_r + 0.034 + p.y, 0))
 		rows.append(row)
-	k.grid(&"body", rows)
+	k.grid(mat, rows)
 	for a: float in [-14.0, 62.0]:                    # stays from the upright, inboard of the tyre
 		var b := Basis(Vector3.RIGHT, deg_to_rad(a))
 		k.tube(&"satin", PackedVector3Array([Vector3(-0.075 * sgn, 0.03, 0.0), b * Vector3(-0.128 * sgn, tyre_r * 0.62, 0), b * Vector3(-0.124 * sgn, tyre_r + 0.020, 0), b * Vector3(-0.02 * sgn, tyre_r + 0.036, 0)]), 0.008, 8)
@@ -323,13 +356,16 @@ static func front_wing(k: CarMeshKit, sgn: float, tyre_r: float) -> void:
 
 # ------------------------------------------------------------------ lamps, exhaust --
 
-func _headlamp(k: CarMeshKit, sgn: float) -> void:
+func _headlamp(k: CarMeshKit, sgn: float, led: bool) -> void:
 	var at: Vector3 = LAMPS[1] * Vector3(sgn, 1, 1)
 	var xf := Transform3D(TO_FRONT, at)
 	k.lathe(&"satin", PackedVector2Array([Vector2(0.0, -0.125), Vector2(0.030, -0.120), Vector2(0.058, -0.095), Vector2(0.078, -0.050), Vector2(0.086, 0.0)]), 32, xf)
 	k.lathe(&"lip", PackedVector2Array([Vector2(0.086, 0.0), Vector2(0.090, 0.004), Vector2(0.090, 0.014), Vector2(0.082, 0.020), Vector2(0.078, 0.014)]), 32, xf)
-	k.lathe(&"lip", PackedVector2Array([Vector2(0.078, 0.012), Vector2(0.060, -0.022), Vector2(0.030, -0.040)]), 28, xf)
-	k.lathe(&"head", PackedVector2Array([Vector2(0.034, -0.020), Vector2(0.026, -0.008), Vector2(0.0, -0.002)]), 20, xf)
+	if led:
+		SevenParts.new(k).led_face(xf)
+	else:
+		k.lathe(&"lip", PackedVector2Array([Vector2(0.078, 0.012), Vector2(0.060, -0.022), Vector2(0.030, -0.040)]), 28, xf)
+		k.lathe(&"head", PackedVector2Array([Vector2(0.034, -0.020), Vector2(0.026, -0.008), Vector2(0.0, -0.002)]), 20, xf)
 	k.lathe(&"glass", PackedVector2Array([Vector2(0.080, 0.014), Vector2(0.055, 0.024), Vector2(0.0, 0.030)]), 24, xf)
 	# Stalk to the chassis, with the indicator underneath.
 	k.tube(&"satin", PackedVector3Array([Vector3(0.24 * sgn, 0.500, -1.06), Vector3(0.33 * sgn, 0.520, -1.07), Vector3(0.392 * sgn, 0.530, -1.075), Vector3(0.405 * sgn, 0.560, -1.08)]), 0.013, 10)
@@ -345,8 +381,8 @@ func _rear_lamp(k: CarMeshKit, sgn: float) -> void:
 	k.lathe(&"accent", PackedVector2Array([Vector2(0.024, 0.012), Vector2(0.020, 0.022), Vector2(0.0, 0.025)]), 18, xf * Transform3D(Basis.IDENTITY, Vector3(0, -0.062, 0)))
 
 
-## Four pipes out of the bonnet side, one collector, a long silencer under the sill (left side).
-func _exhaust(k: CarMeshKit) -> void:
+## Four pipes out of the bonnet side into one collector (left side).
+func _manifold(k: CarMeshKit) -> void:
 	for i in 4:
 		var z := -0.80 + i * 0.085
 		var x := -float(station(z)[1])
@@ -354,6 +390,10 @@ func _exhaust(k: CarMeshKit) -> void:
 			Vector3(-0.468 - 0.010 * i, 0.330 + 0.012 * (i % 2), lerpf(z, -0.33, 0.62)), Vector3(-0.520, 0.300 + 0.020 * (i % 2), -0.33), Vector3(-0.535, 0.285, -0.24)]), 0.021, 12)
 		k.rbox(&"gloss", Vector3(0.012, 0.075, 0.062), 0.005, Transform3D(Basis.from_euler(Vector3(0, 0.22, 0)), Vector3(x - 0.001, 0.430, z)))
 	k.lathe(&"lip", PackedVector2Array([Vector2(0.030, -0.27), Vector2(0.046, -0.23), Vector2(0.040, -0.13), Vector2(0.034, -0.10)]), 20, Transform3D(TO_Z, Vector3(-0.540, 0.282, 0.0)))
+
+
+## The standard silencer under the sill, with its guard.
+func _silencer(k: CarMeshKit) -> void:
 	k.lathe(&"alu", PackedVector2Array([Vector2(0.034, -0.10), Vector2(0.066, -0.07), Vector2(0.070, -0.06), Vector2(0.070, 0.50), Vector2(0.064, 0.52), Vector2(0.030, 0.535)]), 28, Transform3D(TO_Z, Vector3(-0.560, 0.255, 0.0)))
 	for z: float in [-0.05, 0.46]:
 		k.lathe(&"lip", PackedVector2Array([Vector2(0.072, z - 0.012), Vector2(0.073, z), Vector2(0.072, z + 0.012)]), 28, Transform3D(TO_Z, Vector3(-0.560, 0.255, 0.0)))
@@ -505,8 +545,9 @@ func pose(corners: Array[Node3D]) -> void:
 		var along := end - start
 		var n: MeshInstance3D = l.node
 		var length := along.length() * (0.56 if is_equal_approx(n.get_meta("coil", 0.0), 1.0) else 1.0)
+		var section: Vector2 = n.get_meta("section", Vector2.ONE)
 		var up := Vector3.UP if absf(along.normalized().y) < 0.95 else Vector3.RIGHT
-		n.transform = Transform3D(Basis.looking_at(along, up) * Basis.from_scale(Vector3(1, 1, length)), start)
+		n.transform = Transform3D(Basis.looking_at(along, up) * Basis.from_scale(Vector3(section.x, section.y, length)), start)
 
 
 ## A spring covers only the upper part of its damper.

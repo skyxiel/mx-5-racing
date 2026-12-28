@@ -59,6 +59,7 @@ public class CatalogueTests(ITestOutputHelper output)
         // No ice surface is defined yet (config/sim/surfaces.json); the lowest-grip surface stands in for it (KNOWN_LIMITATIONS).
         string low = table.Contains("ice") ? "ice" : "grass_wet";
         int fitted = 0, gated = 0;
+        var drives = new List<(CarSpec Spec, string Surface, string Label)>();
         foreach (var c in G.Components)
         {
             Assert.False(string.IsNullOrWhiteSpace(c.Name), c.Id);
@@ -98,11 +99,14 @@ public class CatalogueTests(ITestOutputHelper output)
                 if (looksOnly) Assert.Empty(diff); // drawn on the car, must not touch the physics
                 else if (!sameAsFront) Assert.NotEmpty(diff);
                 Assert.Empty(back);
-                Assert.True(Drive(r.Spec, table, "asphalt", output, "drive"));
-                Assert.True(Drive(r.Spec, table, low, output, "drive"));
+                foreach (string surface in new[] { "asphalt", low }) drives.Add((r.Spec, surface, $"{c.Id} {b} {slot}"));
                 fitted++;
             }
         }
+        // Each drive has its own car, so they run side by side.
+        var bad = new System.Collections.Concurrent.ConcurrentBag<string>();
+        System.Threading.Tasks.Parallel.ForEach(drives, d => { if (!Drive(d.Spec, table, d.Surface, output, d.Label)) bad.Add($"{d.Label} on {d.Surface}"); });
+        Assert.Empty(bad);
         output.WriteLine($"{G.Components.Count} components loaded; {fitted} fits applied and driven; {gated} gated fits refused with the reason");
         Assert.True(fitted >= 12);
     }
@@ -135,6 +139,10 @@ public class CatalogueTests(ITestOutputHelper output)
             "first_gear" => s.Drivetrain.GearRatios[0],
             "final_drive" => s.Drivetrain.FinalDriveRatio,
             "shift_time" => s.Drivetrain.ShiftTimeUpS,
+            "engine_inertia" => s.Engine.InertiaKgM2,
+            "steering_ratio" => s.SteeringRatio,
+            "front_brake" => s.BrakeTorqueMaxNm[0],
+            "rear_brake" => s.BrakeTorqueMaxNm[2],
             _ => throw new Xunit.Sdk.XunitException($"Unknown direction metric '{name}'."),
         };
     }

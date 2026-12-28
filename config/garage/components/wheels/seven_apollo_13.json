@@ -1,0 +1,128 @@
+{
+  "schema": "mx5-component/2",
+  "id": "wheels.seven_apollo_13",
+  "name": "Apollo 13 in, 6 in wide",
+  "description": "Smaller, lighter-turning wheels with a taller tyre wall. The race cars run these.",
+  "category": "wheels",
+  "slot": "wheels",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "tyre.radius_unloaded",
+      "op": "add",
+      "value": -0.0212,
+      "range": [
+        -0.0212,
+        -0.0212
+      ],
+      "unit": "m",
+      "status": "ESTIMATED",
+      "ref": "RR-245",
+      "confidence": "high",
+      "notes": "185/55 R13 (handbook p. 23) against 195/50 R15: section height and rim."
+    },
+    {
+      "key": "tyre.radius_effective_rolling",
+      "op": "add",
+      "value": -0.0212,
+      "range": [
+        -0.0212,
+        -0.0212
+      ],
+      "unit": "m",
+      "status": "ESTIMATED",
+      "ref": "RR-245",
+      "confidence": "high",
+      "notes": "185/55 R13 (handbook p. 23) against 195/50 R15: section height and rim."
+    },
+    {
+      "key": "tyre.width",
+      "op": "set",
+      "value": 0.185,
+      "range": [
+        0.185,
+        0.185
+      ],
+      "unit": "m",
+      "status": "ESTIMATED",
+      "ref": "RR-245",
+      "confidence": "high",
+      "notes": "185/55 R13."
+    },
+    {
+      "key": "tyre.load_nominal",
+      "op": "scale",
+      "value": 0.9487,
+      "range": [
+        0.9,
+        1.0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-245",
+      "confidence": "low",
+      "notes": "A narrower tyre reaches the same grip loss at a lower load: scaled with the width."
+    },
+    {
+      "key": "tyre.wheel_spin_inertia",
+      "op": "scale",
+      "value": 0.85,
+      "range": [
+        0.7,
+        0.95
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-261",
+      "confidence": "low",
+      "notes": "Radius squared alone gives 0.86. Owners' weights disagree, so none is used."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 400,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-252 (option price on a new car, inc VAT)"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Lowers the car 21 mm and makes every gear about 7 % shorter.",
+    "affects": [
+      "Tyre.UnloadedRadiusM",
+      "Tyre.RollingRadiusM",
+      "Tyre.WidthM",
+      "Tyre.NominalLoadN",
+      "Tyre.WheelSpinInertiaKgM2",
+      "CgHeightM",
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "cg_height": "-",
+        "wheel_inertia": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "Size only: weights vary too much between owners to use. How much easier they spin is assumed. The standard and R888R tyres are taken in their 13-inch size.",
+  "metadata": {}
+}

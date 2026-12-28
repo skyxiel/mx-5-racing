@@ -28,6 +28,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Tyre temperature and pressure:** each tyre has its own working range, shown while driving. Pressures are set in the garage
 - **13 British circuits** with their real layouts, hills, woods, buildings, stands, bridges and gravel traps from open map data. Gravel slows the car
 - **Caterham Seven 420R:** a second kind of car, with its own handling, sound, cockpit with working dials, open suspension that moves, tyres, springs, wheels, sequential gearbox, aero screen and roll cage. Choose it in the Mods screen
+- **53 parts for the Caterham**, mostly from Caterham's own options list: three more engines up to 310 hp, 13 and 14-inch wheels, wide rears, slicks, gearboxes, final drives, differentials, quick steering, brakes, race dampers with ten settings, exhausts, cages, a wing, carbon panels, seats and belts. New ready-made builds in 420 Cup and 620R style
 - **Day and night:** day, sunset, night or sunrise, standing still or passing, with working headlights (key L) and lit buildings
 - **Dust, spray, tyre smoke and tyre marks**
 - **Vale:** detailed buildings, about 45 % more trees, four kinds of bush, ruts and changing grip on the dirt trails

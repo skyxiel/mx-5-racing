@@ -49,8 +49,8 @@ public sealed partial class GarageService
         var ids = on.Where(x => x.Option!.Component != null).Select(x => x.Option!.Component!.Id).ToHashSet(StringComparer.Ordinal);
         var used = on.Where(x => _categories[x.Id] is var c && (!c.IsSetup || IsExposed(c.ExposedBy, ids))).Select(x => x.Option!).ToList();
         var (f, r) = SuspensionSetup.RideHeightDelta(used);
-        double lift = SuspensionSetup.TyreLift(used);
-        return (on.ToDictionary(x => x.Id, x => x.Option!.Id), f + lift, r + lift);
+        var lift = SuspensionSetup.TyreLift(used);
+        return (on.ToDictionary(x => x.Id, x => x.Option!.Id), f + lift.Front, r + lift.Rear);
     }
 
     /// <summary>A rule's sentence in the player's words. An unknown sentence is passed on unchanged.</summary>
@@ -59,7 +59,10 @@ public sealed partial class GarageService
         if (error.Contains("is not Cup-legal")) return "Not allowed in Cup class.";
         if (error.Contains("not built yet")) return "The simulator cannot show what this part does yet.";
         if (Regex.Match(error, @"^'(.+)' requires a '(.+?)' component") is { Success: true } r)
-            return $"{NameOf(r.Groups[1].Value)} needs a part from: {r.Groups[2].Value.Split('.')[0].Replace('_', ' ')}.";
+            return _components.TryGetValue(r.Groups[2].Value, out var need) ? $"{NameOf(r.Groups[1].Value)} needs {need.Name}."
+                : $"{NameOf(r.Groups[1].Value)} needs a part from: {r.Groups[2].Value.Split('.')[0].Replace('_', ' ')}.";
+        if (Regex.Match(error, @"^'(.+)' requires one of (.+)\.$") is { Success: true } a)
+            return $"{NameOf(a.Groups[1].Value)} needs one of: {string.Join(", ", a.Groups[2].Value.Split(", ").Select(NameOf))}.";
         if (Regex.Match(error, @"^'(.+)' cannot be fitted with '(.+)'") is { Success: true } x)
             return $"{NameOf(x.Groups[1].Value)} cannot be combined with {NameOf(x.Groups[2].Value)}.";
         return error.Replace("The resulting car is not valid: ", "");

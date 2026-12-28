@@ -1,0 +1,106 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.seven_lowered_floors",
+  "name": "Lowered floors",
+  "description": "The seats sit in a dropped floor. The race car has one too.",
+  "category": "chassis",
+  "slot": "floor",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "mass_composition_v1"
+  ],
+  "effects": [],
+  "mass_items": [
+    {
+      "name": "driver at the standard height",
+      "mass": -77.1,
+      "mass_unit": "kg",
+      "mass_class": "sprung",
+      "corner": null,
+      "position": [
+        -1.61,
+        -0.225,
+        0.42
+      ],
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "ASSUMED",
+      "range": [
+        -77.1,
+        -77.1
+      ],
+      "ref": "RR-248",
+      "confidence": "low",
+      "notes": "170 lb driver (seven_420r.json, ASSUMED) taken out of the standard place."
+    },
+    {
+      "name": "driver 50 mm lower",
+      "mass": 77.1,
+      "mass_unit": "kg",
+      "mass_class": "sprung",
+      "corner": null,
+      "position": [
+        -1.61,
+        -0.225,
+        0.37
+      ],
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "ASSUMED",
+      "range": [
+        77.1,
+        77.1
+      ],
+      "ref": "RR-248",
+      "confidence": "low",
+      "notes": "The same driver, 50 mm lower. Depth ASSUMED."
+    }
+  ],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 600,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-252 (option price on a new car, inc VAT)"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "The driver sits lower, which lowers the centre of gravity a little.",
+    "affects": [
+      "CgHeightM",
+      "InertiaB",
+      "Corners",
+      "MassKg",
+      "CgToFrontAxleM",
+      "CgToRearAxleM",
+      "CgLateralOffsetM",
+      "UnsprungMassKg"
+    ],
+    "direction": {
+      "*": {
+        "cg_height": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "Caterham says it lowers the centre of gravity but not by how much; 50 mm for the driver is assumed.",
+  "metadata": {}
+}

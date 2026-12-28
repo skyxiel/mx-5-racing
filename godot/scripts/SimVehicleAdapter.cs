@@ -401,6 +401,8 @@ public partial class SimVehicleAdapter : Node
 
     /// <summary>Unloaded tyre radius (DB tyre.radius_unloaded). [m]</summary>
     public double UnloadedRadiusM => Vehicle.Spec.Tyre.UnloadedRadiusM;
+    /// <summary>The same for the rear wheels, when they carry their own tyre. [m]</summary>
+    public double UnloadedRadiusRearM => Vehicle.Spec.TyreAt(2).UnloadedRadiusM;
     /// <summary>Steering-wheel angle / road-wheel angle, constant (δ_H,lock / δ_lock; DB steering, ADR-032). [-]</summary>
     public double SteeringRatio => Vehicle.Spec.SteeringWheelLockRad / Vehicle.Spec.RoadWheelLockRad;
 
@@ -428,7 +430,7 @@ public partial class SimVehicleAdapter : Node
         {
             var c = v.Spec.Corners[i];
             double travel = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - c.DesignCompressionM;
-            o[i] = IsoToGodot(s.PositionE + r * (c.PositionB + new Vec3(0, 0, travel + v.Spec.Tyre.UnloadedRadiusM)));
+            o[i] = IsoToGodot(s.PositionE + r * (c.PositionB + new Vec3(0, 0, travel + v.Spec.TyreAt(i).UnloadedRadiusM)));
         }
         return o;
     }

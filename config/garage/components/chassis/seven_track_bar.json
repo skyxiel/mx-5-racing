@@ -1,0 +1,42 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.seven_track_bar",
+  "name": "Track day roll bar",
+  "description": "A taller hoop with a diagonal and longer stays.",
+  "category": "chassis",
+  "slot": "roll_bar",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": 300,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-252 (option price on a new car, inc VAT)"
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Safety for track days.",
+    "affects": []
+  },
+  "caveat": "Looks only. No weight was found, so the car drives the same.",
+  "metadata": {}
+}

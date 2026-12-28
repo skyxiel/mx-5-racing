@@ -15,7 +15,7 @@ Each stage ends with a report and waits for the owner's approval.
 
 **Now, in the owner's order (2026-12-27):**
 1. British circuits: done to Vale's level (ADR-055, ADR-057). Later, per circuit: laser heights, real widths, open pit lanes, raised kerbs, saved lap times.
-2. **Caterham Seven:** done (ADR-056, KL-072). Waiting for the owner to drive it.
+2. **Caterham Seven:** done (ADR-056, KL-072), with parts to the MX-5's level (ADR-058, KL-073). Waiting for the owner to drive it.
 3. **Vale polish:** done. Waiting for the owner to look at it.
 
 ## Week 2

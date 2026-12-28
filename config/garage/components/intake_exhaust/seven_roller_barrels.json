@@ -1,0 +1,78 @@
+{
+  "schema": "mx5-component/2",
+  "id": "intake_exhaust.seven_roller_barrels",
+  "name": "Roller barrel throttles",
+  "description": "Four throttles that open fully clear of the air. Sold as the 420R's 220 hp upgrade.",
+  "category": "intake_exhaust",
+  "slot": "intake_exhaust",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [
+    "engine.seven_360",
+    "engine.seven_480",
+    "engine.seven_620"
+  ],
+  "provides": [],
+  "model_requirements": [
+    "engine_curve_mods_v1"
+  ],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "A little more torque near the top.",
+    "affects": [
+      "Engine.WotTorqueNm",
+      "Engine.WotSpeedRadS"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "From one used-car advert (220 hp instead of 210). Where in the rev range it helps is assumed.",
+  "metadata": {},
+  "engine_curve": {
+    "kind": "ratio",
+    "points": [
+      [
+        4000,
+        1.0
+      ],
+      [
+        7600,
+        1.0476
+      ]
+    ],
+    "unit": "rpm, none",
+    "range": [
+      1.0,
+      1.0476
+    ],
+    "status": "ASSUMED",
+    "ref": "RR-259",
+    "notes": "\"220 Roller Barrel Upgrade\" on a 420R (advert, search excerpt): 220/210 = +4.8 % at the power peak. ASSUMED to fade to nothing at 4000 rpm."
+  }
+}

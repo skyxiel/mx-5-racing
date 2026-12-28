@@ -386,3 +386,6 @@ Road width is one assumed value per circuit; no banking or camber; heights are s
 
 ### KL-072 Caterham Seven is mostly estimated where it handles: OPEN
 Size, tyres, gears, power, steering and brakes are published. Tyre grip, dampers, suspension geometry, centre of gravity height, inertia and brake balance are ASSUMED or ESTIMATED; no measured data was found. The de Dion rear axle uses the same independent-corner model as the MX-5, so the wheels' shared camber and mass are not represented. Drag is derived from the claimed top speed. Lift at speed is not modelled (no figure found).
+
+### KL-073 Caterham parts: what is guessed: OPEN
+Only peak engine figures, ratios, sizes and prices are published (ADR-058). Tyre grip steps, the effect of width, damper steps, brake forces, differential locking, flywheel weight and wheel inertia are assumed. The 620's added weight is the whole car's. The 13-inch ZZS and R888R keep the 15-inch pressure settings. Track exhausts do not change the sound. Lowered floors move the driver's weight, not the camera. The rear wing, aero arms, carbon panels, cages and seats are looks only.

@@ -90,6 +90,9 @@ func _looks(out: String) -> void:
 	var sets := {
 		"seven": {"car": "seven", "road": false, "parts": {"wheels": "wheels.seven_orcus_15", "roof": "chassis.seven_windscreen"}},
 		"seven_track": {"car": "seven", "road": false, "paint": "#e07a10", "livery": "plain", "parts": {"wheels": "wheels.seven_orcus_15", "roof": "chassis.seven_aero_screen", "roll_bar": "chassis.seven_roll_cage"}},
+		"seven_cup": {"car": "seven", "road": false, "paint": "#c02018", "livery": "plain", "parts": {"wheels": "wheels.seven_apollo_13", "tyre": "tyres.seven_slick", "tyre_rear": "tyres.seven_rear_slick_215", "roof": "chassis.seven_aero_screen", "roll_bar": "chassis.seven_race_cage", "rear_wing": "x", "exhaust_tip": "intake_exhaust.seven_track_exhaust", "nosecone": "chassis.seven_mesh_nose", "harness": "x", "steering_wheel": "x", "light_pod": "x", "wishbones": "x"}},
+		"seven_620": {"car": "seven", "road": false, "parts": {"wheels": "wheels.seven_apollo_13", "tyre_rear": "tyres.seven_rear_zzr_215", "roof": "chassis.seven_aero_screen", "roll_bar": "chassis.seven_track_bar", "exhaust_tip": "intake_exhaust.seven_rear_exit", "nosecone": "chassis.seven_carbon_nose", "wings": "x"}},
+		"seven_classic": {"car": "seven", "road": false, "parts": {"wheels": "wheels.seven_classic_14", "roof": "chassis.seven_windscreen", "driver_seat": "x", "brake_front": "brakes.seven_solid_front"}},
 		"rally": {"road": false, "drop_front": 0.0658, "drop_rear": 0.0658, "parts": rally},
 		"road_standard": {"road": true, "parts": {"wheels": "oem_17x7"}},
 		"road_fast": {"road": true, "paint": "#1f4f8f", "drop_front": -0.04, "drop_rear": -0.035, "parts": {"wheels": "wheels.kogeki_17x9", "roll_bar": "x", "front_splitter": "aerodynamics.verus_splitter", "rear_wing": "aerodynamics.apr_gtc200", "bonnet": "x", "engine": "turbo", "intake_exhaust": "roadstersport"}},

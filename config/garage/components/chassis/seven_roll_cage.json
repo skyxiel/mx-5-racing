@@ -23,10 +23,10 @@
   "setup_parameters": [],
   "constraints": [],
   "cost": {
-    "value": null,
-    "currency": null,
-    "status": "UNKNOWN",
-    "ref": null
+    "value": 900,
+    "currency": "GBP",
+    "status": "PUBLISHED-INCOMPLETE",
+    "ref": "RR-252 (option price on a new car, inc VAT)"
   },
   "installation": {
     "requires_alignment": false,

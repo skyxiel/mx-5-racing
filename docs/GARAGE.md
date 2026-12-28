@@ -96,3 +96,6 @@ T-GAR-3 checks this table for every option: nothing else moves.
 ## 4. Limits (see KNOWN_LIMITATIONS KL-041…043)
 
 Tyre classes change grip level and peak slip only (no shape, camber, pressure, temperature or wear). On the road base the R-compound/200TW absolute μ comes from the Cup placeholder while the OE tyre is its own placeholder, so their order is not meaningful yet (KL-041). Ballast, fuel and roof mass do not move the CG or inertia (positions UNKNOWN); aftermarket dampers are not modelled (c held); the tune is a uniform torque scale (KL-042). Deferred items (camber, toe, damper clicks, ride height, pressures, wet tyres, aero, BBK, LSDs, forced induction) are listed in the research note §4.
+
+## Caterham Seven parts (ADR-058)
+53 parts with `seven` in their id, base `caterham_420r` only. Sizes belong together: ZZR and slick tyres and the wide rears need the 13-inch wheels, the ZT5 needs the 14-inch ones, the rear wing needs a cage. Ready-made builds: `seven_stock`, `seven_track`, `seven_race`, `seven_cup`, `seven_620`. Setup pages: `seven_*`. Drawn by `godot/assets/car/seven/` (`seven_body.gd`, `seven_parts.gd`, `seven_cockpit.gd`).

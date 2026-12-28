@@ -1,0 +1,133 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "seven_fuel",
+  "label": "Fuel load",
+  "category": "setup",
+  "layer": 72,
+  "exposed_by": [
+    "suspension.seven_road",
+    "suspension.seven_track",
+    "suspension.seven_race"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "range_basis": "36 L tank (handbook, RR-245); steps ASSUMED.",
+  "options": [
+    {
+      "id": "base",
+      "title": "As weighed",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "caterham_420r"
+      ],
+      "entries": []
+    },
+    {
+      "id": "minus10l",
+      "title": "10 L less",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "fuel",
+          "mass": -7.45,
+          "mass_unit": "kg",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "ASSUMED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-245",
+          "range": [
+            -7.7,
+            -7.2
+          ],
+          "confidence": "low",
+          "notes": "-10 L x 0.745 kg/L (density ASSUMED). Relative to the fuel in the published weight, which is not stated. Tank 36 L (handbook)."
+        }
+      ],
+      "caveat": "Weight only: where the tank sits is not simulated."
+    },
+    {
+      "id": "minus20l",
+      "title": "20 L less",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "fuel",
+          "mass": -14.9,
+          "mass_unit": "kg",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "ASSUMED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-245",
+          "range": [
+            -15.4,
+            -14.4
+          ],
+          "confidence": "low",
+          "notes": "-20 L x 0.745 kg/L (density ASSUMED). Relative to the fuel in the published weight, which is not stated. Tank 36 L (handbook)."
+        }
+      ],
+      "caveat": "Weight only: where the tank sits is not simulated."
+    },
+    {
+      "id": "minus30l",
+      "title": "30 L less",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "fuel",
+          "mass": -22.35,
+          "mass_unit": "kg",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "ASSUMED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-245",
+          "range": [
+            -23.1,
+            -21.6
+          ],
+          "confidence": "low",
+          "notes": "-30 L x 0.745 kg/L (density ASSUMED). Relative to the fuel in the published weight, which is not stated. Tank 36 L (handbook)."
+        }
+      ],
+      "caveat": "Weight only: where the tank sits is not simulated."
+    }
+  ]
+}

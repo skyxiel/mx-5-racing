@@ -31,9 +31,19 @@ public static class SuspensionSetup
         return (f, r);
     }
 
-    /// <summary>How much a taller tyre lifts the whole car: the sum of the "add" entries on the unloaded radius. [m]</summary>
-    public static double TyreLift(IEnumerable<GarageOption> options) =>
-        options.SelectMany(o => o.Entries).Where(e => e.Key == "tyre.radius_unloaded" && e.Op == "add").Sum(e => Units.ToSi(e.Value, e.Unit, e.Key));
+    /// <summary>How much a taller or shorter tyre lifts each axle: the "add" entries on the unloaded radius; a rear-axle part lifts the rear only. [m]</summary>
+    public static (double Front, double Rear) TyreLift(IEnumerable<GarageOption> options)
+    {
+        double f = 0, r = 0;
+        foreach (var o in options)
+            foreach (var e in o.Entries.Where(e => e.Key == "tyre.radius_unloaded" && e.Op == "add"))
+            {
+                double dz = Units.ToSi(e.Value, e.Unit, e.Key);
+                if (o.Axle != "rear") f += dz;
+                r += dz;
+            }
+        return (f, r);
+    }
 
     /// <summary>
     /// Cup minimum ride height (RR-001 Art. 3.4.7, dry) on the lowest point between the axles. The floor line is straight, so

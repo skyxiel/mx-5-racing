@@ -2,6 +2,13 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: Caterham parts (ADR-058)
+- `dotnet test` in three parts: **592 of 594 pass**; the two failures are the known T-NUM-9 (KL-020) and T-NUM-11 (KL-022). New: TSev7 to TSev11 (engines, wheels and tyres, ready-made builds, setup, parts), and every Caterham part goes through the catalogue drive.
+- Whole self-test (206 checks) and uk1, uk2, uk3 (106, 96, 95): no failures. Run side by side they need a save folder each (`XDG_DATA_HOME`): sharing one gave false save-file failures. Input layer: 140 checks, none failed.
+- Measured in the simulation: skid pad 1.11 g standard, 1.15 g on 13-inch ZZR; 620 style 687 kg with driver, 0-60 mph in 3.23 s (the maker says 2.79 s).
+- Pictures looked at: 420 Cup style, 620R style and classic builds from outside and in the cockpit; engine, tyres, body, brakes, setup and paint pages of the Mods screen.
+- **Not tested:** driven by a person; frame rate on a real graphics card.
+
 ## 2026-12-27: British circuits at Vale's level (ADR-057)
 - Self-test parts uk1, uk2, uk3: no failures. All 13 load with their buildings, are lapped by the autopilot without touching a barrier, and the land never shows through the road. Gravel traps are gravel for the car (Brands Hatch); a barrier stops the car flat out (Goodwood).
 - Pictures looked at in the game's own renderer: two or three places on every circuit, Silverstone at night, Brands Hatch in rain.

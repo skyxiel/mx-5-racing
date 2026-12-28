@@ -1,0 +1,96 @@
+{
+  "schema": "mx5-component/2",
+  "id": "differential.seven_open",
+  "name": "Open differential",
+  "description": "What a Seven has without the R pack.",
+  "category": "differential",
+  "slot": "differential",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "transmission.lsd_preload",
+      "op": "set",
+      "value": 0,
+      "range": [
+        0,
+        5
+      ],
+      "unit": "N*m",
+      "status": "ESTIMATED",
+      "ref": "RR-254",
+      "confidence": "medium",
+      "notes": "LSD is a GBP 1,250 option on the base cars, so they have an open one."
+    },
+    {
+      "key": "transmission.lsd_locking_coefficient_accel",
+      "op": "set",
+      "value": 0,
+      "range": [
+        0,
+        0.05
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-254",
+      "confidence": "medium",
+      "notes": "Ideal open differential."
+    },
+    {
+      "key": "transmission.lsd_locking_coefficient_decel",
+      "op": "set",
+      "value": 0,
+      "range": [
+        0,
+        0.05
+      ],
+      "unit": "none",
+      "status": "ESTIMATED",
+      "ref": "RR-254",
+      "confidence": "medium",
+      "notes": "Ideal open differential."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "The inside wheel spins away the power out of tight corners; turns in more freely.",
+    "affects": [
+      "Drivetrain.LsdPreloadNm",
+      "Drivetrain.LsdLockingAccel",
+      "Drivetrain.LsdLockingDecel"
+    ],
+    "direction": {
+      "*": {
+        "lsd_lock_accel": "-",
+        "lsd_lock_decel": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "No lock at all is the ideal case of an open differential.",
+  "metadata": {}
+}

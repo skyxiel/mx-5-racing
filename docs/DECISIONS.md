@@ -911,3 +911,13 @@ Owner: "Now improve all tracks to the same level as Valley."
 5. **Vale's own parts are reused:** trees, bushes, hedges, grass, building details and lamps. New: `CircuitBuildings`, `CircuitScenery`, `circuit_ground.gdshader`.
 6. **No sponsors or logos.** Stands appear here because the real places have them; Vale stays without.
 7. **Cost:** 945 to 1,064 draw calls and 1.7 to 2.5 million primitives in the pictures measured, against 1,344 and 3.1 million on Vale.
+
+## ADR-058 Caterham parts to the MX-5's level (2026-12-27)
+Owner: the Caterham should be "at the same level of modification as the MX-5 has".
+1. **Which parts:** mostly Caterham's own options, from its UK price lists and handbook (RR-245, RR-248, RR-252 to RR-255). The gaps (roller barrel throttles, final drives, quick rack, battery, rear wing) rest on search excerpts and say so (RR-256 to RR-261). 53 parts in 13 shelves. No cooling shelf: there is no heat model, as on the MX-5.
+2. **Numbers:** peak power, torque, rev limits, gear ratios, tyre sizes and pressures are the maker's. The shape of each engine curve is scaled from the 420's. Grip, damper steps, wheel inertia, flywheel, front brake and plate differential figures are ASSUMED or ESTIMATED and tagged. A part without a figure is marked "Looks only" and does not touch the physics; no downforce is claimed for the wing.
+3. **Supercharged engine:** carries the 50 kg the maker gives the 620 over the 420, for the whole car. The 620 style build does 0-60 mph in 3.23 s against the maker's 2.79 s. Not tuned to match.
+4. **Wide rear tyres:** a rear-axle part may now change its tyre's radius. `SuspensionSetup.TyreLift` returns front and rear; the centre of gravity rises by the share at its own position. Cars without such a part are unchanged.
+5. **Race suspension** now means springs and matched dampers (same share of critical damping), because the maker sells it as a set with ten damper settings. Before, the standard dampers were kept.
+6. **New slots:** brake balance, wings, nosecone, floor, steering wheel, suspension arms. New setup pages for the Seven: dampers, ride height, fuel, brake balance, 13-inch tyre pressures. Camber and toe are not offered: camber has no effect in the tyre model yet, and no toe setting for the Seven was found.
+7. **Refusals name the part:** "Avon ZZR 185/55 R13 needs Apollo 13 in, 6 in wide."

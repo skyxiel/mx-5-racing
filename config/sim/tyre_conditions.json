@@ -39,6 +39,12 @@
     "tyres.cup_slick_h":           { "low": 60, "high": 115, "loss_at_30": 0.12, "wet": 0.62, "status": "ASSUMED" },
     "tyres.gravel_rally":          { "low": 10, "high": 85,  "loss_at_30": 0.07, "wet": 1.0,  "status": "ASSUMED" },
     "tyres.seven_zzs":             { "low": 45, "high": 108, "loss_at_30": 0.095, "wet": 0.85, "standard_pressure": 165474, "status": "ASSUMED", "ref": "RR-245", "basis": "Halfway between 200TW and R-compound. 24 psi warm: 18 psi cold is the maker's figure, the rise is assumed." },
-    "tyres.seven_r888r":           { "low": 55, "high": 110, "loss_at_30": 0.11, "wet": 0.78, "standard_pressure": 165474, "status": "ASSUMED", "ref": "RR-245", "basis": "As r_compound; pressure as the ZZS." }
+    "tyres.seven_r888r":           { "low": 55, "high": 110, "loss_at_30": 0.11, "wet": 0.78, "standard_pressure": 165474, "status": "ASSUMED", "ref": "RR-245", "basis": "As r_compound; pressure as the ZZS." },
+    "tyres.seven_zzr": {"low": 58, "high": 112, "loss_at_30": 0.115, "wet": 0.7, "standard_pressure": 199948, "status": "ASSUMED", "ref": "RR-245", "basis": "Halfway between R-compound and slick. 29 psi warm: 23 psi cold is the maker's figure for 13-inch tyres, the rise is assumed."},
+    "tyres.seven_rear_zzr_215": {"low": 58, "high": 112, "loss_at_30": 0.115, "wet": 0.7, "standard_pressure": 199948, "status": "ASSUMED", "ref": "RR-245", "basis": "Halfway between R-compound and slick. 29 psi warm: 23 psi cold is the maker's figure for 13-inch tyres, the rise is assumed."},
+    "tyres.seven_slick": {"low": 60, "high": 115, "loss_at_30": 0.12, "wet": 0.62, "standard_pressure": 199948, "status": "ASSUMED", "ref": "RR-245", "basis": "As cup_slick_h; pressure as the ZZR."},
+    "tyres.seven_rear_slick_215": {"low": 60, "high": 115, "loss_at_30": 0.12, "wet": 0.62, "standard_pressure": 199948, "status": "ASSUMED", "ref": "RR-245", "basis": "As cup_slick_h; pressure as the ZZR."},
+    "tyres.seven_rear_zzs_215": {"low": 45, "high": 108, "loss_at_30": 0.095, "wet": 0.85, "standard_pressure": 165474, "status": "ASSUMED", "ref": "RR-245", "basis": "As the ZZS at the front."},
+    "tyres.seven_zt5": {"low": 15, "high": 95, "loss_at_30": 0.05, "wet": 1.0, "standard_pressure": 179264, "status": "ASSUMED", "ref": "RR-245", "basis": "As oe_road_summer. 26 psi warm: 20 psi cold is the maker's figure, the rise is assumed."}
   }
 }

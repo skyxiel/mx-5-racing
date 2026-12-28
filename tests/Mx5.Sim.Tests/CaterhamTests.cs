@@ -101,4 +101,91 @@ public class CaterhamTests(ITestOutputHelper output)
         foreach (var o in g.Categories.SelectMany(c => c.Options).Where(o => o.Component != null && o.OfferedFor(Seven, GarageMode.Open)))
             Assert.Contains("seven", o.Component!.Id);
     }
+
+    // ------------------------------------------------------------ parts (ADR-058)
+
+    private static readonly GarageService G = GarageService.LoadDefault();
+    private static GarageSelection Preset(string id) => G.Presets.Single(p => p.Selection.BaseId == Seven && p.Id == id).Selection;
+    private static GarageSelection With(params (string Slot, string Part)[] p) =>
+        p.Aggregate(G.DefaultSelection(Seven, GarageMode.Open), (s, x) => s.With(x.Slot, x.Part));
+    private static CarSpec Spec(GarageSelection s)
+    {
+        Assert.Empty(G.Check(s));
+        return G.Apply(s).Spec;
+    }
+
+    /// <summary>The Seven has something to choose on every kind of shelf the road MX-5 has, except cooling (no heat model) and springs that do not exist.</summary>
+    [Fact]
+    public void TSev7_EveryShelf_HasSevenParts()
+    {
+        var shelves = G.Components.Where(c => c.Bases.Contains(Seven)).GroupBy(c => c.Category).ToDictionary(k => k.Key, k => k.Count());
+        output.WriteLine(string.Join(", ", shelves.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value}")) + $": {shelves.Values.Sum()} parts");
+        foreach (var c in new[] { "engine", "intake_exhaust", "clutch", "gearbox", "differential", "steering", "brakes", "suspension", "wheels", "tyres", "aerodynamics", "chassis", "weight_reduction" })
+            Assert.True(shelves.ContainsKey(c), c);
+        Assert.True(shelves.Values.Sum() >= 45);
+    }
+
+    [Theory]
+    [InlineData("engine.seven_360", 180, 143, 7600)]
+    [InlineData("engine.seven_480", 237, 152, 8500)]
+    [InlineData("engine.seven_620", 310, 220, 7800)]
+    public void TSev8_Engines_ReachTheMakersPeaks(string id, double hp, double lbft, double limit)
+    {
+        var e = Spec(With(("engine", id))).Engine;
+        var w = e.WotSpeedRadS.Zip(e.WotTorqueNm).Where(k => k.First <= limit * Rpm + 1e-6).ToArray();
+        Assert.Equal(hp, w.Max(k => k.First * k.Second) / 745.7, 1.0);
+        Assert.Equal(lbft * 1.355818, w.Max(k => k.Second), 0.2);
+        Assert.Equal(limit * Rpm, e.RevLimitRadS, 6);
+        Assert.True(e.WotSpeedRadS[^1] > e.RevLimitRadS);
+    }
+
+    /// <summary>Tyres that only exist in one size are refused on the other wheels, and wide rears change only the rear axle.</summary>
+    [Fact]
+    public void TSev9_WheelSizes_BelongTogether()
+    {
+        Assert.NotEmpty(G.Check(With(("tyre", "tyres.seven_zzr"))));
+        Assert.NotEmpty(G.Check(With(("tyre", "tyres.seven_zt5"), ("wheels", "wheels.seven_apollo_13"))));
+        Assert.NotEmpty(G.Check(With(("tyre_rear", "tyres.seven_rear_zzr_215"))));
+        Spec(With(("tyre", "tyres.seven_zt5"), ("wheels", "wheels.seven_classic_14")));
+        var even = Spec(With(("tyre", "tyres.seven_zzr"), ("wheels", "wheels.seven_apollo_13")));
+        var wide = Spec(With(("tyre", "tyres.seven_zzr"), ("wheels", "wheels.seven_apollo_13"), ("tyre_rear", "tyres.seven_rear_zzr_215")));
+        Assert.Equal(0.2668, even.TyreAt(0).UnloadedRadiusM, 4);
+        Assert.Equal(even.TyreAt(0).UnloadedRadiusM, wide.TyreAt(0).UnloadedRadiusM);
+        Assert.Equal(0.2833, wide.TyreAt(2).UnloadedRadiusM, 4);
+        Assert.Equal(even.TyreAt(0).MuY0, wide.TyreAt(2).MuY0);
+        // The rear axle rises 16.5 mm and the front does not, so the centre of gravity rises by its share.
+        Assert.Equal(0.0165 * wide.CgToFrontAxleM / wide.WheelbaseM, wide.CgHeightM - even.CgHeightM, 9);
+        var a = TyreManoeuvres.Skidpad(even, TestCar.Settings);
+        var b = TyreManoeuvres.Skidpad(wide, TestCar.Settings);
+        output.WriteLine($"skidpad even {a.MaxSteadyLatAccelG:F3} g, {a.UndersteerGradientRadPerG * 180 / Math.PI:F2} deg/g; wide rears {b.MaxSteadyLatAccelG:F3} g, {b.UndersteerGradientRadPerG * 180 / Math.PI:F2} deg/g");
+        Assert.True(b.UndersteerGradientRadPerG > a.UndersteerGradientRadPerG);
+    }
+
+    [Fact]
+    public void TSev10_SetupPages_DoWhatTheySay()
+    {
+        var race = Preset("seven_race");
+        double Bump(string n) => Spec(race.With("seven_dampers", n)).Corners[0].DampingBumpNsPerM;
+        Assert.True(Bump("1") < Bump("5") && Bump("5") < Bump("10"));
+        Assert.Equal(Spec(race).Corners[0].DampingBumpNsPerM, Bump("5"));
+        Assert.Equal(-0.02 * (1 - 104.0 / Spec(race).MassKg), Spec(race.With("seven_ride_height", "down20")).CgHeightM - Spec(race).CgHeightM, 4);
+        Assert.Equal(-14.9, Spec(race.With("seven_fuel", "minus20l")).MassKg - Spec(race).MassKg, 6);
+        var valve = With(("brake_bias", "brakes.seven_bias_valve"));
+        Assert.Equal(0.9 * S.BrakeTorqueMaxNm[2], Spec(valve).BrakeTorqueMaxNm[2], 3);
+        Assert.Equal(0.6 * S.BrakeTorqueMaxNm[2], Spec(valve.With("seven_brake_bias", "60")).BrakeTorqueMaxNm[2], 2);
+        Assert.Equal(S.BrakeTorqueMaxNm[0], Spec(valve).BrakeTorqueMaxNm[0]);
+    }
+
+    /// <summary>The 620 build against the maker's 0-60 mph in 2.79 s. Not fitted to: grip, weight on the driven wheels and the shift time are estimates.</summary>
+    [Fact]
+    public void TSev11_Preset620_IsMuchFasterThanThe420()
+    {
+        var sc = RoadTestValidationTests.LoadScenario("seven_0_100.json");
+        var s = Spec(Preset("seven_620"));
+        var r = RoadTestSuite.Run(sc, s, TestCar.Settings).Best;
+        output.WriteLine($"620 style: {s.MassKg:F0} kg with driver, 0-60 {r.TimeToSpeed(60 * Mph):F2} s (maker 2.79), 0-100 {r.TimeToSpeed(100 * Mph):F2} s");
+        Assert.InRange(r.TimeToSpeed(60 * Mph), 2.4, 3.6);
+        Assert.InRange(r.TimeToSpeed(100 * Mph), 5.0, 8.5);
+        foreach (var p in G.Presets.Where(p => p.Selection.BaseId == Seven)) Spec(p.Selection);
+    }
 }

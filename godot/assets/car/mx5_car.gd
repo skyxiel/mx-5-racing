@@ -63,6 +63,7 @@ var look := {}
 var driver_eye := EYE_ESTIMATED
 var bonnet_eye := BONNET_MOUNT
 var wheel_radius := WHEEL_RADIUS
+var rear_wheel_radius := WHEEL_RADIUS         ## differs only with wide rear tyres
 ## Steering-wheel angle / road-wheel angle (overwritten from the sim).
 var steering_ratio := 15.5
 var tri_count := 0
@@ -120,8 +121,10 @@ func set_look(to: Dictionary) -> void:
 		(_mats[k] as ShaderMaterial).set_shader_parameter(&"side_band", not is_seven())
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"livery", livery_of(look))
 	var style := CarWheelStyles.of(String(parts.get("wheels", "")))
+	var rear_style := CarWheelStyles.rear_of(style, parts)
 	if not _from_sim:
 		wheel_radius = float(style.get("tyre_r", WHEEL_RADIUS))
+		rear_wheel_radius = float(rear_style.get("tyre_r", WHEEL_RADIUS))
 	var rims := String(look.get("rims", ""))
 	var rim: StandardMaterial3D = _mats[&"rim"]
 	rim.albedo_color = Color(rims) if rims != "" else style.color
@@ -149,15 +152,15 @@ func set_look(to: Dictionary) -> void:
 			if not road:
 				_add_numbers(_extras)
 	var before: Dictionary = was.get("parts", {})
-	if swapped or before.get("wheels", "") != parts.get("wheels", "") or before.get("brake_front", "") != parts.get("brake_front", ""):
+	if swapped or ["wheels", "brake_front", "tyre", "tyre_rear", "wings"].any(func(s: String) -> bool: return before.get(s, "") != parts.get(s, "")):
 		for n in _wheel_nodes:
 			n.queue_free()
 		_wheel_nodes.clear()
 		for i in VehicleState.WHEEL_COUNT:
-			_build_mx5_wheel(i, style, brakes)
+			_build_mx5_wheel(i, style if i < 2 else rear_style, brakes, String(parts.get("tyre", "")).contains("slick"))
 			if is_seven() and i < 2:                 # cycle wings ride and steer with the wheels
 				var k := _kit()
-				SevenBody.front_wing(k, -1.0 if i == 0 else 1.0, float(style.get("tyre_r", WHEEL_RADIUS)))
+				SevenBody.front_wing(k, -1.0 if i == 0 else 1.0, float(style.get("tyre_r", WHEEL_RADIUS)), &"carbon" if parts.has("wings") else &"body")
 				_wheel_nodes.append(_add_mesh(_corner[i], k, "Wing"))
 	_place_wheels_static()
 
@@ -230,6 +233,7 @@ func configure_from_sim(sim: Node) -> void:
 	for i in VehicleState.WHEEL_COUNT:
 		_corner_base[i] = c[i]
 	wheel_radius = sim.UnloadedRadiusM
+	rear_wheel_radius = sim.UnloadedRadiusRearM
 	_from_sim = true
 	steering_ratio = sim.SteeringRatio
 	_dash().rev_limit_rpm = sim.RevLimitRpm
@@ -243,7 +247,7 @@ func apply_state(s: VehicleState) -> void:
 	for i in VehicleState.WHEEL_COUNT:
 		var c := _corner[i]
 		# Compression (positive travel) raises the wheel relative to the body.
-		c.position = up * (_corner_base[i] + Vector3(0.0, wheel_radius + s.suspension_travel[i], 0.0))
+		c.position = up * (_corner_base[i] + Vector3(0.0, (wheel_radius if i < 2 else rear_wheel_radius) + s.suspension_travel[i], 0.0))
 		c.rotation.y = s.steering_angle if i < 2 else 0.0
 		# Forward rolling (-Z) is a negative rotation about +X.
 		_spin[i].rotation.x = -fmod(s.wheel_spin_angle[i], TAU)
@@ -271,7 +275,7 @@ func wheel_centre_global(i: int) -> Vector3:
 func _place_wheels_static() -> void:
 	var up := _lowered().affine_inverse()
 	for i in _corner.size():
-		_corner[i].position = up * (_corner_base[i] + Vector3(0.0, wheel_radius, 0.0))
+		_corner[i].position = up * (_corner_base[i] + Vector3(0.0, wheel_radius if i < 2 else rear_wheel_radius, 0.0))
 	if is_seven() and _seven != null:
 		_seven.pose(_corner)
 
@@ -771,7 +775,7 @@ func _build_corner(i: int) -> void:
 	_spin.append(spin)
 
 
-func _build_mx5_wheel(i: int, style: Dictionary, brakes: String) -> void:
+func _build_mx5_wheel(i: int, style: Dictionary, brakes: String, slick := false) -> void:
 	var left := i % 2 == 0
 	var corner := _corner[i]
 	var holder := Node3D.new()
@@ -780,12 +784,14 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String) -> void:
 	var k := _kit()
 	var r := float(style.get("tyre_r", WHEEL_RADIUS))
 	var rim_r := float(style.get("rim_r", RIM_RADIUS))
-	var hw := WHEEL_WIDTH * 0.5
+	var hw := float(style.get("tyre_w", WHEEL_WIDTH)) * 0.5
 	var bead: float = float(style.width) * 0.0254 * 0.5   # the sidewall meets the rim: a wide rim stretches it
 	# Tyre section (radius, x), outer side +X, with two grooves.
 	var wall := r - rim_r
 	var half := [Vector2(rim_r + 0.002, bead - 0.004), Vector2(rim_r + wall * 0.33, lerpf(bead, hw, 0.55) + 0.003), Vector2(rim_r + wall * 0.63, hw + 0.002),
 		Vector2(r - 0.013, hw), Vector2(r - 0.003, hw - 0.012), Vector2(r, hw - 0.028), Vector2(r, 0.030), Vector2(r - 0.006, 0.027), Vector2(r - 0.006, 0.019), Vector2(r, 0.016)]
+	if slick and is_seven():
+		half = half.slice(0, 7)                 # no grooves
 	var section := PackedVector2Array()
 	for p: Vector2 in half:
 		section.append(Vector2(p.x, -p.y))
@@ -804,7 +810,7 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String) -> void:
 	if big and i < 2:
 		_big_disc(k)
 	else:
-		k.cylinder(&"disc", disc_r, 0.025, 32, Transform3D(Basis.IDENTITY, Vector3(-0.02, 0, 0)))
+		k.cylinder(&"disc", disc_r, 0.012 if brakes.contains("solid") else 0.025, 32, Transform3D(Basis.IDENTITY, Vector3(-0.02, 0, 0)))
 		k.cylinder(&"disc", 0.075, 0.03, 20, Transform3D(Basis.IDENTITY, Vector3(0.0, 0, 0)))
 	_add_mesh(holder, k, "Wheel")
 	# Caliper: on the upright (steers, does not spin), behind the axle.
@@ -815,7 +821,7 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String) -> void:
 	if big:
 		_piston_caliper(ck, key, BIG_DISC_RADIUS if i < 2 else DISC_RADIUS, cx, -1.0 if left else 1.0, phi, 2 if i < 2 else 1)
 	elif (brakes.contains("little_big") or is_seven()) and i < 2:
-		_piston_caliper(ck, key, disc_r, cx, -1.0 if left else 1.0, phi, 2)
+		_piston_caliper(ck, key, disc_r, cx, -1.0 if left else 1.0, phi, 1 if brakes.contains("solid") else 2)
 	else:
 		ck.box(key, Vector3(0.06, 0.13 if i < 2 else 0.09, 0.05),
 			Transform3D(Basis(Vector3.RIGHT, -phi), Vector3(cx, (disc_r - 0.02) * sin(phi), (disc_r - 0.02) * cos(phi))))

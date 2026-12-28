@@ -18,6 +18,8 @@ var seat: MeshInstance3D
 
 var _body: SevenBody
 var _wheel: Node3D
+var _rim: MeshInstance3D                 ## the wheel itself, on _wheel
+var _passenger: MeshInstance3D
 var _lever: Node3D
 var _tach: Node3D
 var _speedo: Node3D
@@ -35,15 +37,36 @@ func build(body: SevenBody) -> void:
 	_tunnel(k)
 	_pedals(k)
 	body.mesh(body, k, "Interior")
-	k = body.kit()
-	_seat(k, X)
-	seat = body.mesh(body, k, "Seat")
-	k = body.kit()
-	_seat(k, -X)
-	body.mesh(body, k, "PassengerSeat")
 	_dials()
 	_steering()
 	_gear_lever()
+
+
+## Seats, belts and steering wheel as fitted. parts: the garage's {slot: option id}.
+func dress(parts: Dictionary) -> void:
+	for n: Node in [seat, _passenger, _rim]:
+		if n != null:
+			n.queue_free()
+	var leather := parts.has("driver_seat")
+	var six := parts.has("harness")
+	var made: Array[MeshInstance3D] = []
+	for x: float in [X, -X]:
+		var k := _body.kit()
+		var p := SevenParts.new(k)
+		if leather:
+			p.leather_seat(x)
+		else:
+			_seat(k, x)
+		p.harness(x, six, 0.045 if leather else 0.0)
+		made.append(_body.mesh(_body, k, "Seat" if x > 0.0 else "PassengerSeat"))
+	seat = made[0]
+	_passenger = made[1]
+	var w := _body.kit()
+	if parts.has("steering_wheel"):
+		SevenParts.new(w).suede_wheel(RIM_R)
+	else:
+		_standard_wheel(w)
+	_rim = _body.mesh(_wheel, w, "Rim")
 
 
 func apply(s: VehicleState, wheel_angle: float) -> void:
@@ -228,7 +251,7 @@ func _tunnel(k: CarMeshKit) -> void:
 		k.rbox(&"cloth", Vector3(0.30, 0.008, 0.52), 0.003, Transform3D(Basis.IDENTITY, Vector3(X * sgn, FLOOR + 0.004, 0.10)), 1)
 
 
-## One-piece carbon shell with thin pads and a four-point harness.
+## One-piece carbon shell with thin pads.
 func _seat(k: CarMeshKit, x: float) -> void:
 	var shell := []
 	var pad := []
@@ -251,10 +274,6 @@ func _seat(k: CarMeshKit, x: float) -> void:
 			pad.append(PackedVector3Array([c + Vector3(-w, 0, 0) + n * 0.006, c + Vector3(-w + 0.012, 0, 0) + n * 0.022, c + n * 0.026, c + Vector3(w - 0.012, 0, 0) + n * 0.022, c + Vector3(w, 0, 0) + n * 0.006]))
 	k.grid(&"carbon", shell)
 	k.grid(&"cloth", pad)
-	for sgn: float in [-1.0, 1.0]:                        # shoulder and lap straps
-		k.tube(&"red", PackedVector3Array([Vector3(x + 0.075 * sgn, 0.668, 0.862), Vector3(x + 0.070 * sgn, 0.700, 0.782), Vector3(x + 0.060 * sgn, 0.560, 0.744), Vector3(x + 0.040 * sgn, 0.380, 0.690), Vector3(x + 0.014 * sgn, 0.275, 0.590)]), 0.011, 6)
-		k.tube(&"red", PackedVector3Array([Vector3(x + 0.165 * sgn, 0.300, 0.680), Vector3(x + 0.110 * sgn, 0.290, 0.610), Vector3(x + 0.020 * sgn, 0.265, 0.575)]), 0.011, 6)
-	k.lathe(&"lip", PackedVector2Array([Vector2(0.030, -0.006), Vector2(0.030, 0.006), Vector2(0.024, 0.010), Vector2(0.0, 0.010)]), 18, Transform3D(Basis(Vector3.UP, Vector3.RIGHT, Vector3.FORWARD), Vector3(x, 0.272, 0.580)))
 
 
 func _pedals(k: CarMeshKit) -> void:
@@ -287,6 +306,15 @@ func _steering() -> void:
 	_wheel.name = "SteeringWheel"
 	pivot.add_child(_wheel)
 	var k := _body.kit()
+	k.cylinder(&"alu", 0.030, 0.018, 20, Transform3D(TO_Z, Vector3(0, 0, -0.018)))             # quick release
+	k.tube(&"satin", PackedVector3Array([Vector3(0, 0, -0.02), Vector3(0, 0, -0.30)]), 0.016, 12)
+	k.rbox(&"satin", Vector3(0.07, 0.05, 0.09), 0.014, Transform3D(Basis.IDENTITY, Vector3(0, -0.005, -0.12)))
+	for sgn: float in [-1.0, 1.0]:
+		k.tube(&"black", PackedVector3Array([Vector3(0.03 * sgn, 0, -0.12), Vector3(0.095 * sgn, -0.012, -0.105)]), 0.005, 6)
+	_body.mesh(pivot, k, "Column")
+
+## Round rim on three flat drilled spokes.
+func _standard_wheel(k: CarMeshKit) -> void:
 	k.arc(&"suede", RIM_R, 0.0145, 0.0, TAU, 56, 12)
 	k.arc(&"accent", RIM_R, 0.0152, -0.070, 0.070, 4, 12)
 	for a: float in [90.0, 180.0, 270.0]:                 # three flat drilled spokes
@@ -298,11 +326,3 @@ func _steering() -> void:
 	for i in 6:
 		var a := TAU * i / 6.0
 		k.cylinder(&"alu", 0.0032, 0.004, 8, Transform3D(TO_Z, Vector3(cos(a) * 0.029, sin(a) * 0.029, 0.011)))
-	_body.mesh(_wheel, k, "Rim")
-	k = _body.kit()
-	k.cylinder(&"alu", 0.030, 0.018, 20, Transform3D(TO_Z, Vector3(0, 0, -0.018)))             # quick release
-	k.tube(&"satin", PackedVector3Array([Vector3(0, 0, -0.02), Vector3(0, 0, -0.30)]), 0.016, 12)
-	k.rbox(&"satin", Vector3(0.07, 0.05, 0.09), 0.014, Transform3D(Basis.IDENTITY, Vector3(0, -0.005, -0.12)))
-	for sgn: float in [-1.0, 1.0]:
-		k.tube(&"black", PackedVector3Array([Vector3(0.03 * sgn, 0, -0.12), Vector3(0.095 * sgn, -0.012, -0.105)]), 0.005, 6)
-	_body.mesh(pivot, k, "Column")

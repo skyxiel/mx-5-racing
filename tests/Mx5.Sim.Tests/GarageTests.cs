@@ -74,6 +74,7 @@ public class GarageTests(ITestOutputHelper output)
         ["tyre.loose_grip_scale"] = @"^Tyre\.LooseGripScale$",
         ["tyre.loose_peak_slip_scale"] = @"^Tyre\.LoosePeakSlipScale$",
         ["tyre.radius_unloaded"] = @"^Tyre\.UnloadedRadiusM$|" + RideHeightFields, // a taller tyre lifts the body (§7.6)
+        ["tyre.width"] = @"^Tyre\.WidthM$", ["tyre.load_nominal"] = @"^Tyre\.NominalLoadN$",
         ["tyre.radius_effective_rolling"] = @"^Tyre\.RollingRadiusM$",
         ["suspension.damping_ratio_bump_front"] = DamperFields, ["suspension.damping_ratio_rebound_front"] = DamperFields,
         ["suspension.damping_ratio_bump_rear"] = DamperFields, ["suspension.damping_ratio_rebound_rear"] = DamperFields,
@@ -106,10 +107,15 @@ public class GarageTests(ITestOutputHelper output)
         ["steering.mean_road_wheel_lock"] = @"^RoadWheelLockRad$",
         ["steering.max_wheel_angle_inner"] = @"^InnerWheelLockRad$",
         ["steering.ackermann_fraction"] = @"^AckermannFraction$",
+        ["steering.steering_wheel_lock_each_side"] = @"^SteeringWheelLockRad$",
         ["steering.steering_ratio"] = @"^SteeringRatio$",
         // Diff types and handbrake (PHYSICS_MODEL §7.9, §7.13).
         ["transmission.lsd_locking_coefficient_accel"] = @"^Drivetrain\.LsdLockingAccel$",
         ["transmission.lsd_locking_coefficient_decel"] = @"^Drivetrain\.LsdLockingDecel$",
+        ["transmission.lsd_preload"] = @"^Drivetrain\.LsdPreloadNm$",
+        ["engine.rotating_inertia"] = @"^Engine\.InertiaKgM2$",
+        ["brakes.brake_torque_max_front_per_wheel"] = @"^BrakeTorqueMaxNm\[[01]\]$",
+        ["brakes.brake_torque_hardware_rear_per_wheel"] = @"^BrakeTorqueMaxNm\[[23]\]$",
         ["brakes.handbrake_torque_max_per_wheel"] = @"^HandbrakeTorqueMaxNm$",
         ["model:diff_type"] = @"^Drivetrain\.DiffType$",
         // Model inputs (PHYSICS_MODEL §7.4): toe per axle.
@@ -127,13 +133,17 @@ public class GarageTests(ITestOutputHelper output)
                     yield return [b.Id, c.Id, o.Id];
     }
 
-    /// <summary>The base in Open mode, with whatever tyre the option cannot be fitted without.</summary>
+    /// <summary>The base in Open mode, with whatever tyres, wheels or cage the option cannot be fitted without.</summary>
     private static GarageSelection StartFor(string baseId, string category, string option)
     {
-        var sel = G.DefaultSelection(baseId, GarageMode.Open);
-        var needs = G.Categories.Single(c => c.Id == category).Options.Single(o => o.Id == option).Component?.Requires ?? [];
-        return needs.Where(n => n.StartsWith("tyres.", StringComparison.Ordinal)).Aggregate(sel, (s, n) =>
-            s.With("tyre", G.Categories.Single(c => c.Id == "tyre").Options.Single(o => o.Component?.Id == n).Id));
+        var part = G.Categories.Single(c => c.Id == category).Options.Single(o => o.Id == option).Component;
+        IEnumerable<string> needs = part?.Requires.Where(n => n.StartsWith("tyres.", StringComparison.Ordinal) || n.StartsWith("wheels.", StringComparison.Ordinal)) ?? [];
+        if (part is { RequiresAny.Count: > 0 } && G.Components.Any(c => c.Id == part.RequiresAny[0])) needs = needs.Append(part.RequiresAny[0]);
+        return needs.Aggregate(G.DefaultSelection(baseId, GarageMode.Open), (s, n) =>
+        {
+            var slot = G.Categories.First(c => c.Options.Any(o => o.Component?.Id == n));
+            return s.With(slot.Id, slot.Options.Single(o => o.Component?.Id == n).Id);
+        });
     }
 
     // ---------------------------------------------------------------- tests

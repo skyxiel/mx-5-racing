@@ -29,7 +29,8 @@
       "title": "Engine",
       "layer": 20,
       "default": {
-        "cup_2026": "engine.skyactiv_g20_cup"
+        "cup_2026": "engine.skyactiv_g20_cup",
+        "caterham_420r": "engine.seven_420"
       }
     },
     "intake_exhaust": {
@@ -53,7 +54,8 @@
       "title": "Gearbox",
       "layer": 23,
       "default": {
-        "cup_2026": "gearbox.sadev_6_cup"
+        "cup_2026": "gearbox.sadev_6_cup",
+        "caterham_420r": "gearbox.seven_5speed"
       }
     },
     "final_drive": {
@@ -66,7 +68,8 @@
       "title": "Clutch and flywheel",
       "layer": 24,
       "default": {
-        "cup_2026": "clutch.cup_oem_act"
+        "cup_2026": "clutch.cup_oem_act",
+        "caterham_420r": "clutch.seven_standard"
       }
     },
     "differential": {
@@ -74,7 +77,8 @@
       "title": "Differential",
       "layer": 25,
       "default": {
-        "cup_2026": "differential.cup_sealed_lsd"
+        "cup_2026": "differential.cup_sealed_lsd",
+        "caterham_420r": "differential.seven_lsd"
       }
     },
     "steering": {
@@ -82,7 +86,8 @@
       "title": "Steering",
       "layer": 30,
       "default": {
-        "cup_2026": "steering.cup_oem"
+        "cup_2026": "steering.cup_oem",
+        "caterham_420r": "steering.seven_standard"
       }
     },
     "springs": {
@@ -129,7 +134,8 @@
       "layer": 44,
       "default": {
         "cup_2026": "brakes.brembo_cup_front",
-        "road_nd2_club": "brakes.oem_road_front"
+        "road_nd2_club": "brakes.oem_road_front",
+        "caterham_420r": "brakes.seven_vented_front"
       }
     },
     "handbrake": {
@@ -229,7 +235,7 @@
     },
     "exhaust_tip": {
       "category": "intake_exhaust",
-      "title": "Exhaust tip",
+      "title": "Exhaust tip or silencer",
       "layer": 21,
       "default": {}
     },
@@ -241,7 +247,7 @@
     },
     "driver_seat": {
       "category": "chassis",
-      "title": "Driver's seat",
+      "title": "Seats",
       "layer": 54,
       "default": {}
     },
@@ -259,7 +265,7 @@
     },
     "light_pod": {
       "category": "chassis",
-      "title": "Light pod",
+      "title": "Lights",
       "layer": 54,
       "default": {}
     },
@@ -267,6 +273,42 @@
       "category": "chassis",
       "title": "Mud flaps",
       "layer": 55,
+      "default": {}
+    },
+    "brake_bias": {
+      "category": "brakes",
+      "title": "Brake balance",
+      "layer": 46,
+      "default": {}
+    },
+    "wings": {
+      "category": "chassis",
+      "title": "Wings",
+      "layer": 51,
+      "default": {}
+    },
+    "nosecone": {
+      "category": "chassis",
+      "title": "Nosecone",
+      "layer": 51,
+      "default": {}
+    },
+    "floor": {
+      "category": "chassis",
+      "title": "Floor",
+      "layer": 54,
+      "default": {}
+    },
+    "steering_wheel": {
+      "category": "steering",
+      "title": "Steering wheel",
+      "layer": 31,
+      "default": {}
+    },
+    "wishbones": {
+      "category": "aerodynamics",
+      "title": "Suspension arms",
+      "layer": 56,
       "default": {}
     }
   }

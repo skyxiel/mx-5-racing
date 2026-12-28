@@ -118,6 +118,17 @@ func _check_seven() -> void:
 	_check(drive.effects.Made[2] > 0 and drive.effects.Marks.Laid > 0, "effects: spinning wheels leave smoke (%d) and marks (%d) on tarmac" % [drive.effects.Made[2], drive.effects.Marks.Laid])
 	_check(is_equal_approx(car.driver_eye.x, SevenBody.EYE.x) and absf(car.driver_eye.y - SevenBody.EYE.y) < 0.05, "Seven: driver camera sits on the right, at %s" % car.driver_eye)
 	_check(car.lamp_points()[0].is_equal_approx(SevenBody.LAMPS[0]), "Seven: beams come from its own lamps")
+	# The 420 Cup style build: 13-inch wheels with wider, taller rears, and parts drawn and driven.
+	var e3 := Game.set_garage_selection(Game.garage.Preset("seven_cup"))
+	var e4 := drive.garage.apply_garage()
+	drive.spawner.reset_to_grid()
+	await _wait(1.0)
+	Input.action_press(&"throttle")
+	await _wait(1.5)
+	Input.action_release(&"throttle")
+	_check(e3 == "" and e4 == "" and drive.sim.StateFinite() and drive.current.speed > 3.0, "Seven: the 420 Cup build drives off (%.1f m/s) %s%s" % [drive.current.speed, e3, e4])
+	_check(car.rear_wheel_radius - car.wheel_radius > 0.015 and car.rear_wheel_radius - car.wheel_radius < 0.018, "Seven: wide rear tyres stand %.1f mm taller than the fronts" % ((car.rear_wheel_radius - car.wheel_radius) * 1000.0))
+	_check_wheels_follow_sim()
 	drive.spawner.reset_to_grid()
 
 

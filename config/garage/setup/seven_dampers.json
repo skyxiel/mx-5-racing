@@ -1,0 +1,659 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "seven_dampers",
+  "label": "Damper setting (1 soft, 10 hard)",
+  "category": "setup",
+  "layer": 78,
+  "exposed_by": [
+    "suspension.seven_race"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "range_basis": "Ten stiffness settings (maker's 420 Cup list, RR-253); step per setting ASSUMED.",
+  "options": [
+    {
+      "id": "1",
+      "title": "1",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damping_ratio_bump_front",
+          "op": "scale",
+          "value": 0.6,
+          "range": [
+            0.4,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_front",
+          "op": "scale",
+          "value": 0.6,
+          "range": [
+            0.4,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_bump_rear",
+          "op": "scale",
+          "value": 0.6,
+          "range": [
+            0.4,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_rear",
+          "op": "scale",
+          "value": 0.6,
+          "range": [
+            0.4,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        }
+      ],
+      "caveat": "Ten settings are real; the size of each step is assumed."
+    },
+    {
+      "id": "2",
+      "title": "2",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damping_ratio_bump_front",
+          "op": "scale",
+          "value": 0.7,
+          "range": [
+            0.55,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_front",
+          "op": "scale",
+          "value": 0.7,
+          "range": [
+            0.55,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_bump_rear",
+          "op": "scale",
+          "value": 0.7,
+          "range": [
+            0.55,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_rear",
+          "op": "scale",
+          "value": 0.7,
+          "range": [
+            0.55,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        }
+      ],
+      "caveat": "Ten settings are real; the size of each step is assumed."
+    },
+    {
+      "id": "3",
+      "title": "3",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damping_ratio_bump_front",
+          "op": "scale",
+          "value": 0.8,
+          "range": [
+            0.7,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_front",
+          "op": "scale",
+          "value": 0.8,
+          "range": [
+            0.7,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_bump_rear",
+          "op": "scale",
+          "value": 0.8,
+          "range": [
+            0.7,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_rear",
+          "op": "scale",
+          "value": 0.8,
+          "range": [
+            0.7,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        }
+      ],
+      "caveat": "Ten settings are real; the size of each step is assumed."
+    },
+    {
+      "id": "4",
+      "title": "4",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damping_ratio_bump_front",
+          "op": "scale",
+          "value": 0.9,
+          "range": [
+            0.85,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_front",
+          "op": "scale",
+          "value": 0.9,
+          "range": [
+            0.85,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_bump_rear",
+          "op": "scale",
+          "value": 0.9,
+          "range": [
+            0.85,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_rear",
+          "op": "scale",
+          "value": 0.9,
+          "range": [
+            0.85,
+            1.0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        }
+      ],
+      "caveat": "Ten settings are real; the size of each step is assumed."
+    },
+    {
+      "id": "5",
+      "title": "5",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "caterham_420r"
+      ],
+      "entries": []
+    },
+    {
+      "id": "6",
+      "title": "6",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damping_ratio_bump_front",
+          "op": "scale",
+          "value": 1.1,
+          "range": [
+            1.0,
+            1.15
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_front",
+          "op": "scale",
+          "value": 1.1,
+          "range": [
+            1.0,
+            1.15
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_bump_rear",
+          "op": "scale",
+          "value": 1.1,
+          "range": [
+            1.0,
+            1.15
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_rear",
+          "op": "scale",
+          "value": 1.1,
+          "range": [
+            1.0,
+            1.15
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        }
+      ],
+      "caveat": "Ten settings are real; the size of each step is assumed."
+    },
+    {
+      "id": "7",
+      "title": "7",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damping_ratio_bump_front",
+          "op": "scale",
+          "value": 1.2,
+          "range": [
+            1.0,
+            1.3
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_front",
+          "op": "scale",
+          "value": 1.2,
+          "range": [
+            1.0,
+            1.3
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_bump_rear",
+          "op": "scale",
+          "value": 1.2,
+          "range": [
+            1.0,
+            1.3
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_rear",
+          "op": "scale",
+          "value": 1.2,
+          "range": [
+            1.0,
+            1.3
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        }
+      ],
+      "caveat": "Ten settings are real; the size of each step is assumed."
+    },
+    {
+      "id": "8",
+      "title": "8",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damping_ratio_bump_front",
+          "op": "scale",
+          "value": 1.3,
+          "range": [
+            1.0,
+            1.45
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_front",
+          "op": "scale",
+          "value": 1.3,
+          "range": [
+            1.0,
+            1.45
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_bump_rear",
+          "op": "scale",
+          "value": 1.3,
+          "range": [
+            1.0,
+            1.45
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_rear",
+          "op": "scale",
+          "value": 1.3,
+          "range": [
+            1.0,
+            1.45
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        }
+      ],
+      "caveat": "Ten settings are real; the size of each step is assumed."
+    },
+    {
+      "id": "9",
+      "title": "9",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damping_ratio_bump_front",
+          "op": "scale",
+          "value": 1.4,
+          "range": [
+            1.0,
+            1.6
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_front",
+          "op": "scale",
+          "value": 1.4,
+          "range": [
+            1.0,
+            1.6
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_bump_rear",
+          "op": "scale",
+          "value": 1.4,
+          "range": [
+            1.0,
+            1.6
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_rear",
+          "op": "scale",
+          "value": 1.4,
+          "range": [
+            1.0,
+            1.6
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        }
+      ],
+      "caveat": "Ten settings are real; the size of each step is assumed."
+    },
+    {
+      "id": "10",
+      "title": "10",
+      "bases": [
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damping_ratio_bump_front",
+          "op": "scale",
+          "value": 1.5,
+          "range": [
+            1.0,
+            1.75
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_front",
+          "op": "scale",
+          "value": 1.5,
+          "range": [
+            1.0,
+            1.75
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_bump_rear",
+          "op": "scale",
+          "value": 1.5,
+          "range": [
+            1.0,
+            1.75
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        },
+        {
+          "key": "suspension.damping_ratio_rebound_rear",
+          "op": "scale",
+          "value": 1.5,
+          "range": [
+            1.0,
+            1.75
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-253",
+          "confidence": "low",
+          "notes": "Ten settings (maker); step ASSUMED."
+        }
+      ],
+      "caveat": "Ten settings are real; the size of each step is assumed."
+    }
+  ]
+}

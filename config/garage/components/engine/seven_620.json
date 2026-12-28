@@ -1,0 +1,189 @@
+{
+  "schema": "mx5-component/2",
+  "id": "engine.seven_620",
+  "name": "Supercharged Duratec 2.0, 620 tune",
+  "description": "310 hp at 7800 rpm from a belt-driven supercharger.",
+  "category": "engine",
+  "slot": "engine",
+  "compatible": {
+    "bases": [
+      "caterham_420r"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [
+    "intake_exhaust.seven_roller_barrels"
+  ],
+  "provides": [],
+  "model_requirements": [
+    "engine_curve_mods_v1",
+    "mass_composition_v1"
+  ],
+  "effects": [
+    {
+      "key": "engine.rev_limit",
+      "op": "set",
+      "value": 7800,
+      "range": [
+        7800,
+        7800
+      ],
+      "unit": "rpm",
+      "status": "VERIFIED",
+      "ref": "RR-245",
+      "confidence": "high",
+      "notes": "Handbook p. 20, maximum rpm."
+    }
+  ],
+  "mass_items": [
+    {
+      "name": "620 over 420, whole car",
+      "mass": 50,
+      "mass_unit": "kg",
+      "mass_class": "sprung",
+      "corner": null,
+      "position": null,
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "UNKNOWN",
+      "range": [
+        15,
+        50
+      ],
+      "ref": "RR-255",
+      "confidence": "low",
+      "notes": "Maker's pages: 610 kg for the Seven 620, 560 kg for the 420, both \"specification dependent\". Includes its gearbox and trim."
+    }
+  ],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Nearly half as much torque again. Pick your moment with the throttle.",
+    "affects": [
+      "Engine.WotTorqueNm",
+      "Engine.WotSpeedRadS",
+      "Engine.RevLimitRadS",
+      "MassKg",
+      "Corners",
+      "UnsprungMassKg",
+      "InertiaB",
+      "CgHeightM",
+      "CgToFrontAxleM",
+      "CgToRearAxleM"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+",
+        "mass": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "The maker's peak figures; the curve between them is estimated. The added weight is the whole 620's over the 420's, not only the engine's.",
+  "metadata": {},
+  "engine_curve": {
+    "kind": "table",
+    "points": [
+      [
+        900,
+        105.0
+      ],
+      [
+        1000,
+        107.5
+      ],
+      [
+        1500,
+        120.0
+      ],
+      [
+        2000,
+        138.8
+      ],
+      [
+        2500,
+        156.6
+      ],
+      [
+        3000,
+        175.4
+      ],
+      [
+        3500,
+        194.1
+      ],
+      [
+        4000,
+        213.6
+      ],
+      [
+        4500,
+        232.8
+      ],
+      [
+        5000,
+        254.2
+      ],
+      [
+        5500,
+        276.5
+      ],
+      [
+        6100,
+        298.3
+      ],
+      [
+        6661,
+        295.7
+      ],
+      [
+        7222,
+        290.4
+      ],
+      [
+        7800,
+        283.0
+      ],
+      [
+        8000,
+        275.9
+      ]
+    ],
+    "unit": "rpm, N*m",
+    "status": "ESTIMATED",
+    "ref": "RR-245",
+    "notes": "Handbook p. 20: 220 lb-ft at 6100 rpm and 310 bhp at 7800 rpm. A centrifugal supercharger: the gain is ASSUMED to grow with engine speed from nothing at 1500 rpm. Between and below the two points ESTIMATED from the 420 curve; constant power above the power peak (limiter overrun only)."
+  },
+  "data": {
+    "peak_power": {
+      "value": 310,
+      "unit": "hp",
+      "rpm": 7800,
+      "status": "VERIFIED",
+      "ref": "RR-245"
+    },
+    "peak_torque": {
+      "value": 220,
+      "unit": "lbf*ft",
+      "rpm": 6100,
+      "status": "VERIFIED",
+      "ref": "RR-245"
+    }
+  }
+}
