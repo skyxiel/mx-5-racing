@@ -91,6 +91,9 @@ func slide(deg: float, seconds: float, pad := false) -> float:
 		drive.previous = drive.current
 		drive.current = VehicleState.new()
 		drive.sim.FillState(drive.current)
+		if k % 4 == 0 and drive.effects != null:
+			drive.effects.Step(4.0 * dt)       # smoke and marks as in a drawn drive
+		drive.tape.Record(c.brake)
 		d.step(dt)
 		far = maxf(far, Vector2(drive.current.position.x - d._centre.x, drive.current.position.z - d._centre.z).length())
 		if d.over:

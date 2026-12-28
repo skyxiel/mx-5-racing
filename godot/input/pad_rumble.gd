@@ -23,7 +23,7 @@ func strength() -> float:
 
 
 func wanted() -> bool:
-	return drive._ready_done and drive.sim != null and not drive.paused and not Game.menu_open() and not drive.speed_test_running() \
+	return drive._ready_done and drive.sim != null and drive.replay == null and not drive.paused and not Game.menu_open() and not drive.speed_test_running() \
 		and drive.pad_driving() and strength() > 0.0
 
 

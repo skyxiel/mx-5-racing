@@ -2,6 +2,13 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version (after 0.2.1)
+
+### New
+- **FPV drone:** "Drone replay" in the pause menu plays your last five minutes again, with smoke, tyre marks and sound, while you fly a drone round it. Easy flying locks on the car and films it for you; real FPV flies like the real thing. Slow motion down to 1/8, rewind and zoom
+- **Photo mode** in the pause menu: stop any moment, move the camera, soft background, four looks
+- **Drone camera** while driving: flies behind the car by itself and shows a slide from the side
+
 ## 0.2.1-alpha (not published yet): a career, real rally stages and hill climbs, events and a new look
 
 ### New

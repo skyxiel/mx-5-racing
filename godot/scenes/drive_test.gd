@@ -12,7 +12,7 @@ extends Node3D
 ## use_sim_physics = false: the old StandInVehicle placeholder.
 ##
 ## Game commands: keyboard keys from Settings > Controls (defaults: Esc/P pause menu,
-## V camera, 1-5 pick a camera, R reset to the nearest road, Backspace restart lap,
+## V camera, 1-6 pick a camera, R reset to the nearest road, Backspace restart lap,
 ## G garage, T test pad / time-trial start, F3 FFB panel, F10 screenshot, F12 debug
 ## overlay, M minimap zoom, F1 next controls profile, F5 reload controls, F2 next map);
 ## pad and wheel buttons from the active controls profile's "commands"
@@ -48,6 +48,7 @@ const TerrainBuilderScript := preload("res://godot/scripts/track/TerrainBuilder.
 const CircuitBuildingsScript := preload("res://godot/scripts/track/CircuitBuildings.cs")
 const SimAdapter := preload("res://godot/scripts/SimVehicleAdapter.cs")
 const WheelEffectsScript := preload("res://godot/scripts/effects/WheelEffects.cs")
+const ReplayTapeScript := preload("res://godot/scripts/replay/ReplayTape.cs")
 const CarAudioScript := preload("res://godot/scripts/audio/CarAudio.cs")
 const CarScene := preload("res://godot/assets/car/mx5_car.tscn")
 const SIM_BANNER := "SIM PHYSICS stage 1 - road height from the track file, one grip level, %d TEST VALUES in use (not validated)"
@@ -102,6 +103,8 @@ var tt: TimeTrial = null              ## timed runs on the Vale course or a Brit
 var course: Dictionary = Courses.TIME_TRIAL   ## the timed course (its id names the saved times)
 var drift: DriftSession = null        ## points for sliding, in mode "drift"
 var race: RaceSession = null          ## a race against other cars, in mode "race"
+var tape: RefCounted = null           ## ReplayTape: the last minutes of driving, when use_sim_physics
+var replay: DroneReplay = null        ## while the drone or photo mode is on; the drive stands still
 var event: EventSession = null        ## a motorsport event, in mode "event" (ADR-090)
 var rally: RallySession = null        ## the rally stage, in mode "rally"
 var roads: ValeRoads = null           ## Vale road centre lines (minimap, teleports, reset)
@@ -267,6 +270,9 @@ func _setup() -> void:
 			push_error("The race could not be set up")
 			race.queue_free()
 			race = null
+	if sim != null:
+		tape = ReplayTapeScript.new()
+		tape.Setup(sim, race.grid if race != null else null, sound, effects)
 	await builder.add_scenery()
 	if day != null:
 		day.start($WorldEnvironment as WorldEnvironment, $Sun as DirectionalLight3D)
@@ -297,7 +303,7 @@ func _setup() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not _ready_done or timer == null or not use_sim_physics or paused:
+	if not _ready_done or timer == null or not use_sim_physics or paused or replay != null:
 		return
 	_controls = mapper.update(delta)
 	_steer_pad(delta)
@@ -334,6 +340,8 @@ func _physics_process(delta: float) -> void:
 	pit.step(delta)
 	if drift != null:
 		drift.step(delta)
+	if not speed_test_running():
+		tape.Record(_controls.brake)
 	if vale != null:
 		vale.UpdateTriggers(current.position)
 		garage._garage_stop_check(delta)
@@ -400,6 +408,9 @@ static func open_exhaust(look: Dictionary) -> bool:
 
 
 func _process(delta: float) -> void:
+	if replay != null:
+		replay.frame(delta)
+		return
 	if sound != null:
 		sound.Active = _ready_done and not paused and not _selftest and not speed_test_running()
 		sound.InCar = rig.inside_car()
@@ -454,7 +465,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _ready_done or Game.menu_open() or speed_test_running():
+	if not _ready_done or replay != null or Game.menu_open() or speed_test_running():
 		return
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo:
@@ -469,7 +480,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_reload_controls"):
 		reload_controls()
 		return
-	if code >= KEY_1 and code <= KEY_5 and code - KEY_1 < rig.cameras.size():
+	if code >= KEY_1 and code <= KEY_6 and code - KEY_1 < rig.cameras.size():
 		rig.select(code - KEY_1)
 		return
 	if code == KEY_F2:
@@ -585,6 +596,15 @@ func teleport_targets() -> Array:
 
 func teleport(id: String) -> void:
 	spawner.teleport(id)
+
+
+## From the pause menu: fly the drone round what was just driven, or take a photo of this moment.
+func start_replay(photo := false) -> void:
+	if replay != null or tape == null or tape.LengthS < DroneReplay.LEAST_S:
+		return
+	Game.close_pause()
+	replay = DroneReplay.new(self, photo)
+	add_child(replay)
 
 
 func start_speed_test(short: bool, quit_after: bool) -> void:

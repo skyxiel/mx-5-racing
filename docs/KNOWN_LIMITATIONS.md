@@ -474,3 +474,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Autotest reference times are for a scripted driver, one per kind of car, and do not follow parts from the garage. In the wet they are scaled by an ASSUMED factor.
 - The drag strip has no rubber, no burnout and no handicap start.
 - Godot reports a few leaked objects when it closes after an event self-test. Cause not found; no effect seen in play.
+
+### KL-106 Drone and photo mode (ADR-096): OPEN
+- Not flown with a real controller yet: the stick feel of both ways to fly needs the owner's opinion. Frame rate with the wide lens not measured on the owner's PC.
+- The drone stays out of the ground and the player's car, but flies through trees, buildings and other cars.
+- A replay cannot be saved: it is gone when the map is left, the race is started again or the car is changed. The game does not make video files; record the screen (Windows: Win+Alt+R).
+- Other cars' smoke is not in the replay. Weather and time of day stay as they were when the drive was paused.
+- Not reachable from the result screens after a race or event, only from the pause menu.

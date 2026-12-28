@@ -376,6 +376,9 @@ func toggle_pause() -> void:
 func open_pause() -> void:
 	if drive == null or loading != null:
 		return
+	if drive.replay != null:            # the drive stands still already
+		drive.replay.hold()
+		return
 	paused = true
 	drive.set_paused(true)
 	if _stack.is_empty():
@@ -584,7 +587,7 @@ func run_flow_selftest() -> void:
 				if race_setup.has(k):
 					race_setup[k] = EventsSelftest.SHORT_RACE[k]
 		return
-	if DriveSelftest.part() == "drift":
+	if DriveSelftest.part() in ["drift", "replay"]:
 		set_garage_selection(garage.Preset("drift_starter"))
 		start_drive("vale", "drift")
 		return

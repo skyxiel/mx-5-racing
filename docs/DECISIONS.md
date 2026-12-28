@@ -1172,3 +1172,14 @@ Owner's order: autotest, sprints, rallycross, time attack, endurance ("add all o
 4. **Drag racing** (quarter and eighth of a mile on Vale's Long Mile): eight drivers, three rounds, amber lights half a second apart. The rival is a real car on the same physics; its run is driven once while loading, which also decides the pairs the player does not see.
 5. **Endurance** (12 min, 25 min, 1 hour) is `RaceField` over time: the count of laps is estimated again at each crossing of the leader, and the race ends at the leader's first crossing with the time up. The event sets fuel use and tyre wear (2 to 6 times real) so that stops are needed in a short race. A game rule.
 6. **Rallycross** (2 circuits of our own, 0.9 and 1.1 km, 42 and 45 % dirt, `tools/track/build_rallycross.py`): six cars, 5 or 10 laps. The computer driver reads the ground under its line and its tyres' loose-ground factors, plans the lap for that grip and lets the tyres slide further there (`RaceDriver.ReadGround`). On a circuit sealed all round nothing changes; a test checks it.
+
+## ADR-096 FPV drone, replay and photo mode (2026-12-28)
+Owner: "I want to start making FPV drones in the game. So then I can do cool drift shots with them"; later yes to "a photo mode to go with the drone".
+1. **Fly round a replay.** Nobody can drive and fly at once, so the drone films a recording. There was none ("Replay" was a live trackside camera), so `ReplayTape` keeps the last 300 s in memory at 60 moments a second: pose, wheels, what the tyres throw up, tyre marks and sound, and the poses of the other cars in a race. It only reads the physics.
+2. **The drive waits.** `DriveScene.replay` is not null while the drone or photo mode is on: no physics tick, no driving command, HUD hidden. Leaving goes back to the pause menu and the same moment.
+3. **Two ways to fly** (`DroneFlight`). Real FPV: the sticks set turning rates (Betaflight's "Actual" rates formula), thrust along the drone's own axis, drag. Easy: the sticks set speeds, and locked on the car it travels along and aims by itself. The middle of the throttle stick is hover thrust, because a pad's stick springs back.
+4. **All drone figures are ASSUMED**, chosen for a pad and for filming. The drone is a camera; it does not touch the car's physics.
+5. **Cheap to draw.** The drone adds no models. Background blur and photo looks are on in photo mode only.
+6. **A sixth camera, "Drone",** follows the way the car goes, not its nose, so a slide is seen from its side.
+
+Files: `godot/scripts/replay/ReplayTape.cs`, `godot/cameras/drone_flight.gd`, `drone_chase_camera.gd`, `godot/scenes/drive/drone_replay.gd`, `godot/ui/drone_panel.gd`. Test: `--selftest --part=replay` (`--drone-shots=FOLDER` saves pictures).

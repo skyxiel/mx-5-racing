@@ -40,12 +40,17 @@ static func _crit(x: float, v: float, target_x: float, w: float, dt: float) -> V
 	return Vector2(target_x + (e + c * dt) * k, (v - w * c * dt) * k)
 
 
+## [rad] Yaw the camera settles behind: where the car points.
+func _heading(t: Transform3D, _delta: float) -> float:
+	var fwd := -t.basis.z
+	return atan2(-fwd.x, -fwd.z)
+
+
 func _process(delta: float) -> void:
 	if target == null:
 		return
 	var t := target.global_transform
-	var fwd := -t.basis.z
-	var car_yaw := atan2(-fwd.x, -fwd.z)
+	var car_yaw := _heading(t, delta)
 	if not _initialised or t.origin.distance_to(global_position) > 4.0 * (distance + height):
 		_yaw = car_yaw
 		_yaw_rate = 0.0
