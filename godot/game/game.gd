@@ -17,6 +17,7 @@ signal settings_changed
 signal event_finished(result: Dictionary)   ## a motorsport event has ended: see MotorEvents
 
 const MENU_SCENE := "res://godot/scenes/main_menu.tscn"
+const GARAGE_SCENE := "res://godot/scenes/garage/garage.tscn"
 const DRIVE_SCENE := "res://godot/scenes/drive_test.tscn"
 const OWN_MODES := ["race", "drift", "event"]   ## modes a British circuit can be driven in besides timed laps
 const GARAGE_CURRENT := "user://garage_current.json"
@@ -52,6 +53,7 @@ var race_setup := {}                  ## the race to run; {} = as chosen in the 
 var event_run := {}                   ## {id, extra} of the motorsport event being driven, else {}
 var drive: Node = null          ## the drive scene while driving
 var paused := false
+var in_my_garage := false       ## the garage scene is open (GarageRoom)
 var _controllers := {}          ## joypad id -> name: the name is gone once a device is unplugged
 var flow_failures := PackedStringArray()
 
@@ -163,7 +165,9 @@ func open_page(make: Callable) -> void:
 	while _stack.size() > 1:
 		(_stack.pop_back() as Control).queue_free()
 	if make.is_valid():
-		push_screen(make.call())
+		var c: Control = make.call()
+		if c != null:                        # null: it opened something else itself, such as the garage
+			push_screen(c)
 	elif not _stack.is_empty():
 		var home: Control = _stack.back()
 		home.visible = true
@@ -190,6 +194,7 @@ func top_screen() -> Control:
 func on_menu_scene_ready() -> void:
 	drive = null
 	paused = false
+	in_my_garage = false
 	ffb.Paused = true
 	clear_screens()
 	if selftest:
@@ -208,6 +213,9 @@ func on_menu_scene_ready() -> void:
 		if a.begins_with("--mods-shots="):   # menus only, no driving
 			push_screen(MainMenu.new())
 			run_ui_shots.call_deferred(a.trim_prefix("--mods-shots="), true)
+			return
+		if a.begins_with("--garage-shots="):   # dev: pictures of the garage, then quit
+			open_my_garage.call_deferred()
 			return
 		if a.begins_with("--ui-shots="):
 			push_screen(MainMenu.new())
@@ -256,6 +264,28 @@ func quit_game() -> void:
 	get_tree().quit()
 
 
+## The garage with the player's cars, from a menu. Returns null: it is a scene of its own, not a page.
+func open_my_garage() -> Control:
+	if not garage_ok:
+		toast("The parts data did not load: " + String(garage.LoadError), 4.0, Ui.BAD)
+		return null
+	ffb.Paused = true
+	clear_screens()
+	in_my_garage = true
+	get_tree().change_scene_to_file(GARAGE_SCENE)
+	return null
+
+
+## Called by garage.tscn when it is ready.
+func on_garage_ready(room: GarageRoom) -> void:
+	drive = null
+	paused = false
+	push_screen(GarageScreen.new(room))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--garage-shots="):
+			GarageShots.run(room, a.trim_prefix("--garage-shots="))
+
+
 # ------------------------------------------------------------------ driving --
 
 ## A race on a British circuit. setup: {} = the choices of the race menu, else a round of a series.
@@ -298,6 +328,7 @@ func open_rally_results(result: Dictionary) -> void:
 
 
 func start_drive(map: String, drive_mode: String, event := {}) -> void:
+	in_my_garage = false
 	_speed_test = {}
 	race_setup = {}
 	event_run = event
@@ -495,16 +526,24 @@ func set_colours(c: Dictionary) -> void:
 ## Puts a ready-made build in use from a menu. A car that was never saved is kept as a build of its own first.
 ## Returns "" or why not.
 func use_preset(id: String) -> String:
-	var kept := ""
-	if setup_name().begins_with("Unsaved ") and not selftest:
-		kept = garage.FreeBuildName("My build")
-		var e: String = garage.SaveSetup(kept, garage_selection)
-		if e != "":
-			return "Your unsaved car could not be kept: " + e
-	var err := set_garage_selection(garage.Preset(id))
+	var err := keep_unsaved_car()
 	if err == "":
-		toast("Car ready: %s%s" % [setup_name(), "" if kept == "" else ". Your other car is saved as " + kept], 4.0)
+		err = set_garage_selection(garage.Preset(id))
+	if err == "":
+		toast("Car ready: " + setup_name(), 4.0)
 	return err
+
+
+## Saves the car in use as a build if it has no name yet, before another takes its place. Returns "" or why not.
+func keep_unsaved_car() -> String:
+	if selftest or not setup_name().begins_with("Unsaved "):
+		return ""
+	var kept: String = garage.FreeBuildName("My build")
+	var e: String = garage.SaveSetup(kept, garage_selection)
+	if e != "":
+		return "Your unsaved car could not be kept: " + e
+	toast("Your other car is saved as " + kept, 4.0)
+	return ""
 
 
 ## Which car a selection is: "road", "cup" or "seven" (the colour sets).

@@ -33,7 +33,7 @@ func focus_first() -> void:
 ## A page with the side menu on its left, unless the game is being driven. here = its entry in SideNav.
 ## Returns the column to fill.
 func page(here: String, width := 1500.0) -> VBoxContainer:
-	var in_menu: bool = Game.drive == null
+	var in_menu: bool = Game.drive == null and not Game.in_my_garage
 	var col := Ui.screen(self, width)
 	if in_menu:
 		(col.get_parent() as Control).offset_left = SideNav.WIDTH

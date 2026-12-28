@@ -2,6 +2,11 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version
+
+### New
+- **Garage:** a hall for up to 12 of your cars, in the main menu. Add any car, pick it up, move and turn it, go round the room, or sit inside. Each car keeps its own parts and colours, and you can drive, tune or paint it from there. Works with a controller, or by dragging with the mouse
+
 ## 0.2.2-alpha (not published yet): new menus, rally seasons and cleaner racing
 
 ### New

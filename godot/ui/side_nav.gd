@@ -32,6 +32,7 @@ static func entries() -> Array:
 		["events", "list", "Events", func() -> Control: return EventsScreen.new()],
 		["career", "trophy", "Career", func() -> Control: return CareerScreen.new()],
 		["Car"],
+		["garage_room", "car", "Garage", Game.open_my_garage],
 		["garage", "wrench", "Parts and paint", func() -> Control: return ModsScreen.new("menu")],
 		["setup", "sliders", "Setup", func() -> Control: return SetupScreen.new("menu")],
 		["More"],

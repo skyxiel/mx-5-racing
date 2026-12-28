@@ -490,3 +490,8 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Times are for the round's own car. Better tyres or suspension from the garage are an advantage the rivals do not answer.
 - Changing weather gives the rivals the middle of a dry and a wet time, whatever the road was like for the player.
 - A stage can be started again until its first valid finish.
+
+### KL-105 The garage (ADR-095)
+- Frame rate on the owner's GTX 1060 and the feel on a real controller are not checked. The pad was tested with made-up button events only.
+- A car changed outside the garage, under "Parts and paint" in the main menu, does not change in the garage.
+- Mirrors show no picture, and doors do not open.

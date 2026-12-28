@@ -64,6 +64,7 @@ func _car(row: Node) -> void:
 	Ui.spring(v)
 	var buttons := Ui.hbox(v, Ui.SPACE_M)
 	Ui.icon_button(buttons, "car", "Change car", func() -> void: Game.push_screen(CarPicker.new())).custom_minimum_size.y = 52
+	Ui.icon_button(buttons, "home", "Garage", Game.open_my_garage).custom_minimum_size.y = 52
 	Ui.icon_button(buttons, "sliders", "Setup", func() -> void: Game.push_screen(SetupScreen.new("menu"))).custom_minimum_size.y = 52
 
 
