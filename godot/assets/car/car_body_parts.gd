@@ -27,7 +27,7 @@ func build(look: Dictionary) -> void:
 			_fastback()
 			_roof_vent()
 	else:
-		_passenger_seat()
+		CarSeat.build(k, -Mx5Car.SEAT_X)
 		_plates()
 		if parts.get("roof", "") == "rf":
 			_fastback()
@@ -48,7 +48,7 @@ func build(look: Dictionary) -> void:
 	if String(parts.get("engine", "")).contains("turbo"):
 		_intercooler()
 	_exhaust(String(parts.get("intake_exhaust", "")).contains("roadstersport") or String(parts.get("intake_exhaust", "")).contains("catback"), parts.has("exhaust_tip"))
-	CarModParts.new(car, k).build(parts)
+	CarModParts.new(car, k).build(parts, road)
 
 
 # ---------------------------------------------------------------- behind the seats --
@@ -62,9 +62,7 @@ func _cage(top := 1.22) -> void:
 		k.tube(&"cage", PackedVector3Array([Vector3(0.45 * sgn, top - 0.01, hz), Vector3(0.45 * sgn, 0.87, 1.55)]), 0.02, 8)
 		k.tube(&"cage", PackedVector3Array([Vector3(0.60 * sgn, 0.52, hz), Vector3(0.62 * sgn, 0.55, 0.35), Vector3(0.63 * sgn, 0.50, -0.25)]), 0.02, 8)
 	k.tube(&"cage", PackedVector3Array([Vector3(0.60, 0.30, hz), Vector3(-0.40, top - 0.01, hz)]), 0.02, 8)
-	# Harness straps, and the ballast box in the passenger footwell (no passenger seat).
-	for sgn: float in [-1.0, 1.0]:
-		k.rbox(&"red", Vector3(0.050, 0.56, 0.006), 0.002, Transform3D(Basis.from_euler(Vector3(deg_to_rad(11.0), 0, 0)), Vector3(Mx5Car.SEAT_X + 0.075 * sgn, 0.68, 0.930)), 1)
+	# Ballast box where the passenger would sit.
 	k.rbox(&"fascia", Vector3(0.34, 0.16, 0.40), 0.012, Transform3D(Basis.IDENTITY, Vector3(0.36, f + 0.08, 0.55)))
 
 
@@ -182,23 +180,10 @@ func _roof_vent() -> void:
 	k.tube(&"black", rows[0], 0.005, 6)
 
 
-## Second seat, the driver's seat without harness, mirrored to the passenger side.
-func _passenger_seat() -> void:
-	var sx := -Mx5Car.SEAT_X
-	var sb := Basis.from_euler(Vector3(deg_to_rad(11.0), 0, 0))
-	k.rbox(&"seat", Vector3(0.44, 0.10, 0.46), 0.035, Transform3D(Basis.from_euler(Vector3(deg_to_rad(-8.0), 0, 0)), Vector3(sx, 0.27, 0.62)))
-	k.rbox(&"seat", Vector3(0.44, 0.86, 0.07), 0.03, Transform3D(sb, Vector3(sx, 0.70, 0.99)))
-	k.rbox(&"grip", Vector3(0.24, 0.60, 0.02), 0.009, Transform3D(sb, Vector3(sx, 0.66, 0.948)))
-	for sgn: float in [-1.0, 1.0]:
-		k.rbox(&"seat", Vector3(0.06, 0.62, 0.20), 0.025, Transform3D(sb, Vector3(sx + 0.21 * sgn, 0.62, 0.92)))
-		k.rbox(&"seat", Vector3(0.06, 0.12, 0.44), 0.025, Transform3D(Basis.IDENTITY, Vector3(sx + 0.21 * sgn, 0.34, 0.64)))
-		k.rbox(&"seat", Vector3(0.05, 0.17, 0.16), 0.02, Transform3D(sb, Vector3(sx + 0.17 * sgn, 1.03, 0.97)))
-
-
 ## Blank plates (no text, so no real registration): white in front, yellow behind.
 func _plates() -> void:
 	for f: bool in [true, false]:
-		var y := 0.405 if f else 0.455
+		var y := 0.300 if f else 0.455
 		car._patch(k, &"black", [Vector2(-0.268, y - 0.060), Vector2(0.268, y - 0.060), Vector2(0.268, y + 0.060), Vector2(-0.268, y + 0.060)], 12, 2, 0.013, f)
 		car._patch(k, &"plate_front" if f else &"plate_rear", [Vector2(-0.258, y - 0.050), Vector2(0.258, y - 0.050), Vector2(0.258, y + 0.050), Vector2(-0.258, y + 0.050)], 12, 2, 0.016, f)
 
@@ -328,22 +313,22 @@ func _carbon_bonnet() -> void:
 
 ## Front-mount intercooler behind the mouth: bright core with fins, seen between the slats.
 func _intercooler() -> void:
-	car._patch(k, &"alu", [Vector2(-0.38, 0.222), Vector2(0.38, 0.222), Vector2(0.35, 0.358), Vector2(-0.35, 0.358)], 18, 4, 0.0085)
+	car._patch(k, &"alu", [Vector2(-0.38, 0.222), Vector2(0.38, 0.222), Vector2(0.35, 0.358), Vector2(-0.35, 0.358)], 18, 4, -0.040)
 	for i in 6:
 		var y := 0.232 + i * 0.022
 		var hw := 0.375 - (y - 0.222) * 0.22
-		car._patch(k, &"under", [Vector2(-hw, y), Vector2(hw, y), Vector2(hw, y + 0.007), Vector2(-hw, y + 0.007)], 18, 1, 0.010)
+		car._patch(k, &"under", [Vector2(-hw, y), Vector2(hw, y), Vector2(hw, y + 0.007), Vector2(-hw, y + 0.007)], 18, 1, -0.037)
 
 
-## Tail pipes: two plain ones, or two larger polished ones for a sports silencer.
+## Tail pipes, side by side on the right as on the ND: plain, or larger and polished for a sports silencer.
 func _exhaust(sport: bool, twin_tip := false) -> void:
-	for sgn: float in [-1.0, 1.0]:
-		if twin_tip and sgn > 0.0:
-			_twin_tip()
-			continue
-		var at := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3((0.24 if sport else 0.22) * sgn, 0.20, Mx5Car.Z_TAIL - 0.03))
-		var r := 0.048 if sport else 0.035
-		k.lathe(&"lip" if sport else &"alu", PackedVector2Array([Vector2(r - 0.004, 0.06), Vector2(r - 0.004, -0.075), Vector2(r, -0.080), Vector2(r + 0.002, -0.074), Vector2(r, 0.09)]), 24, at)
+	if twin_tip:
+		_twin_tip()
+		return
+	for x: float in ([0.190, 0.298] if sport else [0.205, 0.290]):
+		var at := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x, 0.205, Mx5Car.Z_TAIL - 0.03))
+		var r := 0.048 if sport else 0.036
+		k.lathe(&"lip" if sport else &"alu", PackedVector2Array([Vector2(r - 0.004, 0.06), Vector2(r - 0.004, -0.045), Vector2(r, -0.050), Vector2(r + 0.002, -0.044), Vector2(r, 0.09)]), 28, at)
 		k.cylinder(&"under", r - 0.004, 0.01, 20, at)
 
 

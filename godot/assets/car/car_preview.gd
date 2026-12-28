@@ -4,6 +4,8 @@ extends Node3D
 ## Saves 8 views round the car + close-ups into --out, prints the triangle
 ## count and the mean frame time, then quits.
 
+const SEAT := Vector3(-0.36, 0, 0)
+
 @onready var car: Mx5Car = $Car
 @onready var cam: Camera3D = $Camera
 
@@ -70,15 +72,25 @@ func _run(out: String) -> void:
 		cam.transform = Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(4.0)), car.get(m[0]))
 		await _shot("%s/view_%s.png" % [out, m[0]])
 	cam.near = 0.05
-	# Frame time: mean over 300 frames, turnaround view, vsync off.
+	# Frame time: mean over 100 frames, turnaround view, vsync off.
 	cam.fov = 40.0
 	cam.position = Vector3(5, 1.9, 5)
 	cam.look_at(Vector3(0, 0.55, 0))
 	var t0 := Time.get_ticks_usec()
-	for k in 300:
+	for k in 100:
 		await get_tree().process_frame
-	var ms := (Time.get_ticks_usec() - t0) / 300.0 / 1000.0
+	var ms := (Time.get_ticks_usec() - t0) / 100.0 / 1000.0
 	var prims := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)
+	for d: float in [10.0, 25.0, 60.0]:
+		cam.position = Vector3(d, 1.9, d) * 0.7
+		cam.look_at(Vector3(0, 0.55, 0))
+		for k in 3:
+			await RenderingServer.frame_post_draw
+		print("  %d m away: %d primitives in the frame" % [d, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+	var t1 := Time.get_ticks_msec()
+	var second := (load("res://godot/assets/car/mx5_car.tscn") as PackedScene).instantiate()
+	add_child(second)
+	print("  a second car takes %d ms" % (Time.get_ticks_msec() - t1))
 	print("CAR triangles (built): %d   primitives in frame: %d   mean frame time %.2f ms (%s)" % [
 		car.tri_count, prims, ms, RenderingServer.get_video_adapter_name()])
 	get_tree().quit()
@@ -111,8 +123,17 @@ func _looks(out: String) -> void:
 			continue
 		var t0 := Time.get_ticks_msec()
 		car.set_look(sets[n])
+		var s := VehicleState.new()
+		s.gear = 3
+		s.speed = 32.0
+		s.engine_rpm = 5200.0
+		car.apply_state(s)
 		car.stand()
 		print("LOOK %s built in %d ms, %d triangles" % [n, Time.get_ticks_msec() - t0, car.tri_count])
+		if "--count" in OS.get_cmdline_user_args():
+			for m: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+				if m.is_visible_in_tree():
+					print("  %s/%s: %d" % [m.get_parent().name, m.name, m.mesh.get_faces().size() / 3])
 		cam.fov = 32.0
 		for v: Array in [["front", Vector3(-4.2, 1.5, -5.4), Vector3(0, 0.5, -0.1)], ["rear", Vector3(4.0, 1.9, 5.4), Vector3(0, 0.55, 0.2)], ["side", Vector3(-7.4, 0.9, 0.0), Vector3(0, 0.55, 0)], ["wheel", Vector3(-2.6, 0.55, -2.1), Vector3(-0.75, 0.32, -1.155)]]:
 			cam.position = v[1]
@@ -122,6 +143,13 @@ func _looks(out: String) -> void:
 		cam.near = 0.02
 		cam.transform = car.transform * Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(4.0)), car.driver_eye)
 		await _shot("%s/%s_driver.png" % [out, n])
+		if not n.begins_with("seven"):           # cockpit from above, the lamps and the tail, close up
+			for v: Array in [["cabin", Vector3(0.30, 1.42, 0.95), Vector3(-0.22, 0.62, 0.02), 62.0], ["dash", Vector3(SEAT.x, 0.98, 0.66), Vector3(SEAT.x + 0.10, 0.76, 0.05), 48.0], ["seats", Vector3(-0.1, 1.45, -0.15), Vector3(-0.15, 0.55, 0.85), 55.0],
+					["nose", Vector3(-1.5, 0.85, -3.3), Vector3(-0.25, 0.42, -1.85), 32.0], ["tail", Vector3(1.3, 0.95, 3.5), Vector3(0.2, 0.52, 1.8), 32.0]]:
+				cam.fov = v[3]
+				cam.position = v[1]
+				cam.look_at(v[2])
+				await _shot("%s/%s_%s.png" % [out, n, v[0]])
 		if n.begins_with("seven"):               # open cockpit and suspension, close up
 			cam.fov = 45.0
 			for v: Array in [["cockpit", Vector3(-0.75, 1.75, 1.15), Vector3(0.05, 0.5, 0.15)], ["dials", Vector3(0.20, 0.86, 0.32), Vector3(0.16, 0.62, -0.07)], ["susp", Vector3(-1.35, 0.75, -2.05), Vector3(-0.35, 0.33, -1.1)], ["nose", Vector3(-0.6, 0.65, -2.9), Vector3(0, 0.4, -1.3)], ["back", Vector3(-1.5, 1.2, 2.7), Vector3(0, 0.45, 1.1)]]:

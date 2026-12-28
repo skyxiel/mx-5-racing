@@ -25,17 +25,13 @@ extends VehicleVisual
 ## own corner points, so drawn and simulated wheels coincide.
 
 const LENGTH := 3.915
-const FRONT_OVERHANG := 0.840                ## ASSUMED (visual)
-const Z_NOSE := -WHEELBASE * 0.5 - FRONT_OVERHANG
-const Z_TAIL := Z_NOSE + LENGTH
+const Z_NOSE := CarShell.Z_NOSE               ## front overhang 0.840 m, ASSUMED (visual)
+const Z_TAIL := CarShell.Z_TAIL
 const RIM_RADIUS := 17.0 * 0.0254 * 0.5      ## 0.216 m
 const RIM_WIDTH := 7.5 * 0.0254              ## 0.191 m
 const DISC_RADIUS := 11.0 * 0.0254 * 0.5     ## 0.140 m (rear ASSUMED, front UNKNOWN)
 const BIG_DISC_RADIUS := 12.19 * 0.0254 * 0.5   ## 0.155 m, published for the big kit (RR-217)
-const ARCH_GAP := 0.045                      ## ASSUMED: tyre to arch lip
-const COCKPIT_Z := Vector2(-0.30, 1.05)      ## ASSUMED: windscreen base .. rear bulkhead
-const COCKPIT_HALF_WIDTH := 0.655            ## ASSUMED
-const FLOOR_Y := 0.20                        ## ASSUMED
+const FLOOR_Y := CarShell.FLOOR_Y            ## ASSUMED
 const SEAT_X := -0.36                        ## ASSUMED: left-hand drive, seat centreline
 
 ## Driver's eye point [m], body frame. ESTIMATED: hip point (x -0.36, y 0.36,
@@ -70,7 +66,9 @@ var tri_count := 0
 
 var _corner_base: Array[Vector3] = []
 var _cockpit: RefCounted                     ## car_cockpit.gd: wheel and instruments
-var _end_sections := {}                      ## cached outlines for _end_z
+static var _trim_kit: CarMeshKit             ## windscreen and mirrors, shared by every car
+static var _number_kit: CarMeshKit
+var _lamp_mat: StandardMaterial3D            ## the MX-5's headlamp projectors
 var _tail_mat: StandardMaterial3D
 var _tail_base := 0.6
 var _head_mat: StandardMaterial3D
@@ -132,7 +130,8 @@ func set_look(to: Dictionary) -> void:
 	rim.roughness = style.rough
 	var brakes := String(parts.get("brake_front", ""))
 	(_mats[&"caliper"] as StandardMaterial3D).albedo_color = Color(0.13, 0.13, 0.14) if road and not is_seven() and not (brakes.contains("little_big") or brakes.contains("big_brake")) else Color(0.72, 0.08, 0.06)
-	_cockpit.seat.visible = not is_seven() and not parts.has("driver_seat")
+	_cockpit.set_trim(road, not is_seven())
+	_cockpit.seat.visible = road and not is_seven() and not parts.has("driver_seat")
 	_drop = Vector2(float(look.get("drop_front", 0.0)), float(look.get("drop_rear", 0.0)))
 	driver_eye = (SevenBody.EYE if is_seven() else EYE_ESTIMATED) + Vector3(0, lerpf(_drop.x, _drop.y, 0.85), 0)
 	bonnet_eye = (SevenBody.BONNET_EYE if is_seven() else BONNET_MOUNT) + Vector3(0, _drop.x, 0)
@@ -266,6 +265,7 @@ func set_brake(b: float) -> void:
 func set_lamps(on: bool) -> void:
 	_tail_base = 1.5 if on else 0.6
 	_head_mat.emission_energy_multiplier = 5.0 if on else _head_idle
+	_lamp_mat.emission_energy_multiplier = 6.0 if on else 0.15
 
 
 func wheel_centre_global(i: int) -> Vector3:
@@ -302,19 +302,34 @@ func _make_materials() -> void:
 	_mats[&"black"] = _mat(Color(0.03, 0.03, 0.035), 0.5)
 	_mats[&"under"] = _mat(Color(0.06, 0.06, 0.065), 0.9)
 	_mats[&"seam"] = _mat(Color(0.05, 0.05, 0.055), 0.9)
+	# Cockpit cloths and leathers: colour, roughness, sheen, size of the pattern [m], depth, kind (trim.gdshader).
+	for t: Array in [[&"dash", Color(0.066, 0.066, 0.071), 0.88, 0.20, 0.0010, 0.14, 0], [&"roll", Color(0.078, 0.074, 0.075), 0.62, 0.32, 0.0014, 0.14, 0],
+			[&"leather", Color(0.070, 0.067, 0.068), 0.52, 0.38, 0.0014, 0.13, 0], [&"leather_mid", Color(0.088, 0.085, 0.088), 0.72, 0.28, 0.0040, 0.30, 1],
+			[&"doorcard", Color(0.082, 0.082, 0.087), 0.72, 0.25, 0.0014, 0.14, 0], [&"carpet", Color(0.055, 0.055, 0.059), 1.0, 0.10, 0.0030, 0.40, 2],
+			[&"suede", Color(0.060, 0.060, 0.065), 1.0, 0.15, 0.0020, 0.20, 2], [&"seat", Color(0.085, 0.090, 0.105), 0.92, 0.18, 0.0035, 0.35, 1],
+			[&"grip", Color(0.15, 0.155, 0.17), 0.95, 0.18, 0.0035, 0.35, 1]]:
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://godot/assets/car/trim.gdshader")
+		var names := [&"color", &"rough", &"spec", &"grain", &"depth", &"kind"]
+		for i in names.size():
+			m.set_shader_parameter(names[i], t[i + 1])
+		_mats[t[0]] = m
+	_mats[&"stitch"] = _mat(Color(0.55, 0.06, 0.06), 0.8)
+	_mats[&"gauge"] = _mat(Color(0.012, 0.012, 0.014), 0.7)
+	_mats[&"screen"] = _mat(Color(0.010, 0.013, 0.020), 0.12)
+	var lit_accent := StandardMaterial3D.new()
+	lit_accent.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lit_accent.albedo_color = Color(0.85, 0.16, 0.10)
+	_mats[&"accent_lit"] = lit_accent
 	_mats[&"interior"] = _mat(Color(0.12, 0.12, 0.13), 0.85)
 	_mats[&"pad"] = _mat(Color(0.15, 0.15, 0.16), 0.95)          # soft dash top, no glare
-	_mats[&"fascia"] = _mat(Color(0.21, 0.22, 0.24), 0.8)
-	_mats[&"doorcard"] = _mat(Color(0.30, 0.31, 0.33), 0.85)
+	_mats[&"fascia"] = _mat(Color(0.085, 0.086, 0.092), 0.75)
 	_mats[&"alu"] = _mat(Color(0.62, 0.64, 0.67), 0.38, 0.6)
-	_mats[&"suede"] = _mat(Color(0.055, 0.055, 0.06), 1.0)
-	_mats[&"grip"] = _mat(Color(0.17, 0.18, 0.20), 0.95)
 	_mats[&"accent"] = _mat(Color(0.95, 0.42, 0.04), 0.5)          # the livery's orange
 	_mats[&"red"] = _mat(Color(0.75, 0.05, 0.04), 0.45)
 	_mats[&"green"] = _mat(Color(0.08, 0.55, 0.18), 0.45)
 	_mats[&"blue"] = _mat(Color(0.05, 0.25, 0.70), 0.45)
 	_mats[&"yellow"] = _mat(Color(0.90, 0.72, 0.05), 0.45)
-	_mats[&"seat"] = _mat(Color(0.09, 0.10, 0.13), 0.9)
 	_mats[&"cage"] = _mat(Color(0.55, 0.57, 0.6), 0.45, 0.6)
 	_mats[&"tyre"] = _mat(Color(0.045, 0.045, 0.05), 0.92)
 	_mats[&"rim"] = _mat(Color(0.60, 0.61, 0.64), 0.35, 0.65)
@@ -331,7 +346,7 @@ func _make_materials() -> void:
 	_mats[&"caliper"] = _mat(Color(0.72, 0.08, 0.06), 0.4)
 	_mats[&"caliper_rear"] = _mat(Color(0.2, 0.2, 0.22), 0.6, 0.5)
 	_mats[&"mirror"] = _mat(Color(0.8, 0.85, 0.9), 0.02, 1.0)
-	for soft in [&"pad", &"fascia", &"doorcard", &"suede", &"grip", &"seam"]:
+	for soft in [&"pad", &"fascia", &"seam"]:
 		(_mats[soft] as StandardMaterial3D).metallic_specular = 0.2
 	var glass := _mat(Color(0.55, 0.65, 0.7, 0.18), 0.05)
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -349,6 +364,24 @@ func _make_materials() -> void:
 	_tail_mat.emission = Color(1.0, 0.05, 0.03)
 	_tail_mat.emission_energy_multiplier = 0.6
 	_mats[&"tail"] = _tail_mat
+	_mats[&"tail_dim"] = _mat(Color(0.45, 0.02, 0.02), 0.25)
+	_lamp_mat = _mat(Color(0.80, 0.86, 0.92), 0.06, 0.3)
+	_lamp_mat.emission_enabled = true
+	_lamp_mat.emission = Color(1.0, 0.96, 0.88)
+	_lamp_mat.emission_energy_multiplier = 0.15
+	_mats[&"lamp"] = _lamp_mat
+	var drl := _mat(Color(0.92, 0.95, 1.0), 0.2)       # running lights: always on
+	drl.emission_enabled = true
+	drl.emission = Color(0.90, 0.95, 1.0)
+	drl.emission_energy_multiplier = 1.4
+	_mats[&"drl"] = drl
+	for l: Array in [[&"lens", Color(0.85, 0.92, 0.95, 0.10)], [&"lens_red", Color(0.65, 0.03, 0.03, 0.45)]]:
+		var m := _mat(l[1], 0.05)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.metallic_specular = 0.7
+		_mats[l[0]] = m
+	_mats[&"roundel"] = _mat(Color(0.95, 0.95, 0.94), 0.45)
+	_mats[&"digit"] = _mat(Color(0.04, 0.04, 0.045), 0.5)
 
 
 func _mat(c: Color, rough: float, metal := 0.0) -> StandardMaterial3D:
@@ -367,9 +400,7 @@ func _kit() -> CarMeshKit:
 
 
 func _add_mesh(parent: Node3D, k: CarMeshKit, node_name: String) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = k.commit()
+	var mi := k.node(node_name)
 	parent.add_child(mi)
 	tri_count += k.triangle_count()
 	return mi
@@ -377,207 +408,63 @@ func _add_mesh(parent: Node3D, k: CarMeshKit, node_name: String) -> MeshInstance
 
 # ----------------------------------------------------------------------- body --
 
-## Cubic Hermite through (z, value) keys with finite-difference tangents (C1, smooth).
-static func _curve(keys: Array, z: float) -> float:
-	var n := keys.size()
-	if z <= keys[0][0]:
-		return keys[0][1]
-	if z >= keys[n - 1][0]:
-		return keys[n - 1][1]
-	var k := 1
-	while z > keys[k][0]:
-		k += 1
-	var z0: float = keys[k - 1][0]
-	var z1: float = keys[k][0]
-	var v0: float = keys[k - 1][1]
-	var v1: float = keys[k][1]
-	var h := z1 - z0
-	var m0: float = (v1 - v0) / h if k - 1 == 0 else (v1 - keys[k - 2][1]) / (z1 - keys[k - 2][0])
-	var m1: float = (v1 - v0) / h if k == n - 1 else (keys[k + 1][1] - v0) / (keys[k + 1][0] - z0)
-	var t := (z - z0) / h
-	var t2 := t * t
-	var t3 := t2 * t
-	return (2 * t3 - 3 * t2 + 1) * v0 + (t3 - 2 * t2 + t) * h * m0 + (-2 * t3 + 3 * t2) * v1 + (t3 - t2) * h * m1
-
-
-# Plan and section keys (z [m], value [m]); ASSUMED shapes, judged by eye.
-const KEY_W := [[-1.995, 0.60], [-1.96, 0.74], [-1.88, 0.815], [-1.70, 0.855], [-1.30, 0.8675],
-	[-1.00, 0.866], [-0.70, 0.852], [-0.30, 0.835], [0.25, 0.832], [0.70, 0.848], [1.10, 0.8675],
-	[1.40, 0.858], [1.65, 0.825], [1.80, 0.77], [1.88, 0.70], [1.92, 0.60]]
-const KEY_SHOULDER := [[-1.995, 0.47], [-1.95, 0.56], [-1.85, 0.63], [-1.60, 0.71], [-1.25, 0.775],
-	[-1.00, 0.775], [-0.70, 0.765], [-0.30, 0.79], [0.30, 0.81], [0.90, 0.845], [1.30, 0.865],
-	[1.60, 0.855], [1.78, 0.83], [1.88, 0.78], [1.92, 0.70]]
-const KEY_TOP := [[-1.995, 0.45], [-1.95, 0.54], [-1.85, 0.60], [-1.60, 0.655], [-1.25, 0.70],
-	[-0.90, 0.745], [-0.55, 0.785], [-0.30, 0.815], [0.30, 0.83], [1.10, 0.86], [1.50, 0.875],
-	[1.70, 0.86], [1.84, 0.82], [1.92, 0.70]]
-const KEY_BOTTOM := [[-1.995, 0.30], [-1.95, 0.17], [-1.88, 0.12], [-1.60, 0.11], [1.60, 0.11],
-	[1.80, 0.17], [1.92, 0.30]]
-
-
-## Arch height at z (or -1 when z is not over a wheel), and the liner x.
-func _arch(z: float) -> Vector2:
-	var ra := WHEEL_RADIUS + ARCH_GAP
-	for axle in [FRONT_AXLE_Z, REAR_AXLE_Z]:
-		var dz: float = z - axle
-		if absf(dz) < ra:
-			var half_track := FRONT_HALF_TRACK if axle < 0.0 else REAR_HALF_TRACK
-			return Vector2(WHEEL_RADIUS + sqrt(ra * ra - dz * dz), half_track - WHEEL_WIDTH * 0.5 - 0.04)
-	return Vector2(-1.0, 0.0)
-
-
-## Right-half section at z: [bottom strip, side+top strip, cockpit tub] as Vector2 (x, y).
-func _section(z: float) -> Array:
-	var w := _curve(KEY_W, z)
-	var ys := _curve(KEY_SHOULDER, z)
-	var yt := _curve(KEY_TOP, z)
-	var yb := _curve(KEY_BOTTOM, z)
-	var a := _arch(z)
-	var bottom: PackedVector2Array
-	var s0: Vector2
-	var s1y: float
-	if a.x > 0.0:
-		bottom = PackedVector2Array([Vector2(0, yb), Vector2(a.y, yb), Vector2(a.y, a.x), Vector2(0.985 * w, a.x)])
-		s1y = maxf(yb + 0.55 * (ys - yb), a.x + 0.02)
-	else:
-		bottom = PackedVector2Array([Vector2(0, yb), Vector2(0.80 * w, yb), Vector2(0.95 * w, yb + 0.05),
-			Vector2(w, yb + 0.25 * (ys - yb))])
-		s1y = yb + 0.55 * (ys - yb)
-	s0 = bottom[3]
-	var top := PackedVector2Array([s0, Vector2(w, s1y), Vector2(0.975 * w, ys - 0.035), Vector2(0.925 * w, ys),
-		Vector2(0.75 * w, lerpf(ys, yt, 0.55)), Vector2(0.50 * w, lerpf(ys, yt, 0.85)), Vector2(0.25 * w, yt), Vector2(0, yt)])
-	var cockpit := z > COCKPIT_Z.x and z < COCKPIT_Z.y
-	var tub: PackedVector2Array
-	if cockpit:
-		var cw := COCKPIT_HALF_WIDTH
-		var y_cw := yt
-		for i in range(3, top.size() - 1):
-			if top[i].x >= cw and top[i + 1].x <= cw:
-				y_cw = lerpf(top[i].y, top[i + 1].y, (top[i].x - cw) / (top[i].x - top[i + 1].x))
-				break
-		for i in range(4, top.size()):
-			if top[i].x < cw:
-				top[i] = Vector2(cw, y_cw)
-		var floor_y := FLOOR_Y if a.x < 0.0 else maxf(FLOOR_Y, a.x + 0.02)
-		tub = PackedVector2Array([Vector2(cw, y_cw), Vector2(cw - 0.025, y_cw - 0.02), Vector2(cw - 0.03, floor_y), Vector2(0, floor_y)])
-	else:
-		tub = PackedVector2Array([Vector2(0, yt), Vector2(0, yt), Vector2(0, yt), Vector2(0, yt)])
-	return [bottom, top, tub]
-
-
-func _body_stations() -> PackedFloat32Array:
-	var zs := PackedFloat32Array()
-	var n := 110
-	for i in n + 1:
-		zs.append(lerpf(Z_NOSE, Z_TAIL, float(i) / n))
-	# Crisp edges at the arch ends and the cockpit opening.
-	var ra := WHEEL_RADIUS + ARCH_GAP
-	for e in [FRONT_AXLE_Z - ra, FRONT_AXLE_Z + ra, REAR_AXLE_Z - ra, REAR_AXLE_Z + ra, COCKPIT_Z.x, COCKPIT_Z.y]:
-		zs.append(e - 0.0015)
-		zs.append(e + 0.0015)
-	zs.sort()
-	return zs
-
-
 func _build_mx5_body() -> void:
-	var k := _kit()
-	var zs := _body_stations()
-	var strips := [[], [], []]
-	var keys := [&"under", &"body", &"interior"]
-	var end_rings := []
-	for z in zs:
-		var sec := _section(z)
-		for s in 3:
-			var row := PackedVector3Array()
-			for p: Vector2 in sec[s]:
-				row.append(Vector3(p.x, p.y, z))
-			strips[s].append(row)
-		if z == zs[0] or z == zs[zs.size() - 1]:
-			end_rings.append(sec)
-	var mirror := Transform3D(Basis.from_scale(Vector3(-1, 1, 1)), Vector3.ZERO)
-	for s in 3:
-		k.grid(keys[s], strips[s])
-		k.grid(keys[s], strips[s], mirror)
-	# Nose and tail caps: closed outline of the end sections.
-	for e in 2:
-		var sec: Array = end_rings[e]
-		var z: float = zs[0] if e == 0 else zs[zs.size() - 1]
-		var ring := PackedVector3Array()
-		var half := PackedVector2Array()
-		half.append_array(sec[0])
-		for i in range(1, (sec[1] as PackedVector2Array).size()):
-			half.append(sec[1][i])
-		for p in half:
-			ring.append(Vector3(p.x, p.y, z))
-		for i in range(half.size() - 2, 0, -1):
-			ring.append(Vector3(-half[i].x, half[i].y, z))
-		k.cap(&"body", ring, Vector3(0, 0, -1.0 if e == 0 else 1.0))
-	_build_arch_liners(k)
-	_build_screen_and_trim(k)
-	_add_mesh(self, k, "Body")
+	_add_mesh(self, CarShell.kit(_mats), "Body")
+	if _trim_kit == null:                        # the same for every car: built once, then shared
+		_trim_kit = _kit()
+		_build_screen(_trim_kit)
+		for sgn: float in [-1.0, 1.0]:
+			_build_mirror(_trim_kit, sgn)
+	_add_mesh(self, _trim_kit.share(_mats), "Screen")
 
 
-## Dark half-cylinders over each wheel and a flat inner wall, so the open arches
-## show a wheel well instead of the hollow body.
-func _build_arch_liners(k: CarMeshKit) -> void:
-	var ra := WHEEL_RADIUS + ARCH_GAP - 0.005
-	for i in 4:
-		var axle := FRONT_AXLE_Z if i < 2 else REAR_AXLE_Z
-		var ht := FRONT_HALF_TRACK if i < 2 else REAR_HALF_TRACK
-		var sgn := -1.0 if i % 2 == 0 else 1.0
-		var x_in := ht - WHEEL_WIDTH * 0.5 - 0.04
-		var x_out := 0.86
-		var xf := Transform3D(Basis.IDENTITY, Vector3(0, WHEEL_RADIUS, axle))
-		if sgn < 0.0:
-			xf = Transform3D(Basis.from_scale(Vector3(-1, 1, 1)), Vector3.ZERO) * xf
-		# Angle from +Y towards +Z: -90..90 deg covers the top half.
-		k.lathe(&"under", PackedVector2Array([Vector2(ra, x_in), Vector2(ra, x_out)]), 16, xf, -PI * 0.5, PI * 0.5)
-		k.lathe(&"under", PackedVector2Array([Vector2(0.0, x_in), Vector2(ra, x_in)]), 16, xf, -PI * 0.5, PI * 0.5)
-
-
-func _build_screen_and_trim(k: CarMeshKit) -> void:
-	# Windscreen: base z -0.30 y 0.835, top z 0.18 y 1.13 (ASSUMED rake ~31 deg).
-	# The base row sits on the scuttle, so the bonnet edge stays visible above it.
+## Clear windscreen in a frame of body colour with a dark inner lining, cowl and wipers.
+func _build_screen(k: CarMeshKit) -> void:
+	# Glass: base z -0.30 y 0.835, top z 0.18 y 1.13 (ASSUMED rake ~31 deg).
+	const COLS := 12
 	var base := PackedVector3Array()
 	var topr := PackedVector3Array()
-	var cols := 10
-	for c in cols + 1:
-		var u := lerpf(-1.0, 1.0, float(c) / cols)
+	for c in COLS + 1:
+		var u := lerpf(-1.0, 1.0, float(c) / COLS)
 		var bz := -0.305 + 0.075 * u * u
-		base.append(Vector3(u * 0.70, skin_y(u * 0.70, bz if absf(u) > 0.95 else minf(bz, -0.302)) + 0.004, bz))
+		base.append(Vector3(u * 0.70, skin_y(u * 0.70, bz) + 0.004, bz))
 		topr.append(Vector3(u * 0.62, 1.13, 0.18 + 0.06 * u * u))
 	k.grid(&"glass", [base, topr])
-	# Frame: A-pillars and header (black), part of the cage in the Cup car.
+	# One frame up the left pillar, across and down the right one, with bent corners.
 	var frame := PackedVector3Array()
-	for p in [base[0], topr[0]]:
-		frame.append(p)
-	for c in range(1, cols):
+	for t: float in [-0.03, 0.3, 0.6, 0.85]:
+		frame.append(base[0].lerp(topr[0], t))
+	frame.append(base[0].lerp(topr[0], 0.95) + Vector3(0.004, 0, 0))
+	frame.append(topr[0].lerp(topr[1], 0.30))
+	for c in range(1, COLS):
 		frame.append(topr[c])
-	frame.append(topr[cols])
-	frame.append(base[cols])
-	k.tube(&"black", frame, 0.022, 8)
-	# Cowl strip under the screen.
-	k.tube(&"black", base, 0.011, 6)
-	# Scuttle panel closing the gap between the bonnet's rear edge and the curved screen base.
-	var scuttle := PackedVector3Array()
+	for i in range(5, -1, -1):
+		frame.append(Vector3(-frame[i].x, frame[i].y, frame[i].z))
+	var out := Vector3(0, 0.852, -0.523)          # square to the glass
+	k.sweep(&"body", frame, CarMeshKit.rounded_rect(0.021, 0.012, 0.009, 2), out, Transform3D(Basis.IDENTITY, out * 0.007))
+	k.sweep(&"black", frame, CarMeshKit.rounded_rect(0.018, 0.011, 0.008, 2), out, Transform3D(Basis.IDENTITY, out * -0.010))
+	# Cowl between the bonnet and the glass, with the two wipers lying on it.
+	var cowl := PackedVector3Array()
 	for p in base:
-		scuttle.append(Vector3(p.x, skin_y(p.x, -0.312) + 0.005, -0.312))
-	k.grid(&"black", [scuttle, base])
-	for p in [base[0], base[cols]]:
-		k.rbox(&"black", Vector3(0.056, 0.030, 0.075), 0.013, Transform3D(Basis.IDENTITY, p + Vector3(0, 0.002, 0.008)))
-	_build_lights_and_grille(k)
-	_build_shut_lines(k)
-	for sgn in [-1.0, 1.0]:
-		_build_mirror(k, sgn)
+		cowl.append(Vector3(p.x, skin_y(p.x, -0.352) + 0.002, -0.352))
+	k.grid(&"black", [cowl, base])
+	k.tube(&"black", base, 0.008, 6)
+	for x: float in [-0.50, 0.04]:
+		var foot := Vector3(x, skin_y(x, -0.335) + 0.012, -0.335)
+		var blade := PackedVector3Array()
+		for i in 6:
+			var bx := x + 0.02 + i * 0.090
+			var u := bx / 0.70
+			var bz := -0.305 + 0.075 * u * u
+			blade.append(Vector3(bx, skin_y(bx, bz) + 0.030, bz + 0.030) + out * 0.006)
+		k.tube(&"satin", PackedVector3Array([foot, foot.lerp(blade[3], 0.5) + out * 0.010, blade[3]]), 0.005, 5)
+		k.tube(&"black", blade, 0.005, 5)
+		k.cylinder(&"satin", 0.012, 0.014, 10, Transform3D(Basis(Vector3.BACK, PI * 0.5), foot))
 
 
-## Height of the outer body skin at (x, z): the same section the body mesh is lofted from.
+## Height of the outer body skin at (x, z).
 func skin_y(x: float, z: float) -> float:
-	var top: PackedVector2Array = _section(z)[1]
-	x = absf(x)
-	for i in range(1, top.size() - 1):
-		if top[i].x >= x and top[i + 1].x <= x and top[i].x > top[i + 1].x:
-			return lerpf(top[i].y, top[i + 1].y, (top[i].x - x) / (top[i].x - top[i + 1].x))
-	return top[1].y
+	return CarShell.skin_y(x, z)
 
 
 ## Wing mirror: painted shell, dark bezel, glass, and an arm lofted from a foot
@@ -621,37 +508,9 @@ func _build_mirror(k: CarMeshKit, sgn: float) -> void:
 	k.cap(&"mirror", CarMeshKit.ring_at(o, 0.030, 0.90), Vector3(0, 0, 1), hx)
 
 
-## z of the nose (front) or tail skin at (x, y): first section, from the end inwards, that contains the point.
+## z of the nose (front) or tail skin at (x, y).
 func _end_z(x: float, y: float, front: bool) -> float:
-	const STEP := 0.008
-	var p := Vector2(clampf(absf(x), 0.001, 10.0), y)
-	var end := Z_NOSE if front else Z_TAIL
-	var dir := 1.0 if front else -1.0
-	for i in 60:
-		var key := i if front else -i - 1
-		if not _end_sections.has(key):
-			_end_sections[key] = _outline(end + dir * STEP * i)
-		if Geometry2D.is_point_in_polygon(p, _end_sections[key]):
-			if i == 0:
-				return end
-			var lo := STEP * (i - 1)
-			var hi := STEP * i
-			for b in 4:
-				var mid := (lo + hi) * 0.5
-				if Geometry2D.is_point_in_polygon(p, _outline(end + dir * mid)):
-					hi = mid
-				else:
-					lo = mid
-			return end + dir * hi
-	return end + dir * STEP * 60
-
-
-func _outline(z: float) -> PackedVector2Array:
-	var sec := _section(z)
-	var o: PackedVector2Array = (sec[0] as PackedVector2Array).duplicate()
-	for i in range(1, (sec[1] as PackedVector2Array).size()):
-		o.append(sec[1][i])
-	return o
+	return CarShell.end_z(x, y, front)
 
 
 ## Panel wrapped onto the nose or tail skin: q = four (x, y) corners in order round
@@ -669,89 +528,39 @@ func _patch(k: CarMeshKit, key: StringName, q: Array, nx: int, ny: int, off: flo
 	k.grid(key, rows)
 
 
-func _build_lights_and_grille(k: CarMeshKit) -> void:
-	# Wide low mouth with three slats, and a chin strip under it.
-	_patch(k, &"black", [Vector2(-0.47, 0.205), Vector2(0.47, 0.205), Vector2(0.40, 0.375), Vector2(-0.40, 0.375)], 18, 6, 0.006)
-	for y in [0.245, 0.290, 0.335]:
-		var hw: float = 0.445 - (y - 0.205) * 0.41
-		_patch(k, &"rim", [Vector2(-hw, y - 0.005), Vector2(hw, y - 0.005), Vector2(hw, y + 0.005), Vector2(-hw, y + 0.005)], 18, 1, 0.012)
-	for sgn: float in [-1.0, 1.0]:
-		# Slim swept headlight: dark housing, lamp, running-light strip.
-		_patch(k, &"black", [Vector2(0.43 * sgn, 0.455), Vector2(0.765 * sgn, 0.505), Vector2(0.775 * sgn, 0.575), Vector2(0.45 * sgn, 0.510)], 10, 4, 0.007)
-		_patch(k, &"head", [Vector2(0.60 * sgn, 0.496), Vector2(0.70 * sgn, 0.511), Vector2(0.705 * sgn, 0.548), Vector2(0.605 * sgn, 0.529)], 5, 3, 0.012)
-		_patch(k, &"head", [Vector2(0.445 * sgn, 0.462), Vector2(0.58 * sgn, 0.483), Vector2(0.58 * sgn, 0.491), Vector2(0.446 * sgn, 0.470)], 5, 1, 0.012)
-		# Tail light: dark housing, outer lamp and an inboard bar.
-		_patch(k, &"black", [Vector2(0.30 * sgn, 0.575), Vector2(0.70 * sgn, 0.560), Vector2(0.715 * sgn, 0.675), Vector2(0.32 * sgn, 0.640)], 10, 3, 0.006, false)
-		_patch(k, &"tail", [Vector2(0.50 * sgn, 0.580), Vector2(0.68 * sgn, 0.574), Vector2(0.69 * sgn, 0.660), Vector2(0.505 * sgn, 0.645)], 6, 3, 0.012, false)
-		_patch(k, &"tail", [Vector2(0.325 * sgn, 0.598), Vector2(0.48 * sgn, 0.592), Vector2(0.48 * sgn, 0.622), Vector2(0.33 * sgn, 0.618)], 5, 1, 0.012, false)
-	# Rear valance.
-	_patch(k, &"black", [Vector2(-0.50, 0.235), Vector2(0.50, 0.235), Vector2(0.46, 0.345), Vector2(-0.46, 0.345)], 14, 3, 0.006, false)
-
-
-## Dark lines standing 1-2 mm proud of the skin for the bonnet, boot and doors.
-func _build_shut_lines(k: CarMeshKit) -> void:
-	var r := 0.0035
-	for span in [[-1.74, -0.36, 0.60, 0.66], [1.18, 1.80, 0.56, 0.52]]:
-		var across := [PackedVector3Array(), PackedVector3Array()]
-		for i in 15:
-			var u := lerpf(-1.0, 1.0, i / 14.0)
-			for e in 2:
-				var x: float = u * span[2 + e]
-				across[e].append(Vector3(x, skin_y(x, span[e]), span[e]))
-		for e in 2:
-			k.tube(&"seam", across[e], r, 5)
-		for sgn: float in [-1.0, 1.0]:
-			var along := PackedVector3Array()
-			for i in 25:
-				var z := lerpf(span[0], span[1], i / 24.0)
-				var x: float = lerpf(span[2], span[3], i / 24.0) * sgn
-				along.append(Vector3(x, skin_y(x, z), z))
-			k.tube(&"seam", along, r, 5)
-	for sgn: float in [-1.0, 1.0]:
-		var sill := PackedVector3Array()
-		for z: float in [-0.255, 0.765]:
-			var edge := PackedVector3Array()
-			var top: PackedVector2Array = _section(z)[1]
-			for i in [4, 3, 2, 1]:
-				edge.append(Vector3(top[i].x * sgn, top[i].y, z))
-			edge.append(Vector3(top[1].x * sgn, 0.285, z))
-			k.tube(&"seam", edge, r, 5)
-		for i in 13:
-			var z := lerpf(-0.255, 0.765, i / 12.0)
-			sill.append(Vector3(_curve(KEY_W, z) * sgn, 0.285, z))
-		k.tube(&"seam", sill, r, 5)
-		k.rbox(&"black", Vector3(0.016, 0.022, 0.13), 0.007, Transform3D(Basis.IDENTITY, Vector3(0.836 * sgn, 0.70, 0.64)))
-
-
+## Race number on a white disc, on both doors and the bonnet. Laid onto the skin, so it follows its curves.
 func _add_numbers(parent: Node3D) -> void:
-	var spots := [
-		[Vector3(0.842, 0.50, 0.30), Vector3(0, PI * 0.5, 0)],
-		[Vector3(-0.842, 0.50, 0.30), Vector3(0, -PI * 0.5, 0)],
-		[Vector3(0, _curve(KEY_TOP, -1.50) + 0.004, -1.50), Vector3(-PI * 0.5 - 0.17, 0, 0)],
-	]
-	for s in spots:
-		var disc := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.17
-		cm.bottom_radius = 0.17
-		cm.height = 0.004
-		cm.radial_segments = 32
-		disc.mesh = cm
-		disc.material_override = _mat(Color(0.97, 0.97, 0.97), 0.4)
-		disc.position = s[0]
-		disc.rotation = s[1]
-		disc.rotate_object_local(Vector3.RIGHT, PI * 0.5)   # cylinder axis Y -> label normal
-		parent.add_child(disc)
-		var l := Label3D.new()
-		l.text = LIVERY_NUMBER
-		l.font_size = 150
-		l.outline_size = 0
-		l.pixel_size = 0.0016
-		l.modulate = Color(0.05, 0.05, 0.05)
-		l.position = s[0] + Basis.from_euler(s[1]) * Vector3(0, 0, 0.004)
-		l.rotation = s[1]
-		l.double_sided = false
-		parent.add_child(l)
+	if _number_kit == null:
+		_number_kit = _kit()
+		const R := 0.165
+		var disc := []
+		for r in 5:
+			var ring := PackedVector3Array()
+			for i in 33:
+				var a := TAU * i / 32.0
+				ring.append(Vector3(cos(a), sin(a), 0.0) * R * r / 4.0)
+			disc.append(ring)
+		var digits := CarMeshKit.text_arrays(LIVERY_NUMBER, 0.25)
+		for side: int in [-1, 1, 0]:
+			var on := func(p: Vector3, off: float) -> Vector3:
+				if side == 0:
+					return Vector3(p.x, skin_y(p.x, -1.42 - p.y) + off, -1.42 - p.y)
+				var z := 0.26 - p.x * side
+				return Vector3((CarShell.skin_x(0.53 + p.y, z) + off) * side, 0.53 + p.y, z)
+			var rows := []
+			for ring: PackedVector3Array in disc:
+				var row := PackedVector3Array()
+				for p in ring:
+					row.append(on.call(p, 0.0025))
+				rows.append(row)
+			_number_kit.grid(&"roundel", rows)
+			var verts := PackedVector3Array()
+			var normals := PackedVector3Array()
+			for p: Vector3 in digits[0]:
+				verts.append(on.call(p, 0.0050))
+				normals.append(Vector3(side, 1.0 if side == 0 else 0.0, 0))
+			_number_kit.add_tris(&"digit", verts, normals, digits[2])
+	_add_mesh(parent, _number_kit.share(_mats), "Numbers")
 
 
 # ------------------------------------------------------------------- interior --
@@ -820,8 +629,9 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String, slick := false)
 	var cx := (0.02 if left else -0.02)
 	if big:
 		_piston_caliper(ck, key, BIG_DISC_RADIUS if i < 2 else DISC_RADIUS, cx, -1.0 if left else 1.0, phi, 2 if i < 2 else 1)
-	elif (brakes.contains("little_big") or is_seven()) and i < 2:
-		_piston_caliper(ck, key, disc_r, cx, -1.0 if left else 1.0, phi, 1 if brakes.contains("solid") else 2)
+	elif i < 2 or not is_seven():
+		var multi := is_seven() or brakes.contains("little_big") or brakes.contains("brembo")
+		_piston_caliper(ck, key, disc_r, cx, -1.0 if left else 1.0, phi, 2 if i < 2 and multi and not brakes.contains("solid") else 1)
 	else:
 		ck.box(key, Vector3(0.06, 0.13 if i < 2 else 0.09, 0.05),
 			Transform3D(Basis(Vector3.RIGHT, -phi), Vector3(cx, (disc_r - 0.02) * sin(phi), (disc_r - 0.02) * cos(phi))))

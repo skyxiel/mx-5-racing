@@ -10,6 +10,7 @@ uniform vec3 accent_color : source_color = vec3(0.95, 0.42, 0.04);
 
 uniform bool bare_metal = false;   // unpainted aluminium (the Seven)
 uniform bool side_band = true;
+uniform float metallic_paint = 0.35;   // share of metal flake in the paint
 uniform int livery = 1;   // 0 plain, 1 race stripes, 2 rally
 
 varying vec3 obj;
@@ -23,7 +24,9 @@ void vertex() {
 void fragment() {
 	vec3 c = base_color;
 	float ax = abs(obj.x);
-	if (livery == 1 && abs(onrm.y) > 0.45 && ax > 0.06 && ax < 0.16 && obj.y > 0.4) {
+	bool upper = abs(onrm.y) > 0.45 || (obj.z > 1.70 && obj.y > 0.59);     // runs on over the edge of the boot
+	bool header = obj.y > 1.05 && obj.z < 0.30;                            // not on the windscreen frame
+	if (livery == 1 && upper && !header && ax > 0.06 && ax < 0.16 && obj.y > 0.4) {
 		c = stripe_color;
 	}
 	float band = obj.y - (0.40 + 0.06 * obj.z);
@@ -47,10 +50,17 @@ void fragment() {
 	if (bare_metal) {
 		rough = 0.38;
 	}
+	bool lacquer = rough < 0.3;
+	if (lacquer) {
+		// Metallic paint under clear lacquer: the colour deepens towards the edges of the car.
+		float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+		c *= mix(0.62, 1.06, facing);
+		rough = 0.36;
+	}
 	ALBEDO = c;
-	METALLIC = bare_metal ? 0.7 : 0.0;
+	METALLIC = bare_metal ? 0.7 : (lacquer ? metallic_paint : 0.0);
 	ROUGHNESS = rough;
 	SPECULAR = 0.6;
-	CLEARCOAT = rough > 0.3 ? 0.0 : 0.6;
-	CLEARCOAT_ROUGHNESS = 0.1;
+	CLEARCOAT = lacquer ? 1.0 : 0.0;
+	CLEARCOAT_ROUGHNESS = 0.04;
 }

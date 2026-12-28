@@ -13,7 +13,7 @@ func _init(owner: Mx5Car, kit: CarMeshKit) -> void:
 
 
 ## parts: GarageBridge.Look().parts (slot id -> option id).
-func build(parts: Dictionary) -> void:
+func build(parts: Dictionary, road: bool) -> void:
 	if parts.has("canards"):
 		for sgn: float in [-1.0, 1.0]:
 			_canard(sgn)
@@ -32,10 +32,10 @@ func build(parts: Dictionary) -> void:
 		_light_pod()
 	if parts.has("mud_flaps"):
 		_mud_flaps()
-	if parts.has("driver_seat"):
+	if parts.has("driver_seat") or not road:      # the race car always has a bucket seat and belts
 		_bucket_seat()
-	if parts.has("harness"):
-		_harness(parts.has("driver_seat"))
+	if parts.has("harness") or not road:
+		_harness(parts.has("driver_seat") or not road)
 
 
 ## A solid lofted through closed cross-sections: smooth along the length, hard at the section's corners, capped.
@@ -63,14 +63,7 @@ static func _mean(r: PackedVector3Array) -> Vector3:
 
 ## Outermost x of the body skin at height y, station z.
 func _skin_x(y: float, z: float) -> float:
-	var o: PackedVector2Array = car._outline(z)
-	var x := 0.0
-	for i in o.size() - 1:
-		var a := o[i]
-		var b := o[i + 1]
-		if (a.y - y) * (b.y - y) <= 0.0 and not is_equal_approx(a.y, b.y):
-			x = maxf(x, lerpf(a.x, b.x, (y - a.y) / (b.y - a.y)))
-	return x
+	return CarShell.skin_x(y, z)
 
 
 # -------------------------------------------------------------------------- aero --
@@ -97,7 +90,7 @@ func _skirt(sgn: float) -> void:
 	for i in 29:
 		var t := i / 28.0
 		var z := lerpf(-0.80, 0.80, t)
-		var w: float = car._curve(Mx5Car.KEY_W, z)
+		var w: float = CarShell.curve(CarShell.KEY_W, z)
 		var out := 0.038 * smoothstep(0.0, 0.14, t) * smoothstep(0.0, 0.14, 1.0 - t) + 0.004
 		var ring := PackedVector3Array()
 		for p: Vector2 in [Vector2(_skin_x(0.215, z) - 0.002, 0.215), Vector2(_skin_x(0.175, z) + 0.008, 0.172), Vector2(w + out, 0.120),
@@ -140,7 +133,7 @@ func _diffuser() -> void:
 			var t := i / 12.0
 			var p: Vector2 = floor_at.call(t)
 			var z := minf(p.x, car._end_z(HALF, 0.255, false) + 0.006)
-			var top: float = maxf(car._curve(Mx5Car.KEY_BOTTOM, z) + 0.035, lerpf(0.16, 0.250, smoothstep(0.55, 0.95, t)))
+			var top: float = maxf(CarShell.curve(CarShell.KEY_BOTTOM, z) + 0.035, lerpf(0.16, 0.250, smoothstep(0.55, 0.95, t)))
 			if p.x > z:
 				top = lerpf(top, p.y + 0.02, clampf((p.x - z) / maxf(1.955 - z, 0.001), 0.0, 1.0))
 			side.append(PackedVector3Array([Vector3(x - 0.004, top, p.x), Vector3(x + 0.004, top, p.x), Vector3(x + 0.004, p.y - 0.022, p.x), Vector3(x - 0.004, p.y - 0.022, p.x)]))

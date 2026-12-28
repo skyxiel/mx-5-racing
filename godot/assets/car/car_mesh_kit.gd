@@ -20,6 +20,8 @@ class Part:
 
 var _parts := {}          ## key -> Part
 var materials := {}       ## key -> Material
+var _origin: CarMeshKit   ## the kit this one shares its triangles with
+var _shared: ArrayMesh    ## on an origin: the one mesh all its copies show
 
 
 func _part(key: StringName) -> Part:
@@ -251,6 +253,164 @@ func cap(key: StringName, ring: PackedVector3Array, normal: Vector3, xf := Trans
 	add_tris(key, verts, nrm, idx, xf)
 
 
+## Cuts a hole into a part, exactly along the outline (no jagged edge, however coarse the mesh).
+## axis: the direction the outline is projected along; hole is in (z, y) for 0, (x, z) for 1, (x, y) for 2.
+## zone: only triangles whose middle lies in it are touched. into: where the cut-out pieces go ("" = thrown away).
+func cut(key: StringName, axis: int, hole: PackedVector2Array, zone: AABB, into := &"") -> void:
+	if not _parts.has(key):
+		return
+	var p: Part = _parts[key]
+	var keep := PackedInt32Array()
+	var box := _bounds(hole)
+	for t in range(0, p.idx.size(), 3):
+		_cut_tri(p, [p.idx[t], p.idx[t + 1], p.idx[t + 2]], axis, hole, box, zone, keep, into, 0)
+	p.idx = keep
+	_drop_unused(p)
+
+
+static func _drop_unused(p: Part) -> void:
+	var at := {}
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	for i in p.idx.size():
+		var old := p.idx[i]
+		if not at.has(old):
+			at[old] = v.size()
+			v.append(p.verts[old])
+			n.append(p.normals[old])
+		p.idx[i] = at[old]
+	p.verts = v
+	p.normals = n
+
+
+static func _bounds(poly: PackedVector2Array) -> Rect2:
+	var r := Rect2(poly[0], Vector2.ZERO)
+	for v in poly:
+		r = r.expand(v)
+	return r
+
+
+static func _flat(v: Vector3, axis: int) -> Vector2:
+	return Vector2(v.z, v.y) if axis == 0 else (Vector2(v.x, v.z) if axis == 1 else Vector2(v.x, v.y))
+
+
+func _cut_tri(p: Part, i: Array, axis: int, hole: PackedVector2Array, box: Rect2, zone: AABB, keep: PackedInt32Array, into: StringName, depth: int) -> void:
+	var a := _flat(p.verts[i[0]], axis)
+	var b := _flat(p.verts[i[1]], axis)
+	var c := _flat(p.verts[i[2]], axis)
+	var tri := PackedVector2Array([a, b, c])
+	if not box.intersects(_bounds(tri), true) or not zone.has_point((p.verts[i[0]] + p.verts[i[1]] + p.verts[i[2]]) / 3.0):
+		keep.append_array(i)
+		return
+	var area := (b - a).cross(c - a)
+	if absf(area) < 1e-8:                       # edge-on: in or out as a whole
+		if not Geometry2D.is_point_in_polygon((a + b + c) / 3.0, hole):
+			keep.append_array(i)
+		return
+	var out := Geometry2D.clip_polygons(tri, hole)
+	for o in out:
+		if Geometry2D.is_polygon_clockwise(o) and out.size() > 1 and depth < 4:   # the hole lies inside this triangle: quarter it
+			var m := [_mid(p, i[0], i[1]), _mid(p, i[1], i[2]), _mid(p, i[2], i[0])]
+			for q: Array in [[i[0], m[0], m[2]], [m[0], i[1], m[1]], [m[2], m[1], i[2]], [m[0], m[1], m[2]]]:
+				_cut_tri(p, q, axis, hole, box, zone, keep, into, depth + 1)
+			return
+	for o in out:
+		_emit(p, i, tri, area, o, p, keep)
+	if into != &"":
+		var q := _part(into)
+		for o in Geometry2D.intersect_polygons(tri, hole):
+			_emit(p, i, tri, area, o, q, q.idx)
+
+
+func _mid(p: Part, a: int, b: int) -> int:
+	p.verts.append((p.verts[a] + p.verts[b]) * 0.5)
+	p.normals.append((p.normals[a] + p.normals[b]).normalized())
+	return p.verts.size() - 1
+
+
+## Adds the flat polygon `poly`, lying in triangle i of `from`, to `to`: heights and normals are interpolated.
+func _emit(from: Part, i: Array, tri: PackedVector2Array, area: float, poly: PackedVector2Array, to: Part, idx: PackedInt32Array) -> void:
+	var t := Geometry2D.triangulate_polygon(poly)
+	if t.is_empty():
+		return
+	var base := to.verts.size()
+	for v in poly:
+		var w1 := (v - tri[0]).cross(tri[2] - tri[0]) / area
+		var w2 := (tri[1] - tri[0]).cross(v - tri[0]) / area
+		var w0 := 1.0 - w1 - w2
+		to.verts.append(from.verts[i[0]] * w0 + from.verts[i[1]] * w1 + from.verts[i[2]] * w2)
+		to.normals.append((from.normals[i[0]] * w0 + from.normals[i[1]] * w1 + from.normals[i[2]] * w2).normalized())
+	for n in range(0, t.size(), 3):
+		var turned := ((poly[t[n + 1]] - poly[t[n]]).cross(poly[t[n + 2]] - poly[t[n]]) > 0.0) != (area > 0.0)
+		idx.append_array([base + t[n], base + t[n + 2 if turned else n + 1], base + t[n + 1 if turned else n + 2]])
+
+
+## Band of the given width along an open 2D line, as outlines for cut().
+static func band(line: PackedVector2Array, width: float) -> Array[PackedVector2Array]:
+	return Geometry2D.offset_polyline(line, width * 0.5, Geometry2D.JOIN_MITER, Geometry2D.END_BUTT)
+
+
+## Section (x across, y out) swept along a path; `out` is the direction its y points to.
+func sweep(key: StringName, path: PackedVector3Array, section: PackedVector2Array, out: Vector3, xf := Transform3D.IDENTITY) -> void:
+	var rows := []
+	for i in path.size():
+		var t := (path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]).normalized()
+		var side := t.cross(out).normalized()
+		var up := side.cross(t)
+		var row := PackedVector3Array()
+		for p in section:
+			row.append(path[i] + side * p.x + up * p.y)
+		rows.append(row)
+	grid(key, rows, xf, true)
+
+
+## Flat text standing on xf's plane (x right, y up, facing +z), `height` metres to the em, centred.
+func text(key: StringName, what: String, height: float, xf := Transform3D.IDENTITY) -> void:
+	for a: Array in [text_arrays(what, height)]:
+		add_tris(key, a[0], a[1], a[2], xf)
+
+
+static func text_arrays(what: String, height: float) -> Array:
+	var tm := TextMesh.new()
+	tm.text = what
+	tm.font_size = 32
+	tm.pixel_size = height / 32.0
+	tm.depth = 0.0
+	tm.curve_step = 4.0
+	var arr := tm.get_mesh_arrays()
+	return [arr[Mesh.ARRAY_VERTEX], arr[Mesh.ARRAY_NORMAL], arr[Mesh.ARRAY_INDEX]]
+
+
+## A copy that shares the triangles, for the next car of the same kind: only its materials differ.
+func share(mats: Dictionary) -> CarMeshKit:
+	var k := CarMeshKit.new()
+	k._parts = _parts
+	k.materials = mats
+	k._origin = self
+	return k
+
+
+## Node showing this kit. Kits made with share() all use one mesh in the graphics memory, with coarser versions that
+## Godot picks by itself when the car is small on screen; the colours are set per node.
+func node(node_name: String) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	if _origin == null:
+		mi.mesh = commit()
+		return mi
+	if _origin._shared == null:
+		var im := ImporterMesh.new()
+		for k: StringName in _origin._parts:
+			if not (_origin._parts[k] as Part).idx.is_empty():
+				im.add_surface(Mesh.PRIMITIVE_TRIANGLES, _arrays(_origin._parts[k]), [], {}, null, String(k))
+		im.generate_lods(60.0, -1.0, [])
+		_origin._shared = im.get_mesh()
+	mi.mesh = _origin._shared
+	for s in mi.mesh.get_surface_count():
+		mi.set_surface_override_material(s, materials.get(StringName(_origin._shared.surface_get_name(s))))
+	return mi
+
+
 func triangle_count() -> int:
 	var n := 0
 	for k: StringName in _parts:
@@ -264,14 +424,18 @@ func commit() -> ArrayMesh:
 		var p: Part = _parts[k]
 		if p.idx.is_empty():
 			continue
-		var arrays := []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = p.verts
-		arrays[Mesh.ARRAY_NORMAL] = p.normals
-		arrays[Mesh.ARRAY_INDEX] = p.idx
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arrays(p))
 		var s := mesh.get_surface_count() - 1
 		mesh.surface_set_name(s, String(k))
 		if materials.has(k):
 			mesh.surface_set_material(s, materials[k])
 	return mesh
+
+
+static func _arrays(p: Part) -> Array:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = p.verts
+	arrays[Mesh.ARRAY_NORMAL] = p.normals
+	arrays[Mesh.ARRAY_INDEX] = p.idx
+	return arrays

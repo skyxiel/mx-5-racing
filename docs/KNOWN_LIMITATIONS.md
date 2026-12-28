@@ -416,3 +416,6 @@ Its line on the road does not change, only its speeds, so a person can be faster
 - A floating tyre feels no push from the water on the car's body, only on the wheel, so deep water slows the car too little.
 - Wear across the tread uses the set camber; body roll and camber change with steering are left out. Temperature is still one value across the tread, and camber does not change grip.
 - Rivals do not save fuel, and plan their laps without its weight. The computer's fastest lap carries no fuel use.
+
+### KL-086 The MX-5's look (ADR-076): OPEN
+Not compared with drawings or measured photographs: curves, lamps and cockpit sizes are by eye. Mirrors show only sky. The frame rate was not measured on a graphics card, only triangles and a software renderer. There is no driver in the car.
