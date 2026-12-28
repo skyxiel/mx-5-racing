@@ -2,6 +2,23 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: new trackside models (ADR-078)
+- Self-test: main, circuits, race, drift, Vale and rally all pass, no script errors. The physics was not touched, so its suite was not run here.
+- Drawing cost, same cameras before and after: Brands Hatch paddock 1.82 to 1.86 million primitives, 599 to 645 draw calls; grandstand 1.45 to 1.51 million, 342 to 345; Oulton pits 1.78 to 1.75 million, 516 to 613; Vale yards under 0.5 % more primitives, same draw calls.
+- Looked at in pictures: every model on its own; paddock, camp site, stand, pits and marshal post in the game; four of Vale's five kinds of yard item.
+- Not tested: frame rate on a real graphics card; sheep, bales, aeroplanes and turbine in the game itself (only on their own); the models at night and in rain.
+
+## 2026-12-28: career (ADR-080)
+Race part of the self-test passed, with 11 new career checks: what is open at first, fourth and third place, a new and a worse season, the British title, and saves from before the career. Pad menu tests: 70 checks, 0 failed. The way back from a race to the season was checked in the running game. Nobody has driven a whole season to the end by hand.
+
+## 2026-12-28: Brooklands (ADR-085)
+- Physics suite: 732 of 734 passed; the two known failures (KL-020, KL-022) are unchanged. Three more tests were added after that run and pass on their own: ten cars race two laps (16 changes of place, nobody leaves the concrete or rolls), and a car drives off after standing on each banking.
+- No-steering speeds within 0.3 mph of the published table. At 88 mph on 25 degrees of banking the simulated car needs a side force of 4 % of its weight.
+- Computer driver, Cup car: 75.9 s, top 217 km/h. Laps on four other circuits identical to before.
+- Self-test: circuits 1 to 3, race, drift and main part: no failures, no script errors; input 159, pad menus 68. New: the picture and the sim's road may differ by at most 0.1 m on every circuit (Brooklands 1 cm).
+- Drawing, 12-car race, same moments: 3.8 and 3.4 million triangles, against 4.4 and 3.5 at Silverstone.
+- **Not tested:** KL-099.
+
 ## 2026-12-28: race flags and penalties (ADR-071)
 - Physics suite: 712 of 714 pass; the two known failures (KL-020, KL-022) are unchanged. The car model was not touched.
 - Two-lap races between computer drivers: Knockhill (12 cars, 12 touches), Brands Hatch (12 cars) and Oulton (8 cars, 1 warning): no red flag, and at most one driver in two blamed for a contact.

@@ -172,4 +172,4 @@ func _autopilot_lap(cc: Dictionary, what: String, v_top: float, barriers: RefCou
 	_check(finite, "%s: no NaN/Inf in the sim state" % what)
 	_check(lt.lap_number > laps and lt.last_lap_time > 0.0, "%s: autopilot completes a full timed lap (%.1f s, %.1f km)" % [what, lt.last_lap_time, t.length / 1000.0])
 	_check(lt.last_lap_valid, "%s: lap valid (car stayed on the road, all sectors)" % what)
-	_check(dh_samples > 0, "%s: max |sim road height - road mesh| at the wheels %.4f m (%d samples)" % [what, max_dh, dh_samples])
+	_check(dh_samples > 0 and max_dh < 0.1, "%s: max |sim road height - road mesh| at the wheels %.4f m (< 0.1; %d samples)" % [what, max_dh, dh_samples])

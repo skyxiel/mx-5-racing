@@ -1,8 +1,8 @@
 class_name SeriesScreen
 extends MenuScreen
-## Race series: pick one, see the rounds and the points table, start the next round.
+## The seasons of a career division: pick one, see the rounds and the points table, start the next round.
 
-static var chosen := "mx5_cup"
+static var chosen := "road_club"
 
 var _dialog: ConfirmDialog
 
@@ -13,13 +13,13 @@ func build() -> void:
 	var p := RaceSeries.progress(chosen)
 	var over := RaceSeries.done(chosen)
 	var col := Ui.screen(self, 1500)
-	Ui.title(col, "Race series", "A season of races with the same rivals. Points after every round, saved as you go.")
+	Ui.title(col, String(Career.where(chosen).division.title), "A season of races with the same rivals. Points after every round, saved as you go.")
 	var tabs := Ui.hbox(col, 12)
 	tabs.alignment = BoxContainer.ALIGNMENT_BEGIN
-	for x: Dictionary in RaceSeries.all():
-		var b := Ui.button(tabs, String(x.title), func() -> void: _choose(String(x.id)), 330)
+	for id: String in _ids():
+		var b := Ui.button(tabs, String(RaceSeries.of(id).title), func() -> void: _choose(id), 330)
 		b.toggle_mode = true
-		b.set_pressed_no_signal(x.id == chosen)
+		b.set_pressed_no_signal(id == chosen)
 	Ui.para(col, "%s %d races of %d laps against %d rivals. %s" % [s.desc, (s.rounds as Array).size(), int(s.laps), int(s.rivals), s.venues], 18)
 	var row := Ui.hbox(col, 40)
 	var left := Ui.vbox(row, 8)
@@ -38,17 +38,25 @@ func build() -> void:
 	table(right, chosen)
 	Ui.spring(col)
 	var ok := Game.garage_ok and Game.car_key_of(Game.garage_selection) == String(s.car)
-	if not ok and not over:
+	var open := Career.is_open(chosen)
+	if not open:
+		Ui.para(col, Career.locked_text(chosen), 20, Ui.WARN)
+	elif over:
+		Ui.para(col, Career.season_text(chosen), 20, Ui.TEXT)
+	elif not ok:
 		Ui.para(col, "This series is for another kind of car. You drive a %s now." % Game.car_title(Game.garage_selection), 18, Ui.WARN)
 	var foot := Ui.hbox(col, 16)
 	foot.alignment = BoxContainer.ALIGNMENT_BEGIN
-	if over:
+	if not open:
+		_first = back_button(foot)
+	elif over:
 		_first = Ui.primary(Ui.button(foot, "Start a new season", _again, 260))
 	elif ok:
 		_first = Ui.primary(Ui.button(foot, "Start round %d" % (int(p.round) + 1), func() -> void: Game.start_race(RaceSeries.circuit(chosen), RaceSeries.setup(chosen)), 260))
 	else:
 		_first = Ui.primary(Ui.button(foot, "Use a car of this series", _take, 300))
-	back_button(foot)
+	if open:
+		back_button(foot)
 	Ui.button(foot, "Change car", func() -> void: Game.open_garage("menu"), 180)
 	if int(p.round) > 0 and not over:
 		Ui.button(foot, "Start the season again", _again, 260)
@@ -70,11 +78,16 @@ static func table(parent: Node, id: String) -> void:
 		Ui.label(g, str(rows[k].points), 18, c)
 
 
+## The seasons shown as tabs: those of the division, lowest tier first.
+func _ids() -> Array:
+	return Career.series_of(Career.where(chosen).division)
+
+
 ## LB / RB: the next series.
 func switch_tab(step: int) -> void:
 	if is_instance_valid(_dialog) and _dialog.is_inside_tree():
 		return
-	var ids: Array = RaceSeries.all().map(func(x: Dictionary) -> String: return String(x.id))
+	var ids := _ids()
 	_choose(ids[posmod(ids.find(chosen) + step, ids.size())])
 
 

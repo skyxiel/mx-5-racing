@@ -157,7 +157,7 @@ func _wall(obstacles: RefCounted) -> void:
 	ni.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ni)
 	# Timing stands against the wall, one for every third box: a bench, two screens and a small roof.
-	var t := TrackMesh.new()
+	var t := PropMesh.new()
 	for b in range(1, lane.boxes.size(), 3):
 		var k := lane.k_of_s(float(lane.boxes[b]))
 		var room := lane.mid(k) - lane.half - lane.wall(k)
@@ -166,15 +166,43 @@ func _wall(obstacles: RefCounted) -> void:
 		var col: Color = TEAMS[b % TEAMS.size()]
 		t.stand(lane.point(k, lane.wall(k) + 0.55), -lane.out(k))
 		if room > 1.4:
-			t.box(Vector3(2.6, 0.5, 0.6), Vector3(0, 0.25, 0.1), col)
-			t.box(Vector3(2.6, 0.05, 0.5), Vector3(0, 0.95, 0.35), DARK)
-		for x: float in [-0.6, 0.6]:
-			t.box(Vector3(0.75, 0.45, 0.05), Vector3(x, 1.45, 0.38), DARK)
+			_perch(t, col)
+		_screens(t)
 		for x: float in [-1.35, 1.35]:
-			t.box(Vector3(0.06, 2.6, 0.06), Vector3(x, 1.3, 0.35), GREY)
-		t.box(Vector3(3.0, 0.08, 1.1), Vector3(0, 2.62, 0.15), col, true)
+			t.box(Vector3(0.07, 2.6, 0.07), Vector3(x, 1.3, 0.35), GREY)
+			t.bar(Vector3(x, 2.05, 0.35), Vector3(x, 2.56, -0.20), 0.025, 0.025, GREY, 5, false)
+		t.slab(Vector3(0, 2.56, 0.12), Vector2(3.0, 1.15), Vector3(0, 2.68, 0.16), Vector2(2.8, 0.95), col, true)
+		t.box(Vector3(3.02, 0.06, 1.17), Vector3(0, 2.58, 0.12), WHITE, true)
 		props += 1
 	t.finish(self, "TimingStands", 700.0)
+
+
+## Bench with three stools and a desk, at the pit wall.
+static func _perch(t: PropMesh, col: Color) -> void:
+	t.slab(Vector3(0, 0, 0.14), Vector2(2.7, 0.66), Vector3(0, 0.42, 0.14), Vector2(2.6, 0.56), col)
+	t.box(Vector3(2.62, 0.03, 0.58), Vector3(0, 0.435, 0.14), DARK)
+	for x: float in [-0.85, 0.0, 0.85]:
+		t.bar(Vector3(x, 0.44, -0.02), Vector3(x, 0.74, -0.02), 0.03, 0.03, GREY, 6, false)
+		t.bar(Vector3(x, 0.74, -0.02), Vector3(x, 0.81, -0.02), 0.16, 0.17, DARK, 8)
+	t.slab(Vector3(0, 0.95, 0.36), Vector2(2.6, 0.44), Vector3(0, 0.99, 0.36), Vector2(2.6, 0.44), DARK, true)
+	for x: float in [-0.6, 0.6]:
+		t.box(Vector3(0.40, 0.015, 0.14), Vector3(x, 1.0, 0.24), GREY)           # keyboards
+
+
+## Timing screens, seen from the lane: rows of lap times on the left, a course line on the right.
+static func _screens(t: PropMesh) -> void:
+	for x: float in [-0.88, 0.0, 0.88]:
+		t.mat = PropMesh.PLAIN
+		t.box(Vector3(0.80, 0.50, 0.06), Vector3(x, 1.45, 0.40), DARK, true)
+		t.box(Vector3(0.10, 0.25, 0.04), Vector3(x, 1.10, 0.42), GREY)
+		t.mat = PropMesh.SCREEN
+		var glass := func(at: Vector2, size: Vector2, y: float, col: Color) -> void:
+			t.quad(Vector3(x + at.x, 1.45 + at.y, y), Vector3(x + at.x + size.x, 1.45 + at.y, y), Vector3(x + at.x + size.x, 1.45 + at.y + size.y, y), Vector3(x + at.x, 1.45 + at.y + size.y, y), Vector3.FORWARD, col)
+		glass.call(Vector2(-0.36, -0.21), Vector2(0.72, 0.42), 0.366, Color(0.07, 0.12, 0.20))
+		for k in 5:
+			var col: Color = [Color(0.75, 0.35, 0.85), Color(0.35, 0.85, 0.45), Color(0.92, 0.90, 0.55), Color(0.85, 0.88, 0.90), Color(0.85, 0.88, 0.90)][k]
+			glass.call(Vector2(-0.32, 0.12 - 0.075 * k), Vector2(0.64 - 0.09 * ((k * 2 + int(x * 3.0)) % 4), 0.035), 0.362, col)
+	t.mat = PropMesh.PLAIN
 
 
 ## Where nothing is built (the airfield), cones mark the lane.
@@ -196,8 +224,8 @@ static func cone_mesh() -> Mesh:
 
 ## In front of every box: tyres, a tool chest, a jack, a fuel drum on a trolley, against the garage. An awning where nothing is built.
 func _boxes(ground: Node3D) -> void:
-	var t := TrackMesh.new()
-	var tall := TrackMesh.new()
+	var t := PropMesh.new()
+	var tall := PropMesh.new()
 	for b in lane.boxes.size():
 		var k := lane.k_of_s(float(lane.boxes[b]))
 		var col: Color = TEAMS[(b * 5 + 2) % TEAMS.size()]
@@ -210,15 +238,11 @@ func _boxes(ground: Node3D) -> void:
 		if not narrow:
 			for x: float in [-3.2, 3.1]:
 				if _rng.randf() < 0.75:
-					var n := _rng.randi_range(2, 4)
-					for j in n:
-						t.bar(Vector3(x, 0.02 + 0.22 * j, 0.35), Vector3(x, 0.22 + 0.22 * j, 0.35), 0.30, 0.30, Color(0.09, 0.09, 0.10), 10)
+					TracksideVehicles.tyres(t, Vector3(x, 0.02, 0.35), _rng.randi_range(2, 4))
 			if _rng.randf() < 0.7:
-				t.box(Vector3(0.95, 0.85, 0.5), Vector3(-2.1, 0.5, 0.32), col)
-				t.box(Vector3(0.90, 0.03, 0.46), Vector3(-2.1, 0.94, 0.32), DARK)
+				TracksideVehicles.chest(t, Vector3(-2.1, 0.02, 0.32), col)
 			if _rng.randf() < 0.5:
-				t.bar(Vector3(2.2, 0.15, 0.35), Vector3(2.2, 0.95, 0.35), 0.27, 0.27, Color(0.72, 0.12, 0.10), 10)
-				t.box(Vector3(0.7, 0.08, 0.7), Vector3(2.2, 0.12, 0.35), GREY)
+				_drum(t, Vector3(2.2, 0.0, 0.35))
 			props += 1
 		if int(lane.has_building[b]) == 1:
 			continue
@@ -233,7 +257,27 @@ func _boxes(ground: Node3D) -> void:
 	tall.finish(self, "Awnings", 900.0)
 
 
-static func _awning(t: TrackMesh, col: Color, wide: float, deep: float) -> void:
+## Fuel drum strapped to a trolley, with a hand pump and its hose.
+static func _drum(t: PropMesh, foot: Vector3) -> void:
+	var red := Color(0.74, 0.13, 0.11)
+	t.mat = PropMesh.PLAIN
+	t.box(Vector3(0.66, 0.05, 0.62), foot + Vector3(0, 0.13, 0), GREY, true)
+	for x: float in [-0.33, 0.33]:
+		t.bar(foot + Vector3(x - 0.03, 0.10, 0.15), foot + Vector3(x + 0.03, 0.10, 0.15), 0.10, 0.10, DARK, 10)
+		t.bar(foot + Vector3(x * 0.8, 0.13, -0.28), foot + Vector3(x * 0.8, 1.15, -0.34), 0.018, 0.018, GREY, 5, false)
+	t.bar(foot + Vector3(-0.27, 1.15, -0.34), foot + Vector3(0.27, 1.15, -0.34), 0.018, 0.018, GREY, 5)
+	t.bar(foot + Vector3(0, 0.16, 0), foot + Vector3(0, 1.0, 0), 0.27, 0.27, red, 12)
+	for y: float in [0.17, 0.43, 0.70, 0.97]:
+		t.bar(foot + Vector3(0, y, 0), foot + Vector3(0, y + 0.03, 0), 0.285, 0.285, red.darkened(0.15), 12)
+	t.mat = PropMesh.METAL
+	t.bar(foot + Vector3(0.10, 1.0, 0), foot + Vector3(0.10, 1.28, 0), 0.03, 0.03, GREY, 6)
+	t.bar(foot + Vector3(0.10, 1.25, 0), foot + Vector3(0.28, 1.36, 0.05), 0.012, 0.012, GREY, 4)
+	t.mat = PropMesh.PLAIN
+	t.bar(foot + Vector3(0.10, 1.20, 0), foot + Vector3(-0.12, 1.12, 0.22), 0.018, 0.018, DARK, 5, false)
+	t.bar(foot + Vector3(-0.12, 1.12, 0.22), foot + Vector3(-0.16, 0.55, 0.30), 0.018, 0.018, DARK, 5)
+
+
+static func _awning(t: PropMesh, col: Color, wide: float, deep: float) -> void:
 	var w := wide * 0.5
 	var d := deep * 0.5
 	for x: float in [-w + 0.05, w - 0.05]:
@@ -248,8 +292,18 @@ static func _awning(t: TrackMesh, col: Color, wide: float, deep: float) -> void:
 		t.quad(a, b, top, top, out, col.lightened(0.08 * (i % 2)))
 		t.quad(a, b, b - Vector3(0, 0.28, 0), a - Vector3(0, 0.28, 0), out * Vector3(1, 0, 1), WHITE)
 	t.quad(ring[0], ring[1], ring[1] - Vector3(0, 2.6, 0), ring[0] - Vector3(0, 2.6, 0), Vector3(0, 0, -1), col.darkened(0.15))
-	t.box(Vector3(1.8, 0.06, 0.7), Vector3(-0.9, 0.75, -d + 0.6), Color(0.80, 0.80, 0.78), true)
-	t.box(Vector3(0.8, 0.9, 0.5), Vector3(1.4, 0.4, -d + 0.5), DARK)
+	t.box(Vector3(1.8, 0.05, 0.7), Vector3(-0.9, 0.75, -d + 0.6), Color(0.84, 0.84, 0.82), true)
+	for x: float in [-1.7, -0.1]:
+		t.box(Vector3(0.04, 0.74, 0.6), Vector3(x, 0.37, -d + 0.6), GREY)
+	t.box(Vector3(0.45, 0.26, 0.30), Vector3(-1.35, 0.90, -d + 0.55), Color(0.20, 0.36, 0.58))          # cool box, helmet, papers
+	t.bar(Vector3(-0.70, 0.78, -d + 0.6), Vector3(-0.70, 0.98, -d + 0.6), 0.13, 0.12, col, 8)
+	t.slab(Vector3(-0.70, 0.98, -d + 0.6), Vector2(0.20, 0.20), Vector3(-0.70, 1.05, -d + 0.6), Vector2(0.10, 0.10), col)
+	t.box(Vector3(0.30, 0.02, 0.21), Vector3(-0.32, 0.79, -d + 0.6), WHITE)
+	TracksideVehicles.chest(t, Vector3(1.4, 0.0, -d + 0.45), DARK.lightened(0.12))
+	t.mat = PropMesh.PLAIN
+	for x: float in [-w + 0.05, w - 0.05]:                  # braces under the roof
+		for s: float in [-1.0, 1.0]:
+			t.bar(Vector3(x, 1.9, s * (d - 0.05)), Vector3(x, 2.38, s * (d - 0.65)), 0.018, 0.018, GREY, 4, false)
 
 
 func _signs() -> void:

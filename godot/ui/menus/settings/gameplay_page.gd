@@ -23,4 +23,5 @@ func build() -> void:
 		s.set_value("gameplay", "wear_rate", float(v))
 		Game.settings_changed.emit())
 	Ui.check_row(body, "Hold the pit lane speed limit for me", bool(s.get_value("gameplay", "pit_limiter")), func(on: bool) -> void: s.set_value("gameplay", "pit_limiter", on))
+	Ui.check_row(body, "Debug menu in the main and pause menus", bool(s.get_value("gameplay", "debug_menu")), func(on: bool) -> void: s.set_value("gameplay", "debug_menu", on))
 	Ui.para(body, "Force feedback always fades out on pause, reset, menus and focus loss (safety rule).")

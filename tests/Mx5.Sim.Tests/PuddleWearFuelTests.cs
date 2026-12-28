@@ -266,4 +266,22 @@ public class RaceFuelTests(ITestOutputHelper log)
         Assert.InRange(f.Restarts, 1, 2);
         Assert.True(e.FuelStops >= 1);
     }
+
+    /// <summary>A race over time (ADR-090) ends at the leader's first crossing with the time up, and the count of laps was right for the fuel.</summary>
+    [Fact]
+    public void ATimedRaceEndsAtTheLineAfterTheTimeIsUp()
+    {
+        const double time = 330;
+        var f = Field(4, 1, 10, 22, 4);
+        f.TimedS = time;
+        f.ToGrid();
+        int first = f.LapCount;
+        Run(f, 700);
+        var w = f.Entries[f.Order()[0]];
+        log.WriteLine($"guessed {first} laps, it was {f.LapCount}; winner {w.Laps} laps, {w.FinishS:F1} s, its last lap {w.LastLapS:F1} s");
+        Assert.InRange(first, f.LapCount - 1, f.LapCount + 1);
+        Assert.Equal(f.LapCount, w.Laps);
+        Assert.InRange(w.FinishS, time, time + w.LastLapS);
+        Assert.All(f.Entries, e => { Assert.InRange(e.FuelStops, 1, 2); Assert.True(e.FinishS >= w.FinishS || e.PenaltyS > 0); });
+    }
 }

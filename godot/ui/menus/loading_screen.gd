@@ -30,8 +30,11 @@ func _ready() -> void:
 		Ui.para(col, "Time trial: you start in the yellow start box. Cross the line to start the lap; every lap is saved.", 17, Ui.WARN)
 	elif Game.mode == "time_trial":
 		Ui.para(col, "Your laps are timed. The clock starts when you cross the start line, and every lap is saved.", 17, Ui.WARN)
+	elif Game.mode == "event":
+		var type := MotorEvents.type_of(String(MotorEvents.current().type))
+		Ui.para(col, "%s: %s" % [type.title, type.text], 17, Ui.WARN)
 	elif Game.mode == "rally":
-		Ui.para(col, "Rally stage: standing start after a countdown. The arrow at the top shows the next corner, from 1 (very tight) to 6 (nearly straight).", 17, Ui.WARN)
+		Ui.para(col, "Standing start after a countdown. The arrow at the top shows the next corner, from 1 (very tight) to 6 (nearly straight).", 17, Ui.WARN)
 	var sp := Control.new()
 	sp.custom_minimum_size.y = 30
 	col.add_child(sp)
@@ -49,8 +52,13 @@ func _ready() -> void:
 	if _card.get("id", "") == "vale":
 		Ui.para(col, "Map data: road layout © OpenStreetMap contributors (ODbL 1.0). Heights: contains Environment Agency information © Environment Agency copyright and/or database right 2026 (OGL v3.0).", 13, Ui.DIM)
 
+	elif _card.get("id", "") == "uk_brooklands":
+		Ui.para(col, "Track shape from published dimensions, as it was before 1939. Heights: Terrain Tiles by Mapzen; UK data © Environment Agency copyright and/or database right 2015. Not connected with or approved by the Brooklands Museum.", 13, Ui.DIM)
+
 	elif UkCircuits.has(String(_card.get("id", ""))):
 		Ui.para(col, "Track shape and corner names © OpenStreetMap contributors (ODbL 1.0). Heights: Terrain Tiles by Mapzen; UK data © Environment Agency copyright and/or database right 2015. Not connected with or approved by the circuit.", 13, Ui.DIM)
+	elif UkStages.has(String(_card.get("id", ""))):
+		Ui.para(col, "Roads and surroundings © OpenStreetMap contributors (ODbL 1.0), Overture Maps Foundation. Heights: Terrain Tiles by Mapzen; UK data © Environment Agency copyright and/or database right 2015. Not connected with or approved by the venue or its organisers.", 13, Ui.DIM)
 
 func set_progress(f: float, text: String) -> void:
 	if _bar == null:

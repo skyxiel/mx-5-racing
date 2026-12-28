@@ -28,9 +28,11 @@ public sealed class RaceLine : Tyres.IDryLine
     /// <summary>Vertical curvature, + = dip [1/m], and climb [rad].</summary>
     public double[] Dip { get; }
     public double[] Climb { get; }
+    private readonly double[]? _bowl;                        // RoadSurface's curved banking: rise of the high edge, + = left [m]
 
-    public RaceLine(double[] x, double[] y, double[] z, double[] halfLeft, double[] halfRight)
+    public RaceLine(double[] x, double[] y, double[] z, double[] halfLeft, double[] halfRight, double[]? bowl = null)
     {
+        _bowl = bowl != null && Array.Exists(bowl, b => b != 0) ? bowl : null;
         int n = Count = x.Length;
         X = x; Y = y; Z = z; HalfL = halfLeft; HalfR = halfRight;
         Nx = new double[n]; Ny = new double[n]; Offset = new double[n];
@@ -87,6 +89,20 @@ public sealed class RaceLine : Tyres.IDryLine
     public int Mod(int i) => ((i % Count) + Count) % Count;
 
     public (double X, double Y) At(int i, double off) => (X[i] + Nx[i] * off, Y[i] + Ny[i] * off);
+
+    /// <summary>Height of the road at sample i, off metres left of the centre line. [m]</summary>
+    public double HeightAt(int i, double off) => Z[i] + (_bowl == null ? 0 : Math.Abs(_bowl[i]) * Road.RoadSurface.BowlAt(off, HalfL[i], HalfR[i], Math.Sign(_bowl[i])).Height);
+
+    /// <summary>Banking in a bend, off metres left of the centre line: sine and cosine of the angle, + = the outside is higher.</summary>
+    private (double Sin, double Cos) Lean(int i, double off, double bend)
+    {
+        if (_bowl == null || _bowl[i] == 0) return (0, 1);
+        double t = -Math.Sign(bend) * Math.Abs(_bowl[i]) * Road.RoadSurface.BowlAt(off, HalfL[i], HalfR[i], Math.Sign(_bowl[i])).Slope, c = 1 / Math.Sqrt(1 + t * t);
+        return (t * c, c);
+    }
+
+    /// <summary>Sideways pull of the banking towards the inside of the bend [m/s2].</summary>
+    public double BankPull(int i, double off, double bend) => g * Lean(i, off, bend).Sin;
 
     private static double Bend3(double ax, double ay, double bx, double by, double cx, double cy)
     {
@@ -175,19 +191,23 @@ public sealed class RaceLine : Tyres.IDryLine
     /// Highest speed at every sample: cornering grip with the load a dip or crest adds or takes, then what acceleration and
     /// braking can reach, with the grip a corner leaves over (friction ellipse).
     /// </summary>
-    /// <param name="offsets">null = the racing line's own curvature.</param>
-    public double[] Plan(CarLimits car, double pace)
+    /// <param name="ground">Grip of the ground under the line against tarmac, per sample; null = tarmac all round.</param>
+    public double[] Plan(CarLimits car, double pace, double[]? ground = null)
     {
         int n = Count;
         var v = new double[n];
-        double Load(int i, double speed) => PerKg(i, speed, car);
-        for (int i = 0; i < n; i++) v[i] = CornerSpeed(i, Math.Max(Math.Abs(Curvature[i]), 1e-5), car, pace);
+        // On a banking the bend itself presses the car on the road, and the slope does part of the turning.
+        var lean = new (double Sin, double Cos)[n];
+        for (int i = 0; i < n; i++) lean[i] = Lean(i, Offset[i], Curvature[i]);
+        double Load(int i, double speed) => (PerKg(i, speed, car, lean[i].Cos) + speed * speed * Math.Abs(Curvature[i]) * lean[i].Sin) * (ground?[i] ?? 1);
+        double Side(int i, double speed) => Math.Abs(speed * speed * Math.Abs(Curvature[i]) * lean[i].Cos - g * lean[i].Sin);
+        for (int i = 0; i < n; i++) v[i] = CornerSpeed(i, Math.Max(Math.Abs(Curvature[i]), 1e-5), car, pace * (ground?[i] ?? 1), lean[i]);
         for (int pass = 0; pass < 2; pass++)
         {
             for (int c = 0; c < n; c++)
             {
                 int i = c, j = Mod(c + 1);
-                double grip = pace * car.MuLong * Load(i, v[i]), lat = v[i] * v[i] * Math.Abs(Curvature[i]) / (pace * car.MuLat * Load(i, v[i]));
+                double grip = pace * car.MuLong * Load(i, v[i]), lat = Side(i, v[i]) / (pace * car.MuLat * Load(i, v[i]));
                 double a = Math.Min(grip * 0.6, car.PowerPerKg / Math.Max(v[i], 5)) * Math.Sqrt(Math.Max(1 - lat * lat, 0))
                     - car.DragPerKg * v[i] * v[i] - g * Math.Sin(Climb[i]);
                 v[j] = Math.Min(v[j], Math.Sqrt(Math.Max(v[i] * v[i] + 2 * a * StepM, 9)));
@@ -195,7 +215,7 @@ public sealed class RaceLine : Tyres.IDryLine
             for (int c = 2 * n - 1; c >= n; c--)
             {
                 int i = Mod(c), j = Mod(c - 1);
-                double grip = pace * car.MuLong * Load(j, v[i]), lat = v[i] * v[i] * Math.Abs(Curvature[j]) / (pace * car.MuLat * Load(j, v[i]));
+                double grip = pace * car.MuLong * Load(j, v[i]), lat = Side(j, v[i]) / (pace * car.MuLat * Load(j, v[i]));
                 double a = grip * 0.88 * Math.Max(1 - Math.Pow(Math.Min(lat, 1), 1.6), 0.03) + car.DragPerKg * v[i] * v[i] + g * Math.Sin(Climb[j]);
                 v[j] = Math.Min(v[j], Math.Sqrt(v[i] * v[i] + 2 * Math.Max(a, 0.5) * StepM));
             }
@@ -206,13 +226,16 @@ public sealed class RaceLine : Tyres.IDryLine
     private const double g = 9.80665;
 
     /// <summary>What presses each kilogram of the car on the road at sample i: slope, crests and dips, wings. [N/kg]</summary>
-    private double PerKg(int i, double speed, in CarLimits car) => Math.Max(g * Math.Cos(Climb[i]) + Dip[i] * speed * speed + car.LiftPerKg * speed * speed, 0.35 * g);
+    private double PerKg(int i, double speed, in CarLimits car, double cosLean) => Math.Max(g * cosLean * Math.Cos(Climb[i]) + Dip[i] * speed * speed + car.LiftPerKg * speed * speed, 0.35 * g);
 
-    /// <summary>Speed for a bend of this curvature at sample i. [m/s]</summary>
-    public double CornerSpeed(int i, double curvature, in CarLimits car, double pace)
+    /// <summary>Speed for a bend (+ = left) at sample i, off metres left of the centre line. [m/s]</summary>
+    public double CornerSpeed(int i, double bend, in CarLimits car, double pace, double off) => CornerSpeed(i, Math.Abs(bend), car, pace, Lean(i, off, bend));
+
+    private double CornerSpeed(int i, double curvature, in CarLimits car, double pace, (double Sin, double Cos) lean)
     {
-        double s = 30;
-        for (int t = 0; t < 12; t++) s = Math.Min(Math.Sqrt(pace * car.MuLat * PerKg(i, s, car) / curvature), car.TopMs);
+        double s = 30, mu = pace * car.MuLat, hold = lean.Cos - mu * lean.Sin;
+        if (hold <= 0) return car.TopMs;
+        for (int t = 0; t < 12; t++) s = Math.Min(Math.Sqrt(Math.Max(mu * PerKg(i, s, car, lean.Cos) + g * lean.Sin, 0) / (curvature * hold)), car.TopMs);
         return s;
     }
 }

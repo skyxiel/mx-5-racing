@@ -7,9 +7,9 @@ uniform sampler2D height_map : filter_linear, repeat_disable;
 uniform sampler2D grass_map : filter_linear, repeat_disable;
 uniform vec4 map_rect;                 // world x, z of texel 0 and size [m] (z and x run backwards: ISO -> Godot)
 uniform float extent = 60.0;           // lattice half size [m]
-uniform vec3 base_col : source_color = vec3(0.31, 0.42, 0.18);
-uniform vec3 tip_col : source_color = vec3(0.44, 0.55, 0.25);
-uniform vec3 dry_col : source_color = vec3(0.58, 0.57, 0.31);
+uniform vec3 base_col : source_color = vec3(0.38, 0.49, 0.20);
+uniform vec3 tip_col : source_color = vec3(0.57, 0.64, 0.28);
+uniform vec3 dry_col : source_color = vec3(0.72, 0.63, 0.36);
 
 varying vec3 tint;
 

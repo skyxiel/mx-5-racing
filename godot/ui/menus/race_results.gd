@@ -39,6 +39,8 @@ func build() -> void:
 	if String(result.get("series", "")) != "":
 		var side := Ui.vbox(body, 6)
 		Ui.section(side, "%s: points" % String(RaceSeries.of(result.series).title))
+		if RaceSeries.done(result.series):
+			Ui.para(side, Career.season_text(result.series), 20, Ui.TEXT).custom_minimum_size.x = 420
 		SeriesScreen.table(side, result.series)
 		if not bool(result.get("counted", true)):
 			Ui.para(side, "This round was already scored, so this race adds no points.", 16)
@@ -50,7 +52,7 @@ func build() -> void:
 
 func _buttons(foot: Node) -> void:
 	if String(result.get("series", "")) != "":
-		_first = Ui.primary(Ui.button(foot, "Back to the series", _to_series, 260))
+		_first = Ui.primary(Ui.button(foot, "Back to the career", _to_series, 260))
 	else:
 		_first = Ui.primary(Ui.button(foot, "Race again", Game.restart_session, 220))
 	Ui.button(foot, "Keep driving", Game.close_pause, 200)
@@ -58,9 +60,8 @@ func _buttons(foot: Node) -> void:
 
 
 func _to_series() -> void:
-	Game.goto_main_menu()
 	SeriesScreen.chosen = String(result.series)
-	Game.push_screen(SeriesScreen.new())
+	Game.goto_main_menu([CareerScreen, SeriesScreen])
 
 
 static func ordinal(n: int) -> String:
