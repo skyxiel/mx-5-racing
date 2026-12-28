@@ -40,7 +40,14 @@ func _selftest_circuits() -> void:
 		_check((dressing.solids > 300) == (id != "uk_dunsfold"), "%s: %d barrier pieces, %d corner boards" % [card.title, dressing.solids, dressing.boards])
 		dressing.free()
 		houses.free()
-		_autopilot_lap(cc, String(card.title), 45.0, field, 1)
+		var log_path := "user://time_trials_selftest_%s.json" % id
+		SaveStore.remove(log_path)
+		var course := Courses.for_circuit(id)
+		_autopilot_lap(cc, String(card.title), 45.0, field, 1, course.id, log_path)
+		_lap_saved(course, log_path)
+		if id == "uk_knockhill":
+			_short_cut(t, course, log_path)
+		SaveStore.remove(log_path)
 		if id == "uk_goodwood":
 			_ram_barrier(cc, t, field)
 		if id == "uk_brands_hatch":
@@ -51,6 +58,43 @@ func _selftest_circuits() -> void:
 			_check(sc.tree_count > 500 and sc.hedge_count > 20, "%s: %d trees, %d bushes, %d hedge pieces" % [card.title, sc.tree_count, sc.bush_count, sc.hedge_count])
 			sc.free()
 		ground.free()
+
+
+## The lap just driven is in the log, with its splits, under the circuit's name.
+func _lap_saved(course: Dictionary, log_path: String) -> void:
+	var laps := TimeTrial.laps(course.id, log_path)
+	var l: Dictionary = laps[0] if laps.size() == 1 else {}
+	var sum := 0.0
+	for x: float in l.get("sector_times_s", []):
+		sum += x
+	_check(not l.is_empty() and l.valid and (l.sector_times_s as Array).size() == 3 and absf(sum - float(l.lap_time_s)) < 0.01
+		and is_equal_approx(float(TimeTrial.best_times(log_path).get(course.id, 0.0)), float(l.lap_time_s)) and Courses.title(course.id) == course.title
+		and Courses.title(Conditions.course_key(course.id, "rain")) == String(course.title) + ", rain",
+		"%s: the lap is saved with its three splits (%s)" % [course.title, l.get("lap_time_s", "nothing saved")])
+
+
+## A lap that leaves the circuit altogether for 100 m is saved as invalid, its clock never stops, and the next lap counts again.
+func _short_cut(t: TrackGeometry, course: Dictionary, log_path: String) -> void:
+	SaveStore.remove(log_path)
+	var lt := LapTimer.new(t)
+	var trial := TimeTrial.new(lt, course.id, log_path)
+	trial.always = true
+	lt.reset(t.points[t.size() - 6])
+	trial.on_reset()
+	var ticks := 0
+	for lap in 3:
+		for i in t.size():
+			var s := t.s_values[i]
+			if lap == 0 and i < t.size() - 6:
+				continue
+			lt.step(0.02, t.points[i] + t.left_normal(i) * (25.0 if lap == 1 and s > 600.0 and s < 700.0 else 0.0))
+			trial.observe(0.02)
+			ticks += 1 if lap == 1 else 0
+	lt.step(0.02, t.points[0])
+	trial.observe(0.02)
+	var laps := TimeTrial.laps(course.id, log_path)
+	_check(laps.size() == 2 and not laps[0].valid and laps[0].invalid_reason == "off_track" and laps[1].valid and absf(float(laps[0].lap_time_s) - ticks * 0.02) < 0.05,
+		"%s: a lap across the grass is saved as invalid, the next one counts" % course.title)
 
 
 ## The drawn land never shows through the road.

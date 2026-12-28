@@ -12,7 +12,7 @@ A Mazda MX-5 driving simulator for Windows, built in Godot 4.8 with its own phys
 
 - Drive the MX-5 Cup race car, an ND2 road car or a **Caterham Seven 420R** with a wheel, controller or keyboard.
 - Feel the front tyres through the steering wheel (force feedback).
-- Drive **13 British circuits**, from Silverstone to Knockhill, with their real layout, hills, woods, buildings and gravel traps.
+- Drive **13 British circuits**, from Silverstone to Knockhill, with their real layout, hills, woods, buildings and gravel traps. Every lap is timed and saved.
 - Explore the **Vale Proving Ground**, an open map with 173 roads: banked bowl, hill routes, town, skid pad, dirt and gravel trails.
 - Run a time trial on a 5.3 km custom circuit, with sector splits, a live time gap, a ghost and saved laps.
 - Run a 3.1 km rally stage on dirt trails, with a countdown and corner notes. A rally car is ready to use.

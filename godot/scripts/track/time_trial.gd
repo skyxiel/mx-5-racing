@@ -1,10 +1,12 @@
 class_name TimeTrial
 extends RefCounted
-## Time trial on a closed course (Vale: the owner's custom circuit), on top of LapTimer.
+## Timed laps on a closed course (Vale: the owner's custom circuit; the British circuits), on top of LapTimer.
 ##
 ## Flow: drive into the yellow start box (ValeWorld signal TimeTrialStartEntered -> arm()),
 ## cross the start/finish line -> lap 1 starts; every lap completed while armed is
 ## saved. Disarmed by a reset/teleport, or after OFF_COURSE_DISARM_S away from the course.
+##
+## British circuits: `always` is set, so it is armed from the start and stays so. Every lap counts.
 ##
 ## Lap log (every completed lap, not just the best), file `user://time_trials.json`:
 ##   {"version": 1, "courses": {"<course id>": {"laps": [
@@ -27,6 +29,7 @@ var path: String
 var setup_id := "base"
 var setup_name := ""            ## readable setup name saved with each lap (menus session, 2026-12-19)
 var armed := false
+var always := false            ## every lap is timed; nothing disarms it
 var recorded_laps := 0
 ## Splits of the lap in progress: lap time when each sector (1..n-1) was entered.
 var _splits: PackedFloat64Array = []
@@ -61,7 +64,7 @@ func arm() -> void:
 func on_reset() -> void:
 	if armed and _lap_armed and timer.lap_number > 0 and timer.lap_time > 0.0:
 		_record(timer.lap_time, _sectors_so_far(timer.lap_time, false), false, "reset")
-	armed = false
+	armed = always
 	_lap_armed = false
 	_splits.clear()
 	_last_lap_number = 0
@@ -72,7 +75,7 @@ func on_reset() -> void:
 func observe(dt: float) -> void:
 	if not timer.near_track:
 		_away += dt
-		if _away > OFF_COURSE_DISARM_S:
+		if _away > OFF_COURSE_DISARM_S and not always:
 			armed = false
 	else:
 		_away = 0.0
@@ -183,6 +186,17 @@ static func theoretical_best(course: String, file_path: String = DEFAULT_PATH) -
 			return -1.0
 		t += x
 	return t
+
+
+## The best valid lap time of every course, from one read of the file: {course id: seconds}.
+static func best_times(file_path: String = DEFAULT_PATH) -> Dictionary:
+	var out := {}
+	var c: Dictionary = load_file(file_path)["courses"]
+	for id: String in c:
+		for l: Dictionary in c[id]["laps"]:
+			if l.valid and float(l.lap_time_s) < float(out.get(id, INF)):
+				out[id] = float(l.lap_time_s)
+	return out
 
 
 ## Removes lap `index` (position in laps(course)) from the log. Returns false if there is no such lap.

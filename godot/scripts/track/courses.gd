@@ -1,6 +1,6 @@
 class_name Courses
 extends RefCounted
-## The timed courses on the Vale map: one row per game mode. The id is the key of the saved
+## The timed courses: one row per game mode on the Vale map, and every British circuit. The id is the key of the saved
 ## times (user://time_trials.json) and of the reference run, so it never changes.
 
 const TIME_TRIAL := {"id": "vale_custom_circuit_v1", "title": "Vale Proving Ground: custom circuit v1", "word": "lap",
@@ -13,11 +13,20 @@ static func for_mode(mode: String) -> Dictionary:
 	return RALLY if mode == "rally" else TIME_TRIAL
 
 
+## A British circuit as a timed course. "_v1" is the version of its road: raise it if the road changes enough that old times no longer compare.
+static func for_circuit(circuit: String) -> Dictionary:
+	return {"id": circuit + "_v1", "title": String(UkCircuits.card(circuit).get("title", circuit)), "word": "lap"}
+
+
 static func title(id: String) -> String:
 	var part := id.split("@")   # "<course>@<weather>": see Conditions.course_key
 	for c: Dictionary in [TIME_TRIAL, RALLY]:
 		if c.id == part[0]:
 			return c.title if part.size() < 2 else "%s, %s" % [c.title, String(Conditions.row(part[1]).title).to_lower()]
+	for c in UkCircuits.ids():
+		if part[0] == c + "_v1":
+			var name := String(UkCircuits.card(c).title)
+			return name if part.size() < 2 else "%s, %s" % [name, String(Conditions.row(part[1]).title).to_lower()]
 	return id
 
 

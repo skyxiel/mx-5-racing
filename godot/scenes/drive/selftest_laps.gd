@@ -68,7 +68,7 @@ func _autopilot_custom_lap() -> void:
 
 
 ## One circuit: slow laps by the autopilot at up to v_top [m/s]; barriers: solid, and must not be touched.
-func _autopilot_lap(cc: Dictionary, what: String, v_top: float, barriers: RefCounted = null, laps := 2) -> void:
+func _autopilot_lap(cc: Dictionary, what: String, v_top: float, barriers: RefCounted = null, laps := 2, trial_id := "", trial_file := "") -> void:
 	var t := TrackGeometry.load_files(cc.csv, cc.json)
 	var s2: Node = drive.SimAdapter.new()
 	var ok: bool = s2.Setup() and s2.UseRoad(cc.csv)
@@ -80,6 +80,10 @@ func _autopilot_lap(cc: Dictionary, what: String, v_top: float, barriers: RefCou
 	var n := t.size()
 	var ds := t.length / n
 	var lt := LapTimer.new(t)
+	var trial: TimeTrial = null           # with a course id, the laps are also saved to trial_file
+	if trial_id != "":
+		trial = TimeTrial.new(lt, trial_id, trial_file)
+		trial.always = true
 	var i0 := 0
 	for i in n:
 		if absf(t.s_values[i] - (t.length - float(cc.grid_before))) < absf(t.s_values[i0] - (t.length - float(cc.grid_before))):
@@ -88,6 +92,8 @@ func _autopilot_lap(cc: Dictionary, what: String, v_top: float, barriers: RefCou
 	var st := VehicleState.new()
 	s2.FillState(st)
 	lt.reset(st.position)
+	if trial != null:
+		trial.on_reset()
 	# Horizontal curvature per sample.
 	var kappa := PackedFloat32Array()
 	kappa.resize(n)
@@ -154,6 +160,8 @@ func _autopilot_lap(cc: Dictionary, what: String, v_top: float, barriers: RefCou
 		if any_off:
 			off_road_ticks += 1
 		lt.step(dt, st.position)
+		if trial != null:
+			trial.observe(dt)
 		if lt.lap_number > laps:
 			break
 	if barriers != null:

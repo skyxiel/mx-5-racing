@@ -97,8 +97,8 @@ var paused := false
 var dressing_obstacles: RefCounted = null   ## what stops the car on a British circuit
 var circuit_buildings: Node3D = null  ## CircuitBuildings of a British circuit
 var vale: Node3D = null               ## ValeWorld when circuit == "vale"
-var tt: TimeTrial = null              ## timed runs on the Vale course
-var course: Dictionary = Courses.TIME_TRIAL   ## the timed course on Vale (its id names the saved times)
+var tt: TimeTrial = null              ## timed runs on the Vale course or a British circuit
+var course: Dictionary = Courses.TIME_TRIAL   ## the timed course (its id names the saved times)
 var rally: RallySession = null        ## the rally stage, in mode "rally"
 var roads: ValeRoads = null           ## Vale road centre lines (minimap, teleports, reset)
 var _ready_done := false
@@ -147,10 +147,12 @@ func _setup() -> void:
 	if _selftest or not (CIRCUITS.has(circuit) or sketch):
 		circuit = "mini"
 	if circuit != "vale":
-		_mode = "drive"
+		_mode = "time_trial" if sketch and not _selftest else "drive"   # laps of a British circuit are always timed
 	_circuit = CIRCUITS[circuit] if CIRCUITS.has(circuit) else UkCircuits.circuit(circuit)
 	if circuit == "vale":
 		course = Courses.for_mode(_mode)
+	elif UkCircuits.has(circuit):
+		course = Courses.for_circuit(circuit)
 	hud.settings = Game.settings
 	_progress(0.02, "Track data")
 	track = TrackGeometry.load_files(course.csv if circuit == "vale" else _circuit.csv, course.json if circuit == "vale" else _circuit.json)
@@ -190,8 +192,9 @@ func _setup() -> void:
 	if vale != null and _mode == "rally":
 		rally = RallySession.new(self)
 		add_child(rally)
-	if vale != null:
+	if vale != null or _circuit.has("sketch"):
 		tt = TimeTrial.new(timer, Conditions.course_key(course.id, weather.id if weather != null else "dry"))
+		tt.always = vale == null
 		garage._update_tt_setup()
 		laps._load_reference()
 	ffb_panel = FfbPanel.new()

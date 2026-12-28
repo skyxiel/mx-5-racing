@@ -24,7 +24,7 @@ func _init(file_path := TimeTrial.DEFAULT_PATH) -> void:
 
 func build() -> void:
 	var col := Ui.screen(self, 1500)
-	Ui.title(col, "Records", "Every time-trial lap and rally run driven on this PC.")
+	Ui.title(col, "Records", "Every timed lap and rally run driven on this PC.")
 	var top := Ui.hbox(col, 14)
 	_course_opt = OptionButton.new()
 	_course_opt.custom_minimum_size = Vector2(460, 40)
@@ -95,7 +95,7 @@ func _refresh() -> void:
 	_tree.clear()
 	var root := _tree.create_item()
 	if _course == "":
-		Ui.para(_summary, "No times saved yet. Main menu > Time trial or Rally stage.", 17)
+		Ui.para(_summary, "No times saved yet. Drive a British circuit, the time trial or the rally stage.", 17)
 		_delete_btn.disabled = true
 		return
 	_delete_btn.disabled = false

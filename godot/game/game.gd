@@ -222,7 +222,7 @@ func quit_game() -> void:
 func start_drive(map: String, drive_mode: String) -> void:
 	_speed_test = {}
 	map_id = map
-	mode = drive_mode if map == "vale" else "drive"
+	mode = drive_mode if map == "vale" else ("time_trial" if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
 	ffb.Paused = true
 	if drive != null and drive.has_method("set_paused"):
 		drive.set_paused(true)

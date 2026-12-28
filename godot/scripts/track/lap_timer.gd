@@ -58,8 +58,12 @@ func step(dt: float, position: Vector3) -> void:
 	near_track = lat <= hw_l + NEAR_TRACK and lat >= -hw_r - NEAR_TRACK
 	if not near_track:
 		# Away from the circuit (e.g. on the test pad): re-find the track from
-		# scratch next time, and don't time anything.
+		# scratch next time. The clock runs on, but this lap no longer counts.
 		index = -1
+		on_track = false
+		lap_valid = false
+		lap_time += dt
+		sector_time += dt
 		return
 	s = track.s_at(position, index)
 	lap_time += dt

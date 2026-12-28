@@ -2,6 +2,12 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: timed laps on the British circuits (ADR-059)
+- Self-test: 206 checks, uk1 111, uk2 101, uk3 99, no failures. New: on every circuit the autopilot's lap is saved with three splits that add up; a lap across the grass is saved as invalid and the next one counts. Input layer: 140 checks, none failed.
+- In the real game on Knockhill, with the car carried round the road by a script: laps saved, best lap and ghost shown, restart logged, times on the circuit list and Records screen. Pictures looked at.
+- Physics code not touched; its tests were not rerun here, only on GitHub.
+- **Not tested:** a lap driven by a person.
+
 ## 2026-12-28: Caterham parts (ADR-058)
 - `dotnet test` in three parts: **592 of 594 pass**; the two failures are the known T-NUM-9 (KL-020) and T-NUM-11 (KL-022). New: TSev7 to TSev11 (engines, wheels and tyres, ready-made builds, setup, parts), and every Caterham part goes through the catalogue drive.
 - Whole self-test (206 checks) and uk1, uk2, uk3 (106, 96, 95): no failures. Run side by side they need a save folder each (`XDG_DATA_HOME`): sharing one gave false save-file failures. Input layer: 140 checks, none failed.

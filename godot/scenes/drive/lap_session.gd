@@ -177,7 +177,7 @@ func _update_timing_hud() -> void:
 		if not drive.tt.armed:
 			state = "Time trial: drive into the yellow start box (%s restart)" % OS.get_keycode_string(Game.settings.key("restart_lap"))
 		elif drive.timer.lap_number <= 0 or not _rec_on:
-			state = "ARMED: cross the start line"
+			state = "ARMED: cross the start line" if not drive.tt.always else "Cross the start line to start the clock"
 		else:
 			state = "Time trial  ·  lap %d recorded" % drive.tt.recorded_laps if drive.tt.recorded_laps > 0 else "Time trial"
 	drive.hud.set_timing(delta, cells, drive.tt.best_lap_time, state)

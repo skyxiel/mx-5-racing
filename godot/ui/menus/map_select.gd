@@ -1,6 +1,6 @@
 class_name MapSelect
 extends MenuScreen
-## Map cards (Vale default). mode "time_trial" or "rally": the course on Vale.
+## Map cards (Vale default). mode "time_trial" or "rally": the course on Vale. The British circuits are listed under "drive" and "time_trial"; their laps are always timed.
 
 const LINES := {"vale": "res://track/geometry/vale_pg_v1_roads.csv", "mini": "res://track/geometry/mini_test_track.csv", "custom": "res://track/geometry/custom_circuit_v1.csv"}
 
@@ -18,16 +18,16 @@ func build() -> void:
 	var col := Ui.screen(self, 1500)
 	Ui.title(col, "Drive" if not Courses.is_timed(_mode) else Courses.mode_title(_mode),
 		"Choose where to drive." if not Courses.is_timed(_mode) else "Every run is saved with its splits. Your best one drives along as a ghost.")
-	if not Courses.is_timed(_mode):
+	if _mode != "rally":
 		var tabs := Ui.hbox(col, 12)
 		tabs.alignment = BoxContainer.ALIGNMENT_BEGIN
-		for t: Array in [["main", "Vale and test tracks"], ["uk", "British circuits"]]:
+		for t: Array in [["main", "Vale and test tracks" if _mode == "drive" else "Vale custom circuit"], ["uk", "British circuits"]]:
 			var b := Ui.button(tabs, t[1], func() -> void: _show_tab(t[0]), 240)
 			b.toggle_mode = true
 			b.set_pressed_no_signal(tab == t[0])
 			if tab == t[0]:
 				_tab_button = b
-	if not Courses.is_timed(_mode) and tab == "uk":
+	if _mode != "rally" and tab == "uk":
 		_circuits(col)
 		_conditions(col)
 		return
@@ -56,15 +56,17 @@ func _conditions(col: Node) -> void:
 
 ## Every British circuit as a small card.
 func _circuits(col: Node) -> void:
-	Ui.para(col, "Real layouts and hills, with woods, buildings, stands and gravel traps where the map has them. Lap times are not saved here yet.", 18)
+	Ui.para(col, "Real layouts and hills, with woods, buildings, stands and gravel traps where the map has them. Every lap is timed and saved, and your best one drives along as a ghost.", 18)
 	var list := Ui.scroll(col, 600)
 	var grid := GridContainer.new()
 	grid.columns = 5
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 14)
 	list.add_child(grid)
+	var best := TimeTrial.best_times()
 	for id in UkCircuits.ids():
 		var c := UkCircuits.card(id)
+		var time := float(best.get(Conditions.course_key(Courses.for_circuit(id).id, Conditions.weather()), 0.0))
 		var p := Ui.panel(grid, Ui.PANEL_LIGHT)
 		p.custom_minimum_size.x = 284
 		p.tooltip_text = String(c.desc)
@@ -72,7 +74,8 @@ func _circuits(col: Node) -> void:
 		v.add_child(MapPreview.new(UkCircuits.csv(id), "", false, true))
 		Ui.label(v, String(c.title), 22)
 		Ui.label(v, ", ".join(String(c.desc).get_slice(".  ", 0).split(", ").slice(0, 2)), 15, Ui.DIM)
-		var b := Ui.button(v, "Drive here", func() -> void: Game.start_drive(id, "drive"))
+		Ui.label(v, "Best lap  " + Ui.time(time) if time > 0.0 else "No lap yet", 17, Ui.BEST if time > 0.0 else Ui.DIM)
+		var b := Ui.button(v, "Drive here", func() -> void: Game.start_drive(id, "time_trial"))
 		if _first == null or not is_instance_valid(_first):
 			_first = b
 
@@ -140,7 +143,7 @@ func _take(id: String) -> void:
 
 ## The best time shown belongs to the weather chosen.
 func _on_conditions() -> void:
-	if Courses.is_timed(_mode):
+	if Courses.is_timed(_mode) or tab == "uk":
 		on_return()
 		_weather.grab_focus.call_deferred()   # a controller stays on the row it was on
 

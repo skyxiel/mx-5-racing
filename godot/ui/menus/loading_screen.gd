@@ -28,6 +28,8 @@ func _ready() -> void:
 	Ui.para(col, String(_card.get("desc", "")), 17, Ui.DIM)
 	if Game.mode == "time_trial" and _card.get("id", "") == "vale":
 		Ui.para(col, "Time trial: you start in the yellow start box. Cross the line to start the lap; every lap is saved.", 17, Ui.WARN)
+	elif Game.mode == "time_trial":
+		Ui.para(col, "Your laps are timed. The clock starts when you cross the start line, and every lap is saved.", 17, Ui.WARN)
 	elif Game.mode == "rally":
 		Ui.para(col, "Rally stage: standing start after a countdown. The arrow at the top shows the next corner, from 1 (very tight) to 6 (nearly straight).", 17, Ui.WARN)
 	var sp := Control.new()

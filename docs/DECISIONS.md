@@ -921,3 +921,9 @@ Owner: the Caterham should be "at the same level of modification as the MX-5 has
 5. **Race suspension** now means springs and matched dampers (same share of critical damping), because the maker sells it as a set with ten damper settings. Before, the standard dampers were kept.
 6. **New slots:** brake balance, wings, nosecone, floor, steering wheel, suspension arms. New setup pages for the Seven: dampers, ride height, fuel, brake balance, 13-inch tyre pressures. Camber and toe are not offered: camber has no effect in the tyre model yet, and no toe setting for the Seven was found.
 7. **Refusals name the part:** "Avon ZZR 185/55 R13 needs Apollo 13 in, 6 in wide."
+
+## ADR-059 Timed laps on the British circuits (2026-12-28)
+1. **Always timed:** a British circuit has no separate free drive. The time trial is armed from the start (`TimeTrial.always`), needs no start box, and a reset only ends the lap in progress. Same log, records screen, splits and ghost as the Vale time trial.
+2. **Ids** are `<circuit>_v1` (`Courses.for_circuit`). If a circuit's road changes enough that old times no longer compare, the number goes up and old times stay in the log.
+3. **Leaving the circuit** by more than 8 m now always voids the lap and the clock runs on. Before, the clock stopped out there, on Vale's course too.
+4. One list per circuit and weather for all cars, as on Vale; each lap names its setup. The ghost is drawn as the car now in use.
