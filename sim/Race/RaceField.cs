@@ -38,6 +38,12 @@ public sealed class RaceEntry
     internal double OffS, OffPlanS;
     public double RaceTimeS => FinishS + PenaltyS;
     public double HitAtS = -99;
+    /// <summary>What the marshals show this driver now, and contacts it was to blame for.</summary>
+    public RaceFlag Flag;
+    public int Crashes;
+    internal int HitBy = -1;
+    internal double JudgedS = -99, BigHitS = -99, WarnUntilS = -99, ClearUntilS = -99, StoppedS, SlowS;
+    internal bool Hazard, Crawls, OnRoad;
     internal DriverInputs Input;
     public double Braking => Input.Brake;
 }
@@ -46,16 +52,16 @@ public sealed class RaceEntry
 /// A race: grid, five lights, racing, chequered flag (ADR-062). Step it once per tick after the player's own car was stepped.
 /// AI cars are full <see cref="Vehicle"/>s, stepped side by side on the free processor cores; the result does not depend on how many.
 /// </summary>
-public sealed class RaceField
+public sealed partial class RaceField
 {
-    public enum Phase { Lights, Racing, Finished }
+    public enum Phase { Lights, Racing, Finished, Red }
 
     public const double FirstM = 8.1, GapM = 8.0;                // as painted by start_line.gd
     public RaceLine Line { get; }
     public List<RaceEntry> Entries { get; } = [];
     public int LapCount { get; }
     public Phase State { get; private set; } = Phase.Lights;
-    /// <summary>Race time [s]; negative while the lights are on.</summary>
+    /// <summary>Race time [s]; negative before the first start, and standing still from a red flag to the next start.</summary>
     public double TimeS { get; private set; }
     public int LightsOn { get; private set; }
     public int Restarts { get; private set; }
@@ -71,13 +77,14 @@ public sealed class RaceField
 
     private readonly double _dt;
     private readonly double _hold;
+    private double _count;                                       // to the start, negative while the lights are on
     private Rival[] _seen = [];
 
     public RaceField(RaceLine line, int laps, double dt, int seed)
     {
         Line = line; LapCount = laps; _dt = dt;
         _hold = 0.6 + 1.6 * new Random(seed).NextDouble();       // the lights stay on for a moment nobody knows
-        TimeS = -(6.0 + _hold);
+        TimeS = _count = -(6.0 + _hold);
     }
 
     public (int Index, double Off) GridPlace(int n) =>
@@ -108,14 +115,19 @@ public sealed class RaceField
     }
 
     /// <summary>After the player's car was reset or carried somewhere: no distance is gained or lost beyond half a lap.</summary>
-    public void Moved(RaceEntry e) => e.Driver.Placed();
+    public void Moved(RaceEntry e) { e.Driver.Placed(); e.OffS = e.OffPlanS = 0; }
 
     public void Step()
     {
-        double was = TimeS;
-        TimeS += _dt;
-        LightsOn = TimeS < 0 ? Math.Clamp((int)Math.Floor(TimeS + 6.0 + _hold - 0.999), 0, 5) : 0;
-        if (was < 0 && TimeS >= 0) { State = Phase.Racing; foreach (var e in Entries) e.LapStartS = 0; }
+        if (State == Phase.Lights)
+        {
+            _count += _dt;
+            if (Reds == 0) TimeS = _count;
+            LightsOn = _count < 0 ? Math.Clamp((int)Math.Floor(_count + 6.0 + _hold - 0.999), 0, 5) : 0;
+            if (_count >= 0) { State = Phase.Racing; _goS = Reds == 0 ? 0 : TimeS; foreach (var e in Entries) e.LapStartS = _goS; }
+        }
+        else if (State == Phase.Red) _redS += _dt;
+        else TimeS += _dt;
         int n = Entries.Count;
         for (int k = 0; k < n; k++) _seen[k] = Entries[k].Driver.Seen(Entries[k].HalfLen, Entries[k].HalfWid, _dt);
         bool go = State != Phase.Lights;
@@ -125,7 +137,7 @@ public sealed class RaceField
             var e = Entries[k];
             if (e.Human) return;
             var u = e.Driver.Drive(_seen, n, k, _dt);
-            if (!go) { u.Brake = 1; u.Throttle = TimeS > -2.5 ? 0.45 : 0; u.Clutch = 1; u.GearUp = u.GearDown = false; }
+            if (!go) { u.Brake = 1; u.Throttle = _count > -2.5 ? 0.45 : 0; u.Clutch = 1; u.GearUp = u.GearDown = false; }
             e.Input = u;
             e.Car.Tick(u);
         }
@@ -136,10 +148,12 @@ public sealed class RaceField
         {
             var e = Entries[k];
             e.Driver.Look();
-            if (go) { Limits(e); Progress(e); } else e.Driver.StuckS = 0;      // waiting for the lights is not being stuck
-            if (go && !e.Human && Pits != null) Stops(k);
-            if (!e.Human && go && e.Driver.StuckS > 5) Rescue(k);
+            if (State is Phase.Lights or Phase.Red) { e.Driver.StuckS = 0; continue; }      // waiting for the lights is not being stuck
+            Limits(k); Progress(e);
+            if (!e.Human && Pits != null) Stops(k);
+            if (!e.Human && e.Driver.StuckS > 5) Rescue(k);
         }
+        Flags(n);
         if (State == Phase.Racing && Entries.All(e => e.Finished)) State = Phase.Finished;
     }
 
@@ -150,7 +164,9 @@ public sealed class RaceField
             for (int b = a + 1; b < n; b++)
             {
                 if (Math.Abs(_seen[a].X - _seen[b].X) > 5 || Math.Abs(_seen[a].Y - _seen[b].Y) > 5) continue;
-                if (!CarContact.Resolve(Entries[a].Car, Entries[b].Car, _seen[a], _seen[b], Restitution, Friction, out double hit)) continue;
+                Vec3 va = Entries[a].Car.State.VelocityE, vb = Entries[b].Car.State.VelocityE;
+                if (!CarContact.Resolve(Entries[a].Car, Entries[b].Car, _seen[a], _seen[b], Restitution, Friction, out double hit, out double nx, out double ny)) continue;
+                Judge(a, b, hit, nx, ny, va, vb);
                 foreach (int k in (ReadOnlySpan<int>)[a, b])
                 {
                     var p = Entries[k].Car.State.PositionE;
@@ -159,6 +175,8 @@ public sealed class RaceField
                     var e = Entries[k];
                     if (TimeS - e.HitAtS > 1) e.Contacts++;       // one long rub is one incident
                     e.HitAtS = TimeS;
+                    e.HitBy = k == a ? b : a;
+                    if (hit >= RedHitMs) e.BigHitS = TimeS;
                     e.HitMs = Math.Max(e.HitMs, hit);
                     LastHitMs = hit;
                 }
@@ -181,27 +199,6 @@ public sealed class RaceField
             }
             Entries[a].Car.AirShare = share;
         }
-    }
-
-    /// <summary>Track limits: warnings that cost nothing, then seconds for each further one. Game rules.</summary>
-    public const int FreeCuts = 3;
-    public const double CutS = 5, PitSpeedingS = 5;
-
-    /// <summary>With the whole car beyond the edge a driver has to lose time. A trip that did not is a cut.</summary>
-    private void Limits(RaceEntry e)
-    {
-        var d = e.Driver;
-        double beyond = Math.Max(d.Off - Line.HalfL[d.Index], -d.Off - Line.HalfR[d.Index]) - e.HalfWid;
-        if (beyond > 0 && !e.Finished && !(Pits?.Holds(d.Index, d.Off) ?? false))
-        {
-            int step = d.Index - e.WasIndex;
-            if (step < -Line.Count / 2) step += Line.Count;
-            e.OffS += _dt;
-            if (Math.Abs(step) < Line.Count / 2) e.OffPlanS += step * Line.StepM / Math.Max(d.PlannedSpeed(d.Index), 5);
-            return;
-        }
-        if (e.OffS > 0.4 && e.OffS < 1.1 * e.OffPlanS && !e.Finished && ++e.Cuts > FreeCuts) e.PenaltyS += CutS;
-        e.OffS = e.OffPlanS = 0;
     }
 
     private void Progress(RaceEntry e)

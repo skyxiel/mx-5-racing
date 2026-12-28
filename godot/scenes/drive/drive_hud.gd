@@ -19,7 +19,16 @@ func _ffb_text() -> String:
 func _pick_profile() -> String:
 	if drive.start_profile != "auto" and drive.start_profile != "":
 		return drive.start_profile
-	return "wheel" if ControlsStore.wheel_connected(drive.mapper.config, ControlsStore.joypad_names()) else "gamepad"
+	return "wheel" if not PadDevice.pad_last() and ControlsStore.wheel_connected(drive.mapper.config, ControlsStore.joypad_names()) else "gamepad"
+
+
+## With "Automatic", the controller touched last drives. Only at a standstill or paused: a knock against the
+## other one must never take the car away on the move.
+func follow_device() -> void:
+	if drive.start_profile in ["auto", ""] and (drive.paused or drive.current == null or drive.current.speed < 1.0) \
+			and drive.mapper.config != null and drive.mapper.config.is_valid() and drive.mapper.config.active_profile != _pick_profile():
+		_apply_profile()
+		_show_controls_hint()
 
 
 func _apply_profile() -> void:
@@ -36,11 +45,11 @@ func _show_controls_hint() -> void:
 		return
 	var p := drive.mapper.config.active()
 	var parts := PackedStringArray()
-	var names := {&"pause": "pause", &"reset_car": "reset", &"restart_lap": "restart lap" if drive.rally == null else "restart stage", &"camera_next": "camera", &"garage": "garage", &"screenshot": "screenshot"}
+	var names := {&"pause": "pause", &"reset_car": "reset", &"restart_lap": "restart lap" if drive.rally == null else "restart stage", &"camera_next": "camera", &"garage": "garage", &"headlights": "lights", &"look_minimap_zoom": "map zoom", &"look_back": "look back", &"screenshot": "screenshot"}
 	for cmd: StringName in names:
 		var bs := p.command_bindings(cmd)
 		if not bs.is_empty() and bs[0].kind == InputBinding.Kind.JOY_BUTTON:
-			parts.append("%s %s" % [_button_name(bs[0].index), names[cmd]])
+			parts.append("%s %s" % [PadDevice.SHORT.get(bs[0].index) if p.name == "gamepad" and PadDevice.SHORT.has(bs[0].index) else _button_name(bs[0].index), names[cmd]])
 	var keys := "%s pause · %s reset · %s restart lap · %s camera · %s garage" % [OS.get_keycode_string(Game.settings.key("pause")),
 		OS.get_keycode_string(Game.settings.key("reset_car")), OS.get_keycode_string(Game.settings.key("restart_lap")),
 		OS.get_keycode_string(Game.settings.key("camera_next")), OS.get_keycode_string(Game.settings.key("garage"))]

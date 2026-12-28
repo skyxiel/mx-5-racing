@@ -1,7 +1,7 @@
 class_name DriveSeat
 extends RefCounted
 ## Stands the drawn car on the drawn road. Roads, kerbs and pit lanes are drawn 2 to 11 cm above the ground the tyres stand on, so
-## that the land never shows through them; without this the tyres are buried by that much (ADR-071). Display only.
+## that the land never shows through them; without this the tyres are buried by that much (ADR-079). Display only.
 
 const PIT_Y := 0.024           ## [m] PitDressing draws the lane this far above the track's own height
 const SMOOTH_S := 0.04         ## [s] a road's edge or a kerb is taken like a small bump, not a jump

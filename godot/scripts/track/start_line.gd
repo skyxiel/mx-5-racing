@@ -12,6 +12,8 @@ const GAP := 8.0              ## [m] between one grid place and the next
 const FIRST := 6.0            ## [m] from the line to the front of the first place
 const Y := 0.040              ## [m] paint above the road's own surface
 
+var rostrum: Vector3          ## where the starter stands
+
 var _track: TrackGeometry
 var _lamps: Array[StandardMaterial3D] = []
 
@@ -144,6 +146,7 @@ func _gantry(pit: PitLane, obstacles: RefCounted) -> void:
 	for q: Array in [[-0.75, -0.75], [0.75, -0.75], [0.75, 0.75], [-0.75, 0.75]]:
 		t.box(Vector3(0.05, 1.05, 0.05), Vector3(sx + o * 1.9 + q[0], 1.95, -1.4 + q[1]), GREY)
 	t.box(Vector3(1.6, 0.05, 0.05), Vector3(sx + o * 1.9, 2.45, -0.65), GREY)
+	rostrum = t.at * Vector3(sx + o * 1.9, 1.45, -1.4)
 	t.finish(self, "Gantry")
 
 

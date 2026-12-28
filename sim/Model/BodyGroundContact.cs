@@ -6,7 +6,7 @@ namespace Mx5.Sim.Model;
 /// <summary>
 /// The underside of the body touching the ground: points fixed to the body are pushed out of the ground, each with a rigid-body
 /// impulse (no bounce, Coulomb friction) that takes away the closing velocity. The wheels carry the car as before; this only acts
-/// where the ground rises between or ahead of them, e.g. the nose meeting a bank. Called after a tick, like the wall contact. ADR-071.
+/// where the ground rises between or ahead of them, e.g. the nose meeting a bank. Called after a tick, like the wall contact. ADR-079.
 /// </summary>
 public sealed class BodyGroundContact
 {

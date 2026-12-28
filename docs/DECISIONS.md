@@ -874,6 +874,14 @@ Owner: "sound and focus on weather and tire pressures and stuff like that".
 6. **Times** in damp and rain are saved under their own course name (`<course>@rain`), so older dry times stay valid. Tyre temperature choices share one table.
 7. The self-test and the speed test's driving route keep the plain dry car; one self-test block switches the new parts on.
 
+**Sound, second pass (2026-12-28).** Owner: "just try and improve audio". Still generated, still by judgement, still read-only.
+1. **Engine:** unequal manifold pipes, suction behind each pulse, intake roar from the seat, burble on the overrun, echoes that differ between the ears. Turbo cars blow off when the throttle closes.
+2. **Tyres** howl per axle (rear lower than front) and on their own side, and scrub before they howl, so the limit can be heard coming.
+3. **Kerbs** come from where they are drawn on circuits and from the surface map in Vale. The physics kerbs stay flat; the ridge spacing is made up.
+4. **Hits** are read from what they do to the car: a jump in its ground speed beyond 25 m/s² plus 0.25 m/s. This covers walls, trees and cars alike without the physics reporting them. Scraping uses the obstacle contact count.
+5. **Rivals** use two loops made by the player's own engine sound, pulling and coasting, in step and faded with their throttle.
+6. **Faults fixed:** exhaust pops could never fire (they waited for the throttle to shut within one frame); cars running alongside were pitched as if the listener stood still; a full grid clipped the output, which now has a limiter.
+
 ## ADR-054 Vale: buildings, day and night, dust, tyre marks, worn trails (2026-12-27)
 Owner: improve the current map, more building detail, more trees and bushes, a day and night cycle, tyre marks. Damage is off the list. **Status:** built and polished. Judge colours only in the Forward+ renderer: the simpler one used for quick pictures draws dark browns nearly black.
 1. **Worn trails** (`sim/Surface/TrailWear.cs`, `trail_wear` in `config/sim/surfaces.json`, RR-241) give loose trails shallow ruts and patchy grip in the physics itself. All ASSUMED. Asphalt is bit-identical. Saved rally times are kept: the scripted runs moved by at most 0.3 s in 330.
@@ -1016,7 +1024,40 @@ Owner's order: "do the rivals fuel, puddles and uneven tyre wear".
 4. **Uneven wear.** Wear is kept for the inner edge, middle and outer edge. Side force and positive camber wear the outer edge, negative camber the inner one, too much pressure the middle, too little both edges. Total wear is as before; grip follows the root mean square, so an uneven tyre is worse. Shown as three bars per tyre, with advice in the pit menu.
 All sizes except Horne's speed are ASSUMED. With wear off and no puddles the cars are bit-identical to before.
 
-## ADR-071 The drawn car no longer sinks into the road, banks and walls (2026-12-28)
+## ADR-071 Race flags, blame for contacts and the red flag (2026-12-28)
+Owner's order: "create all the red flags and the checkered flag and stuff like that" and "add penalties for corner cutting and if you cause like an accident". Rules in `sim/Race/RaceField.Rules.cs`; every size is a game rule (ASSUMED), not a championship's regulation. Meanings of the flags follow the FIA International Sporting Code, Appendix H (from memory, not checked against the current text).
+1. **Flags.** Green, yellow, double yellow, white, blue, yellow-red stripes, black and white, red, chequered. Shown to the player at the top of the screen, and held out by the starter and by a marshal at every post. Yellow: a car stopped within 400 m ahead, double when it is on the road.
+2. **Contacts.** At a closing speed of 2.5 m/s or more the stewards look for the driver who brought along at least 75 % of it, along the line between the cars. First time a warning, then 5 s; 10 s at once above 8 m/s. Nobody is blamed when both moved over, when the other car stood still or had just moved across, or when the driver was pushed. Computer drivers are judged by the same rules.
+3. **Corner cutting.** As in ADR-068 (three warnings, then 5 s each), but a cut that gains more than 2 s costs 5 s plus the gain at once.
+4. **Red flag.** Three cars standing within 100 m on the road, or a car left on the road by a crash of 15 m/s or more. The clock stops, everybody slows down, and 8 s later the race starts again from the grid in the order it had, on the interrupted lap. At most twice a race and never once somebody has finished.
+5. **An invalid lap** is now one small line at the top of the screen (owner's order), in place of the large panel in the middle.
+
+## ADR-072 A launcher for players (2026-12-28)
+Owner: "The launcher needs to be able to kind of run like how every other game. You can just update it whenever a new update comes out." The existing launcher needs Git, Godot and .NET and shows build steps, so it stays as the developer's launcher.
+1. **What it is.** `launcher/app/`, one WPF program of about 0.2 MB. It uses .NET Framework 4.8 because Windows 10 and 11 already have it; the .NET 10 the game uses would add over 60 MB or an extra installation.
+2. **Where updates come from.** The newest published GitHub release with a Windows zip, alphas included. Nothing reaches players until the owner publishes a draft, as before.
+3. **Safe updates.** SHA-256 is checked before unpacking. Each version has its own folder and gets its final name only when complete; the old one goes after that, and stays while it is being played. Saves are never touched.
+4. **The launcher updates itself** from the same release. It carries the game's version number.
+5. **Automatic by default,** with a tick box to turn it off.
+Not done: code signing (Windows warns the first time), choosing another folder, an uninstaller.
+
+## ADR-073 Xbox controller: menus, steering and vibration (2026-12-28)
+Owner's order: the whole game must work with the controller, drive better with it, and vibrate.
+1. **Menus.** `PadMenus` does what all screens share: LB / RB tabs, repeat while held, right-stick scrolling, an on-screen keyboard, never losing the focus, and a strip with the buttons. `tests/godot/test_pad_menus.gd` walks every screen with the D-pad and fails if a control cannot be reached; it is part of the checks.
+2. **Pad layout 2.** Pause moves from D-pad down to Start. Saved controls move over once, only if the player had not changed the pad's game buttons, and never take a button in use (`pad_layout` in the file).
+3. **Automatic profile** follows the controller touched last, only at a standstill or paused. While the pad drives, the wheel gets no force: nobody is holding it. The pad profile no longer reads a wheel that happens to be the first device.
+4. **Steering.** Full stick asks for the road-wheel angle the corner needs at the tyres' grip plus 1.25 times the slip angle of peak grip (from the car's own tyre data), and opens up on the side the front axle slides to. It limits, it never steers. From 30 m/s in the Cup car, full stick now moves the car 17 m sideways in 2 s; full lock 14 m. Pad only: wheel and keyboard are unchanged.
+5. **Vibration** is read from the physics and never written to it. Never sent to a wheel. Every command ends after 0.15 s by itself.
+The factor 1.25, the stick rates and the vibration amounts are comfort values (ASSUMED), not car data.
+
+## ADR-075 More nature in Vale (2026-12-28)
+Owner: "adding more different types of nature features ... to make the world look more interesting", "add rocks into Vale", with Art of Rally as the target look. Code: `godot/scripts/track/nature_features.gd`, called by `ValeScenery`.
+1. **New:** 14 ponds with reeds, water lilies and willows; wildflower drifts and verge flowers; bluebells and ferns in the woods; tall rocks and boulders; fallen logs and stumps; oaks, hawthorn in white or pink blossom, dead trees. Which plant stands where is made up.
+2. **Ponds stand in natural hollows** of the height data, found by `tools/track/find_vale_ponds.py` and kept in `track/geometry/vale_ponds.json`: level water, under 0.8 m deep, 9 m or more from roads and buildings.
+3. **Cheap by design**, because the owner's graphics card is the limit. Small plants are drawn within 55 to 130 m only; beyond that a drift is a colour on the ground. Single trees and rocks have one simple mesh. Measured at 18 places: 1.6 to 4 % more primitives and 34 to 119 more draw calls. The foliage setting thins it out; "low" has no flowers or ferns.
+4. Trunks, rocks, logs and stumps are solid. Ponds are looks only (KL-085). Existing woods keep their pattern, but single trees moved a little, because nothing is planted in the ponds.
+
+## ADR-079 The drawn car no longer sinks into the road, banks and walls (2026-12-28)
 Owner's order: "reduce the clipping": "car going into walls and the road". Three separate causes, measured first.
 1. **Tyres in the road.** Roads are drawn 2 to 5.5 cm above the ground the tyres stand on (kerbs on the Vale course up to 11 cm), so that the land does not show through. The car was drawn at the physics height and so was buried by that much. `DriveSeat` now raises the drawn car and each wheel by the lift of the surface under it. Display only: the physics is unchanged. Rivals and the ghost use one height per car.
 2. **Nose in banks.** Only the wheels touched the ground. `sim/Model/BodyGroundContact.cs` adds points on the underside with a plain contact impulse (no bounce, the wall friction of 0.4, ASSUMED). Over 40 drives across rough land the worst depth fell from 126 mm to 6 mm. While the body is clear of the ground the states are bit-identical. Player's car only.

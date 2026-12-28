@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Mx5.Sim.Tests;
 
-/// <summary>The underside of the body against the ground (ADR-071).</summary>
+/// <summary>The underside of the body against the ground (ADR-079).</summary>
 public class BodyGroundContactTests
 {
     // Nose, middle and tail, 0.10 m above the ground at the design pose.

@@ -13,7 +13,17 @@
 | The Godot download does not match its checksum | It was not unpacked. Try again |
 | The first start is slow | This is expected while the game builds and imports |
 
-## Updating
+## The players' launcher
+
+| Problem | What to do |
+|---|---|
+| "GitHub could not be reached" | Check your connection. You can still play the installed version |
+| "The download was damaged" or "stopped" | Try again. It carries on where it stopped when it can |
+| "The game is still running" | Close the game, then try again |
+| "The game closed straight away" | Press **Repair game** |
+| "There is no version to download yet" | No release with a Windows download has been published |
+
+## Updating from the source
 
 | Problem | What to do |
 |---|---|
@@ -33,7 +43,7 @@
 | Steering is reversed | Tick **Invert** next to Steering |
 | Steam takes over the controller or wheel | Do not run the game through Steam's Godot |
 | Force feedback stops and does not come back | Pause and resume. A fix is in but not yet tried on a wheel. If there is no "FFB dropout" line in the game's log, check whether the wheel is overheating |
-| Start does not pause on a gamepad | Pause is D-pad down by default |
+| Start does not pause on a gamepad | You had set your own pad buttons, so they were kept. Bind "Pause menu" in Settings > Controls |
 
 ## In the game
 

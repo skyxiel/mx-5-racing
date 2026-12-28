@@ -26,7 +26,9 @@ var _regrip := 0.0
 var _finish_wait := 0.0
 var _line: StartLine
 var _green := 0.0
-var _cuts := 0
+var _ruled := 0                        ## decisions of the stewards seen so far
+var _flag: FlagPanel
+var _marshals: FlagMarshals = null
 var _sped := false
 
 
@@ -84,6 +86,12 @@ func build() -> bool:
 	_panel = RacePanel.new()
 	drive.hud._root.add_child(_panel)
 	_line = drive.dressing.start if drive.dressing != null else null
+	_flag = FlagPanel.new()
+	drive.hud.add_top_widget(_flag)
+	if drive.dressing != null:
+		_marshals = FlagMarshals.new()
+		add_child(_marshals)
+		_marshals.build(drive.track, drive.dressing)
 	return true
 
 
@@ -121,6 +129,7 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	car.give_shape(sim)
 	_lighten(car)
 	var sound := RivalSound.new()
+	sound.open_exhaust = drive.open_exhaust(look)
 	car.add_child(sound)
 	grid.Add(sim, who, Game.car_title(sel), String(_setup.level), talent + rng.randf_range(-0.02, 0.02), Game.garage.TyreSets(sel) if drive.weather != null else ([] as Array[Dictionary]))
 	_rivals.append({"sim": sim, "car": car, "state": VehicleState.new(), "sound": sound})
@@ -176,6 +185,9 @@ func hold_car(c: VehicleControls) -> void:
 func step(delta: float) -> void:
 	grid.PlayerInPits = drive.pit != null and drive.pit.in_lane
 	grid.Step()
+	if grid.RestartDue:
+		_restart()
+	_tell_rulings()
 	if grid.Player >= 0 and not grid.PlayerFinished:
 		_watch_limits()
 	_regrip += delta
@@ -201,18 +213,50 @@ func step(delta: float) -> void:
 			_finish()
 
 
-## Tells the player about track limits, and about too much speed in the pits.
+## After a red flag: everyone back to the grid in the order of the race, and the lights again.
+func _restart() -> void:
+	if grid.Player >= 0:
+		if drive.pit.service_left > 0.0:       # what the crew had begun is done by then
+			drive.pit._service(drive.pit.service_left)
+		var at: Array = grid.PlayerRestartPlace()
+		drive.spawner._place_yaw(at[0], at[1], false)
+	grid.Restart()
+	_lights = -1
+	_refresh()
+
+
+## Tells the player what the stewards decided, if it is about the player.
+func _tell_rulings() -> void:
+	while _ruled < grid.RulingCount:
+		var text := ruling_text(grid.RulingAt(_ruled))
+		_ruled += 1
+		if text != "":
+			drive.hud.show_message(text, 4.0, 32)
+
+
+## r: see RaceGrid.RulingAt. Empty when it is between other drivers.
+static func ruling_text(r: Array) -> String:
+	var secs := int(r[3])
+	if r[4]:
+		return "%s ran into you: %s" % [r[1], "%d second penalty" % secs if secs > 0 else "warned"]
+	if not r[2]:
+		return ""
+	match String(r[0]):
+		"cut":
+			return "Corner cut: %d seconds added" % secs if secs > 0 else "Corner cut: warning %d of %d" % [int(r[6]), RaceGridScript.FreeCuts()]
+		"contact":
+			return "You ran into %s: %s" % [r[5], "%d seconds added" % secs if secs > 0 else "warning. The next one costs time"]
+	return "Too fast in the pits: %d seconds added" % secs
+
+
+## Watches the player's speed in the pits.
 func _watch_limits() -> void:
-	var free: int = RaceGridScript.FreeCuts()
-	if grid.PlayerCuts > _cuts:
-		_cuts = grid.PlayerCuts
-		drive.hud.show_message("Track limits: warning %d of %d" % [_cuts, free] if _cuts <= free else "Track limits: 5 seconds added", 3.0)
 	if drive.pit != null:
 		if drive.pit.in_lane and drive.pit.speeding > 0.3:
 			_sped = true
 		elif _sped and not drive.pit.in_lane:
 			_sped = false
-			drive.hud.show_message("Too fast in the pits: %d seconds added" % int(grid.PitSpeeding()), 3.0)
+			grid.PitSpeeding()
 
 
 func draw(alpha: float, delta: float) -> void:
@@ -229,7 +273,9 @@ func draw(alpha: float, delta: float) -> void:
 		drive.seat.settle_simply(car, r.state)
 		car.apply_state(r.state)
 		car.set_brake(grid.BrakeOf(k))
-		(r.sound as RivalSound).update(r.state, here.distance_to((r.state as VehicleState).position))
+		(r.sound as RivalSound).update(r.state, here.distance_to((r.state as VehicleState).position), grid.ThrottleOf(k))
+	if _marshals != null:
+		_marshals.wave(delta)
 	_clock -= delta
 	if _clock <= 0.0:
 		_clock = 0.25
@@ -246,6 +292,9 @@ func _refresh() -> void:
 		if rows[k].player:
 			place = k + 1
 	_panel.show_rows(rows, place, grid.Laps, grid.Racing)
+	_flag.show_flag(grid.PlayerFlag)
+	if _marshals != null:
+		_marshals.refresh(grid)
 	var dots := PackedVector2Array()
 	for k in _rivals.size():
 		if _rivals[k] != null:

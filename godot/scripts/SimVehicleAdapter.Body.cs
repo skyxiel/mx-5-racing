@@ -5,7 +5,7 @@ using Mx5.Sim.Model;
 
 namespace Mx5Racing;
 
-/// <summary>The outline and underside of the car as it is drawn, so that what is seen to touch is what touches (ADR-071).</summary>
+/// <summary>The outline and underside of the car as it is drawn, so that what is seen to touch is what touches (ADR-079).</summary>
 public partial class SimVehicleAdapter
 {
     private (double Hl, double Hw, double Ahead)? _drawn, _mirrors;      // null: the parameter DB's length and width

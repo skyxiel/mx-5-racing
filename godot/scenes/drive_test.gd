@@ -116,6 +116,7 @@ var builder: DriveWorld
 var standin: DriveStandIn
 var seat: DriveSeat                   ## stands the drawn cars on the drawn road
 var pit: PitStop                      ## fuel and the pit lane
+var pad_steering := PadSteering.new()
 var speed: SpeedTest = null           ## while a speed test runs or after it
 
 func _ready() -> void:
@@ -129,7 +130,7 @@ func _ready() -> void:
 	standin = DriveStandIn.new(self)
 	pit = PitStop.new(self)
 	seat = DriveSeat.new(self)
-	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit]:
+	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit, PadRumble.new(self)]:
 		add_child(part)
 	_setup()
 
@@ -285,6 +286,7 @@ func _physics_process(delta: float) -> void:
 	if not _ready_done or timer == null or not use_sim_physics or paused:
 		return
 	_controls = mapper.update(delta)
+	_steer_pad(delta)
 	if speed_test_running():   # the car stays parked
 		_controls = VehicleControls.new()
 		_controls.brake = 1.0
@@ -319,6 +321,19 @@ func _physics_process(delta: float) -> void:
 		garage._garage_stop_check(delta)
 
 
+## The pad profile is in use.
+func pad_driving() -> bool:
+	return mapper.config != null and mapper.config.active_profile == "gamepad"
+
+
+func _steer_pad(delta: float) -> void:
+	if not pad_driving() or not mapper.steering_analogue and _controls.steering != 0.0:
+		pad_steering.reset()   # a wheel or keys: untouched
+		return
+	_controls.steering = pad_steering.step(_controls.steering, sim.PadSteerRange(), float(Game.settings.get_value("controls", "pad_help")),
+		float(Game.settings.get_value("controls", "pad_smooth")), delta)
+
+
 ## Time of day from the settings, or --time= and --pass= (developer options). The speed test always runs by day.
 func _pick_time() -> DayCycle:
 	var t := Conditions.pick("time", Conditions.TIMES)
@@ -349,13 +364,21 @@ func apply_sound() -> void:
 	sound.SetVolumes(float(s.get_value("sound", "engine")), float(s.get_value("sound", "tyres")), float(s.get_value("sound", "wind")))
 	var l: Dictionary = Game.car_look()
 	var parts: Dictionary = l.get("parts", {})
-	var exhaust := String(parts.get("intake_exhaust", ""))
 	sound.Turbo = String(parts.get("engine", "")).contains("turbo")
 	sound.StraightCut = String(parts.get("gearbox", "")).contains("sadev") or String(parts.get("gearbox", "")).contains("sequential")
 	sound.Rain = weather.rain if weather != null else 0.0
 	sound.Wet = weather.wetness if weather != null else 0.0
 	sound.OpenCar = Mx5Car.car_key(l) == "seven"
-	sound.OpenExhaust = Mx5Car.car_key(l) == "cup" or exhaust.contains("roadstersport") or exhaust.contains("catback")
+	sound.OpenExhaust = open_exhaust(l)
+	sound.KerbLeft = track_builder.kerb_left
+	sound.KerbRight = track_builder.kerb_right
+	sound.KerbSpan = track_builder.kerb_span
+
+
+## Racing silencer or a sports exhaust: louder, sharper, and it pops when the throttle closes.
+static func open_exhaust(look: Dictionary) -> bool:
+	var exhaust := String((look.get("parts", {}) as Dictionary).get("intake_exhaust", ""))
+	return Mx5Car.car_key(look) == "cup" or exhaust.contains("roadstersport") or exhaust.contains("catback") or exhaust.contains("track_exhaust")
 
 
 func _process(delta: float) -> void:
@@ -365,10 +388,13 @@ func _process(delta: float) -> void:
 	if not _ready_done or timer == null or speed_test_running():   # SpeedTest draws its own frames
 		return
 	if not _selftest:
+		display.follow_device()
+		if ffb != null:   # a wheel nobody holds must not turn by itself
+			ffb.Paused = paused or (pad_driving() and PadDevice.pad_last())
 		var menu := Game.menu_open()
 		for cmd: StringName in mapper.poll_commands():
 			if menu:
-				if cmd == &"pause":
+				if cmd == &"pause" and Game.top_screen() is PauseMenu:   # other screens have Back, which saves
 					Game.toggle_pause()
 			elif not _menu_was_open:   # the press that closed a menu is not also a driving command
 				run_command(cmd)

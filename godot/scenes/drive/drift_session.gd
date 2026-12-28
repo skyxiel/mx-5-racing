@@ -95,7 +95,7 @@ func _end() -> void:
 	drive.hud.show_lap_panel([["%d points" % points, 34, Ui.BEST if rank == 1 else Ui.TEXT],
 		["New best" if rank == 1 else ("%s best run here in this kind of car" % RaceResults.ordinal(rank) if rank > 0 else "Not among your ten best"), 18, Ui.DIM],
 		["Best drift %d   widest %d°   longest %.1f s   spins %d" % [roundi(judge.BestDrift), roundi(judge.BestAngleDeg), judge.LongestS, judge.Spins], 17, Ui.DIM],
-		["Press %s to go again" % OS.get_keycode_string(Game.settings.key("restart_lap")), 15, Ui.DIM]], 20.0)
+		["Press %s to go again" % PadDevice.prompt(&"restart_lap"), 15, Ui.DIM]], 20.0)
 
 
 func place_id() -> String:

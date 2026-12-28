@@ -57,14 +57,15 @@ func _selftest_vale(with_rally: bool) -> void:
 	drive.add_child(sc)
 	sc.build(rd, s2, w.WorldData(), w.Obstacles, w)
 	var on_road := 0
-	for mi in sc.get_children():
-		if mi.name == &"Grass":
-			continue   # placed in the shader from the grass mask
+	for mi in sc.get_children() + sc.nature.get_children():
+		if mi.name == &"Grass" or not mi is MultiMeshInstance3D:
+			continue   # grass is placed in the shader from the grass mask; ponds are plain meshes
 		var mm: MultiMesh = (mi as MultiMeshInstance3D).multimesh
 		for k in mm.instance_count:
 			if s2.FieldSurfaceAt(mm.get_instance_transform(k).origin) != 1:
 				on_road += 1
 	_check(sc.tree_count > 500 and sc.bush_count > 1000 and on_road == 0, "Vale scenery: %d trees, %d bushes, %d hedge segments, %d chunks, none on a road surface (%d), %d ms" % [sc.tree_count, sc.bush_count, sc.hedge_count, sc.draw_items, on_road, Time.get_ticks_msec() - t_sc])
+	_selftest_nature(sc.nature, s2)
 	var obs: RefCounted = w.Obstacles
 	_check(obs.Count > 1000, "Vale obstacles: garage, sheds, trunks and hedges in the contact field (%d shapes)" % obs.Count)
 	sc.queue_free()
@@ -117,6 +118,21 @@ func _selftest_vale(with_rally: bool) -> void:
 	w.queue_free()
 
 
+## Ponds, flowers and the rest (ADR-075): all there, and no water on or beside a road.
+func _selftest_nature(n: NatureFeatures, s2: Node) -> void:
+	var hard := 0
+	var most := 0.0
+	for pond in n._ponds:
+		for c: Vector2i in pond.cells:
+			var p := NatureFeatures._at(c)
+			most = maxf(most, float(pond.level) - float(s2.FieldHeightAt(p)))
+			if not ValeScenery._grass(s2, p, 6.0):
+				hard += 1
+	_check(n.pond_count >= 10 and hard == 0 and most < 0.9, "Vale nature: %d ponds, %d cells near a road, deepest %.2f m" % [n.pond_count, hard, most])
+	_check(n.flower_count > 5000 and n.fern_count > 2000 and n.big_count > 500 and n.solids > 500 and n.draw_items < 2500,
+		"Vale nature: %d flower patches, %d ferns, %d trees, rocks and logs, %d of them solid, %d multimeshes" % [n.flower_count, n.fern_count, n.big_count, n.solids, n.draw_items])
+
+
 ## Pure-pursuit autopilot along a closed Godot-frame polyline on the sim.
 ## Speed limited by curvature ahead (a_lat 5 m/s^2) and v_max. Stops after one loop
 ## (no timer) or when the time trial has logged a lap. Returns a summary dictionary.
@@ -156,7 +172,7 @@ func _selftest_obstacles(s2: Node, w: Node) -> void:
 	s2.Obstacles = null
 
 
-## What is drawn does not sink into what it touches (ADR-071): the MX-5's nose and mirrors stop at a wall, its tyres stand on the
+## What is drawn does not sink into what it touches (ADR-079): the MX-5's nose and mirrors stop at a wall, its tyres stand on the
 ## drawn road, and its nose stays out of a bank it is driven into.
 func _selftest_no_clipping(s2: Node, w: Node) -> void:
 	var car := Mx5Car.new()
@@ -164,6 +180,7 @@ func _selftest_no_clipping(s2: Node, w: Node) -> void:
 	car.configure_from_sim(s2)
 	car.give_shape(s2)
 	var shape := car.body_shape()
+	_check_body_shape(car, shape)
 	var st := VehicleState.new()
 	var c := VehicleControls.new()
 	var sp: Array = w.SpawnGarage()
@@ -218,6 +235,29 @@ func _selftest_no_clipping(s2: Node, w: Node) -> void:
 	_check(finite and ticks > 0 and deep < 0.06, "no clipping: 20 drives over rough land, the body goes %.0f mm into the ground at most (%d ticks of contact)" % [deep * 1000.0, ticks])
 	s2.UseBody("config/vehicle/mx5_cup_2026.json")
 	car.free()
+
+
+## The written sizes in body_shape() still belong to the mesh: a new body needs new ones.
+func _check_body_shape(car: Mx5Car, shape: Dictionary) -> void:
+	var low := INF
+	var wide := 0.0
+	var over_mirrors := 0.0
+	var inv := car.global_transform.affine_inverse()
+	for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+		if not mi.is_visible_in_tree() or String(car.get_path_to(mi)).begins_with("Wheel"):
+			continue
+		for k in mi.mesh.get_surface_count():
+			for v: Vector3 in mi.mesh.surface_get_arrays(k)[Mesh.ARRAY_VERTEX]:
+				var p := inv * (mi.global_transform * v)
+				low = minf(low, p.y)
+				over_mirrors = maxf(over_mirrors, absf(p.x))
+				if p.y < 0.7:
+					wide = maxf(wide, absf(p.x))
+	var low_said := INF
+	for p: Vector3 in shape.under:
+		low_said = minf(low_said, p.y)
+	_check(absf(low - low_said) < 0.015 and absf(wide - shape.half_width) < 0.015 and absf(over_mirrors - shape.mirrors.x) < 0.015,
+		"no clipping: the contact shape fits the drawn body (lowest %.3f / %.3f m, half width %.3f / %.3f, mirrors %.3f / %.3f)" % [low_said, low, shape.half_width, wide, shape.mirrors.x, over_mirrors])
 
 
 func _selftest_surfaces(s2: Node) -> void:

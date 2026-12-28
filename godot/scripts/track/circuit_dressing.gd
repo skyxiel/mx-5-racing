@@ -18,6 +18,7 @@ var solids := 0
 var boards := 0
 var tyre_walls := 0
 var posts := 0
+var marshal_at: Array = []       ## [lap sample, where a marshal stands] per post
 var bridges := 0
 
 var pit: PitLane
@@ -380,6 +381,7 @@ func _marshals(ground: Node3D, obstacles: RefCounted) -> void:
 			add_child(hut)
 			if obstacles != null:
 				obstacles.AddWall(p, hut.rotation.y, 0.95, 1.12)
+			marshal_at.append([i, p + to * 1.9])
 			posts += 1
 			break
 
