@@ -493,6 +493,8 @@ func run_command(cmd: StringName) -> void:
 			Game.screenshot()
 		&"debug_overlay":
 			hud.toggle_debug()
+		&"fps_counter":
+			FpsCounter.cycle()
 		&"look_minimap_zoom":
 			display._minimap_far = not display._minimap_far
 			display._setup_minimap()

@@ -33,6 +33,7 @@ Press the clutch as you pull it: in gear, the rear wheels take longer to lock.
 | Minimap zoom | M |
 | Force-feedback panel | F3 |
 | Screenshot | F10 |
+| Frame-rate counter: off, on, with details | F11 |
 | Debug overlay | F12 |
 | Next controls profile | F1 |
 | Next map | F2 |

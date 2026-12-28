@@ -97,6 +97,7 @@ func _ready() -> void:
 	_toast_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_toast_box.position -= Vector2(24, 24)
 	toasts.add_child(_toast_box)
+	add_child(FpsCounter.new())
 	if not selftest:
 		settings.apply_graphics.call_deferred(get_viewport())
 

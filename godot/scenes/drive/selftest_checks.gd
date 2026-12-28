@@ -233,6 +233,17 @@ func _check_ffb_while_steering_left() -> void:
 
 ## Commands through the real controls config with fake devices (no hardware in the self-test).
 func _check_commands() -> void:
+	var modes := [FpsCounter.mode()]
+	for i in 3:
+		drive.run_command(&"fps_counter")
+		modes.append(FpsCounter.mode())
+	_check(modes == ["off", "on", "details", "off"], "frame-rate counter command: %s" % [modes])
+	var fc := FpsCounter.new()
+	for i in 200:
+		fc.add_frame(100.0)
+	fc._trim()
+	_check(fc._ms.size() == 100, "frame-rate counter keeps the last 10 s: %d frames of 100 ms" % fc._ms.size())
+	fc.free()
 	var saved := drive.mapper.config.active_profile
 	var fired := func(profile: String, pad_name: String, buttons: Array) -> Array[StringName]:
 		drive.mapper.set_profile(profile)
