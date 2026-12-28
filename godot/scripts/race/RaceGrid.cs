@@ -253,8 +253,8 @@ public partial class RaceGrid : Node
     // ------------------------------------------------------------ flags and stewards (ADR-071) --
 
     /// <summary>What the player is shown, and what the marshal at lap sample i holds out: a <see cref="RaceFlag"/>.</summary>
-    public int PlayerFlag => (int)_field!.Entries[_slot].Flag;
-    public int FlagAt(int i, bool starter) => (int)_field!.FlagAt(i, starter);
+    public int PlayerFlag => ShownFlag >= 0 ? ShownFlag : (int)_field!.Entries[_slot].Flag;
+    public int FlagAt(int i, bool starter) => ShownFlag >= 0 ? ShownFlag : (int)_field!.FlagAt(i, starter);
     public int RulingCount => _field!.Rulings.Count;
     /// <summary>[why: "cut", "contact" or "pitspeed", name, is it the player, seconds (0 = warning), was the player hit, name of the car hit, cuts so far]</summary>
     public Godot.Collections.Array RulingAt(int i)

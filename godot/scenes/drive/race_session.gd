@@ -30,6 +30,7 @@ var _ruled := 0                        ## decisions of the stewards seen so far
 var _flag: FlagPanel
 var _marshals: FlagMarshals = null
 var _sped := false
+var counts := true                     ## false once the debug menu changed the race: not kept with the results
 
 
 func _init(scene: DriveScene) -> void:
@@ -312,7 +313,7 @@ func _finish() -> void:
 		"place": place, "cars": rows.size(), "touches": grid.PlayerContacts, "setup": Game.setup_name(), "rows": points_row, "series": String(_setup.get("series", ""))}
 	if result.series != "" and grid.Player >= 0:
 		result["counted"] = RaceSeries.add_result(result.series, int(_setup.round), rows)
-	if grid.Player >= 0:
+	if grid.Player >= 0 and counts:
 		save_result(result)
 	Game.open_results(result)
 

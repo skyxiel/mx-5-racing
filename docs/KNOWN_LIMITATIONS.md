@@ -450,3 +450,6 @@ Compared by eye with photographs of the 2016 Cup car, not with drawings or measu
 
 ### KL-092 Trackside models (ADR-078): OPEN
 All shapes and sizes are made up to look right. Nobody moves: the crowd, the flags on poles and the wind turbine stand still. A model changes to its plain version in whole 50 m squares, which can be seen if you look for it. Frame rate not measured on a real graphics card.
+
+### KL-096 Road MX-5: outside size taken from the Cup car (ADR-081): OPEN
+`nd2_road_club_6mt.json` has no length or width, so contact uses the Cup car's 3.915 x 1.735 m. ASSUMED. The road car's own figures need a source.

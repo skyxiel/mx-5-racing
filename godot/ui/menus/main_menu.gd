@@ -27,6 +27,7 @@ func build() -> void:
 	Ui.menu_button(col, "Records", func() -> void: Game.push_screen(ResultsScreen.new()))
 	Ui.menu_button(col, "Settings", func() -> void: Game.push_screen(SettingsScreen.new()))
 	Ui.menu_button(col, "Credits", func() -> void: Game.push_screen(CreditsScreen.new()))
+	DebugMenu.add_button(col)
 	Ui.spring(col)
 	Ui.menu_button(col, "Quit", Game.quit_game)
 	Ui.gap(col, Ui.SPACE_S)
