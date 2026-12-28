@@ -28,14 +28,29 @@ public partial class LapFinder : RefCounted
     /// <summary>The same for one run from rest: a sprint. Metres along the circuit's own lap.</summary>
     public void BeginRun(SimVehicleAdapter sim, string csv, double startM, double lengthM, double backM) => Begin(sim, csv, new FastLap.Run(startM, lengthM, backM));
 
-    private void Begin(SimVehicleAdapter sim, string csv, FastLap.Run? run)
+    /// <summary>The fastest run over a stage from A to B, from rest (ADR-094). The road is narrow, so it takes more tries than a circuit.</summary>
+    /// <param name="roadCsv">The stage's own road: its first sample lies before the start line, at s below 0.</param>
+    public void BeginStage(SimVehicleAdapter sim, string roadCsv, double finishM, double backM, double rescueS, int tries)
+    {
+        var (line, firstS) = RaceGrid.StageLine(roadCsv);
+        Begin(sim, line, new FastLap.Run(-firstS, finishM, backM, StageWideM, rescueS), tries);
+    }
+
+    private void Begin(SimVehicleAdapter sim, string csv, FastLap.Run? run) => Begin(sim, RaceGrid.LineFor(csv), run, Laps);
+
+    private void Begin(SimVehicleAdapter sim, RaceLine line, FastLap.Run? run, int laps)
     {
         _car = sim.Vehicle;
         _car.AutoClutch = true;
-        var line = RaceGrid.LineFor(csv);
         var car = _car;
-        _task = Task.Run(() => FastLap.Find(car, line, Laps, (n, _) => _done = n, _stop.Token, run));
+        _task = Task.Run(() => FastLap.Find(car, line, laps, (n, _) => _done = n, _stop.Token, run));
     }
+
+    /// <summary>[m] past the edge on a stage: hairpins there are tighter than the car can turn on the road alone. ASSUMED.</summary>
+    private const double StageWideM = 2.5;
+
+    /// <summary>Times the car was put back on the stage in the best run; -1 before the end.</summary>
+    public int Rescues => _task is { IsCompletedSuccessfully: true } ? _task.Result.Rescues : -1;
 
     /// <summary>Ends the search and waits for it, a few thousandths of a second.</summary>
     public void Stop()

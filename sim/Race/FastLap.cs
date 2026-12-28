@@ -23,7 +23,12 @@ public sealed class FastLap
     private const double PieceM = 60;
 
     /// <summary>Instead of a flying lap: from rest at a point of the circuit, for a distance (may be more than a lap). A sprint run (ADR-090).</summary>
-    public sealed record Run(double StartM, double LengthM, double BackM);
+    /// <param name="WideM">The car's middle may be this far past the edge of the road.</param>
+    /// <param name="RescueS">Above 0, for a rally stage: a car that left the road is put back on it, standing still, for this many seconds, as the player is.</param>
+    public sealed record Run(double StartM, double LengthM, double BackM, double WideM = 1.5, double RescueS = 0);
+
+    /// <summary>Times the car was put back on the road in the best run.</summary>
+    public int Rescues { get; private set; }
 
     /// <param name="car">A fresh car on its road, at most half the player's inner steps; it is driven here and thrown away.</param>
     /// <param name="progress">After every lap: laps done, best time so far.</param>
@@ -39,6 +44,7 @@ public sealed class FastLap
         var step = new double[pieces];
         Array.Fill(gain, 1); Array.Fill(step, 0.03);
         var keep = (double[])gain.Clone();
+        double floor = run is { RescueS: > 0 } ? 0.3 : 0.6;      // loose, narrow roads need more care than any circuit
         int Piece(int i) => Math.Min(line.Mod(i) * pieces / line.Count, pieces - 1);
         for (int lap = 0; lap < laps && !stop.IsCancellationRequested; lap++)
         {
@@ -51,7 +57,8 @@ public sealed class FastLap
             var points = new List<Point>();
             var self = new Rival[1];
             double t = 0, started = -1, gone = -back * line.StepM; int was = driver.Index, tick = 0;
-            bool over = false; int offAt = -1;
+            bool over = false; var offAt = new List<int>();
+            double wide = run?.WideM ?? 1.5, rescue = run?.RescueS ?? 0;
             while (t < 60 + 3 * goalM / 25 && !stop.IsCancellationRequested)
             {
                 self[0] = driver.Seen(2, 0.87, dt);
@@ -65,7 +72,15 @@ public sealed class FastLap
                 int k = driver.Index;
                 double edge = Math.Max(driver.Off - line.HalfL[k], -driver.Off - line.HalfR[k]), miss = Math.Abs(driver.Off - line.Offset[k] - driver.Lane);
                 if (edge > -0.55 || miss > 1.6) bad[Piece(k)] = true;
-                if (edge > 1.5) { over = true; offAt = Piece(k); break; }        // the car's middle off the road: no lap
+                if (edge > wide)                                                // the car's middle off the road: no lap, or put back a little further on
+                {
+                    offAt.Add(Piece(k));
+                    if (rescue <= 0) { over = true; break; }
+                    int to = line.Mod(k + (int)Math.Ceiling(8 / line.StepM));
+                    Place(car, line, to, 0);
+                    driver.Placed();
+                    t += rescue; gone += line.Mod(to - k) * line.StepM; was = driver.Index;
+                }
                 if (started < 0 && gone >= 0) started = t;
                 if (started >= 0 && tick++ % 4 == 0)
                 {
@@ -79,17 +94,12 @@ public sealed class FastLap
             found.Laps.Add(clean ? time : double.PositiveInfinity);
             if (clean && time < found.LapS)
             {
-                found.LapS = time; found.Points = points; keep = (double[])gain.Clone();
+                found.LapS = time; found.Rescues = offAt.Count; found.Points = points; keep = (double[])gain.Clone();
             }
             progress?.Invoke(lap + 1, found.LapS);
             if (over)
             {
-                for (int b = 0; b < 4; b++)                      // it began before the car left the road
-                {
-                    int q = (offAt - b + pieces) % pieces;
-                    gain[q] = Math.Max(Math.Min(gain[q], keep[q]) - (b == 3 ? 0.03 : 0.06), 0.6);
-                    keep[q] = Math.Min(keep[q], gain[q] + 0.02); step[q] = 0.01;
-                }
+                Slower(offAt[0]);
                 continue;
             }
             // A mistake shows where the car leaves the line; its cause is the speed into that piece and the one before.
@@ -97,9 +107,21 @@ public sealed class FastLap
             {
                 if (bad[q] || bad[(q + 1) % pieces]) { step[q] *= 0.5; gain[q] = Math.Min(gain[q], keep[q]) - step[q]; }
                 else gain[q] += step[q];
-                gain[q] = Math.Clamp(gain[q], 0.6, 1.2);
+                gain[q] = Math.Clamp(gain[q], floor, 1.2);
+            }
+            foreach (int q in offAt.Distinct()) Slower(q);
+        }
+
+        void Slower(int at)
+        {
+            for (int b = 0; b < 4; b++)                          // it began before the car left the road
+            {
+                int q = (at - b + pieces) % pieces;
+                gain[q] = Math.Max(Math.Min(gain[q], keep[q]) - (b == 3 ? 0.03 : 0.06), floor);
+                keep[q] = Math.Min(keep[q], gain[q] + 0.02); step[q] = 0.01;
             }
         }
+
         return found;
     }
 

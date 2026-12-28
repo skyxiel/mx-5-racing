@@ -1088,6 +1088,15 @@ Owner's order: "improve all the other models in the game", in the look of Art of
 4. **Two levels of detail**, switched per 50 m square: the detailed model near (70 to 130 m from the square's middle), a plain one beyond it without a shadow.
 5. **Also new:** aeroplanes, airliner, wind turbine, sheep, bales, pit wall stands with timing screens, tyres on rims, tool chests, fuel drum, marshal posts and marshals, and Vale's containers, skips, drums and bins. The solid shapes the car hits are unchanged. Buildings, barriers and the Caterham were looked at and left as they are.
 
+## ADR-094 Rally seasons (2026-12-28)
+The rally column of the career: Club (clubman car, Vale's stages), National (rally car, forest gravel) and British (turbo on gravel, tarmac rally car on tarmac).
+1. **A round is a rally** of three or four stages. The lowest total wins; 10 s for each time the car is put back. Times count to a tenth. A cut run does not count and is driven again. The first finished run of a stage stands, and a rally can be left and gone on with later.
+2. **Points:** 25, 18, 15, 12, 10, 8, 6, 4, 2, 1, as the 2026 British Rally Championship (Wikipedia; a RESEARCH_REGISTER entry is proposed)..
+3. **Rivals are times, not cars.** `config/race/rally_times.json` holds what the computer needs for each stage in each car on a dry, damp and wet road; `rally` in `series.json` turns that into times per rival (level, spread, luck, all ASSUMED). Changing weather takes the middle of dry and wet.
+4. **How the computer drives from A to B:** `OpenRoad` closes the road with an imaginary way back, so `RaceLine`, `RaceDriver` and `FastLap` work as they are. New in `FastLap.Run`: how far past the edge the car may go (2.5 m on a stage), and being put back for 10 s, so that one mistake does not end a try. Laps and sprints are unchanged.
+5. **Run `godot/scripts/dev/make_rally_times.gd` again** when the driving, a rally car or a stage changes.
+6. **Class:** a car fits a round when its base and engine are those of the round's car. Tyres, suspension and settings are free.
+
 ## ADR-092 The Art of Rally look (2026-12-28)
 Owner: "if we could go for an Art of Rally type look, that would be good", with cars more realistic than in that game and no full black windows. The rules are in `docs/STYLE_GUIDE.md`. This replaces "something like base game Assetto Corsa, but low poly" as the target look.
 1. **Light:** a warmer sun at 33 degrees instead of 45, cool blue shade, haze in the colour of the horizon, a teal sky with a few flat clouds.

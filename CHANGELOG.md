@@ -2,7 +2,7 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
-## Next version (not published yet): new menus and driving displays
+## 0.2.2-alpha (not published yet): new menus, rally seasons and cleaner racing
 
 ### New
 - **New main menu:** a side menu that stays on every page, and one button that starts what you drove last
@@ -10,8 +10,11 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Setup page:** tyres, chassis, dampers and fuel in tabs. Change a value with left and right, see at once what you changed, and read in plain words what each setting does. Also in the pause and pit menus
 - **Pedals on screen:** throttle and brake as lines over the last five seconds, with a bar for each pedal
 - **Round dial** with gear, speed, revs and a marker for the steering
+- **Rally seasons** in the career: Club on Vale's stages in the clubman car, National on real forest roads in the rally car, and British with the turbo car on gravel and the tarmac car on closed roads. A rally is three or four stages, the lowest total time wins, and you can stop between stages and go on later
 
 ### Improved
+- **Race starts:** the computer drivers go straight ahead off the grid and take up the racing line at the first corner. Each reacts to the lights in its own time
+- **Racing in a pack:** they leave room side by side, brake in time behind each other and run off the road far less
 - The race order marks your own line, and the time difference to your best lap has a bar
 - Timing takes less room, and the tyres moved to the bottom corner
 - "Mods" is now "Parts and paint"; "Race series" is under "Career"
@@ -30,8 +33,6 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Frame-rate counter:** a small counter in the corner, off by default. F11 switches it on, then to details (slowest frames, frame time, graphics memory), then off
 
 ### Improved
-- **Race starts:** the computer drivers go straight ahead off the grid and take up the racing line at the first corner. Each reacts to the lights in its own time
-- **Racing in a pack:** they leave room side by side, brake in time behind each other and run off the road far less
 - **A new look:** warm low sun, cool shade, soft haze, a teal sky with a few flat clouds, fresher greens and some gold and copper trees
 - **Road surface:** older and newer tarmac, repairs, sealed cracks, dusty edges and stones that catch the light; slabs on concrete
 - **New models beside the track:** parked cars, vans, lorries and campers with see-through windows and seats, spectators who no longer look like boxes, marshals, tents, sheep, bales, aeroplanes, pit equipment, and the containers, skips and bins in Vale

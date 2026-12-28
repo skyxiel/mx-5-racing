@@ -483,3 +483,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 ### KL-103 Computer drivers seldom pass each other on a clear lap (ADR-086): OPEN
 - Two Cup cars, the faster one behind, 200 s, six circuits: with 0.18 more pace it got past on 3 of 6 (1 of 6 before ADR-086); with 0.10 more on none (1 of 6 before). It closes up in the corners and then follows, as both have the same engine. Places change mostly in the first corners.
 - They do not defend a place, do not make mistakes on purpose, and do not know blue flags.
+
+### KL-104 Rally seasons (ADR-094)
+- The rivals are times only; nobody is seen on the stage, and no rival ever retires or crashes.
+- The computer is careful on gravel: 54 to 75 km/h on average on the forest stages. How far a person beats that is not known, so the season levels may need changing once someone has driven them.
+- Times are for the round's own car. Better tyres or suspension from the garage are an advantage the rivals do not answer.
+- Changing weather gives the rivals the middle of a dry and a wet time, whatever the road was like for the player.
+- A stage can be started again until its first valid finish.

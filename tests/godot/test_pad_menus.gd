@@ -116,6 +116,13 @@ func _reach_all() -> void:
 		debug._show(t[0])
 		await _check_screen("debug: " + t[1], debug)
 	game.clear_screens()
+	var stage := {"series": "rally_club", "round": 0, "stage": 0, "last": false}
+	stage["rows"] = [{"name": "You", "player": true, "time": 80.0}, {"name": "A", "player": false, "time": 81.0}]
+	stage["stage_rows"] = stage.rows
+	var rally := _new("rally_results", [stage])
+	game.push_screen(rally)
+	await _check_screen("rally_results", rally)
+	game.clear_screens()
 	for list: String in ["vale", "rally", "hill"]:   # Vale's stages, the British ones and the hill climbs
 		var maps := _new("place_picker", ["rally"])
 		maps._tab = list

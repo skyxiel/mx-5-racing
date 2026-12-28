@@ -4,6 +4,11 @@
     "table": [25, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2], "others": 1, "fastest_lap": 1,
     "status": "PUBLISHED", "ref": "RR-262"
   },
+  "rally": {
+    "_note": "Rally seasons (ADR-094). 'levels': time of the quickest rival as a multiple of the computer's own time over the stage in the same car; 'spread': how far the slowest is behind the quickest; 'luck': how much one stage varies (shares of the time). ASSUMED. 'table': points of the 2026 British Rally Championship, first to tenth, as listed on its Wikipedia page.",
+    "levels": { "easy": 1.14, "medium": 1.08, "hard": 1.04 }, "spread": 0.12, "luck": 0.012,
+    "points": { "table": [25, 18, 15, 12, 10, 8, 6, 4, 2, 1], "others": 0, "fastest_lap": 0, "status": "PUBLISHED" }
+  },
   "series": [
     { "id": "mx5_cup", "title": "MX-5 Cup of Britain", "car": "cup", "cars": "cup", "preset": "cup_spec", "level": "medium", "rivals": 13, "laps": 5,
       "desc": "Identical MX-5 race cars.", "venues": "The seven venues of the 2026 BRSCC MX-5 SuperCup, in order (from its draft rules). The real series uses the third-generation car.", "ref": "RR-263",
@@ -16,6 +21,33 @@
       "rounds": ["uk_croft", "uk_donington", "uk_oulton", "uk_knockhill", "uk_snetterton", "uk_brands_hatch"] },
     { "id": "road_club", "title": "Club road car trophy", "car": "road", "cars": "road", "preset": "road_fast", "level": "easy", "rivals": 9, "laps": 4,
       "desc": "Road MX-5s, standard and modified, on the older and smaller circuits.", "venues": "Made up. No real series is copied.", "ref": "",
-      "rounds": ["uk_castle_combe", "uk_goodwood", "uk_thruxton", "uk_cadwell", "uk_anglesey", "uk_dunsfold"] }
+      "rounds": ["uk_castle_combe", "uk_goodwood", "uk_thruxton", "uk_cadwell", "uk_anglesey", "uk_dunsfold"] },
+    { "id": "rally_club", "type": "rally", "title": "Clubman rally championship", "car": "road", "preset": "rally_road", "level": "easy", "rivals": 9,
+      "desc": "Road MX-5s made ready for gravel, on short stages.", "venues": "Vale's own trails and Beacon Hill. Made up.", "ref": "",
+      "rounds": [
+        { "title": "Woodland Rally", "stages": ["vale_rally_sprint_v1", "vale_rally_v1", "vale_rally_sprint_v1"] },
+        { "title": "Beacon Rally", "stages": ["vale_rally_hill_v1", "vale_rally_back_v1", "vale_rally_hill_v1"] },
+        { "title": "Vale Trails Rally", "stages": ["vale_rally_v1", "vale_rally_sprint_v1", "vale_rally_back_v1"] },
+        { "title": "Vale Forest Finale", "stages": ["vale_rally_back_v1", "vale_rally_hill_v1", "vale_rally_sprint_v1", "vale_rally_v1"] }
+      ] },
+    { "id": "rally_national", "type": "rally", "title": "National forest championship", "car": "cup", "preset": "rally_car", "level": "medium", "rivals": 11,
+      "desc": "The rally car on long gravel stages.", "venues": "Real forest roads in Wales, the Lake District and Kielder. The rallies are made up.", "ref": "",
+      "rounds": [
+        { "title": "Mid Wales Rally", "stages": ["uks_sweet_lamb", "uks_myherin", "uks_sweet_lamb"] },
+        { "title": "Grizedale Rally", "stages": ["uks_grizedale", "uks_grizedale", "uks_grizedale"] },
+        { "title": "Kielder Rally", "stages": ["uks_kielder", "uks_kielder", "uks_kielder"] },
+        { "title": "Cambrian Rally", "stages": ["uks_myherin", "uks_sweet_lamb", "uks_myherin"] },
+        { "title": "Border Forests Rally", "stages": ["uks_grizedale", "uks_kielder", "uks_grizedale", "uks_kielder"] }
+      ] },
+    { "id": "rally_british", "type": "rally", "title": "British rally season", "car": "cup", "preset": "rally_car_turbo", "level": "hard", "rivals": 13,
+      "desc": "The turbo rally car on gravel, and the tarmac rally car on closed roads.", "venues": "Real roads in Wales, England and Scotland. The rallies are made up.", "ref": "",
+      "rounds": [
+        { "title": "Great Orme Rally", "preset": "rally_tarmac", "stages": ["uks_great_orme", "uks_great_orme", "uks_great_orme"] },
+        { "title": "Northern Forests Rally", "stages": ["uks_kielder", "uks_grizedale", "uks_kielder"] },
+        { "title": "Welsh Forests Rally", "stages": ["uks_myherin", "uks_sweet_lamb", "uks_myherin"] },
+        { "title": "Isle of Mull Rally", "preset": "rally_tarmac", "stages": ["uks_mull", "uks_mull", "uks_mull"] },
+        { "title": "Lakes Rally", "stages": ["uks_grizedale", "uks_grizedale", "uks_grizedale", "uks_grizedale"] },
+        { "title": "Finale in the Welsh hills", "stages": ["uks_sweet_lamb", "uks_myherin", "uks_sweet_lamb", "uks_myherin"] }
+      ] }
   ]
 }
