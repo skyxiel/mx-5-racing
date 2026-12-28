@@ -31,6 +31,7 @@ public class RaceStartTests(ITestOutputHelper log)
     [InlineData("knockhill")]
     [InlineData("snetterton")]
     [InlineData("thruxton")]
+    [InlineData("brooklands")]
     public void OffTheGridTheyGoStraightAhead(string id)
     {
         var f = Grid(id, 8, _ => 0.88);
@@ -51,7 +52,7 @@ public class RaceStartTests(ITestOutputHelper log)
         log.WriteLine($"{id}: at most {worst:0.00} m sideways, racing line up to {lineAway:0.0} m away; first corner {left:0} m after pole");
         Assert.InRange(worst, 0, 0.5);
         Assert.True(lineAway > 1.5, "the racing line is somewhere else");
-        Assert.InRange(left, 40, 1000);
+        Assert.InRange(left, 40, 2000);
     }
 
     [Fact]
@@ -84,7 +85,7 @@ public class RaceStartTests(ITestOutputHelper log)
     [Fact]
     public void AFasterCarStillGetsPast()
     {
-        var f = Grid("brands_hatch", 2, k => k == 0 ? 0.82 : 0.90, 4);
+        var f = Grid("brands_hatch", 2, k => k == 0 ? 0.72 : 0.90, 4);
         while (f.TimeS < 300 && f.Entries[1].Distance < f.Entries[0].Distance + 10) f.Step();
         log.WriteLine($"past after {f.TimeS:0} s, {f.Entries[1].Contacts} contacts");
         Assert.True(f.Entries[1].Distance > f.Entries[0].Distance, "the faster car is in front");

@@ -119,7 +119,7 @@ public sealed class RaceDriver
     private int FirstCorner()
     {
         double v2 = 0;
-        for (int d = 1; d < Line.Count; d++)
+        for (int d = 1; d < Line.Count / 2; d++)
         {
             int i = Line.Mod(Index + d);
             double v = Math.Sqrt(v2), a = Math.Min(0.5 * _limits.MuLong * 9.81, _limits.PowerPerKg / Math.Max(v, 5)) - _limits.DragPerKg * v2;
@@ -440,7 +440,7 @@ public sealed class RaceDriver
             double faster = PlannedSpeed(r.Index) - r.Speed;
             // Off the grid everybody is slower than the plan of a flying lap: only a car that is really being caught is passed.
             if (_start ? closing > 2.5 && frontGap < near + 2.2 * closing
-                : frontGap < near + 2.2 * Math.Max(Math.Min(faster, closing), 0) && (faster > 0.8 || r.Speed < 8))
+                : frontGap < near + 2.2 * Math.Max(Math.Min(faster, closing), 0) && (faster > 0.8 && (_side != 0 || Straight()) || r.Speed < 8))
             {
                 int j = r.Index;
                 double side = r.HalfWid + wide + 0.85;
@@ -474,6 +474,14 @@ public sealed class RaceDriver
         _lo = lo; _hi = hi;
         _want = Math.Clamp(aim, lo, hi) - line;
         return cap;
+    }
+
+    /// <summary>In a bend a car that leaves the racing line only loses time: a pass begins on a straight or under braking.</summary>
+    private bool Straight()
+    {
+        for (int d = 0; d < 20; d += 5)
+            if (Math.Abs(Line.Curvature[Line.Mod(Index + (int)(d / Line.StepM))]) > 0.006) return false;
+        return true;
     }
 
     /// <summary>Seconds until this car, on the way it is taking, runs into the back of r; MaxValue = it goes past beside it.</summary>

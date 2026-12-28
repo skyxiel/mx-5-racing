@@ -1181,5 +1181,5 @@ Owner: "they always take the driving line [at the start] as that's incorrect, as
 4. **Moving across the road** starts and ends gently (5 m/s2), and more slowly while the racing line crosses the road the same way. A driver carried more than 2 m off its way goes on from there instead of cutting back.
 5. **Moving in behind another car:** it brakes when its path will meet the car, not when the two already overlap. It pulls out to pass only when it is close and faster at the place where the other car is, not because everybody bunches up under braking.
 6. **Tow:** in another car's tow a driver may go faster on a straight than its own plan, as far as the brakes allow.
-7. **Measured** (Cup cars, pace 0.88, 12 cars, 8 circuits, 3 seeds, first 60 s): contacts 117 before, 27 after; harder than 2.5 m/s 74 and 11; time off the road 23 s and 0.5 s. No extra grip or power for anybody. The numbers in the code are ASSUMED, chosen with these races.
-8. **Still weak:** a driver of one level seldom passes a slightly slower one on a clear lap: 1 pass in 8 trials of 150 s with 7 % more pace (0 before).
+7. **Measured** (Cup cars, pace 0.88, 12 cars, 8 circuits, 3 seeds, first 60 s): contacts 117 before, 34 after; harder than 2.5 m/s 74 and 16; time off the road 23 s and 4.5 s. No extra grip or power for anybody. The numbers in the code are ASSUMED, chosen with these races.
+8. **A pass begins** on a straight or under braking, not in a bend, where leaving the line only loses time. Passing on a clear lap is still weak: KL-103.

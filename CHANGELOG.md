@@ -17,7 +17,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 
 ### Improved
 - **Race starts:** the computer drivers go straight ahead off the grid and take up the racing line at the first corner. Each reacts to the lights in its own time
-- **Racing in a pack:** they leave room side by side, brake in time behind each other, run off the road far less and use the slipstream to pass
+- **Racing in a pack:** they leave room side by side, brake in time behind each other and run off the road far less
 - **A new look:** warm low sun, cool shade, soft haze, a teal sky with a few flat clouds, fresher greens and some gold and copper trees
 - **Road surface:** older and newer tarmac, repairs, sealed cracks, dusty edges and stones that catch the light; slabs on concrete
 - **New models beside the track:** parked cars, vans, lorries and campers with see-through windows and seats, spectators who no longer look like boxes, marshals, tents, sheep, bales, aeroplanes, pit equipment, and the containers, skips and bins in Vale
