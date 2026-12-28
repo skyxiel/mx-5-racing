@@ -51,6 +51,10 @@ public sealed class Vehicle
     public Surface.SurfaceLayer? Surfaces { get; set; }
     /// <summary>Tyre temperature, pressure and wet road (PHYSICS_MODEL §7.17). Null: none of it, bit-identical to before.</summary>
     public TyreConditions? Conditions { get; set; }
+    /// <summary>Fuel on board (PHYSICS_MODEL §7.18). Null: none of it, bit-identical to before.</summary>
+    public FuelTank? Fuel { get; set; }
+    /// <summary>The car with the fuel now on board. [kg]</summary>
+    public double MassKg => Fuel is null ? Spec.MassKg : Spec.MassKg + Fuel.ExtraMassKg;
     /// <summary>Speed of each contact point along and across its wheel, last substep. [m/s]</summary>
     public double[] ContactVx { get; } = new double[4];
     public double[] ContactVy { get; } = new double[4];
@@ -98,9 +102,9 @@ public sealed class Vehicle
     {
         var s = State;
         var sp = Spec;
-        double e = 0.5 * sp.MassKg * s.VelocityE.Dot(s.VelocityE)
+        double e = 0.5 * MassKg * s.VelocityE.Dot(s.VelocityE)
                    + 0.5 * s.AngularVelocityB.Dot(sp.InertiaB * s.AngularVelocityB)
-                   + sp.MassKg * Units.StandardGravity * s.PositionE.Z;
+                   + MassKg * Units.StandardGravity * s.PositionE.Z;
         var R = s.OrientationEB.ToMatrix();
         var delta = new double[4];
         for (int i = 0; i < 4; i++)
@@ -185,6 +189,7 @@ public sealed class Vehicle
         // Force feedback reads one value per tick: the substep mean, not the last substep (steering.md §4.3, anti-alias).
         SteeringWheelTorqueTickMeanNm = sum / SubstepsPerTick;
         Conditions?.Step(this, TickDtS);
+        Fuel?.Step(this, TickDtS);
     }
 
     /// <summary>Mean over the last tick's substeps of <see cref="StepDiagnostics.SteeringWheelTorqueNm"/> (ISO, + = CCW). [N m]</summary>
@@ -218,7 +223,7 @@ public sealed class Vehicle
         var s = State;
         var sp = Spec;
         var dts = sp.Drivetrain;
-        double dt = Dt, g = Units.StandardGravity, ie = sp.Engine.InertiaKgM2;
+        double dt = Dt, g = Units.StandardGravity, mass = MassKg, ie = sp.Engine.InertiaKgM2;
         // Per-axle tyres (§7.2): radius, spin inertia and relaxation lengths per wheel.
         var reW = new double[4];
         var iwW = new double[4];
@@ -345,7 +350,7 @@ public sealed class Vehicle
             uCmd = Math.Max(blip, Engine.IdleThrottle(omegaE));
         }
         // No auto-blip into reverse (selected at a standstill): ignition cut while it engages, as for N -> 1.
-        bool cut = s.LimiterCut || (shifting && (s.ShiftDirection > 0 || s.Gear < 0));
+        bool cut = s.LimiterCut || (shifting && (s.ShiftDirection > 0 || s.Gear < 0)) || Fuel is { Empty: true };
         var (te, dTe) = s.Stalled ? (0.0, 0.0) : Engine.Torque(omegaE, s.ThrottleEff, cut);
         d.EngineTorque = te;
 
@@ -485,7 +490,7 @@ public sealed class Vehicle
         }
 
         // 6. Assemble body forces and moments (step k).
-        var fE = new Vec3(0, 0, -sp.MassKg * g) + tl.ForceE;
+        var fE = new Vec3(0, 0, -mass * g) + tl.ForceE;
         var mB = tl.MomentB;
         bool anchor = tl.AnchorEnabled;
         if (anchor && !s.AnchorSet)
@@ -524,7 +529,7 @@ public sealed class Vehicle
             pNc += fD.Dot(vB + wB.Cross(rD));
             d.AeroDragN = fD.X;
         }
-        d.AccelerationE = fE / sp.MassKg;
+        d.AccelerationE = fE / mass;
         d.MomentB = mB;
         d.TestLoadsActive = tl.Active;
         d.TestAnchorActive = anchor;
@@ -534,7 +539,7 @@ public sealed class Vehicle
         pNc += WorkOfPairs(brakes, lsd, clutch, s, pathOpen, te, etaS, ratio, tCl, omegaE, omegaM, eta);
 
         // 7a. Semi-implicit Euler for the body.
-        var vNew = s.VelocityE + dt * fE / sp.MassKg;
+        var vNew = s.VelocityE + dt * fE / mass;
         var iB = sp.InertiaB;
         var wNew = wB + dt * (iB.Inverse() * (mB - wB.Cross(iB * wB)));
         s.VelocityE = vNew;

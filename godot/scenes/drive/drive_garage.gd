@@ -14,8 +14,10 @@ func _init(scene: DriveScene) -> void:
 
 # -------------------------------------------------------------------- garage --
 
-## In-game garage changes only when the car is stopped in the Vale garage bay.
+## In-game garage changes only when the car is stopped in the Vale garage bay or in a pit box.
 func can_apply_garage() -> bool:
+	if drive.pit.in_box():
+		return true
 	return drive.vale != null and drive.vale.InGarageBay and drive.current != null and drive.current.speed < 0.5
 
 
@@ -35,8 +37,11 @@ func apply_garage() -> String:
 	drive.hud.set_rev_limit(drive.sim.RevLimitRpm)
 	_update_tt_setup()
 	_update_setup_badge()
+	drive.pit.fit_tank()
 	if here:
 		drive.spawner._place_yaw(drive.current.position, Basis(drive.current.orientation).get_euler().y)
+	elif drive.pit.lane != null:
+		drive.spawner.to_pit_box()
 	else:
 		drive.spawner.reset_to_grid()
 	return ""
@@ -44,6 +49,7 @@ func apply_garage() -> String:
 
 func _apply_garage_at_load() -> void:
 	if not Game.garage_ok:
+		drive.pit.fit_tank()
 		return
 	var sel := Game.garage_selection
 	if bool(Game.garage_info.get("modified", false)) or String(sel.get("base", "cup_2026")) != "cup_2026":
@@ -53,6 +59,7 @@ func _apply_garage_at_load() -> void:
 			Game.toast("Garage setup not applied: " + err, 5.0, Ui.BAD)
 	if drive.weather != null:
 		drive.weather_tyres()
+	drive.pit.fit_tank()
 
 
 func _update_tt_setup() -> void:
@@ -84,4 +91,5 @@ func _garage_stop_check(delta: float) -> void:
 	_in_bay_still = _in_bay_still + delta if drive.current.speed < 0.3 else 0.0
 	if _in_bay_still >= drive.GARAGE_STOP_S:
 		_garage_shown = true
+		drive.pit.placed(true)               # the workshop fills the tank as well
 		Game.open_garage.call_deferred("drive")

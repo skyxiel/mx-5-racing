@@ -30,6 +30,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter1d, map_coordinates
 from scipy.spatial import cKDTree
 
+from uk_pits import PITS, lay_out
 from uk_scenery import Scenery, extract_site
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -177,6 +178,11 @@ def extract(folder):
         out["circuits"][name] = {"way_ids": [int(p[2]) for p in lap], "start_index": start, "start_basis": how, "corners": corners,
                                  "lon_lat": [[round(a, 7), round(b, 7)] for a, b in pts]}
         print(f"{name}: {len(pts)} points, start: {how}")
+        way = str(PITS[name][0])
+        root = ET.parse(Path(folder) / f"{name}.osm").getroot()
+        refs = [x.get("ref") for w in root.iter("way") if w.get("id") == way for x in w.iter("nd")]
+        if refs:
+            out["circuits"][name]["pit_lon_lat"] = [[round(c, 7) for c in nodes[r]] for r in refs]
     sites = {"attribution": OSM_BY, "licence": out["licence"], "circuits": {n: extract_site(Path(folder) / f"{n}.osm") for n in SITES}}
     SCENE_JSON.write_bytes(gzip.compress(json.dumps(sites, ensure_ascii=False, separators=(",", ":")).encode(), 9, mtime=0))
     OSM_JSON.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -291,6 +297,9 @@ def build(name, src, heights, far_heights, sites):
     to_xy = lambda q: (np.array(q) - [lon0, lat0]) * [mx, my]
     scene = Scenery(sites["circuits"][name], to_xy, rect, p, width / 2, left, ds, name == "dunsfold")
     verge = {"left": scene.reach(1, BARRIER), "right": scene.reach(-1, BARRIER)}
+    side = "left" if PITS[name][1] > 0 else "right"
+    pit, verge[side], lane = lay_out(name, to_xy(c["pit_lon_lat"]) if "pit_lon_lat" in c else None, p, left, ds, width / 2, scene, verge[side])
+    scene.add_pit(lane)
     fence = verge if name != "dunsfold" else {k: [0.0] * len(v) for k, v in verge.items()}      # an airfield has none
     corners = []
     for q in c["corners"]:
@@ -312,7 +321,7 @@ def build(name, src, heights, far_heights, sites):
             "sample_spacing_m": round(ds, 6), "sector_start_s_m": [0.0, round(L / 3, 3), round(2 * L / 3, 3)], "start_basis": c["start_basis"],
             "min_radius_m": round(rmin, 2), "width_m": width, "width_status": "ASSUMED", "bank_status": "ASSUMED (flat, 0 rad)",
             "height_range_m": round(float(np.ptp(z)), 1), "max_grade_pct": round(float(grade), 1), "corners": list(seen.values()), "barrier_every": 2, "barrier_left_m": fence["left"], "barrier_right_m": fence["right"],
-            "verge_left_m": verge["left"], "verge_right_m": verge["right"]}
+            "verge_left_m": verge["left"], "verge_right_m": verge["right"], "pit": pit}
     (geo / f"uk_{name}.json").write_text(json.dumps(meta, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
     # Ground: the land, brought to under the road and its grass verge (CircuitDressing draws the verge itself). Between two stretches the nearer one wins.

@@ -163,7 +163,7 @@ class Scenery:
         near = self._from_road() < half
         self.gravel &= ~near
         roads = self._mask(lines=("road",), polys=("paved",))
-        built = self._mask(polys=("build",))
+        self.built = built = self._mask(polys=("build",))
         self.paved = (roads | self.wide) & ~self.gravel
         self.stop = (roads & ~self.wide & ~self.gravel) | built | self._mask(polys=("water",))
         self.wood = self._mask(polys=("wood", "scrub")) & ~self._mask(polys=("clearing",)) & ~self.paved & ~built & ~self.gravel
@@ -233,6 +233,15 @@ class Scenery:
         for k in range(1, min(span, len(o) // 2)):
             best = np.minimum(best, np.minimum(np.roll(ext, k), np.roll(ext, -k)) + k * step)
         return [round(float(b), 1) if a > 0 else 0.0 for a, b in zip(o, best)]
+
+    def add_pit(self, poly):
+        """The pit lane is tarmac, whatever the map has there."""
+        im = Image.new("1", self.size)
+        ImageDraw.Draw(im).polygon(self._pix(poly), fill=1)
+        lane = np.array(im, dtype=bool)
+        self.paved |= lane
+        self.gravel &= ~lane
+        self.wood &= ~lane
 
     def cover(self, reach_l, reach_r, every=2):
         """RGBA signed distances: tarmac, gravel, wood, and the mown strip between the barriers. 128 = the edge, 16 a metre."""

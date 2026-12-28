@@ -66,7 +66,7 @@ public partial class SimVehicleAdapter : Node
         try
         {
             var settings = _vehicle?.Settings ?? SimSettings.LoadDefault(DataPaths.Root);
-            _vehicle = new Vehicle(spec, settings);
+            _vehicle = new Vehicle(spec, settings) { Fuel = _tank };
             _vehicle.AutoClutch = AutoClutch;
             _table = null; // re-check the surface table against the new tyre
             MakeConditions();
@@ -548,7 +548,7 @@ public partial class SimVehicleAdapter : Node
         double cx = gx + off * hx, cy = gy + off * hy;
         Obstacles!.Query(cx, cy, _bodyHl + 25.0, _near);
         if (_near.Count == 0) return;
-        double m = sp.MassKg, izz = sp.InertiaB.M22;
+        double m = v.MassKg, izz = sp.InertiaB.M22;
         bool hit = false;
         foreach (int id in _near)
         {

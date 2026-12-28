@@ -341,6 +341,15 @@ func open_garage(context: String) -> void:
 	push_screen(ModsScreen.new(context))
 
 
+## The car stopped in a pit box.
+func open_pit() -> void:
+	if drive == null or loading != null or not _stack.is_empty():
+		return
+	paused = true
+	drive.set_paused(true)
+	push_screen(PitScreen.new())
+
+
 # ------------------------------------------------------------------- garage --
 
 func _load_garage_current() -> void:

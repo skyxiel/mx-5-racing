@@ -111,6 +111,7 @@ var display: DriveDisplay
 var dev: DriveDev
 var builder: DriveWorld
 var standin: DriveStandIn
+var pit: PitStop                      ## fuel and the pit lane
 var speed: SpeedTest = null           ## while a speed test runs or after it
 
 func _ready() -> void:
@@ -122,7 +123,8 @@ func _ready() -> void:
 	dev = DriveDev.new(self)
 	builder = DriveWorld.new(self)
 	standin = DriveStandIn.new(self)
-	for part: Node in [spawner, garage, laps, display, dev, builder, standin]:
+	pit = PitStop.new(self)
+	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit]:
 		add_child(part)
 	_setup()
 
@@ -159,6 +161,7 @@ func _setup() -> void:
 	if not track.is_valid():
 		push_error("Track failed to load: %s" % ", ".join(track.problems))
 		return
+	pit.lane = PitLane.of(track) if sketch else null
 	if not await builder.build_map():
 		return
 	_progress(0.7, "Car and physics")
@@ -189,6 +192,7 @@ func _setup() -> void:
 		sim.Ffb = ffb
 		garage._apply_garage_at_load()
 	timer = LapTimer.new(track) if track.closed else StageTimer.new(track)
+	timer.pit = pit.lane
 	if vale != null and _mode == "rally":
 		rally = RallySession.new(self)
 		add_child(rally)
@@ -262,6 +266,7 @@ func _physics_process(delta: float) -> void:
 		_controls.brake = 1.0
 	if rally != null:
 		rally.hold_car(_controls)
+	pit.hold(_controls)
 	var shift := 1 if _controls.gear_up else (-1 if _controls.gear_down else 0)
 	previous = current
 	car.on_grass = not _on_asphalt(current.position)   # shown on the HUD only: stage 1 has one grip level
@@ -275,6 +280,7 @@ func _physics_process(delta: float) -> void:
 		tt.observe(delta)
 		laps._record_trace()
 	timer.write_into(current)
+	pit.step(delta)
 	if vale != null:
 		vale.UpdateTriggers(current.position)
 		garage._garage_stop_check(delta)
@@ -351,6 +357,7 @@ func _process(delta: float) -> void:
 		hud.apply_state(display_state)
 		hud.apply_controls(_controls)
 		hud.apply_tyres(sim.TyreRows())
+		hud.set_fuel(pit.fuel_text())
 		if hud.debug_box.visible:
 			hud.set_status(display._status_text())
 		laps._update_timing_hud()
@@ -455,6 +462,8 @@ func reload_controls() -> void:
 func _on_settings_changed() -> void:
 	apply_sound()
 	hud.settings_changed()
+	if sim != null:
+		sim.SetFuelRate(PitStop.rate())
 	display._setup_minimap()
 	start_profile = String(Game.settings.get_value("controls", "profile"))
 	display._apply_profile()

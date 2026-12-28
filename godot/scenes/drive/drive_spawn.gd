@@ -24,15 +24,16 @@ func reset_to_grid() -> void:
 ## closest to the car's heading, one-way roads their own way; circuits: the race direction).
 func reset_to_road() -> void:
 	if drive.rally != null and drive.rally.recover():
+		drive.pit.placed(false)
 		return
 	var fwd := -Basis(drive.current.orientation).z
 	if drive.roads != null:
 		var r := drive.roads.nearest(drive.current.position, fwd, drive.sim)
 		if not r.is_empty():
-			_place(r.pos, r.forward)
+			_place(r.pos, r.forward, false)
 			return
 	var i := drive.track.nearest_index(drive.current.position)
-	_place(drive.track.points[i], drive.track.tangents[i])
+	_place(drive.track.points[i], drive.track.tangents[i], false)
 
 
 ## Restart: time trial -> the start box (re-arms); free drive -> the start (Vale car park / circuit grid).
@@ -48,8 +49,14 @@ func reset_to_pad() -> void:
 	_place(drive.pad.spawn_position, Vector3.FORWARD)
 
 
-func _place(at: Vector3, forward: Vector3) -> void:
-	_place_yaw(at, atan2(-forward.x, -forward.z))
+## Into the player's pit box, the middle one.
+func to_pit_box() -> void:
+	var at := drive.pit.lane.box_at(drive.pit.lane.boxes.size() / 2)
+	_place(at[0], at[1])
+
+
+func _place(at: Vector3, forward: Vector3, whole := true) -> void:
+	_place_yaw(at, atan2(-forward.x, -forward.z), whole)
 
 
 ## Vale spawn points: "carpark" (central car park, the start of a free drive), "garage" (apron), "tt" (time-trial start box), "bowl" (lane 3), "pad" (round pad).
@@ -62,7 +69,8 @@ func _spawn_vale(where: String) -> void:
 	_place_yaw(sp[0], sp[1])
 
 
-func _place_yaw(at: Vector3, yaw: float) -> void:
+## whole: a fresh start, with the tank filled as at the start.
+func _place_yaw(at: Vector3, yaw: float, whole := true) -> void:
 	if drive.tt != null:
 		drive.tt.on_reset()
 	if drive.rally != null:
@@ -70,6 +78,7 @@ func _place_yaw(at: Vector3, yaw: float) -> void:
 	drive.laps._rec_on = false
 	_move(at, yaw)
 	drive.timer.reset(drive.current.position)
+	drive.pit.placed(whole)
 	drive.timer.write_into(drive.current)
 
 
@@ -106,6 +115,8 @@ func teleport_targets() -> Array:
 			out.append({"id": "route:" + rid, "title": String(routes[rid].get("name", rid))})
 	else:
 		out.append({"id": "grid", "title": "Start line"})
+		if drive.pit.lane != null:
+			out.append({"id": "pit", "title": "Pit box"})
 		if drive._circuit.pad:
 			out.append({"id": "testpad", "title": "Test pad"})
 	return out
@@ -114,6 +125,8 @@ func teleport_targets() -> Array:
 func teleport(id: String) -> void:
 	if id == "grid":
 		reset_to_grid()
+	elif id == "pit":
+		to_pit_box()
 	elif id == "testpad":
 		reset_to_pad()
 	elif id.begins_with("route:") and drive.roads != null:

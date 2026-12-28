@@ -27,6 +27,7 @@ var speed_label: Label
 var gear_label: Label
 var rpm_bar: ProgressBar
 var rpm_label: Label
+var fuel_label: Label
 var lap_label: Label
 var sector_label: Label
 var last_lap_label: Label
@@ -111,6 +112,8 @@ func _ready() -> void:
 	rpm_label = _label(cv, 18)
 	rpm_label.add_theme_color_override("font_color", Ui.DIM)
 	rpm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fuel_label = _label(cv, 18)
+	fuel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cluster.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_cluster.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_cluster.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 18)
@@ -352,6 +355,12 @@ func apply_tyres(rows: Array) -> void:
 	tyre_panel.visible = _hud("tyres") and not rows.is_empty()
 	if tyre_panel.visible:
 		tyre_panel.show_tyres(rows)
+
+
+## Empty: nothing to show.
+func set_fuel(text: String) -> void:
+	fuel_label.visible = _hud("fuel") and text != ""
+	fuel_label.text = text
 
 
 func set_status(text: String) -> void:

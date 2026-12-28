@@ -13,4 +13,8 @@ func build() -> void:
 	Ui.check_row(body, "Ghost car of the best time-trial lap", bool(s.get_value("gameplay", "ghost")), func(on: bool) -> void:
 		s.set_value("gameplay", "ghost", on)
 		Game.settings_changed.emit())
+	Ui.option_row(body, "Fuel use", [[0.0, "Off"], [1.0, "Real"], [3.0, "3 times real"], [6.0, "6 times real"]], float(s.get_value("gameplay", "fuel_rate")), func(v: Variant) -> void:
+		s.set_value("gameplay", "fuel_rate", float(v))
+		Game.settings_changed.emit())
+	Ui.check_row(body, "Hold the pit lane speed limit for me", bool(s.get_value("gameplay", "pit_limiter")), func(on: bool) -> void: s.set_value("gameplay", "pit_limiter", on))
 	Ui.para(body, "Force feedback always fades out on pause, reset, menus and focus loss (safety rule).")

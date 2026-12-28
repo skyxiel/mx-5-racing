@@ -36,7 +36,7 @@ const KEY_TITLES := {
 
 const HUD_ITEMS := [
 	["speed", "Speed and gear"], ["rpm", "Rev bar and shift lights"], ["timing", "Lap timing"],
-	["tt", "Time-trial delta and sectors"], ["minimap", "Minimap"], ["inputs", "Input bars"], ["tyres", "Tyre temperatures and pressures"],
+	["tt", "Time-trial delta and sectors"], ["minimap", "Minimap"], ["inputs", "Input bars"], ["tyres", "Tyre temperatures and pressures"], ["fuel", "Fuel"],
 	["hint", "Controls hint"], ["setup", "Setup badge (MODIFIED / estimates)"], ["ffb_graph", "Force-feedback graph"],
 	["debug", "Debug overlay (F12)"],
 ]
@@ -44,14 +44,14 @@ const HUD_ITEMS := [
 const DEFAULTS := {
 	"version": VERSION,
 	"units": "kmh",
-	"hud": {"speed": true, "rpm": true, "timing": true, "tt": true, "minimap": true, "inputs": true, "tyres": true,
+	"hud": {"speed": true, "rpm": true, "timing": true, "tt": true, "minimap": true, "inputs": true, "tyres": true, "fuel": true,
 		"hint": true, "setup": true, "ffb_graph": false, "debug": false},
 	"minimap_rotate": true,
 	"graphics": {"window_mode": "windowed", "resolution": "1600x900", "vsync": "on", "aa": "fxaa",
 		"shadows": "medium", "render_scale": 1.0, "fps_cap": 0, "scenery": true, "foliage": "high"},
 	"conditions": {"weather": "dry", "tyre_temp": "warm", "time": "day", "time_pass": "off", "headlights": "auto"},
 	"sound": {"master": 0.8, "engine": 1.0, "tyres": 1.0, "wind": 1.0},
-	"gameplay": {"auto_pause": true, "ghost": true},
+	"gameplay": {"auto_pause": true, "ghost": true, "fuel_rate": 1.0, "pit_limiter": true},
 	"ui": {"reduce_motion": false},
 	"controls": {"profile": "auto"},
 	"keys": {},

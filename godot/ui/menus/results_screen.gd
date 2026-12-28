@@ -4,7 +4,7 @@ extends MenuScreen
 ## best lap, best sectors and theoretical best, and every lap with date, setup and
 ## valid/invalid reason. A lap can be deleted (asks twice).
 
-const REASONS := {"reset": "reset", "missed_sector": "missed sector", "off_track": "off track", "cut": "cut part of the stage"}
+const REASONS := {"reset": "reset", "missed_sector": "missed sector", "off_track": "off track", "cut": "cut part of the stage", "pits": "went through the pits"}
 
 const CARS := [["", "All cars"], ["cup", "Cup race car"], ["road", "Road car"], ["seven", "Caterham Seven"]]
 
