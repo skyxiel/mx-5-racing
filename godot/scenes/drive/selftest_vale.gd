@@ -69,6 +69,7 @@ func _selftest_vale(with_rally: bool) -> void:
 	_check(obs.Count > 1000, "Vale obstacles: garage, sheds, trunks and hedges in the contact field (%d shapes)" % obs.Count)
 	sc.queue_free()
 	_selftest_obstacles(s2, w)
+	_selftest_no_clipping(s2, w)
 	_selftest_surfaces(s2)
 	if with_rally:
 		_selftest_rally(s2, w)
@@ -153,6 +154,70 @@ func _selftest_obstacles(s2: Node, w: Node) -> void:
 			"obstacle contact (%s): impact %.1f m/s, car front reached %.2f m (face at %.2f), end speed %.2f m/s, %d contact ticks" % [
 				case[0], s2.ObstacleMaxImpactMs, reach, face, st.speed, s2.ObstacleContactTicks])
 	s2.Obstacles = null
+
+
+## What is drawn does not sink into what it touches (ADR-071): the MX-5's nose and mirrors stop at a wall, its tyres stand on the
+## drawn road, and its nose stays out of a bank it is driven into.
+func _selftest_no_clipping(s2: Node, w: Node) -> void:
+	var car := Mx5Car.new()
+	drive.add_child(car)
+	car.configure_from_sim(s2)
+	car.give_shape(s2)
+	var shape := car.body_shape()
+	var st := VehicleState.new()
+	var c := VehicleControls.new()
+	var sp: Array = w.SpawnGarage()
+	for case: Array in [["nose", 0.0, shape.front], ["tail", PI, shape.rear], ["mirror", PI / 2.0, shape.mirrors.x]]:
+		var yaw: float = sp[1]
+		var to := Vector3(-sin(yaw), 0.0, -cos(yaw))
+		var field := drive.ObstacleFieldScript.new()
+		field.AddWall(sp[0] + to * 4.0, yaw + PI / 2.0, 6.0, 0.5)
+		s2.Obstacles = field
+		s2.ResetCar(sp[0] + to * (3.5 - case[2] + 0.2), yaw + case[1])        # 20 cm in already: pushed out again
+		for k in 24:
+			s2.StepTick(c, 0)
+		s2.FillState(st)
+		var gap: float = 3.5 - (st.position - sp[0]).dot(to) - case[2]
+		_check(gap > -0.01 and gap < 0.1, "no clipping: the drawn %s ends %.0f mm short of a wall" % [case[0], gap * 1000.0])
+	s2.Obstacles = null
+	sp = w.SpawnTimeTrial()
+	s2.ResetCar(sp[0], sp[1])
+	for k in 240:
+		s2.StepTick(c, 0)
+	s2.FillState(st)
+	for k in 4:
+		car.road_lift[k] = w.DrawnLift(Transform3D(Basis(st.orientation), st.position) * car.corner_point(k))
+	car.apply_state(st)
+	var worst := 0.0
+	for k in 4:
+		var at := car.wheel_centre_global(k)
+		worst = maxf(worst, absf(at.y - car.wheel_radius - w.MeshHeightAt(at)))
+	_check(worst < 0.01, "no clipping: tyres stand on the drawn course within %.1f mm (%.0f mm above the physics ground)" % [worst * 1000.0, car.road_lift[0] * 1000.0])
+	# Across country at a few places: with the underside solid it does not go deep.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var deep := 0.0
+	var ticks := 0
+	var finite := true
+	for run in 20:
+		var p := Vector3(rng.randf_range(-900, 900), 0, rng.randf_range(-900, 900))
+		p.y = s2.FieldHeightAt(p)
+		s2.ResetCar(p, rng.randf() * TAU)
+		c.throttle = 0.6
+		for k in 240 * 8:
+			s2.StepTick(c, 1 if k == 500 else 0)
+			if k < 60 or k % 8 != 0:                       # put down on a slope it may start in the ground
+				continue
+			s2.FillState(st)
+			var body := Transform3D(Basis(st.orientation), st.position)
+			for q: Vector3 in shape.under:
+				var g := body * q
+				deep = maxf(deep, s2.FieldHeightAt(g) - g.y)
+		ticks += s2.BodyGroundTicks
+		finite = finite and s2.StateFinite()
+	_check(finite and ticks > 0 and deep < 0.06, "no clipping: 20 drives over rough land, the body goes %.0f mm into the ground at most (%d ticks of contact)" % [deep * 1000.0, ticks])
+	s2.UseBody("config/vehicle/mx5_cup_2026.json")
+	car.free()
 
 
 func _selftest_surfaces(s2: Node) -> void:

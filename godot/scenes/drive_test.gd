@@ -114,6 +114,7 @@ var display: DriveDisplay
 var dev: DriveDev
 var builder: DriveWorld
 var standin: DriveStandIn
+var seat: DriveSeat                   ## stands the drawn cars on the drawn road
 var pit: PitStop                      ## fuel and the pit lane
 var speed: SpeedTest = null           ## while a speed test runs or after it
 
@@ -127,6 +128,7 @@ func _ready() -> void:
 	builder = DriveWorld.new(self)
 	standin = DriveStandIn.new(self)
 	pit = PitStop.new(self)
+	seat = DriveSeat.new(self)
 	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit]:
 		add_child(part)
 	_setup()
@@ -224,6 +226,7 @@ func _setup() -> void:
 	if sim != null:
 		(car_visual as Mx5Car).set_look(Game.car_look())
 		(car_visual as Mx5Car).configure_from_sim(sim)
+		garage.fit_body()
 	if _selftest:
 		rig.persist = false   # the self-test never changes the saved camera
 	# <<< car model + cameras
@@ -383,6 +386,7 @@ func _process(delta: float) -> void:
 	if use_sim_physics:
 		alpha = 1.0 if paused else Engine.get_physics_interpolation_fraction()
 		display_state = VehicleState.interpolate(previous, current, alpha)
+		seat.settle(car_visual as Mx5Car, display_state, delta)
 		car_visual.apply_state(display_state)
 		(car_visual as Mx5Car).set_brake(_controls.brake)   # car model: brake lights
 		hud.apply_state(display_state)

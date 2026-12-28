@@ -239,6 +239,7 @@ func _update_ghost(lapping: bool) -> void:
 	var st := VehicleState.new()
 	st.position = Vector3(a[0], a[1], a[2]).lerp(Vector3(b[0], b[1], b[2]), f)
 	st.orientation = Quaternion(a[3], a[4], a[5], a[6]).normalized().slerp(Quaternion(b[3], b[4], b[5], b[6]).normalized(), f)
+	drive.seat.settle_simply(ghost as Mx5Car, st)
 	(ghost as Mx5Car).apply_state(st)
 
 

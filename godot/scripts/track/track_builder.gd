@@ -10,6 +10,7 @@ const KERB_WIDTH := 0.9       ## [m] PLACEHOLDER
 const KERB_CURVATURE := 1.0 / 45.0  ## [1/m] kerbs where radius < 45 m (cosmetic)
 
 var track: TrackGeometry
+var _kerbs: Array = []        ## drawn kerbs: [edges per sample, where there is one, height above the track]
 var racing := false           ## a British circuit: rubbered-in line, kerbs at the apex and the exit
 
 
@@ -43,6 +44,7 @@ func build(t: TrackGeometry) -> void:
 		return Color(0.85, 0.1, 0.1) if (i / 2) % 2 == 0 else Color(0.95, 0.95, 0.95)
 	_add_strip("LeftKerb", left_kerb, ROAD_Y + 0.01, kerb_colour, kerb_mask)
 	_add_strip("RightKerb", right_kerb, ROAD_Y + 0.01, kerb_colour, kerb_mask)
+	_kerbs = [[left_kerb, kerb_mask, ROAD_Y + 0.01], [right_kerb, kerb_mask, ROAD_Y + 0.01]]
 	# Start/finish and sector lines with a board beside each.
 	for k in t.sector_starts.size():
 		var i := t.nearest_index(t.points[0], -1) if k == 0 else _index_at_s(t.sector_starts[k])
@@ -127,6 +129,7 @@ func _kerb(node_name: String, offs: Array[Vector2], mask: Array[bool]) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var y := ROAD_Y + 0.014
+	_kerbs.append([offs, mask, y])
 	for i in track.size():
 		if not mask[i]:
 			continue
@@ -141,6 +144,16 @@ func _kerb(node_name: String, offs: Array[Vector2], mask: Array[bool]) -> void:
 			for v: Vector3 in [r0, l0, l1, r0, l1, r1]:
 				st.add_vertex(v)
 	_surface(node_name, st.commit())
+
+
+## Drawn height of the road or kerb at p near sample i, or NAN beside them.
+func drawn_height_at(p: Vector3, i: int) -> float:
+	var road := track.mesh_height_at(p, i)
+	var off := track.lateral_offset(p, i)
+	for k: Array in _kerbs:
+		if k[1][i] and off > k[0][i].x and off < k[0][i].y:
+			return (track.points[i].y if is_nan(road) else road) + k[2]
+	return road + ROAD_Y
 
 
 ## The racing line dries before the rest of the road. offsets: metres left of the centre, per sample.
