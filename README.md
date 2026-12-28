@@ -133,7 +133,7 @@ Wheel settings, force-feedback settings and lap times are saved on each PC, not 
 | V, 1–5 | Change camera | M | Minimap zoom |
 | R | Reset to nearest road | F2 | Next map |
 | Backspace | Restart lap | F3 | Force-feedback panel |
-| G | Garage | F10 / F12 | Screenshot / debug overlay |
+| G | Garage | F10 / F11 / F12 | Screenshot / frame-rate counter / debug overlay |
 
 Driving keys, controller and wheel buttons are in Settings > Controls. Full list: [controls.md](docs/controls.md).
 

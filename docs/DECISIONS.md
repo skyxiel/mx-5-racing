@@ -1094,3 +1094,29 @@ Owner: "if we could go for an Art of Rally type look, that would be good", with 
 2. **Colour:** a 1D colour grade (cool darks, warm lights), warmer and lighter greens, about one round tree or birch in ten in gold or copper (the crown only: `foliage.gdshader` leaves bark alone). The colour comes from the tree's place, so no trunk moved.
 3. **Cost:** no new passes, textures or render targets. The sky needs 5 noise calls per pixel instead of 10, the ground one fewer. The lower sun puts more in the shadow maps: 2.5 to 4 % more triangles and 2 to 10 % more objects at three places in Vale. Timed on the owner's GTX 1060 at 2560x1440 (Vale, fresh starts, two runs each): 91 and 87 fps against 89 and 84 before, which is equal within the 4 fps between identical runs.
 4. **Not covered:** with time passing, the sun follows the real height for the hour, so 13:00 is higher than the still "Day" picture. The workshop behind the menus keeps its own light.
+
+## ADR-080 Less graphics memory and fewer shadow triangles (2026-12-28)
+Owner's order: "start optimizing the game". Their speed test on a GTX 1060 3GB at 2560x1440 gave 23 fps.
+1. **Measured on that PC, fresh start, same settings: 88 fps** (11.0 ms on the graphics card: opaque 4.7, shadows 1.6, glow 1.2, depth 1.0, SSAO 0.9, tonemap 0.8, sky 0.6). The settings do not explain 23 fps; see KL-095.
+2. **Reflection atlas:** `reflection_count` 64 -> 2. The main menu's workshop has one reflection probe. The engine reserved room for 64, about 460 MB, and kept it for as long as the game ran. Each view has its own atlas, so 2 is enough; **raise it before adding a third probe to one view**.
+3. **No shadows from what lies flat on the ground:** roads, paint, kerbs, verges and the car park on Vale, the road strips on the circuits.
+4. **The ground of a circuit is built in squares** of 64 cells, so parts behind the camera and out of reach of the shadows are skipped.
+5. The picture is unchanged: Brands Hatch and the main menu are identical pixel for pixel, and 0.07 % of the pixels differ visibly on Vale.
+6. Tools: `--speed-costs[=quick]` (what each part of the picture costs), `--race --race-perf` (what a race costs), `--soak=` (memory over many maps).
+
+| Counted | Before | After |
+|---|---|---|
+| Video memory in the menu, 320x180 | 577 MB | 112 MB |
+| Triangles, Vale car park | 2.84 M | 2.13 M |
+| Triangles, Vale woodland | 3.05 M | 2.08 M |
+| Triangles, 12-car race at Brands Hatch | 3.01 M | 2.43 M |
+
+7. **Timed on the GTX 1060 at 2560x1440** (full speed tests; the new build also holds the other 0.2.0 work, such as more nature):
+
+| | Before (0d197b1, 2 runs) | After (7db0047, 2 runs) |
+|---|---|---|
+| Average fps | 81.8 and 88.1 | 85.0 and 84.1 |
+| 1 % low fps | 47.8 and 57.8 | 72.4 and 69.7 |
+| Game's video memory | 1549 MB | 1204 MB |
+
+So the average is unchanged within the spread, and the slow moments are better. A 12-minute session of races ended at 85 fps.

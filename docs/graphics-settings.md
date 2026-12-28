@@ -9,6 +9,7 @@ They are saved when you leave the settings screen.
 | Window size (windowed) | 1280x720, 1366x768, 1600x900, 1920x1080, 2560x1440, 3840x2160 | 1600x900 |
 | V-sync | On, Adaptive, Off | On |
 | Frame-rate cap | None, 30, 60, 75, 120, 144, 165, 240 fps | None |
+| Frame-rate counter | Off, On, On with details | Off |
 | Anti-aliasing | Off, FXAA, MSAA 2x, MSAA 4x, MSAA 8x, TAA | FXAA |
 | Shadow quality | Off, Low, Medium, High | Medium |
 | Render scale (3D) | 0.50 to 1.00 in steps of 0.05 | 1.00 |
@@ -23,6 +24,7 @@ They are saved when you leave the settings screen.
 | Window size | Size of the window. Only used in windowed mode, and never larger than your desktop area |
 | V-sync | Matches frames to the screen to stop tearing. Adaptive is the third mode Godot offers |
 | Frame-rate cap | Limits how many frames are drawn each second |
+| Frame-rate counter | A small counter at the top right, also in the menus. F11 switches it while driving. Details add the slowest 1 % of the last 10 seconds, the time per frame and the graphics memory the game uses. Yellow is below 55 fps, red below 30 |
 | Anti-aliasing | Smooths jagged edges |
 | Shadow quality | Sun shadows: see below |
 | Render scale | Below 1.00 the 3D view is drawn smaller and upscaled with AMD FSR 1 |
@@ -62,6 +64,7 @@ The last 20 results are kept in `speed_tests.json`.
 ## Good to know
 
 - The physics always runs at 240 Hz, whatever the frame rate.
+- If the game gets slow after a while, close browsers and other heavy programs, then restart the game. A card with 3 GB fills up quickly.
 - If the PC cannot keep up, the game runs in slow motion. Try lowering the settings above.
 - Camera and field of view options are on the **Camera** tab.
 - Speed units and what the HUD shows are on the **HUD & units** tab.

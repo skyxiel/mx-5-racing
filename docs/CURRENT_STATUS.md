@@ -8,6 +8,8 @@
 - **Xbox controller (2026-12-28, ADR-073):** every menu works with a pad alone, new button layout, speed-sensitive steering and vibration. Not tried on a real pad yet (KL-090).
 - **Look:** an Art of Rally type look with more realistic cars (`STYLE_GUIDE.md`, ADR-081).
 - **Owner's PC:** RX 6600, Ryzen 5 PRO 5650GE, 1080p at 75 Hz, Thrustmaster TMX.
+- **Look:** clean low poly, "something like base game Assetto Corsa, but low poly".
+- **Owner's PC:** RX 6600, Ryzen 5 PRO 5650GE, 1080p at 75 Hz, Thrustmaster TMX. The PC they test-drive on since 2026-12-28 has a GTX 1060 3GB at 2560x1440 and an Xbox controller: graphics memory is tight there (ADR-080, KL-095).
 
 ## Set up on another PC
 1. Get the `launcher` folder (USB, or download from GitHub while signed in) and run `launcher/MX-5 Racing.cmd`.

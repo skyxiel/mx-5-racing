@@ -97,6 +97,7 @@ func _ready() -> void:
 	_toast_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_toast_box.position -= Vector2(24, 24)
 	toasts.add_child(_toast_box)
+	add_child(FpsCounter.new())
 	if not selftest:
 		settings.apply_graphics.call_deferred(get_viewport())
 
@@ -176,6 +177,14 @@ func on_menu_scene_ready() -> void:
 		return
 	var args := OS.get_cmdline_user_args()
 	for a in args:
+		if a.begins_with("--soak="):         # dev: many maps in a row, for leaks (soak.gd)
+			push_screen(MainMenu.new())
+			if not has_node("Soak"):
+				var soak := Soak.new()
+				soak.name = "Soak"
+				add_child(soak)
+				soak.run.call_deferred(a.trim_prefix("--soak="))
+			return
 		if a.begins_with("--mods-shots="):   # menus only, no driving
 			push_screen(MainMenu.new())
 			run_ui_shots.call_deferred(a.trim_prefix("--mods-shots="), true)

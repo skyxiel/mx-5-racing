@@ -208,6 +208,7 @@ func _surface(node_name: String, mesh: Mesh) -> void:
 	mi.name = node_name
 	mi.mesh = mesh
 	mi.material_override = _road_material()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # flat on the ground
 	add_child(mi)
 
 
@@ -271,6 +272,7 @@ func _add_strip(node_name: String, offsets: Array[Vector2], y: float, colour: Ca
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.roughness = 0.9
 	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
 
