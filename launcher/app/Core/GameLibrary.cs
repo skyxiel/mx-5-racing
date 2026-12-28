@@ -70,14 +70,23 @@ public sealed class GameLibrary
         foreach (string dir in Directory.GetDirectories(Versions, Discarded + "*")) DeleteFolder(dir);
     }
 
-    // Windows refuses to rename a folder with a running program in it, so a game in use is never half deleted.
+    // Moved aside first, so what is left of a folder that could not be deleted is never taken for a game.
     bool Discard(string folder)
     {
+        if (IsRunning(Path.Combine(folder, GameExe))) return false;
         string aside = Path.Combine(Versions, Discarded + Guid.NewGuid().ToString("N").Substring(0, 8));
         try { Directory.Move(folder, aside); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
         DeleteFolder(aside);
         return true;
+    }
+
+    // Windows lets the folder of a running program be renamed, but never lets the program be opened for writing.
+    static bool IsRunning(string exe)
+    {
+        if (!File.Exists(exe)) return false;
+        try { using (File.Open(exe, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) return false; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return true; }
     }
 
     static void DeleteFolder(string folder)

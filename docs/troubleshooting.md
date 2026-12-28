@@ -13,7 +13,17 @@
 | The Godot download does not match its checksum | It was not unpacked. Try again |
 | The first start is slow | This is expected while the game builds and imports |
 
-## Updating
+## The players' launcher
+
+| Problem | What to do |
+|---|---|
+| "GitHub could not be reached" | Check your connection. You can still play the installed version |
+| "The download was damaged" or "stopped" | Try again. It carries on where it stopped when it can |
+| "The game is still running" | Close the game, then try again |
+| "The game closed straight away" | Press **Repair game** |
+| "There is no version to download yet" | No release with a Windows download has been published |
+
+## Updating from the source
 
 | Problem | What to do |
 |---|---|

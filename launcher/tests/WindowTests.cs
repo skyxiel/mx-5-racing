@@ -171,6 +171,7 @@ public sealed class WindowTests : IDisposable
         try
         {
             InstallNow("0.3.0");
+            Assert.False(game.HasExited);
             Assert.Equal("0.3.0", library.Installed!.ToString());
             Assert.True(File.Exists(exe));
         }

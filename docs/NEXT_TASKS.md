@@ -9,7 +9,7 @@ Each stage ends with a report and waits for the owner's approval.
 5. **Design system:** done on all menus (ADR-047). The reference board still needs screenshots from the owner. Old colours remain in the force-feedback panel and graph, the minimap and the engine plot.
 6. **Handbrake and input core:** done (ADR-046). Not tried on a real wheel, pad or lever.
 7. **Control settings and calibration:** partly done with stage 6 (axis tuning, presets, clash warnings). Left: separate pages, live calibration view. 8. **Graphics settings.** 9. **Main menu and garage.** 10. **Vehicle setup.**
-11. **HUD layouts.** 12. **Lap graphs.** 13. **Time trial results and statistics.** 14. **New launcher.** 15. **Optimise and full regression.**
+11. **HUD layouts.** 12. **Lap graphs.** 13. **Time trial results and statistics.** 14. **New launcher:** built (ADR-072); needs the first published release with a download. 15. **Optimise and full regression.**
 
 **Extra, asked for by the owner:** rally stage on the dirt trails, done (ADR-051). Waiting for the owner to drive it. About 1.1 km of western trails are still free for a second stage.
 

@@ -1015,3 +1015,12 @@ Owner's order: "do the rivals fuel, puddles and uneven tyre wear".
 3. **Aquaplaning.** A tyre clears some water (none for slicks, more for rain tyres, less when worn). What is left lifts it with the square of speed, fully at Horne's speed (RR-266, about 91 km/h at 30 psi). Lifted share = less grip and less stiffness alike. Water also drags on the wheel, so one side in a puddle pulls the car that way. Drivers go round a puddle where there is room, else slow to what the bend needs.
 4. **Uneven wear.** Wear is kept for the inner edge, middle and outer edge. Side force and positive camber wear the outer edge, negative camber the inner one, too much pressure the middle, too little both edges. Total wear is as before; grip follows the root mean square, so an uneven tyre is worse. Shown as three bars per tyre, with advice in the pit menu.
 All sizes except Horne's speed are ASSUMED. With wear off and no puddles the cars are bit-identical to before.
+
+## ADR-072 A launcher for players (2026-12-28)
+Owner: "The launcher needs to be able to kind of run like how every other game. You can just update it whenever a new update comes out." The existing launcher needs Git, Godot and .NET and shows build steps, so it stays as the developer's launcher.
+1. **What it is.** `launcher/app/`, one WPF program of about 0.2 MB. It uses .NET Framework 4.8 because Windows 10 and 11 already have it; the .NET 10 the game uses would add over 60 MB or an extra installation.
+2. **Where updates come from.** The newest published GitHub release with a Windows zip, alphas included. Nothing reaches players until the owner publishes a draft, as before.
+3. **Safe updates.** SHA-256 is checked before unpacking. Each version has its own folder and gets its final name only when complete; the old one goes after that, and stays while it is being played. Saves are never touched.
+4. **The launcher updates itself** from the same release. It carries the game's version number.
+5. **Automatic by default,** with a tick box to turn it off.
+Not done: code signing (Windows warns the first time), choosing another folder, an uninstaller.

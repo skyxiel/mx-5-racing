@@ -4,6 +4,19 @@
 
 Version 0.2.0-alpha is the first with a normal download. If the [Releases page](https://github.com/skyxiel/mx-5-racing/releases) does not list it yet, use the source instead (below).
 
+1. Download `MX-5-Racing-Launcher.exe` from the newest release and run it. Windows may warn that the publisher is unknown, because it is not signed.
+2. Press **Install**. The game goes into `%LOCALAPPDATA%\MX-5 Racing`, with shortcuts on the desktop and in the Start menu.
+3. Press **Play**, or A on an Xbox controller.
+
+From then on the launcher gets new versions, of the game and of itself, whenever you open it.
+
+- Untick **Update automatically** to choose when. An update is installed beside the old version, which stays playable until the new one is complete.
+- Without internet you can still play what is installed.
+- **Repair game** downloads the newest version again.
+- To remove the game, delete that folder and the two shortcuts. Your saves are kept elsewhere, see [Troubleshooting](troubleshooting.md).
+
+### Without the launcher
+
 1. Download the file ending in `windows.zip`.
 2. Unzip the whole folder. Do not start the game from inside the zip.
 3. Run `MX-5 Racing.exe`. Windows may warn that the publisher is unknown, because the game is not signed.
@@ -25,9 +38,11 @@ You only need this to change the game or to use a version that is not released y
 
 Do not use the Steam version of Godot. It cannot run C#, and Steam can take over the controller or wheel.
 
-### Option 1: the launcher
+### Option 1: the developer launcher
 
-The [launcher](../launcher/README.md) can install the tools and download the game for you.
+This is not the launcher above: it runs the game from its source code.
+
+The [developer launcher](../launcher/README.md) can install the tools and download the game for you.
 You do not need admin rights to run it.
 
 1. Get the `launcher` folder onto your PC. You can download the repository ZIP from GitHub and take the folder out.
