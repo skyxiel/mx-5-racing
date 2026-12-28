@@ -2,11 +2,11 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
-## 0.2.0-alpha (not published yet): Mods and a normal Windows download
+## 0.2.0-alpha (2026-12-28): a launcher, races, British circuits and full controller support
 
 ### New
-- **A normal Windows download:** unzip it and run the program. Git, Godot and .NET are no longer needed to play
 - **A new launcher:** installs the game, keeps it and itself up to date, shows what is new and starts it, also with the A button of a controller
+- **A normal Windows download:** unzip it and run the program. Git, Godot and .NET are no longer needed to play
 - **Mods screen** in place of the old garage: parts, paint, setup, saved builds, and a comparison with the standard car
 - Live 3D car in the Mods screen. Highlighted parts show on the car before you fit them
 - Road car look: no cage, number or stripes, with two seats and a folded or hard roof
@@ -78,7 +78,9 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - The body parts add no downforce and the big brake kit does not brake harder. The wing, bonnet and roll bar change only the car's weight
 - The drift build has not been shown to hold a drift
 - The handbrake strength and most tyre differences are estimates
-- Stopping on gravel with ABS takes far too long (KL-063)
+- Controller steering and vibration, and the new sounds, were tuned by measurement and have not been tried by hand or ear yet (KL-090)
+- Flags inform only: ignoring a yellow or blue flag is not punished, and computer drivers do not slow for yellow (KL-080)
+- Vale's ponds do not slow the car (KL-085)
 - The download is not signed, so Windows may warn that the publisher is unknown
 - Two physics tests fail: T-NUM-11 (KL-020) and T-NUM-9 at slow full lock (KL-022)
 
