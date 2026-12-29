@@ -42,6 +42,14 @@ static func street_ids() -> Array[String]:
 	return out
 
 
+## The list's row of a circuit in ids().
+static func row(id: String) -> Dictionary:
+	for r: Dictionary in (_street() if id.begins_with("st_") else rows()):
+		if id.substr(3) == String(r.id):
+			return r
+	return {}
+
+
 static func _street() -> Array:
 	if _st.is_empty():
 		_st = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(STREET))).circuits
