@@ -553,7 +553,7 @@
         "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
       },
       "spring_rate_front": {
-        "value": 34280.0,
+        "value": 34290.0,
         "unit": "N/m",
         "status": "ASSUMED",
         "ref": null,
@@ -589,7 +589,7 @@
         "notes": ""
       },
       "spring_rate_rear": {
-        "value": 33900.0,
+        "value": 33890.0,
         "unit": "N/m",
         "status": "ASSUMED",
         "ref": null,
@@ -634,7 +634,7 @@
         "notes": "Not published. For about 3.3 deg of roll at 1 g with 60% of it held at the front."
       },
       "arb_rear_stiffness": {
-        "value": 6480.0,
+        "value": 6490.0,
         "unit": "N*m/rad",
         "status": "ASSUMED",
         "ref": null,

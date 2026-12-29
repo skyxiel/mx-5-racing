@@ -144,7 +144,7 @@ public class CarRangeTests(ITestOutputHelper output)
         Assert.Equal(DriveLayout.Rear, Preset("s15_road").Drivetrain.Layout);
         var gt3 = Preset("gt3_cup");
         Assert.True(gt3.TyreAt(2).UnloadedRadiusM > gt3.TyreAt(0).UnloadedRadiusM);
-        Assert.Equal(gt3.TyreAt(0).MuY0, gt3.TyreAt(2).MuY0);
+        Assert.True(gt3.TyreAt(2).MuY0 > gt3.TyreAt(0).MuY0);   // wider: the same rubber loses less under load
         // Fitting another compound keeps the rear size.
         var drag = Preset("mustang_drag");
         Assert.Equal(Preset("mustang_road").TyreAt(2).UnloadedRadiusM, drag.TyreAt(2).UnloadedRadiusM);

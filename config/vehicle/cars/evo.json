@@ -592,7 +592,7 @@
         "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
       },
       "spring_rate_front": {
-        "value": 43100.0,
+        "value": 43110.0,
         "unit": "N/m",
         "status": "ASSUMED",
         "ref": null,

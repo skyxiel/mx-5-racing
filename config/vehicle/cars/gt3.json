@@ -443,7 +443,7 @@
         "notes": "Rear engine; no figure published."
       },
       "front_weight_fraction_cup": {
-        "value": 0.387,
+        "value": 0.3871,
         "unit": "none",
         "status": "ESTIMATED",
         "ref": "RR-305",
@@ -553,7 +553,7 @@
         "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
       },
       "spring_rate_front": {
-        "value": 74470.0,
+        "value": 74480.0,
         "unit": "N/m",
         "status": "ASSUMED",
         "ref": null,
@@ -598,7 +598,7 @@
         "notes": "Usual for this kind of car."
       },
       "spring_rate_rear": {
-        "value": 136060.0,
+        "value": 136040.0,
         "unit": "N/m",
         "status": "ASSUMED",
         "ref": null,
@@ -643,7 +643,7 @@
         "notes": "Usual for this kind of car."
       },
       "arb_front_stiffness": {
-        "value": 35140.0,
+        "value": 35120.0,
         "unit": "N*m/rad",
         "status": "ASSUMED",
         "ref": null,
@@ -652,7 +652,7 @@
         "notes": "Not published. For about 1.2 deg of roll at 1 g with 50% of it held at the front."
       },
       "arb_rear_stiffness": {
-        "value": 25800.0,
+        "value": 25790.0,
         "unit": "N*m/rad",
         "status": "ASSUMED",
         "ref": null,
@@ -926,13 +926,13 @@
         "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
       },
       "load_nominal": {
-        "value": 3100,
+        "value": 2750,
         "unit": "N",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Wider tyre than the project's reference: it loses less under load."
+        "notes": "Project reference load (ADR-037)."
       },
       "load_max": {
         "value": 8000,
@@ -1177,7 +1177,7 @@
         "notes": ""
       },
       "load_nominal": {
-        "value": 3950,
+        "value": 3500,
         "unit": "N",
         "status": "ASSUMED",
         "ref": null,

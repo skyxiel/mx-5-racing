@@ -52,6 +52,7 @@ public static class CarSpecAssembler
         var tyre = ReadTyre(p, settings);
         // A car whose rear tyres are another size has a tyre_rear group (size only; the compound is the front's, ADR-110).
         var tyreRear = rearTyre is null && !p.Contains("tyre_rear.radius_unloaded") ? null : ReadTyre(rearTyre ?? p, settings, true);
+        if (tyreRear != null && p.Contains("tyre_rear.load_nominal")) tyreRear = Tyres.TyreReference.Reexpress(tyreRear, Tyres.TyreReference.ProjectReferenceLoadN);
 
         var wotHigh = p.Rows("engine.wot_torque_curve_4000_7500");
         var wotLow = p.Rows("engine.wot_torque_curve_below_4000");

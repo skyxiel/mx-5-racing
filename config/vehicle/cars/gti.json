@@ -634,7 +634,7 @@
         "notes": "Not published. For about 4.2 deg of roll at 1 g with 50% of it held at the front."
       },
       "arb_rear_stiffness": {
-        "value": 14050.0,
+        "value": 14060.0,
         "unit": "N*m/rad",
         "status": "ASSUMED",
         "ref": null,

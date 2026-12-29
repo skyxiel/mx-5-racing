@@ -70,7 +70,9 @@ def database(b, c):
         put(f"transmission.shift_time_{d}", c["shift"], "s", A, "By kind of gearbox: road 0.32 to 0.40 s, dog box 0.18 s, paddles about 0.05 s.")
     # Mass and size
     m = c["kerb"][0] + DRIVER; L = c["L"][0]; tf, tr = c["tf"][0], c["tr"][0]; h = c["h"][0]
-    f = (c["front"][0] * c["kerb"][0] + c["driver_x"] * DRIVER) / m; a, bb = L * (1 - f), L * f
+    f = (c["front"][0] * c["kerb"][0] + c["driver_x"] * DRIVER) / m
+    f = next(x for x in (round(f, 4) + k * 1e-4 for k in range(50)) if L - (L - round(x, 4) * L) == round(x, 4) * L)   # so that a + b = L holds to the last bit
+    f = round(f, 4); a, bb = L * (1 - f), L * f
     put("dimensions_mass.wheelbase_max", L, "m", c["L"][1], c["L"][2])
     put("dimensions_mass.track_front_max", tf, "m", c["tf"][1], c["tf"][2]); put("dimensions_mass.track_rear_max", tr, "m", c["tr"][1], c["tr"][2])
     for k, v in zip(("length_max", "width_max_outer_rim", "height_road"), c["size"]):
@@ -107,9 +109,9 @@ def database(b, c):
     put("steering.caster_angle", caster, "deg", V if "caster" in c else A)
     put("steering.mechanical_trail", round(R * math.tan(math.radians(caster)), 4), "m", E, "Radius x tan(caster)."); put("steering.scrub_radius", 0.015 if c["drive"] == 0 else 0.0, "m", A)
     # Tyres
-    mu = c["mu"]; nominal = c.get("front_load", 2750)
+    mu = c["mu"]; nominal = 2750
     put("tyres_wheels.tyre_dry", c["tyre"][0], "text", I if b != "single" else E)
-    put("tyre.load_nominal", nominal, "N", A, "Project reference load (ADR-037)." if nominal == 2750 else "Wider tyre than the project's reference: it loses less under load.")
+    put("tyre.load_nominal", nominal, "N", A, "Project reference load (ADR-037).")
     put("tyre.load_max", c["tyre"][3], "N", E); put("tyre.load_clamp_model", round(1.5 * c["tyre"][3]), "N", A, "1.5 x rated load.")
     put("tyre.radius_unloaded", R, "m", E, "From the size."); put("tyre.radius_effective_rolling", round(R * 0.984, 4), "m", E, "0.984 x unloaded."); put("tyre.width", W, "m", E)
     put("tyre.contact_pressure", 180000 if not c.get("race") else (180000 if b == "gt3" else 120000), "Pa", A)
