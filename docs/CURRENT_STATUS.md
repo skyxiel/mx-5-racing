@@ -9,6 +9,7 @@
 - **Xbox controller (2026-12-28, ADR-073):** every menu works with a pad alone, new button layout, speed-sensitive steering and vibration. Not tried on a real pad yet (KL-090).
 - **Garage (2026-12-28, ADR-095):** the player's cars in a hall, to place, look at, sit in and change. Not tried on a real controller or graphics card yet (KL-105). Pictures: `-- --garage-shots=DIR`.
 - **FPV drone and photo mode (2026-12-28, ADR-098):** in the pause menu, over a recording of the last five minutes. Not flown with a real pad yet (KL-107).
+- **The driver, and walking (2026-12-29, ADR-120):** a driver sits in every car and can get out and walk in first or third person. Code in `godot/character/` and `godot/scenes/drive/on_foot.gd`. Test: `--selftest --part=foot`; pictures: `--foot-shots=FOLDER`. Not tried on a real controller (KL-120).
 - **Look:** an Art of Rally type look with more realistic cars (`STYLE_GUIDE.md`, ADR-092).
 - **Menus and driving displays (2026-12-28, ADR-093):** side menu, a page of cards per way of driving, a setup page with explanations, pedal lines and a round dial. A new menu page starts with `page(here)`; a new place or mode goes into `godot/game/session.gd`. Not tried on a real controller yet (KL-102).
 - **British hill climbs and rally stages (2026-12-28, ADR-084):** 11 courses on real roads, from A to B, in the menu "Rally and hill climb". Tested by a computer driver, not yet driven by a person (KL-098).

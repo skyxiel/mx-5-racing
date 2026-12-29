@@ -36,6 +36,9 @@ func build() -> void:
 	Ui.slider_row(body, "Head movement amount", 0.0, 2.0, 0.05, float(_cam.get("head_motion_gain", 1.0)), "%.2f x", func(x: float) -> void:
 		_cam["head_motion_gain"] = x
 		_changed())
+	Ui.section(body, "Driver")
+	Ui.check_row(body, "Show the driver in the car (arms and hands in the driver view)", bool(Game.settings.get_value("gameplay", "show_driver")), func(on: bool) -> void:
+		Game.settings.set_value("gameplay", "show_driver", on))
 	_changed(false)
 
 

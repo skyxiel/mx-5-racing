@@ -33,6 +33,7 @@ const COMMAND_INFO := [
 	[&"debug_overlay", "Debug overlay", Use.PRESS],
 	[&"fps_counter", "Frame-rate counter", Use.PRESS],
 	[&"headlights", "Headlights", Use.PRESS],
+	[&"get_out", "Get out of the car, get in", Use.PRESS],
 	[&"next_profile", "Next controls profile", Use.PRESS],
 	[&"next_map", "Next map", Use.PRESS],
 	[&"menu_up", "Menu up", Use.MENU],

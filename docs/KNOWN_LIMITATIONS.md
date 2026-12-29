@@ -518,3 +518,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - A replay cannot be saved: it is gone when the map is left, the race is started again or the car is changed. The game does not make video files; record the screen (Windows: Win+Alt+R).
 - Other cars' smoke is not in the replay. Weather and time of day stay as they were when the drive was paused.
 - Not reachable from the result screens after a race or event, only from the pause menu.
+
+### KL-120 The driver and walking (ADR-120): OPEN
+- Not tried with a real controller in the hand, and the frame rate is not measured on the owner's PC.
+- Doors do not open: the driver climbs over them, or the picture fades in cars with a roof or a cage.
+- The gear lever and handbrake of the road MX-5 are part of the console and stay still under the hand. The Seven's lever moves.
+- Rivals and the ghost do not see someone standing on the track: they drive through them.
+- No going into buildings, no jumping and no sitting in the passenger seat. The driver has one face and one kind of suit.

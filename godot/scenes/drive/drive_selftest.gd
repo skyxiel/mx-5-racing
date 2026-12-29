@@ -1,7 +1,7 @@
 class_name DriveSelftest
 extends WeatherSelftest
 ## Self-test runner (`-- --selftest`): the scripted checks, in order; exit 0 / 1.
-## `--part=drive|vale|rally|race|drift|docks|replay|debug|uk|street|stages|event:<id>` runs one part, so that they can run side by side; without it, all but the British circuits
+## `--part=drive|vale|rally|race|drift|docks|replay|debug|foot|uk|street|stages|event:<id>` runs one part, so that they can run side by side; without it, all but the British circuits
 ## (uk, or uk1, uk2 and uk3 for a third each) and the British stages (stages, stages1 ..), which have their own steps in the checks.
 
 
@@ -22,6 +22,8 @@ func _run_selftest() -> void:
 			var rep := ReplaySelftest.new(drive)
 			drive.add_child(rep)
 			_failures.append_array(await rep.run())
+		"foot":
+			_failures.append_array(await FootSelftest.new().run(drive))
 		"debug":
 			var d := DebugSelftest.new(drive)
 			drive.add_child(d)
@@ -38,6 +40,7 @@ func _run_selftest() -> void:
 			await _drive_part()
 		_:
 			await _drive_part()
+			_failures.append_array(await FootSelftest.new().run(drive))
 			_selftest_vale(true)
 	_failures.append_array(Game.flow_failures)   # menus/flow checks run before this scene (Game.run_flow_selftest)
 	print("SELFTEST %s (%d failures)" % ["PASSED" if _failures.is_empty() else "FAILED", _failures.size()])

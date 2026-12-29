@@ -49,6 +49,8 @@ func apply_args() -> void:
 			_race_perf.call_deferred()
 		elif a.begins_with("--drift-shot=") and drive.drift != null:
 			_drift_shot.call_deferred(a.trim_prefix("--drift-shot="))
+		elif a.begins_with("--foot-shots="):
+			_foot_shots.call_deferred(a.trim_prefix("--foot-shots="))
 		elif a == "--ffb-panel":
 			drive.ffb_panel.toggle.call_deferred()
 		elif a.begins_with("--shot="):
@@ -93,6 +95,50 @@ func _screenshot_and_quit(path: String) -> void:
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	get_viewport().get_texture().get_image().save_png(path)
 	print("screenshot saved: " + path)
+	get_tree().quit()
+
+
+## Dev: `-- --foot-shots=FOLDER`: the driver at the wheel, climbing out, on foot in both views, and quits.
+func _foot_shots(folder: String) -> void:
+	DirAccess.make_dir_recursive_absolute(folder)
+	var foot := drive.on_foot
+	var save := func(file: String) -> void:
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(folder.path_join(file + ".png"))
+	await get_tree().create_timer(1.5).timeout
+	drive.rig.persist = false
+	for c: String in ["Driver", "Chase"]:
+		drive.rig.select(drive.rig.index_of(c))
+		await get_tree().create_timer(0.5).timeout
+		await save.call("seat_" + c.to_lower())
+	foot.press()
+	foot.walker.first_person = false
+	foot.set_process(false)                      # stepped here
+	foot.walker.look_yaw += 0.7
+	for k in 5:
+		if foot.state == OnFoot.GETTING_OUT and foot.walker.carried:
+			foot._show_climb(0.27)
+			await save.call("climb_%d" % k)
+	foot.set_process(true)
+	while foot.state != OnFoot.WALKING:
+		await get_tree().process_frame
+	await save.call("beside")
+	var w := foot.walker
+	w.stick = Vector2(0.0, 1.0)
+	for v: Array in [["walk", 0.9, false], ["walk_back", -2.4, false], ["first", 0.0, true]]:
+		w.first_person = v[2]
+		w.look_yaw += v[1]
+		await get_tree().create_timer(1.6).timeout
+		await save.call(v[0])
+	w.stick = Vector2.ZERO
+	var to := (drive.car_visual.global_position - w.global_position)
+	w.look_yaw = atan2(-to.x, -to.z)
+	w.look_pitch = -0.25
+	await get_tree().create_timer(0.8).timeout
+	await save.call("first_car")
+	w.look_pitch = -1.1
+	await get_tree().create_timer(0.4).timeout
+	await save.call("first_down")
 	get_tree().quit()
 
 

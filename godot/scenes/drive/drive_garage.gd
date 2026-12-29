@@ -36,6 +36,7 @@ func apply_garage() -> String:
 	(drive.car_visual as Mx5Car).set_look(Game.car_look())
 	(drive.car_visual as Mx5Car).configure_from_sim(drive.sim)
 	fit_body()
+	drive.show_driver()
 	drive.hud.set_rev_limit(drive.sim.RevLimitRpm)
 	_update_tt_setup()
 	_update_setup_badge()
@@ -93,7 +94,7 @@ func _on_garage_exited() -> void:
 
 
 func _garage_stop_check(delta: float) -> void:
-	if drive._selftest or _garage_shown or not drive.vale.InGarageBay:
+	if drive._selftest or _garage_shown or drive.on_foot.active or not drive.vale.InGarageBay:
 		return
 	_in_bay_still = _in_bay_still + delta if drive.current.speed < 0.3 else 0.0
 	if _in_bay_still >= drive.GARAGE_STOP_S:
