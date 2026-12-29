@@ -1,0 +1,18 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "evo_street",
+  "name": "Lancer Evolution VI, street build",
+  "base": "evo",
+  "class": "open",
+  "components": {
+    "engine": "engine.evo_tuned",
+    "clutch": "clutch.race",
+    "springs": "suspension.sport",
+    "tyre": "tyres.tw200",
+    "front_splitter": "aerodynamics.street_kit",
+    "wheels": "wheels.six_spoke"
+  },
+  "setup": {},
+  "notes": "About 340 hp with lower springs and better tyres."
+}

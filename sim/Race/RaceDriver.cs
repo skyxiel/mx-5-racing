@@ -575,7 +575,8 @@ public sealed class RaceDriver
         if (e > -0.4)
         {
             u.Throttle = Math.Clamp(0.55 * (e + 0.4) + (v < 4 ? 0.35 : 0.1), 0, 1);
-            double slip = Math.Max(s.SlipKappa[2], s.SlipKappa[3]), most = SlipUse * SlideHere * sp.TyreAt(2).SlipRatioAtPeak * (0.25 + 0.75 * free);
+            double slip = 0; foreach (int w0 in Car.DrivenWheels) slip = Math.Max(slip, s.SlipKappa[w0]);
+            double most = SlipUse * SlideHere * sp.TyreAt(2).SlipRatioAtPeak * (0.25 + 0.75 * free);
             if (slip > most && v > 1) u.Throttle *= Math.Clamp(1 - (slip - most) / most * 1.6, 0.05, 1);
         }
         else

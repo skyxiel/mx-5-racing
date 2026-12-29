@@ -1,0 +1,169 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "car_brakes",
+  "label": "Brake balance",
+  "category": "setup",
+  "layer": 79,
+  "exposed_by": [
+    "suspension.std",
+    "suspension.sport",
+    "suspension.gravel"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "range_basis": "Assumed sensible limits (ADR-150).",
+  "options": [
+    {
+      "id": "m2",
+      "title": "Most to the front",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "brakes.brake_torque_hardware_rear_per_wheel",
+          "op": "scale",
+          "value": 0.7,
+          "range": [0.35, 1.0499999999999998],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "title": "More to the front",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "brakes.brake_torque_hardware_rear_per_wheel",
+          "op": "scale",
+          "value": 0.85,
+          "range": [0.425, 1.275],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "std",
+      "title": "Standard",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "entries": []
+    },
+    {
+      "id": "p1",
+      "title": "More to the rear",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "brakes.brake_torque_hardware_rear_per_wheel",
+          "op": "scale",
+          "value": 1.08,
+          "range": [0.54, 1.62],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Most to the rear",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "brakes.brake_torque_hardware_rear_per_wheel",
+          "op": "scale",
+          "value": 1.16,
+          "range": [0.58, 1.7399999999999998],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    }
+  ]
+}

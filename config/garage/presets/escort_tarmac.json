@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "escort_tarmac",
+  "name": "Ford Escort RS1800, tarmac rally",
+  "base": "escort",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "245 hp, rear-wheel drive and a 9200 rpm limit."
+}

@@ -69,6 +69,9 @@ public sealed class VehicleState
     public int ClutchDir;
     public bool LsdStuck;
     public int LsdDir;
+    /// <summary>Four-wheel drive only: front differential and centre coupling (ADR-150).</summary>
+    public bool FrontLsdStuck, CentreStuck;
+    public int FrontLsdDir, CentreDir;
     /// <summary>Carrier torque of the previous substep, for the LSD capacity (differential.md §3.2). [N m]</summary>
     public double CarrierTorque;
 
@@ -113,6 +116,8 @@ public sealed class VehicleState
         D(EngineSpeed); D(ThrottleEff); Add(LimiterCut ? 1UL : 0UL); Add(Stalled ? 1UL : 0UL);
         Add((ulong)(long)Gear); D(ShiftTimer); Add((ulong)(long)ShiftDirection);
         Add(ClutchStuck ? 1UL : 0UL); Add((ulong)(long)ClutchDir); Add(LsdStuck ? 1UL : 0UL); Add((ulong)(long)LsdDir);
+        // Only four-wheel-drive cars add these, so the hashes of the others stay what they were.
+        if (FrontLsdStuck || CentreStuck || FrontLsdDir != 0 || CentreDir != 0) { Add(FrontLsdStuck ? 1UL : 0UL); Add((ulong)(long)FrontLsdDir); Add(CentreStuck ? 1UL : 0UL); Add((ulong)(long)CentreDir); }
         D(CarrierTorque); Add((ulong)PivotGuardCount); Add(AnchorSet ? 1UL : 0UL);
         return h;
     }

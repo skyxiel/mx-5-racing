@@ -224,7 +224,7 @@ func _test_typing() -> void:
 	m._tab = m.TABS.find("Builds")
 	m.refresh()
 	await _frames(2)
-	var edit: LineEdit = m.find_children("*", "LineEdit", true, false)[0]
+	var edit: LineEdit = m._body.find_children("*", "LineEdit", true, false)[0]
 	edit.text = "Old"
 	edit.grab_focus()
 	_press(JOY_BUTTON_A)

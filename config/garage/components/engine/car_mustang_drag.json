@@ -1,0 +1,89 @@
+{
+  "schema": "mx5-component/2",
+  "id": "engine.mustang_drag",
+  "name": "Supercharged 5.0 V8",
+  "description": "About 700 hp from a belt-driven blower, there from the first touch.",
+  "category": "engine",
+  "slot": "engine",
+  "compatible": {
+    "bases": [
+      "mustang"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "engine_curve_mods_v1"
+  ],
+  "effects": [
+    {
+      "key": "engine.rev_limit",
+      "op": "set",
+      "value": 7500,
+      "range": [7125.0, 7875.0],
+      "unit": "rpm",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "About 700 hp.",
+    "affects": [
+      "Engine.RevLimitRadS",
+      "Engine.WotSpeedRadS",
+      "Engine.WotTorqueNm"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {},
+  "engine_curve": {
+    "kind": "table",
+    "points": [
+      [700, 380],
+      [1500, 545],
+      [2000, 640],
+      [2500, 710],
+      [3000, 760],
+      [3500, 795],
+      [4000, 815],
+      [4600, 825],
+      [5200, 818],
+      [5800, 795],
+      [6400, 765],
+      [7000, 715],
+      [7400, 660],
+      [7700, 610]
+    ],
+    "unit": "rpm, N*m",
+    "status": "ASSUMED",
+    "ref": "RR-309",
+    "notes": "Shape and size assumed from what tuners of this engine commonly quote; no single source."
+  }
+}

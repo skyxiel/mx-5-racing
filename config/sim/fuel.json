@@ -7,6 +7,14 @@
   "refuel_l_per_s": { "value": 2.0, "status": "ASSUMED", "notes": "pit stop filling rate" },
   "tank_l": {
     "cup": { "value": 45.0, "status": "ASSUMED", "notes": "Cup tank capacity UNKNOWN; the road car's size is used" },
+    "mini": { "value": 25.0, "status": "ASSUMED", "notes": "Twin tanks were an option; one tank assumed." },
+    "gti": { "value": 50.0, "status": "PUBLISHED-INCOMPLETE", "notes": "" },
+    "escort": { "value": 55.0, "status": "ASSUMED", "notes": "" },
+    "evo": { "value": 50.0, "status": "PUBLISHED-INCOMPLETE", "notes": "" },
+    "s15": { "value": 65.0, "status": "VERIFIED", "notes": "" },
+    "mustang": { "value": 61.0, "status": "PUBLISHED-INCOMPLETE", "notes": "16 US gallons." },
+    "gt3": { "value": 110.0, "status": "VERIFIED", "notes": "" },
+    "single": { "value": 12.0, "status": "ASSUMED", "notes": "One run needs only a few litres." },
     "road": { "value": 45.0, "status": "VERIFIED", "ref": "RR-005", "notes": "11.89 US gal" },
     "seven": { "value": 36.0, "status": "PUBLISHED-INCOMPLETE", "notes": "36 L, Caterham handbook, as in config/garage/setup/seven_fuel.json" }
   }
