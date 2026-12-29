@@ -17,6 +17,7 @@ These are unofficial versions. The game is not connected with, or approved by, a
 ## British hill climbs and rally stages
 - Roads, woods, walls, buildings, water and other surroundings: © OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, through the Overture Maps Foundation (release 2026-12-16.0). The derived data is in `track/source/osm/uk_stages_osm.json.gz`, and what is built from it in `track/geometry/uks_*` and `track/terrain/uks_*`, under the same licence.
 - Heights: Terrain Tiles by Mapzen, as for the British circuits.
+- The Omote-Rokko pass (Kobe, Japan) uses the same two sources; its derived data is in `track/source/osm/touge_osm.json.gz`.
 
 These are unofficial versions. The game is not connected with, or approved by, any of the venues, clubs or events. The forest stages are our own routes.
 

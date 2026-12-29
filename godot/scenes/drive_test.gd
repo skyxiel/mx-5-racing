@@ -160,15 +160,17 @@ func _setup() -> void:
 			_mode = "rally"
 		elif a == "--drift":
 			_mode = "drift"
+		elif a == "--touge":
+			_mode = "touge"
 		elif a == "--race":
 			_mode = "race"
 	var sketch := UkCircuits.has(circuit)
-	if (_selftest and _mode not in Game.OWN_MODES) or not (CIRCUITS.has(circuit) or sketch or UkStages.has(circuit)):
+	if (_selftest and _mode not in Game.OWN_MODES and _mode != "touge") or not (CIRCUITS.has(circuit) or sketch or UkStages.has(circuit)):
 		circuit = "mini"
-	if circuit != "vale":
-		_mode = (_mode if _mode in Game.OWN_MODES and use_sim_physics else "time_trial") if sketch and (not _selftest or _mode in Game.OWN_MODES) else "drive"   # laps of a British circuit are always timed
 	if UkStages.has(circuit):
-		_mode = "rally"                   # a hill climb or a stage is always run against the clock
+		_mode = UkStages.mode_for(circuit, _mode)     # a hill climb or a stage is always run against the clock
+	elif circuit != "vale":
+		_mode = (_mode if _mode in Game.OWN_MODES and use_sim_physics else "time_trial") if sketch and (not _selftest or _mode in Game.OWN_MODES) else "drive"   # laps of a British circuit are always timed
 	_circuit = CIRCUITS[circuit] if CIRCUITS.has(circuit) else (UkStages.circuit(circuit) if UkStages.has(circuit) else UkCircuits.circuit(circuit))
 	if circuit == "vale":
 		course = Courses.for_mode(_mode)
@@ -266,8 +268,8 @@ func _setup() -> void:
 		effects.Sim = sim
 		effects.Wet = weather.wetness if weather != null else 0.0
 		add_child(effects)
-	if _mode == "race":
-		race = RaceSession.new(self)
+	if _mode in ["race", "touge"] and sim != null:
+		race = RaceSession.new(self) if _mode == "race" else TougeSession.new(self)
 		add_child(race)
 		race.auto = "--race-auto" in OS.get_cmdline_user_args()
 		if not await race.build():

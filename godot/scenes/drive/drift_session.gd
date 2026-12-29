@@ -6,6 +6,7 @@ extends Node3D
 const JudgeScript := preload("res://godot/scripts/drift/DriftJudge.cs")
 const PAD_S := 90.0
 const CIRCUIT_S := 150.0
+const ROAD_S := 300.0                 ## on a road from A to B, where the run also ends at the finish
 const RING := 16.0                    ## [m] radius of the cones in the middle of the pad
 const CLOSE := 9.0                    ## [m] outside them still "on the line"
 const CLOSE_WORTH := 1.5
@@ -37,7 +38,7 @@ func _ready() -> void:
 		_centre = Vector3(-float(pad.centre_xy[1]), 0.0, -float(pad.centre_xy[0]))
 		_cones()
 	else:
-		_limit = CIRCUIT_S
+		_limit = CIRCUIT_S if drive.track.closed else ROAD_S
 		for c: Dictionary in drive.track.meta.get("clips", []):
 			var i := drive._index_at_s(float(c.s_m))
 			clips.append(drive.track.at(i, drive.track.half_width_left[i] - 2.0 if c.side == "left" else 2.0 - drive.track.half_width_right[i]))
@@ -58,7 +59,8 @@ func start() -> void:
 	if _centre != Vector3.INF:
 		drive.spawner._place_yaw(_centre + Vector3(38.0, 0.0, 30.0), 0.0)
 	else:
-		var i := drive._index_at_s(drive.track.length - float(drive._circuit.grid_before))
+		var before := float(drive._circuit.grid_before)
+		var i := drive._index_at_s(drive.track.length - before if drive.track.closed else -before)
 		drive.spawner._place(drive.track.points[i], drive.track.tangents[i])
 	judge.Restart(drive.sim)
 	left = _limit
@@ -83,6 +85,9 @@ func step(dt: float) -> void:
 		"banked":
 			drive.hud.show_message("Banked", 0.8)
 	started = started or judge.Drifting
+	if not drive.track.closed and drive.vale == null and drive.timer.s >= drive.track.finish_s:
+		_end()
+		return
 	if started:
 		left -= dt
 		if left <= 0.0 and (not judge.Drifting or left < -10.0):     # a drift going on may be finished

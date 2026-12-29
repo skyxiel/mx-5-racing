@@ -14,6 +14,7 @@ extends Node
 ## garage round trips), then the drive scene's own self-test via the loading screen.
 
 signal settings_changed
+signal touge_finished(result: Dictionary)   ## a touge battle has ended: see TougeSession.go_on
 signal event_finished(result: Dictionary)   ## a motorsport event has ended: see MotorEvents
 
 const MENU_SCENE := "res://godot/scenes/main_menu.tscn"
@@ -236,7 +237,7 @@ func on_menu_scene_ready() -> void:
 				for b in args:
 					if b.begins_with("--circuit="):
 						map = b.trim_prefix("--circuit=")
-				start_drive(map, "race" if "--race" in args else ("drift" if "--drift" in args else ("rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive"))))
+				start_drive(map, "race" if "--race" in args else ("drift" if "--drift" in args else "touge" if "--touge" in args else ("rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive"))))
 				return
 	push_screen(MainMenu.new())
 	for screen: GDScript in _open_next:
@@ -296,6 +297,22 @@ func start_race(circuit: String, setup := {}) -> void:
 	race_setup = setup
 
 
+## A touge battle on a mountain pass. setup: {} = the choices of its menu, else any of {rival, first, car}.
+func start_touge(road: String, setup := {}) -> void:
+	start_drive(road, "touge")
+	race_setup = setup
+
+
+func finish_touge(result: Dictionary) -> void:
+	touge_finished.emit(result)
+	if selftest or drive == null or loading != null:
+		return
+	clear_screens()
+	paused = true
+	drive.set_paused(true)
+	push_screen(TougeResults.new(result))
+
+
 ## A motorsport event has ended; its session has saved the result.
 func finish_event(result: Dictionary) -> void:
 	event_finished.emit(result)
@@ -333,7 +350,7 @@ func start_drive(map: String, drive_mode: String, event := {}) -> void:
 	race_setup = {}
 	event_run = event
 	map_id = map
-	mode = drive_mode if map == "vale" else "rally" if UkStages.has(map) else ((drive_mode if drive_mode in OWN_MODES else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
+	mode = drive_mode if map == "vale" else UkStages.mode_for(map, drive_mode) if UkStages.has(map) else ((drive_mode if drive_mode in OWN_MODES else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
 	ffb.Paused = true
 	if drive != null and drive.has_method("set_paused"):
 		drive.set_paused(true)
@@ -645,6 +662,9 @@ func run_flow_selftest() -> void:
 	if DriveSelftest.part() in ["race", "debug"]:
 		start_race("uk_knockhill", DriveSelftestRace.SETUP)
 		return
+	if DriveSelftest.part() == "touge":
+		start_touge("tg_rokko_down", TougeSelftest.SETUP)
+		return
 	if DriveSelftest.part().begins_with("event:"):
 		MotorEvents.start(DriveSelftest.part().trim_prefix("event:"))
 		if not race_setup.is_empty() and "--full" not in OS.get_cmdline_user_args():
@@ -710,7 +730,7 @@ func run_flow_selftest() -> void:
 			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
-	for c: Control in [MainMenu.new(), SessionScreen.new("drive"), SessionScreen.new("time_trial"), SessionScreen.new("rally"), SessionScreen.new("race"), PlacePicker.new("drive"), PlacePicker.new("rally"), CarPicker.new(), WeatherPicker.new(), SetupScreen.new("menu"), CareerScreen.new(), SeriesScreen.new(), SessionScreen.new("drift"), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
+	for c: Control in [MainMenu.new(), SessionScreen.new("drive"), SessionScreen.new("time_trial"), SessionScreen.new("rally"), SessionScreen.new("race"), PlacePicker.new("drive"), PlacePicker.new("rally"), CarPicker.new(), WeatherPicker.new(), SetupScreen.new("menu"), CareerScreen.new(), SeriesScreen.new(), SessionScreen.new("drift"), TougeScreen.new(), TougeResults.new({"road": "tg_rokko_down", "rival": "hayase", "gaps": [1.2, -0.4], "verdict": 1, "lead_first": false}), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
 			ResultsScreen.new("user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
 		await get_tree().process_frame
@@ -936,7 +956,7 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 	push_screen(SessionScreen.new("drift"))
 	await shot.call("01f_drift")
 	pop_screen()
-	for x: Array in [["02_free_drive", SessionScreen.new("drive")], ["02b_time_trial", SessionScreen.new("time_trial")], ["02c_rally", SessionScreen.new("rally")], ["03_places", PlacePicker.new("race")],
+	for x: Array in [["02_free_drive", SessionScreen.new("drive")], ["02b_time_trial", SessionScreen.new("time_trial")], ["02c_rally", SessionScreen.new("rally")], ["02d_touge", TougeScreen.new()], ["02e_touge_result", TougeResults.new({"road": "tg_rokko_down", "rival": "hayase", "gaps": [1.24, -0.41], "verdict": 1, "lead_first": false})], ["03_places", PlacePicker.new("race")],
 			["03b_stages", PlacePicker.new("rally")], ["03c_cars", CarPicker.new()], ["03d_weather", WeatherPicker.new()], ["08_setup", SetupScreen.new("menu")]]:
 		push_screen(x[1])
 		await get_tree().create_timer(1.0).timeout

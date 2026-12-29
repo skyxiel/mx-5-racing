@@ -46,7 +46,7 @@ func _go_on(row: Node) -> void:
 	var buttons := Ui.hbox(v, Ui.SPACE_M)
 	_first = Ui.primary(Ui.icon_button(buttons, Session.ICONS[mode], Session.START_TEXT[mode], func() -> void: Session.start(mode)))
 	_first.custom_minimum_size.y = 52
-	Ui.icon_button(buttons, "sliders", "Change it", func() -> void: Game.push_screen(SessionScreen.new(mode))).custom_minimum_size.y = 52
+	Ui.icon_button(buttons, "sliders", "Change it", func() -> void: Game.push_screen(TougeScreen.new() if mode == "touge" else SessionScreen.new(mode))).custom_minimum_size.y = 52
 
 
 func _car(row: Node) -> void:

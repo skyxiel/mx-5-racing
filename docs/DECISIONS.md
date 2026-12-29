@@ -1261,3 +1261,12 @@ Owner: "could we get an option to leave the car and walk around? So create a ful
 4. **Where:** free drive, time trials and drift mode, with the car standing still. Not in races, rally stages and events, where the clock or other cars go on. The car stays braked where it was left, and any restart, reset or teleport brings the driver back.
 5. **Buttons:** left stick click or F gets out; the click does nothing while the car moves. On foot: A in, Y view, right trigger run, View straight back to the car. Saved controls get the new button if it is free.
 6. **Over the door** in open cars. With a roof or a cage the picture fades instead, because the doors are part of the body and do not open.
+
+## ADR-130 Touge: a mountain pass and one-on-one battles (2026-12-29)
+Owner: "Could we also add some Toge?" The road and the rules below are the director's choice.
+1. **Road.** Part of the Omote-Rokko road (Hyogo prefectural road 16) above Kobe, from open map data with the tool of the British stages (`tools/track/build_touge.py`): downhill 3760 m and 324 m lower, uphill 3900 m and 340 m higher. Shape and hills come from map data; the width (7 m), the start and finish and everything beside the road are ASSUMED or our own (KL-130). It is a public road; the game is not connected with its owner.
+2. **Battle.** Two runs against one rival, one with each car in front. The time between the cars at the finish counts, contact penalties included, with 10 s as the most for one run; the better total wins, and less than 0.05 s is a dead heat. Rivals, names and paint are invented (`config/race/touge.json`).
+3. **One road model.** `sim/Race/OpenRoad` closes the road far away from the driven part, so the race code for circuits runs on it unchanged; `RaceEntry.Slot`, `FinishM` and `StopM` add the start order, the finish and stopping behind it.
+4. **Pace.** The fastest rival drives at 0.86. At 0.90 and more the computer left the road by over 1.2 m, where the guard rail stands at 0.9 m (`TougeTests`).
+5. **Also for drift and rally.** The same roads are places for a drift run and a run against the clock. Night is the dark setting of ADR-097.
+6. **Cheap to draw** (ADR-100): rails, walls and lines are cut into pieces of 240 m, the city below is one mesh of lights, and there is one lamp with a real light at a hairpin. Heaviest place 0.5 M triangles and about 750 draw calls (`--budget`).

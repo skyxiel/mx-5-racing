@@ -222,7 +222,7 @@ public sealed partial class RaceField
     /// <summary>Three cars standing close together on the road, or one left there by a very hard crash.</summary>
     private bool Blocked(int n)
     {
-        if (Reds >= MostReds) return false;
+        if (Reds >= MostReds || FinishM > 0) return false;
         for (int k = 0; k < n; k++)
         {
             var e = Entries[k];

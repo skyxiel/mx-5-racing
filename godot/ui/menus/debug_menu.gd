@@ -4,7 +4,7 @@ extends MenuScreen
 ## In the main menu and the pause menu while Settings > Gameplay has it on. To add a check: one more button in its tab here,
 ## and what it does in DebugTools (the drive that is running) or DebugCareer (the championships).
 
-const MODES := [["drive", "Free drive"], ["time_trial", "Time trial"], ["race", "Race"], ["rally", "Rally stage"], ["drift", "Drift"]]
+const MODES := [["drive", "Free drive"], ["time_trial", "Time trial"], ["race", "Race"], ["rally", "Rally stage"], ["drift", "Drift"], ["touge", "Touge battle"]]
 const PLACES := [[1, "1st"], [2, "2nd"], [3, "3rd"], [4, "4th"], [99, "Last"]]
 const LABEL_W := 200.0
 
@@ -135,8 +135,10 @@ static func maps(mode: String) -> Array:
 			return uk
 		"drive":
 			return Game.MAPS.map(func(m: Dictionary) -> Array: return [m.id, m.title]) + uk
+		"touge":
+			return UkStages.ids("touge").map(func(id: String) -> Array: return [id, String(UkStages.card(id).title)])
 		"drift":
-			return [["vale", "Vale round pad"]] + UkCircuits.drift_places() + uk
+			return [["vale", "Vale round pad"]] + UkCircuits.drift_places() + maps("touge") + uk
 	return [["vale", "Vale custom circuit"]] + uk
 
 
@@ -177,6 +179,9 @@ func go() -> void:
 	Game.settings.set_value("conditions", "time", pick.time)
 	if pick.mode == "race":
 		Game.start_race(pick.map, {"laps": pick.laps, "rivals": pick.rivals, "level": pick.level, "start": pick.start, "cars": "same"})
+		return
+	if pick.mode == "touge":
+		Game.start_touge(pick.map)
 		return
 	if pick.mode == "rally":
 		Courses.stage = int(pick.stage)

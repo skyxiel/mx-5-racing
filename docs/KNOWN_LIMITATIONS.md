@@ -525,3 +525,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - The gear lever and handbrake of the road MX-5 are part of the console and stay still under the hand. The Seven's lever moves.
 - Rivals and the ghost do not see someone standing on the track: they drive through them.
 - No going into buildings, no jumping and no sitting in the passenger seat. The driver has one face and one kind of suit.
+
+### KL-130 Touge (ADR-130): OPEN
+- Road width, guard rails, walls, lamps and signs are not surveyed. The height data is coarser than in Britain, so short crests and dips are missing.
+- The rivals' pace is a guess: nobody has driven against them yet.
+- A rival does not defend its line and seldom passes (KL-103), so a run is mostly decided by the gap.
+- Drift scoring has no hairpin zones on the pass.
+- Frame rate was not measured on a real graphics card; only triangles, draw calls and memory were counted.
