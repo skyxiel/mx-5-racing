@@ -224,6 +224,9 @@ public partial class TerrainBuilder : Node3D
     /// <summary>What the map shows here: 0 grass, 1 tarmac, 2 gravel.</summary>
     public int GroundKindAt(Vector3 p) => _city ? Cover(-p.Z, -p.X, 2) >= 128 ? 0 : 1 : Cover(-p.Z, -p.X, 1) >= 128 ? 2 : Cover(-p.Z, -p.X, 0) >= 128 ? 1 : 0;
 
+    /// <summary>A street circuit's water (or its own trench): the ground is cut away there.</summary>
+    public bool HoleAt(Vector3 p) => _city && Cover(-p.Z, -p.X, 1) >= 128;
+
     /// <summary>−8 .. 8: metres inside the edge of a wood.</summary>
     public float WoodAt(Vector3 p) => _cover.Length == 0 ? -8f : (Cover(-p.Z, -p.X, 2) - 128) * (8f / 127f);
 

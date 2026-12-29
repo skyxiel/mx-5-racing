@@ -13,6 +13,9 @@ Honest record of what was run, on what, and the result. Untested work is listed 
 ## 2026-12-28: London street circuit (ADR-115)
 - Self-test `street:london`: no failures. The computer driver laps in 141.0 s (top 159 km/h, Cup car) without touching a wall; driven flat out into the wall, the car stops. British circuits, first third: no failures.
 - Drawing (`--budget`): 0.74 M triangles, 856 draw calls, 219 MB alone; with 12 cars at the start 3.66 M and 5,208, of which the other cars 2.9 M and 4,345: over the limit.
+- Monaco: self-test `street:monaco` passes, computer lap 157.8 s without touching a wall (top 146 km/h); 0.65 M triangles, 789 draw calls, 213 MB alone.
+- Tokyo: self-test `street:tokyo` passes, computer lap 284.7 s without touching a wall (top 160 km/h, all the Cup car has); 1.30 M triangles, 685 draw calls, 265 MB alone.
+- Three test races on London (10, 10 and 12 cars, two laps) by the street racing work: every car finished. No races run on Monaco or Tokyo yet.
 - Not tested: KL-115.
 
 ## 2026-12-28: rally seasons (ADR-094)

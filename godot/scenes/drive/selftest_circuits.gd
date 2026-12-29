@@ -103,9 +103,15 @@ func _short_cut(t: TrackGeometry, course: Dictionary, log_path: String) -> void:
 ## The drawn land never shows through the road.
 func _surroundings_clear(t: TrackGeometry, ground: Node3D, title: String) -> void:
 	var poking := 0
-	for i in range(0, t.size(), 3):
+	var under := {}
+	for q: Dictionary in t.meta.get("sections", []):
+		for i in range(int(q.from_i), int(q.to_i)):
+			under[i % t.size()] = q.kind
+	for i in range(0, t.size(), 1 if t.meta.has("city") else 3):
 		for f: float in [-0.9, -0.45, 0.0, 0.45, 0.9]:
 			var p := t.at(i, f * t.half_width_left[i])
+			if String(under.get(i, "grade")) == "tunnel" or ground.HoleAt(p):     # a street circuit's own tunnel or cutting: the ground is overhead or cut out
+				continue
 			if float(ground.FieldHeightAt(p)) > p.y + 0.01:
 				poking += 1
 	_check(poking == 0, "%s: the land stays under the road (%d spots above it)" % [title, poking])

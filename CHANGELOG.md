@@ -8,7 +8,9 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Opening scene** when the game starts: your own car wakes up in the dark workshop, drives the coast road at Great Orme and comes back into the main menu. Any button skips it
 - **An intro for every map** before you drive, with its name and length. Any button skips it, and a restart does not play it again. Settings > Gameplay turns either off, and Settings > Sound has the volume of their music
 - **London**, a 3.9 km street circuit on real streets along the river, past the clock tower and through the arch, by day or by night
-- **Street racing**, a fifth career division. London street nights can be driven now; the seasons with Monaco and Tokyo appear once those tracks are in the game
+- **Monaco**, 3.2 km through the streets the Grand Prix uses, with the harbour, yachts and the tunnel by the sea
+- **Tokyo's bayside expressway**, an 11 km loop with two harbour tunnels, made for the night
+- **Street racing**, a fifth career division with three seasons, mostly at night: London, then London and Monaco, then a tour of all three
 - **Midnight Docks**, a drift circuit late at night: 1.2 km through a container dockyard, lit by your headlights and a few lamps. Drift close to the striped boxes inside the bends for half as many points again
 - **Touge:** a mountain pass above Kobe in Japan, uphill and downhill, with hairpins, guard rails, concrete walls and the city lights far below. It is dark, so the headlights do the work
 - **Battles** on the pass: two runs against one rival, one with each car in front. The time between you at the finish counts and the better total wins. Four rivals, from easy to hard. The pass is also there for drift runs and for driving against the clock

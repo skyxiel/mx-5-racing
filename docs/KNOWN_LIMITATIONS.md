@@ -487,6 +487,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Driven by the computer driver only. Nobody has driven them with a controller or a wheel, and no frame rate is measured on the owner's PC.
 - Road widths, walls and corner shapes are ASSUMED. No street camber, manhole covers or road markings other than lane lines.
 - No pit lane, so no pit stops there.
+- Tokyo has no other traffic, and its two turns do not exist in reality.
 - Buildings are outlines pulled straight up, with a few kinds of front. They look like the city, not like the real buildings.
 - With twelve cars at the start the picture is over the speed limits (London 3.7 M triangles, 5,200 draw calls), of which the other cars are 2.9 M and 4,300. The street itself is within them.
 

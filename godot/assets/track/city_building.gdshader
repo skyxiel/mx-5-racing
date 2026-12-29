@@ -62,21 +62,21 @@ void fragment() {
 			r = vec4(0.32, 0.68, 0.25, 0.85);
 			share = 0.30;
 		}
-		bool shop = level < 0.5 && (m == 0 || m == 1 || m == 3);
+		bool shop = abs(level) < 0.5 && (m == 0 || m == 1 || m == 3);
 		if (shop) {
 			r = vec4(0.07, 0.93, 0.06, 0.70);
 			share = 0.62;
 		}
-		float win = pane(f, r, w) * step(0.0, UV.y);
+		float win = pane(f, r, w);             // on a slope the front goes on below its street door, with windows
 		float area = (r.y - r.x) * (r.w - r.z);
-		win = mix(win, area * step(0.0, UV.y), far);
+		win = mix(win, area, far);
 		vec3 wall = c;
 		if (m == 0 || m == 1) {                                  // pale surround, a band at every floor, a deeper one over the shops
 			float frame = pane(f, r + vec4(-0.06, 0.06, -0.05, 0.07), w) * (1.0 - far);
 			wall = mix(wall, vec3(0.72, 0.69, 0.62), (m == 1 ? 0.85 : 0.35) * frame * float(!shop));
 			wall *= 1.0 - 0.18 * span(f.y, -0.1, 0.06, w.y) * (1.0 - far);
 		} else if (m == 3) {                                     // balconies: a pale slab with a shadow under it, and a rail
-			float slab = span(f.y, -0.1, 0.09, w.y) * step(0.5, level) * (1.0 - far);
+			float slab = span(f.y, -0.1, 0.09, w.y) * step(0.5, abs(level)) * (1.0 - far);
 			wall = mix(wall, vec3(0.80, 0.79, 0.75), slab);
 			wall *= 1.0 - 0.35 * span(f.y, 0.90, 1.1, w.y) * (1.0 - far);
 		} else if (m == 5) {
@@ -87,7 +87,6 @@ void fragment() {
 			vec3 board = pick < 0.25 ? vec3(0.03, 0.10, 0.07) : pick < 0.5 ? vec3(0.16, 0.02, 0.03) : pick < 0.75 ? vec3(0.02, 0.04, 0.12) : vec3(0.05, 0.05, 0.05);
 			wall = mix(wall, board, span(f.y, 0.74, 0.92, w.y) * (1.0 - far));
 		}
-		wall *= UV.y < 0.0 ? 0.7 : 1.0;
 		float own = hash(id + 3.0);
 		vec3 glass = mix(vec3(0.030, 0.050, 0.070), vec3(0.075, 0.115, 0.145), own);
 		if (m == 2) {

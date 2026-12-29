@@ -91,7 +91,7 @@ SITES = {
         "about": "Flat out on Tokyo's bayside expressway: along the bay, down through the tunnel under the harbour, round and back on the other side.",
         "land_flat": 4.0, "land_min": 4.0, "water": 0.0, "z_sigma": 60.0, "tall": 14.0,
         "corners": [("West Turn", 139.7557, 35.6108), ("East Turn", 139.8040, 35.6420)],
-        "marks": [{"k": "bay_bridge", "at": (139.7640, 35.6365), "yaw": 2.55}, {"k": "red_tower", "at": (139.7600, 35.6430)}],
+        "marks": [{"k": "bay_bridge", "xy": (-1700.0, 250.0), "yaw": 0.785}, {"k": "red_tower", "xy": (-1560.0, -40.0)}],          # nearer the road than the real ones, to be seen from it
     },
 }
 
@@ -332,6 +332,9 @@ def build(name, src, heights, far_heights):
     dist, j = tree.query(q, k=12)
     weight = 1 / np.maximum(dist, 0.5) ** 4
     under = (z[j] * weight).sum(axis=1) / weight.sum(axis=1) - SINK
+    for a, near in enumerate(tree.query_ball_point(q, half + 7.0)):          # two stretches close together: under the lower one
+        if near:
+            under[a] = min(under[a], z[near].min() - SINK / 2)
     e = np.clip((dist[:, 0] - half - wall - 6.0) / (BLEND * (2.0 if "levels" in t else 1.0)), 0, 1)
     m = e * e * (3 - 2 * e)
     m[np.isin(kind[j[:, 0]], (TRENCH, TUNNEL, BRIDGE))] = 1
@@ -366,7 +369,7 @@ def build(name, src, heights, far_heights):
     river = raster([wet])
     if (kind == TRENCH).any():
         sunk = (kind == TRENCH) | ((kind == TUNNEL) & (np.convolve(np.r_[kind[-8:], kind, kind[:8]] == TRENCH, np.ones(17), "valid") > 0))
-        river_or_hole = river | raster([shapely.LineString(p[np.arange(a - 1, b + 2) % n]).buffer(half + wall + 0.35, cap_style="flat") for a, b in spans(sunk)])
+        river_or_hole = river | raster([shapely.LineString(p[np.arange(a - 6, b + 7) % n]).buffer(half + wall + 0.35, cap_style="flat") for a, b in spans(sunk)])
     else:
         river_or_hole = river
     strip = raster([corridor])
@@ -405,6 +408,8 @@ def build(name, src, heights, far_heights):
         row = {"k": a["k"]}
         if "at" in a:
             row["at"] = [round(float(v), 1) for v in to_xy([a["at"]])[0]]
+        if "xy" in a:
+            row["at"] = list(a["xy"])
         if "on" in a:
             row["i"] = int(tree.query(to_xy([a["on"]])[0])[1])
         marks.append({**row, **({"yaw": a["yaw"]} if "yaw" in a else {})})

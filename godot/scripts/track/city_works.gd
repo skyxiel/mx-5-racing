@@ -124,11 +124,19 @@ func _tunnel(from: int, to: int, gallery: bool) -> void:
 	var strip := _glow(Color(1.0, 0.90, 0.72) if gallery else Color(1.0, 0.72, 0.38), 2.4)
 	var wall := CircuitDressing._paint(Color.WHITE, 0.6)
 	wall.emission_enabled = true                             # the light of the strips on the walls, without real lamps all the way
-	wall.emission = Color(0.20, 0.18, 0.15) if gallery else Color(0.22, 0.15, 0.08)
+	wall.emission = Color(0.20, 0.18, 0.15) if gallery else Color(0.36, 0.23, 0.05)
+	var pool := StandardMaterial3D.new()                     # their light on the road: a thin sheet that only adds
+	pool.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pool.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	pool.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pool.albedo_color = Color(0.10, 0.09, 0.07) if gallery else Color(0.24, 0.17, 0.06)
+	pool.vertex_color_use_as_albedo = true
+	pool.cull_mode = BaseMaterial3D.CULL_DISABLED
 	for first in range(from, to, CityDressing.PIECE):
 		var last := mini(first + CityDressing.PIECE, to)
 		var st := CircuitDressing._start()
 		var lit := CircuitDressing._start()
+		var shine := CircuitDressing._start()
 		for i in range(first, last, 2):
 			var j := mini(i + 2, last)
 			var up := Vector3.UP * room
@@ -151,13 +159,15 @@ func _tunnel(from: int, to: int, gallery: bool) -> void:
 					var s := (w[2] as Vector3) * 1.1 - Vector3.UP * 0.06
 					var e := (w[2] as Vector3) * 1.35 - Vector3.UP * 0.06
 					CircuitDressing._quad(lit, [a + up + s, b + up + s, b + up + e, a + up + e], Vector3.DOWN, WHITE)
+			var above := Vector3.UP * (TrackBuilder.ROAD_Y + 0.02)
+			CircuitDressing._quad(shine, [la + above, lb + above, rb + above, ra + above], Vector3.UP, Color.WHITE if (i / 2) % 3 != 2 else Color(0.72, 0.72, 0.72))
 			CircuitDressing._quad(st, [la + up, lb + up, rb + up, ra + up], Vector3.DOWN, liner.darkened(0.45))
 			if gallery:                                        # the slab over it
 				var top := Vector3.UP * (room + 1.3)
 				CircuitDressing._quad(st, [la + top - across * 1.0, lb + top - across * 1.0, rb + top + across * 3.0, ra + top + across * 3.0], Vector3.UP, CityDressing.STONE)
 				CircuitDressing._quad(st, [la + up * 0.86 - across * 1.0, lb + up * 0.86 - across * 1.0, lb + top - across * 1.0, la + top - across * 1.0], -across, WHITE)
 				CircuitDressing._quad(st, [la + up * 0.86 - across * 1.0, lb + up * 0.86 - across * 1.0, lb + up * 0.86, la + up * 0.86], Vector3.DOWN, liner.darkened(0.3))
-		for part: Array in [[st, wall, "Tunnel"], [lit, strip, "TunnelLights"]]:
+		for part: Array in [[st, wall, "Tunnel"], [lit, strip, "TunnelLights"], [shine, pool, "TunnelShine"]]:
 			var mi := MeshInstance3D.new()
 			mi.name = part[2]
 			mi.mesh = (part[0] as SurfaceTool).commit()
@@ -453,17 +463,155 @@ static func _phone_box() -> Mesh:
 
 
 ## Boats moored stern to the quay.
-func _yachts(_lines: Array) -> void:
-	pass
+func _yachts(lines: Array) -> void:
+	var sea := float(_g.SeaLevel)
+	var items: Array = []
+	var taken := {}
+	for line: Array in lines:
+		for k in line.size() - 1:
+			var a := Vector3(-float(line[k][1]), sea, -float(line[k][0]))
+			var b := Vector3(-float(line[k + 1][1]), sea, -float(line[k + 1][0]))
+			var along := (b - a).normalized()
+			var at := 5.0
+			while at < a.distance_to(b) - 4.0 and items.size() < 450:
+				var size := _rng.randf_range(0.65, 1.25)
+				var from := a + along * at
+				at += 7.6 * size
+				if _rng.randf() < 0.3:
+					continue
+				for out: Vector3 in [Vector3.UP.cross(along), -Vector3.UP.cross(along)]:
+					var free := true
+					var cells: Array[Vector2i] = []
+					for m: float in [2.5, 7.0, 12.0, 17.0, 22.0, 27.0]:
+						var p := from + out * m * size
+						cells.append(Vector2i(roundi(p.x / 5.0), roundi(p.z / 5.0)))
+						free = free and _g.HoleAt(p) and not taken.has(cells[-1])
+					if free:
+						for c in cells:
+							taken[c] = true
+						items.append([Transform3D(Basis(Vector3.UP, atan2(out.x, out.z)).scaled(Vector3.ONE * size), from + out * 13.0 * size), Color.WHITE])
+						break
+	print("CITY %d yachts" % items.size())
+	PropMesh.spread(self, _yacht(true), _yacht(false), items, 130.0, 1300.0, false)
 
 
-func _bay_bridge(_at: Vector3, _yaw: float) -> void:
-	pass
+## A motor yacht 23 m long, bow along +z.
+static func _yacht(near: bool) -> Mesh:
+	var t := PropMesh.new()
+	var hull := WHITE
+	var rings := [[Vector3(0, 0.4, -11.0), 2.5, 1.5], [Vector3(0, 0.4, 2.0), 2.8, 1.6], [Vector3(0, 0.6, 8.0), 1.6, 1.7], [Vector3(0, 1.4, 12.2), 0.1, 0.5]]
+	t.hull(rings, 8 if near else 6, hull)
+	t.slab(Vector3(0, 1.7, -1.5), Vector2(4.4, 13.0), Vector3(0, 3.7, -2.4), Vector2(3.8, 9.6), WHITE, true)
+	t.slab(Vector3(0, 3.8, -2.6), Vector2(4.0, 8.6), Vector3(0, 5.2, -3.2), Vector2(3.0, 5.6), WHITE, true)
+	if near:
+		t.box(Vector3(4.6, 0.14, 4.4), Vector3(0, 1.62, -8.6), Color(0.62, 0.44, 0.28), true)       # teak deck at the stern
+		t.box(Vector3(3.4, 0.12, 4.0), Vector3(0, 6.6, -4.0), WHITE)
+		for x: float in [-1.4, 1.4]:
+			t.bar(Vector3(x, 5.1, -5.4), Vector3(x, 6.6, -5.2), 0.06, 0.06, WHITE, 4, false)
+		t.bar(Vector3(0, 6.6, -4.2), Vector3(0, 9.0, -4.8), 0.10, 0.03, WHITE, 4, false)
+	t.mat = PropMesh.LIT
+	for x: float in [-1.0, 1.0]:
+		t.box(Vector3(0.1, 0.75, 9.0), Vector3(x * 2.14, 2.7, -2.0), Color(0.13, 0.17, 0.21))
+		if near:
+			t.box(Vector3(0.1, 0.6, 5.4), Vector3(x * 1.86, 4.5, -2.9), Color(0.13, 0.17, 0.21))
+	return t.mesh()
 
 
-func _red_tower(_at: Vector3) -> void:
-	pass
+## A white suspension bridge across the harbour, seen from the expressway: two decks, two towers, its cables strung with lights.
+func _bay_bridge(at: Vector3, yaw: float) -> void:
+	var t := PropMesh.new()
+	t.at = Transform3D(Basis(Vector3.UP, yaw), Vector3(at.x, float(_g.SeaLevel), at.z))
+	const HALF := 285.0                                    # between the towers; the side spans are 115 m
+	const DECK := 52.0
+	const TOP := 126.0
+	for y: float in [DECK, DECK - 9.0]:
+		t.box(Vector3(26, 2.2, (HALF + 115.0) * 2.0), Vector3(0, y, 0), WHITE)
+	for z: float in [-HALF, HALF]:
+		for x: float in [-15.0, 15.0]:
+			t.slab(Vector3(x, -3, z), Vector2(8, 10), Vector3(x * 0.94, TOP, z), Vector2(4.5, 6), WHITE)
+		for y: float in [DECK - 13.0, DECK + 28.0, TOP - 5.0]:
+			t.box(Vector3(30, 5.0, 5.0), Vector3(0, y, z), WHITE)
+	var sag := func(z: float) -> float:
+		var a := absf(z)
+		return lerpf(DECK + 4.0, TOP, (a / HALF) ** 2) if a < HALF else lerpf(TOP, DECK + 1.0, (a - HALF) / 115.0)
+	const STEP := 28.5
+	var lights: Array = [WHITE, Color(0.72, 1.0, 0.82), Color(0.75, 0.85, 1.0)]
+	var z := -HALF - 114.0
+	while z < HALF + 113.0:
+		for x: float in [-13.0, 13.0]:
+			var p := Vector3(x, sag.call(z), z)
+			var q := Vector3(x, sag.call(z + STEP), z + STEP)
+			t.mat = PropMesh.PLAIN
+			t.bar(p, q, 0.55, 0.55, WHITE, 4, false)
+			t.bar(Vector3(x, DECK, z), p, 0.16, 0.16, WHITE, 3, false)
+			t.mat = PropMesh.LIT
+			for k in 2:
+				t.box(Vector3(1.5, 1.5, 1.5), p.lerp(q, k * 0.5) + Vector3(signf(x), 0.9, 0), lights[posmod(int(z / STEP) + k, 3)])
+		z += STEP
+	t.box(Vector3(26.4, 0.7, (HALF + 115.0) * 2.0), Vector3(0, DECK - 1.6, 0), Color(1.0, 0.86, 0.62))
+	t.finish(self, "BayBridge")
 
 
+## A red and white lattice tower, lit at night.
+func _red_tower(at: Vector3) -> void:
+	var t := _stand(at, 0.5)
+	var red := Color(0.92, 0.27, 0.10)
+	var wide := func(y: float) -> float: return 40.0 * exp(-y / 62.0) + 2.4
+	var levels: Array[float] = [0, 22, 44, 66, 90, 115, 140, 168, 198, 230]
+	t.mat = PropMesh.LIT
+	for k in levels.size() - 1:
+		var a: float = levels[k]
+		var b: float = levels[k + 1]
+		var ra: float = wide.call(a)
+		var rb: float = wide.call(b)
+		var col: Color = red if k % 3 != 2 else Color(0.95, 0.90, 0.84)
+		for c in 4:
+			var u := Vector3([-1, 1, 1, -1][c], 0, [-1, -1, 1, 1][c])
+			var v := Vector3([1, 1, -1, -1][c], 0, [-1, 1, 1, -1][c])
+			var thick := 1.5 - 0.11 * k
+			t.bar(u * ra + Vector3(0, a, 0), u * rb + Vector3(0, b, 0), thick, thick * 0.92, col, 4, false)
+			t.bar(u * ra + Vector3(0, a, 0), v * rb + Vector3(0, b, 0), thick * 0.45, thick * 0.45, col, 3, false)
+			t.bar(v * ra + Vector3(0, a, 0), u * rb + Vector3(0, b, 0), thick * 0.45, thick * 0.45, col, 3, false)
+			t.bar(u * rb + Vector3(0, b, 0), v * rb + Vector3(0, b, 0), thick * 0.6, thick * 0.6, col, 4, false)
+	t.box(Vector3(27, 11, 27), Vector3(0, 134, 0), Color(1.0, 0.93, 0.80), true)
+	t.box(Vector3(9, 7, 9), Vector3(0, 224, 0), Color(1.0, 0.93, 0.80), true)
+	t.bar(Vector3(0, 228, 0), Vector3(0, 300, 0), 1.6, 0.4, red, 6)
+	t.finish(self, "RedTower")
+
+
+## Green direction signs over the lanes every 450 m or so, with arrows and lane numbers: no real place names or shields.
 func _gantries() -> void:
-	pass
+	var n := _t.size()
+	var step := int(450.0 / (_t.length / n))
+	var green := Color(0.02, 0.36, 0.20)
+	for i in range(step / 3, n - step / 4, step):
+		if _d.kind_at(i) != "grade" or absf(_d._curv[i]) > 1.0 / 150.0:
+			continue
+		var t := TrackMesh.new()
+		var back := _t.tangents[i] * Vector3(1, 0, 1) * -1.0
+		t.stand(_t.points[i], back)
+		var half := _t.half_width_left[i] + _d._offset(i, 1.0, "barrier") + 0.6
+		var steel := Color(0.62, 0.65, 0.67)
+		for x: float in [-half, half]:
+			t.box(Vector3(0.36, 8.6, 0.36), Vector3(x, 3.8, 0), steel)
+		for y: float in [6.6, 7.9]:
+			t.box(Vector3(half * 2.0, 0.24, 0.24), Vector3(0, y, 0), steel)
+		for k in 2:
+			var x := -3.2 + 6.4 * k
+			t.box(Vector3(5.4, 2.6, 0.12), Vector3(x, 7.25, 0.24), green)
+			t.box(Vector3(5.1, 0.07, 0.03), Vector3(x, 8.42, 0.31), WHITE)
+			t.box(Vector3(5.1, 0.07, 0.03), Vector3(x, 6.08, 0.31), WHITE)
+			t.box(Vector3(0.22, 1.0, 0.03), Vector3(x + 1.7, 7.1, 0.31), WHITE)
+			t.box(Vector3(0.75, 0.22, 0.03), Vector3(x + 1.7, 7.65, 0.31), WHITE)
+		t.finish(self, "Gantry", 700.0)
+		for k in 2:
+			var l := Label3D.new()
+			l.text = ["BAYSIDE\nCITY LOOP", "TUNNEL\nHARBOUR"][k]
+			l.font_size = 96
+			l.pixel_size = 0.0072
+			l.outline_size = 0
+			l.modulate = Color(0.95, 0.96, 0.95)
+			l.shaded = false
+			l.visibility_range_end = 220.0
+			l.transform = Transform3D(Basis.looking_at(-back.normalized(), Vector3.UP), _t.points[i] + Vector3.UP * 7.25) * Transform3D(Basis.IDENTITY, Vector3(-3.2 + 6.4 * k - 0.55, 0, 0.34))
+			add_child(l)
