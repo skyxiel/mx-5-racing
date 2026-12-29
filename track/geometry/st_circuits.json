@@ -18,6 +18,15 @@
    "height_range_m": 40.7,
    "corners": 12,
    "about": "The famous harbour streets: up the hill to the casino, down to the hairpin, through the tunnel and along the quay. Barely room for two cars side by side."
+  },
+  {
+   "id": "tokyo",
+   "title": "Tokyo Bayside Expressway",
+   "layout": "Both carriageways",
+   "length_m": 11038,
+   "height_range_m": 15.2,
+   "corners": 2,
+   "about": "Flat out on Tokyo's bayside expressway: along the bay, down through the tunnel under the harbour, round and back on the other side."
   }
  ]
 }
