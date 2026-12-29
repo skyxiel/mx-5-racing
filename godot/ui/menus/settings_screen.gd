@@ -9,7 +9,7 @@ var _dialog: ConfirmDialog
 
 
 func build() -> void:
-	var col := Ui.screen(self, 1300)
+	var col := page("settings", 1400)
 	Ui.title(col, "Settings", "Changes apply at once and are saved when you leave.")
 	_tabs = TabContainer.new()
 	_tabs.custom_minimum_size.y = 600
@@ -45,16 +45,28 @@ func confirm(title: String, text: String, yes_text: String, on_yes: Callable, ot
 	_dialog = ConfirmDialog.ask(self, title, text, yes_text, on_yes, other_text, on_other)
 
 
+func leave() -> bool:
+	if is_instance_valid(_dialog) and _dialog.is_inside_tree():
+		return false
+	_cancel_pages()
+	_save()
+	return true
+
+
+func _save() -> void:
+	MenuInput.apply()
+	Game.save_settings()
+	for p: SettingsPage in _pages:
+		p.save_page()
+
+
 func back() -> void:
 	if is_instance_valid(_dialog) and _dialog.is_inside_tree():
 		_dialog.cancel()
 		return
 	if _cancel_pages():
 		return
-	MenuInput.apply()
-	Game.save_settings()
-	for p: SettingsPage in _pages:
-		p.save_page()
+	_save()
 	Game.pop_screen()
 
 

@@ -12,15 +12,18 @@ func build() -> void:
 	var s := RaceSeries.of(chosen)
 	var p := RaceSeries.progress(chosen)
 	var over := RaceSeries.done(chosen)
-	var col := Ui.screen(self, 1500)
-	Ui.title(col, String(Career.where(chosen).division.title), "A season of races with the same rivals. Points after every round, saved as you go.")
+	var col := page("career")
+	Ui.title(col, String(Career.where(chosen).division.title), "A season with the same rivals. Points after every round, saved as you go.")
 	var tabs := Ui.hbox(col, 12)
 	tabs.alignment = BoxContainer.ALIGNMENT_BEGIN
 	for id: String in _ids():
 		var b := Ui.button(tabs, String(RaceSeries.of(id).title), func() -> void: _choose(id), 330)
 		b.toggle_mode = true
 		b.set_pressed_no_signal(id == chosen)
-	Ui.para(col, "%s %d races of %d laps against %d rivals. %s" % [s.desc, (s.rounds as Array).size(), int(s.laps), int(s.rivals), s.venues], 18)
+	var rally := RallyRounds.is_rally(s)
+	var what := "%d rallies of three or four stages against %d rivals. The lowest total time wins a rally." % [(s.rounds as Array).size(), int(s.rivals)] if rally \
+		else "%d races of %d laps against %d rivals." % [(s.rounds as Array).size(), int(s.laps), int(s.rivals)]
+	Ui.para(col, "%s %s %s" % [s.desc, what, s.venues], 18)
 	var row := Ui.hbox(col, 40)
 	var left := Ui.vbox(row, 8)
 	left.custom_minimum_size.x = 620
@@ -30,21 +33,24 @@ func build() -> void:
 		var next := k == int(p.round)
 		var c := Ui.ACCENT if next else (Ui.DIM if k < int(p.round) else Ui.TEXT)
 		Ui.label(line, str(k + 1), 20, c).custom_minimum_size.x = 30
-		Ui.label(line, String(UkCircuits.card(String(s.rounds[k])).title), 20, c).custom_minimum_size.x = 260
+		Ui.label(line, RaceSeries.round_title(s, k), 20, c).custom_minimum_size.x = 260
 		Ui.label(line, "you were %s" % RaceResults.ordinal(int(p.places[k])) if k < (p.places as Array).size() else ("next" if next else ""), 18, c)
+		if rally:
+			Ui.label(left, "      " + RallyRounds.stage_list(s, k), 15, Ui.DIM)
 	var right := Ui.vbox(row, 4)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Ui.section(right, "Final table" if over else "Points")
 	table(right, chosen)
 	Ui.spring(col)
-	var ok := Game.garage_ok and Game.car_key_of(Game.garage_selection) == String(s.car)
+	var ok := RaceSeries.car_fits(chosen)
 	var open := Career.is_open(chosen)
 	if not open:
 		Ui.para(col, Career.locked_text(chosen), 20, Ui.WARN)
 	elif over:
 		Ui.para(col, Career.season_text(chosen), 20, Ui.TEXT)
 	elif not ok:
-		Ui.para(col, "This series is for another kind of car. You drive a %s now." % Game.car_title(Game.garage_selection), 18, Ui.WARN)
+		Ui.para(col, ("This rally is for the %s. You drive: %s." % [String(Game.garage.NameForSetupId(Game.garage.SetupId(Game.garage.Preset(RaceSeries.preset(chosen))))).to_lower(), Game.setup_name()]) if rally \
+			else "This series is for another kind of car. You drive a %s now." % Game.car_title(Game.garage_selection), 18, Ui.WARN)
 	var foot := Ui.hbox(col, 16)
 	foot.alignment = BoxContainer.ALIGNMENT_BEGIN
 	if not open:
@@ -52,15 +58,20 @@ func build() -> void:
 	elif over:
 		_first = Ui.primary(Ui.button(foot, "Start a new season", _again, 260))
 	elif ok:
-		_first = Ui.primary(Ui.button(foot, "Start round %d" % (int(p.round) + 1), func() -> void: Game.start_race(RaceSeries.circuit(chosen), RaceSeries.setup(chosen)), 260))
+		_first = Ui.primary(Ui.button(foot, _start_text(p), func() -> void: RaceSeries.start(chosen), 260))
 	else:
-		_first = Ui.primary(Ui.button(foot, "Use a car of this series", _take, 300))
+		_first = Ui.primary(Ui.button(foot, "Use that car" if rally else "Use a car of this series", _take, 300))
 	if open:
 		back_button(foot)
 	Ui.button(foot, "Change car", func() -> void: Game.open_garage("menu"), 180)
-	if int(p.round) > 0 and not over:
+	if (int(p.round) > 0 or not RallyRounds.driven(chosen).is_empty()) and not over:
 		Ui.button(foot, "Start the season again", _again, 260)
 	Conditions.rows(foot, func() -> void: pass)
+
+
+func _start_text(p: Dictionary) -> String:
+	var n := RallyRounds.driven(chosen).size()
+	return "Start round %d" % (int(p.round) + 1) if n == 0 else "Round %d: start stage %d" % [int(p.round) + 1, n + 1]
 
 
 ## The points table; used on the result screen too.
@@ -97,7 +108,7 @@ func _choose(id: String) -> void:
 
 
 func _take() -> void:
-	var err := Game.use_preset(String(RaceSeries.of(chosen).preset))
+	var err := Game.use_preset(RaceSeries.preset(chosen))
 	if err != "":
 		Game.toast("Not changed: " + err, 4.0, Ui.BAD)
 		return

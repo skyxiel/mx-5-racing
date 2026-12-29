@@ -36,7 +36,7 @@ Each stage ends with a report and waits for the owner's approval.
 7. **Finish the parts work:** camber, brakes, collisions inside the physics, physics on its own thread. Show garage warnings on screen (the turbo slips the stock clutch with no message).
 
 ## Career (ADR-080)
-Circuit racing is done. Next, in this order: rally seasons with rivals' times (the computer driver only knows closed circuits), hill climb with a top-12 run-off, drift seasons, then touring cars.
+Circuit racing and rally are done. Next, in this order: hill climb seasons (rivals' times as for rally, ADR-094) with a top-12 run-off, drift seasons, then touring cars.
 
 ## Future
 - **Optimised AI lap** (owner, 2026-12-25): done 2026-12-28 on the British circuits (ADR-069). Open: learn the line as well as the speeds, and the Vale circuit.

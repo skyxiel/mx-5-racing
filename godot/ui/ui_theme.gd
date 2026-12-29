@@ -2,7 +2,7 @@ class_name Ui
 extends RefCounted
 ## One look for every screen (menus, settings, garage, HUD): colours, font sizes,
 ## spacing, and small builders so the screens stay short. No logos, no brand colours.
-## Font: the system UI font with fixed-width digits.
+## Font: Barlow, with fixed-width digits; headings and buttons in its narrower, heavier cut.
 
 ## Our own plain motorsport style: charcoal, dark grey panels, thin borders, one red-orange accent.
 ## The Theme itself (all control states) is built in UiStyle.
@@ -53,6 +53,7 @@ const RADIUS_CARD := 4
 const FADE := 0.12                                 ## screen changes and hover [s]
 
 static var _theme: Theme
+static var _head: Font
 
 
 ## The shared Theme (built once).
@@ -60,6 +61,13 @@ static func theme() -> Theme:
 	if _theme == null:
 		_theme = UiStyle.build()
 	return _theme
+
+
+## Headings, buttons and the big numbers on the driving displays.
+static func head_font() -> Font:
+	if _head == null:
+		_head = UiStyle.head_font()
+	return _head
 
 
 ## False when the player asked for no motion (or outside the game).
@@ -126,9 +134,35 @@ static func label(parent: Node, text: String, size := SIZE_BODY, color := TEXT) 
 	l.text = text
 	l.add_theme_font_size_override("font_size", text_size(size))
 	l.add_theme_color_override("font_color", color)
+	if text_size(size) >= SIZE_HEADING:
+		l.add_theme_font_override("font", head_font())
 	if parent != null:
 		parent.add_child(l)
 	return l
+
+
+## A small rounded label with an icon: one fact about a car, a track or the weather.
+static func pill(parent: Node, icon: String, text: String, color := TEXT) -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := box(Color(color, 0.12), 14, 10)
+	sb.content_margin_top = 3
+	sb.content_margin_bottom = 3
+	p.add_theme_stylebox_override("panel", sb)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := hbox(p, 6)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if icon != "":
+		UiIcons.add(h, icon, color, 16)
+	label(h, text, SIZE_SMALL, color)
+	parent.add_child(p)
+	return p
+
+
+## A button with an icon in front of its text.
+static func icon_button(parent: Node, icon: String, text: String, cb: Callable, min_w := 0.0) -> Button:
+	var b := button(parent, text, cb, min_w)
+	b.icon = UiIcons.tex(icon, 22)
+	return b
 
 
 ## Wrapping text block.

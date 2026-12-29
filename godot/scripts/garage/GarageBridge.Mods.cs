@@ -112,6 +112,9 @@ public partial class GarageBridge
 
     public GDict Preset(string id) => FromSelection(Svc.Preset(id).Selection);
 
+    /// <summary>Id of the ready-made build with this title, or "".</summary>
+    public string PresetId(string title) => Svc.Presets.FirstOrDefault(p => p.Title == title)?.Id ?? "";
+
     public GDict Unfit(GDict sel, string slot) => FromSelection(ToSelection(sel).Without(slot));
 
     public GDict WithMode(GDict sel, string mode)
