@@ -445,9 +445,9 @@ func _cage(k: CarMeshKit) -> void:
 			if p.z < z_hoop - 0.05:
 				a.append(p)
 		for v: float in [0.75, 0.45, 0.15]:
-			a.append(side.call(0.035, v, 0.062))
+			a.append(side.call(0.0, v, 0.040))
 		a.append(Vector3(_wall(fz) - 0.03, float(_q.floor) + 0.02, fz))
-		k.tube(&"cage", a, R, 8, m)
+		k.tube(&"cage", a, R * 0.85, 8, m)
 		var door_z := float(_b.s.cab.base.x) + 0.12
 		var dx := _wall(_hip.z) - 0.035
 		k.tube(&"cage", PackedVector3Array([Vector3(foot.x, foot.y + 0.16, z_hoop), Vector3(dx, foot.y + 0.40, door_z)]), R * 0.9, 8, m)

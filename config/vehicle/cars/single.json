@@ -195,6 +195,15 @@
         "url": null,
         "confidence": "low",
         "notes": "Goes through the published peaks; the shape between and below them is ours. The key name comes from the MX-5."
+      },
+      "idle_throttle_max": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "How far the idle control may open the throttle. With the MX-5's 0.15 the Mini's engine died away at idle."
       }
     },
     "transmission": {

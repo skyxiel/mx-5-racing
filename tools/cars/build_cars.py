@@ -51,6 +51,7 @@ def database(b, c):
     put("engine.wot_torque_curve_4000_7500", [x for x in curve if x[0] >= 4000], "table[rpm, N*m]", E, note)
     put("engine.wot_torque_curve_below_4000", [x for x in curve if x[0] < 4000], "table[rpm, N*m]", A, note)
     put("engine.rotating_inertia", c["inertia"], "kg*m^2", A, "Not published."); put("engine.idle_speed", c["idle"], "rpm", A)
+    put("engine.idle_throttle_max", 0.35, "none", A, "How far the idle control may open the throttle. With the MX-5's 0.15 the Mini's engine died away at idle.")
     put("engine.stall_speed", round(c["idle"] / 3, -1), "rpm", A, "A third of the idle speed, as the MX-5.")
     # Transmission
     peak = c["torque"][0]

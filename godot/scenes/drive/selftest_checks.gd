@@ -149,9 +149,7 @@ func _check_range() -> void:
 		var car := drive.car_visual as Mx5Car
 		var body := car.range_body()
 		await _wait(0.8)
-		var first := drive.current.speed
-		await _wait(0.7)
-		var still := drive.current.speed         # big engines nudge the car as the clutch opens (KL-120); it must die away
+		var still := drive.current.speed
 		Input.action_press(&"throttle")
 		await _wait(1.2)
 		Input.action_release(&"throttle")
@@ -159,8 +157,9 @@ func _check_range() -> void:
 		var off := 0.0
 		for i in 4:
 			off = maxf(off, absf(absf(car.corner_point(i).x) - body.half_track(i < 2)) + absf(absf(car.corner_point(i).z) - body.half_base()))
-		_check(err == "" and body.key == key and still < 0.7 and still <= maxf(first, 0.05) and drive.sim.StateFinite() and drive.current.speed > 2.5 and off < 0.012 and absf(float(shape.half_width) - body.half_width()) < 0.001 and car.driver_fit().has("wheel"),
-			"%s: own body, wheels within %.0f mm of the simulated ones, rolls at %.2f m/s before the start and drives off (%.1f m/s) %s" % [b.name, off * 1000.0, still, drive.current.speed, err])
+		_check(err == "" and body.key == key and still < 0.05 and drive.sim.StateFinite() and drive.current.speed > 2.5 and off < 0.012 and absf(float(shape.half_width) - body.half_width()) < 0.001 and car.driver_fit().has("wheel"),
+			"%s: own body, wheels within %.0f mm of the simulated ones, stands still (%.2f m/s) and drives off (%.1f m/s) %s" % [b.name, off * 1000.0, still, drive.current.speed, err])
+		await _wait(0.5)                         # the pedal comes up before the next car takes over
 	_check(seen.size() == Mx5Car.RANGE_KEYS.size(), "new cars: all %d have a ready-made build" % Mx5Car.RANGE_KEYS.size())
 	drive.spawner.reset_to_grid()
 

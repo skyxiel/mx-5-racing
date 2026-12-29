@@ -71,7 +71,7 @@ public static class CarSpecAssembler
             RevLimitRadS = p.Scalar("engine.rev_limit"),
             LimiterHysteresisRadS = p.Scalar("engine.limiter_hysteresis"),
             IdleControllerBandRadS = settings.IdleControllerBandRadS,
-            IdleThrottleMax = settings.IdleThrottleMax,
+            IdleThrottleMax = Optional(p, "engine.idle_throttle_max", settings.IdleThrottleMax),
         };
 
         double mesh = p.Scalar("transmission.efficiency_per_gear_mesh");

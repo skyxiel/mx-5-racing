@@ -262,18 +262,7 @@ func stickers() -> void:
 		_text(lid, names[1], 0.095, Vector2.ZERO, CarDecals.INK)
 	var band := func(p: Vector2) -> Vector3:          # across the top of the windscreen
 		return b.house(0, -p.x / float(b.s.cab.half) * 0.94, 0.86 + p.y * 0.9) + Vector3(0, 0.003, -0.006)
-	_quad(band, Rect2(-0.40, -0.055, 0.80, 0.11), CarDecals.DARK)
-	_text(func(p: Vector2) -> Vector3: return band.call(p) + Vector3(0, 0.001, -0.004), names[0], 0.070, Vector2(0, 0.0), CarDecals.WHITE)
-
-
-func _quad(at: Callable, r: Rect2, key: StringName) -> void:
-	var rows := []
-	for j in 3:
-		var row := PackedVector3Array()
-		for i in 15:
-			row.append(at.call(r.position + r.size * Vector2(i / 14.0, j / 2.0)))
-		rows.append(row)
-	k.grid(key, rows)
+	_text(band, names[0], 0.070, Vector2.ZERO, CarDecals.WHITE)
 
 
 func _disc(at: Callable, r: float) -> void:

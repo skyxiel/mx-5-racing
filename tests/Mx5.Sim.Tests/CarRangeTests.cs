@@ -47,6 +47,25 @@ public class CarRangeTests(ITestOutputHelper output)
         return (t60, t100, v.State.VelocityE.X / Mph, quarter);
     }
 
+    /// <summary>Left alone in first gear at idle with the automatic clutch, a car on the level stays where it is.</summary>
+    [Theory]
+    [InlineData("mini_road")] [InlineData("mini_club")] [InlineData("gti_road")] [InlineData("gti_club")] [InlineData("escort_tarmac")] [InlineData("evo_road")] [InlineData("evo_cross")] [InlineData("s15_road")] [InlineData("s15_drift")]
+    [InlineData("mustang_road")] [InlineData("mustang_drag")] [InlineData("gt3_cup")] [InlineData("hill_single")] [InlineData("cup_spec")]
+    public void AtIdle_TheEngineKeepsRunning_AndTheCarStays(string id)
+    {
+        var v = new Vehicle(Preset(id), TestCar.Settings) { AutoClutch = true };
+        v.Reset(0, 0, 0, 0, 1);
+        double top = 0;
+        for (int i = 0; i < 1200; i++)
+        {
+            v.Tick(new DriverInputs());
+            top = Math.Max(top, Math.Abs(v.State.VelocityE.X));
+        }
+        output.WriteLine($"{id}: top {top:F3} m/s, idles at {v.State.EngineSpeed / Rpm:F0} rpm");
+        Assert.True(v.State.EngineSpeed > 0.75 * v.Spec.Engine.IdleSpeedRadS, $"the engine dies away: {v.State.EngineSpeed / Rpm:F0} rpm");
+        Assert.True(top < 0.15, $"rolls at {top:F2} m/s");
+    }
+
     [Fact]
     public void EveryBuild_IsAllowed_AndIsOneOfTheCars()
     {
