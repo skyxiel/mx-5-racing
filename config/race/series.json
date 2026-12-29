@@ -1,5 +1,5 @@
 {
-  "_note": "Race series (ADR-063). 'venues' says where the list of circuits comes from. Drivers, talents and race lengths are made up. Real series run other cars, more races per meeting and more cars.",
+  "_note": "Race series (ADR-063). 'venues' says where the list of circuits comes from. Drivers, talents and race lengths are made up. Real series run other cars, more races per meeting and more cars. Street seasons (ADR-097): 'race_km' instead of 'laps' is the length of a race, 'times' the time of day per round. A season is hidden until all its circuits are in the game.",
   "points": {
     "table": [25, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2], "others": 1, "fastest_lap": 1,
     "status": "PUBLISHED", "ref": "RR-262"
@@ -48,6 +48,15 @@
         { "title": "Isle of Mull Rally", "preset": "rally_tarmac", "stages": ["uks_mull", "uks_mull", "uks_mull"] },
         { "title": "Lakes Rally", "stages": ["uks_grizedale", "uks_grizedale", "uks_grizedale", "uks_grizedale"] },
         { "title": "Finale in the Welsh hills", "stages": ["uks_sweet_lamb", "uks_myherin", "uks_sweet_lamb", "uks_myherin"] }
-      ] }
+      ] },
+    { "id": "street_london", "title": "London street nights", "car": "road", "cars": "street", "preset": "road_fast", "level": "easy", "rivals": 9, "race_km": 7,
+      "desc": "Fast road MX-5s between the walls, from dusk to dawn.", "venues": "Made up: a London street circuit closed to traffic. No real event is copied.", "ref": "",
+      "rounds": ["st_london", "st_london", "st_london"], "times": ["sunset", "night", "sunrise"] },
+    { "id": "street_cities", "title": "Two cities cup", "car": "road", "cars": "street", "preset": "road_fast", "level": "medium", "rivals": 9, "race_km": 10,
+      "desc": "The same cars and quicker rivals, in London and Monaco.", "venues": "Made up. No real event is copied.", "ref": "",
+      "rounds": ["st_london", "st_monaco", "st_london", "st_monaco"], "times": ["night", "sunset", "sunrise", "night"] },
+    { "id": "street_world", "title": "World street tour", "car": "road", "cars": "street_turbo", "preset": "street_turbo", "level": "hard", "rivals": 11, "race_km": 14,
+      "desc": "Turbo road MX-5s and the quickest street racers.", "venues": "Made up. No real event is copied.", "ref": "",
+      "rounds": ["st_monaco", "st_tokyo", "st_london", "st_monaco", "st_london", "st_tokyo"], "times": ["day", "night", "night", "night", "sunset", "night"] }
   ]
 }

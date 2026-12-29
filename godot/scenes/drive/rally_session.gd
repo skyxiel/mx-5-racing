@@ -5,8 +5,6 @@ extends Node
 
 const COUNTDOWN_S := 5.0
 const START_BACK := 2.4        ## [m] car centre behind the line: the nose is just short of it
-const NOTE_LEAD_S := 4.0       ## [s] at the current speed a note is shown before its corner
-const NOTE_MIN_M := 45.0
 const WRONG_WAY_S := 2.0
 const RESULTS_S := 3.0         ## [s] from the finish of a season's stage to its results
 
@@ -16,7 +14,6 @@ var pace := PaceNote.new()
 var notes: Array = []
 var _hold := 0.0               ## [s] left of the countdown; the car is held on the brakes
 var _shown := -1               ## countdown number on screen
-var _note := 0
 var _wrong := 0.0
 var season: Dictionary = {}    ## the season's stage being driven (RallyRounds.start); {} = a run for its own sake
 var result: Dictionary = {}    ## what the season's stage gave, once it is finished
@@ -51,7 +48,6 @@ func start() -> void:
 	drive.tt.arm()
 	_hold = COUNTDOWN_S
 	_shown = -1
-	_note = 0
 
 
 ## The car was put somewhere else: no run until the next start.
@@ -148,26 +144,8 @@ func finish_lines() -> Array:
 
 func update_hud() -> void:
 	var speed := drive.current.speed
-	var note := {} if timer.state == StageTimer.State.FINISHED else _next_note(speed)
-	if note.is_empty():
-		pace.visible = false
-	else:
-		var after: Dictionary = notes[_note + 1] if _note + 1 < notes.size() else {}
-		if not after.is_empty() and float(after.s_m) - float(note.end_s_m) > 40.0:
-			after = {}
-		pace.show_note(note, maxf(float(note.s_m) - timer.s, 0.0), after)
+	pace.follow(notes, timer.s, speed, timer.state != StageTimer.State.FINISHED)
 	_check_direction(speed)
-
-
-## The corner the car is in or coming up to, {} while it is still far away.
-func _next_note(speed: float) -> Dictionary:
-	_note = 0
-	while _note < notes.size() and float(notes[_note].end_s_m) < timer.s:
-		_note += 1
-	if _note >= notes.size():
-		return {}
-	var n: Dictionary = notes[_note]
-	return n if float(n.s_m) - timer.s < maxf(speed * NOTE_LEAD_S, NOTE_MIN_M) else {}
 
 
 func _check_direction(speed: float) -> void:

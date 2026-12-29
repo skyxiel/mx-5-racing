@@ -23,6 +23,7 @@ public partial class TerrainBuilder : Node3D
     public float SeaLevel { get; private set; } = -1e4f;
     private float[] _h = [];
     private double _x0, _y0, _cell;
+    private bool _city;
     private byte[] _cover = [];          // R, G, B, A per 2 m pixel: tarmac, gravel, wood, mown strip (128 = edge)
     private int _cw, _ch;
     private double _cc;
@@ -123,7 +124,8 @@ public partial class TerrainBuilder : Node3D
         img.Convert(Image.Format.Rgba8);
         _cw = img.GetWidth(); _ch = img.GetHeight(); _cc = (double)c["cell_m"]; _cover = img.GetData();
         if (header.ContainsKey("sea_level_m")) SeaLevel = (float)header["sea_level_m"];
-        TerrainMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://godot/assets/track/circuit_ground.gdshader") };
+        _city = header.ContainsKey("city");              // a street circuit: the bands are tarmac, hole, park, paving (build_street_circuits.py)
+        TerrainMaterial = new ShaderMaterial { Shader = GD.Load<Shader>($"res://godot/assets/track/{(_city ? "city" : "circuit")}_ground.gdshader") };
         TerrainMaterial.SetShaderParameter("detail", GD.Load<Texture2D>("res://godot/assets/track/road_detail.png"));
         TerrainMaterial.SetShaderParameter("cover", ImageTexture.CreateFromImage(img));
         TerrainMaterial.SetShaderParameter("cover_rect", new Vector4((float)_x0, (float)_y0, (float)(_cw * _cc), (float)(_ch * _cc)));
@@ -220,7 +222,7 @@ public partial class TerrainBuilder : Node3D
     }
 
     /// <summary>What the map shows here: 0 grass, 1 tarmac, 2 gravel.</summary>
-    public int GroundKindAt(Vector3 p) => Cover(-p.Z, -p.X, 1) >= 128 ? 2 : Cover(-p.Z, -p.X, 0) >= 128 ? 1 : 0;
+    public int GroundKindAt(Vector3 p) => _city ? Cover(-p.Z, -p.X, 2) >= 128 ? 0 : 1 : Cover(-p.Z, -p.X, 1) >= 128 ? 2 : Cover(-p.Z, -p.X, 0) >= 128 ? 1 : 0;
 
     /// <summary>−8 .. 8: metres inside the edge of a wood.</summary>
     public float WoodAt(Vector3 p) => _cover.Length == 0 ? -8f : (Cover(-p.Z, -p.X, 2) - 128) * (8f / 127f);
@@ -257,7 +259,7 @@ public partial class TerrainBuilder : Node3D
             t.LoadCover(header, path.GetBaseDir());
             byte grass = (byte)table.IndexOf("grass"), gravel = (byte)table.IndexOf("gravel"), asphalt = (byte)table.IndexOf("asphalt");
             var ids = new byte[t._cw * t._ch];
-            for (int k = 0; k < ids.Length; k++) ids[k] = t._cover[4 * k + 1] >= 128 ? gravel : t._cover[4 * k] >= 128 ? asphalt : grass;
+            for (int k = 0; k < ids.Length; k++) ids[k] = t._city ? t._cover[4 * k + 2] >= 128 ? grass : asphalt : t._cover[4 * k + 1] >= 128 ? gravel : t._cover[4 * k] >= 128 ? asphalt : grass;
             return new Mx5.Sim.Surface.GridSurfaceProvider(t._x0, t._y0, t._cc, t._cw, t._ch, ids, grass);
         }
         finally { t.Free(); }

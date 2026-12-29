@@ -7,7 +7,8 @@ const TITLES := {"drive": ["Free drive", "No clock and no rivals on Vale. The Br
 	"time_trial": ["Time trial", "Every lap is saved with its splits. Your best one drives along as a ghost."],
 	"race": ["Race", "From a standing start, against cars with the same physics as yours."],
 	"rally": ["Rally and hill climb", "One car at a time against the clock, from the start line to the finish arch."],
-	"drift": ["Drift", "Slide for points. More angle, more speed and longer drifts give more; a spin loses the drift."]}
+	"drift": ["Drift", "Slide for points. More angle, more speed and longer drifts give more; a spin loses the drift."],
+	"touge": ["Touge", "A mountain pass at night, one rival, two runs: one with each car in front."]}
 const CARD := Vector2(486, 540)
 const PICTURE_H := 360.0
 const LAPS := [[2, "2"], [3, "3"], [5, "5"], [8, "8"], [10, "10"], [15, "15"], [20, "20"]]
@@ -37,6 +38,7 @@ func build() -> void:
 		"race": _race_rows(col)
 		"rally": _suited(col, "The rally cars have gravel tyres, long suspension and a handbrake. On tarmac stages and hill climbs take the tarmac car.")
 		"drift": _suited(col, "Any car slides, but the drift cars have the steering angle, handbrake and locking differential to hold it.")
+		"touge": rows_for_mode(col, p)
 	if mode == "drift":
 		_drift_best(col, String(p.id))
 	Ui.spring(col)
@@ -61,6 +63,11 @@ func _car_card(row: Node) -> PickTile:
 	_corner(t, "Car")
 	t.pressed.connect(func() -> void: _pick("car", CarPicker.new(mode)))
 	return t
+
+
+## The choices only one kind of session has, for a screen of its own (TougeScreen).
+func rows_for_mode(_col: Node, _place: Dictionary) -> void:
+	pass
 
 
 ## Power and weight as the garage works them out, for a card.
@@ -94,7 +101,7 @@ func _weather_card(row: Node) -> PickTile:
 	var t := PickTile.new(CARD, PICTURE_H)
 	row.add_child(t)
 	var w := Conditions.row(Conditions.weather())
-	var time := Conditions.pick("time", Conditions.TIMES)
+	var time := "night" if mode == "touge" else Conditions.pick("time", Conditions.TIMES)       # the pass is always driven at night
 	t.picture.add_child(SkyPicture.new(Conditions.weather(), time))
 	t.fact("temp", "%d °C" % roundi(float(w.air_c)))
 	t.fact("drop", "Changing" if w.has("changes") else ("Dry road" if float(w.wetness) == 0.0 else ("Damp road" if float(w.wetness) < 0.7 else "Wet road")))

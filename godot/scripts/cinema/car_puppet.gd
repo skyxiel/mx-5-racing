@@ -40,3 +40,5 @@ func place(s: float, speed: float, rpm: float, gear := 3) -> void:
 	for w in VehicleState.WHEEL_COUNT:
 		state.wheel_spin_angle[w] = s / (car.wheel_radius if w < 2 else car.rear_wheel_radius)
 	car.apply_state(state)
+	car.set_pedals(0.0, 0.0, 0.8, 0.0)
+	car.move_driver(state, car.get_process_delta_time())

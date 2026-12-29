@@ -32,6 +32,8 @@ static func begin(d: DriveScene) -> void:
 
 
 static func play(d: DriveScene) -> MapIntro:
+	if d.intro != null or d.replay != null or d.on_foot.active:
+		return null
 	var list := shots_for(d)
 	if list.is_empty():
 		return null
@@ -63,7 +65,6 @@ func stop() -> void:
 
 func _over(_skipped: bool) -> void:
 	drive.hud.visible = true
-	drive.rig.active_camera().make_current()
 	drive.intro = null
 	queue_free()
 
@@ -80,7 +81,7 @@ static func facts(d: DriveScene) -> PackedStringArray:
 	else:
 		var row := UkStages.row(d.circuit)
 		if not row.is_empty():
-			line.append("%s, %s" % ["Hill climb" if row.kind == "hill" else "Rally stage", row.area])
+			line.append("%s, %s" % [{"hill": "Hill climb", "touge": "Mountain pass"}.get(row.kind, "Rally stage"), row.area])
 		elif d.track.meta.has("layout"):
 			line.append(String(d.track.meta.layout))
 	if d.circuit != "vale" or d._mode in ["rally", "time_trial"]:

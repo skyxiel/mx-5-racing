@@ -17,8 +17,15 @@ These are unofficial versions. The game is not connected with, or approved by, a
 ## British hill climbs and rally stages
 - Roads, woods, walls, buildings, water and other surroundings: © OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, through the Overture Maps Foundation (release 2026-12-16.0). The derived data is in `track/source/osm/uk_stages_osm.json.gz`, and what is built from it in `track/geometry/uks_*` and `track/terrain/uks_*`, under the same licence.
 - Heights: Terrain Tiles by Mapzen, as for the British circuits.
+- The Omote-Rokko pass (Kobe, Japan) uses the same two sources; its derived data is in `track/source/osm/touge_osm.json.gz`.
 
 These are unofficial versions. The game is not connected with, or approved by, any of the venues, clubs or events. The forest stages are our own routes.
+
+## Street circuits
+- Streets, buildings, water, parks and trees: © OpenStreetMap contributors, Open Database Licence (ODbL) 1.0, through the Overture Maps Foundation (release 2026-12-16.0). The derived data is in `track/source/osm/street_osm.json.gz`, and what is built from it in `track/geometry/st_*` and `track/terrain/st_*`, under the same licence.
+- Heights: Terrain Tiles by Mapzen, as for the British circuits, corrected by hand where they are too coarse.
+
+The game is not connected with, or approved by, any city, venue or event. Walls, kerbs, lamps, landmarks and building fronts are our own.
 
 ## Cars
 The game is not connected with, or approved by, Mazda or Caterham Cars. Car names only say what a model represents. The 3D models are our own, made in code, with no badges or logos. Sources for the figures are in `docs/RESEARCH_REGISTER.md`.

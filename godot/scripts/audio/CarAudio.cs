@@ -27,6 +27,10 @@ public partial class CarAudio : Node
     public byte[] KerbRight { get; set; } = [];
     /// <summary>[m] from the road's edge to the kerb's near and far side, + = beyond the edge.</summary>
     public Vector2 KerbSpan { get; set; }
+    /// <summary>A replay is running: this is heard instead of the car (null = the car itself).</summary>
+    public CarSoundState? Recorded { get; private set; }
+    /// <summary>Hardest knock since the replay tape last asked.</summary>
+    public float KnockSince { get; set; }
     /// <summary>Times the mixer ran dry since the start (a heard gap).</summary>
     public int Gaps => _play?.GetSkips() ?? 0;
 
@@ -65,10 +69,12 @@ public partial class CarAudio : Node
 
     public override void _Process(double delta)
     {
-        if (Sim != null)
+        if (Recorded is { } r) Synth.Set(r);
+        else if (Sim != null)
         {
             var now = Read(Sim);
             Knocks(Sim, ref now);
+            KnockSince = Math.Max(KnockSince, now.Hit);
             Synth.Set(now);
         }
         while (_play != null && _play.GetFramesAvailable() >= Block)
@@ -77,6 +83,23 @@ public partial class CarAudio : Node
             for (int i = 0; i < Block; i++) _out[i] = new Vector2(_l[i], _r[i]);
             _play.PushBuffer(_out);
         }
+    }
+
+    /// <summary>Sound of a replay, heard from outside: rate = speed of the replay times the Doppler shift, gain = nearness.</summary>
+    public void PlayRecorded(CarSoundState state, bool audible, float rate, float gain)
+    {
+        state.InCar = false; state.Audible = audible;
+        Recorded = state;
+        _player.PitchScale = Mathf.Clamp(rate, 0.1f, 2f);
+        _player.VolumeDb = Mathf.LinearToDb(Mathf.Clamp(gain, 0.001f, 1f));
+    }
+
+    public void StopRecorded()
+    {
+        Recorded = null;
+        _player.PitchScale = 1; _player.VolumeDb = 0;
+        KnockSince = 0;
+        _lastStep = -1;
     }
 
     /// <summary>

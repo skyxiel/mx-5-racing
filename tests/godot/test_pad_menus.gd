@@ -27,7 +27,8 @@ func _initialize() -> void:
 	await _test_holding_and_scrolling()
 	await _test_binding()
 	await _test_wheel_screen()
-	_true("all 8 test functions ran to the end (no script errors)", _done == 8)
+	await _test_garage()
+	_true("all 9 test functions ran to the end (no script errors)", _done == 9)
 	print("pad menu tests: %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -325,3 +326,148 @@ func _test_wheel_screen() -> void:
 	var pads := load("res://godot/input/pad_device.gd") as GDScript
 	_true("pads are known by name, wheels are not pads", pads.call("is_pad_name", PAD) and pads.call("is_pad_name", "XInput Gamepad 1") and not pads.call("is_pad_name", "44F B67F") and not pads.call("is_pad_name", "Logitech G29 Racing Wheel"))
 	_done += 1
+
+
+func _stick(x: float, y: float) -> void:
+	for a: Array in [[JOY_AXIS_LEFT_X, x], [JOY_AXIS_LEFT_Y, y]]:
+		var e := InputEventJoypadMotion.new()
+		e.device = 0
+		e.axis = a[0]
+		e.axis_value = a[1]
+		Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+## The garage: choose, move, turn, put down, add, take out, sit in and change a car, all from the pad.
+func _test_garage() -> void:
+	var saves := load("res://godot/scripts/data/save_store.gd") as GDScript
+	var garage_file := load("res://godot/scripts/data/my_garage.gd") as GDScript
+	saves.call("remove", "user://my_garage_selftest.json")
+	game.in_my_garage = true
+	var room: Node3D = (load("res://godot/scenes/garage/garage.tscn") as PackedScene).instantiate()
+	root.add_child(room)
+	await _frames(8)
+	var ui: Control = game.top_screen()
+	var cars: Array = room.garage.cars
+	_true("garage: a new one has %d cars, all in free places" % cars.size(), cars.size() >= 3 and room.ready_now() and cars.all(room.fits))
+	var was: Dictionary = ui.car
+	_press(JOY_BUTTON_RIGHT_SHOULDER)
+	_true("garage: RB goes to the next car", not ui.car.is_empty() and ui.car != was)
+	var car: Dictionary = ui.car
+	var at := Vector3(car.x, car.z, car.yaw)
+	_press(JOY_BUTTON_A)
+	_true("garage: A picks the car up", ui.state == "move")
+	_stick(0.0, -1.0)
+	var t0 := Time.get_ticks_msec()
+	while Vector2(car.x - at.x, car.z - at.y).length() < 3.0 and Time.get_ticks_msec() - t0 < 5000:
+		await process_frame
+	_stick(0.0, 0.0)
+	_button(JOY_BUTTON_LEFT_SHOULDER, true)
+	await _frames(5)
+	_button(JOY_BUTTON_LEFT_SHOULDER, false)
+	_true("garage: the left stick moves it and LB turns it", Vector2(car.x - at.x, car.z - at.y).length() >= 3.0 and car.yaw != at.z)
+	_press(JOY_BUTTON_A)
+	_true("garage: A puts it down", ui.state == "look")
+	var read: Array = garage_file.call("open").cars
+	_true("garage: the new place is saved", read.size() == cars.size() and read.any(func(c: Dictionary) -> bool: return is_equal_approx(c.x, car.x) and is_equal_approx(c.z, car.z) and is_equal_approx(c.yaw, car.yaw)))
+	at = Vector3(car.x, car.z, car.yaw)
+	_press(JOY_BUTTON_A)
+	car.x = was.x
+	car.z = was.z
+	ui._moved()
+	_press(JOY_BUTTON_A)
+	_true("garage: a car cannot be put down on another one", ui.state == "move")
+	_press(JOY_BUTTON_B)
+	_true("garage: B puts it back where it was", ui.state == "look" and Vector3(car.x, car.z, car.yaw).is_equal_approx(at))
+	car.x = 500.0
+	room.hold_inside(car)
+	_true("garage: the walls hold a car", car.x < 13.0)
+	car.x = at.x
+	room.place(car)
+	var n := cars.size()
+	for keep: bool in [false, true]:
+		_press(JOY_BUTTON_Y)
+		await _frames(3)
+		_true("garage: Y opens the cars to add, without the side menu", game.top_screen() != ui and game.top_screen().find_children("*", "SideNav", true, false).is_empty())
+		_press(JOY_BUTTON_A)
+		await _frames(3)
+		_true("garage: the car picked is in hand, in a free place", game.top_screen() == ui and ui.state == "move" and cars.size() == n + 1 and room.fits(ui.car))
+		_press(JOY_BUTTON_A if keep else JOY_BUTTON_B)
+		_true("garage: %s" % ("A leaves it there" if keep else "B sends it back"), cars.size() == n + (1 if keep else 0) and ui.state == "look")
+	_press(JOY_BUTTON_X)
+	await _check_screen("garage car menu", ui)
+	_press(JOY_BUTTON_B)
+	await _frames(2)
+	_true("garage: B closes the car menu", ui.state == "look" and _focus() == ui._stage)
+	var mine: Dictionary = ui.car
+	ui._edit((load("res://godot/ui/menus/mods_screen.gd") as GDScript).new("menu"))
+	await _frames(2)
+	_true("garage: parts and paint opens on that car", game.top_screen() != ui and room.garage.is_in_use(mine) and not room.visible)
+	var colours: Dictionary = game.colours.duplicate(true)
+	colours[game.car_key_of(mine.sel)].paint = "#0c3b24"
+	game.set_colours(colours)
+	game.pop_screen()
+	await _frames(2)
+	_true("garage: only that car has the new paint", mine.colours.paint == "#0c3b24" and room.node_of(mine).look.paint == "#0c3b24" and room.visible
+		and cars.filter(func(c: Dictionary) -> bool: return c.colours.paint == "#0c3b24").size() == 1)
+	await _upgrades(ui, room)
+	ui.open_menu()
+	ui.ask_remove()
+	await _frames(2)
+	_press(JOY_BUTTON_DPAD_RIGHT)
+	_press(JOY_BUTTON_A)
+	await _frames(2)
+	_true("garage: a car can be taken out", cars.size() == n and not mine in cars and ui.state == "look")
+	while cars.size() < 12:
+		var e: Dictionary = room.garage.add("Filler", cars[0].sel)
+		room.show_car(e)
+		if not room.find_place(e):
+			break
+	_true("garage: there is room for 12 cars", cars.size() == 12 and cars.all(room.fits))
+	game.clear_screens()
+	game.in_my_garage = false
+	room.queue_free()
+	await process_frame
+	saves.call("remove", "user://my_garage_selftest.json")
+	_done += 1
+
+
+## Upgrades: every step of every car fits, also all together, and they end up on the garage car.
+func _upgrades(ui: Control, room: Node3D) -> void:
+	var file := load("res://godot/ui/menus/upgrade_screen.gd") as GDScript
+	for base: String in ["road_nd2_club", "caterham_420r", "cup_2026"]:
+		var plain: Dictionary = game.garage.DefaultSelection(base, "open")
+		var bad: Array = []
+		for a: Dictionary in file.call("areas", plain):
+			for k in (a.steps as Array).size() + 1:
+				var s: Dictionary = file.call("with_step", plain, a, k)
+				if not game.garage.Status(s).ok or file.call("step_of", s, a) != k:
+					bad.append("%s %d %s" % [a.id, k, game.garage.Status(s).errors])
+		for level: int in [0, 1, 99]:
+			var s: Dictionary = file.call("at_level", plain, level)
+			if not game.garage.Status(s).ok:
+				bad.append("level %d %s" % [level, game.garage.Status(s).errors])
+		_true("upgrades of %s all fit: %s" % [base, bad], bad.is_empty() and not (file.call("areas", plain) as Array).is_empty())
+	var e: Dictionary = room.garage.add("Racer", game.garage.DefaultSelection("cup_2026", "cup"))
+	room.show_car(e)
+	room.find_place(e)
+	room.place(e)
+	ui.choose(e)
+	ui._edit(file.new())
+	var up: Control = game.top_screen()
+	await _check_screen("upgrades", up)
+	up._change(game.garage_selection.duplicate(true))   # reaching everything has changed some lines
+	up.focus_first()
+	_press(JOY_BUTTON_DPAD_RIGHT)
+	_true("upgrades: a race car leaves the race rules", up._sel.mode == "open" and up.changed())
+	_press(JOY_BUTTON_DPAD_LEFT)
+	_true("upgrades: and comes back without them", up._sel.mode == "cup" and not up.changed())
+	_press(JOY_BUTTON_DPAD_RIGHT)
+	_press(JOY_BUTTON_B)
+	_true("upgrades: B asks before changes are lost", game.top_screen() == up and up._asking)
+	_press(JOY_BUTTON_A)
+	await _frames(2)
+	_true("upgrades: the garage car has them", game.top_screen() == ui and e.sel.options.has("intake_exhaust"))
+	room.garage.remove(e)
+	room.hide_car(e)
+	ui.choose(room.garage.cars.back())

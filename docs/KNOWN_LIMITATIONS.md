@@ -439,6 +439,9 @@ Compared by eye with photographs of the 2016 Cup car, not with drawings or measu
 - The steering marker shows how far the steering is turned as a part of full lock, not degrees.
 - The setup explanations are general vehicle dynamics. Not each one was checked against this game's physics.
 
+### KL-106 Street racing (ADR-097): OPEN
+Race distances, number of rivals and difficulty are guesses. Tried only with other circuits standing in for the three street tracks, driven by the computer. Rivals have not been tried between close walls. All cars are MX-5s for now.
+
 ### KL-101 The game can get slow after it has been open for a while (ADR-091): OPEN
 - One report: 23 fps after 17 minutes on a GTX 1060 3GB, against 88 fps freshly started with the same settings, triangles and draw calls. Every scene was about four times slower.
 - Suspected, not proven: the card's memory was full. The game used about 1.55 GB and other programs about 1.5 GB of 3 GB. ADR-091 lowers the game's share.
@@ -480,6 +483,13 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - The drag strip has no rubber, no burnout and no handicap start.
 - Godot reports a few leaked objects when it closes after an event self-test. Cause not found; no effect seen in play.
 
+### KL-115 Street circuits (ADR-115): OPEN
+- Driven by the computer driver only. Nobody has driven them with a controller or a wheel, and no frame rate is measured on the owner's PC.
+- Road widths, walls and corner shapes are ASSUMED. No street camber, manhole covers or road markings other than lane lines.
+- No pit lane, so no pit stops there.
+- Buildings are outlines pulled straight up, with a few kinds of front. They look like the city, not like the real buildings.
+- With twelve cars at the start the picture is over the speed limits (London 3.7 M triangles, 5,200 draw calls), of which the other cars are 2.9 M and 4,300. The street itself is within them.
+
 ### KL-103 Computer drivers seldom pass each other on a clear lap (ADR-086): OPEN
 - Two Cup cars, the faster one behind, 200 s, six circuits: with 0.18 more pace it got past on 3 of 6 (1 of 6 before ADR-086); with 0.10 more on none (1 of 6 before). It closes up in the corners and then follows, as both have the same engine. Places change mostly in the first corners.
 - They do not defend a place, do not make mistakes on purpose, and do not know blue flags.
@@ -491,7 +501,39 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Changing weather gives the rivals the middle of a dry and a wet time, whatever the road was like for the player.
 - A stage can be started again until its first valid finish.
 
-## KL-115 Cutscenes (ADR-105)
+### KL-110 Midnight Docks (ADR-110): OPEN
+- Not driven by a person yet: how dark it is, the width and the places of the clipping points were judged from pictures and a scripted driver.
+- Frame rate not measured on a real graphics card.
+- The lamps throw no shadows, so their light also falls behind containers.
+- Nothing but the barriers, sheds and the start gantry is solid; the barriers keep every car away from the rest.
+
+### KL-105 The garage (ADR-095)
+- Frame rate on the owner's GTX 1060 and the feel on a real controller are not checked. The pad was tested with made-up button events only.
+- A car changed outside the garage, under "Parts and paint" in the main menu, does not change in the garage.
+- Mirrors show no picture, and doors do not open.
+
+### KL-107 Drone and photo mode (ADR-098): OPEN
+- Not flown with a real controller yet: the stick feel of both ways to fly needs the owner's opinion. Frame rate with the wide lens not measured on the owner's PC.
+- The drone stays out of the ground and the player's car, but flies through trees, buildings and other cars.
+- A replay cannot be saved: it is gone when the map is left, the race is started again or the car is changed. The game does not make video files; record the screen (Windows: Win+Alt+R).
+- Other cars' smoke is not in the replay. Weather and time of day stay as they were when the drive was paused.
+- Not reachable from the result screens after a race or event, only from the pause menu.
+
+### KL-120 The driver and walking (ADR-120): OPEN
+- Not tried with a real controller in the hand, and the frame rate is not measured on the owner's PC.
+- Doors do not open: the driver climbs over them, or the picture fades in cars with a roof or a cage.
+- The gear lever and handbrake of the road MX-5 are part of the console and stay still under the hand. The Seven's lever moves.
+- Rivals and the ghost do not see someone standing on the track: they drive through them.
+- No going into buildings, no jumping and no sitting in the passenger seat. The driver has one face and one kind of suit.
+
+### KL-130 Touge (ADR-130): OPEN
+- Road width, guard rails, walls, lamps and signs are not surveyed. The height data is coarser than in Britain, so short crests and dips are missing.
+- The rivals' pace is a guess: nobody has driven against them yet.
+- A rival does not defend its line and seldom passes (KL-103), so a run is mostly decided by the gap.
+- Drift scoring has no hairpin zones on the pass.
+- Frame rate was not measured on a real graphics card; only triangles, draw calls and memory were counted.
+
+### KL-125 Cutscenes (ADR-105)
 - Checked in software rendering and by self-test; not yet timed on the owner's graphics card, and nobody has listened to the music yet.
 - No map has hand-placed shots so far; all use the ones worked out from the road.
 - On Vale in free drive the shots show the time trial circuit, then the car where it stands.

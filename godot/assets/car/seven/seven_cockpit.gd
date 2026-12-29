@@ -84,6 +84,13 @@ func apply(s: VehicleState, wheel_angle: float) -> void:
 
 
 ## Same source as the HUD.
+## See Mx5Car.driver_fit.
+func driver_fit() -> Dictionary:
+	return {"hip": Vector3(X, 0.315, 0.600), "eye": SevenBody.EYE, "lean": 0.16, "wheel": _wheel, "rim_r": RIM_R,
+		"lever": Vector3(0, FLOOR + 0.392, 0.229), "paddles": false, "elbows": 0.08,
+		"pedals": [Vector3(X - 0.075, FLOOR + 0.120, -0.412), Vector3(X + 0.005, FLOOR + 0.120, -0.412), Vector3(X + 0.080, FLOOR + 0.120, -0.400)]}
+
+
 func _wants_mph() -> bool:
 	var game := _wheel.get_node_or_null(^"/root/Game") if _wheel.is_inside_tree() else null
 	var settings: Variant = game.get(&"settings") if game != null else null

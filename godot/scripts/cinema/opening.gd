@@ -171,7 +171,9 @@ func _shots() -> Array[Dictionary]:
 	var v := func(list: Array) -> PackedVector3Array: return PackedVector3Array(list)
 	return [
 		{"s": 3.6, "at": v.call([Vector3(2.5, 0.42, -4.7), Vector3(1.6, 0.46, -4.5)]), "look": v.call([Vector3(0.2, 0.50, -1.6), Vector3(0.0, 0.52, -1.6)]), "fov": [38, 34],
-			"fade_in": 0.9, "on": _to_room.bind(DARK), "frame": _wake},
+			"fade_in": 0.9, "on": func() -> void:
+				_driver(true)
+				_to_room(DARK), "frame": _wake},
 		{"s": 2.0, "at": v.call([Vector3(-2.15, 0.34, -2.35), Vector3(-1.95, 0.40, -1.95)]), "look": v.call([Vector3(-0.75, 0.34, -1.10), Vector3(-0.75, 0.36, -0.95)]), "fov": [34, 32],
 			"frame": func(_u: float, _t: float) -> void: _idle(950.0, 0.0)},
 		{"s": 2.4, "at": v.call([Vector3(-0.02, 1.16, 1.02), Vector3(-0.12, 1.10, 0.86)]), "look": v.call([Vector3(-0.30, 0.78, -0.2), Vector3(-0.34, 0.76, -0.2)]), "fov": [52, 48],
@@ -184,7 +186,10 @@ func _shots() -> Array[Dictionary]:
 			"frame": _drive.bind(CHASE, 3.3)},
 		_along_the_sea(),
 		{"s": 4.2, "at": v.call([Vector3(2.6, 0.9, 6.4), Vector3(-0.6, 1.7, 8.2)]), "look": v.call([Vector3(0.0, 0.6, 0.0), Vector3(-2.3, 0.45, 0.0)]), "fov": [34, 38], "ease": true, "fade_in": 0.3,
-			"on": _to_room.bind(DARK), "frame": _lights_up},
+			"on": func() -> void:
+				_driver(false)
+				_to_room(DARK),
+			"frame": _lights_up},
 	]
 
 
@@ -247,6 +252,16 @@ func _to_room(light: float) -> void:
 	_idle(950.0, 0.0)
 
 
+## The driver sits in the car until it is parked again.
+func _driver(on: bool) -> void:
+	if on and bool(Game.settings.get_value("gameplay", "show_driver")):
+		car.seat_driver(true)
+	elif not on and car.driver != null:
+		car.seat_driver(false)
+		car.driver.queue_free()
+		car.driver = null
+
+
 ## The beams are made for a dark road: in the room they are turned down, in the sun they cannot be seen.
 func _beams(energy: float) -> void:
 	for b in _lights._beams:
@@ -272,6 +287,8 @@ func _idle(rpm: float, throttle: float) -> void:
 	var s := VehicleState.new()
 	s.engine_rpm = rpm
 	car.apply_state(s)
+	car.set_pedals(1.0, 0.0, throttle, 0.0)
+	car.move_driver(s, get_process_delta_time())
 	if _sound != null:
 		_sound.SetVolumes(float(Game.settings.get_value("sound", "engine")), 1.0, 0.0)
 		_sound.Say(rpm, throttle, 0.0, true, 0)
@@ -301,6 +318,7 @@ func _light(k: float) -> void:
 func _over(_skipped: bool, after: Callable) -> void:
 	_to_room(1.0)
 	_lights.queue_free()
+	_driver(false)
 	car.set_lamps(false)
 	car.set_brake(0.0)
 	car.stand()
