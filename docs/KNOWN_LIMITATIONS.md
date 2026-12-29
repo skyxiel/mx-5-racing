@@ -434,6 +434,11 @@ A car that leaves the road into a pond drives on the bottom as if on grass: no d
 ### KL-086 The MX-5's look (ADR-076): OPEN
 Compared by eye with photographs of the 2016 Cup car, not with drawings or measurements: curves, lamps and cockpit sizes are by eye. The photographed car's window net and door bars are not modelled. Mirrors show only sky. The frame rate was not measured on a graphics card, only triangles and a software renderer. There is no driver in the car.
 
+### KL-102 New menus and driving displays (ADR-093): OPEN
+- Tried with sent button events and still pictures, not with a real controller in the hand. The frame rate with the new displays was not measured on a graphics card.
+- The steering marker shows how far the steering is turned as a part of full lock, not degrees.
+- The setup explanations are general vehicle dynamics. Not each one was checked against this game's physics.
+
 ### KL-101 The game can get slow after it has been open for a while (ADR-091): OPEN
 - One report: 23 fps after 17 minutes on a GTX 1060 3GB, against 88 fps freshly started with the same settings, triangles and draw calls. Every scene was about four times slower.
 - Suspected, not proven: the card's memory was full. The game used about 1.55 GB and other programs about 1.5 GB of 3 GB. ADR-091 lowers the game's share.
@@ -474,3 +479,14 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Autotest reference times are for a scripted driver, one per kind of car, and do not follow parts from the garage. In the wet they are scaled by an ASSUMED factor.
 - The drag strip has no rubber, no burnout and no handicap start.
 - Godot reports a few leaked objects when it closes after an event self-test. Cause not found; no effect seen in play.
+
+### KL-103 Computer drivers seldom pass each other on a clear lap (ADR-086): OPEN
+- Two Cup cars, the faster one behind, 200 s, six circuits: with 0.18 more pace it got past on 3 of 6 (1 of 6 before ADR-086); with 0.10 more on none (1 of 6 before). It closes up in the corners and then follows, as both have the same engine. Places change mostly in the first corners.
+- They do not defend a place, do not make mistakes on purpose, and do not know blue flags.
+
+### KL-104 Rally seasons (ADR-094)
+- The rivals are times only; nobody is seen on the stage, and no rival ever retires or crashes.
+- The computer is careful on gravel: 54 to 75 km/h on average on the forest stages. How far a person beats that is not known, so the season levels may need changing once someone has driven them.
+- Times are for the round's own car. Better tyres or suspension from the garage are an advantage the rivals do not answer.
+- Changing weather gives the rivals the middle of a dry and a wet time, whatever the road was like for the player.
+- A stage can be started again until its first valid finish.

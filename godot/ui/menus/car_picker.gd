@@ -1,0 +1,80 @@
+class_name CarPicker
+extends MenuScreen
+## Every car ready to drive as a card: the ready-made ones by kind, and the player's own builds.
+
+const TABS := [["cup", "Cup race car"], ["road", "Road MX-5"], ["seven", "Caterham Seven"], ["mine", "Your builds"]]
+
+var _tab := ""
+var _here := "home"               ## entry of the side menu
+
+
+func _init(here := "home") -> void:
+	_here = here
+
+
+func build() -> void:
+	_first = null
+	var now := String(Game.garage_info.get("setup_id", ""))
+	if _tab == "":
+		_tab = Game.car_key_of(Game.garage_selection)
+	var col := page(_here)
+	Ui.title(col, "Choose a car")
+	PlacePicker.tab_row(col, TABS, _tab, func(id: String) -> void: _show(id))
+	var grid := PlacePicker.tile_grid(col, 3)
+	var shots := CarShots.new()
+	add_child(shots)
+	var builds: Array = Game.garage.Builds() if Game.garage_ok else []
+	for b: Dictionary in builds:
+		if not bool(b.ok) or (_tab == "mine") == bool(b.preset) or (_tab != "mine" and Game.car_key_of(b.selection) != _tab):
+			continue
+		var on := String(b.setup_id) == now
+		var t := PickTile.new(Vector2(486, 390), 250, on)
+		grid.add_child(t)
+		shots.picture(t.picture, Game.car_look(b.selection))
+		for f: Array in SessionScreen.car_facts(b.selection):
+			t.fact(f[0], f[1])
+		if on:
+			t.fact("check", "In use", Ui.ACCENT)
+		var n := (b.selection.options as Dictionary).size()
+		t.words(b.name, "Standard" if n == 0 else "%d change%s from standard" % [n, "" if n == 1 else "s"])
+		t.pressed.connect(func() -> void: _take(b))
+		if _first == null or on:
+			_first = t
+	if grid.get_child_count() == 0:
+		Ui.para(col, "None yet. Build one under Parts and paint, and save it there.", Ui.SIZE_BODY)
+	var foot := Ui.hbox(col, Ui.SPACE_M)
+	var back_b := back_button(foot)
+	Ui.icon_button(foot, "wrench", "Parts and paint", func() -> void: Game.open_garage("menu"))
+	if _first == null:
+		_first = back_b
+
+
+func _take(b: Dictionary) -> void:
+	var err := ""
+	if bool(b.preset):
+		var id: String = Game.garage.PresetId(b.name)
+		err = Game.use_preset(id)
+	else:
+		err = Game.set_garage_selection(b.selection)
+	if err != "":
+		Game.toast("Not changed: " + err, 4.0, Ui.BAD)
+		return
+	Game.pop_screen()
+
+
+func switch_tab(step: int) -> void:
+	var ids := TABS.map(func(t: Array) -> String: return t[0])
+	_show(ids[posmod(ids.find(_tab) + step, ids.size())])
+
+
+func _show(id: String) -> void:
+	_tab = id
+	on_return()
+	focus_first.call_deferred()
+
+
+func on_return() -> void:
+	for c in get_children():
+		remove_child(c)
+		c.queue_free()
+	build()

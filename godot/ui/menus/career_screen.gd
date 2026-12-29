@@ -2,12 +2,12 @@ class_name CareerScreen
 extends MenuScreen
 ## The career: four divisions side by side, the highest tier on top, and the season to go on with.
 
-const COLUMN := 372.0
+const COLUMN := 364.0
 
 
 func build() -> void:
 	_first = null
-	var col := Ui.screen(self, 1560)
+	var col := page("career", 1530)
 	Ui.title(col, "Career", "Finish a season in the top %d to open the next championship. Win the British championship in all four divisions to become the British all-rounder." % Career.top())
 	Ui.label(col, "British titles: %d of %d" % [Career.titles(), Career.divisions().size()], Ui.SIZE_HEADING, Ui.BEST if Career.titles() > 0 else Ui.DIM)
 	var grid := GridContainer.new()
@@ -59,11 +59,9 @@ func _open(id: String) -> void:
 
 ## Divisions without a season yet: the free mode that is there already.
 func _practise(division: String) -> void:
-	if division == "drift":
-		Game.push_screen(DriftSetup.new())
-		return
-	Courses.stage = Courses.STAGES.size() - 1 if division == "hill" else 0
-	Game.push_screen(MapSelect.new("rally"))
+	if division == "hill":
+		Session.choose("rally", String(Courses.STAGES[-1].id))   # Beacon Hill
+	Game.push_screen(SessionScreen.new("drift" if division == "drift" else "rally"))
 
 
 func on_return() -> void:

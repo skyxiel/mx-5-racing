@@ -102,8 +102,9 @@ func _check_screen(title: String, screen: Control) -> void:
 
 
 func _reach_all() -> void:
-	for s: Array in [["main_menu"], ["map_select", ["drive"]], ["map_select", ["time_trial"]], ["map_select", ["rally"]], ["race_setup"], ["career_screen"], ["series_screen"],
-			["drift_setup"], ["events_screen"], ["results_screen", ["user://pad_test_times.json"]], ["credits_screen"], ["debug_menu"]]:
+	for s: Array in [["main_menu"], ["session_screen", ["drive"]], ["session_screen", ["time_trial"]], ["session_screen", ["rally"]], ["session_screen", ["race"]], ["session_screen", ["drift"]],
+			["place_picker", ["race"]], ["car_picker"], ["weather_picker"], ["career_screen"], ["series_screen"],
+			["events_screen"], ["results_screen", ["user://pad_test_times.json"]], ["credits_screen"], ["debug_menu"]]:
 		var c := _new(s[0], s[1] if s.size() > 1 else [])
 		game.push_screen(c)
 		await _check_screen(" ".join(PackedStringArray([s[0]] + (s[1] if s.size() > 1 else []))), c)
@@ -115,12 +116,26 @@ func _reach_all() -> void:
 		debug._show(t[0])
 		await _check_screen("debug: " + t[1], debug)
 	game.clear_screens()
-	for list: String in ["rally", "hill"]:           # the British stages and hill climbs
-		var maps := _new("map_select", ["rally"])
-		maps.tab = list
+	var stage := {"series": "rally_club", "round": 0, "stage": 0, "last": false}
+	stage["rows"] = [{"name": "You", "player": true, "time": 80.0}, {"name": "A", "player": false, "time": 81.0}]
+	stage["stage_rows"] = stage.rows
+	var rally := _new("rally_results", [stage])
+	game.push_screen(rally)
+	await _check_screen("rally_results", rally)
+	game.clear_screens()
+	for list: String in ["vale", "rally", "hill"]:   # Vale's stages, the British ones and the hill climbs
+		var maps := _new("place_picker", ["rally"])
+		maps._tab = list
 		game.push_screen(maps)
-		await _check_screen("map_select rally: " + list, maps)
+		await _check_screen("place_picker rally: " + list, maps)
 		game.clear_screens()
+	var setup := _new("setup_screen")
+	game.push_screen(setup)
+	await process_frame
+	for t: Array in setup._tabs.duplicate():
+		setup._show(t[0])
+		await _check_screen("setup: " + t[1], setup)
+	game.clear_screens()
 	var set_screen := _new("settings_screen")
 	game.push_screen(set_screen)
 	await process_frame
@@ -169,18 +184,18 @@ func _test_tabs() -> void:
 	await _frames(2)
 	_true("RB: Paint tab of the garage, focus on it", m._tab == 1 and _focus() != null and _focus().get("text") == "Paint")
 	game.clear_screens()
-	var u := await _open("map_select", ["time_trial"])
+	var u := await _open("place_picker", ["time_trial"])
 	_press(JOY_BUTTON_RIGHT_SHOULDER)
 	await _frames(2)
-	_true("RB: British circuits", u.tab == "uk" and _focus() != null)
+	_true("RB: British circuits", u._tab == "uk" and _focus() != null)
 	game.clear_screens()
 	_done += 1
 
 
 ## A drop-down list: A opens it, the D-pad moves in it, A picks, B closes the list and not the screen.
 func _test_list() -> void:
-	var s := await _open("race_setup")
-	var o: OptionButton = s.find_children("*", "OptionButton", true, false)[1]   # laps
+	var s := await _open("session_screen", ["race"])
+	var o: OptionButton = s.find_children("*", "OptionButton", true, false)[0]   # laps
 	o.grab_focus()
 	var was := o.selected
 	_press(JOY_BUTTON_A)
