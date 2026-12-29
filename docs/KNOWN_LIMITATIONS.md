@@ -490,3 +490,8 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Times are for the round's own car. Better tyres or suspension from the garage are an advantage the rivals do not answer.
 - Changing weather gives the rivals the middle of a dry and a wet time, whatever the road was like for the player.
 - A stage can be started again until its first valid finish.
+
+## KL-115 Cutscenes (ADR-105)
+- Checked in software rendering and by self-test; not yet timed on the owner's graphics card, and nobody has listened to the music yet.
+- No map has hand-placed shots so far; all use the ones worked out from the road.
+- On Vale in free drive the shots show the time trial circuit, then the car where it stands.

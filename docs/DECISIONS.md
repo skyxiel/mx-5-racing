@@ -1201,3 +1201,11 @@ Owner: "You use the images I sent to improve the UI", with six screenshots of a 
 4. **Pictures cost no graphics memory while driving.** Icons are small SVG lines made when needed. Car pictures are drawn once by one hidden view; skies and track shapes are drawn as lines.
 5. **Driving displays.** One strip at the bottom: shift lights, pedal lines over 5 s (30 samples a second, on the simulation clock), pedal bars, and a round dial that is drawn again only when it has moved visibly. The HUD switches in Settings work as before.
 6. **Font:** Barlow (SIL Open Font License), so every PC shows the same.
+
+## ADR-105 Cutscenes: an opening and an intro for every map (2026-12-29)
+Owner: "Could we do a entry cutscene?" and "Can we do a cutscene for each map?". How to use it: `docs/CUTSCENES.md`.
+1. **Played live**, not as a video: `Cutscene` moves its own camera through a list of shots and gives the old camera back. Any pad, wheel, mouse or key press ends it, and that press does nothing else.
+2. **Opening** (`Opening`) plays in the main menu's scene and ends on the menu's own picture. Its road is built one part per frame behind black (about 0.55 s of work, measured headless in the cloud), so the menu itself loads as before and a skip works at once. The road is freed afterwards.
+3. **Map intro** (`MapIntro`): shots worked out from the road data, so a new map needs nothing. Hand-placed shots can be added in `track/geometry/intro_shots.json`. The physics, clocks and start lights stand still meanwhile. Not after a restart.
+4. The car on the opening's road is moved along it for looks (`CarPuppet`); no physics is behind it.
+5. The music is our own, made by `tools/audio/make_cutscene_music.py`.
