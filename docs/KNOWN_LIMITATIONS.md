@@ -435,15 +435,12 @@ A car that leaves the road into a pond drives on the bottom as if on grass: no d
 Compared by eye with photographs of the 2016 Cup car, not with drawings or measurements: curves, lamps and cockpit sizes are by eye. The photographed car's window net and door bars are not modelled. Mirrors show only sky. The frame rate was not measured on a graphics card, only triangles and a software renderer. There is no driver in the car.
 
 ### KL-106 Street racing (ADR-097): OPEN
-Race distances, number of rivals and difficulty are guesses. On London, computer-driven races of two laps with 10 cars (easy and medium) and 12 (hard, turbo) all finished: no car had to be put back, and there were 2, 0 and 4 recorded touches between cars. Touches of the walls were not counted. Monaco and Tokyo were not in the game yet. Nine rivals at most, because of the drawing cost of a full grid in a city. All cars are MX-5s for now.
+Race distances, number of rivals and difficulty are guesses. On London, computer-driven races of two laps with 10 cars (easy and medium) and 12 (hard, turbo) all finished: no car had to be put back, and there were 2, 0 and 4 recorded touches between cars. Touches of the walls were not counted. The computer has not raced on Monaco or Tokyo in this test. Nine rivals at most, because of the drawing cost of a full grid in a city. All cars are MX-5s for now.
 
 ### KL-102 New menus and driving displays (ADR-093): OPEN
 - Tried with sent button events and still pictures, not with a real controller in the hand. The frame rate with the new displays was not measured on a graphics card.
 - The steering marker shows how far the steering is turned as a part of full lock, not degrees.
 - The setup explanations are general vehicle dynamics. Not each one was checked against this game's physics.
-
-### KL-106 Street racing (ADR-097): OPEN
-Race distances, number of rivals and difficulty are guesses. Tried only with other circuits standing in for the three street tracks, driven by the computer. Rivals have not been tried between close walls. All cars are MX-5s for now.
 
 ### KL-101 The game can get slow after it has been open for a while (ADR-091): OPEN
 - One report: 23 fps after 17 minutes on a GTX 1060 3GB, against 88 fps freshly started with the same settings, triangles and draw calls. Every scene was about four times slower.
