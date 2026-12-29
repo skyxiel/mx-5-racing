@@ -7,6 +7,7 @@ Honest record of what was run, on what, and the result. Untested work is listed 
 - Self-test parts builder, race, uk1, drift and debug: 0 failures. The computer drives a valid lap on the three tarmac starters. Pad menus: 118 checks, 0 failed.
 - A 5-lap race with 12 computer drivers on the club starter ran to its result; best laps about 51 s.
 - Drawing: club starter 1.41 million triangles and 780 draw calls at its heaviest place (limits 1.5 million and 800); Cadwell Park 1.63 million and 829 in the same check. With 12 cars at the start 2.78 million and 3544: over the limits, because of the cars.
+- After joining 0.2.3: self-test parts builder, race and drive 0 failures, pad menus 149 checks and 0 failed, track maker and touge physics tests 9 of 9. The other parts were not run again here.
 - **Not tested:** a real controller, a real graphics card, a person's own drawings.
 
 ## 2026-12-28: London street circuit (ADR-115)
