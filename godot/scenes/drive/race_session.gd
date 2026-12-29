@@ -129,20 +129,20 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	car.configure_from_sim(sim)
 	car.give_shape(sim)
 	_lighten(car)
+	var far := CarFar.new(car, [Game.car_key_of(sel), look, car.wheel_radius])
 	var sound := RivalSound.new()
 	sound.open_exhaust = drive.open_exhaust(look)
 	car.add_child(sound)
 	grid.Add(sim, who, Game.car_title(sel), String(_setup.level), talent + rng.randf_range(-0.02, 0.02), Game.garage.TyreSets(sel) if drive.weather != null else ([] as Array[Dictionary]))
-	_rivals.append({"sim": sim, "car": car, "state": VehicleState.new(), "sound": sound})
+	_rivals.append({"sim": sim, "car": car, "state": VehicleState.new(), "sound": sound, "far": far})
 	return true
 
 
-## Small parts of a rival are not drawn when far off, and throw no shadow.
+## Small parts of a rival are not drawn when far off. The whole car gives way to its simple version (CarFar).
 static func _lighten(car: Node) -> void:
 	for m: GeometryInstance3D in car.find_children("*", "GeometryInstance3D", true, false):
 		if m.get_aabb().size.length() < 0.8:
-			m.visibility_range_end = 45.0
-			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			m.visibility_range_end = 15.0
 
 
 ## Garage selection of rival n: the player's own build, or a car of the chosen kind.
@@ -261,6 +261,7 @@ func _watch_limits() -> void:
 
 
 func draw(alpha: float, delta: float) -> void:
+	var eye := get_viewport().get_camera_3d()
 	var here := drive.display_state.position
 	for k in _rivals.size():
 		if _rivals[k] == null:
@@ -274,6 +275,7 @@ func draw(alpha: float, delta: float) -> void:
 		drive.seat.settle_simply(car, r.state)
 		car.apply_state(r.state)
 		car.set_brake(grid.BrakeOf(k))
+		(r.far as CarFar).choose(eye)
 		(r.sound as RivalSound).update(r.state, here.distance_to((r.state as VehicleState).position), grid.ThrottleOf(k))
 	if _marshals != null:
 		_marshals.wave(delta)
