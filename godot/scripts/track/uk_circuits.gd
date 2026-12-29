@@ -1,6 +1,6 @@
 class_name UkCircuits
 ## The British circuits, made by tools/track/build_uk_circuits.py and build_brooklands.py. The list is a data file, so a new
-## circuit needs no code. The street circuits (build_street_circuits.py, ids "st_...") follow the British ones in ids(). A circuit's id is "uk_" and its name in the list.
+## circuit needs no code. The street circuits (build_street_circuits.py, ids "st_...") follow the British ones in ids(). A circuit's id is "uk_" and its name in the list. Tracks from the track builder (MyTracks) are circuits too.
 
 const LIST := "res://track/geometry/uk_circuits.json"
 ## Our own circuits by the start of their id: rallycross events and the night drift map. Not in the menus' list of British circuits.
@@ -58,7 +58,7 @@ static func _street() -> Array:
 
 
 static func has(id: String) -> bool:
-	return id in ids() or not own(id).is_empty()
+	return MyTracks.has(id) if MyTracks.mine(id) else id in ids() or not own(id).is_empty()
 
 
 static func _own_list(start: String) -> Array:
@@ -83,17 +83,21 @@ static func drift_places() -> Array:
 
 
 static func csv(id: String) -> String:
-	return "res://track/geometry/%s.csv" % id
+	return MyTracks.csv(id) if MyTracks.mine(id) else "res://track/geometry/%s.csv" % id
 
 
 ## The entry the drive scene loads (see DriveScene.CIRCUITS).
 static func circuit(id: String) -> Dictionary:
+	if MyTracks.mine(id):
+		return MyTracks.circuit(id)
 	return {"csv": csv(id), "json": "res://track/geometry/%s.json" % id, "terrain": "res://track/terrain/%s_ground.json" % id,
 		"grid_before": 12.0, "pad": false, "sketch": true, "scene": "res://track/geometry/%s_scene.json" % id}
 
 
 ## Title and text for the map list and the loading screen; {} if unknown.
 static func card(id: String) -> Dictionary:
+	if MyTracks.mine(id):
+		return MyTracks.card(id)
 	var rx := own(id)
 	if rx.has("about"):
 		return {"id": id, "title": String(rx.title), "tt": false, "desc": String(rx.about)}

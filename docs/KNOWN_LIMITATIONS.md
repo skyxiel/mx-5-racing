@@ -533,3 +533,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - A rival does not defend its line and seldom passes (KL-103), so a run is mostly decided by the gap.
 - Drift scoring has no hairpin zones on the pass.
 - Frame rate was not measured on a real graphics card; only triangles, draw calls and memory were counted.
+
+### KL-140 Track builder (ADR-140)
+- Loops only: no stages from A to B, no bridges or crossings, no banking, no pit lane, no second layout on one track.
+- The land is made up round the road. Kerbs and barriers are placed by rule and cannot be moved by hand.
+- The computer's test lap was checked on the three tarmac starters, not on the rallycross one or on drawings by people.
+- With a full grid, the start is over the draw call limit, as on the British circuits: that is the rivals' cars, not the track.
+- Tried with simulated controller input only, and drawn without a graphics card. Not tried on the owner's PC.

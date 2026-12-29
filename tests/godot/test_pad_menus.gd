@@ -27,8 +27,9 @@ func _initialize() -> void:
 	await _test_holding_and_scrolling()
 	await _test_binding()
 	await _test_wheel_screen()
+	await _test_track_editor()
 	await _test_garage()
-	_true("all 9 test functions ran to the end (no script errors)", _done == 9)
+	_true("all 10 test functions ran to the end (no script errors)", _done == 10)
 	print("pad menu tests: %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -105,7 +106,7 @@ func _check_screen(title: String, screen: Control) -> void:
 func _reach_all() -> void:
 	for s: Array in [["main_menu"], ["session_screen", ["drive"]], ["session_screen", ["time_trial"]], ["session_screen", ["rally"]], ["session_screen", ["race"]], ["session_screen", ["drift"]],
 			["place_picker", ["race"]], ["car_picker"], ["weather_picker"], ["career_screen"], ["series_screen"],
-			["events_screen"], ["results_screen", ["user://pad_test_times.json"]], ["credits_screen"], ["debug_menu"]]:
+			["events_screen"], ["tracks_screen"], ["results_screen", ["user://pad_test_times.json"]], ["credits_screen"], ["debug_menu"]]:
 		var c := _new(s[0], s[1] if s.size() > 1 else [])
 		game.push_screen(c)
 		await _check_screen(" ".join(PackedStringArray([s[0]] + (s[1] if s.size() > 1 else []))), c)
@@ -325,6 +326,67 @@ func _test_binding() -> void:
 func _test_wheel_screen() -> void:
 	var pads := load("res://godot/input/pad_device.gd") as GDScript
 	_true("pads are known by name, wheels are not pads", pads.call("is_pad_name", PAD) and pads.call("is_pad_name", "XInput Gamepad 1") and not pads.call("is_pad_name", "44F B67F") and not pads.call("is_pad_name", "Logitech G29 Racing Wheel"))
+	_done += 1
+
+
+## The track builder: a point is picked up, moved, raised, widened, added, removed and put back with the pad alone; every
+## control of the panel can be reached; B asks before a change is lost.
+func _test_track_editor() -> void:
+	var store := load("res://godot/scripts/track/my_tracks.gd") as GDScript
+	store.dir = "user://tracks_pad_test"
+	store.cache = "user://track_cache_pad_test"
+	var e := await _open("track_editor")
+	var c: Control = e.canvas
+	_true("track builder: opens on the drawing", _focus() == c and c.ok())
+	var n: int = e.track.points.size()
+	var was: Vector2 = c.at(0)
+	_press(JOY_BUTTON_A)
+	_true("A picks the point up", c.carrying)
+	for k in 30:
+		c.stick(Vector2(-1, 0), 1.0 / 60.0)
+	_press(JOY_BUTTON_A)
+	_true("the stick moves it and A puts it down (%.0f m)" % c.at(0).distance_to(was), not c.carrying and c.at(0).x < was.x - 5.0)
+	_press(JOY_BUTTON_LEFT_SHOULDER)
+	_true("LB undoes it", c.at(0).is_equal_approx(was))
+	_press(JOY_BUTTON_RIGHT_SHOULDER)
+	_true("RB does it again", c.at(0).x < was.x - 5.0)
+	_press(JOY_BUTTON_LEFT_SHOULDER)
+	var h: float = e.track.points[0][2]
+	var w: float = e.track.points[0][3]
+	_press(JOY_BUTTON_DPAD_UP)
+	_press(JOY_BUTTON_DPAD_UP)
+	_press(JOY_BUTTON_DPAD_LEFT)
+	_true("D-pad: height and width", is_equal_approx(e.track.points[0][2], h + 2.0) and is_equal_approx(e.track.points[0][3], w - 0.5) and _focus() == c)
+	c._pointer = c.to_px(c.shape.line[int(c.shape.at[1] / 2)])
+	_press(JOY_BUTTON_A)
+	_true("A on the road adds a point", c.carrying and e.track.points.size() == n + 1 and c.chosen == 1)
+	_press(JOY_BUTTON_B)
+	_true("B puts it back", not c.carrying and e.track.points.size() == n and game.top_screen() == e)
+	c._pointer = c.to_px(c.at(2))
+	_press(JOY_BUTTON_X)
+	_true("X removes a point", e.track.points.size() == n - 1)
+	_press(JOY_BUTTON_LEFT_SHOULDER)
+	_press(JOY_BUTTON_Y)
+	_true("Y goes to the panel", _focus() != c and _focus() != null and e.is_ancestor_of(_focus()))
+	c.focus_mode = Control.FOCUS_NONE         # the walk must stay in the panel
+	await _check_screen("track builder panel", e)
+	c.focus_mode = Control.FOCUS_ALL
+	_press(JOY_BUTTON_B)
+	_true("B goes back to the drawing", _focus() == c)
+	e.changed = true
+	_press(JOY_BUTTON_B)
+	await _frames(2)
+	_true("B asks before changes are lost", game.top_screen() == e and is_instance_valid(e._dialog))
+	_press(JOY_BUTTON_B)
+	await _frames(2)
+	_true("save", e._save(true) and store.has(e.track.id) and not e.changed)
+	_press(JOY_BUTTON_B)
+	await _frames(2)
+	_true("B leaves when all is saved", game.top_screen() == null)
+	var l := await _open("tracks_screen")
+	await _check_screen("tracks_screen with a track", l)
+	game.clear_screens()
+	store.remove(e.track.id if is_instance_valid(e) else store.all().keys()[0])
 	_done += 1
 
 

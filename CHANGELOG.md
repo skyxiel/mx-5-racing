@@ -18,6 +18,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Drone camera** while driving: flies behind the car by itself and shows a slide from the side
 - **Get out and walk:** stop the car and click the left stick (F on the keyboard) to climb out, walk or run about and look around, in first or third person. A gets you back in. In free drive, time trials and drift mode
 - **You can see your driver:** hands on the wheel in the driver view, taking a new hold on long turns, changing gear, pulling the handbrake and working the pedals. Rivals have drivers too. Can be switched off in Settings > Camera
+- **Track builder** in the main menu: draw a circuit with corners, hills, width and dirt stretches, test drive it, race on it and save it. The game adds the land, barriers, gravel traps and scenery. Works with a controller, a mouse or the keyboard. A track can be saved as a file and brought in on another PC
 
 ### Improved
 - **Lighter races:** rivals further away are drawn in a simpler version, so a full grid asks about a third of the triangles and a fifth of the draw calls it did at Brands Hatch

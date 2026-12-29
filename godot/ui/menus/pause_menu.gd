@@ -42,6 +42,10 @@ func build() -> void:
 		Ui.menu_button(col, "Parts and paint", func() -> void: Game.push_screen(ModsScreen.new("drive")))
 	Ui.menu_button(col, "Settings", func() -> void: Game.push_screen(SettingsScreen.new()))
 	DebugMenu.add_button(col)
+	if Game.map_id.begins_with("my_") and MyTracks.has(Game.map_id):
+		Ui.menu_button(col, "Change this track", func() -> void:
+			TrackEditor.wanted = Game.map_id
+			Game.goto_main_menu([TracksScreen, TrackEditor]))
 	Ui.gap(col, 6)
 	Ui.menu_button(col, "Reload the map", Game.restart_session)
 	Ui.menu_button(col, "Main menu", Game.goto_main_menu)

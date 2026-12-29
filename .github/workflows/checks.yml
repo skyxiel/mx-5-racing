@@ -122,10 +122,10 @@ jobs:
           timeout 900 "$GODOT" --headless --path . -- --selftest --part=stages 2>&1 | tee "$RUNNER_TEMP/stages.log"
           if grep "SCRIPT ERROR" "$RUNNER_TEMP/stages.log"; then echo "::error::Script errors found"; exit 1; fi
           grep -q "SELFTEST PASSED" "$RUNNER_TEMP/stages.log"
-      - name: Race, touge, drift and debug menu
+      - name: Race, touge, drift, debug menu and track builder
         shell: bash
         run: |
-          for part in race touge drift docks replay foot debug; do
+          for part in race touge drift docks replay foot debug builder; do
             timeout 600 "$GODOT" --headless --path . -- --selftest --part=$part 2>&1 | tee "$RUNNER_TEMP/$part.log"
             if grep "SCRIPT ERROR" "$RUNNER_TEMP/$part.log"; then echo "::error::Script errors found"; exit 1; fi
             grep -q "SELFTEST PASSED" "$RUNNER_TEMP/$part.log"
