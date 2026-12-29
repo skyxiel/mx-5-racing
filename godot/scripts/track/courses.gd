@@ -41,7 +41,7 @@ static func title(id: String) -> String:
 	for c: Dictionary in [TIME_TRIAL] + STAGES:
 		if c.id == part[0]:
 			return c.title if part.size() < 2 else "%s, %s" % [c.title, String(Conditions.row(part[1]).title).to_lower()]
-	for c in UkCircuits.ids() + UkStages.ids():
+	for c: String in UkCircuits.ids() + UkStages.ids() + UkStages.ids("touge") + UkCircuits.drift_places().map(func(p: Array) -> String: return p[0]):
 		if part[0] == c + "_v1":
 			var name := String((UkStages.card(c) if UkStages.has(c) else UkCircuits.card(c)).title)
 			return name if part.size() < 2 else "%s, %s" % [name, String(Conditions.row(part[1]).title).to_lower()]
@@ -55,7 +55,7 @@ static func title(id: String) -> String:
 static func mode_title(mode: String) -> String:
 	if mode == "event":
 		return MotorEvents.full_title(MotorEvents.current())
-	return {"time_trial": "Time trial", "rally": "Rally and hill climb", "race": "Race", "drift": "Drift"}.get(mode, "Free drive")
+	return {"time_trial": "Time trial", "rally": "Rally and hill climb", "race": "Race", "drift": "Drift", "touge": "Touge"}.get(mode, "Free drive")
 
 
 static func is_timed(mode: String) -> bool:

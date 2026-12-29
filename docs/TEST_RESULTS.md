@@ -2,6 +2,11 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-28: London street circuit (ADR-115)
+- Self-test `street:london`: no failures. The computer driver laps in 141.0 s (top 159 km/h, Cup car) without touching a wall; driven flat out into the wall, the car stops. British circuits, first third: no failures.
+- Drawing (`--budget`): 0.74 M triangles, 856 draw calls, 219 MB alone; with 12 cars at the start 3.66 M and 5,208, of which the other cars 2.9 M and 4,345: over the limit.
+- Not tested: KL-115.
+
 ## 2026-12-28: rally seasons (ADR-094)
 - Computer over all 10 stages in the season cars, dry, damp and wet (42 searches of 30 tries): 41 best runs without leaving the road for good, one (Vale stage, clubman car, wet) put back once.
 - New physics tests: the closed road keeps its samples on three stages, and Shelsley Walsh in the tarmac car. They pass with the lap and sprint tests, 10 of 10. The full physics suite was not run here.
@@ -801,3 +806,10 @@ New tests (all pass, all print what they measure):
   - Per-axle load sensitivity is used. Coasting Ω_R/Ω_F = R_e,F/R_e,R (0.97090 vs 0.97087), and the engine speed at reset uses the rear R_e.
   - Energy residual 0.156 % with different front/rear I_w and R_e.
 - Adapted: T-GAR-3 maps `mass_composition` and the effective rear tyre (`TyreRear ?? Tyre`); all T-GAR pass.
+
+## Touge (2026-12-29, ADR-130)
+- `TougeTests`: 5 of 5. Two computer drivers finish both roads without a rescue and stop before the road ends; at most 1.2 m past the edge, in a test without guard rails.
+- `Race`, `OpenRoad` and `Field` tests: 346 of 346. The other xUnit tests were not run again for this change.
+- `--selftest --part=touge`: 33 checks pass, with a whole battle of two runs. Parts `drive`, `race`, `drift`, `debug` and `stages1` to `stages3` pass.
+- `--budget`: `tg_rokko_up` OK, 0.51 M triangles, 720 draws, 213 MB; `tg_rokko_down` OK, 0.50 M triangles, 751 draws, 211 MB (320x180 window).
+- Not checked: a person driving it, a controller, a real graphics card.

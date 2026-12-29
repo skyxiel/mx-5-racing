@@ -26,7 +26,8 @@ var _near: Array[GeometryInstance3D] = []
 func _init(car: Mx5Car, key: Variant) -> void:
 	for g: GeometryInstance3D in car.find_children("*", "GeometryInstance3D", true, false):
 		if not _under_deletion(g, car):
-			_near.append(g)
+			if not _in_driver(g, car):                # the driver stays in sight up to their own distance
+				_near.append(g)
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node = MeshInstance3D.new()
 	node.name = "Far"
@@ -69,7 +70,7 @@ static func _build(car: Mx5Car) -> ArrayMesh:
 	var into := {}                               # surface name -> [verts, normals, colours, idx]
 	var home := car.global_transform.affine_inverse()
 	for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
-		if not mi.mesh is ArrayMesh or not mi.is_visible_in_tree() or _under_deletion(mi, car) or car.is_wheel_part(mi) \
+		if not mi.mesh is ArrayMesh or not mi.is_visible_in_tree() or _under_deletion(mi, car) or _in_driver(mi, car) or car.is_wheel_part(mi) \
 				or mi.visibility_range_end > 0.0 or mi.get_aabb().size.length() < SMALLEST:
 			continue
 		var xf := home * mi.global_transform
@@ -103,6 +104,10 @@ static func _build(car: Mx5Car) -> ArrayMesh:
 		made.add_surface(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, null, String(name_))
 	made.generate_lods(60.0, -1.0, [])          # still coarser ones for a real distance and for the shadows, picked by Godot
 	return made.get_mesh()
+
+
+static func _in_driver(n: Node, car: Mx5Car) -> bool:
+	return car.driver != null and car.driver.is_ancestor_of(n)
 
 
 static func _under_deletion(n: Node, top: Node) -> bool:

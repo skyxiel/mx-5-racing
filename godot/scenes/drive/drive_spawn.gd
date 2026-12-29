@@ -104,6 +104,7 @@ func _place_yaw(at: Vector3, yaw: float, whole := true) -> void:
 
 ## Puts the car down without touching the timing.
 func _move(at: Vector3, yaw: float) -> void:
+	drive.on_foot.placed()
 	if drive.effects != null:
 		drive.effects.Clear()
 	if drive.use_sim_physics:

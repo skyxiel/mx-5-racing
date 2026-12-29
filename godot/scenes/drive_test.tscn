@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://godot/scenes/drive_test.gd" id="1_root"]
 [ext_resource type="PackedScene" path="res://godot/assets/car/mx5_car.tscn" id="2_car"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://godot/cameras/chase_camera.gd" id="4_chase"]
 [ext_resource type="Script" path="res://godot/cameras/cockpit_camera.gd" id="5_cockpit"]
 [ext_resource type="Script" path="res://godot/cameras/replay_camera.gd" id="6_replay"]
+[ext_resource type="Script" path="res://godot/cameras/drone_chase_camera.gd" id="12_drone"]
 [ext_resource type="Script" path="res://godot/ui/hud.gd" id="7_hud"]
 [ext_resource type="Script" path="res://godot/input/input_mapper.gd" id="8_mapper"]
 [ext_resource type="Script" path="res://godot/scripts/track/track_builder.gd" id="9_track"]
@@ -153,6 +154,18 @@ height_omega = 4.0
 far = 6000.0
 script = ExtResource("6_replay")
 target = NodePath("../../Car")
+
+[node name="Drone" type="Camera3D" parent="CameraRig" node_paths=PackedStringArray("target")]
+fov = 78.0
+far = 6000.0
+script = ExtResource("12_drone")
+target = NodePath("../../Car")
+distance = 6.4
+height = 2.3
+look_height = 0.7
+look_ahead = 1.0
+yaw_omega = 2.8
+height_omega = 3.5
 
 [node name="Hud" type="CanvasLayer" parent="."]
 script = ExtResource("7_hud")

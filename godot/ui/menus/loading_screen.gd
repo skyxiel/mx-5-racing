@@ -33,6 +33,8 @@ func _ready() -> void:
 	elif Game.mode == "event":
 		var type := MotorEvents.type_of(String(MotorEvents.current().type))
 		Ui.para(col, "%s: %s" % [type.title, type.text], 17, Ui.WARN)
+	elif Game.mode == "touge":
+		Ui.para(col, "Two runs against one rival: once you start in front, once behind. The time between you at the finish counts, and the better total wins.", 17, Ui.WARN)
 	elif Game.mode == "rally":
 		Ui.para(col, "Standing start after a countdown. The arrow at the top shows the next corner, from 1 (very tight) to 6 (nearly straight).", 17, Ui.WARN)
 	var sp := Control.new()
@@ -55,8 +57,12 @@ func _ready() -> void:
 	elif _card.get("id", "") == "uk_brooklands":
 		Ui.para(col, "Track shape from published dimensions, as it was before 1939. Heights: Terrain Tiles by Mapzen; UK data © Environment Agency copyright and/or database right 2015. Not connected with or approved by the Brooklands Museum.", 13, Ui.DIM)
 
+	elif String(_card.get("id", "")).begins_with("st_"):
+		Ui.para(col, "Streets, water and buildings © OpenStreetMap contributors (ODbL 1.0), Overture Maps Foundation. Walls, kerbs, lamps and building looks are our own. Not connected with or approved by any city, venue or event. Heights: see CREDITS.md.", 13, Ui.DIM)
 	elif UkCircuits.has(String(_card.get("id", ""))):
 		Ui.para(col, "Track shape and corner names © OpenStreetMap contributors (ODbL 1.0). Heights: Terrain Tiles by Mapzen; UK data © Environment Agency copyright and/or database right 2015. Not connected with or approved by the circuit.", 13, Ui.DIM)
+	elif UkStages.is_pass(String(_card.get("id", ""))):
+		Ui.para(col, "Roads and surroundings © OpenStreetMap contributors (ODbL 1.0), Overture Maps Foundation. Heights: Terrain Tiles by Mapzen, from SRTM and other sources. Not connected with or approved by the road's owner.", 13, Ui.DIM)
 	elif UkStages.has(String(_card.get("id", ""))):
 		Ui.para(col, "Roads and surroundings © OpenStreetMap contributors (ODbL 1.0), Overture Maps Foundation. Heights: Terrain Tiles by Mapzen; UK data © Environment Agency copyright and/or database right 2015. Not connected with or approved by the venue or its organisers.", 13, Ui.DIM)
 
