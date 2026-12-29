@@ -253,7 +253,7 @@ func stickers() -> void:
 			var z := n.z - p.x * sgn
 			return Vector3((b.skin_x(n.y + p.y, z) + 0.004) * sgn, n.y + p.y, z)
 		_disc(flank, 0.155)
-		_text(flank, NUMBERS[b.key], 0.25, Vector2.ZERO, CarDecals.DARK)
+		_text(flank, NUMBERS[b.key], 0.185, Vector2.ZERO, CarDecals.DARK)
 		_text(flank, names[0], 0.085, Vector2(0.0, -0.235), CarDecals.INK)
 	var lid := func(p: Vector2) -> Vector3:
 		var z := float(b.s.cab.base.x) - 0.42 + p.y      # read from in front of the car

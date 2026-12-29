@@ -767,6 +767,9 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String, slick := false)
 	else:
 		k.cylinder(&"disc", disc_r, 0.012 if brakes.contains("solid") else 0.025, 32, Transform3D(Basis.IDENTITY, Vector3(-0.02, 0, 0)))
 		k.cylinder(&"disc", 0.075, 0.03, 20, Transform3D(Basis.IDENTITY, Vector3(0.0, 0, 0)))
+	if _range != null:                         # fewer materials, fewer draw calls
+		for m: Array in [[&"black", &"tyre"], [&"alu", &"rim"]]:
+			RangeBody._move(k, m[0], m[1])
 	_add_mesh(holder, k, "Wheel")
 	# Caliper: on the upright (steers, does not spin), behind the axle.
 	var ck := _kit()
@@ -781,6 +784,8 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String, slick := false)
 	else:
 		ck.box(key, Vector3(0.06, 0.13 if i < 2 else 0.09, 0.05),
 			Transform3D(Basis(Vector3.RIGHT, -phi), Vector3(cx, (disc_r - 0.02) * sin(phi), (disc_r - 0.02) * cos(phi))))
+	if _range != null:
+		RangeBody._move(ck, &"alu", key)
 	_wheel_nodes.append_array([holder, _add_mesh(corner, ck, "Caliper")])
 
 

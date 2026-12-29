@@ -55,6 +55,8 @@ func build(mats: Dictionary) -> void:
 		var k := CarMeshKit.new()
 		k.materials = mats
 		_panels(k)
+		for m: Array in [[&"satin", &"black"], [&"seam", &"black"]]:
+			_move(k, m[0], m[1])
 		_made[key] = k
 	_show(self, _made[key], "Body")
 	cockpit = Cockpit.new()
@@ -420,7 +422,10 @@ func _lining(k: CarMeshKit) -> void:
 	k.add_tris(&"interior", v, p.normals, p.idx)
 
 
-func _move(k: CarMeshKit, from: StringName, to: StringName) -> void:
+## Joins one material into another: every material left out saves a draw call per car.
+static func _move(k: CarMeshKit, from: StringName, to: StringName) -> void:
+	if not k._parts.has(from):
+		return
 	var p: CarMeshKit.Part = k._parts[from]
 	k.add_tris(to, p.verts, p.normals, p.idx)
 	k._parts.erase(from)

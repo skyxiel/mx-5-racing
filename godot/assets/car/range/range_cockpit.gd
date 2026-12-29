@@ -112,6 +112,9 @@ func _shared(what: String, fill: Callable, coarser := true) -> CarMeshKit:
 		k.materials = _mats
 		k.coarser = coarser
 		fill.call(k)
+		if coarser:
+			for m: Array in [[&"fascia", &"dash"], [&"doorcard", &"interior"], [&"satin", &"black"], [&"gauge", &"black"], [&"screen", &"black"]]:
+				RangeBody._move(k, m[0], m[1])
 		_made[id] = k
 	return _made[id]
 
