@@ -144,7 +144,7 @@ func _evo_wing() -> void:
 		var rows := []
 		for t: float in [0.0, 0.35, 0.7, 1.0]:
 			var y := lerpf(b.skin_y(half - 0.02, z) - 0.02, base + 0.222, t)
-			var c := lerpf(0.25, 0.19, t)
+			var c := lerpf(0.20, 0.14, t)
 			var row := PackedVector3Array()
 			for q in CarMeshKit.rounded_rect(0.016, c * 0.5, 0.014, 2):
 				row.append(Vector3((half - 0.012 + q.x) * sgn, y, z + q.y - 0.01 * (1.0 - t)))
@@ -253,17 +253,17 @@ func stickers() -> void:
 			var z := n.z - p.x * sgn
 			return Vector3((b.skin_x(n.y + p.y, z) + 0.004) * sgn, n.y + p.y, z)
 		_disc(flank, 0.155)
-		_text(flank, NUMBERS[b.key], 0.25, Vector2.ZERO, &"black")
-		_text(flank, names[0], 0.085, Vector2(0.0, -0.235), &"decal")
+		_text(flank, NUMBERS[b.key], 0.25, Vector2.ZERO, CarDecals.DARK)
+		_text(flank, names[0], 0.085, Vector2(0.0, -0.235), CarDecals.INK)
 	var lid := func(p: Vector2) -> Vector3:
-		var z := float(b.s.cab.base.x) - 0.42 - p.y
-		return Vector3(p.x, b.skin_y(p.x, z) + 0.004, z)
+		var z := float(b.s.cab.base.x) - 0.42 + p.y      # read from in front of the car
+		return Vector3(-p.x, b.skin_y(p.x, z) + 0.004, z)
 	if not bool(b.s.get("vents", false)):
-		_text(lid, names[1], 0.095, Vector2.ZERO, &"decal")
+		_text(lid, names[1], 0.095, Vector2.ZERO, CarDecals.INK)
 	var band := func(p: Vector2) -> Vector3:          # across the top of the windscreen
-		return b.house(0, p.x / float(b.s.cab.half) * 0.94, 0.86 + p.y * 0.9) + Vector3(0, 0.003, -0.006)
-	_quad(band, Rect2(-0.40, -0.055, 0.80, 0.11), &"black")
-	_text(func(p: Vector2) -> Vector3: return band.call(p) + Vector3(0, 0.001, -0.004), names[0], 0.070, Vector2(0, 0.0), &"decal")
+		return b.house(0, -p.x / float(b.s.cab.half) * 0.94, 0.86 + p.y * 0.9) + Vector3(0, 0.003, -0.006)
+	_quad(band, Rect2(-0.40, -0.055, 0.80, 0.11), CarDecals.DARK)
+	_text(func(p: Vector2) -> Vector3: return band.call(p) + Vector3(0, 0.001, -0.004), names[0], 0.070, Vector2(0, 0.0), CarDecals.WHITE)
 
 
 func _quad(at: Callable, r: Rect2, key: StringName) -> void:
@@ -283,7 +283,7 @@ func _disc(at: Callable, r: float) -> void:
 		for i in 33:
 			row.append(at.call(Vector2.from_angle(TAU * i / 32.0) * r * f))
 		rows.append(row)
-	k.grid(&"decal", rows)
+	k.grid(CarDecals.WHITE, rows)
 
 
 func _text(at: Callable, what: String, height: float, centre: Vector2, key: StringName) -> void:

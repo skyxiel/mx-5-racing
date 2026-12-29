@@ -94,6 +94,37 @@ func is_race(parts: Dictionary) -> bool:
 	return bool(s.get("race", false)) or parts.has("roof")
 
 
+## Wheels of the car, or the design the garage fits, at this car's own size (CarWheelStyles).
+func wheel_style(front: bool, parts: Dictionary) -> Dictionary:
+	var w: Dictionary = (s.wheel as Dictionary).duplicate()
+	var fitted := {
+		"wheels.six_spoke": {"spokes": 6, "pair": 0.0, "hub_w": 0.026, "rim_w": 0.034, "dish": 0.022, "color": Color(0.42, 0.27, 0.12), "metal": 0.75, "rough": 0.38},
+		"wheels.deep_dish": {"spokes": 5, "pair": 0.0, "hub_w": 0.024, "rim_w": 0.030, "dish": 0.055, "color": Color(0.78, 0.79, 0.80), "metal": 0.3, "rough": 0.25, "lip": true},
+		"wheels.mesh": {"spokes": 7, "pair": 0.20, "hub_w": 0.010, "rim_w": 0.010, "dish": 0.024, "color": Color(0.80, 0.80, 0.78), "metal": 0.3, "rough": 0.35}}
+	var id := String(parts.get("wheels", ""))
+	if fitted.has(id):
+		w.erase("lip")
+		w.merge(fitted[id], true)
+	if String(parts.get("tyre", "")).contains("gravel"):
+		w.blocks = true
+	if not front and s.has("wheel_rear"):
+		w.merge(s.wheel_rear, true)
+	return w
+
+
+## Lowest points of the right side from nose to tail (contact with the ground).
+func underside() -> Array[Vector3]:
+	var o: Array[Vector3] = []
+	for z: float in [nose() + 0.12, nose() + 0.45, -half_base() + 0.45, half_base() - 0.45, tail() - 0.45, tail() - 0.12]:
+		o.append(Vector3(width(z) - 0.12, floor_y(z), z))
+	return o
+
+
+## Half the width over the mirrors, and how far ahead of the middle they are.
+func mirrors() -> Vector2:
+	return Vector2(half_width() + 0.13, -float((s.mirror as Vector2).x))
+
+
 func pose(_corners: Array) -> void:
 	pass
 
@@ -451,8 +482,8 @@ func _arches(k: CarMeshKit, m: Transform3D) -> void:
 		for p in arc:
 			var x0 := skin_x(maxf(p.y, low), p.x)
 			well.append(PackedVector3Array([Vector3(x0 - 0.045, p.y, p.x), Vector3(x_in, p.y, p.x)]))
-		well.push_front(PackedVector3Array([Vector3(width(z0) - 0.05, 0.12, z0 - r), Vector3(x_in, 0.12, z0 - r)]))
-		well.append(PackedVector3Array([Vector3(width(z0) - 0.05, 0.12, z0 + r), Vector3(x_in, 0.12, z0 + r)]))
+		well.push_front(PackedVector3Array([Vector3(width(z0) - 0.05, floor_y(z0) + 0.01, z0 - r), Vector3(x_in, floor_y(z0) + 0.01, z0 - r)]))
+		well.append(PackedVector3Array([Vector3(width(z0) - 0.05, floor_y(z0) + 0.01, z0 + r), Vector3(x_in, floor_y(z0) + 0.01, z0 + r)]))
 		k.grid(&"under", well, m)
 		var wall := PackedVector3Array()
 		for w: PackedVector3Array in well:
@@ -522,7 +553,7 @@ func _lamp_bowl(k: CarMeshKit, f: Dictionary, sgn: float, front: bool) -> void:
 			y += 0.008 if not Geometry2D.is_point_in_polygon(Vector2(x, y - r * 0.8), PackedVector2Array(o)) else -0.008
 		var xf := Transform3D(TO_FRONT if front else TO_Z, Vector3(x * sgn, y, end_z(x, y, front) + 0.030 * dir))
 		k.lathe(&"lip" if front else &"tail_dim", PackedVector2Array([Vector2(r, 0.012), Vector2(r * 0.7, -0.008), Vector2(r * 0.4, -0.018)]), 20, xf)
-		var glow: StringName = (&"lamp" if i < 2 else &"amber") if front else ([&"tail", &"tail", &"white_dim"][i % 3])
+		var glow: StringName = (&"lamp" if i < 2 else &"amber") if front else ([&"tail", &"tail", &"plate_front"][i % 3])
 		k.lathe(glow, PackedVector2Array([Vector2(r * (0.45 if front else 0.85), -0.012), Vector2(r * 0.25, 0.004), Vector2(0.0, 0.008)]), 16, xf)
 
 
@@ -570,7 +601,10 @@ func wing_z(x: float, y: float) -> float:
 	for i in 60:
 		var z := nose() + i * 0.02
 		if ring_height(x, z) >= y:
-			return z
+			var row := ring(z)
+			for n in range(8, row.size() - 1):
+				if row[n + 1].x <= x and row[n].x >= x:
+					return lerpf(row[n].z, row[n + 1].z, clampf(inverse_lerp(row[n].x, row[n + 1].x, x), 0.0, 1.0))
 	return nose() + 0.5
 
 
@@ -666,3 +700,10 @@ func _bumper(k: CarMeshKit, front: bool) -> void:
 	path.append(Vector3(-path[0].x, y, path[0].z))
 	var h := float(b.get("h", 0.05))
 	k.sweep(StringName(b.key), path, CarMeshKit.rounded_rect(h, 0.014, 0.012, 2), Vector3(0, 0, dir))
+	if b.has("strip"):
+		var line := PackedVector3Array()
+		for p in path:
+			line.append(p + Vector3(0, 0.012, dir * 0.009))
+		k.sweep(StringName(b.strip), line, CarMeshKit.rounded_rect(0.008, 0.008, 0.003, 1), Vector3(0, 0, dir))
+	if front and bool(b.get("plate", false)):
+		k.rbox(&"plate_front", Vector3(0.50, 0.105, 0.008), 0.003, Transform3D(Basis.IDENTITY, Vector3(0, y - 0.062, end_z(0.0, y, true) - out - 0.020)), 1)

@@ -90,7 +90,7 @@ func apply(s: VehicleState, wheel_angle: float) -> void:
 	_tach.rotation.z = _angle(s.engine_rpm / (float(RPM_TOP[_b.key]) * 1000.0))
 	if _lever != null:
 		var g := clampi(s.gear, -1, 6)
-		var side := 0.0 if g == 0 else (0.10 if g < 0 else [-0.10, -0.10, 0.0, 0.0, 0.10, 0.10][g - 1])
+		var side : float = 0.0 if g == 0 else (0.10 if g < 0 else [-0.10, -0.10, 0.0, 0.0, 0.10, 0.10][g - 1])
 		_lever.rotation = Vector3(0.0 if g == 0 else (0.16 if g % 2 == 0 or g < 0 else -0.16), 0, -side)
 	if _gear != null:
 		_gear.text = "R" if s.gear < 0 else ("N" if s.gear == 0 else str(s.gear))
@@ -98,7 +98,7 @@ func apply(s: VehicleState, wheel_angle: float) -> void:
 
 ## Where a driver figure goes. Frame of the car.
 func driver_fit() -> Dictionary:
-	return {"hip": _hip, "lean": LEAN, "wheel": _wheel, "rim_r": float(_q.wheel_r), "lever": _lever_top(), "paddles": _q.kind == "gt", "pedals": _pedals}
+	return {"eye": _eye, "closed": true, "hip": _hip, "lean": LEAN, "wheel": _wheel, "rim_r": float(_q.wheel_r), "lever": _lever_top(), "paddles": _q.kind == "gt", "pedals": _pedals}
 
 
 func _angle(share: float) -> float:
