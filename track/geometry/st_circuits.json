@@ -9,6 +9,15 @@
    "height_range_m": 9.9,
    "corners": 7,
    "about": "Our own street circuit: up the Embankment beside the river, along the Strand, through the arch to the Mall, round the park and past the clock tower."
+  },
+  {
+   "id": "monaco",
+   "title": "Monaco",
+   "layout": "Harbour streets",
+   "length_m": 3230,
+   "height_range_m": 40.7,
+   "corners": 12,
+   "about": "The famous harbour streets: up the hill to the casino, down to the hairpin, through the tunnel and along the quay. Barely room for two cars side by side."
   }
  ]
 }

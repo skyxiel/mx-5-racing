@@ -332,6 +332,9 @@ def build(name, src, heights, far_heights):
     dist, j = tree.query(q, k=12)
     weight = 1 / np.maximum(dist, 0.5) ** 4
     under = (z[j] * weight).sum(axis=1) / weight.sum(axis=1) - SINK
+    for a, near in enumerate(tree.query_ball_point(q, half + 7.0)):          # two stretches close together: under the lower one
+        if near:
+            under[a] = min(under[a], z[near].min() - SINK / 2)
     e = np.clip((dist[:, 0] - half - wall - 6.0) / (BLEND * (2.0 if "levels" in t else 1.0)), 0, 1)
     m = e * e * (3 - 2 * e)
     m[np.isin(kind[j[:, 0]], (TRENCH, TUNNEL, BRIDGE))] = 1

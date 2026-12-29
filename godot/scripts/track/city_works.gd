@@ -453,8 +453,58 @@ static func _phone_box() -> Mesh:
 
 
 ## Boats moored stern to the quay.
-func _yachts(_lines: Array) -> void:
-	pass
+func _yachts(lines: Array) -> void:
+	var sea := float(_g.SeaLevel)
+	var items: Array = []
+	var taken := {}
+	for line: Array in lines:
+		for k in line.size() - 1:
+			var a := Vector3(-float(line[k][1]), sea, -float(line[k][0]))
+			var b := Vector3(-float(line[k + 1][1]), sea, -float(line[k + 1][0]))
+			var along := (b - a).normalized()
+			var at := 5.0
+			while at < a.distance_to(b) - 4.0 and items.size() < 450:
+				var size := _rng.randf_range(0.65, 1.25)
+				var from := a + along * at
+				at += 7.6 * size
+				if _rng.randf() < 0.3:
+					continue
+				for out: Vector3 in [Vector3.UP.cross(along), -Vector3.UP.cross(along)]:
+					var free := true
+					var cells: Array[Vector2i] = []
+					for m: float in [2.5, 7.0, 12.0, 17.0, 22.0, 27.0]:
+						var p := from + out * m * size
+						cells.append(Vector2i(roundi(p.x / 5.0), roundi(p.z / 5.0)))
+						free = free and _g.HoleAt(p) and not taken.has(cells[-1])
+					if free:
+						for c in cells:
+							taken[c] = true
+						items.append([Transform3D(Basis(Vector3.UP, atan2(out.x, out.z)).scaled(Vector3.ONE * size), from + out * 13.0 * size), Color.WHITE])
+						break
+	print("CITY %d yachts" % items.size())
+	PropMesh.spread(self, _yacht(true), _yacht(false), items, 130.0, 1300.0, false)
+
+
+## A motor yacht 23 m long, bow along +z.
+static func _yacht(near: bool) -> Mesh:
+	var t := PropMesh.new()
+	var hull := WHITE
+	var rings := [[Vector3(0, 0.4, -11.0), 2.5, 1.5], [Vector3(0, 0.4, 2.0), 2.8, 1.6], [Vector3(0, 0.6, 8.0), 1.6, 1.7], [Vector3(0, 1.4, 12.2), 0.1, 0.5]]
+	t.hull(rings, 8 if near else 6, hull)
+	t.slab(Vector3(0, 1.7, -1.5), Vector2(4.4, 13.0), Vector3(0, 3.7, -2.4), Vector2(3.8, 9.6), WHITE, true)
+	t.slab(Vector3(0, 3.8, -2.6), Vector2(4.0, 8.6), Vector3(0, 5.2, -3.2), Vector2(3.0, 5.6), WHITE, true)
+	if near:
+		t.box(Vector3(4.6, 0.14, 4.4), Vector3(0, 1.62, -8.6), Color(0.62, 0.44, 0.28), true)       # teak deck at the stern
+		t.box(Vector3(3.4, 0.12, 4.0), Vector3(0, 6.6, -4.0), WHITE)
+		for x: float in [-1.4, 1.4]:
+			t.bar(Vector3(x, 5.1, -5.4), Vector3(x, 6.6, -5.2), 0.06, 0.06, WHITE, 4, false)
+		t.bar(Vector3(0, 6.6, -4.2), Vector3(0, 9.0, -4.8), 0.10, 0.03, WHITE, 4, false)
+	t.mat = PropMesh.LIT
+	for x: float in [-1.0, 1.0]:
+		t.box(Vector3(0.1, 0.75, 9.0), Vector3(x * 2.14, 2.7, -2.0), Color(0.13, 0.17, 0.21))
+		if near:
+			t.box(Vector3(0.1, 0.6, 5.4), Vector3(x * 1.86, 4.5, -2.9), Color(0.13, 0.17, 0.21))
+	return t.mesh()
 
 
 func _bay_bridge(_at: Vector3, _yaw: float) -> void:
