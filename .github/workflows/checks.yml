@@ -125,7 +125,7 @@ jobs:
       - name: Race, drift and debug menu
         shell: bash
         run: |
-          for part in race drift docks replay debug; do
+          for part in race drift docks replay foot debug; do
             timeout 600 "$GODOT" --headless --path . -- --selftest --part=$part 2>&1 | tee "$RUNNER_TEMP/$part.log"
             if grep "SCRIPT ERROR" "$RUNNER_TEMP/$part.log"; then echo "::error::Script errors found"; exit 1; fi
             grep -q "SELFTEST PASSED" "$RUNNER_TEMP/$part.log"
