@@ -173,7 +173,7 @@ func _draw_form() -> void:
 func _slider(title: String, field: String, span: Vector2, step: float) -> void:
 	var l: Dictionary = _c.design[_on]
 	var unit := 1.0 if field == "turn" else 100.0
-	Ui.slider_row(_form, title, span.x * unit, span.y * unit, step * unit, float(l[field]) * unit, "%d°" if field == "turn" else "%d cm", func(v: float) -> void:
+	Ui.slider_row(_form, title, span.x * unit, span.y * unit, step * unit, float(l[field]) * unit, "%.0f°" if field == "turn" else "%.0f cm", func(v: float) -> void:
 		l[field] = v / unit
 		_tidy()
 		_show_car(false), 170)

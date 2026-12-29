@@ -112,7 +112,7 @@ static func starters() -> Array:
 		["Empty", []],
 		["Twin stripes", twin + [{"shape": "circle", "zone": "sides", "a": 0.0, "b": 0.52, "w": 0.42, "h": 0.42, "color": LIGHT}, {"shape": "text", "zone": "sides", "a": 0.0, "b": 0.52, "h": 0.24, "text": "7", "color": DARK}]],
 		["Night runner", [{"shape": "wedge", "zone": "sides", "a": 0.2, "b": 0.36, "w": 3.4, "h": 0.16, "turn": 180.0, "color": "#c4500a"}, {"shape": "wedge", "zone": "sides", "a": 0.4, "b": 0.50, "w": 2.6, "h": 0.06, "turn": 180.0, "color": "#4f8fc0"},
-			{"shape": "text", "zone": "sides", "a": 0.0, "b": 0.60, "h": 0.10, "text": "TARNBECK", "color": LIGHT}, {"shape": "text", "zone": "top", "a": 1.15, "b": 0.0, "h": 0.12, "turn": 180.0, "text": "TARNBECK", "color": LIGHT}]],
+			{"shape": "text", "zone": "sides", "a": 0.0, "b": 0.60, "h": 0.10, "text": "TARNBECK", "color": LIGHT}, {"shape": "text", "zone": "top", "a": 1.15, "b": 0.0, "h": 0.07, "turn": 180.0, "text": "TARNBECK", "color": LIGHT}]],
 		["Chequered", [{"shape": "chequers", "zone": "sides", "a": 0.0, "b": 0.30, "w": 3.0, "h": 0.14, "color": LIGHT}, {"shape": "text", "zone": "sides", "a": 0.0, "b": 0.56, "h": 0.24, "text": "42", "color": LIGHT},
 			{"shape": "text", "zone": "sides", "a": -1.55, "b": 0.66, "h": 0.05, "text": "PIPKIN", "color": LIGHT}]],
 	].map(func(s: Array) -> Array: return [s[0], clean(s[1])])
