@@ -8,6 +8,7 @@ const START_BACK := 2.4        ## [m] car centre behind the line: the nose is ju
 const NOTE_LEAD_S := 4.0       ## [s] at the current speed a note is shown before its corner
 const NOTE_MIN_M := 45.0
 const WRONG_WAY_S := 2.0
+const RESULTS_S := 3.0         ## [s] from the finish of a season's stage to its results
 
 var drive: DriveScene
 var timer: StageTimer
@@ -17,12 +18,17 @@ var _hold := 0.0               ## [s] left of the countdown; the car is held on 
 var _shown := -1               ## countdown number on screen
 var _note := 0
 var _wrong := 0.0
+var season: Dictionary = {}    ## the season's stage being driven (RallyRounds.start); {} = a run for its own sake
+var result: Dictionary = {}    ## what the season's stage gave, once it is finished
+var _wait := 0.0
 
 
 func _init(scene: DriveScene) -> void:
 	drive = scene
 	timer = scene.timer
 	notes = scene.track.meta.get("notes", [])
+	if Game.race_setup.get("rally", false):
+		season = Game.race_setup
 	name = "RallySession"
 
 
@@ -65,7 +71,13 @@ func hold_car(c: VehicleControls) -> void:
 
 func count_down(dt: float) -> void:
 	if timer.state == StageTimer.State.FINISHED:
+		if drive.tt.armed and not season.is_empty() and timer.last_lap_valid:
+			score()
 		drive.tt.armed = false   # the run is saved; what comes after it is not timed
+	if _wait > 0.0:
+		_wait -= dt
+		if _wait <= 0.0:
+			Game.open_rally_results(result)
 	if not counting():
 		return
 	_hold -= dt
@@ -81,6 +93,14 @@ func count_down(dt: float) -> void:
 		drive.hud.show_message(str(n) if n <= 3 else "Wait for GO", 1.5, 110 if n <= 3 else Hud.MESSAGE_SIZE)
 		if n <= 3 and drive.sound != null:
 			drive.sound.Beep(660.0, 0.18)
+
+
+## The stage counts for the season, once; its results come up a moment later.
+func score() -> void:
+	var got := RallyRounds.add_stage(season.series, int(season.round), int(season.stage), timer.last_lap_time, drive.weather.id if drive.weather != null else "dry")
+	if not got.is_empty():
+		result = got
+		_wait = RESULTS_S
 
 
 ## R during a run: back on the stage where the car left it, for a time penalty. False: not on a run.
@@ -107,6 +127,8 @@ func state_text() -> String:
 				text += "  ·  +%d s" % roundi(timer.recoveries * StageTimer.RECOVERY_S)
 			return text if timer.lap_valid else text + "  ·  cut, will not count"
 		StageTimer.State.FINISHED:
+			if not result.is_empty():
+				return "Finished. You are %s in the rally" % RaceResults.ordinal(RallyRounds.place_in(result.rows))
 			return "Finished. Press %s to run it again" % _restart_key()
 	return "Press %s for the start line" % _restart_key()
 
@@ -116,7 +138,11 @@ func finish_lines() -> Array:
 	var out: Array = []
 	if timer.recoveries > 0:
 		out.append(["Put back on the stage %d time%s: +%d s" % [timer.recoveries, "" if timer.recoveries == 1 else "s", roundi(timer.recoveries * StageTimer.RECOVERY_S)], 15, Ui.WARN])
-	out.append(["Press %s to run it again" % _restart_key(), 15, Ui.DIM])
+	if season.is_empty() or not timer.last_lap_valid:
+		out.append(["Press %s to run it again" % _restart_key(), 15, Ui.DIM])
+	else:
+		out.append(["%s, stage %d of %d" % [RallyRounds.round_title(RaceSeries.of(season.series), int(season.round)), int(season.stage) + 1,
+			RallyRounds.stages(RaceSeries.of(season.series), int(season.round)).size()], 15, Ui.DIM])
 	return out
 
 

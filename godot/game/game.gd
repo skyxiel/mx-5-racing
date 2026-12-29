@@ -156,6 +156,22 @@ func pop_screen() -> void:
 		close_pause()
 
 
+## From the side menu: the main menu with this page on top of it. No page: the main menu itself.
+func open_page(make: Callable) -> void:
+	if _stack.size() > 1 and _stack.back().has_method("leave") and not _stack.back().leave():
+		return
+	while _stack.size() > 1:
+		(_stack.pop_back() as Control).queue_free()
+	if make.is_valid():
+		push_screen(make.call())
+	elif not _stack.is_empty():
+		var home: Control = _stack.back()
+		home.visible = true
+		if home.has_method("on_return"):
+			home.on_return()
+		home.focus_first.call_deferred()
+
+
 func clear_screens() -> void:
 	for c in _stack:
 		c.queue_free()
@@ -269,6 +285,16 @@ func open_results(result: Dictionary) -> void:
 	paused = true
 	drive.set_paused(true)
 	push_screen(RaceResults.new(result))
+
+
+## A stage of a rally season is over.
+func open_rally_results(result: Dictionary) -> void:
+	if drive == null or loading != null:
+		return
+	clear_screens()
+	paused = true
+	drive.set_paused(true)
+	push_screen(RallyResults.new(result))
 
 
 func start_drive(map: String, drive_mode: String, event := {}) -> void:
@@ -389,7 +415,7 @@ func close_pause() -> void:
 		drive.set_paused(false)
 
 
-## Mods and garage screen from the menu (context "menu") or from driving ("drive").
+## Parts and paint screen from the menu (context "menu") or from driving ("drive").
 func open_garage(context: String) -> void:
 	if context == "drive":
 		if drive == null:
@@ -638,7 +664,7 @@ func run_flow_selftest() -> void:
 			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
-	for c: Control in [MainMenu.new(), MapSelect.new("drive"), MapSelect.new("time_trial"), MapSelect.new("rally"), RaceSetup.new(), CareerScreen.new(), SeriesScreen.new(), DriftSetup.new(), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
+	for c: Control in [MainMenu.new(), SessionScreen.new("drive"), SessionScreen.new("time_trial"), SessionScreen.new("rally"), SessionScreen.new("race"), PlacePicker.new("drive"), PlacePicker.new("rally"), CarPicker.new(), WeatherPicker.new(), SetupScreen.new("menu"), CareerScreen.new(), SeriesScreen.new(), SessionScreen.new("drift"), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
 			ResultsScreen.new("user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
 		await get_tree().process_frame
@@ -796,10 +822,6 @@ func _mods_shots(shot: Callable) -> void:
 		m.refresh("part/" + String(v[3]))
 		await get_tree().create_timer(1.0).timeout
 		await shot.call("06%s_seven" % v[0])
-	m._sel = garage.Preset("seven_race")
-	m._tab = 2
-	m.refresh()
-	await shot.call("06k_seven_setup")
 	m._shelf = "chassis"
 	m._tab = 1
 	m.refresh("livery/Bare aluminium")
@@ -818,13 +840,10 @@ func _mods_shots(shot: Callable) -> void:
 	await shot.call("07_mods_not_allowed")
 	m._sel = garage.Preset("race_open")
 	m._tab = 2
-	m.refresh("setup/ride_height_front")
-	await shot.call("08_mods_setup")
-	m._tab = 3
 	m.refresh("save")
 	await shot.call("08b_mods_builds")
 	m._sel = garage.Fit(garage.Preset("road_fast"), "engine", "engine.bbr_turbo_stage1_class")
-	m._tab = 4
+	m._tab = 3
 	m.refresh()
 	await get_tree().process_frame
 	var c: ModsCompare = m._body.get_child(m._body.get_child_count() - 1)
@@ -848,7 +867,7 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 		print("UI shot " + name)
 	await get_tree().create_timer(1.5).timeout
 	await shot.call("01_main_menu")
-	push_screen(RaceSetup.new())
+	push_screen(SessionScreen.new("race"))
 	await shot.call("01b_race_setup")
 	pop_screen()
 	var demo_rows: Array = []
@@ -868,33 +887,14 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 		push_screen(EventsScreen.new())
 		await shot.call("01g_events_" + String(t.id))
 		pop_screen()
-	push_screen(DriftSetup.new())
+	push_screen(SessionScreen.new("drift"))
 	await shot.call("01f_drift")
 	pop_screen()
-	Courses.stage = 2
-	push_screen(MapSelect.new("rally"))
-	await shot.call("01e_stages")
-	pop_screen()
-	Courses.stage = 0
-	push_screen(MapSelect.new("drive"))
-	await shot.call("02_map_select")
-	pop_screen()
-	var uk := MapSelect.new("drive")
-	uk.tab = "uk"
-	push_screen(uk)
-	await shot.call("02b_map_select_uk")
-	pop_screen()
-	push_screen(MapSelect.new("time_trial"))
-	await shot.call("03_map_select_time_trial")
-	pop_screen()
-	push_screen(MapSelect.new("rally"))
-	await shot.call("03_map_select_rally")
-	pop_screen()
-	for list: String in ["rally", "hill"]:
-		var british := MapSelect.new("rally")
-		british.tab = list
-		push_screen(british)
-		await shot.call("03b_british_" + list)
+	for x: Array in [["02_free_drive", SessionScreen.new("drive")], ["02b_time_trial", SessionScreen.new("time_trial")], ["02c_rally", SessionScreen.new("rally")], ["03_places", PlacePicker.new("race")],
+			["03b_stages", PlacePicker.new("rally")], ["03c_cars", CarPicker.new()], ["03d_weather", WeatherPicker.new()], ["08_setup", SetupScreen.new("menu")]]:
+		push_screen(x[1])
+		await get_tree().create_timer(1.0).timeout
+		await shot.call(x[0])
 		pop_screen()
 	var ss: SettingsScreen = push_screen(SettingsScreen.new())
 	await get_tree().process_frame

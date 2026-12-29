@@ -1,6 +1,6 @@
 class_name OnFoot
 extends Node
-## Getting out of the car, walking about and getting back in (ADR-098). The walking itself is Walker; this part knows the
+## Getting out of the car, walking about and getting back in (ADR-120). The walking itself is Walker; this part knows the
 ## car: when the driver may leave it, the way over the door, and that it stays parked meanwhile.
 
 enum { IN_CAR, GETTING_OUT, WALKING, GETTING_IN }
