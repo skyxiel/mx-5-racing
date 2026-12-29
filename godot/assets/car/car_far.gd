@@ -25,7 +25,7 @@ var _near: Array[GeometryInstance3D] = []
 ## key: equal cars with equal colours give the same key and share the mesh.
 func _init(car: Mx5Car, key: Variant) -> void:
 	for g: GeometryInstance3D in car.find_children("*", "GeometryInstance3D", true, false):
-		if not g.is_queued_for_deletion():
+		if not _under_deletion(g, car):
 			_near.append(g)
 			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	node = MeshInstance3D.new()
@@ -69,7 +69,7 @@ static func _build(car: Mx5Car) -> ArrayMesh:
 	var into := {}                               # surface name -> [verts, normals, colours, idx]
 	var home := car.global_transform.affine_inverse()
 	for mi: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
-		if not mi.mesh is ArrayMesh or not mi.is_visible_in_tree() or mi.is_queued_for_deletion() or _under_deletion(mi, car) or car.is_wheel_part(mi) \
+		if not mi.mesh is ArrayMesh or not mi.is_visible_in_tree() or _under_deletion(mi, car) or car.is_wheel_part(mi) \
 				or mi.visibility_range_end > 0.0 or mi.get_aabb().size.length() < SMALLEST:
 			continue
 		var xf := home * mi.global_transform
