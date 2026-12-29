@@ -1,0 +1,1126 @@
+{
+  "_note": "Mini Cooper S 1275 (ADR-110). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
+  "schema_version": "1.2.0",
+  "vehicle": {
+    "name": "Mini Cooper S Mk1, 1275 cc, front-wheel drive",
+    "base_id": "mini",
+    "definition_version": "mini v1",
+    "purpose": "A car for the other series (ADR-110).",
+    "owner": "technical-researcher (edits with director approval, ADR-019)",
+    "decision": "ADR-110",
+    "register": "docs/RESEARCH_REGISTER.md",
+    "created": "2026-12-28",
+    "updated": "2026-12-28",
+    "not_yet_car_data": "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-120."
+  },
+  "conventions": {
+    "dev_placeholder": "ASSUMED values whose notes say 'dev placeholder' exist only to exercise code paths and tests; no handling conclusion may rest on them.",
+    "status_values": [
+      "VERIFIED",
+      "PUBLISHED-INCOMPLETE",
+      "ESTIMATED",
+      "ASSUMED",
+      "UNKNOWN"
+    ],
+    "units": "Published units kept where they are in the PHYSICS_MODEL.md C1-C18 table (in, lb, lbf/in, psi, bar, hp, rpm, deg, km/h); otherwise SI. 'none' = dimensionless; 'text' = descriptive, not read by the solver; 'teeth' = gear tooth counts. The loader must accept m^3, m^2, N*m, kg*m^2, N*m/rad, N*m*s/rad, N*m*s^2/rad^2, rad, rad/s, 1/rad, 1/rad^2, s, m/s, N/m, Pa, m, kg, N, none, text, teeth, table[rpm, N*m] (list of [rpm, torque] knots) and table[m/s, N] (damper velocity, force).",
+    "unknown_rule": "value null + status UNKNOWN; the simulation must not run on an UNKNOWN value (ADR-018).",
+    "gap_ids": "'gap' = G-number in VEHICLE_SPECIFICATION.md section 10 and docs/UNKNOWN_PARAMETERS.md"
+  },
+  "parameters": {
+    "engine": {
+      "limiter_hysteresis": {
+        "value": 50,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rotating_inertia": {
+        "value": 0.13,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published."
+      },
+      "closed_throttle_c0": {
+        "value": 15,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "closed_throttle_c1": {
+        "value": 0.03,
+        "unit": "N*m*s/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "closed_throttle_c2": {
+        "value": 0,
+        "unit": "N*m*s^2/rad^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "throttle_map": {
+        "value": "linear pedal -> throttle fraction",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "throttle_time_constant": {
+        "value": 0.05,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "idle_speed": {
+        "value": 900,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "stall_speed": {
+        "value": 300.0,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "A third of the idle speed, as the MX-5."
+      },
+      "layout": {
+        "value": "A-series 1275 cc inline 4, twin carburettors",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_power_road": {
+        "value": 76,
+        "unit": "hp",
+        "status": "VERIFIED",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_power_rpm_road": {
+        "value": 5800,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_torque_road": {
+        "value": 107.1,
+        "unit": "N*m",
+        "status": "VERIFIED",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_torque_rpm_road": {
+        "value": 3000,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "high",
+        "notes": ""
+      },
+      "rev_limit": {
+        "value": 6500,
+        "unit": "rpm",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published; the power peak is 5800 rpm."
+      },
+      "wot_torque_curve_4000_7500": {
+        "value": [
+          [4000, 104.6],
+          [4500, 102.3],
+          [5000, 99.2],
+          [5400, 96.4],
+          [5800, 93.3],
+          [6200, 87.5],
+          [6700, 79]
+        ],
+        "unit": "table[rpm, N*m]",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "Goes through the published peaks; the shape between and below them is ours. The key name comes from the MX-5."
+      },
+      "wot_torque_curve_below_4000": {
+        "value": [
+          [900, 82],
+          [1500, 95],
+          [2000, 101],
+          [2500, 105.5],
+          [3000, 107.1],
+          [3500, 106.3]
+        ],
+        "unit": "table[rpm, N*m]",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Goes through the published peaks; the shape between and below them is ours. The key name comes from the MX-5."
+      }
+    },
+    "transmission": {
+      "efficiency_per_gear_mesh": {
+        "value": 0.98,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "efficiency_hypoid": {
+        "value": 0.96,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "driveline_inertias": {
+        "value": 0,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "blip_band": {
+        "value": 10,
+        "unit": "rad/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "clutch_engagement_curve": {
+        "value": "linear",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "shift_time_up": {
+        "value": 0.4,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "By kind of gearbox: road 0.32 to 0.40 s, dog box 0.18 s, paddles about 0.05 s."
+      },
+      "shift_time_down": {
+        "value": 0.4,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "By kind of gearbox: road 0.32 to 0.40 s, dog box 0.18 s, paddles about 0.05 s."
+      },
+      "driven_axles": {
+        "value": 1,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "high",
+        "notes": "0 rear, 1 front, 2 all four (ADR-110)."
+      },
+      "ring_and_pinion": {
+        "value": 3.77,
+        "unit": "none",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "medium",
+        "notes": "3.44 and 3.65 were also fitted (RR-301)."
+      },
+      "gear_ratios_1st_to_6th": {
+        "value": [3.2, 1.916, 1.357, 1.0],
+        "unit": "none",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "medium",
+        "notes": "RR-301. Four gears."
+      },
+      "reverse_gear_ratio": {
+        "value": 3.2,
+        "unit": "none",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "lsd_preload": {
+        "value": 5,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Open differential; a little friction."
+      },
+      "lsd_locking_coefficient_accel": {
+        "value": 0.05,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Open differential; a little friction."
+      },
+      "lsd_locking_coefficient_decel": {
+        "value": 0.05,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Open differential; a little friction."
+      },
+      "clutch_torque_capacity": {
+        "value": 161,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1.5 x peak engine torque, the rule used for the other cars."
+      }
+    },
+    "dimensions_mass": {
+      "cg_lateral_offset": {
+        "value": 0,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "inertia_product_Ixz": {
+        "value": 0,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "anti_dive_anti_squat": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheelbase_max": {
+        "value": 2.036,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "high",
+        "notes": ""
+      },
+      "track_front_max": {
+        "value": 1.205,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "One list gives 1.308 m, which does not fit a body 1.41 m wide. From the usual 3 ft 11 in."
+      },
+      "track_rear_max": {
+        "value": 1.164,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "As the front: from the usual 3 ft 9 in."
+      },
+      "length_max": {
+        "value": 3.054,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "width_max_outer_rim": {
+        "value": 1.41,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "height_road": {
+        "value": 1.346,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "curb_weight_road": {
+        "value": 650,
+        "unit": "kg",
+        "status": "VERIFIED",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "high",
+        "notes": "1410 lb."
+      },
+      "sim_total_mass": {
+        "value": 727.1,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "650 kg car + 77.1 kg driver, the same driver as in the other cars."
+      },
+      "front_weight_fraction_road": {
+        "value": 0.61,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "Transverse engine over the front wheels; no figure found."
+      },
+      "front_weight_fraction_cup": {
+        "value": 0.593,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "With the driver. The key name comes from the Cup car."
+      },
+      "fuel_capacity_road": {
+        "value": 0.025,
+        "unit": "m^3",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Twin tanks were an option; one tank assumed."
+      },
+      "cg_height": {
+        "value": 0.49,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Between 0.46 and 0.52 m is plausible."
+      },
+      "unsprung_mass_front": {
+        "value": 24,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "unsprung_mass_rear": {
+        "value": 20,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "inertia_roll_Ixx": {
+        "value": 163,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The MX-5's, scaled with mass and track."
+      },
+      "inertia_pitch_Iyy": {
+        "value": 622,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "A little under yaw."
+      },
+      "inertia_yaw_Izz": {
+        "value": 669,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "0.92 x m a b, by how far the heavy parts sit from the middle."
+      }
+    },
+    "suspension": {
+      "hard_points": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheel_travel_and_bump_stop_gap": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "bump_stop_rate_factor": {
+        "value": 10,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "bump_stops": {
+        "value": "linear (n = 1), rate 10 x wheel rate; gap UNKNOWN",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "spring_rate_front": {
+        "value": 26070.0,
+        "unit": "N/m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. At the wheel (motion ratio 1), from an assumed ride frequency of 1.75 Hz."
+      },
+      "motion_ratio_front": {
+        "value": 1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The spring rate is given at the wheel."
+      },
+      "damping_ratio_bump_front": {
+        "value": 0.3,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "damping_ratio_rebound_front": {
+        "value": 0.45,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "spring_rate_rear": {
+        "value": 22210.0,
+        "unit": "N/m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. At the wheel (motion ratio 1), from an assumed ride frequency of 1.95 Hz."
+      },
+      "motion_ratio_rear": {
+        "value": 1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The spring rate is given at the wheel."
+      },
+      "damping_ratio_bump_rear": {
+        "value": 0.3,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "damping_ratio_rebound_rear": {
+        "value": 0.45,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "arb_front_stiffness": {
+        "value": 7100.0,
+        "unit": "N*m/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. For about 4.0 deg of roll at 1 g with 52% of it held at the front."
+      },
+      "arb_rear_stiffness": {
+        "value": 8980.0,
+        "unit": "N*m/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. For about 4.0 deg of roll at 1 g with 52% of it held at the front."
+      },
+      "bump_stop_gap_from_static": {
+        "value": 0.055,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      }
+    },
+    "steering": {
+      "ackermann_fraction": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "steering_ratio": {
+        "value": 15.6,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published in the sources read."
+      },
+      "mean_road_wheel_lock": {
+        "value": 32,
+        "unit": "deg",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "From a turning circle of about 9.5 m."
+      },
+      "steering_wheel_lock_each_side": {
+        "value": 499.2,
+        "unit": "deg",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "Lock x ratio."
+      },
+      "caster_angle": {
+        "value": 5,
+        "unit": "deg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "mechanical_trail": {
+        "value": 0.0218,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "Radius x tan(caster)."
+      },
+      "scrub_radius": {
+        "value": 0.0,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      }
+    },
+    "tyre": {
+      "mu_load_sensitivity_x": {
+        "value": -0.09842519685039368,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "mu_load_sensitivity_y": {
+        "value": -0.09842519685039368,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_stiffness_x_normalised": {
+        "value": 20,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "cornering_stiffness_y_normalised": {
+        "value": 20.29090909090909,
+        "unit": "1/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "load_at_max_cornering_stiffness_factor": {
+        "value": 2.0290909090909093,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_stiffness_x_load_factor": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_ratio_at_peak": {
+        "value": 0.1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_angle_at_peak": {
+        "value": 0.1,
+        "unit": "rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "sliding_ratio_x": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "sliding_ratio_y": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "camber_mu_loss": {
+        "value": 0,
+        "unit": "1/rad^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "camber_stiffness": {
+        "value": 0,
+        "unit": "1/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "relaxation_length_long": {
+        "value": 0.3,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "relaxation_length_lat": {
+        "value": 0.3,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "low_speed_blend_speed": {
+        "value": 3,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "low_speed_damping_ratio": {
+        "value": 0.5,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "carcass_damping_ratio_long": {
+        "value": 0.5,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rolling_resistance_smoothing_speed": {
+        "value": 0.1,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rolling_resistance_coeff": {
+        "value": 0.012,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "vertical_stiffness": {
+        "value": null,
+        "unit": "N/m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheel_mass": {
+        "value": null,
+        "unit": "kg",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "load_nominal": {
+        "value": 2750,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Project reference load (ADR-037)."
+      },
+      "load_max": {
+        "value": 3350,
+        "unit": "N",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "load_clamp_model": {
+        "value": 5025,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1.5 x rated load."
+      },
+      "radius_unloaded": {
+        "value": 0.249,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "From the size."
+      },
+      "radius_effective_rolling": {
+        "value": 0.245,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "0.984 x unloaded."
+      },
+      "width": {
+        "value": 0.165,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "contact_pressure": {
+        "value": 180000,
+        "unit": "Pa",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "mu_y_peak_nominal": {
+        "value": 1.0991,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "Grip class only, not this tyre's data."
+      },
+      "mu_x_peak_nominal": {
+        "value": 1.179,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "As sideways grip x 1.07, the project's proportion."
+      },
+      "wheel_spin_inertia": {
+        "value": 0.3,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      }
+    },
+    "brakes": {
+      "ebd_cutout_speed": {
+        "value": 2.0,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_target_slip_fraction": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_target_slip_max": {
+        "value": 0.3,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_enabled": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "ebd_enabled": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Goes with ABS."
+      },
+      "brake_torque_max_front_per_wheel": {
+        "value": 1150.0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. A quarter above what locks the front wheels on dry tarmac."
+      },
+      "brake_torque_hardware_rear_per_wheel": {
+        "value": 150.0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. Set so that the front wheels lock first."
+      },
+      "handbrake_torque_max_per_wheel": {
+        "value": 0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "As the MX-5: the lever holds the parked car."
+      }
+    },
+    "aero": {
+      "environment_default": {
+        "value": "ISA sea level (ISO 2533), dry air, no wind",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "drag_area_CdA": {
+        "value": 0.8,
+        "unit": "m^2",
+        "status": "ESTIMATED",
+        "ref": "RR-300",
+        "url": null,
+        "confidence": "low",
+        "notes": "Drag coefficient about 0.53 over about 1.5 m2 of front; gives the published 97 mph within a few mph."
+      },
+      "lift_area_ClA_front": {
+        "value": 0,
+        "unit": "m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "None assumed: no figure found. Positive presses down."
+      },
+      "lift_area_ClA_rear": {
+        "value": 0,
+        "unit": "m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "None assumed: no figure found. Positive presses down."
+      }
+    },
+    "tyres_wheels": {
+      "tyre_dry": {
+        "value": "165/70 R10",
+        "unit": "text",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-300",
+        "url": "https://gbclassiccars.co.uk/mini_cooper_s.html",
+        "confidence": "medium",
+        "notes": ""
+      }
+    }
+  }
+}

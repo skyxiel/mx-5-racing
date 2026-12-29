@@ -79,7 +79,7 @@ public sealed class Vehicle
     private readonly BlockInputs _blk = new();
     private readonly List<Pair> _pairs = [], _stuck = [];
     private readonly List<double[]> _rows = [];
-    // Drive layout (ADR-095): which wheels the gearbox turns, and the others.
+    // Drive layout (ADR-110): which wheels the gearbox turns, and the others.
     private readonly int[][] _free;
     private readonly int[] _driven, _drivenAndEngine;
     /// <summary>Four-wheel drive only: front differential and centre coupling. The rear differential is <see cref="_lsd"/>.</summary>
@@ -599,7 +599,7 @@ public sealed class Vehicle
             pNc += fD.Dot(vB + wB.Cross(rD));
             d.AeroDragN = fD.X;
         }
-        // Downforce of each axle (ADR-095): 1/2 rho CzA v_x^2 along -z_B at the axle, height of the CG. Null without wings.
+        // Downforce of each axle (ADR-110): 1/2 rho CzA v_x^2 along -z_B at the axle, height of the CG. Null without wings.
         if (sp.Aero.LiftAreaFrontM2 != 0 || sp.Aero.LiftAreaRearM2 != 0)
         {
             double vx = (Rt * s.VelocityE).X, q = 0.5 * Settings.AirDensityKgM3 * vx * vx;

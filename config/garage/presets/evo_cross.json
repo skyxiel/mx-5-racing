@@ -1,0 +1,23 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "evo_cross",
+  "name": "Lancer Evolution VI, rallycross",
+  "base": "evo",
+  "class": "open",
+  "components": {
+    "engine": "engine.evo_cross",
+    "clutch": "clutch.race",
+    "gearbox": "gearbox.sequential",
+    "differential": "differential.plate",
+    "springs": "suspension.gravel",
+    "tyre": "tyres.gravel_rally",
+    "handbrake": "brakes.hydraulic_handbrake",
+    "roof": "chassis.race_shell",
+    "side_skirts": "aerodynamics.wide_arches",
+    "rear_wing": "aerodynamics.big_wing",
+    "mud_flaps": "chassis.flaps"
+  },
+  "setup": {},
+  "notes": "About 500 hp for short races on tarmac and dirt."
+}

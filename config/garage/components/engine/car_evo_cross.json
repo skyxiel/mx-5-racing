@@ -1,0 +1,90 @@
+{
+  "schema": "mx5-component/2",
+  "id": "engine.evo_cross",
+  "name": "Rallycross engine",
+  "description": "About 500 hp from a large turbo that is kept spinning. Short races only.",
+  "category": "engine",
+  "slot": "engine",
+  "compatible": {
+    "bases": [
+      "evo"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "engine_curve_mods_v1"
+  ],
+  "effects": [
+    {
+      "key": "engine.rev_limit",
+      "op": "set",
+      "value": 8000,
+      "range": [7600.0, 8400.0],
+      "unit": "rpm",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "About 500 hp.",
+    "affects": [
+      "Engine.RevLimitRadS",
+      "Engine.WotSpeedRadS",
+      "Engine.WotTorqueNm"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {},
+  "engine_curve": {
+    "kind": "table",
+    "points": [
+      [850, 125],
+      [1500, 170],
+      [2000, 230],
+      [2500, 330],
+      [3000, 470],
+      [3500, 585],
+      [4000, 620],
+      [4500, 620],
+      [5000, 610],
+      [5500, 596],
+      [6000, 580],
+      [6500, 548],
+      [7000, 505],
+      [7600, 450],
+      [8100, 395]
+    ],
+    "unit": "rpm, N*m",
+    "status": "ASSUMED",
+    "ref": "RR-309",
+    "notes": "Shape and size assumed from what tuners of this engine commonly quote; no single source."
+  }
+}

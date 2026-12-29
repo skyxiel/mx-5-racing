@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "mustang_road",
+  "name": "Ford Mustang GT, standard",
+  "base": "mustang",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "460 hp V8."
+}

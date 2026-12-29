@@ -1,0 +1,1164 @@
+{
+  "_note": "Mitsubishi Lancer Evolution VI (ADR-110). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
+  "schema_version": "1.2.0",
+  "vehicle": {
+    "name": "Mitsubishi Lancer Evolution VI GSR, four-wheel drive",
+    "base_id": "evo",
+    "definition_version": "evo v1",
+    "purpose": "A car for the other series (ADR-110).",
+    "owner": "technical-researcher (edits with director approval, ADR-019)",
+    "decision": "ADR-110",
+    "register": "docs/RESEARCH_REGISTER.md",
+    "created": "2026-12-28",
+    "updated": "2026-12-28",
+    "not_yet_car_data": "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-120."
+  },
+  "conventions": {
+    "dev_placeholder": "ASSUMED values whose notes say 'dev placeholder' exist only to exercise code paths and tests; no handling conclusion may rest on them.",
+    "status_values": [
+      "VERIFIED",
+      "PUBLISHED-INCOMPLETE",
+      "ESTIMATED",
+      "ASSUMED",
+      "UNKNOWN"
+    ],
+    "units": "Published units kept where they are in the PHYSICS_MODEL.md C1-C18 table (in, lb, lbf/in, psi, bar, hp, rpm, deg, km/h); otherwise SI. 'none' = dimensionless; 'text' = descriptive, not read by the solver; 'teeth' = gear tooth counts. The loader must accept m^3, m^2, N*m, kg*m^2, N*m/rad, N*m*s/rad, N*m*s^2/rad^2, rad, rad/s, 1/rad, 1/rad^2, s, m/s, N/m, Pa, m, kg, N, none, text, teeth, table[rpm, N*m] (list of [rpm, torque] knots) and table[m/s, N] (damper velocity, force).",
+    "unknown_rule": "value null + status UNKNOWN; the simulation must not run on an UNKNOWN value (ADR-018).",
+    "gap_ids": "'gap' = G-number in VEHICLE_SPECIFICATION.md section 10 and docs/UNKNOWN_PARAMETERS.md"
+  },
+  "parameters": {
+    "engine": {
+      "limiter_hysteresis": {
+        "value": 50,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rotating_inertia": {
+        "value": 0.16,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published."
+      },
+      "closed_throttle_c0": {
+        "value": 15,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "closed_throttle_c1": {
+        "value": 0.03,
+        "unit": "N*m*s/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "closed_throttle_c2": {
+        "value": 0,
+        "unit": "N*m*s^2/rad^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "throttle_map": {
+        "value": "linear pedal -> throttle fraction",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "throttle_time_constant": {
+        "value": 0.05,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "idle_speed": {
+        "value": 850,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "stall_speed": {
+        "value": 280.0,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "A third of the idle speed, as the MX-5."
+      },
+      "layout": {
+        "value": "4G63 2.0 litre turbo inline 4",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_power_road": {
+        "value": 276.2,
+        "unit": "hp",
+        "status": "VERIFIED",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_power_rpm_road": {
+        "value": 6500,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_torque_road": {
+        "value": 373,
+        "unit": "N*m",
+        "status": "VERIFIED",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_torque_rpm_road": {
+        "value": 3000,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "high",
+        "notes": ""
+      },
+      "rev_limit": {
+        "value": 7200,
+        "unit": "rpm",
+        "status": "ESTIMATED",
+        "ref": "RR-303",
+        "url": null,
+        "confidence": "low",
+        "notes": "About 7000 rpm is quoted."
+      },
+      "wot_torque_curve_4000_7500": {
+        "value": [
+          [4000, 366],
+          [4500, 358],
+          [5000, 347],
+          [5500, 334],
+          [6000, 319],
+          [6500, 302.6],
+          [7000, 268],
+          [7400, 235]
+        ],
+        "unit": "table[rpm, N*m]",
+        "status": "ESTIMATED",
+        "ref": "RR-303",
+        "url": null,
+        "confidence": "low",
+        "notes": "Goes through the published peaks; the shape between and below them is ours. The key name comes from the MX-5."
+      },
+      "wot_torque_curve_below_4000": {
+        "value": [
+          [850, 130],
+          [1500, 178],
+          [2000, 245],
+          [2500, 338],
+          [2750, 371],
+          [3000, 373],
+          [3500, 371]
+        ],
+        "unit": "table[rpm, N*m]",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Goes through the published peaks; the shape between and below them is ours. The key name comes from the MX-5."
+      }
+    },
+    "transmission": {
+      "efficiency_per_gear_mesh": {
+        "value": 0.98,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "efficiency_hypoid": {
+        "value": 0.96,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "driveline_inertias": {
+        "value": 0,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "blip_band": {
+        "value": 10,
+        "unit": "rad/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "clutch_engagement_curve": {
+        "value": "linear",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "shift_time_up": {
+        "value": 0.32,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "By kind of gearbox: road 0.32 to 0.40 s, dog box 0.18 s, paddles about 0.05 s."
+      },
+      "shift_time_down": {
+        "value": 0.32,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "By kind of gearbox: road 0.32 to 0.40 s, dog box 0.18 s, paddles about 0.05 s."
+      },
+      "driven_axles": {
+        "value": 2,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "high",
+        "notes": "0 rear, 1 front, 2 all four (ADR-110)."
+      },
+      "ring_and_pinion": {
+        "value": 4.529,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "high",
+        "notes": ""
+      },
+      "gear_ratios_1st_to_6th": {
+        "value": [2.785, 1.95, 1.407, 1.031, 0.761],
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "high",
+        "notes": ""
+      },
+      "reverse_gear_ratio": {
+        "value": 3.416,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "high",
+        "notes": ""
+      },
+      "lsd_preload": {
+        "value": 60,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Rear plate differential. The torque-steering rear axle of the real car is not modelled."
+      },
+      "lsd_locking_coefficient_accel": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Rear plate differential. The torque-steering rear axle of the real car is not modelled."
+      },
+      "lsd_locking_coefficient_decel": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Rear plate differential. The torque-steering rear axle of the real car is not modelled."
+      },
+      "front_lsd_preload": {
+        "value": 20,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "front_lsd_locking_coefficient": {
+        "value": 0.2,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "centre_coupling_preload": {
+        "value": 90,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The torque is shared equally; the coupling resists a speed difference."
+      },
+      "centre_coupling_locking_coefficient": {
+        "value": 0.25,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "clutch_torque_capacity": {
+        "value": 560,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1.5 x peak engine torque, the rule used for the other cars."
+      }
+    },
+    "dimensions_mass": {
+      "cg_lateral_offset": {
+        "value": 0,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "inertia_product_Ixz": {
+        "value": 0,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "anti_dive_anti_squat": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheelbase_max": {
+        "value": 2.51,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "high",
+        "notes": ""
+      },
+      "track_front_max": {
+        "value": 1.51,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "high",
+        "notes": ""
+      },
+      "track_rear_max": {
+        "value": 1.505,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "high",
+        "notes": ""
+      },
+      "length_max": {
+        "value": 4.35,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "width_max_outer_rim": {
+        "value": 1.77,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "height_road": {
+        "value": 1.415,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "curb_weight_road": {
+        "value": 1360,
+        "unit": "kg",
+        "status": "VERIFIED",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "high",
+        "notes": ""
+      },
+      "sim_total_mass": {
+        "value": 1437.1,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1360 kg car + 77.1 kg driver, the same driver as in the other cars."
+      },
+      "front_weight_fraction_road": {
+        "value": 0.6,
+        "unit": "none",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "front_weight_fraction_cup": {
+        "value": 0.5936,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-303",
+        "url": null,
+        "confidence": "low",
+        "notes": "With the driver. The key name comes from the Cup car."
+      },
+      "fuel_capacity_road": {
+        "value": 0.05,
+        "unit": "m^3",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "cg_height": {
+        "value": 0.51,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published; by the car's height and kind."
+      },
+      "unsprung_mass_front": {
+        "value": 42,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "unsprung_mass_rear": {
+        "value": 40,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "inertia_roll_Ixx": {
+        "value": 523,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The MX-5's, scaled with mass and track."
+      },
+      "inertia_pitch_Iyy": {
+        "value": 2133,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "A little under yaw."
+      },
+      "inertia_yaw_Izz": {
+        "value": 2293,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1.05 x m a b, by how far the heavy parts sit from the middle."
+      }
+    },
+    "suspension": {
+      "hard_points": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheel_travel_and_bump_stop_gap": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "bump_stop_rate_factor": {
+        "value": 10,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "bump_stops": {
+        "value": "linear (n = 1), rate 10 x wheel rate; gap UNKNOWN",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "spring_rate_front": {
+        "value": 43100.0,
+        "unit": "N/m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. At the wheel (motion ratio 1), from an assumed ride frequency of 1.6 Hz."
+      },
+      "motion_ratio_front": {
+        "value": 1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The spring rate is given at the wheel."
+      },
+      "damping_ratio_bump_front": {
+        "value": 0.32,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "damping_ratio_rebound_front": {
+        "value": 0.45,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "spring_rate_rear": {
+        "value": 35310.0,
+        "unit": "N/m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. At the wheel (motion ratio 1), from an assumed ride frequency of 1.75 Hz."
+      },
+      "motion_ratio_rear": {
+        "value": 1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The spring rate is given at the wheel."
+      },
+      "damping_ratio_bump_rear": {
+        "value": 0.32,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "damping_ratio_rebound_rear": {
+        "value": 0.45,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "arb_front_stiffness": {
+        "value": 19490.0,
+        "unit": "N*m/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. For about 3.0 deg of roll at 1 g with 50% of it held at the front."
+      },
+      "arb_rear_stiffness": {
+        "value": 28650.0,
+        "unit": "N*m/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. For about 3.0 deg of roll at 1 g with 50% of it held at the front."
+      },
+      "bump_stop_gap_from_static": {
+        "value": 0.055,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      }
+    },
+    "steering": {
+      "ackermann_fraction": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "steering_ratio": {
+        "value": 13.0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published in the sources read."
+      },
+      "mean_road_wheel_lock": {
+        "value": 31,
+        "unit": "deg",
+        "status": "ESTIMATED",
+        "ref": "RR-303",
+        "url": null,
+        "confidence": "low",
+        "notes": "From a turning circle of 11.8 m, assumed inner and outer."
+      },
+      "steering_wheel_lock_each_side": {
+        "value": 403.0,
+        "unit": "deg",
+        "status": "ESTIMATED",
+        "ref": "RR-303",
+        "url": null,
+        "confidence": "low",
+        "notes": "Lock x ratio."
+      },
+      "caster_angle": {
+        "value": 5,
+        "unit": "deg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "mechanical_trail": {
+        "value": 0.0277,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-303",
+        "url": null,
+        "confidence": "low",
+        "notes": "Radius x tan(caster)."
+      },
+      "scrub_radius": {
+        "value": 0.0,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      }
+    },
+    "tyre": {
+      "mu_load_sensitivity_x": {
+        "value": -0.09842519685039368,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "mu_load_sensitivity_y": {
+        "value": -0.09842519685039368,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_stiffness_x_normalised": {
+        "value": 20,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "cornering_stiffness_y_normalised": {
+        "value": 20.29090909090909,
+        "unit": "1/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "load_at_max_cornering_stiffness_factor": {
+        "value": 2.0290909090909093,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_stiffness_x_load_factor": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_ratio_at_peak": {
+        "value": 0.1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_angle_at_peak": {
+        "value": 0.1,
+        "unit": "rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "sliding_ratio_x": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "sliding_ratio_y": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "camber_mu_loss": {
+        "value": 0,
+        "unit": "1/rad^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "camber_stiffness": {
+        "value": 0,
+        "unit": "1/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "relaxation_length_long": {
+        "value": 0.3,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "relaxation_length_lat": {
+        "value": 0.3,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "low_speed_blend_speed": {
+        "value": 3,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "low_speed_damping_ratio": {
+        "value": 0.5,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "carcass_damping_ratio_long": {
+        "value": 0.5,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rolling_resistance_smoothing_speed": {
+        "value": 0.1,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rolling_resistance_coeff": {
+        "value": 0.012,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "vertical_stiffness": {
+        "value": null,
+        "unit": "N/m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheel_mass": {
+        "value": null,
+        "unit": "kg",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "load_nominal": {
+        "value": 2750,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Project reference load (ADR-037)."
+      },
+      "load_max": {
+        "value": 6030,
+        "unit": "N",
+        "status": "ESTIMATED",
+        "ref": "RR-303",
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "load_clamp_model": {
+        "value": 9045,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1.5 x rated load."
+      },
+      "radius_unloaded": {
+        "value": 0.317,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-303",
+        "url": null,
+        "confidence": "low",
+        "notes": "From the size."
+      },
+      "radius_effective_rolling": {
+        "value": 0.3119,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-303",
+        "url": null,
+        "confidence": "low",
+        "notes": "0.984 x unloaded."
+      },
+      "width": {
+        "value": 0.225,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-303",
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "contact_pressure": {
+        "value": 180000,
+        "unit": "Pa",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "mu_y_peak_nominal": {
+        "value": 1.13,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-303",
+        "url": null,
+        "confidence": "low",
+        "notes": "Grip class only, not this tyre's data."
+      },
+      "mu_x_peak_nominal": {
+        "value": 1.2122,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-303",
+        "url": null,
+        "confidence": "low",
+        "notes": "As sideways grip x 1.07, the project's proportion."
+      },
+      "wheel_spin_inertia": {
+        "value": 1.05,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      }
+    },
+    "brakes": {
+      "ebd_cutout_speed": {
+        "value": 2.0,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_target_slip_fraction": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_target_slip_max": {
+        "value": 0.3,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_enabled": {
+        "value": 1,
+        "unit": "none",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "ebd_enabled": {
+        "value": 1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Goes with ABS."
+      },
+      "brake_torque_max_front_per_wheel": {
+        "value": 2850.0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. A quarter above what locks the front wheels on dry tarmac."
+      },
+      "brake_torque_hardware_rear_per_wheel": {
+        "value": 790.0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. Set so that the front wheels lock first."
+      },
+      "handbrake_torque_max_per_wheel": {
+        "value": 0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "As the MX-5: the lever holds the parked car."
+      }
+    },
+    "aero": {
+      "environment_default": {
+        "value": "ISA sea level (ISO 2533), dry air, no wind",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "drag_area_CdA": {
+        "value": 0.77,
+        "unit": "m^2",
+        "status": "ESTIMATED",
+        "ref": "RR-303",
+        "url": null,
+        "confidence": "low",
+        "notes": "Published drag coefficient 0.36 over about 2.15 m2."
+      },
+      "lift_area_ClA_front": {
+        "value": 0.05,
+        "unit": "m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The wing is said to press down; no figure read, so a small one is assumed. Positive presses down."
+      },
+      "lift_area_ClA_rear": {
+        "value": 0.1,
+        "unit": "m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The wing is said to press down; no figure read, so a small one is assumed. Positive presses down."
+      }
+    },
+    "tyres_wheels": {
+      "tyre_dry": {
+        "value": "225/45 R17",
+        "unit": "text",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-303",
+        "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
+        "confidence": "medium",
+        "notes": ""
+      }
+    }
+  }
+}

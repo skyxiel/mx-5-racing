@@ -1,0 +1,18 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "s15_street",
+  "name": "Nissan Silvia S15, street build",
+  "base": "s15",
+  "class": "open",
+  "components": {
+    "engine": "engine.s15_street",
+    "clutch": "clutch.race",
+    "springs": "suspension.sport",
+    "tyre": "tyres.tw200",
+    "front_splitter": "aerodynamics.street_kit",
+    "wheels": "wheels.deep_dish"
+  },
+  "setup": {},
+  "notes": "About 300 hp, lower, with a mild body kit."
+}

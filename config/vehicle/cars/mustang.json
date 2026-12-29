@@ -1,0 +1,1192 @@
+{
+  "_note": "Ford Mustang GT (ADR-110). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
+  "schema_version": "1.2.0",
+  "vehicle": {
+    "name": "Ford Mustang GT 2018, 6-speed manual",
+    "base_id": "mustang",
+    "definition_version": "mustang v1",
+    "purpose": "A car for the other series (ADR-110).",
+    "owner": "technical-researcher (edits with director approval, ADR-019)",
+    "decision": "ADR-110",
+    "register": "docs/RESEARCH_REGISTER.md",
+    "created": "2026-12-28",
+    "updated": "2026-12-28",
+    "not_yet_car_data": "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-120."
+  },
+  "conventions": {
+    "dev_placeholder": "ASSUMED values whose notes say 'dev placeholder' exist only to exercise code paths and tests; no handling conclusion may rest on them.",
+    "status_values": [
+      "VERIFIED",
+      "PUBLISHED-INCOMPLETE",
+      "ESTIMATED",
+      "ASSUMED",
+      "UNKNOWN"
+    ],
+    "units": "Published units kept where they are in the PHYSICS_MODEL.md C1-C18 table (in, lb, lbf/in, psi, bar, hp, rpm, deg, km/h); otherwise SI. 'none' = dimensionless; 'text' = descriptive, not read by the solver; 'teeth' = gear tooth counts. The loader must accept m^3, m^2, N*m, kg*m^2, N*m/rad, N*m*s/rad, N*m*s^2/rad^2, rad, rad/s, 1/rad, 1/rad^2, s, m/s, N/m, Pa, m, kg, N, none, text, teeth, table[rpm, N*m] (list of [rpm, torque] knots) and table[m/s, N] (damper velocity, force).",
+    "unknown_rule": "value null + status UNKNOWN; the simulation must not run on an UNKNOWN value (ADR-018).",
+    "gap_ids": "'gap' = G-number in VEHICLE_SPECIFICATION.md section 10 and docs/UNKNOWN_PARAMETERS.md"
+  },
+  "parameters": {
+    "engine": {
+      "limiter_hysteresis": {
+        "value": 50,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rotating_inertia": {
+        "value": 0.24,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published."
+      },
+      "closed_throttle_c0": {
+        "value": 15,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "closed_throttle_c1": {
+        "value": 0.03,
+        "unit": "N*m*s/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "closed_throttle_c2": {
+        "value": 0,
+        "unit": "N*m*s^2/rad^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "throttle_map": {
+        "value": "linear pedal -> throttle fraction",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "throttle_time_constant": {
+        "value": 0.05,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "idle_speed": {
+        "value": 700,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "stall_speed": {
+        "value": 230.0,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "A third of the idle speed, as the MX-5."
+      },
+      "layout": {
+        "value": "5.0 litre V8",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_power_road": {
+        "value": 460,
+        "unit": "hp",
+        "status": "VERIFIED",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_power_rpm_road": {
+        "value": 7000,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_torque_road": {
+        "value": 569.4,
+        "unit": "N*m",
+        "status": "VERIFIED",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_torque_rpm_road": {
+        "value": 4600,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "high",
+        "notes": ""
+      },
+      "rev_limit": {
+        "value": 7500,
+        "unit": "rpm",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "wot_torque_curve_4000_7500": {
+        "value": [
+          [4000, 559],
+          [4600, 569.4],
+          [5200, 560],
+          [5800, 540],
+          [6400, 508],
+          [7000, 468],
+          [7400, 430],
+          [7700, 400]
+        ],
+        "unit": "table[rpm, N*m]",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": "Goes through the published peaks; the shape between and below them is ours. The key name comes from the MX-5."
+      },
+      "wot_torque_curve_below_4000": {
+        "value": [
+          [700, 330],
+          [1500, 420],
+          [2000, 462],
+          [2500, 492],
+          [3000, 518],
+          [3500, 541]
+        ],
+        "unit": "table[rpm, N*m]",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Goes through the published peaks; the shape between and below them is ours. The key name comes from the MX-5."
+      }
+    },
+    "transmission": {
+      "efficiency_per_gear_mesh": {
+        "value": 0.98,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "efficiency_hypoid": {
+        "value": 0.96,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "driveline_inertias": {
+        "value": 0,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "blip_band": {
+        "value": 10,
+        "unit": "rad/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "clutch_engagement_curve": {
+        "value": "linear",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "shift_time_up": {
+        "value": 0.33,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "By kind of gearbox: road 0.32 to 0.40 s, dog box 0.18 s, paddles about 0.05 s."
+      },
+      "shift_time_down": {
+        "value": 0.33,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "By kind of gearbox: road 0.32 to 0.40 s, dog box 0.18 s, paddles about 0.05 s."
+      },
+      "driven_axles": {
+        "value": 0,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "high",
+        "notes": "0 rear, 1 front, 2 all four (ADR-110)."
+      },
+      "ring_and_pinion": {
+        "value": 3.55,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "high",
+        "notes": ""
+      },
+      "gear_ratios_1st_to_6th": {
+        "value": [3.66, 2.43, 1.69, 1.31, 1.0, 0.65],
+        "unit": "none",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "reverse_gear_ratio": {
+        "value": 3.32,
+        "unit": "none",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "lsd_preload": {
+        "value": 80,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Limited-slip differential fitted; its locking is not published."
+      },
+      "lsd_locking_coefficient_accel": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Limited-slip differential fitted; its locking is not published."
+      },
+      "lsd_locking_coefficient_decel": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Limited-slip differential fitted; its locking is not published."
+      },
+      "clutch_torque_capacity": {
+        "value": 854,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1.5 x peak engine torque, the rule used for the other cars."
+      }
+    },
+    "dimensions_mass": {
+      "cg_lateral_offset": {
+        "value": 0,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "inertia_product_Ixz": {
+        "value": 0,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "anti_dive_anti_squat": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheelbase_max": {
+        "value": 2.72,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "high",
+        "notes": "107.1 in."
+      },
+      "track_front_max": {
+        "value": 1.582,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "track_rear_max": {
+        "value": 1.647,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "length_max": {
+        "value": 4.788,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "width_max_outer_rim": {
+        "value": 1.915,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "height_road": {
+        "value": 1.382,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "curb_weight_road": {
+        "value": 1700,
+        "unit": "kg",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "medium",
+        "notes": "1690 kg to 1818 kg depending on equipment."
+      },
+      "sim_total_mass": {
+        "value": 1777.1,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1700 kg car + 77.1 kg driver, the same driver as in the other cars."
+      },
+      "front_weight_fraction_road": {
+        "value": 0.54,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "front_weight_fraction_cup": {
+        "value": 0.5374,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": "With the driver. The key name comes from the Cup car."
+      },
+      "fuel_capacity_road": {
+        "value": 0.061,
+        "unit": "m^3",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "medium",
+        "notes": "16 US gallons."
+      },
+      "cg_height": {
+        "value": 0.52,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published; by the car's height and kind."
+      },
+      "unsprung_mass_front": {
+        "value": 48,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "unsprung_mass_rear": {
+        "value": 50,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "inertia_roll_Ixx": {
+        "value": 742,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The MX-5's, scaled with mass and track."
+      },
+      "inertia_pitch_Iyy": {
+        "value": 3101,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "A little under yaw."
+      },
+      "inertia_yaw_Izz": {
+        "value": 3334,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1.02 x m a b, by how far the heavy parts sit from the middle."
+      }
+    },
+    "suspension": {
+      "hard_points": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheel_travel_and_bump_stop_gap": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "bump_stop_rate_factor": {
+        "value": 10,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "bump_stops": {
+        "value": "linear (n = 1), rate 10 x wheel rate; gap UNKNOWN",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "spring_rate_front": {
+        "value": 39630.0,
+        "unit": "N/m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. At the wheel (motion ratio 1), from an assumed ride frequency of 1.45 Hz."
+      },
+      "motion_ratio_front": {
+        "value": 1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The spring rate is given at the wheel."
+      },
+      "damping_ratio_bump_front": {
+        "value": 0.32,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "damping_ratio_rebound_front": {
+        "value": 0.45,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "spring_rate_rear": {
+        "value": 41540.0,
+        "unit": "N/m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. At the wheel (motion ratio 1), from an assumed ride frequency of 1.6 Hz."
+      },
+      "motion_ratio_rear": {
+        "value": 1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The spring rate is given at the wheel."
+      },
+      "damping_ratio_bump_rear": {
+        "value": 0.32,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "damping_ratio_rebound_rear": {
+        "value": 0.45,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "arb_front_stiffness": {
+        "value": 38980.0,
+        "unit": "N*m/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. For about 3.4 deg of roll at 1 g with 58% of it held at the front."
+      },
+      "arb_rear_stiffness": {
+        "value": 8450.0,
+        "unit": "N*m/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. For about 3.4 deg of roll at 1 g with 58% of it held at the front."
+      },
+      "bump_stop_gap_from_static": {
+        "value": 0.055,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      }
+    },
+    "steering": {
+      "ackermann_fraction": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "steering_ratio": {
+        "value": 16.0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published in the sources read."
+      },
+      "mean_road_wheel_lock": {
+        "value": 35,
+        "unit": "deg",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "steering_wheel_lock_each_side": {
+        "value": 560.0,
+        "unit": "deg",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": "Lock x ratio."
+      },
+      "caster_angle": {
+        "value": 5,
+        "unit": "deg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "mechanical_trail": {
+        "value": 0.03,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": "Radius x tan(caster)."
+      },
+      "scrub_radius": {
+        "value": 0.015,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      }
+    },
+    "tyre": {
+      "mu_load_sensitivity_x": {
+        "value": -0.09842519685039368,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "mu_load_sensitivity_y": {
+        "value": -0.09842519685039368,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_stiffness_x_normalised": {
+        "value": 20,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "cornering_stiffness_y_normalised": {
+        "value": 20.29090909090909,
+        "unit": "1/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "load_at_max_cornering_stiffness_factor": {
+        "value": 2.0290909090909093,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_stiffness_x_load_factor": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_ratio_at_peak": {
+        "value": 0.1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_angle_at_peak": {
+        "value": 0.1,
+        "unit": "rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "sliding_ratio_x": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "sliding_ratio_y": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "camber_mu_loss": {
+        "value": 0,
+        "unit": "1/rad^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "camber_stiffness": {
+        "value": 0,
+        "unit": "1/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "relaxation_length_long": {
+        "value": 0.3,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "relaxation_length_lat": {
+        "value": 0.3,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "low_speed_blend_speed": {
+        "value": 3,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "low_speed_damping_ratio": {
+        "value": 0.5,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "carcass_damping_ratio_long": {
+        "value": 0.5,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rolling_resistance_smoothing_speed": {
+        "value": 0.1,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rolling_resistance_coeff": {
+        "value": 0.012,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "vertical_stiffness": {
+        "value": null,
+        "unit": "N/m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheel_mass": {
+        "value": null,
+        "unit": "kg",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "load_nominal": {
+        "value": 2750,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Project reference load (ADR-037)."
+      },
+      "load_max": {
+        "value": 6900,
+        "unit": "N",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "load_clamp_model": {
+        "value": 10350,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1.5 x rated load."
+      },
+      "radius_unloaded": {
+        "value": 0.343,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": "From the size."
+      },
+      "radius_effective_rolling": {
+        "value": 0.3375,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": "0.984 x unloaded."
+      },
+      "width": {
+        "value": 0.255,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "contact_pressure": {
+        "value": 180000,
+        "unit": "Pa",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "mu_y_peak_nominal": {
+        "value": 1.14,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": "Grip class only, not this tyre's data."
+      },
+      "mu_x_peak_nominal": {
+        "value": 1.2229,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": "As sideways grip x 1.07, the project's proportion."
+      },
+      "wheel_spin_inertia": {
+        "value": 1.45,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      }
+    },
+    "brakes": {
+      "ebd_cutout_speed": {
+        "value": 2.0,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_target_slip_fraction": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_target_slip_max": {
+        "value": 0.3,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_enabled": {
+        "value": 1,
+        "unit": "none",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "ebd_enabled": {
+        "value": 1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Goes with ABS."
+      },
+      "brake_torque_max_front_per_wheel": {
+        "value": 3530.0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. A quarter above what locks the front wheels on dry tarmac."
+      },
+      "brake_torque_hardware_rear_per_wheel": {
+        "value": 1560.0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. Set so that the front wheels lock first."
+      },
+      "handbrake_torque_max_per_wheel": {
+        "value": 0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "As the MX-5: the lever holds the parked car."
+      }
+    },
+    "aero": {
+      "environment_default": {
+        "value": "ISA sea level (ISO 2533), dry air, no wind",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "drag_area_CdA": {
+        "value": 0.8,
+        "unit": "m^2",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": "Large coupe; no figure read."
+      },
+      "lift_area_ClA_front": {
+        "value": 0,
+        "unit": "m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "None assumed: no figure found. Positive presses down."
+      },
+      "lift_area_ClA_rear": {
+        "value": 0,
+        "unit": "m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "None assumed: no figure found. Positive presses down."
+      }
+    },
+    "tyres_wheels": {
+      "tyre_dry": {
+        "value": "255/40 R19",
+        "unit": "text",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "tyre_dry_rear": {
+        "value": "275/40 R19",
+        "unit": "text",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-306",
+        "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
+        "confidence": "medium",
+        "notes": ""
+      }
+    },
+    "tyre_rear": {
+      "radius_unloaded": {
+        "value": 0.351,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": "From the size."
+      },
+      "radius_effective_rolling": {
+        "value": 0.3454,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "width": {
+        "value": 0.275,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-306",
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "load_nominal": {
+        "value": 3000,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "A wider tyre loses less grip under load: scaled with the width."
+      },
+      "load_clamp_model": {
+        "value": 11550,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "wheel_spin_inertia": {
+        "value": 1.6,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      }
+    }
+  }
+}

@@ -13,7 +13,11 @@
   "compatible": {
     "bases": [
       "cup_2026",
-      "road_nd2_club"
+      "road_nd2_club",
+      "mini",
+      "gti",
+      "escort",
+      "evo"
     ],
     "classes": [
       "open"

@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "s15_road",
+  "name": "Nissan Silvia S15, standard",
+  "base": "s15",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "250 hp, rear-wheel drive."
+}

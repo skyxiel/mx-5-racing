@@ -151,7 +151,7 @@ public sealed record DrivetrainSpec
     /// <summary>Differential type (PHYSICS_MODEL §7.9): the clutch-pack friction law (covers open, 1/1.5/2-way and Torsen
     /// as parameter sets) or a spool / welded diff (rear wheels rigidly coupled). Default: the stock clutch-pack LSD.</summary>
     public DiffType DiffType { get; init; } = DiffType.ClutchPack;
-    /// <summary>Which axles are driven (ADR-095). The Lsd values belong to the driven axle, with four-wheel drive to the rear one.</summary>
+    /// <summary>Which axles are driven (ADR-110). The Lsd values belong to the driven axle, with four-wheel drive to the rear one.</summary>
     public DriveLayout Layout { get; init; } = DriveLayout.Rear;
     /// <summary>Four-wheel drive only: front differential and centre coupling, friction torque = preload + locking x torque through it.</summary>
     public double FrontLsdPreloadNm { get; init; }

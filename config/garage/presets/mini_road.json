@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "mini_road",
+  "name": "Mini Cooper S, standard",
+  "base": "mini",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "76 hp and 650 kg, driven by the front wheels."
+}

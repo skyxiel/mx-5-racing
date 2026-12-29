@@ -1,0 +1,45 @@
+{
+  "schema": "mx5-component/2",
+  "id": "aerodynamics.big_wing",
+  "name": "Tall rear wing",
+  "description": "A flat wing on two stands.",
+  "category": "aerodynamics",
+  "slot": "rear_wing",
+  "compatible": {
+    "bases": [
+      "evo",
+      "s15",
+      "mustang",
+      "gti"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "A flat wing on two stands.",
+    "affects": []
+  },
+  "caveat": "Looks only: its weight and drag are not known.",
+  "metadata": {}
+}
