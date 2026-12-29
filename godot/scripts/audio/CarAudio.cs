@@ -57,6 +57,12 @@ public partial class CarAudio : Node
 
     public void Beep(float hz, float seconds) => Synth.Beep(hz, seconds);
 
+    /// <summary>Without a sim: a cutscene says what is heard, every frame.</summary>
+    public void Say(float rpm, float throttle, float speedMs, bool running, int gear) => Synth.Set(new CarSoundState
+    {
+        Rpm = rpm, Throttle = throttle, SpeedMs = speedMs, Running = running, Gear = gear, OpenExhaust = OpenExhaust, OpenCar = OpenCar, Audible = true, Shelter = 0,
+    });
+
     public override void _Process(double delta)
     {
         if (Sim != null)

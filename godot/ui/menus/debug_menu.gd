@@ -174,6 +174,10 @@ func _go(body: Node) -> void:
 		_pick_row(body, "How good they are", Array(RaceSession.RaceGridScript.Levels()), pick, "level")
 		_pick_row(body, "Start", RaceSetup.STARTS, pick, "start")
 	Ui.para(body, "The car is only for now: your own saved car and builds stay as they are.", 18)
+	var g := _group(body, "Cutscenes")
+	Ui.button(g, "Opening scene", Game.replay_opening, 230)
+	if Game.drive != null and Game.drive.speed == null:
+		_act(g, "Show this map", MapIntro.play.bind(Game.drive))
 
 
 func go() -> void:
