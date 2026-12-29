@@ -1,6 +1,6 @@
 class_name MyTracks
 extends RefCounted
-## Circuits drawn in the track builder (ADR-120). A track is one small file with its points; the road, the land and the
+## Circuits drawn in the track builder (ADR-140). A track is one small file with its points; the road, the land and the
 ## scenery are made from it by TrackMaker (sim/Road/TrackPlan.cs) into a cache, in the same files as a British circuit,
 ## and then driven through the same code (UkCircuits asks here).
 ##   my_<n>    the player's own, user://tracks/my_<n>.json

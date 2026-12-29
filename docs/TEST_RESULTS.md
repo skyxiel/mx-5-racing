@@ -2,12 +2,17 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
-## 2026-12-29: track builder (ADR-120)
+## 2026-12-29: track builder (ADR-140)
 - Physics suite: 775 of 777 passed; the two known failures (KL-020, KL-022) are unchanged. Four new tests for the track maker.
 - Self-test parts builder, race, uk1, drift and debug: 0 failures. The computer drives a valid lap on the three tarmac starters. Pad menus: 118 checks, 0 failed.
 - A 5-lap race with 12 computer drivers on the club starter ran to its result; best laps about 51 s.
 - Drawing: club starter 1.41 million triangles and 780 draw calls at its heaviest place (limits 1.5 million and 800); Cadwell Park 1.63 million and 829 in the same check. With 12 cars at the start 2.78 million and 3544: over the limits, because of the cars.
 - **Not tested:** a real controller, a real graphics card, a person's own drawings.
+
+## 2026-12-28: London street circuit (ADR-115)
+- Self-test `street:london`: no failures. The computer driver laps in 141.0 s (top 159 km/h, Cup car) without touching a wall; driven flat out into the wall, the car stops. British circuits, first third: no failures.
+- Drawing (`--budget`): 0.74 M triangles, 856 draw calls, 219 MB alone; with 12 cars at the start 3.66 M and 5,208, of which the other cars 2.9 M and 4,345: over the limit.
+- Not tested: KL-115.
 
 ## 2026-12-28: rally seasons (ADR-094)
 - Computer over all 10 stages in the season cars, dry, damp and wet (42 searches of 30 tries): 41 best runs without leaving the road for good, one (Vale stage, clubman car, wet) put back once.
@@ -808,3 +813,10 @@ New tests (all pass, all print what they measure):
   - Per-axle load sensitivity is used. Coasting Ω_R/Ω_F = R_e,F/R_e,R (0.97090 vs 0.97087), and the engine speed at reset uses the rear R_e.
   - Energy residual 0.156 % with different front/rear I_w and R_e.
 - Adapted: T-GAR-3 maps `mass_composition` and the effective rear tyre (`TyreRear ?? Tyre`); all T-GAR pass.
+
+## Touge (2026-12-29, ADR-130)
+- `TougeTests`: 5 of 5. Two computer drivers finish both roads without a rescue and stop before the road ends; at most 1.2 m past the edge, in a test without guard rails.
+- `Race`, `OpenRoad` and `Field` tests: 346 of 346. The other xUnit tests were not run again for this change.
+- `--selftest --part=touge`: 33 checks pass, with a whole battle of two runs. Parts `drive`, `race`, `drift`, `debug` and `stages1` to `stages3` pass.
+- `--budget`: `tg_rokko_up` OK, 0.51 M triangles, 720 draws, 213 MB; `tg_rokko_down` OK, 0.50 M triangles, 751 draws, 211 MB (320x180 window).
+- Not checked: a person driving it, a controller, a real graphics card.

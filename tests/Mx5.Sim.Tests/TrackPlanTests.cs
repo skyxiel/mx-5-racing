@@ -7,7 +7,7 @@ using P = Mx5.Sim.Road.TrackPlan.Point;
 
 namespace Mx5.Sim.Tests;
 
-/// <summary>Tracks drawn in the track builder (ADR-120).</summary>
+/// <summary>Tracks drawn in the track builder (ADR-140).</summary>
 public class TrackPlanTests
 {
     private static P[] Loop(double a = 260, double b = 150, double z = 0, double w = 10) =>

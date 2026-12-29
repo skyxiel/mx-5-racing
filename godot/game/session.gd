@@ -3,11 +3,11 @@ extends RefCounted
 ## What the player is about to drive: the kind of session and, for each kind, the place picked last.
 ## The one list of places the menus show, whichever file they come from.
 
-const MODES := ["drive", "time_trial", "race", "rally", "drift"]
-const START_TEXT := {"drive": "Start driving", "time_trial": "Start time trial", "race": "Start the race", "rally": "Start the stage", "drift": "Start drifting"}
-const ICONS := {"drive": "wheel", "time_trial": "watch", "race": "flag", "rally": "rally", "drift": "drift"}
+const MODES := ["drive", "time_trial", "race", "rally", "drift", "touge"]
+const START_TEXT := {"drive": "Start driving", "time_trial": "Start time trial", "race": "Start the race", "rally": "Start the stage", "drift": "Start drifting", "touge": "Start the battle"}
+const ICONS := {"drive": "wheel", "time_trial": "watch", "race": "flag", "rally": "rally", "drift": "drift", "touge": "corner"}
 const VALE_ROADS := "res://track/geometry/vale_pg_v1_roads.csv"
-const FIRST := {"drive": "vale", "time_trial": "vale", "race": "uk_brands_hatch", "rally": "vale_rally_v1", "drift": "vale"}
+const FIRST := {"drive": "vale", "time_trial": "vale", "race": "uk_brands_hatch", "rally": "vale_rally_v1", "drift": "vale", "touge": "tg_rokko_down"}
 
 
 static func mode() -> String:
@@ -28,10 +28,12 @@ static func choose(in_mode: String, id: String) -> void:
 static func groups(in_mode: String) -> Array:
 	var own := [] if MyTracks.ids().is_empty() else [["own", "Track builder"]]
 	match in_mode:
-		"drive": return [["vale", "Vale and test tracks"], ["uk", "British circuits"]] + own
-		"time_trial", "drift": return [["vale", "Vale"], ["uk", "British circuits"]] + own
-		"rally": return [["vale", "Vale stages"], ["rally", "British rally stages"], ["hill", "British hill climbs"]]
-	return [["uk", "British circuits"]] + own
+		"drive": return [["vale", "Vale and test tracks"], ["uk", "British circuits"], ["street", "Street circuits"]] + own
+		"time_trial": return [["vale", "Vale"], ["uk", "British circuits"], ["street", "Street circuits"]] + own
+		"drift": return [["vale", "Drift tracks"], ["touge", "Mountain passes"], ["uk", "British circuits"], ["street", "Street circuits"]] + own
+		"touge": return [["touge", "Mountain passes"]]
+		"rally": return [["vale", "Vale stages"], ["rally", "British rally stages"], ["hill", "British hill climbs"], ["touge", "Mountain passes"]]
+	return [["uk", "British circuits"], ["street", "Street circuits"]] + own
 
 
 ## Places of a mode: {id, group, title, sub, csv, course, zoom, pills: [[icon, text]], desc, best_key}.
@@ -56,17 +58,21 @@ static func places(in_mode: String) -> Array:
 				p.best_key = s.id
 				out.append(p)
 			for r: Dictionary in UkStages.rows():
-				var id := "uks_" + String(r.id)
-				var p := _place(id, String(r.kind), String(r.title), String(r.area), UkStages.csv(id), String(UkStages.card(id).facts), [["length", "%.1f km" % (float(r.length_m) / 1000.0)],
-					["hill", "%+d m" % roundi(float(r.rise_m))], ["rally", String(UkStages.GROUND.get(r.surface, r.surface)).capitalize()]])
-				p.best_key = Courses.for_stage(id).id
-				out.append(p)
+				out.append(_stage(r, true))
 		"drift":
 			out.append(_place("vale", "vale", "Vale round pad", "Vale Proving Ground", VALE_ROADS, "A wide flat pad with cones in the middle.", [["watch", "%d s" % int(DriftSession.PAD_S)]]))
-	if in_mode != "rally":
-		for r: Dictionary in UkCircuits.rows():
-			var id := "uk_" + String(r.id)
-			var p := _place(id, "uk", String(r.title), String(r.layout), UkCircuits.csv(id), "", [["length", "%.2f km" % (float(r.length_m) / 1000.0)],
+			for o: Array in UkCircuits.drift_places():
+				var r := UkCircuits.own(o[0])
+				out.append(_place(o[0], "vale", o[1], String(r.layout), UkCircuits.csv(o[0]), String(r.about), [["length", "%.2f km" % (float(r.length_m) / 1000.0)],
+					["corner", "%d corners" % int(r.corners)], ["watch", "%d s" % int(DriftSession.CIRCUIT_S)]]))
+			out.append_array(_passes())
+		"touge":
+			out.append_array(_passes())
+	if in_mode not in ["rally", "touge"]:
+		for id in UkCircuits.ids():
+			var r := UkCircuits.row(id)
+			var street := id.begins_with("st_")
+			var p := _place(id, "street" if street else "uk", String(r.title), String(r.layout), UkCircuits.csv(id), String(r.about) if street else "", [["length", "%.2f km" % (float(r.length_m) / 1000.0)],
 				["corner", "%d corners" % int(r.corners)], ["hill", "%d m" % roundi(float(r.height_range_m))]])
 			p.best_key = Courses.for_circuit(id).id if in_mode in ["drive", "time_trial"] else ""
 			out.append(p)
@@ -77,6 +83,18 @@ static func places(in_mode: String) -> Array:
 			p.best_key = Courses.for_circuit(id).id if in_mode in ["drive", "time_trial"] else ""
 			out.append(p)
 	return out
+
+
+static func _passes() -> Array:
+	return UkStages.rows().filter(func(r: Dictionary) -> bool: return r.kind == "touge").map(func(r: Dictionary) -> Dictionary: return _stage(r, false))
+
+
+static func _stage(r: Dictionary, timed: bool) -> Dictionary:
+	var id := UkStages.id_of(r)
+	var p := _place(id, String(r.kind), String(r.title), String(r.area), UkStages.csv(id), String(UkStages.card(id).facts), [["length", "%.1f km" % (float(r.length_m) / 1000.0)],
+		["hill", "%+d m" % roundi(float(r.rise_m))], ["rally", String(UkStages.GROUND.get(r.surface, r.surface)).capitalize()]])
+	p.best_key = Courses.for_stage(id).id if timed else ""
+	return p
 
 
 static func _place(id: String, group: String, title: String, sub: String, csv: String, desc: String, pills: Array) -> Dictionary:
@@ -116,6 +134,8 @@ static func start(in_mode: String) -> void:
 	match in_mode:
 		"race":
 			Game.start_race(id)
+		"touge":
+			Game.start_touge(id)
 		"rally":
 			for k in Courses.STAGES.size():
 				if Courses.STAGES[k].id == id:

@@ -9,7 +9,7 @@ using System.Text.Json;
 namespace Mx5.Sim.Road;
 
 /// <summary>
-/// A circuit drawn by the player (ADR-120): a handful of points become a road, the land under it and what stands beside it,
+/// A circuit drawn by the player (ADR-140): a handful of points become a road, the land under it and what stands beside it,
 /// in the same files as the British circuits (tools/track/build_uk_circuits.py), so the game and the sim load both the same way.
 /// ISO earth frame, metres. The same points always give the same track. Everything beside the road is made up (ASSUMED).
 /// </summary>

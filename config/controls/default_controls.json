@@ -211,6 +211,14 @@
             "_note": "D-pad up."
           }
         ],
+        "get_out": [
+          {
+            "type": "joy_button",
+            "device": -1,
+            "index": 7,
+            "_note": "Left stick click. Only does something while the car stands still."
+          }
+        ],
         "headlights": [
           {
             "type": "joy_button",

@@ -730,6 +730,19 @@ public partial class SimVehicleAdapter : Node
         Fill(state);
     }
 
+    /// <summary>Brings the drawn wheels' angle and travel up to the sim's present step.</summary>
+    private void TrackWheels()
+    {
+        var v = Vehicle; var s = v.State;
+        for (int i = 0; i < 4; i++)
+        {
+            // WheelAngle is wrapped in the sim; accumulate the increment so the display angle stays unwrapped.
+            double d = Math.IEEERemainder(s.WheelAngle[i] - _spinAngle[i] % (2 * Math.PI), 2 * Math.PI);
+            _spinAngle[i] += d;
+            _travel[i] = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - v.Spec.Corners[i].DesignCompressionM;
+        }
+    }
+
     /// <summary>As <see cref="FillState"/>, for a caller that still needs the object and lets go of it itself.</summary>
     internal void Fill(GodotObject state)
     {
@@ -739,13 +752,7 @@ public partial class SimVehicleAdapter : Node
         double a = v.Spec.CgToFrontAxleM, b = v.Spec.CgToRearAxleM;
         // Body reference point = ground point midway between the axles at the design pose (vehicle_state.gd).
         var p = s.PositionE + r * new Vec3((a - b) / 2, 0, -v.Spec.CgHeightM);
-        for (int i = 0; i < 4; i++)
-        {
-            // WheelAngle is wrapped in the sim; accumulate the increment so the display angle stays unwrapped.
-            double d = Math.IEEERemainder(s.WheelAngle[i] - _spinAngle[i] % (2 * Math.PI), 2 * Math.PI);
-            _spinAngle[i] += d;
-            _travel[i] = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - v.Spec.Corners[i].DesignCompressionM;
-        }
+        TrackWheels();
         // Godot copies both arrays into the state, so they can be used again.
         state.Set(Names.Position, IsoToGodot(p));
         state.Set(Names.Orientation, IsoToGodot(r).GetRotationQuaternion());

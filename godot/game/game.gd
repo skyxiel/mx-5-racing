@@ -14,9 +14,11 @@ extends Node
 ## garage round trips), then the drive scene's own self-test via the loading screen.
 
 signal settings_changed
+signal touge_finished(result: Dictionary)   ## a touge battle has ended: see TougeSession.go_on
 signal event_finished(result: Dictionary)   ## a motorsport event has ended: see MotorEvents
 
 const MENU_SCENE := "res://godot/scenes/main_menu.tscn"
+const GARAGE_SCENE := "res://godot/scenes/garage/garage.tscn"
 const DRIVE_SCENE := "res://godot/scenes/drive_test.tscn"
 const OWN_MODES := ["race", "drift", "event"]   ## modes a British circuit can be driven in besides timed laps
 const GARAGE_CURRENT := "user://garage_current.json"
@@ -52,6 +54,7 @@ var race_setup := {}                  ## the race to run; {} = as chosen in the 
 var event_run := {}                   ## {id, extra} of the motorsport event being driven, else {}
 var drive: Node = null          ## the drive scene while driving
 var paused := false
+var in_my_garage := false       ## the garage scene is open (GarageRoom)
 var _controllers := {}          ## joypad id -> name: the name is gone once a device is unplugged
 var flow_failures := PackedStringArray()
 
@@ -163,7 +166,9 @@ func open_page(make: Callable) -> void:
 	while _stack.size() > 1:
 		(_stack.pop_back() as Control).queue_free()
 	if make.is_valid():
-		push_screen(make.call())
+		var c: Control = make.call()
+		if c != null:                        # null: it opened something else itself, such as the garage
+			push_screen(c)
 	elif not _stack.is_empty():
 		var home: Control = _stack.back()
 		home.visible = true
@@ -190,6 +195,7 @@ func top_screen() -> Control:
 func on_menu_scene_ready() -> void:
 	drive = null
 	paused = false
+	in_my_garage = false
 	ffb.Paused = true
 	clear_screens()
 	if selftest:
@@ -208,6 +214,9 @@ func on_menu_scene_ready() -> void:
 		if a.begins_with("--mods-shots="):   # menus only, no driving
 			push_screen(MainMenu.new())
 			run_ui_shots.call_deferred(a.trim_prefix("--mods-shots="), true)
+			return
+		if a.begins_with("--garage-shots="):   # dev: pictures of the garage, then quit
+			open_my_garage.call_deferred()
 			return
 		if a.begins_with("--ui-shots="):
 			push_screen(MainMenu.new())
@@ -228,7 +237,7 @@ func on_menu_scene_ready() -> void:
 				for b in args:
 					if b.begins_with("--circuit="):
 						map = b.trim_prefix("--circuit=")
-				start_drive(map, "race" if "--race" in args else ("drift" if "--drift" in args else ("rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive"))))
+				start_drive(map, "race" if "--race" in args else ("drift" if "--drift" in args else "touge" if "--touge" in args else ("rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive"))))
 				return
 	push_screen(MainMenu.new())
 	for screen: GDScript in _open_next:
@@ -256,6 +265,28 @@ func quit_game() -> void:
 	get_tree().quit()
 
 
+## The garage with the player's cars, from a menu. Returns null: it is a scene of its own, not a page.
+func open_my_garage() -> Control:
+	if not garage_ok:
+		toast("The parts data did not load: " + String(garage.LoadError), 4.0, Ui.BAD)
+		return null
+	ffb.Paused = true
+	clear_screens()
+	in_my_garage = true
+	get_tree().change_scene_to_file(GARAGE_SCENE)
+	return null
+
+
+## Called by garage.tscn when it is ready.
+func on_garage_ready(room: GarageRoom) -> void:
+	drive = null
+	paused = false
+	push_screen(GarageScreen.new(room))
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--garage-shots="):
+			GarageShots.run(room, a.trim_prefix("--garage-shots="))
+
+
 # ------------------------------------------------------------------ driving --
 
 ## A race on a British circuit. setup: {} = the choices of the race menu, else a round of a series.
@@ -264,6 +295,22 @@ func start_race(circuit: String, setup := {}) -> void:
 		settings.save()
 	start_drive(circuit, "race")
 	race_setup = setup
+
+
+## A touge battle on a mountain pass. setup: {} = the choices of its menu, else any of {rival, first, car}.
+func start_touge(road: String, setup := {}) -> void:
+	start_drive(road, "touge")
+	race_setup = setup
+
+
+func finish_touge(result: Dictionary) -> void:
+	touge_finished.emit(result)
+	if selftest or drive == null or loading != null:
+		return
+	clear_screens()
+	paused = true
+	drive.set_paused(true)
+	push_screen(TougeResults.new(result))
 
 
 ## A motorsport event has ended; its session has saved the result.
@@ -298,11 +345,12 @@ func open_rally_results(result: Dictionary) -> void:
 
 
 func start_drive(map: String, drive_mode: String, event := {}) -> void:
+	in_my_garage = false
 	_speed_test = {}
 	race_setup = {}
 	event_run = event
 	map_id = map
-	mode = drive_mode if map == "vale" else "rally" if UkStages.has(map) else ((drive_mode if drive_mode in OWN_MODES else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
+	mode = drive_mode if map == "vale" else UkStages.mode_for(map, drive_mode) if UkStages.has(map) else ((drive_mode if drive_mode in OWN_MODES else "time_trial") if UkCircuits.has(map) else "drive")   # a British circuit always times its laps
 	ffb.Paused = true
 	if drive != null and drive.has_method("set_paused"):
 		drive.set_paused(true)
@@ -410,6 +458,9 @@ func toggle_pause() -> void:
 func open_pause() -> void:
 	if drive == null or loading != null:
 		return
+	if drive.replay != null:            # the drive stands still already
+		drive.replay.hold()
+		return
 	paused = true
 	drive.set_paused(true)
 	if _stack.is_empty():
@@ -503,16 +554,24 @@ func set_colours(c: Dictionary) -> void:
 ## Puts a ready-made build in use from a menu. A car that was never saved is kept as a build of its own first.
 ## Returns "" or why not.
 func use_preset(id: String) -> String:
-	var kept := ""
-	if setup_name().begins_with("Unsaved ") and not selftest:
-		kept = garage.FreeBuildName("My build")
-		var e: String = garage.SaveSetup(kept, garage_selection)
-		if e != "":
-			return "Your unsaved car could not be kept: " + e
-	var err := set_garage_selection(garage.Preset(id))
+	var err := keep_unsaved_car()
 	if err == "":
-		toast("Car ready: %s%s" % [setup_name(), "" if kept == "" else ". Your other car is saved as " + kept], 4.0)
+		err = set_garage_selection(garage.Preset(id))
+	if err == "":
+		toast("Car ready: " + setup_name(), 4.0)
 	return err
+
+
+## Saves the car in use as a build if it has no name yet, before another takes its place. Returns "" or why not.
+func keep_unsaved_car() -> String:
+	if selftest or not setup_name().begins_with("Unsaved "):
+		return ""
+	var kept: String = garage.FreeBuildName("My build")
+	var e: String = garage.SaveSetup(kept, garage_selection)
+	if e != "":
+		return "Your unsaved car could not be kept: " + e
+	toast("Your other car is saved as " + kept, 4.0)
+	return ""
 
 
 ## Which car a selection is: "road", "cup" or "seven" (the colour sets).
@@ -611,6 +670,9 @@ func run_flow_selftest() -> void:
 	if DriveSelftest.part() in ["race", "debug"]:
 		start_race("uk_knockhill", DriveSelftestRace.SETUP)
 		return
+	if DriveSelftest.part() == "touge":
+		start_touge("tg_rokko_down", TougeSelftest.SETUP)
+		return
 	if DriveSelftest.part().begins_with("event:"):
 		MotorEvents.start(DriveSelftest.part().trim_prefix("event:"))
 		if not race_setup.is_empty() and "--full" not in OS.get_cmdline_user_args():
@@ -618,9 +680,13 @@ func run_flow_selftest() -> void:
 				if race_setup.has(k):
 					race_setup[k] = EventsSelftest.SHORT_RACE[k]
 		return
-	if DriveSelftest.part() == "drift":
+	if DriveSelftest.part() in ["drift", "replay"]:
 		set_garage_selection(garage.Preset("drift_starter"))
 		start_drive("vale", "drift")
+		return
+	if DriveSelftest.part() == "docks":
+		set_garage_selection(garage.Preset("drift_starter"))
+		start_drive("dr_midnight_docks", "drift")
 		return
 	if DriveSelftest.part() in ["vale", "rally", "builder"] or DriveSelftest.part().begins_with("stages"):   # one part only: no menu checks
 		start_drive("mini", "drive")
@@ -672,7 +738,7 @@ func run_flow_selftest() -> void:
 			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
-	for c: Control in [MainMenu.new(), SessionScreen.new("drive"), SessionScreen.new("time_trial"), SessionScreen.new("rally"), SessionScreen.new("race"), PlacePicker.new("drive"), PlacePicker.new("rally"), CarPicker.new(), WeatherPicker.new(), SetupScreen.new("menu"), CareerScreen.new(), SeriesScreen.new(), SessionScreen.new("drift"), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
+	for c: Control in [MainMenu.new(), SessionScreen.new("drive"), SessionScreen.new("time_trial"), SessionScreen.new("rally"), SessionScreen.new("race"), PlacePicker.new("drive"), PlacePicker.new("rally"), CarPicker.new(), WeatherPicker.new(), SetupScreen.new("menu"), CareerScreen.new(), SeriesScreen.new(), SessionScreen.new("drift"), TougeScreen.new(), TougeResults.new({"road": "tg_rokko_down", "rival": "hayase", "gaps": [1.2, -0.4], "verdict": 1, "lead_first": false}), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
 			ResultsScreen.new("user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
 		await get_tree().process_frame
@@ -898,7 +964,7 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 	push_screen(SessionScreen.new("drift"))
 	await shot.call("01f_drift")
 	pop_screen()
-	for x: Array in [["02_free_drive", SessionScreen.new("drive")], ["02b_time_trial", SessionScreen.new("time_trial")], ["02c_rally", SessionScreen.new("rally")], ["03_places", PlacePicker.new("race")],
+	for x: Array in [["02_free_drive", SessionScreen.new("drive")], ["02b_time_trial", SessionScreen.new("time_trial")], ["02c_rally", SessionScreen.new("rally")], ["02d_touge", TougeScreen.new()], ["02e_touge_result", TougeResults.new({"road": "tg_rokko_down", "rival": "hayase", "gaps": [1.24, -0.41], "verdict": 1, "lead_first": false})], ["03_places", PlacePicker.new("race")],
 			["03b_stages", PlacePicker.new("rally")], ["03c_cars", CarPicker.new()], ["03d_weather", WeatherPicker.new()], ["08_setup", SetupScreen.new("menu")]]:
 		push_screen(x[1])
 		await get_tree().create_timer(1.0).timeout

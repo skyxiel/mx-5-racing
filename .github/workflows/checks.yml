@@ -110,16 +110,22 @@ jobs:
           timeout 900 "$GODOT" --headless --path . -- --selftest --part=uk 2>&1 | tee "$RUNNER_TEMP/uk.log"
           if grep "SCRIPT ERROR" "$RUNNER_TEMP/uk.log"; then echo "::error::Script errors found"; exit 1; fi
           grep -q "SELFTEST PASSED" "$RUNNER_TEMP/uk.log"
+      - name: Street circuits
+        shell: bash
+        run: |
+          timeout 900 "$GODOT" --headless --path . -- --selftest --part=street 2>&1 | tee "$RUNNER_TEMP/street.log"
+          if grep "SCRIPT ERROR" "$RUNNER_TEMP/street.log"; then echo "::error::Script errors found"; exit 1; fi
+          grep -q "SELFTEST PASSED" "$RUNNER_TEMP/street.log"
       - name: British hill climbs and rally stages
         shell: bash
         run: |
           timeout 900 "$GODOT" --headless --path . -- --selftest --part=stages 2>&1 | tee "$RUNNER_TEMP/stages.log"
           if grep "SCRIPT ERROR" "$RUNNER_TEMP/stages.log"; then echo "::error::Script errors found"; exit 1; fi
           grep -q "SELFTEST PASSED" "$RUNNER_TEMP/stages.log"
-      - name: Race, drift, debug menu and track builder
+      - name: Race, touge, drift, debug menu and track builder
         shell: bash
         run: |
-          for part in race drift debug builder; do
+          for part in race touge drift docks replay foot debug builder; do
             timeout 600 "$GODOT" --headless --path . -- --selftest --part=$part 2>&1 | tee "$RUNNER_TEMP/$part.log"
             if grep "SCRIPT ERROR" "$RUNNER_TEMP/$part.log"; then echo "::error::Script errors found"; exit 1; fi
             grep -q "SELFTEST PASSED" "$RUNNER_TEMP/$part.log"

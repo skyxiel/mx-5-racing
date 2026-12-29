@@ -1,22 +1,22 @@
 class_name CareerScreen
 extends MenuScreen
-## The career: four divisions side by side, the highest tier on top, and the season to go on with.
+## The career: the divisions side by side, the highest tier on top, and the season to go on with.
 
-const COLUMN := 364.0
+const WIDTH := 1530.0                 ## of all columns together
 
 
 func build() -> void:
 	_first = null
 	var col := page("career", 1530)
-	Ui.title(col, "Career", "Finish a season in the top %d to open the next championship. Win the British championship in all four divisions to become the British all-rounder." % Career.top())
-	Ui.label(col, "British titles: %d of %d" % [Career.titles(), Career.divisions().size()], Ui.SIZE_HEADING, Ui.BEST if Career.titles() > 0 else Ui.DIM)
+	Ui.title(col, "Career", "Finish a season in the top %d to open the next championship. Win the highest championship in all %d divisions to become the all-rounder." % [Career.top(), Career.divisions().size()])
+	Ui.label(col, "Titles: %d of %d" % [Career.titles(), Career.divisions().size()], Ui.SIZE_HEADING, Ui.BEST if Career.titles() > 0 else Ui.DIM)
 	var grid := GridContainer.new()
 	grid.columns = Career.divisions().size()
 	grid.add_theme_constant_override("h_separation", Ui.SPACE_L)
 	grid.add_theme_constant_override("v_separation", Ui.SPACE_M)
 	col.add_child(grid)
 	for d: Dictionary in Career.divisions():
-		Ui.label(grid, String(d.title), Ui.SIZE_HEADING).custom_minimum_size.x = COLUMN
+		Ui.label(grid, String(d.title), Ui.SIZE_HEADING).custom_minimum_size.x = _column()
 	for up in range(2, -1, -1):
 		for d: Dictionary in Career.divisions():
 			_tier(grid, d.tiers[up])
@@ -35,15 +35,16 @@ func build() -> void:
 
 func _tier(grid: Node, t: Dictionary) -> void:
 	var card := Ui.card(grid)
-	card.custom_minimum_size.x = COLUMN
+	card.custom_minimum_size.x = _column()
 	card.size_flags_vertical = Control.SIZE_FILL
 	var v := Ui.vbox(card, Ui.SPACE_S)
 	Ui.label(v, String(t.title), Ui.SIZE_SMALL, Ui.DIM)
-	if not t.has("series"):
+	var ids := Career.seasons(t)
+	if ids.is_empty():
 		Ui.para(v, String(t.plan), Ui.SIZE_BODY, Ui.DIM)
 		Ui.label(v, "Coming later", Ui.SIZE_SMALL, Ui.DIM)
 		return
-	for id: String in t.series:
+	for id: String in ids:
 		var open := Career.is_open(id)
 		var b := Ui.button(v, String(RaceSeries.of(id).title), func() -> void: _open(id))
 		if not open:
@@ -69,3 +70,8 @@ func on_return() -> void:
 		c.queue_free()
 	build()
 	focus_first.call_deferred()
+
+
+static func _column() -> float:
+	var n := Career.divisions().size()
+	return floorf((WIDTH - (n - 1) * Ui.SPACE_L) / n)

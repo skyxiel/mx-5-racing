@@ -1,6 +1,6 @@
 class_name BuilderSelftest
 extends RefCounted
-## Self-test part "builder" (ADR-120): the ready-made drawings are sound, become tracks that load like a British circuit and
+## Self-test part "builder" (ADR-140): the ready-made drawings are sound, become tracks that load like a British circuit and
 ## can be lapped without touching a barrier; tracks survive being saved, changed, passed on as a file, and damaged.
 
 
