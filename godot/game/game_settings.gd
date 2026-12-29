@@ -26,13 +26,14 @@ const DEFAULT_KEYS := {
 	"fps_counter": KEY_F11,
 	"look_minimap_zoom": KEY_M,
 	"headlights": KEY_L,
+	"get_out": KEY_F,
 }
 const KEY_TITLES := {
 	"pause": "Pause menu", "pause_alt": "Pause (second key)", "camera_next": "Next camera",
 	"reset_car": "Reset car to the road", "restart_lap": "Restart lap", "garage": "Garage",
 	"ffb_settings": "Force-feedback panel", "test_pad": "Test pad / time-trial start",
 	"screenshot": "Screenshot", "debug_overlay": "Debug overlay", "fps_counter": "Frame-rate counter", "look_minimap_zoom": "Minimap zoom",
-	"headlights": "Headlights",
+	"headlights": "Headlights", "get_out": "Get out of the car, get in",
 }
 
 const HUD_ITEMS := [
@@ -52,7 +53,7 @@ const DEFAULTS := {
 		"shadows": "medium", "render_scale": 1.0, "fps_cap": 0, "fps_counter": "off", "scenery": true, "foliage": "high"},
 	"conditions": {"weather": "dry", "tyre_temp": "warm", "time": "day", "time_pass": "off", "headlights": "auto"},
 	"sound": {"master": 0.8, "engine": 1.0, "tyres": 1.0, "wind": 1.0},
-	"gameplay": {"auto_pause": true, "ghost": true, "brake_line": true, "fuel_rate": 1.0, "wear_rate": 1.0, "pit_limiter": true, "debug_menu": true},
+	"gameplay": {"auto_pause": true, "ghost": true, "brake_line": true, "fuel_rate": 1.0, "wear_rate": 1.0, "pit_limiter": true, "debug_menu": true, "show_driver": true, "walk_first_person": false},
 	"race": {"laps": 5, "rivals": 11, "level": "medium", "start": "back", "cars": "same"},
 	"ui": {"reduce_motion": false},
 	"controls": {"profile": "auto", "pad_help": 1.0, "pad_smooth": 0.5, "vibration": 0.8},

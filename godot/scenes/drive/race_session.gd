@@ -5,6 +5,7 @@ extends Node
 
 const RaceGridScript := preload("res://godot/scripts/race/RaceGrid.cs")
 const RESULTS := "user://race_results.json"
+const DRIVER_MOVES := 18.0              ## [m] the arms of a rival nearer than this follow the steering
 const KEEP := 200                     ## results kept
 const CAR_SETS := {"cup": ["cup_spec"], "road": ["road_stock", "road_fast", "road_track_day"], "seven": ["seven_stock", "seven_track", "seven_cup"],
 	"seven_road": ["seven_stock"], "seven_cup": ["seven_cup"]}
@@ -128,6 +129,7 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	car.set_look(look)
 	car.configure_from_sim(sim)
 	car.give_shape(sim)
+	car.seat_driver(true, OnFoot.suit_colour(look))
 	_lighten(car)
 	var sound := RivalSound.new()
 	sound.open_exhaust = drive.open_exhaust(look)
@@ -274,6 +276,9 @@ func draw(alpha: float, delta: float) -> void:
 		drive.seat.settle_simply(car, r.state)
 		car.apply_state(r.state)
 		car.set_brake(grid.BrakeOf(k))
+		if here.distance_squared_to((r.state as VehicleState).position) < DRIVER_MOVES * DRIVER_MOVES:
+			car.set_pedals(0.0, grid.BrakeOf(k), grid.ThrottleOf(k), 0.0)
+			car.move_driver(r.state, delta)
 		(r.sound as RivalSound).update(r.state, here.distance_to((r.state as VehicleState).position), grid.ThrottleOf(k))
 	if _marshals != null:
 		_marshals.wave(delta)

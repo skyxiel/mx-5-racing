@@ -12,7 +12,7 @@ extends Node3D
 ## use_sim_physics = false: the old StandInVehicle placeholder.
 ##
 ## Game commands: keyboard keys from Settings > Controls (defaults: Esc/P pause menu,
-## V camera, 1-5 pick a camera, R reset to the nearest road, Backspace restart lap,
+## V camera, F get out of the car and in again, 1-5 pick a camera, R reset to the nearest road, Backspace restart lap,
 ## G garage, T test pad / time-trial start, F3 FFB panel, F10 screenshot, F12 debug
 ## overlay, M minimap zoom, F1 next controls profile, F5 reload controls, F2 next map);
 ## pad and wheel buttons from the active controls profile's "commands"
@@ -116,6 +116,7 @@ var dev: DriveDev
 var builder: DriveWorld
 var standin: DriveStandIn
 var seat: DriveSeat                   ## stands the drawn cars on the drawn road
+var on_foot: OnFoot                   ## out of the car and walking about
 var pit: PitStop                      ## fuel and the pit lane
 var pad_steering := PadSteering.new()
 var speed: SpeedTest = null           ## while a speed test runs or after it
@@ -131,7 +132,8 @@ func _ready() -> void:
 	standin = DriveStandIn.new(self)
 	pit = PitStop.new(self)
 	seat = DriveSeat.new(self)
-	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit, PadRumble.new(self)]:
+	on_foot = OnFoot.new(self)
+	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit, on_foot, PadRumble.new(self)]:
 		add_child(part)
 	_setup()
 
@@ -240,6 +242,7 @@ func _setup() -> void:
 		(car_visual as Mx5Car).set_look(Game.car_look())
 		(car_visual as Mx5Car).configure_from_sim(sim)
 		garage.fit_body()
+		show_driver()
 	if _selftest:
 		rig.persist = false   # the self-test never changes the saved camera
 	# <<< car model + cameras
@@ -311,6 +314,7 @@ func _physics_process(delta: float) -> void:
 	if event != null:
 		event.hold_car(_controls)
 	pit.hold(_controls)
+	on_foot.hold_car(_controls)
 	var shift := 1 if _controls.gear_up else (-1 if _controls.gear_down else 0)
 	previous = current
 	car.on_grass = not _on_asphalt(current.position)   # shown on the HUD only: stage 1 has one grip level
@@ -402,7 +406,7 @@ static func open_exhaust(look: Dictionary) -> bool:
 func _process(delta: float) -> void:
 	if sound != null:
 		sound.Active = _ready_done and not paused and not _selftest and not speed_test_running()
-		sound.InCar = rig.inside_car()
+		sound.InCar = rig.inside_car() and not on_foot.active
 	if not _ready_done or timer == null or speed_test_running():   # SpeedTest draws its own frames
 		return
 	if not _selftest:
@@ -415,7 +419,7 @@ func _process(delta: float) -> void:
 				if cmd == &"pause" and Game.top_screen() is PauseMenu:   # other screens have Back, which saves
 					Game.toggle_pause()
 			elif not _menu_was_open:   # the press that closed a menu is not also a driving command
-				run_command(cmd)
+				_player_command(cmd)
 		_menu_was_open = menu
 		rig.look(mapper.command_held(&"look_left"), mapper.command_held(&"look_right"), mapper.command_held(&"look_back"))
 	if day != null:
@@ -433,6 +437,8 @@ func _process(delta: float) -> void:
 		seat.settle(car_visual as Mx5Car, display_state, delta)
 		car_visual.apply_state(display_state)
 		(car_visual as Mx5Car).set_brake(_controls.brake)   # car model: brake lights
+		if not paused:
+			_move_driver(delta)
 		hud.apply_state(display_state)
 		if race != null:
 			race.draw(alpha, delta)
@@ -469,6 +475,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_reload_controls"):
 		reload_controls()
 		return
+	if on_foot.active and Game.settings.command_for_key(code) == "":
+		return                                  # map and camera keys wait for the car
 	if code >= KEY_1 and code <= KEY_5 and code - KEY_1 < rig.cameras.size():
 		rig.select(code - KEY_1)
 		return
@@ -482,11 +490,35 @@ func _unhandled_input(event: InputEvent) -> void:
 	var cmd := Game.settings.command_for_key(code)
 	match cmd:
 		"pause", "pause_alt":
-			run_command(&"pause")
+			_player_command(&"pause")
 		"":
 			pass
 		_:
-			run_command(StringName(cmd))
+			_player_command(StringName(cmd))
+
+
+## A command from the player's own hands: while they walk, most keys and buttons belong to the walking.
+func _player_command(cmd: StringName) -> void:
+	if on_foot.active:
+		on_foot.command(cmd)
+	else:
+		run_command(cmd)
+
+
+## The driver in the car, unless they are out of it or switched off in the settings.
+func show_driver() -> void:
+	var car_: Mx5Car = car_visual as Mx5Car
+	if car_ != null and not on_foot.active:
+		car_.seat_driver(bool(Game.settings.get_value("gameplay", "show_driver")), OnFoot.suit_colour(Game.car_look()))
+
+
+func _move_driver(delta: float) -> void:
+	var car_: Mx5Car = car_visual as Mx5Car
+	if not car_.driver_seated():
+		return
+	car_.driver.from_inside = rig.inside_car() and rig.active_camera().current
+	car_.set_pedals(_controls.clutch, _controls.brake, _controls.throttle, _controls.handbrake if sim.HasHandbrake else 0.0)
+	car_.move_driver(display_state, delta)
 
 
 ## One game command (from a key or the active profile's buttons).
@@ -494,6 +526,8 @@ func run_command(cmd: StringName) -> void:
 	match cmd:
 		&"camera_next":
 			rig.cycle()
+		&"get_out":
+			on_foot.press()
 		&"reset_car":
 			spawner.reset_to_road()
 		&"restart_lap":
@@ -548,6 +582,7 @@ func reload_controls() -> void:
 
 func _on_settings_changed() -> void:
 	apply_sound()
+	show_driver()
 	hud.settings_changed()
 	if sim != null:
 		sim.SetFuelRate(PitStop.rate())
