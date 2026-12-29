@@ -506,3 +506,8 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Frame rate not measured on a real graphics card.
 - The lamps throw no shadows, so their light also falls behind containers.
 - Nothing but the barriers, sheds and the start gantry is solid; the barriers keep every car away from the rest.
+
+### KL-105 The garage (ADR-095)
+- Frame rate on the owner's GTX 1060 and the feel on a real controller are not checked. The pad was tested with made-up button events only.
+- A car changed outside the garage, under "Parts and paint" in the main menu, does not change in the garage.
+- Mirrors show no picture, and doors do not open.
