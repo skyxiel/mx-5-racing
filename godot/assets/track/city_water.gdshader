@@ -34,6 +34,6 @@ void fragment() {
 	vec3 dir = normalize(wp - CAMERA_POSITION_WORLD);
 	float at = atan(dir.x, dir.z) * 46.0;
 	float cell = fract(sin(floor(at) * 91.7) * 4373.0);
-	float streak = smoothstep(0.62, 1.0, cell) * (1.0 - smoothstep(0.10, 0.42, abs(fract(at) - 0.5))) * smoothstep(40.0, 260.0, away) * (0.7 + 0.3 * sin(wp.x * 0.7 + wp.z * 0.7 + TIME * 1.7));
+	float streak = smoothstep(0.62, 1.0, cell) * (1.0 - smoothstep(0.10, 0.42, abs(fract(at) - 0.5))) * smoothstep(40.0, 260.0, away) * (1.0 - smoothstep(0.03, 0.14, -dir.y)) * (0.7 + 0.3 * sin(wp.x * 0.7 + wp.z * 0.7 + TIME * 1.7));
 	EMISSION = night * (vec3(1.0, 0.72, 0.42) * streak * 0.16 + vec3(0.010, 0.014, 0.024));
 }
