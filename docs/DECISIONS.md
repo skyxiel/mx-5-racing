@@ -1201,3 +1201,12 @@ Owner: "You use the images I sent to improve the UI", with six screenshots of a 
 4. **Pictures cost no graphics memory while driving.** Icons are small SVG lines made when needed. Car pictures are drawn once by one hidden view; skies and track shapes are drawn as lines.
 5. **Driving displays.** One strip at the bottom: shift lights, pedal lines over 5 s (30 samples a second, on the simulation clock), pedal bars, and a round dial that is drawn again only when it has moved visibly. The HUD switches in Settings work as before.
 6. **Font:** Barlow (SIL Open Font License), so every PC shows the same.
+
+## ADR-120 The driver, and getting out to walk (2026-12-29)
+Owner: "could we get an option to leave the car and walk around? So create a full first and third person option", and "you should also be able to see the character when driving, so arms when you're in first person view, touching the steering wheel, and all the animations for that".
+1. **One person everywhere.** `DriverMesh` makes one weighted mesh in code (about 5,500 triangles, one draw for the body, one for the head or helmet; no files, no real person or maker). `DriverFigure` draws it from a `DriverPose`: where body, hands and feet are. Elbows and knees are worked out from that, so walking, driving and climbing can be mixed freely.
+2. **At the wheel** (`DriverSeated`): hands at a quarter to three go round with the rim for 95 degrees, then take a new hold one at a time. A hand goes to the gear lever and the handbrake; in the race car the fingers pull the paddles. Feet follow the pedals. A car says where things are in `driver_fit()` (Mx5Car). Display only: nothing here reaches the physics.
+3. **On foot** (`Walker`): 1.6 m/s, or 4.8 m/s running. Not through walls, trees or cars, nor up banks steeper than 49 degrees. It knows nothing about driving, so the garage can use it too. `OnFoot` is the part that knows the car.
+4. **Where:** free drive, time trials and drift mode, with the car standing still. Not in races, rally stages and events, where the clock or other cars go on. The car stays braked where it was left, and any restart, reset or teleport brings the driver back.
+5. **Buttons:** left stick click or F gets out; the click does nothing while the car moves. On foot: A in, Y view, right trigger run, View straight back to the car. Saved controls get the new button if it is free.
+6. **Over the door** in open cars. With a roof or a cage the picture fades instead, because the doors are part of the body and do not open.

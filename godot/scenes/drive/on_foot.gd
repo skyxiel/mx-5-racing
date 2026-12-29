@@ -374,7 +374,8 @@ func ground_at(p: Vector3) -> float:
 	return y + clampf(road - y, 0.0, 0.1)
 
 
-## The suit's stripes match the car.
+## The suit's stripes match the car, bright enough to be seen on the dark suit.
 static func suit_colour(look: Dictionary) -> Color:
 	var paint := String(look.get("paint", ""))
-	return Color(paint) if paint != "" else Mx5Car.standard_paint(Mx5Car.car_key(look))
+	var c := Color(paint) if paint != "" else Mx5Car.standard_paint(Mx5Car.car_key(look))
+	return Color.from_hsv(c.h, c.s, maxf(c.v, 0.55))

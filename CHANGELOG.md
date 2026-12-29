@@ -2,6 +2,12 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version
+
+### New
+- **Get out and walk:** stop the car and click the left stick (F on the keyboard) to climb out, walk or run about and look around, in first or third person. A gets you back in. In free drive, time trials and drift mode
+- **You can see your driver:** hands on the wheel in the driver view, taking a new hold on long turns, changing gear, pulling the handbrake and working the pedals. Rivals have drivers too. Can be switched off in Settings > Camera
+
 ## 0.2.2-alpha (not published yet): new menus, rally seasons and cleaner racing
 
 ### New

@@ -257,6 +257,7 @@ func _now(body: Node) -> void:
 	_act(g, "Nearly empty tank", t.low_fuel).disabled = not d.sim.HasFuel
 	_act(g, "Worn-out tyres", t.worn_tyres)
 	_act(g, "Physics numbers on screen", d.hud.toggle_debug)
+	_act(g, "Get out of the car, or in", d.on_foot.press).disabled = d.on_foot.forbidden() != "" or (d.on_foot.active and not d.on_foot.near_car())
 	if d.race == null and not d.teleport_targets().is_empty():
 		Ui.button(g, "Teleport", func() -> void: Game.push_screen(TeleportMenu.new()), 230)
 	if d.day == null or d.weather == null:

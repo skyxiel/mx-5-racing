@@ -123,7 +123,7 @@ func _process(delta: float) -> void:
 	if not active:
 		return
 	_hold_mouse()
-	if frozen:
+	if frozen or carried:
 		_mouse = Vector2.ZERO
 		_was_y = true
 		_was_a = true

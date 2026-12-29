@@ -490,3 +490,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Times are for the round's own car. Better tyres or suspension from the garage are an advantage the rivals do not answer.
 - Changing weather gives the rivals the middle of a dry and a wet time, whatever the road was like for the player.
 - A stage can be started again until its first valid finish.
+
+### KL-120 The driver and walking (ADR-120): OPEN
+- Not tried with a real controller in the hand, and the frame rate is not measured on the owner's PC.
+- Doors do not open: the driver climbs over them, or the picture fades in cars with a roof or a cage.
+- The gear lever and handbrake of the road MX-5 are part of the console and stay still under the hand. The Seven's lever moves.
+- Rivals and the ghost do not see someone standing on the track: they drive through them.
+- No going into buildings, no jumping and no sitting in the passenger seat. The driver has one face and one kind of suit.

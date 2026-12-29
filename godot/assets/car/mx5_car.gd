@@ -297,7 +297,7 @@ func driver_fit() -> Dictionary:
 	var f := {"hip": Vector3(SEAT_X, 0.385, 0.800), "eye": EYE_ESTIMATED, "lean": 0.17, "wheel": _cockpit.wheel_node(), "rim_r": Cockpit.RIM_R,
 		"lever": Vector3(0, 0.598, 0.318) if road else Vector3(-0.036, 0.712, 0.357), "paddles": not road,
 		"pedals": [Vector3(-0.48, 0.300, -0.110), Vector3(-0.37, 0.300, -0.110), Vector3(-0.27, 0.290, 0.040)],
-		"closed": not road or parts.has("roof")}
+		"closed": not road or String(parts.get("roof", "")) in ["rf", "chassis.rally_hardtop"] or parts.has("roll_bar")}
 	if road:
 		f.handbrake = Vector3(0.068, 0.484, 0.385)
 	return f

@@ -77,6 +77,11 @@ func _hands() -> void:
 			if not bool(car.driver_fit().paddles):
 				moved = maxf(moved, 1.0 - clampf(p.hand[car._seated.lever_side()].origin.distance_to(car.driver_fit().lever) / 0.13, 0.0, 1.0))
 		_check(bool(car.driver_fit().paddles) or moved > 0.0, "foot: a hand goes to the gear lever, %s" % Mx5Car.car_key(l))
+		var t0 := Time.get_ticks_usec()
+		for k in 200:
+			car.pose_driver(sin(k * 0.05) * 3.0, 3, 1.0 / 60.0)
+		var us := (Time.get_ticks_usec() - t0) / 200.0
+		_check(us < 2000.0, "foot: posing the driver takes %.0f microseconds a frame, %s" % [us, Mx5Car.car_key(l)])
 		car.free()
 
 
