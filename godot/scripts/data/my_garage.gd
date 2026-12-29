@@ -7,9 +7,9 @@ const PATH := "user://my_garage.json"
 const TEST_PATH := "user://my_garage_selftest.json"
 const MOST := 12                         ## cars at once: as many as a full race grid, which the graphics card manages
 const FIRST := ["cup_spec", "road_stock", "seven_stock"]     ## ready-made cars in a new garage, beside the car in use
-const NO_COLOURS := {"paint": "", "rims": "", "livery": ""}
+const NO_COLOURS := {"paint": "", "rims": "", "livery": "", "design": []}
 
-## {id, name, sel (as Game.garage_selection), colours {paint, rims, livery}, x, z [m], yaw [rad]}
+## {id, name, sel (as Game.garage_selection), colours {paint, rims, livery, design}, x, z [m], yaw [rad]}
 var cars: Array[Dictionary] = []
 var path := PATH
 var _next := 1
@@ -53,8 +53,9 @@ func _fill_new() -> void:
 
 ## Colours left out: the ones the player gave that kind of car under Parts and paint.
 func add(title: String, sel: Dictionary, colours := {}) -> Dictionary:
-	var c: Dictionary = NO_COLOURS.duplicate()
+	var c: Dictionary = NO_COLOURS.duplicate(true)
 	c.merge(colours if not colours.is_empty() else Game.colours.get(Game.car_key_of(sel), {}), true)
+	c.design = CarDesign.clean(c.design)
 	var e := {"id": _next, "name": title, "sel": sel.duplicate(true), "colours": c, "x": 0.0, "z": 0.0, "yaw": PI}
 	_next += 1
 	cars.append(e)
@@ -91,6 +92,6 @@ func use(e: Dictionary) -> String:
 	var no := Game.set_garage_selection(e.sel)
 	if no == "":
 		var all := Game.colours.duplicate(true)
-		all[Game.car_key_of(e.sel)] = e.colours.duplicate()
+		all[Game.car_key_of(e.sel)] = e.colours.duplicate(true)
 		Game.set_colours(all)
 	return no
