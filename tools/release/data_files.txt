@@ -11,3 +11,4 @@ track/terrain/*_cover.bin
 track/terrain/vale_pg_v1_surface.u8
 track/terrain/vale_pg_v1_surface_map.json
 track/terrain/vale_pg_v1_surface_map.pgm
+track/player/*

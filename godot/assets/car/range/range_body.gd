@@ -89,6 +89,12 @@ func dress(parts: Dictionary) -> void:
 	cockpit.dress(parts, is_race(parts))
 
 
+## The car's own number and names give way to a design of the player's.
+func show_stickers(on: bool) -> void:
+	if _dressed != null and _dressed.has_node("Stickers"):
+		(_dressed.get_node("Stickers") as Node3D).visible = on
+
+
 ## Racing cars carry a number and stickers.
 func is_race(parts: Dictionary) -> bool:
 	return bool(s.get("race", false)) or parts.has("roof")

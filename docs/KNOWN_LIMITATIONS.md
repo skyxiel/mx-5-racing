@@ -511,6 +511,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Frame rate on the owner's GTX 1060 and the feel on a real controller are not checked. The pad was tested with made-up button events only.
 - A car changed outside the garage, under "Parts and paint" in the main menu, does not change in the garage.
 - Mirrors show no picture, and doors do not open.
+- Own designs (ADR-099): the cost of 16 pieces on a real graphics card is not measured. Pieces lie flat on the side, top, nose or tail, so they stretch where the body curves away. Only the player's cars wear them, not the rivals.
 
 ### KL-107 Drone and photo mode (ADR-098): OPEN
 - Not flown with a real controller yet: the stick feel of both ways to fly needs the owner's opinion. Frame rate with the wide lens not measured on the owner's PC.
@@ -532,3 +533,15 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - A rival does not defend its line and seldom passes (KL-103), so a run is mostly decided by the gap.
 - Drift scoring has no hairpin zones on the pass.
 - Frame rate was not measured on a real graphics card; only triangles, draw calls and memory were counted.
+
+### KL-140 Track builder (ADR-140)
+- Loops only: no stages from A to B, no bridges or crossings, no banking, no pit lane, no second layout on one track.
+- The land is made up round the road. Kerbs and barriers are placed by rule and cannot be moved by hand.
+- The computer's test lap was checked on the three tarmac starters, not on the rallycross one or on drawings by people.
+- With a full grid, the start is over the draw call limit, as on the British circuits: that is the rivals' cars, not the track.
+- Tried with simulated controller input only, and drawn without a graphics card. Not tried on the owner's PC.
+
+### KL-125 Cutscenes (ADR-105)
+- Checked in software rendering and by self-test; not yet timed on the owner's graphics card, and nobody has listened to the music yet.
+- No map has hand-placed shots so far; all use the ones worked out from the road.
+- On Vale in free drive the shots show the time trial circuit, then the car where it stands.

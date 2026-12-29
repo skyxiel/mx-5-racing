@@ -24,7 +24,7 @@ static func run(room: GarageRoom, dir: String) -> void:
 	print("garage: %d cars built in %d ms" % [spots.size(), Time.get_ticks_msec() - t0])
 	var ui := Game.top_screen() as GarageScreen
 	PadDevice.on_pad = true
-	for v: Array in [["1_room", Vector2(0, -1.0), 0.25, 0.30, 15.0, "look"], ["2_car", Vector2(-4.4, -4.0), 0.9, 0.16, 6.5, "look"], ["3_move", Vector2(4.0, -4.0), 0.4, 0.75, 11.0, "move"],
+	for v: Array in [] if "--designs" in OS.get_cmdline_user_args() else [["1_room", Vector2(0, -1.0), 0.25, 0.30, 15.0, "look"], ["2_car", Vector2(-4.4, -4.0), 0.9, 0.16, 6.5, "look"], ["3_move", Vector2(4.0, -4.0), 0.4, 0.75, 11.0, "move"],
 			["4_menu", Vector2(-8.6, -4.2), -0.7, 0.2, 7.0, "menu"], ["5_above", Vector2(0, 0), 0.0, 1.3, 15.0, "look"], ["6_sit", Vector2(-4.4, -4.0), 0.0, 0.2, 7.0, "sit"]]:
 		room.focus = v[1]
 		room.yaw = v[2]
@@ -52,5 +52,20 @@ static func run(room: GarageRoom, dir: String) -> void:
 	await room.get_tree().create_timer(1.5).timeout
 	await RenderingServer.frame_post_draw
 	room.get_viewport().get_texture().get_image().save_png(dir + "/7_upgrades.png")
+	Game.pop_screen()
+	Game.selftest = true                 # colours are not saved from here on
+	for v: Array in [["8_design_road", "road_stock", "Twin stripes", "#0b5a5c", 3], ["9_design_cup", "cup_spec", "Chequered", "#123f8c", 1], ["10_design_seven", "seven_race", "Night runner", "#0b0c0e", 3]]:
+		Game.garage_selection = Game.garage.Preset(v[1])
+		var d := Game.push_screen(DesignScreen.new()) as DesignScreen
+		d._c.paint = v[3]
+		d._c.livery = "plain"
+		for s: Array in CarDesign.starters():
+			if s[0] == v[2]:
+				d._c.design = s[1]
+		d._choose(v[4])
+		await room.get_tree().create_timer(1.6).timeout
+		await RenderingServer.frame_post_draw
+		room.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, v[0]])
+		Game.pop_screen()
 	SaveStore.remove(room.garage.path)
 	room.get_tree().quit()

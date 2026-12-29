@@ -42,10 +42,7 @@ var ffb: Node = null            ## ForceFeedback (C#), lives for the whole run
 var garage: Node = null         ## GarageBridge (C#)
 var garage_ok := false
 var garage_selection: Dictionary = {}   ## applied selection {base, mode, options}
-var colours := {"road": {"paint": "", "rims": "", "livery": ""}, "cup": {"paint": "", "rims": "", "livery": ""},
-	"seven": {"paint": "", "rims": "", "livery": ""}, "mini": {"paint": "", "rims": "", "livery": ""}, "gti": {"paint": "", "rims": "", "livery": ""},
-	"escort": {"paint": "", "rims": "", "livery": ""}, "evo": {"paint": "", "rims": "", "livery": ""}, "s15": {"paint": "", "rims": "", "livery": ""},
-	"mustang": {"paint": "", "rims": "", "livery": ""}, "gt3": {"paint": "", "rims": "", "livery": ""}}   ## "#rrggbb", a Mx5Car.LIVERIES name, or "" = standard; per car, looks only
+var colours := {}   ## car key (Mx5Car.CAR_KEYS) -> {paint, rims: "#rrggbb", livery: a Mx5Car.LIVERIES name, design}, "" = standard; per car, looks only
 var garage_info: Dictionary = {}        ## GarageBridge.Evaluate(garage_selection)
 var map_id := "vale"
 var mode := "drive"             ## "drive" | "time_trial" | "rally"
@@ -65,6 +62,11 @@ var _toast_box: VBoxContainer
 var _stack: Array[Control] = []
 var loading: Control = null
 var _shot_seq := 0
+
+
+func _init() -> void:
+	for k: String in Mx5Car.CAR_KEYS:
+		colours[k] = {"paint": "", "rims": "", "livery": "", "design": []}
 
 
 func _ready() -> void:
@@ -193,8 +195,8 @@ func top_screen() -> Control:
 	return null if _stack.is_empty() else _stack.back()
 
 
-## Called by main_menu.tscn when it is ready.
-func on_menu_scene_ready() -> void:
+## Called by main_menu.tscn when it is ready. scene: where the opening scene can play.
+func on_menu_scene_ready(scene: Node3D = null) -> void:
 	drive = null
 	paused = false
 	in_my_garage = false
@@ -241,6 +243,13 @@ func on_menu_scene_ready() -> void:
 						map = b.trim_prefix("--circuit=")
 				start_drive(map, "race" if "--race" in args else ("drift" if "--drift" in args else "touge" if "--touge" in args else ("rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive"))))
 				return
+	if scene != null and _open_next.is_empty() and Opening.due():
+		Opening.start(scene, _show_menu)
+		return
+	_show_menu()
+
+
+func _show_menu() -> void:
 	push_screen(MainMenu.new())
 	for screen: GDScript in _open_next:
 		push_screen(screen.new())
@@ -257,6 +266,12 @@ func goto_main_menu(open: Array = []) -> void:
 	paused = false
 	clear_screens()
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+## Debug menu: the scene from the start of the game once more.
+func replay_opening() -> void:
+	Opening.again()
+	goto_main_menu()
 
 
 func quit_game() -> void:
@@ -408,6 +423,14 @@ func _load_and_go(map: String) -> void:
 			l.set_progress(0.55, "Drive surface failed: " + err)
 			push_error("Loading: " + err)
 		print("LOAD drive surface %.2f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	elif MyTracks.has(map):
+		MyTracks.csv(map)
+		var making := Thread.new()
+		making.start(func() -> String: return MyTracks.make_ground(map))
+		while making.is_alive():
+			l.set_progress(0.2, "Making the land and scenery")
+			await get_tree().process_frame
+		making.wait_to_finish()
 	l.set_progress(0.56, "Building the scene")
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -436,6 +459,7 @@ func drive_ready(scene: Node) -> void:
 
 func restart_session() -> void:
 	var again := race_setup
+	MapIntro.skip_next = true
 	start_drive(map_id, mode, event_run)
 	race_setup = again
 
@@ -452,6 +476,8 @@ func toggle_pause() -> void:
 func open_pause() -> void:
 	if drive == null or loading != null:
 		return
+	if drive.intro != null:               # the window lost the focus during the map's intro
+		drive.intro.stop()
 	if drive.replay != null:            # the drive stands still already
 		drive.replay.hold()
 		return
@@ -512,7 +538,8 @@ func _load_garage_current() -> void:
 	if not selftest:
 		var c := SaveStore.read(COLOURS)
 		for k: String in colours:
-			for f: String in colours[k]:
+			colours[k].design = CarDesign.clean((c.get(k, {}) as Dictionary).get("design", []) if c.get(k, {}) is Dictionary else [])
+			for f: String in ["paint", "rims", "livery"]:
 				var v := String((c.get(k, {}) as Dictionary).get(f, "")) if c.get(k, {}) is Dictionary else ""
 				colours[k][f] = v if (v in Mx5Car.LIVERIES if f == "livery" else Color.html_is_valid(v)) else ""
 
@@ -688,7 +715,7 @@ func run_flow_selftest() -> void:
 		set_garage_selection(garage.Preset("drift_starter"))
 		start_drive("dr_midnight_docks", "drift")
 		return
-	if DriveSelftest.part() in ["vale", "rally"] or DriveSelftest.part().begins_with("stages"):   # one part only: no menu checks
+	if DriveSelftest.part() in ["vale", "rally", "builder"] or DriveSelftest.part().begins_with("stages"):   # one part only: no menu checks
 		start_drive("mini", "drive")
 		return
 	flow_check(Ui.theme() != null, "flow: UI theme builds")

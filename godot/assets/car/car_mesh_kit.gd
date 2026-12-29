@@ -391,26 +391,42 @@ func share(mats: Dictionary) -> CarMeshKit:
 	return k
 
 
-## Node showing this kit. Kits made with share() all use one mesh in the graphics memory, with coarser versions that
-## Godot picks by itself when the car is small on screen; the colours are set per node.
+## Node showing this kit. Equal parts all use one mesh in the graphics memory, whether the kits were made with share() or
+## built again (the wheels of a car, the same build on every rival), with coarser versions that Godot picks by itself when
+## the car is small on screen; the colours are set per node.
 func node(node_name: String) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
-	if _origin == null:
-		mi.mesh = commit()
-		return mi
-	if _origin._shared == null:
-		var im := ImporterMesh.new()
-		for k: StringName in _origin._parts:
-			if not (_origin._parts[k] as Part).idx.is_empty():
-				im.add_surface(Mesh.PRIMITIVE_TRIANGLES, _arrays(_origin._parts[k]), [], {}, null, String(k))
-		if _origin.coarser:
-			im.generate_lods(60.0, -1.0, [])
-		_origin._shared = im.get_mesh()
-	mi.mesh = _origin._shared
+	var from := self if _origin == null else _origin
+	if from._shared == null:
+		from._shared = from._common_mesh()
+	mi.mesh = from._shared
 	for s in mi.mesh.get_surface_count():
-		mi.set_surface_override_material(s, materials.get(StringName(_origin._shared.surface_get_name(s))))
+		mi.set_surface_override_material(s, materials.get(StringName(from._shared.surface_get_name(s))))
 	return mi
+
+
+static var _common := {}  ## fingerprint of the triangles -> WeakRef to the mesh that shows them
+
+
+func _common_mesh() -> ArrayMesh:
+	var print_ := [coarser]
+	for k: StringName in _parts:
+		var p: Part = _parts[k]
+		if not p.idx.is_empty():
+			print_.append_array([k, p.verts.size(), p.idx.size(), hash(p.verts), hash(p.normals), hash(p.idx)])
+	var mesh: ArrayMesh = (_common[print_] as WeakRef).get_ref() if _common.has(print_) else null
+	if mesh != null:
+		return mesh
+	var im := ImporterMesh.new()
+	for k: StringName in _parts:
+		if not (_parts[k] as Part).idx.is_empty():
+			im.add_surface(Mesh.PRIMITIVE_TRIANGLES, _arrays(_parts[k]), [], {}, null, String(k))
+	if coarser and im.get_surface_count() > 0:
+		im.generate_lods(60.0, -1.0, [])
+	mesh = im.get_mesh() if im.get_surface_count() > 0 else ArrayMesh.new()
+	_common[print_] = weakref(mesh)
+	return mesh
 
 
 func triangle_count() -> int:

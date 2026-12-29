@@ -135,6 +135,9 @@ func set_look(to: Dictionary) -> void:
 		(_mats[k] as ShaderMaterial).set_shader_parameter(&"side_band", is_mx5())
 		(_mats[k] as ShaderMaterial).set_shader_parameter(&"closed_roof", _range != null)
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"livery", livery_of(look))
+	var design: Array = CarDesign.clean(look.get("design", []))
+	for k: StringName in [&"tub", &"body"]:
+		CarDesign.show_on(_mats[k], design)
 	var style := _range.wheel_style(true, parts) if _range != null else CarWheelStyles.of(String(parts.get("wheels", "")))
 	var rear_style := _range.wheel_style(false, parts) if _range != null else CarWheelStyles.rear_of(style, parts)
 	if not _from_sim:
@@ -173,8 +176,12 @@ func set_look(to: Dictionary) -> void:
 				_names = _add_mesh(_extras, CarDecals.names(_mats), "Names")
 				_names.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_names.visibility_range_end = 50.0          # too small to read beyond that
-	if _names != null:
-		_names.visible = livery_of(look) == 1 and is_mx5()
+	if _names != null:                          # a design of the player's own replaces the car's stickers
+		_names.visible = livery_of(look) == 1 and is_mx5() and design.is_empty()
+	if _extras.has_node("Numbers"):
+		(_extras.get_node("Numbers") as Node3D).visible = design.is_empty()
+	if _range != null:
+		_range.show_stickers(design.is_empty())
 	var before: Dictionary = was.get("parts", {})
 	if swapped or ["wheels", "brake_front", "tyre", "tyre_rear", "wings"].any(func(s: String) -> bool: return before.get(s, "") != parts.get(s, "")):
 		for n in _wheel_nodes:
@@ -185,7 +192,9 @@ func set_look(to: Dictionary) -> void:
 			if is_seven() and i < 2:                 # cycle wings ride and steer with the wheels
 				var k := _kit()
 				SevenBody.front_wing(k, -1.0 if i == 0 else 1.0, float(style.get("tyre_r", WHEEL_RADIUS)), &"carbon" if parts.has("wings") else &"body")
-				_wheel_nodes.append(_add_mesh(_corner[i], k, "Wing"))
+				var wing := _add_mesh(_corner[i], k, "Wing")
+				wing.set_instance_shader_parameter(&"design_on", 0.0)
+				_wheel_nodes.append(wing)
 	_place_wheels_static()
 	_fit_driver()
 
@@ -423,6 +432,19 @@ func body_shape() -> Dictionary:
 func give_shape(sim: Node) -> void:
 	var b := body_shape()
 	sim.SetBodyShape(b.front, b.rear, b.half_width, b.mirrors, b.under)
+
+
+## For CarFar: a material by its key, wheel i's frame without its spin, and what belongs to the wheels.
+func material(key: StringName) -> Material:
+	return _mats.get(key)
+
+
+func wheel_frame(i: int) -> Transform3D:
+	return _corner[i].global_transform
+
+
+func is_wheel_part(n: Node) -> bool:
+	return _corner.any(func(c: Node3D) -> bool: return c.is_ancestor_of(n)) and n.name != &"Wing"
 
 
 func wheel_centre_global(i: int) -> Vector3:

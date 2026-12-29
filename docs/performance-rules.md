@@ -11,7 +11,7 @@ Counted with shadows included, at the heaviest place. The camera stands at eye h
 | Track without rivals | 1.5 M triangles, 800 draw calls | Brands Hatch: 1.1 to 1.6 M, 400 to 700 |
 | Track with a full race | 2.5 M triangles, 1500 draw calls | Checked at the start, where all cars are in view |
 | One car, close up | 70,000 triangles, 60 surfaces in sight | MX-5 Cup: about 67,000, 90 surfaces (too many) |
-| One car, far away | 4,000 triangles, 4 surfaces | |
+| One car beyond 22 m | 12,000 triangles, 4 surfaces | Made automatically for rivals (`CarFar`), and coarser still further off |
 | Graphics memory, map loaded, 320x180 window | 350 MB | Brands Hatch: 255 MB |
 | New textures of one map or car | 20 MB together, none above 1024 px | Most things have none |
 

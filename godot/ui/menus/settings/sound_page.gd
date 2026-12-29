@@ -2,7 +2,7 @@ class_name SoundPage
 extends SettingsPage
 ## Volumes. The sound itself is made by godot/scripts/audio/CarSoundSynth.cs.
 
-const ROWS := [["master", "Overall volume"], ["engine", "Engine and gearbox"], ["tyres", "Tyres and stones"], ["wind", "Wind and rain"]]
+const ROWS := [["master", "Overall volume"], ["engine", "Engine and gearbox"], ["tyres", "Tyres and stones"], ["wind", "Wind and rain"], ["music", "Music in the cutscenes"]]
 
 
 func page_title() -> String:
@@ -16,7 +16,7 @@ func build() -> void:
 			s.set_value("sound", r[0], v / 100.0)
 			SoundPage.apply_master()
 			Game.settings_changed.emit())
-	Ui.para(body, "All sounds are generated from what the car is doing. The countdown follows the overall volume.")
+	Ui.para(body, "The sounds of driving are generated from what the car is doing. The countdown follows the overall volume.")
 
 
 ## Overall volume, on Godot's main output.

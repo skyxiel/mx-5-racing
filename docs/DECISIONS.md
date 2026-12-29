@@ -1212,6 +1212,14 @@ Owner: "they always take the driving line [at the start] as that's incorrect, as
 7. **Measured** (Cup cars, pace 0.88, 12 cars, 8 circuits, 3 seeds, first 60 s): contacts 117 before, 34 after; harder than 2.5 m/s 74 and 16; time off the road 23 s and 4.5 s. No extra grip or power for anybody. The numbers in the code are ASSUMED, chosen with these races.
 8. **A pass begins** on a straight or under braking, not in a bend, where leaving the line only loses time. Passing on a clear lap is still weak: KL-103.
 
+## ADR-099 The player's own designs on the car (2026-12-29)
+Owner: a livery editor with colours, decals and numbers, opened from the garage.
+1. **A design is a list of up to 16 pieces** (`CarDesign`): a shape, stripe, text or number with place, size, turn and colour, in metres in the car's own frame. It is saved with the car's colours as `design`, so older saves simply have none.
+2. **`livery.gdshader` draws the pieces on the paint**, so there is no picture per car and no extra draw call. Texts of all cars share one small picture (`DecalText`). A car without a design skips the work. Any body painted with that shader can wear a design.
+3. While a car wears a design, its factory names and numbers are hidden. The Seven's cycle wings carry none.
+4. The shapes and the suggested names are our own; the repository is public.
+Not measured: the cost on the owner's graphics card (KL-105).
+
 ## ADR-096 Upgrades in steps (2026-12-28)
 Owner: "a garage where you tune and upgrade your cars"; everything is free for now. `UpgradeScreen` sets one area of the car at a time to a step from `config/garage/upgrades.json`, or every area to Street (first step) or Track (last step). A step only names existing parts, so no figure is new and all checks stay with `GarageBridge`. "Parts and paint" still offers every single part, "Setup" the fine adjustment. A race car leaves the Cup rules while an upgrade is on it and returns to them without. A new kind of car gets the page once it has lines in that file. Not included: brakes and wings change the calculated figures only as far as the parts' data do.
 
@@ -1270,3 +1278,29 @@ Owner: "Could we also add some Toge?" The road and the rules below are the direc
 4. **Pace.** The fastest rival drives at 0.86. At 0.90 and more the computer left the road by over 1.2 m, where the guard rail stands at 0.9 m (`TougeTests`).
 5. **Also for drift and rally.** The same roads are places for a drift run and a run against the clock. Night is the dark setting of ADR-097.
 6. **Cheap to draw** (ADR-100): rails, walls and lines are cut into pieces of 240 m, the city below is one mesh of lights, and there is one lamp with a real light at a hairpin. Heaviest place 0.5 M triangles and about 750 draw calls (`--budget`).
+
+## ADR-100 Speed rules, and simple rivals at a distance (2026-12-29)
+Owner: optimise the game further, and "remember to do this before while making any new tracks and cars".
+1. **Rules with limits** for new tracks and cars: `docs/performance-rules.md`. `--circuit=NAME [--race] --budget` checks a map against them without a graphics card.
+2. **Measured first.** At the start of a 12-car race at Brands Hatch in 0.2.1 the 11 rivals were 2.8 of 4.1 M triangles and 4,300 of 5,450 draw calls. The scenery was not the problem.
+3. **Rivals further than 22 m** (at 65 degrees of view) are drawn as one mesh with at most four surfaces, made from the car's own parts when the race loads (`CarFar`). Paint and brake lights stay the car's own; clear glass, interior details and turning wheels are left out. The same mesh throws every rival's shadow, near and far. New car models get this without any work.
+4. **Equal parts share one mesh** (`CarMeshKit.node`), with coarser versions that Godot picks by size on screen. Before, every wheel and every built part had a mesh of its own at full detail.
+5. Result at the same place: 1.3 M triangles and 1,040 draw calls. Counted on a server; not yet timed on the owner's PC.
+6. Next, not done: the barriers, fences and verges of the British circuits still run round the lap in one piece.
+
+## ADR-140 Track builder (2026-12-29)
+Owner: "Can we also add a track builder?", with tracks that can be saved and put into the game, and "the track builder should mainly focus on just the actual track. And then you should do all the scenery."
+1. **The player draws only the road:** 4 to 80 points, each with place, height, width and dirt or tarmac, plus one choice for the space beside the road. No scenery tools. The game places barriers, gravel traps, trees, hedges and a few buildings itself; a track chosen for the game gets scenery made by hand later.
+2. **One small file per track.** `sim/Road/TrackPlan.cs` (no Godot) turns the points into the same road, terrain and scenery files the British circuits use, so driving, timing, rivals and flags need no new code. The result is kept in `user://track_cache` under a key made from the drawing and `TrackPlan.Version`: raise that number when the maker changes.
+3. **Rules are checked while drawing** and shown on the map: 400 m to 8 km, 7 to 18 m wide, no climb over 18 %, no corner tighter than the width allows, no road through or too near another stretch. A broken drawing can be saved but not driven. The limits are ASSUMED, chosen for what the game can build and rivals can drive.
+4. **Putting a track into the game:** "Save as a file" writes a `.mx5track` to Downloads. Copy it to `track/player/<name>.mx5track` in the repository; it then appears for everyone as `own_<name>`. There is no online sharing.
+5. **A changed layout starts new lap records;** a new name does not.
+6. **Cost to draw** is that of a British circuit: see `TEST_RESULTS.md`.
+
+## ADR-105 Cutscenes: an opening and an intro for every map (2026-12-29)
+Owner: "Could we do a entry cutscene?" and "Can we do a cutscene for each map?". How to use it: `docs/CUTSCENES.md`.
+1. **Played live**, not as a video: `Cutscene` moves its own camera through a list of shots and gives the old camera back. Any pad, wheel, mouse or key press ends it, and that press does nothing else.
+2. **Opening** (`Opening`) plays in the main menu's scene and ends on the menu's own picture. Its road is built one part per frame behind black (about 0.55 s of work, measured headless in the cloud), so the menu itself loads as before and a skip works at once. The road is freed afterwards.
+3. **Map intro** (`MapIntro`): shots worked out from the road data, so a new map needs nothing. Hand-placed shots can be added in `track/geometry/intro_shots.json`. The physics, clocks and start lights stand still meanwhile. Not after a restart.
+4. The car on the opening's road is moved along it for looks (`CarPuppet`); no physics is behind it.
+5. The music is our own, made by `tools/audio/make_cutscene_music.py`.
