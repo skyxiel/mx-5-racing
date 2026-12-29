@@ -35,7 +35,8 @@ func build() -> void:
 	if Game.mode not in ["race", "event"] and d.has_method("teleport_targets") and not d.teleport_targets().is_empty():
 		Ui.menu_button(col, "Teleport", func() -> void: Game.push_screen(TeleportMenu.new()))
 	if Game.mode not in ["race", "event"]:
-		Ui.menu_button(col, "Mods and garage", func() -> void: Game.push_screen(ModsScreen.new("drive")))
+		Ui.menu_button(col, "Setup", func() -> void: Game.push_screen(SetupScreen.new("drive")))
+		Ui.menu_button(col, "Parts and paint", func() -> void: Game.push_screen(ModsScreen.new("drive")))
 	Ui.menu_button(col, "Settings", func() -> void: Game.push_screen(SettingsScreen.new()))
 	DebugMenu.add_button(col)
 	Ui.gap(col, 6)

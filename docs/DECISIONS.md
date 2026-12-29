@@ -1088,6 +1088,15 @@ Owner's order: "improve all the other models in the game", in the look of Art of
 4. **Two levels of detail**, switched per 50 m square: the detailed model near (70 to 130 m from the square's middle), a plain one beyond it without a shadow.
 5. **Also new:** aeroplanes, airliner, wind turbine, sheep, bales, pit wall stands with timing screens, tyres on rims, tool chests, fuel drum, marshal posts and marshals, and Vale's containers, skips, drums and bins. The solid shapes the car hits are unchanged. Buildings, barriers and the Caterham were looked at and left as they are.
 
+## ADR-094 Rally seasons (2026-12-28)
+The rally column of the career: Club (clubman car, Vale's stages), National (rally car, forest gravel) and British (turbo on gravel, tarmac rally car on tarmac).
+1. **A round is a rally** of three or four stages. The lowest total wins; 10 s for each time the car is put back. Times count to a tenth. A cut run does not count and is driven again. The first finished run of a stage stands, and a rally can be left and gone on with later.
+2. **Points:** 25, 18, 15, 12, 10, 8, 6, 4, 2, 1, as the 2026 British Rally Championship (Wikipedia; a RESEARCH_REGISTER entry is proposed)..
+3. **Rivals are times, not cars.** `config/race/rally_times.json` holds what the computer needs for each stage in each car on a dry, damp and wet road; `rally` in `series.json` turns that into times per rival (level, spread, luck, all ASSUMED). Changing weather takes the middle of dry and wet.
+4. **How the computer drives from A to B:** `OpenRoad` closes the road with an imaginary way back, so `RaceLine`, `RaceDriver` and `FastLap` work as they are. New in `FastLap.Run`: how far past the edge the car may go (2.5 m on a stage), and being put back for 10 s, so that one mistake does not end a try. Laps and sprints are unchanged.
+5. **Run `godot/scripts/dev/make_rally_times.gd` again** when the driving, a rally car or a stage changes.
+6. **Class:** a car fits a round when its base and engine are those of the round's car. Tyres, suspension and settings are free.
+
 ## ADR-092 The Art of Rally look (2026-12-28)
 Owner: "if we could go for an Art of Rally type look, that would be good", with cars more realistic than in that game and no full black windows. The rules are in `docs/STYLE_GUIDE.md`. This replaces "something like base game Assetto Corsa, but low poly" as the target look.
 1. **Light:** a warmer sun at 33 degrees instead of 45, cool blue shade, haze in the colour of the horizon, a teal sky with a few flat clouds.
@@ -1183,3 +1192,23 @@ Owner: a Tokyo Wangan, a Monaco Grand Prix circuit "and then also create a cool 
 6. **Night.** Windows, shops, lamp heads and clock faces follow the global value `night`; the nearest lamps become real lights through `LampPoints`.
 
 Files: `city_dressing.gd`, `city_works.gd`, `city_scenery.gd`, `CityBuildings.cs`, `city_*.gdshader`. Test: `--selftest --part=street` or `street:london`.
+
+## ADR-086 Race starts and driving in a pack (2026-12-28)
+Owner: "they always take the driving line [at the start] as that's incorrect, as you would normally go straight ahead at the start. So fix that for lap one of the race", "and overall improve AI". Code: `sim/Race/RaceDriver.cs`.
+1. **Straight ahead off the grid.** From a grid (also after a red flag) a driver keeps its own distance from the middle of the road until the turn-in to the first corner that a car from a standstill has to slow for. It leaves that way only to pass a car it catches by more than 2.5 m/s, or to make room. Then it moves over to the racing line, if there is room.
+2. **Reaction:** each driver leaves 0.18 to 0.35 s after the lights, from the race's seed. ASSUMED.
+3. **Side by side:** a driver plans its speed for the strip of road it really has, not for the racing line, and leaves a car on its outside the width it needs before the edge.
+4. **Moving across the road** starts and ends gently (5 m/s2), and more slowly while the racing line crosses the road the same way. A driver carried more than 2 m off its way goes on from there instead of cutting back.
+5. **Moving in behind another car:** it brakes when its path will meet the car, not when the two already overlap. It pulls out to pass only when it is close and faster at the place where the other car is, not because everybody bunches up under braking.
+6. **Tow:** in another car's tow a driver may go faster on a straight than its own plan, as far as the brakes allow.
+7. **Measured** (Cup cars, pace 0.88, 12 cars, 8 circuits, 3 seeds, first 60 s): contacts 117 before, 34 after; harder than 2.5 m/s 74 and 16; time off the road 23 s and 4.5 s. No extra grip or power for anybody. The numbers in the code are ASSUMED, chosen with these races.
+8. **A pass begins** on a straight or under braking, not in a bend, where leaving the line only loses time. Passing on a clear lap is still weak: KL-103.
+
+## ADR-093 Menus with cards, a setup page and new driving displays (2026-12-28)
+Owner: "You use the images I sent to improve the UI", with six screenshots of a well-known racing simulator. Only layout ideas were taken: no name, logo, artwork or track logo of that game, and nothing that belongs to online play or buying. Colours stay ours (`STYLE_GUIDE.md`).
+1. **One frame.** `MenuScreen.page(here, width)` puts the side menu (`SideNav`) on every page. Pages after or during a drive use plain `Ui.screen`.
+2. **One page per way of driving.** `SessionScreen(mode)` replaces `race_setup.gd`, `drift_setup.gd` and `map_select.gd`: cards (`PickTile`) for car, place and weather open a picker and come back. `Session` holds the list of places and what was chosen last; `Session.choose(mode, id)` and `Session.start(mode)` start a drive from code.
+3. **Setup has its own page** (`SetupScreen`), opened from the menu, a pause or the pits. Values, limits and rules still come from `GarageBridge` alone. The explanations in `setup_help.gd` say what vehicle dynamics predicts, not what was measured in this game (KL-102).
+4. **Pictures cost no graphics memory while driving.** Icons are small SVG lines made when needed. Car pictures are drawn once by one hidden view; skies and track shapes are drawn as lines.
+5. **Driving displays.** One strip at the bottom: shift lights, pedal lines over 5 s (30 samples a second, on the simulation clock), pedal bars, and a round dial that is drawn again only when it has moved visibly. The HUD switches in Settings work as before.
+6. **Font:** Barlow (SIL Open Font License), so every PC shows the same.

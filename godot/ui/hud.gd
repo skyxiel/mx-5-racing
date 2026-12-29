@@ -3,9 +3,10 @@ extends CanvasLayer
 ## Driver HUD. Display only: the scene feeds it the (interpolated) VehicleState,
 ## the controls, timing and settings.
 ##
-## Layout: bottom centre instrument cluster (shift lights, gear, speed, revs);
-## top left timing (lap, delta to best, sectors, best/last, time-trial state, setup
-## badge); top right minimap; bottom right input bars; bottom left controls hint;
+## Layout: bottom centre one strip (shift lights; pedal lines and bars; round dial with
+## gear, speed, revs and steering); top left timing (lap, delta to best, sectors,
+## best/last, time-trial state, setup badge); top right minimap; bottom right tyres;
+## bottom left controls hint;
 ## centre messages and the end-of-lap panel. F12 debug overlay: the development
 ## lines (data source banner, camera, controller/surface/lap status, FFB latency,
 ## map attribution) and optionally the FFB graph.
@@ -14,6 +15,7 @@ extends CanvasLayer
 
 const MPS_TO_KMH := 3.6
 const LIGHTS := 10
+const DELTA_FULL := 1.0             ## [s] the delta bar is full at this difference
 ## RPM bar full-scale until the scene gives the car's rev limit (set_rev_limit). Display range only.
 @export var rpm_display_max: float = 8000.0
 ## Top-left warning: says where the numbers come from (debug overlay).
@@ -25,7 +27,7 @@ var _warn: Label
 
 var speed_label: Label
 var gear_label: Label
-var rpm_bar: ProgressBar
+var rpm_bar: GearDial                ## the round dial; its arc is the revs
 var rpm_label: Label
 var fuel_label: Label
 var lap_label: Label
@@ -39,12 +41,11 @@ var setup_label: Label
 var camera_label: Label
 var status_label: Label
 var input_box: VBoxContainer
-var steer_slider: HSlider
+var pedals: PedalTrace
 var handbrake_label: Label
 var handbrake_fitted := true         ## false: this build has no handbrake torque, so the lever does nothing
 var _hb_on := Ui.box(Color(0.75, 0.12, 0.10, 0.95), 3, 4)
 var _hb_none := Ui.box(Color(0.25, 0.27, 0.30, 0.95), 3, 4)
-var input_bars: Dictionary = {}   ## &"throttle" / &"brake" / &"clutch" -> ProgressBar
 var ffb_graph: FfbGraph
 var message_label: Label
 var minimap: Minimap
@@ -52,6 +53,9 @@ var hint_label: Label
 var debug_box: VBoxContainer
 var _cluster: PanelContainer
 var _lights: Array[ColorRect] = []
+var _delta_bar: ColorRect            ## grows left (slower) or right (faster) from the middle
+var _delta_track: Control
+var _sim_time := 0.0
 var _timing: PanelContainer
 var _in_panel: PanelContainer
 var _lap_panel: PanelContainer
@@ -84,46 +88,43 @@ func _ready() -> void:
 
 	# Bottom centre: instrument cluster.
 	_cluster = PanelContainer.new()
-	_cluster.add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.72), 10, 18))
+	_cluster.add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.84), 10, 14))
 	root.add_child(_cluster)
-	var cv := VBoxContainer.new()
-	cv.add_theme_constant_override("separation", 4)
-	_cluster.add_child(cv)
-	var lights := HBoxContainer.new()
-	lights.add_theme_constant_override("separation", 5)
-	lights.alignment = BoxContainer.ALIGNMENT_CENTER
-	cv.add_child(lights)
+	var cv := Ui.vbox(_cluster, 6)
+	var lights := Ui.hbox(cv, 4)
 	for k in LIGHTS:
 		var r := ColorRect.new()
-		r.custom_minimum_size = Vector2(30, 13)
+		r.custom_minimum_size = Vector2(0, 10)
+		r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.color = Ui.LIGHT_OFF
 		lights.add_child(r)
 		_lights.append(r)
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 22)
-	top.alignment = BoxContainer.ALIGNMENT_CENTER
-	cv.add_child(top)
-	gear_label = _label(top, 76)
-	gear_label.custom_minimum_size.x = 64
-	gear_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	speed_label = _label(top, 54)
-	speed_label.custom_minimum_size.x = 250
-	speed_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	speed_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	rpm_bar = ProgressBar.new()
-	rpm_bar.min_value = 0.0
+	var strip := Ui.hbox(cv, 14)
+	strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	var left := Ui.vbox(strip, 4)
+	left.alignment = BoxContainer.ALIGNMENT_CENTER
+	# Driver inputs as the car receives them (hidden until used).
+	_in_panel = PanelContainer.new()
+	_in_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	_in_panel.visible = false
+	left.add_child(_in_panel)
+	input_box = Ui.vbox(_in_panel, 4)
+	pedals = PedalTrace.new()
+	input_box.add_child(pedals)
+	handbrake_label = _label(input_box, 15)
+	handbrake_label.text = " "
+	handbrake_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	handbrake_label.visible = false
+	rpm_bar = GearDial.new()
 	rpm_bar.max_value = rpm_display_max
-	rpm_bar.show_percentage = false
-	rpm_bar.custom_minimum_size = Vector2(400, 10)
-	cv.add_child(rpm_bar)
-	rpm_label = _label(cv, 18)
-	rpm_label.add_theme_color_override("font_color", Ui.DIM)
-	rpm_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	fuel_label = _label(cv, 18)
-	fuel_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_cluster.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_cluster.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_cluster.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 18)
+	strip.add_child(rpm_bar)
+	gear_label = rpm_bar.gear
+	speed_label = rpm_bar.speed
+	rpm_label = rpm_bar.rpm
+	fuel_label = _label(left, 18)
+	fuel_label.visible = false
+	_cluster.minimum_size_changed.connect(_fit_cluster, CONNECT_DEFERRED)
+	_fit_cluster()
 
 	# Top left: timing.
 	_timing = PanelContainer.new()
@@ -137,6 +138,18 @@ func _ready() -> void:
 	lap_label = _label(lr, 30)
 	lap_label.custom_minimum_size.x = 280
 	delta_label = _label(lr, 30)
+	for l: Label in [lap_label, delta_label]:
+		l.add_theme_font_override("font", Ui.head_font())
+	_delta_track = Control.new()
+	_delta_track.custom_minimum_size.y = 6
+	_delta_track.visible = false
+	tv.add_child(_delta_track)
+	var back := ColorRect.new()
+	back.color = Color(1, 1, 1, 0.10)
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_delta_track.add_child(back)
+	_delta_bar = ColorRect.new()
+	_delta_track.add_child(_delta_bar)
 	var sr := HBoxContainer.new()
 	sr.add_theme_constant_override("separation", 6)
 	tv.add_child(sr)
@@ -155,7 +168,10 @@ func _ready() -> void:
 	tt_label.add_theme_color_override("font_color", Ui.WARN)
 	setup_label = _label(tv, 19)
 	setup_label.add_theme_color_override("font_color", Ui.WARN)
+	for l: Label in [best_label, tt_label, setup_label]:
+		l.visible = false
 	_timing.position = Vector2(20, 18)
+	_timing.minimum_size_changed.connect(_timing.reset_size, CONNECT_DEFERRED)
 
 	# Top right: minimap.
 	minimap = Minimap.new()
@@ -164,52 +180,13 @@ func _ready() -> void:
 	minimap.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	minimap.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
 
-	# Bottom right: driver inputs as the car receives them (hidden until used).
-	_in_panel = PanelContainer.new()
-	_in_panel.add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.6), 8, 12))
-	root.add_child(_in_panel)
-	input_box = VBoxContainer.new()
-	input_box.add_theme_constant_override("separation", 3)
-	_in_panel.add_child(input_box)
-	steer_slider = HSlider.new()
-	steer_slider.min_value = -1.0
-	steer_slider.max_value = 1.0
-	steer_slider.step = 0.0
-	steer_slider.editable = false
-	steer_slider.focus_mode = Control.FOCUS_NONE
-	steer_slider.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	steer_slider.custom_minimum_size = Vector2(250, 18)
-	input_box.add_child(steer_slider)
-	var cols := {&"throttle": Ui.GOOD, &"brake": Ui.BAD, &"clutch": Ui.CLUTCH}
-	for ch: StringName in [&"throttle", &"brake", &"clutch"]:
-		var bar := ProgressBar.new()
-		bar.max_value = 1.0
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(250, 12)
-		bar.add_theme_stylebox_override("fill", Ui.box(cols[ch], 2, 0))
-		input_box.add_child(bar)
-		input_bars[ch] = bar
-	handbrake_label = Label.new()
-	handbrake_label.text = "HANDBRAKE"
-	handbrake_label.add_theme_font_size_override("font_size", 17)
-	handbrake_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	handbrake_label.add_theme_color_override("font_color", Color.WHITE)
-	handbrake_label.visible = false
-	input_box.add_child(handbrake_label)
-	input_box.move_child(handbrake_label, 0)
-	_in_panel.visible = false
-	_in_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_in_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_in_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
-
-	# Right, above the inputs: the tyres.
+	# Bottom right: the tyres.
 	tyre_panel = TyrePanel.new()
 	root.add_child(tyre_panel)
 	tyre_panel.visible = false
 	tyre_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	tyre_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	tyre_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
-	tyre_panel.position.y -= 132
 
 	# Bottom left: controls hint.
 	hint_label = _label(root, 19)
@@ -243,6 +220,7 @@ func _ready() -> void:
 
 	# Centre: short messages.
 	message_label = Label.new()
+	message_label.add_theme_font_override("font", Ui.head_font())
 	message_label.add_theme_font_size_override("font_size", MESSAGE_SIZE)
 	message_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	message_label.add_theme_constant_override("outline_size", 6)
@@ -280,14 +258,17 @@ func _hud(item: String) -> bool:
 func _apply_visibility() -> void:
 	if settings != null:
 		_debug = bool(settings.get_value("hud", "debug"))
-	_cluster.visible = _hud("speed") or _hud("rpm")
-	for l in _lights:
-		l.get_parent().visible = _hud("rpm")
-	rpm_bar.visible = _hud("rpm")
+	_cluster.visible = _hud("speed") or _hud("rpm") or _hud("inputs")
+	_lights[0].get_parent().visible = _hud("rpm")
+	rpm_bar.visible = _hud("rpm") or _hud("speed")
+	rpm_bar.show_revs = _hud("rpm")
+	rpm_bar.show_steer = _hud("inputs")
+	rpm_bar.queue_redraw()
 	rpm_label.visible = _hud("rpm")
-	gear_label.get_parent().visible = _hud("speed")
+	gear_label.visible = _hud("speed")
+	speed_label.visible = _hud("speed")
 	_timing.visible = _hud("timing") and not own_clock
-	setup_label.visible = _hud("setup")
+	setup_label.visible = _hud("setup") and setup_label.text != ""
 	debug_box.visible = _debug
 	hint_label.visible = _hud("hint") and hint_label.text != ""
 	if minimap != null and settings != null:
@@ -309,9 +290,19 @@ func set_rev_limit(rpm: float) -> void:
 	rev_limit_rpm = rpm
 	rpm_display_max = rpm * 1.05
 	rpm_bar.max_value = rpm_display_max
+	rpm_bar.red_from = rpm * GameSettings.SHIFT_LIGHT_TOP
+
+
+## The strip keeps to the bottom middle whatever it shows.
+func _fit_cluster() -> void:
+	_cluster.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_cluster.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_cluster.reset_size()
+	_cluster.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 18)
 
 
 func apply_state(s: VehicleState) -> void:
+	_sim_time = s.sim_time
 	if settings != null and settings.mph():
 		speed_label.text = "%3d mph" % roundi(settings.speed_value(s.speed))
 	else:
@@ -352,18 +343,15 @@ func set_camera_name(camera_name: String) -> void:
 ## Driver inputs (dimensionless, VehicleControls conventions).
 func apply_controls(c: VehicleControls) -> void:
 	_in_panel.visible = _hud("inputs")
-	input_box.get_parent().visible = _hud("inputs")
-	steer_slider.value = c.steering
-	input_bars[&"throttle"].value = c.throttle
-	input_bars[&"brake"].value = c.brake
-	input_bars[&"clutch"].value = c.clutch
+	rpm_bar.steer = c.steering
+	if _in_panel.visible:
+		pedals.add(_sim_time, c.throttle, c.brake, c.clutch)
 	handbrake_label.visible = c.handbrake > 0.02
 	if handbrake_label.visible:
 		handbrake_label.text = "HANDBRAKE %d%%" % roundi(c.handbrake * 100.0) if handbrake_fitted else "NO HANDBRAKE ON THIS CAR"
 		handbrake_label.add_theme_stylebox_override("normal", _hb_on if handbrake_fitted else _hb_none)
 
 
-## Free text in the debug overlay (controller, surface, lap validity...).
 ## Empty when the tyre model is off: nothing to show then.
 func apply_tyres(rows: Array) -> void:
 	tyre_panel.visible = _hud("tyres") and not rows.is_empty()
@@ -377,6 +365,7 @@ func set_fuel(text: String) -> void:
 	fuel_label.text = text
 
 
+## Free text in the debug overlay (controller, surface, lap validity...).
 func set_status(text: String) -> void:
 	if status_label and _debug:
 		status_label.text = text
@@ -385,11 +374,17 @@ func set_status(text: String) -> void:
 ## Time-trial line: delta to the best lap at this point of the lap (NAN = none),
 ## sector cells [[time, colour], ...] and the state text.
 func set_timing(delta: float, sectors: Array, best: float, state_text: String) -> void:
-	if not _hud("tt") or is_nan(delta):
-		delta_label.text = ""
-	else:
-		delta_label.text = "%+.2f" % delta
-		_tint(delta_label, Ui.GOOD if delta < 0.0 else Ui.BAD)
+	var known := _hud("tt") and not is_nan(delta)
+	_delta_track.visible = known
+	delta_label.text = "%+.2f" % delta if known else ""
+	if known:
+		var col := Ui.GOOD if delta < 0.0 else Ui.BAD
+		_tint(delta_label, col)
+		var half := _delta_track.size.x * 0.5
+		var w := clampf(absf(delta) / DELTA_FULL, 0.0, 1.0) * half
+		_delta_bar.color = col
+		_delta_bar.position.x = half if delta < 0.0 else half - w
+		_delta_bar.size = Vector2(w, _delta_track.size.y)
 	for k in sector_cells.size():
 		var c := sector_cells[k]
 		c.visible = _hud("tt") and not sectors.is_empty()
@@ -398,7 +393,9 @@ func set_timing(delta: float, sectors: Array, best: float, state_text: String) -
 			c.text = "S%d %s" % [k + 1, "--" if float(sec[0]) <= 0.0 else "%.2f" % float(sec[0])]
 			_tint(c, sec[1])
 	best_label.text = ("Best  " + format_time(best)) if best > 0.0 else ""
+	best_label.visible = best > 0.0
 	tt_label.text = state_text
+	tt_label.visible = state_text != ""
 
 
 ## Text colour, set only when it changes: setting it lays the label out again, which is dear once per frame.
@@ -418,6 +415,7 @@ func add_top_widget(w: Control) -> void:
 
 func set_setup(text: String) -> void:
 	setup_label.text = text
+	setup_label.visible = _hud("setup") and text != ""
 
 
 ## Controls hint at the bottom left, shown for `seconds` (<= 0: always).

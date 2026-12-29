@@ -41,12 +41,17 @@ static func rivals(s: Dictionary) -> Array:
 	return out
 
 
-static func points_for(place: int) -> int:
-	var t: Array = data().points.table
-	return int(t[place - 1]) if place <= t.size() else int(data().points.others)
+## Points rules of a season: {table, others, fastest_lap}. A rally season has its own.
+static func points_of(s: Dictionary) -> Dictionary:
+	return data().rally.points if RallyRounds.is_rally(s) else data().points
 
 
-## {round: rounds done, points: {name: points}, places: [the player's]}; empty at the start of a season.
+static func points_for(s: Dictionary, place: int) -> int:
+	var t: Array = points_of(s).table
+	return int(t[place - 1]) if place <= t.size() else int(points_of(s).others)
+
+
+## {round: rounds done, points: {name: points}, places: [the player's], stages: see RallyRounds}; empty at the start of a season.
 static func progress(id: String) -> Dictionary:
 	var p: Dictionary = SaveStore.read(path).get(id, {})
 	if p.is_empty():
@@ -106,8 +111,43 @@ static func setup(id: String) -> Dictionary:
 	return {"laps": int(s.laps), "rivals": int(s.rivals), "level": s.level, "start": start, "cars": s.cars, "seed": hash("%s %d" % [id, n]), "grid": grid, "series": id, "round": n}
 
 
+## Drives the next round of a season, or the next stage of its rally.
+static func start(id: String) -> void:
+	if RallyRounds.is_rally(of(id)):
+		RallyRounds.start(id)
+	else:
+		Game.start_race(circuit(id), setup(id))
+
+
+## The preset for the next round.
+static func preset(id: String) -> String:
+	var s := of(id)
+	return RallyRounds.preset(s, mini(int(progress(id).round), (s.rounds as Array).size() - 1)) if RallyRounds.is_rally(s) else String(s.preset)
+
+
+## The car in use may drive the next round.
+static func car_fits(id: String) -> bool:
+	var s := of(id)
+	if not Game.garage_ok:
+		return false
+	if RallyRounds.is_rally(s):
+		return RallyRounds.car_fits(s, mini(int(progress(id).round), (s.rounds as Array).size() - 1), Game.garage_selection)
+	return Game.car_key_of(Game.garage_selection) == String(s.car)
+
+
 static func circuit(id: String) -> String:
 	return String(of(id).rounds[int(progress(id).round)])
+
+
+static func keep(id: String, p: Dictionary) -> bool:
+	var d := SaveStore.read(path)
+	d[id] = p
+	return SaveStore.write(path, d)
+
+
+## The name of a round, for menus.
+static func round_title(s: Dictionary, n: int) -> String:
+	return RallyRounds.round_title(s, n) if RallyRounds.is_rally(s) else String(UkCircuits.card(String(s.rounds[n])).title)
 
 
 ## Adds a finished round. A round that is no longer the next one (an old race run again) does not count.
@@ -115,20 +155,20 @@ static func add_result(id: String, round_no: int, rows: Array) -> bool:
 	var p := progress(id)
 	if int(p.round) != round_no or done(id):
 		return false
+	var s := of(id)
 	var fastest := INF
 	for r: Dictionary in rows:
 		if float(r.best) > 0.0:
 			fastest = minf(fastest, float(r.best))
 	for k in rows.size():
 		var r: Dictionary = rows[k]
-		var got := points_for(k + 1) + (int(data().points.fastest_lap) if is_equal_approx(float(r.best), fastest) else 0)
+		var got := points_for(s, k + 1) + (int(points_of(s).fastest_lap) if is_equal_approx(float(r.best), fastest) else 0)
 		p.points[r.name] = int(p.points.get(r.name, 0)) + got
 		if r.player:
 			p.places.append(k + 1)
 	p.round = round_no + 1
-	var d := SaveStore.read(path)
-	d[id] = p
-	var ok := SaveStore.write(path, d)
+	p.erase("stages")
+	var ok := keep(id, p)
 	if ok and done(id):
 		Career.record(id, place(id))
 	return ok

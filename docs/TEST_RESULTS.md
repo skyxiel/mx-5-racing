@@ -7,6 +7,12 @@ Honest record of what was run, on what, and the result. Untested work is listed 
 - Drawing (`--budget`): 0.74 M triangles, 856 draw calls, 219 MB alone; with 12 cars at the start 3.66 M and 5,208, of which the other cars 2.9 M and 4,345: over the limit.
 - Not tested: KL-115.
 
+## 2026-12-28: rally seasons (ADR-094)
+- Computer over all 10 stages in the season cars, dry, damp and wet (42 searches of 30 tries): 41 best runs without leaving the road for good, one (Vale stage, clubman car, wet) put back once.
+- New physics tests: the closed road keeps its samples on three stages, and Shelsley Walsh in the tarmac car. They pass with the lap and sprint tests, 10 of 10. The full physics suite was not run here.
+- Self-test parts race, debug and rally, and the pad menu tests (84 checks): 0 failures, no script errors.
+- In the running game: season, car change, a stage in Vale to the results, last stage, points, back to the season. The finish was triggered by a script; **nobody has driven a stage or a season by hand.**
+
 ## 2026-12-28: new trackside models (ADR-078)
 - Self-test: main, circuits, race, drift, Vale and rally all pass, no script errors. The physics was not touched, so its suite was not run here.
 - Drawing cost, same cameras before and after: Brands Hatch paddock 1.82 to 1.86 million primitives, 599 to 645 draw calls; grandstand 1.45 to 1.51 million, 342 to 345; Oulton pits 1.78 to 1.75 million, 516 to 613; Vale yards under 0.5 % more primitives, same draw calls.
