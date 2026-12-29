@@ -490,3 +490,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Times are for the round's own car. Better tyres or suspension from the garage are an advantage the rivals do not answer.
 - Changing weather gives the rivals the middle of a dry and a wet time, whatever the road was like for the player.
 - A stage can be started again until its first valid finish.
+
+### KL-130 Touge (ADR-098): OPEN
+- Road width, guard rails, walls, lamps and signs are not surveyed. The height data is coarser than in Britain, so short crests and dips are missing.
+- The rivals' pace is a guess: nobody has driven against them yet.
+- A rival does not defend its line and seldom passes (KL-103), so a run is mostly decided by the gap.
+- Drift scoring has no hairpin zones on the pass.
+- Frame rate was not measured on a real graphics card; only triangles, draw calls and memory were counted.

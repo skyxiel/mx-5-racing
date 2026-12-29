@@ -2,6 +2,13 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version
+
+### New
+- **Touge:** a mountain pass above Kobe in Japan, uphill and downhill, with hairpins, guard rails, concrete walls and the city lights far below. It is dark, so the headlights do the work
+- **Battles:** two runs against one rival, one with each car in front. The time between you at the finish counts and the better total wins. Four rivals, from easy to hard
+- The pass is also there for drift runs and for driving against the clock
+
 ## 0.2.2-alpha (not published yet): new menus, rally seasons and cleaner racing
 
 ### New

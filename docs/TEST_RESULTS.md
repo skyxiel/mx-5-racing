@@ -801,3 +801,10 @@ New tests (all pass, all print what they measure):
   - Per-axle load sensitivity is used. Coasting Ω_R/Ω_F = R_e,F/R_e,R (0.97090 vs 0.97087), and the engine speed at reset uses the rear R_e.
   - Energy residual 0.156 % with different front/rear I_w and R_e.
 - Adapted: T-GAR-3 maps `mass_composition` and the effective rear tyre (`TyreRear ?? Tyre`); all T-GAR pass.
+
+## Touge (2026-12-29, ADR-098)
+- `TougeTests`: 5 of 5. Two computer drivers finish both roads without a rescue and stop before the road ends; at most 1.2 m past the edge, in a test without guard rails.
+- `Race`, `OpenRoad` and `Field` tests: 346 of 346. The other xUnit tests were not run again for this change.
+- `--selftest --part=touge`: 33 checks pass, with a whole battle of two runs. Parts `drive`, `race`, `drift`, `debug` and `stages1` to `stages3` pass.
+- `--budget`: `tg_rokko_up` OK, 0.51 M triangles, 720 draws, 213 MB; `tg_rokko_down` OK, 0.50 M triangles, 751 draws, 211 MB (320x180 window).
+- Not checked: a person driving it, a controller, a real graphics card.

@@ -7,14 +7,6 @@ func _init() -> void:
 	super._init("touge")
 
 
-func _weather_card(row: Node) -> PickTile:
-	var t := super._weather_card(row)
-	var w := Conditions.row(Conditions.weather())
-	t.picture.add_child(SkyPicture.new(Conditions.weather(), "night"))        # the pass is always driven at night
-	t.words("%s, night" % w.title)
-	return t
-
-
 func rows_for_mode(col: Node, place: Dictionary) -> void:
 	var now := Touge.rival(String(Game.settings.get_value("touge", "rival")))
 	var card := Ui.vbox(Ui.card(col), Ui.SPACE_S)

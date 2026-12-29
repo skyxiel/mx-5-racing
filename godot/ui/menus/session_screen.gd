@@ -101,7 +101,7 @@ func _weather_card(row: Node) -> PickTile:
 	var t := PickTile.new(CARD, PICTURE_H)
 	row.add_child(t)
 	var w := Conditions.row(Conditions.weather())
-	var time := Conditions.pick("time", Conditions.TIMES)
+	var time := "night" if mode == "touge" else Conditions.pick("time", Conditions.TIMES)       # the pass is always driven at night
 	t.picture.add_child(SkyPicture.new(Conditions.weather(), time))
 	t.fact("temp", "%d °C" % roundi(float(w.air_c)))
 	t.fact("drop", "Changing" if w.has("changes") else ("Dry road" if float(w.wetness) == 0.0 else ("Damp road" if float(w.wetness) < 0.7 else "Wet road")))
