@@ -64,6 +64,23 @@ public partial class TyreMarks : MultiMeshInstance3D
         _from[i] = p; _dir[i] = along; _joined[i] = true;
     }
 
+    /// <summary>For a replay: puts the pieces in the order they were laid, so that ShowUpTo can take the later ones away.</summary>
+    public void Sort()
+    {
+        Lift4();
+        if (Laid < Max || _next == 0) return;
+        var old = Multimesh.Buffer;
+        int cut = _next * (old.Length / Max);
+        var sorted = new float[old.Length];
+        System.Array.Copy(old, cut, sorted, 0, old.Length - cut);
+        System.Array.Copy(old, 0, sorted, old.Length - cut, cut);
+        Multimesh.Buffer = sorted;
+        _next = 0;
+    }
+
+    /// <summary>Shows the marks as they were when `laid` pieces had been laid. After Sort.</summary>
+    public void ShowUpTo(int laid) => Multimesh.VisibleInstanceCount = Mathf.Clamp(laid - Mathf.Max(Laid - Max, 0), 0, Mathf.Min(Laid, Max));
+
     private void Lay(Vector3 at, Vector3 along, Vector3 up, float width, float len, Color col)
     {
         var side = up.Cross(along).Normalized();

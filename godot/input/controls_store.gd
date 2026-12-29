@@ -23,6 +23,7 @@ const DPAD_NAMES := {11: "D-pad up", 12: "D-pad down", 13: "D-pad left", 14: "D-
 ## The pad's game buttons before layout 2: Start was "test pad" and pause was on the D-pad.
 const PAD_LAYOUT := 2
 const OLD_PAD := {"camera_next": 3, "reset_car": 4, "test_pad": 6, "garage": 11, "pause": 12}
+const ADDED_COMMANDS := ["get_out"]               ## driving commands newer than pad layout 2: added to saved files if the button is free
 const PADDLE_NAMES := {0: "Left paddle", 1: "Right paddle"}   ## TMX, measured 2026-12-18
 const PAD_NAMES := {0: "A / Cross", 1: "B / Circle", 2: "X / Square", 3: "Y / Triangle", 4: "View / Back", 5: "Guide",
 	6: "Menu / Start", 7: "Left stick click", 8: "Right stick click", 9: "Left shoulder", 10: "Right shoulder"}
@@ -77,6 +78,9 @@ func add_missing() -> void:
 			prof["commands"] = {}
 		for c: Array in ControlsConfig.COMMAND_INFO:
 			var cmd := String(c[0])
+			if cmd in ADDED_COMMANDS and from.has(cmd) and not prof["commands"].has(cmd) and users_of(p, from[cmd][0], cmd).is_empty():
+				prof["commands"][cmd] = (from[cmd] as Array).duplicate(true)
+				upgraded = true
 			if c[2] == ControlsConfig.Use.MENU and from.has(cmd) and not prof["commands"].has(cmd):
 				prof["commands"][cmd] = from[cmd]
 

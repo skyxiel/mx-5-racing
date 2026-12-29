@@ -196,6 +196,8 @@ func _show_strip(top: Control) -> void:
 
 ## [[button, what it does], ...] for this screen, with the buttons the player has set.
 func hints(top: Control) -> Array:
+	if top.has_method("own_hints"):
+		return top.own_hints()
 	var out: Array = []
 	for h: Array in [[&"menu_accept", "Select"], [&"menu_back", "Back"]]:
 		if PadDevice.label(h[0]) != "" and not (h[0] == &"menu_back" and top is MainMenu):

@@ -20,9 +20,10 @@ func build() -> void:
 		var b := Ui.button(tabs, String(RaceSeries.of(id).title), func() -> void: _choose(id), 330)
 		b.toggle_mode = true
 		b.set_pressed_no_signal(id == chosen)
+	var far := "about %d km" % int(s.race_km) if s.has("race_km") else "%d laps" % int(s.laps)
 	var rally := RallyRounds.is_rally(s)
 	var what := "%d rallies of three or four stages against %d rivals. The lowest total time wins a rally." % [(s.rounds as Array).size(), int(s.rivals)] if rally \
-		else "%d races of %d laps against %d rivals." % [(s.rounds as Array).size(), int(s.laps), int(s.rivals)]
+		else "%d races of %s against %d rivals." % [(s.rounds as Array).size(), far, int(s.rivals)]
 	Ui.para(col, "%s %s %s" % [s.desc, what, s.venues], 18)
 	var row := Ui.hbox(col, 40)
 	var left := Ui.vbox(row, 8)
@@ -34,6 +35,8 @@ func build() -> void:
 		var c := Ui.ACCENT if next else (Ui.DIM if k < int(p.round) else Ui.TEXT)
 		Ui.label(line, str(k + 1), 20, c).custom_minimum_size.x = 30
 		Ui.label(line, RaceSeries.round_title(s, k), 20, c).custom_minimum_size.x = 260
+		if s.has("times"):
+			Ui.label(line, "%s, %d laps" % [Conditions.TIMES[RaceSeries.time_of(s, k)].title, RaceSeries.laps(s, k)], 18, c).custom_minimum_size.x = 170
 		Ui.label(line, "you were %s" % RaceResults.ordinal(int(p.places[k])) if k < (p.places as Array).size() else ("next" if next else ""), 18, c)
 		if rally:
 			Ui.label(left, "      " + RallyRounds.stage_list(s, k), 15, Ui.DIM)

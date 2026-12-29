@@ -95,6 +95,36 @@ public partial class ObstacleField : RefCounted
     /// <summary>Hedge segment (Godot yaw, length along local Z), half-width from the config.</summary>
     public void AddHedge(Vector3 p, float godotYaw, float halfLen) { LoadSizes(); AddBoxIso(-p.Z, -p.X, godotYaw, halfLen, _hedgeHw); }
 
+    private readonly List<int> _walk = [];
+
+    /// <summary>Where someone of this radius stands when they try to stand at p: pushed out of every shape (Godot frame, y kept).</summary>
+    public Vector3 PushOut(Vector3 p, float r)
+    {
+        double x = -p.Z, y = -p.X;
+        for (int round = 0; round < 3; round++)       // out of one shape can be into the next: a corner
+        {
+            bool hit = false;
+            Query(x, y, r + 0.5, _walk);
+            foreach (int id in _walk)
+            {
+                var s = _shapes[id];
+                double dx = x - s.Cx, dy = y - s.Cy;
+                double lx = dx * s.Ux + dy * s.Uy, ly = dy * s.Ux - dx * s.Uy;
+                double hl = s.K == Kind.Circle ? 0 : s.Hl, hw = s.K == Kind.Circle ? 0 : s.Hw, reach = r + (s.K == Kind.Circle ? s.Hl : 0);
+                double qx = Math.Clamp(lx, -hl, hl), qy = Math.Clamp(ly, -hw, hw);
+                double ex = lx - qx, ey = ly - qy, d = Math.Sqrt(ex * ex + ey * ey);
+                if (d >= reach) continue;
+                hit = true;
+                if (d > 1e-6) { lx = qx + ex / d * reach; ly = qy + ey / d * reach; }
+                else if (hl - Math.Abs(lx) < hw - Math.Abs(ly)) lx = (lx < 0 ? -1 : 1) * (hl + reach);
+                else ly = (ly < 0 ? -1 : 1) * (hw + reach);
+                x = s.Cx + lx * s.Ux - ly * s.Uy; y = s.Cy + lx * s.Uy + ly * s.Ux;
+            }
+            if (!hit) break;
+        }
+        return new Vector3((float)-y, p.Y, (float)-x);
+    }
+
     /// <summary>Indices of shapes whose cells touch the square of half-size <paramref name="r"/> around (x, y).</summary>
     public void Query(double x, double y, double r, List<int> result)
     {

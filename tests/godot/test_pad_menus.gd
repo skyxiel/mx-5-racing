@@ -27,7 +27,9 @@ func _initialize() -> void:
 	await _test_holding_and_scrolling()
 	await _test_binding()
 	await _test_wheel_screen()
-	_true("all 8 test functions ran to the end (no script errors)", _done == 8)
+	await _test_track_editor()
+	await _test_garage()
+	_true("all 10 test functions ran to the end (no script errors)", _done == 10)
 	print("pad menu tests: %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -104,7 +106,7 @@ func _check_screen(title: String, screen: Control) -> void:
 func _reach_all() -> void:
 	for s: Array in [["main_menu"], ["session_screen", ["drive"]], ["session_screen", ["time_trial"]], ["session_screen", ["rally"]], ["session_screen", ["race"]], ["session_screen", ["drift"]],
 			["place_picker", ["race"]], ["car_picker"], ["weather_picker"], ["career_screen"], ["series_screen"],
-			["events_screen"], ["results_screen", ["user://pad_test_times.json"]], ["credits_screen"], ["debug_menu"]]:
+			["events_screen"], ["tracks_screen"], ["results_screen", ["user://pad_test_times.json"]], ["credits_screen"], ["debug_menu"]]:
 		var c := _new(s[0], s[1] if s.size() > 1 else [])
 		game.push_screen(c)
 		await _check_screen(" ".join(PackedStringArray([s[0]] + (s[1] if s.size() > 1 else []))), c)
@@ -325,3 +327,243 @@ func _test_wheel_screen() -> void:
 	var pads := load("res://godot/input/pad_device.gd") as GDScript
 	_true("pads are known by name, wheels are not pads", pads.call("is_pad_name", PAD) and pads.call("is_pad_name", "XInput Gamepad 1") and not pads.call("is_pad_name", "44F B67F") and not pads.call("is_pad_name", "Logitech G29 Racing Wheel"))
 	_done += 1
+
+
+## The track builder: a point is picked up, moved, raised, widened, added, removed and put back with the pad alone; every
+## control of the panel can be reached; B asks before a change is lost.
+func _test_track_editor() -> void:
+	var store := load("res://godot/scripts/track/my_tracks.gd") as GDScript
+	store.dir = "user://tracks_pad_test"
+	store.cache = "user://track_cache_pad_test"
+	var e := await _open("track_editor")
+	var c: Control = e.canvas
+	_true("track builder: opens on the drawing", _focus() == c and c.ok())
+	var n: int = e.track.points.size()
+	var was: Vector2 = c.at(0)
+	_press(JOY_BUTTON_A)
+	_true("A picks the point up", c.carrying)
+	for k in 30:
+		c.stick(Vector2(-1, 0), 1.0 / 60.0)
+	_press(JOY_BUTTON_A)
+	_true("the stick moves it and A puts it down (%.0f m)" % c.at(0).distance_to(was), not c.carrying and c.at(0).x < was.x - 5.0)
+	_press(JOY_BUTTON_LEFT_SHOULDER)
+	_true("LB undoes it", c.at(0).is_equal_approx(was))
+	_press(JOY_BUTTON_RIGHT_SHOULDER)
+	_true("RB does it again", c.at(0).x < was.x - 5.0)
+	_press(JOY_BUTTON_LEFT_SHOULDER)
+	var h: float = e.track.points[0][2]
+	var w: float = e.track.points[0][3]
+	_press(JOY_BUTTON_DPAD_UP)
+	_press(JOY_BUTTON_DPAD_UP)
+	_press(JOY_BUTTON_DPAD_LEFT)
+	_true("D-pad: height and width", is_equal_approx(e.track.points[0][2], h + 2.0) and is_equal_approx(e.track.points[0][3], w - 0.5) and _focus() == c)
+	c._pointer = c.to_px(c.shape.line[int(c.shape.at[1] / 2)])
+	_press(JOY_BUTTON_A)
+	_true("A on the road adds a point", c.carrying and e.track.points.size() == n + 1 and c.chosen == 1)
+	_press(JOY_BUTTON_B)
+	_true("B puts it back", not c.carrying and e.track.points.size() == n and game.top_screen() == e)
+	c._pointer = c.to_px(c.at(2))
+	_press(JOY_BUTTON_X)
+	_true("X removes a point", e.track.points.size() == n - 1)
+	_press(JOY_BUTTON_LEFT_SHOULDER)
+	_press(JOY_BUTTON_Y)
+	_true("Y goes to the panel", _focus() != c and _focus() != null and e.is_ancestor_of(_focus()))
+	c.focus_mode = Control.FOCUS_NONE         # the walk must stay in the panel
+	await _check_screen("track builder panel", e)
+	c.focus_mode = Control.FOCUS_ALL
+	_press(JOY_BUTTON_B)
+	_true("B goes back to the drawing", _focus() == c)
+	e.changed = true
+	_press(JOY_BUTTON_B)
+	await _frames(2)
+	_true("B asks before changes are lost", game.top_screen() == e and is_instance_valid(e._dialog))
+	_press(JOY_BUTTON_B)
+	await _frames(2)
+	_true("save", e._save(true) and store.has(e.track.id) and not e.changed)
+	_press(JOY_BUTTON_B)
+	await _frames(2)
+	_true("B leaves when all is saved", game.top_screen() == null)
+	var l := await _open("tracks_screen")
+	await _check_screen("tracks_screen with a track", l)
+	game.clear_screens()
+	store.remove(e.track.id if is_instance_valid(e) else store.all().keys()[0])
+	_done += 1
+
+
+func _stick(x: float, y: float) -> void:
+	for a: Array in [[JOY_AXIS_LEFT_X, x], [JOY_AXIS_LEFT_Y, y]]:
+		var e := InputEventJoypadMotion.new()
+		e.device = 0
+		e.axis = a[0]
+		e.axis_value = a[1]
+		Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+## The garage: choose, move, turn, put down, add, take out, sit in and change a car, all from the pad.
+func _test_garage() -> void:
+	var saves := load("res://godot/scripts/data/save_store.gd") as GDScript
+	var garage_file := load("res://godot/scripts/data/my_garage.gd") as GDScript
+	saves.call("remove", "user://my_garage_selftest.json")
+	game.in_my_garage = true
+	var room: Node3D = (load("res://godot/scenes/garage/garage.tscn") as PackedScene).instantiate()
+	root.add_child(room)
+	await _frames(8)
+	var ui: Control = game.top_screen()
+	var cars: Array = room.garage.cars
+	_true("garage: a new one has %d cars, all in free places" % cars.size(), cars.size() >= 3 and room.ready_now() and cars.all(room.fits))
+	var was: Dictionary = ui.car
+	_press(JOY_BUTTON_RIGHT_SHOULDER)
+	_true("garage: RB goes to the next car", not ui.car.is_empty() and ui.car != was)
+	var car: Dictionary = ui.car
+	var at := Vector3(car.x, car.z, car.yaw)
+	_press(JOY_BUTTON_A)
+	_true("garage: A picks the car up", ui.state == "move")
+	_stick(0.0, -1.0)
+	var t0 := Time.get_ticks_msec()
+	while Vector2(car.x - at.x, car.z - at.y).length() < 3.0 and Time.get_ticks_msec() - t0 < 5000:
+		await process_frame
+	_stick(0.0, 0.0)
+	_button(JOY_BUTTON_LEFT_SHOULDER, true)
+	await _frames(5)
+	_button(JOY_BUTTON_LEFT_SHOULDER, false)
+	_true("garage: the left stick moves it and LB turns it", Vector2(car.x - at.x, car.z - at.y).length() >= 3.0 and car.yaw != at.z)
+	_press(JOY_BUTTON_A)
+	_true("garage: A puts it down", ui.state == "look")
+	var read: Array = garage_file.call("open").cars
+	_true("garage: the new place is saved", read.size() == cars.size() and read.any(func(c: Dictionary) -> bool: return is_equal_approx(c.x, car.x) and is_equal_approx(c.z, car.z) and is_equal_approx(c.yaw, car.yaw)))
+	at = Vector3(car.x, car.z, car.yaw)
+	_press(JOY_BUTTON_A)
+	car.x = was.x
+	car.z = was.z
+	ui._moved()
+	_press(JOY_BUTTON_A)
+	_true("garage: a car cannot be put down on another one", ui.state == "move")
+	_press(JOY_BUTTON_B)
+	_true("garage: B puts it back where it was", ui.state == "look" and Vector3(car.x, car.z, car.yaw).is_equal_approx(at))
+	car.x = 500.0
+	room.hold_inside(car)
+	_true("garage: the walls hold a car", car.x < 13.0)
+	car.x = at.x
+	room.place(car)
+	var n := cars.size()
+	for keep: bool in [false, true]:
+		_press(JOY_BUTTON_Y)
+		await _frames(3)
+		_true("garage: Y opens the cars to add, without the side menu", game.top_screen() != ui and game.top_screen().find_children("*", "SideNav", true, false).is_empty())
+		_press(JOY_BUTTON_A)
+		await _frames(3)
+		_true("garage: the car picked is in hand, in a free place", game.top_screen() == ui and ui.state == "move" and cars.size() == n + 1 and room.fits(ui.car))
+		_press(JOY_BUTTON_A if keep else JOY_BUTTON_B)
+		_true("garage: %s" % ("A leaves it there" if keep else "B sends it back"), cars.size() == n + (1 if keep else 0) and ui.state == "look")
+	_press(JOY_BUTTON_X)
+	await _check_screen("garage car menu", ui)
+	_press(JOY_BUTTON_B)
+	await _frames(2)
+	_true("garage: B closes the car menu", ui.state == "look" and _focus() == ui._stage)
+	var mine: Dictionary = ui.car
+	ui._edit((load("res://godot/ui/menus/mods_screen.gd") as GDScript).new("menu"))
+	await _frames(2)
+	_true("garage: parts and paint opens on that car", game.top_screen() != ui and room.garage.is_in_use(mine) and not room.visible)
+	var colours: Dictionary = game.colours.duplicate(true)
+	colours[game.car_key_of(mine.sel)].paint = "#0c3b24"
+	game.set_colours(colours)
+	game.pop_screen()
+	await _frames(2)
+	_true("garage: only that car has the new paint", mine.colours.paint == "#0c3b24" and room.node_of(mine).look.paint == "#0c3b24" and room.visible
+		and cars.filter(func(c: Dictionary) -> bool: return c.colours.paint == "#0c3b24").size() == 1)
+	await _upgrades(ui, room)
+	await _design(ui, room)
+	ui.open_menu()
+	ui.ask_remove()
+	await _frames(2)
+	_press(JOY_BUTTON_DPAD_RIGHT)
+	_press(JOY_BUTTON_A)
+	await _frames(2)
+	_true("garage: a car can be taken out", cars.size() == n and not mine in cars and ui.state == "look")
+	while cars.size() < 12:
+		var e: Dictionary = room.garage.add("Filler", cars[0].sel)
+		room.show_car(e)
+		if not room.find_place(e):
+			break
+	_true("garage: there is room for 12 cars", cars.size() == 12 and cars.all(room.fits))
+	game.clear_screens()
+	game.in_my_garage = false
+	room.queue_free()
+	await process_frame
+	saves.call("remove", "user://my_garage_selftest.json")
+	_done += 1
+
+
+## Upgrades: every step of every car fits, also all together, and they end up on the garage car.
+func _upgrades(ui: Control, room: Node3D) -> void:
+	var file := load("res://godot/ui/menus/upgrade_screen.gd") as GDScript
+	for base: String in ["road_nd2_club", "caterham_420r", "cup_2026"]:
+		var plain: Dictionary = game.garage.DefaultSelection(base, "open")
+		var bad: Array = []
+		for a: Dictionary in file.call("areas", plain):
+			for k in (a.steps as Array).size() + 1:
+				var s: Dictionary = file.call("with_step", plain, a, k)
+				if not game.garage.Status(s).ok or file.call("step_of", s, a) != k:
+					bad.append("%s %d %s" % [a.id, k, game.garage.Status(s).errors])
+		for level: int in [0, 1, 99]:
+			var s: Dictionary = file.call("at_level", plain, level)
+			if not game.garage.Status(s).ok:
+				bad.append("level %d %s" % [level, game.garage.Status(s).errors])
+		_true("upgrades of %s all fit: %s" % [base, bad], bad.is_empty() and not (file.call("areas", plain) as Array).is_empty())
+	var e: Dictionary = room.garage.add("Racer", game.garage.DefaultSelection("cup_2026", "cup"))
+	room.show_car(e)
+	room.find_place(e)
+	room.place(e)
+	ui.choose(e)
+	ui._edit(file.new())
+	var up: Control = game.top_screen()
+	await _check_screen("upgrades", up)
+	up._change(game.garage_selection.duplicate(true))   # reaching everything has changed some lines
+	up.focus_first()
+	_press(JOY_BUTTON_DPAD_RIGHT)
+	_true("upgrades: a race car leaves the race rules", up._sel.mode == "open" and up.changed())
+	_press(JOY_BUTTON_DPAD_LEFT)
+	_true("upgrades: and comes back without them", up._sel.mode == "cup" and not up.changed())
+	_press(JOY_BUTTON_DPAD_RIGHT)
+	_press(JOY_BUTTON_B)
+	_true("upgrades: B asks before changes are lost", game.top_screen() == up and up._asking)
+	_press(JOY_BUTTON_A)
+	await _frames(2)
+	_true("upgrades: the garage car has them", game.top_screen() == ui and e.sel.options.has("intake_exhaust"))
+	room.garage.remove(e)
+	room.hide_car(e)
+	ui.choose(room.garage.cars.back())
+
+
+## The livery editor: every control in reach, a piece placed with the sticks, and the result on that garage car alone.
+func _design(ui: Control, room: Node3D) -> void:
+	var file := load("res://godot/scripts/data/car_design.gd") as GDScript
+	var odd: Array = file.call("clean", [{"shape": "star", "zone": "top", "a": 99, "b": "x", "w": -1, "h": 0.2, "turn": 540, "color": "pink?"}, {"shape": "blob", "zone": "top"}, 7])
+	_true("design: a damaged file is put right", odd.size() == 1 and odd[0].a <= 2.1 and odd[0].w > 0.0 and file.call("clean", odd) == odd)
+	var e: Dictionary = ui.car
+	ui._edit((load("res://godot/ui/menus/design_screen.gd") as GDScript).new())
+	var d: Control = game.top_screen()
+	await _check_screen("design: paint", d)
+	d._add("text")
+	await _check_screen("design: a text", d)
+	var piece: Dictionary = d._c.design[0]
+	d._place()
+	var was := piece.duplicate()
+	_stick(1.0, 0.0)
+	_button(JOY_BUTTON_RIGHT_SHOULDER, true)
+	await _frames(20)
+	_stick(0.0, 0.0)
+	_button(JOY_BUTTON_RIGHT_SHOULDER, false)
+	_true("design: the stick moves the piece towards the tail, RB turns it", piece.a < was.a and piece.turn != was.turn)
+	_press(JOY_BUTTON_B)
+	_true("design: B puts it back", piece.a == was.a and piece.turn == was.turn and not d._placing and game.top_screen() == d)
+	piece.text = "Ab 9"
+	d._tidy()
+	d._apply()
+	await _frames(2)
+	var mat: ShaderMaterial = room.node_of(e)._mats[&"body"]
+	_true("design: it is on that car alone", game.top_screen() == ui and e.colours.design.size() == 1 and e.colours.design[0].text == "AB 9" and mat.get_shader_parameter(&"layer_count") == 1
+		and room.garage.cars.filter(func(c: Dictionary) -> bool: return not c.colours.design.is_empty()).size() == 1)
+	var again: Array = (load("res://godot/scripts/data/my_garage.gd") as GDScript).call("open").cars
+	_true("design: it is saved", again.any(func(c: Dictionary) -> bool: return c.colours.design == e.colours.design))

@@ -29,7 +29,7 @@ func build(track: TrackGeometry, sim: Node, obstacles: RefCounted = null, stage:
 	_arch(track.finish_s, "FINISH", RED)
 	for k in range(1, track.sector_starts.size()):
 		_split(track.sector_starts[k], "SPLIT %d" % k)
-	for b: Dictionary in track.meta.get("boards", []):
+	for b: Dictionary in track.meta.get("boards", []) if not stage is TougeDressing else []:       # a pass has its own signs
 		_corner_board(float(b.s_m), String(b.dir) == "right", bool(b.hairpin))
 	for c: Dictionary in track.meta.get("closed_trails", []):
 		_tape(TrackGeometry.iso_to_godot(Vector3(c.xy[0], c.xy[1], 0.0)), float(c.yaw_rad), float(c.half_width_m) + 0.4)

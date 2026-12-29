@@ -105,6 +105,13 @@ func look_at_part(key: String) -> void:
 	_idle = not views.has(key) or key == ""
 
 
+## Swings the camera to {turn, height angle, distance, aim} as in VIEWS and leaves it there.
+func look_from(view: Array) -> void:
+	_want = view.duplicate()
+	_want[0] = _now[0] + wrapf(float(_want[0]) - float(_now[0]), -180.0, 180.0)
+	_idle = false
+
+
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return

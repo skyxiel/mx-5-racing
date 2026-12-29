@@ -45,14 +45,14 @@ func _show_controls_hint() -> void:
 		return
 	var p := drive.mapper.config.active()
 	var parts := PackedStringArray()
-	var names := {&"pause": "pause", &"reset_car": "reset", &"restart_lap": "restart lap" if drive.rally == null else "restart stage", &"camera_next": "camera", &"garage": "garage", &"headlights": "lights", &"look_minimap_zoom": "map zoom", &"look_back": "look back", &"screenshot": "screenshot"}
+	var names := {&"pause": "pause", &"reset_car": "reset", &"restart_lap": "restart lap" if drive.rally == null else "restart stage", &"camera_next": "camera", &"garage": "garage", &"headlights": "lights", &"look_minimap_zoom": "map zoom", &"look_back": "look back", &"get_out": "get out when stopped", &"screenshot": "screenshot"}
 	for cmd: StringName in names:
 		var bs := p.command_bindings(cmd)
 		if not bs.is_empty() and bs[0].kind == InputBinding.Kind.JOY_BUTTON:
 			parts.append("%s %s" % [PadDevice.SHORT.get(bs[0].index) if p.name == "gamepad" and PadDevice.SHORT.has(bs[0].index) else _button_name(bs[0].index), names[cmd]])
-	var keys := "%s pause · %s reset · %s restart lap · %s camera · %s garage" % [OS.get_keycode_string(Game.settings.key("pause")),
+	var keys := "%s pause · %s reset · %s restart lap · %s camera · %s garage · %s get out" % [OS.get_keycode_string(Game.settings.key("pause")),
 		OS.get_keycode_string(Game.settings.key("reset_car")), OS.get_keycode_string(Game.settings.key("restart_lap")),
-		OS.get_keycode_string(Game.settings.key("camera_next")), OS.get_keycode_string(Game.settings.key("garage"))]
+		OS.get_keycode_string(Game.settings.key("camera_next")), OS.get_keycode_string(Game.settings.key("garage")), OS.get_keycode_string(Game.settings.key("get_out"))]
 	var text := "Controls: %s" % drive.mapper.config.active_profile.capitalize()
 	if not parts.is_empty():
 		text += "   " + " · ".join(parts)
@@ -78,7 +78,7 @@ func _status_text() -> String:
 	if drive.tt != null:
 		text += "\n" + drive.laps._tt_text()
 	if drive._attribution != "":
-		text += "\nTerrain: " + (drive._attribution if not (drive._circuit.has("sketch") or drive._circuit.has("stage")) or drive.circuit.begins_with("rx_") else "track © OpenStreetMap contributors, ODbL. Heights: Mapzen Terrain Tiles. See CREDITS.md")
+		text += "\nTerrain: " + (drive._attribution if not (drive._circuit.has("sketch") or drive._circuit.has("stage")) or not UkCircuits.own(drive.circuit).is_empty() else "track © OpenStreetMap contributors, ODbL. Heights: Mapzen Terrain Tiles. See CREDITS.md")
 	if drive.ffb != null:
 		text += "\nFFB latency " + drive.ffb.LatencyText()
 	return text

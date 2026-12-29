@@ -25,6 +25,12 @@
         { "title": "Club", "plan": "Fast road MX-5, starting at Beacon Hill" },
         { "title": "National", "plan": "Open-class MX-5 on UK hills" },
         { "title": "British", "plan": "Caterham Seven, 620R style, with run-offs" }
+      ] },
+    { "id": "street", "title": "Street racing",
+      "tiers": [
+        { "title": "Club", "series": ["street_london"], "plan": "Fast road MX-5s on closed London streets" },
+        { "title": "City", "series": ["street_cities"], "plan": "Fast road MX-5s in London and Monaco" },
+        { "title": "World", "series": ["street_world"], "plan": "Turbo road MX-5s in London, Monaco and Tokyo" }
       ] }
   ]
 }

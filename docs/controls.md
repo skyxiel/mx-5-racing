@@ -71,6 +71,31 @@ Button names follow the Xbox layout.
 The time-trial start and test pad are under **Teleport** in the pause menu. A strip at the bottom of each menu shows the buttons.
 If you had saved controls from before with the old game buttons, they move to this layout once. Buttons you had changed yourself stay.
 
+## Drone and photo mode
+
+Both are in the pause menu once you have driven for two seconds. The game keeps the last five minutes. No driving button works meanwhile.
+
+| Drone replay | Xbox pad | Keyboard |
+|---|---|---|
+| Height or throttle, turn | Left stick | W A S D |
+| Move, or tip and roll | Right stick | Arrows |
+| Rewind / forward | LT / RT | Q / E |
+| Play, pause | A | Space |
+| Slow motion: 1/2, 1/4, 1/8 | LB | Z |
+| Bring the drone back to the car | RB | C |
+| Lock on the car, let go (easy flying) | X | X |
+| Easy flying or real FPV | Y | M |
+| Look up and down (real FPV: camera tilt) | D-pad up / down | Page up / down |
+| Zoom | D-pad left / right | - / = |
+| Photo mode | Menu | P |
+| Picture | Right stick click | F10 |
+| Hide the text, for recording | View | H |
+| Leave | B | Esc |
+
+In **photo mode** A (Space) takes the photo, Y (M) changes the look, right stick click (F10) switches the soft background, LB / RB (Z / C) lean the camera, and Menu (P) goes to the drone. Photos are saved in the game's `screenshots` folder.
+
+The camera **Drone** (key 6, or Y / V to go through them) flies behind the car by itself while you drive.
+
 **Debug menu:** in the main menu and the pause menu. Jumps to any track, car, weather, race situation or championship round. Turn it off in Settings > Gameplay.
 
 **Driving with a pad** (Settings > Controls):
