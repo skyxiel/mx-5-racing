@@ -109,7 +109,7 @@ func _show() -> void:
 	_filling = true
 	var s := canvas.shape
 	var ok := canvas.ok()
-	_facts.text = "%.2f km  ·  %d corners  ·  %d m of height  ·  steepest %d %%" % [s.length / 1000.0, s.corners, roundi(s.range), roundi(s.steepest)]
+	_facts.text = "%.2f km  ·  %d corners  ·  %d m high  ·  steepest %d %%" % [s.length / 1000.0, s.corners, roundi(s.range), roundi(s.steepest)]
 	var n := (s.problems as Array).size()
 	_wrong.text = "Ready to drive." if ok else String(s.problems[0].text) + ("" if n == 1 else " (and %d more)" % (n - 1))
 	_wrong.add_theme_color_override("font_color", Ui.GOOD if ok else Ui.WARN)

@@ -2,6 +2,11 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version (not released yet)
+
+### New
+- **Track builder** in the main menu: draw a circuit with corners, hills, width and dirt stretches, test drive it, race on it and save it. The game adds the land, barriers, gravel traps and scenery. Works with a controller, a mouse or the keyboard. A track can be saved as a file and brought in on another PC
+
 ## 0.2.2-alpha (not published yet): new menus, rally seasons and cleaner racing
 
 ### New

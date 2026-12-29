@@ -1201,3 +1201,12 @@ Owner: "You use the images I sent to improve the UI", with six screenshots of a 
 4. **Pictures cost no graphics memory while driving.** Icons are small SVG lines made when needed. Car pictures are drawn once by one hidden view; skies and track shapes are drawn as lines.
 5. **Driving displays.** One strip at the bottom: shift lights, pedal lines over 5 s (30 samples a second, on the simulation clock), pedal bars, and a round dial that is drawn again only when it has moved visibly. The HUD switches in Settings work as before.
 6. **Font:** Barlow (SIL Open Font License), so every PC shows the same.
+
+## ADR-120 Track builder (2026-12-29)
+Owner: "Can we also add a track builder?", with tracks that can be saved and put into the game, and "the track builder should mainly focus on just the actual track. And then you should do all the scenery."
+1. **The player draws only the road:** 4 to 80 points, each with place, height, width and dirt or tarmac, plus one choice for the space beside the road. No scenery tools. The game places barriers, gravel traps, trees, hedges and a few buildings itself; a track chosen for the game gets scenery made by hand later.
+2. **One small file per track.** `sim/Road/TrackPlan.cs` (no Godot) turns the points into the same road, terrain and scenery files the British circuits use, so driving, timing, rivals and flags need no new code. The result is kept in `user://track_cache` under a key made from the drawing and `TrackPlan.Version`: raise that number when the maker changes.
+3. **Rules are checked while drawing** and shown on the map: 400 m to 8 km, 7 to 18 m wide, no climb over 18 %, no corner tighter than the width allows, no road through or too near another stretch. A broken drawing can be saved but not driven. The limits are ASSUMED, chosen for what the game can build and rivals can drive.
+4. **Putting a track into the game:** "Save as a file" writes a `.mx5track` to Downloads. Copy it to `track/player/<name>.mx5track` in the repository; it then appears for everyone as `own_<name>`. There is no online sharing.
+5. **A changed layout starts new lap records;** a new name does not.
+6. **Cost to draw** is that of a British circuit: see `TEST_RESULTS.md`.
