@@ -157,11 +157,11 @@ func _series_rules() -> void:
 			_rally_season(s)
 			continue
 		_check((s.rounds as Array).all(func(c: String) -> bool: return UkCircuits.has(c)) and Game.car_key_of(Game.garage.Preset(s.preset)) == s.car
-			and RaceSession.CAR_SETS.has(s.cars), "series: %s, %d rounds on circuits we have, with a car for it" % [s.title, (s.rounds as Array).size()])
+			and _rivals_known(s.cars), "series: %s, %d rounds on circuits we have, with a car for it" % [s.title, (s.rounds as Array).size()])
 	for x: Dictionary in RaceSeries.data().series:       # street seasons too when their circuits are not in the game yet
 		if x.has("times"):
 			_check((x.times as Array).size() == (x.rounds as Array).size() and (x.times as Array).all(func(w: String) -> bool: return Conditions.TIMES.has(w))
-				and Game.car_key_of(Game.garage.Preset(x.preset)) == x.car and RaceSession.CAR_SETS.has(x.cars), "series: %s has a time of day per round and cars for it" % x.title)
+				and Game.car_key_of(Game.garage.Preset(x.preset)) == x.car and _rivals_known(x.cars), "series: %s has a time of day per round and cars for it" % x.title)
 			var there := (x.rounds as Array).all(func(c: String) -> bool: return UkCircuits.has(c))
 			_check(there == not RaceSeries.of(x.id).is_empty(), "series: %s is %s" % [x.title, "in the career" if there else "hidden until its circuits are there"])
 			if there:
@@ -184,6 +184,14 @@ func _series_rules() -> void:
 	RaceSeries.reset(id)
 	_check(int(RaceSeries.progress(id).round) == 0, "series: a new season starts from nothing")
 	_career_rules()
+	var was := SeriesScreen.chosen
+	for x: Dictionary in RaceSeries.all():               # every kind of season: an error on the way leaves the page without its buttons
+		SeriesScreen.chosen = x.id
+		var page_ := SeriesScreen.new()
+		drive.add_child(page_)
+		_check(is_instance_valid(page_._first), "series: the page of %s is complete" % x.title)
+		page_.queue_free()
+	SeriesScreen.chosen = was
 	var scr := SeriesScreen.new()
 	drive.add_child(scr)
 	_check(scr.find_children("*", "Button", true, false).size() >= 7, "series: the screen builds")
@@ -315,3 +323,8 @@ func _computer_lap() -> void:
 	_check(c.shown and not c.busy(), "computer's lap: the next time it is read from the file")
 	c.press()
 	SaveStore.remove(LAPS)
+
+
+## A set of cars, or "preset:" and a build that exists.
+func _rivals_known(cars: String) -> bool:
+	return RaceSession.CAR_SETS.has(cars) or cars.begins_with("preset:") and not (Game.garage.Preset(cars.trim_prefix("preset:")) as Dictionary).is_empty()

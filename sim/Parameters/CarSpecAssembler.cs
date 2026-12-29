@@ -50,7 +50,9 @@ public static class CarSpecAssembler
         double zetaRebR = p.Scalar("suspension.damping_ratio_rebound_rear");
 
         var tyre = ReadTyre(p, settings);
-        var tyreRear = rearTyre is null ? null : ReadTyre(rearTyre, settings);
+        // A car whose rear tyres are another size has a tyre_rear group (size only; the compound is the front's, ADR-150).
+        var tyreRear = rearTyre is null && !p.Contains("tyre_rear.radius_unloaded") ? null : ReadTyre(rearTyre ?? p, settings, true);
+        if (tyreRear != null && p.Contains("tyre_rear.load_nominal")) tyreRear = Tyres.TyreReference.Reexpress(tyreRear, Tyres.TyreReference.ProjectReferenceLoadN);
 
         var wotHigh = p.Rows("engine.wot_torque_curve_4000_7500");
         var wotLow = p.Rows("engine.wot_torque_curve_below_4000");
@@ -69,7 +71,7 @@ public static class CarSpecAssembler
             RevLimitRadS = p.Scalar("engine.rev_limit"),
             LimiterHysteresisRadS = p.Scalar("engine.limiter_hysteresis"),
             IdleControllerBandRadS = settings.IdleControllerBandRadS,
-            IdleThrottleMax = settings.IdleThrottleMax,
+            IdleThrottleMax = Optional(p, "engine.idle_throttle_max", settings.IdleThrottleMax),
         };
 
         double mesh = p.Scalar("transmission.efficiency_per_gear_mesh");
@@ -89,6 +91,12 @@ public static class CarSpecAssembler
             LsdPreloadNm = p.Scalar("transmission.lsd_preload"),
             LsdLockingAccel = p.Scalar("transmission.lsd_locking_coefficient_accel"),
             LsdLockingDecel = p.Scalar("transmission.lsd_locking_coefficient_decel"),
+            // Absent = rear-wheel drive, as every car before ADR-150. 0 rear, 1 front, 2 all.
+            Layout = (DriveLayout)(int)Optional(p, "transmission.driven_axles", 0),
+            FrontLsdPreloadNm = Optional(p, "transmission.front_lsd_preload", 0),
+            FrontLsdLocking = Optional(p, "transmission.front_lsd_locking_coefficient", 0),
+            CentrePreloadNm = Optional(p, "transmission.centre_coupling_preload", 0),
+            CentreLocking = Optional(p, "transmission.centre_coupling_locking_coefficient", 0),
         };
         double driveline = p.Scalar("transmission.driveline_inertias");
 
@@ -238,40 +246,44 @@ public static class CarSpecAssembler
         return mp;
     }
 
-    private static TyreSpec ReadTyre(ParameterDatabase p, SimSettings settings) => new()
+    private static TyreSpec ReadTyre(ParameterDatabase p, SimSettings settings, bool rear = false)
     {
-        NominalLoadN = p.Scalar("tyre.load_nominal"),
-        LoadClampN = p.Scalar("tyre.load_clamp_model"),
-        UnloadedRadiusM = p.Scalar("tyre.radius_unloaded"),
-        RollingRadiusM = p.Scalar("tyre.radius_effective_rolling"),
-        WidthM = p.Scalar("tyre.width"),
-        ContactPressurePa = p.Scalar("tyre.contact_pressure"),
-        MuX0 = p.Scalar("tyre.mu_x_peak_nominal"),
-        MuY0 = p.Scalar("tyre.mu_y_peak_nominal"),
-        MuLoadSensX = p.Scalar("tyre.mu_load_sensitivity_x"),
-        MuLoadSensY = p.Scalar("tyre.mu_load_sensitivity_y"),
-        SlipStiffnessXNorm = p.Scalar("tyre.slip_stiffness_x_normalised"),
-        CorneringStiffnessYNorm = p.Scalar("tyre.cornering_stiffness_y_normalised"),
-        LoadAtMaxCorneringStiffnessFactor = p.Scalar("tyre.load_at_max_cornering_stiffness_factor"),
-        SlipStiffnessXLoadFactor = p.Scalar("tyre.slip_stiffness_x_load_factor"),
-        SlipRatioAtPeak = p.Scalar("tyre.slip_ratio_at_peak"),
-        SlipAngleAtPeakRad = p.Scalar("tyre.slip_angle_at_peak"),
-        SlidingRatioX = p.Scalar("tyre.sliding_ratio_x"),
-        SlidingRatioY = p.Scalar("tyre.sliding_ratio_y"),
-        CamberMuLoss = p.Scalar("tyre.camber_mu_loss"),
-        CamberStiffness = p.Scalar("tyre.camber_stiffness"),
-        RelaxationLengthLongM = p.Scalar("tyre.relaxation_length_long"),
-        RelaxationLengthLatM = p.Scalar("tyre.relaxation_length_lat"),
-        LowSpeedBlendSpeedMs = p.Scalar("tyre.low_speed_blend_speed"),
-        ReverseTrailBlendMs = settings.ReverseTrailBlendMs,
-        LowSpeedDampingRatio = p.Scalar("tyre.low_speed_damping_ratio"),
-        CarcassDampingRatioLong = p.Scalar("tyre.carcass_damping_ratio_long"),
-        RollingResistanceCoeff = p.Scalar("tyre.rolling_resistance_coeff"),
-        RollingResistanceSmoothingSpeedMs = p.Scalar("tyre.rolling_resistance_smoothing_speed"),
-        WheelSpinInertiaKgM2 = p.Scalar("tyre.wheel_spin_inertia"),
-        LooseGripScale = p.Scalar(Tyres.TyreReference.LooseGripKey),
-        LoosePeakSlipScale = p.Scalar(Tyres.TyreReference.LoosePeakSlipKey),
-    };
+        double Size(string key) => p.Scalar(rear && p.Contains("tyre_rear." + key) ? "tyre_rear." + key : "tyre." + key);
+        return new()
+        {
+            NominalLoadN = Size("load_nominal"),
+            LoadClampN = Size("load_clamp_model"),
+            UnloadedRadiusM = Size("radius_unloaded"),
+            RollingRadiusM = Size("radius_effective_rolling"),
+            WidthM = Size("width"),
+            ContactPressurePa = Size("contact_pressure"),
+            MuX0 = p.Scalar("tyre.mu_x_peak_nominal"),
+            MuY0 = p.Scalar("tyre.mu_y_peak_nominal"),
+            MuLoadSensX = p.Scalar("tyre.mu_load_sensitivity_x"),
+            MuLoadSensY = p.Scalar("tyre.mu_load_sensitivity_y"),
+            SlipStiffnessXNorm = p.Scalar("tyre.slip_stiffness_x_normalised"),
+            CorneringStiffnessYNorm = p.Scalar("tyre.cornering_stiffness_y_normalised"),
+            LoadAtMaxCorneringStiffnessFactor = p.Scalar("tyre.load_at_max_cornering_stiffness_factor"),
+            SlipStiffnessXLoadFactor = p.Scalar("tyre.slip_stiffness_x_load_factor"),
+            SlipRatioAtPeak = p.Scalar("tyre.slip_ratio_at_peak"),
+            SlipAngleAtPeakRad = p.Scalar("tyre.slip_angle_at_peak"),
+            SlidingRatioX = p.Scalar("tyre.sliding_ratio_x"),
+            SlidingRatioY = p.Scalar("tyre.sliding_ratio_y"),
+            CamberMuLoss = p.Scalar("tyre.camber_mu_loss"),
+            CamberStiffness = p.Scalar("tyre.camber_stiffness"),
+            RelaxationLengthLongM = p.Scalar("tyre.relaxation_length_long"),
+            RelaxationLengthLatM = p.Scalar("tyre.relaxation_length_lat"),
+            LowSpeedBlendSpeedMs = p.Scalar("tyre.low_speed_blend_speed"),
+            ReverseTrailBlendMs = settings.ReverseTrailBlendMs,
+            LowSpeedDampingRatio = p.Scalar("tyre.low_speed_damping_ratio"),
+            CarcassDampingRatioLong = p.Scalar("tyre.carcass_damping_ratio_long"),
+            RollingResistanceCoeff = p.Scalar("tyre.rolling_resistance_coeff"),
+            RollingResistanceSmoothingSpeedMs = p.Scalar("tyre.rolling_resistance_smoothing_speed"),
+            WheelSpinInertiaKgM2 = Size("wheel_spin_inertia"),
+            LooseGripScale = p.Scalar(Tyres.TyreReference.LooseGripKey),
+            LoosePeakSlipScale = p.Scalar(Tyres.TyreReference.LoosePeakSlipKey),
+        };
+    }
 
     /// <summary>The key's SI value, or <paramref name="fallback"/> when the base does not have it or it is UNKNOWN.</summary>
     private static double Optional(ParameterDatabase p, string key, double fallback) =>

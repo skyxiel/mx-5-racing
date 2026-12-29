@@ -12,12 +12,12 @@ static func part() -> String:
 
 
 func _selftest_circuits() -> void:
-	_check(UkCircuits.ids().size() == 14, "British circuits: 14 in the list (%d)" % UkCircuits.ids().size())
+	_check(UkCircuits.british_ids().size() == 14, "British circuits: 14 in the list (%d)" % UkCircuits.british_ids().size())
 	var third := int(part().trim_prefix("uk"))              # 0 = all
-	for k in UkCircuits.ids().size():
+	for k in UkCircuits.british_ids().size():
 		if third > 0 and k % 3 != third - 1:
 			continue
-		var id := UkCircuits.ids()[k]
+		var id := UkCircuits.british_ids()[k]
 		var cc := UkCircuits.circuit(id)
 		var card := UkCircuits.card(id)
 		var t := TrackGeometry.load_files(cc.csv, cc.json)
@@ -103,9 +103,15 @@ func _short_cut(t: TrackGeometry, course: Dictionary, log_path: String) -> void:
 ## The drawn land never shows through the road.
 func _surroundings_clear(t: TrackGeometry, ground: Node3D, title: String) -> void:
 	var poking := 0
-	for i in range(0, t.size(), 3):
+	var under := {}
+	for q: Dictionary in t.meta.get("sections", []):
+		for i in range(int(q.from_i), int(q.to_i)):
+			under[i % t.size()] = q.kind
+	for i in range(0, t.size(), 1 if t.meta.has("city") else 3):
 		for f: float in [-0.9, -0.45, 0.0, 0.45, 0.9]:
 			var p := t.at(i, f * t.half_width_left[i])
+			if String(under.get(i, "grade")) == "tunnel" or ground.HoleAt(p):     # a street circuit's own tunnel or cutting: the ground is overhead or cut out
+				continue
 			if float(ground.FieldHeightAt(p)) > p.y + 0.01:
 				poking += 1
 	_check(poking == 0, "%s: the land stays under the road (%d spots above it)" % [title, poking])
@@ -214,3 +220,40 @@ func _through_the_pits(cc: Dictionary, t: TrackGeometry, field: RefCounted, titl
 		"%s: in, a stop in box %d of %d, and out of the pits in %.0f s (reached %d/%d, stopped %s, touched %d, on grass %d, fuel %.1f L)" % [
 			title, pit.boxes.size() / 2 + 1, pit.boxes.size(), ticks / 240.0, k, pit.size(), stopped, s2.ObstacleContactTicks, off, s2.FuelL])
 	s2.free()
+
+
+## Self-test part "street" (or "street:london"): every street circuit loads with its city, its land stays off the road, its walls stop a car, and
+## the autopilot laps it without touching them.
+func _selftest_street() -> void:
+	var only := part().trim_prefix("street").trim_prefix(":")
+	for id in UkCircuits.street_ids():
+		if only != "" and id != "st_" + only:
+			continue
+		var cc := UkCircuits.circuit(id)
+		var title := String(UkCircuits.card(id).title)
+		var t := TrackGeometry.load_files(cc.csv, cc.json)
+		if not t.is_valid():
+			_check(false, "%s: loads (%s)" % [id, ", ".join(t.problems)])
+			continue
+		_check(absf(t.length / float(t.meta.published_length_m) - 1.0) < 0.05 and t.points[0].distance_to(t.points[t.size() - 1]) < 3.0, "%s: a closed loop of %.0f m" % [title, t.length])
+		var ground: Node3D = drive.TerrainBuilderScript.new()
+		_check(ground.Build(cc.terrain) and String(ground.Attribution).contains("OpenStreetMap"), "%s: ground loads with its credits" % title)
+		var field: RefCounted = drive.ObstacleFieldScript.new()
+		var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(cc.scene)))
+		var houses: Node3D = drive.CityBuildingsScript.new()
+		houses.Build(scene, ground, field)
+		var dressing := CityDressing.new()
+		dressing.build(t, field, ground, houses, scene)
+		_check(houses.Buildings == (scene.buildings as Array).size() and dressing.solids > 1500 and dressing.lamps > 60 and houses.LampPoints.size() >= dressing.lamps,
+			"%s: %d buildings, %d wall pieces, %d lamps, %d spectators, %.0f m of tunnel" % [title, houses.Buildings, dressing.solids, dressing.lamps, dressing.people, dressing.works.tunnel_m])
+		_surroundings_clear(t, ground, title)
+		dressing.free()
+		houses.free()
+		var log_path := "user://time_trials_selftest_%s.json" % id
+		SaveStore.remove(log_path)
+		var course := Courses.for_circuit(id)
+		_autopilot_lap(cc, title, 45.0, field, 1, course.id, log_path)
+		_lap_saved(course, log_path)
+		SaveStore.remove(log_path)
+		_ram_barrier(cc, t, field)
+		ground.free()

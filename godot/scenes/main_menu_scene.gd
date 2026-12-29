@@ -11,7 +11,7 @@ func _ready() -> void:
 	show_car()
 	cam.look_at(Vector3(-2.3, 0.45, 0.0))
 	Game.settings.apply_scene(get_tree())
-	Game.on_menu_scene_ready()
+	Game.on_menu_scene_ready(self)
 
 
 ## The car in use; called again when the player changes it.

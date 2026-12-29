@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "evo_road",
+  "name": "Lancer Evolution VI, standard",
+  "base": "evo",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "280 hp and four-wheel drive."
+}

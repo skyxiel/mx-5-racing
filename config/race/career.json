@@ -4,9 +4,9 @@
   "divisions": [
     { "id": "circuit", "title": "Circuit racing",
       "tiers": [
-        { "title": "Club", "series": ["road_club", "seven_newcomers"] },
-        { "title": "National", "series": ["mx5_cup"] },
-        { "title": "British", "series": ["seven_cup"] }
+        { "title": "Club", "series": ["road_club", "seven_newcomers", "mini_trophy"] },
+        { "title": "National", "series": ["mx5_cup", "hatch_cup"] },
+        { "title": "British", "series": ["seven_cup", "gt3_cup"] }
       ] },
     { "id": "rally", "title": "Rally", "practice": "Rally stages",
       "tiers": [
@@ -28,9 +28,9 @@
       ] },
     { "id": "street", "title": "Street racing",
       "tiers": [
-        { "title": "Club", "series": ["street_london"], "plan": "Fast road MX-5s on closed London streets" },
-        { "title": "City", "series": ["street_cities"], "plan": "Fast road MX-5s in London and Monaco" },
-        { "title": "World", "series": ["street_world"], "plan": "Turbo road MX-5s in London, Monaco and Tokyo" }
+        { "title": "Club", "series": ["street_london"], "plan": "Hot hatches on closed London streets" },
+        { "title": "City", "series": ["street_cities"], "plan": "Turbo coupes in London and Monaco" },
+        { "title": "World", "series": ["street_world"], "plan": "Fast four-wheel-drive saloons and V8s in London, Monaco and Tokyo" }
       ] }
   ]
 }

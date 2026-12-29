@@ -1,0 +1,17 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "escort_gravel",
+  "name": "Ford Escort RS1800, gravel rally",
+  "base": "escort",
+  "class": "open",
+  "components": {
+    "springs": "suspension.gravel",
+    "tyre": "tyres.gravel_rally",
+    "light_pod": "chassis.lamp_pod",
+    "mud_flaps": "chassis.flaps",
+    "differential": "differential.plate_2way"
+  },
+  "setup": {},
+  "notes": "The same car set up for the forest."
+}

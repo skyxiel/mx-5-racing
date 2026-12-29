@@ -26,7 +26,8 @@ public static class TyreReference
         (double v0, double p) Lin(double v, double pv)
         {
             double v0 = v * (1.0 + pv * (fRefN - f0) / f0);
-            return (v0, v0 == 0 ? 0 : v * pv * fRefN / (f0 * v0));
+            // The value itself cancels out: the new slope depends only on the old one, to the last bit.
+            return (v0, v0 == 0 ? 0 : pv * fRefN / (f0 * (1.0 + pv * (fRefN - f0) / f0)));
         }
         var (mux, px) = Lin(s.MuX0, s.MuLoadSensX);
         var (muy, py) = Lin(s.MuY0, s.MuLoadSensY);

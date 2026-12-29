@@ -1,0 +1,173 @@
+using System;
+using System.Linq;
+using Mx5.Sim.Garage;
+using Mx5.Sim.Headless;
+using Mx5.Sim.Model;
+using Mx5.Sim.Parameters;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace Mx5.Sim.Tests;
+
+/// <summary>The cars for the other series (ADR-150): the published figures reach them, and what they do on the road is in the range reported for such cars.</summary>
+public class CarRangeTests(ITestOutputHelper output)
+{
+    private const double Mph = 0.44704, Rpm = Math.PI / 30;
+    private static readonly GarageService G = GarageService.LoadDefault();
+    private static readonly string[] Cars = ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single"];
+
+    private static CarSpec Preset(string id)
+    {
+        var p = G.Presets.Single(p => p.Id == id);
+        Assert.Empty(G.Check(p.Selection));
+        return G.Apply(p.Selection).Spec;
+    }
+
+    /// <summary>Full throttle from rest with the automatic clutch. s to 60 mph, s to 100 mph, speed after <paramref name="seconds"/> [mph], quarter mile [s].</summary>
+    private static (double T60, double T100, double End, double Quarter) Run(CarSpec s, double seconds)
+    {
+        var v = new Vehicle(s, TestCar.Settings) { AutoClutch = true };
+        v.Reset(0, 0, 0, 0, 1);
+        double t60 = double.NaN, t100 = double.NaN, quarter = double.NaN, wait = 0;
+        const double dt = 1.0 / SimInfo.TickRateHz;
+        for (double t = 0; t < seconds; t += dt)
+        {
+            wait -= dt;
+            bool up = wait <= 0 && t > 0.5 && v.State.Gear < s.Drivetrain.GearRatios.Length && v.State.EngineSpeed > s.Engine.RevLimitRadS - 150 * Rpm;
+            // Let the wheels hook up rather than shifting on wheelspin alone.
+            if (up && v.State.Gear > 0 && v.State.VelocityE.Length < 0.80 * s.Engine.RevLimitRadS / (s.Drivetrain.GearRatios[v.State.Gear - 1] * s.Drivetrain.FinalDriveRatio) * s.TyreAt(2).RollingRadiusM) up = false;
+            if (up) wait = 0.6;
+            // A driver who feels for the grip: off the throttle as the driven wheels spin up.
+            double u = v.State.VelocityE.X, slip = v.DrivenSpeed * s.TyreAt(2).RollingRadiusM - u;
+            v.Tick(new DriverInputs { Throttle = Math.Clamp(1.6 - slip / Math.Max(1.6, 0.12 * u), 0.15, 1), GearUp = up });
+            if (double.IsNaN(t60) && u > 60 * Mph) t60 = t;
+            if (double.IsNaN(t100) && u > 100 * Mph) t100 = t;
+            if (double.IsNaN(quarter) && v.State.PositionE.X > 402.336) quarter = t;
+        }
+        return (t60, t100, v.State.VelocityE.X / Mph, quarter);
+    }
+
+    /// <summary>Left alone in first gear at idle with the automatic clutch, a car on the level stays where it is.</summary>
+    [Theory]
+    [InlineData("mini_road")] [InlineData("mini_club")] [InlineData("gti_road")] [InlineData("gti_club")] [InlineData("escort_tarmac")] [InlineData("evo_road")] [InlineData("evo_cross")] [InlineData("s15_road")] [InlineData("s15_drift")]
+    [InlineData("mustang_road")] [InlineData("mustang_drag")] [InlineData("gt3_cup")] [InlineData("hill_single")] [InlineData("cup_spec")]
+    public void AtIdle_TheEngineKeepsRunning_AndTheCarStays(string id)
+    {
+        var v = new Vehicle(Preset(id), TestCar.Settings) { AutoClutch = true };
+        v.Reset(0, 0, 0, 0, 1);
+        double top = 0;
+        for (int i = 0; i < 1200; i++)
+        {
+            v.Tick(new DriverInputs());
+            top = Math.Max(top, Math.Abs(v.State.VelocityE.X));
+        }
+        output.WriteLine($"{id}: top {top:F3} m/s, idles at {v.State.EngineSpeed / Rpm:F0} rpm");
+        Assert.True(v.State.EngineSpeed > 0.75 * v.Spec.Engine.IdleSpeedRadS, $"the engine dies away: {v.State.EngineSpeed / Rpm:F0} rpm");
+        Assert.True(top < 0.15, $"rolls at {top:F2} m/s");
+    }
+
+    [Fact]
+    public void EveryBuild_IsAllowed_AndIsOneOfTheCars()
+    {
+        foreach (var c in Cars) Assert.Contains(G.Presets, p => p.Selection.BaseId == c);
+        foreach (var p in G.Presets.Where(p => Cars.Contains(p.Selection.BaseId))) Preset(p.Id);
+    }
+
+    // Reported: see docs/RESEARCH_REGISTER.md RR-300 to RR-308. The bands are wide because grip is an estimated class and the start is not a perfect one.
+    [Theory]
+    [InlineData("mini_road", 9.0, 12.5, 90, 102)]            // 10.5 to 11.2 s, 97 mph
+    [InlineData("gti_road", 7.2, 9.2, 119, 133)]             // about 7.8 s, 128 mph
+    [InlineData("escort_tarmac", 4.8, 7.2, 105, 135)]        // about 6.5 s
+    [InlineData("evo_road", 4.3, 6.0, 140, 160)]             // 4.7 to 5.0 s, limited to 180 km/h on the road in Japan, about 150 mph without
+    [InlineData("s15_road", 5.3, 7.2, 140, 165)]
+    [InlineData("mustang_road", 4.0, 5.6, 155, 185)]         // 4.5 s; the real one is held at 155 mph
+    [InlineData("gt3_cup", 2.9, 4.3, 160, 190)]
+    [InlineData("hill_single", 2.0, 3.4, 150, 196)]          // 100 mph in under 4 s; 195 mph on the limiter
+    public void Pace_IsInTheRangeReportedForTheCar(string id, double fast, double slow, double least, double most)
+    {
+        var s = Preset(id);
+        var r = Run(s, 75);
+        output.WriteLine($"{id}: {s.MassKg:F0} kg, front {100 * s.CgToRearAxleM / s.WheelbaseM:F0} %, 0-60 {r.T60:F2} s, 0-100 {r.T100:F2} s, quarter {r.Quarter:F2} s, {r.End:F0} mph");
+        Assert.InRange(r.T60, fast, slow);
+        Assert.InRange(r.End, least, most);
+    }
+
+    [Theory]
+    [InlineData("mini_road", "mini_club")]
+    [InlineData("gti_road", "gti_club")]
+    [InlineData("evo_road", "evo_street")]
+    [InlineData("evo_road", "evo_cross")]
+    [InlineData("s15_road", "s15_street")]
+    [InlineData("s15_street", "s15_drift")]
+    [InlineData("mustang_road", "mustang_drag")]
+    public void TunedBuild_IsQuickerThanTheCarItCameFrom(string slow, string fast)
+    {
+        var a = Run(Preset(slow), 30); var b = Run(Preset(fast), 30);
+        output.WriteLine($"{slow} quarter {a.Quarter:F2} s, 0-60 {a.T60:F2}; {fast} {b.Quarter:F2} s, {b.T60:F2}, end {b.End:F0} mph");
+        Assert.True(b.Quarter < a.Quarter);
+    }
+
+    [Theory]
+    [InlineData("mini_road", 0.80, 1.12)]
+    [InlineData("gti_road", 0.80, 1.12)]
+    [InlineData("escort_tarmac", 0.90, 1.25)]
+    [InlineData("evo_road", 0.85, 1.12)]
+    [InlineData("s15_road", 0.85, 1.12)]
+    [InlineData("mustang_road", 0.85, 1.15)]
+    [InlineData("gt3_cup", 1.10, 1.50)]
+    [InlineData("hill_single", 1.25, 2.0)]
+    public void Cornering_IsSane_AndTheFrontGivesUpFirst(string id, double least, double most)
+    {
+        var s = Preset(id);
+        var k = TyreManoeuvres.Skidpad(s, TestCar.Settings);
+        var st = TyreManoeuvres.Stop(s, TestCar.Settings);
+        output.WriteLine($"{id}: skidpad {k.MaxSteadyLatAccelG:F3} g, understeer {k.UndersteerGradientRadPerG * 180 / Math.PI:F2} deg/g; 60-0 mph {st.DistanceM:F1} m");
+        Assert.InRange(k.MaxSteadyLatAccelG, least, most);
+        Assert.True(k.UndersteerGradientRadPerG > -0.012);
+        Assert.InRange(st.DistanceM, 18, 48);
+    }
+
+    [Fact]
+    public void WithoutAbs_TheFrontWheelsLockFirst()
+    {
+        foreach (string id in new[] { "mini_road", "gti_road", "escort_tarmac", "gt3_cup", "hill_single" })
+        {
+            var s = Preset(id);
+            string first = "none";
+            for (double brake = 0.4; brake <= 1.0 && first == "none"; brake += 0.02)
+            {
+                var v = new Vehicle(s, TestCar.Settings) { AutoClutch = false };
+                v.Reset(0, 0, 0, 25, 3);
+                for (int i = 0; i < 240; i++)
+                {
+                    v.Tick(new DriverInputs { Brake = Math.Min(brake, i / 60.0), Clutch = 1 });
+                    double u = v.State.VelocityE.X;
+                    if (u < 5) break;
+                    double f = Math.Min(v.State.WheelSpin[0], v.State.WheelSpin[1]) * s.TyreAt(0).RollingRadiusM, r = Math.Min(v.State.WheelSpin[2], v.State.WheelSpin[3]) * s.TyreAt(2).RollingRadiusM;
+                    if (Math.Min(f, r) > 0.3 * u) continue;
+                    first = f < r ? "front" : "rear";
+                    output.WriteLine($"{id}: first lock at {brake:F2} of the pedal: {first}");
+                    break;
+                }
+            }
+            Assert.Equal("front", first);
+        }
+    }
+
+    [Fact]
+    public void DrivenWheels_AndRearTyreSizes_ReachTheCar()
+    {
+        Assert.Equal(DriveLayout.Front, Preset("mini_road").Drivetrain.Layout);
+        Assert.Equal(DriveLayout.Front, Preset("gti_road").Drivetrain.Layout);
+        Assert.Equal(DriveLayout.All, Preset("evo_road").Drivetrain.Layout);
+        Assert.Equal(DriveLayout.Rear, Preset("s15_road").Drivetrain.Layout);
+        var gt3 = Preset("gt3_cup");
+        Assert.True(gt3.TyreAt(2).UnloadedRadiusM > gt3.TyreAt(0).UnloadedRadiusM);
+        Assert.True(gt3.TyreAt(2).MuY0 > gt3.TyreAt(0).MuY0);   // wider: the same rubber loses less under load
+        // Fitting another compound keeps the rear size.
+        var drag = Preset("mustang_drag");
+        Assert.Equal(Preset("mustang_road").TyreAt(2).UnloadedRadiusM, drag.TyreAt(2).UnloadedRadiusM);
+        Assert.True(drag.TyreAt(2).MuX0 > Preset("mustang_road").TyreAt(2).MuX0);
+        Assert.True(Preset("hill_single").Aero.LiftAreaRearM2 > 2);
+    }
+}

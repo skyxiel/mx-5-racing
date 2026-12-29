@@ -7,16 +7,17 @@ const TITLES := {"drive": ["Free drive", "No clock and no rivals on Vale. The Br
 	"time_trial": ["Time trial", "Every lap is saved with its splits. Your best one drives along as a ghost."],
 	"race": ["Race", "From a standing start, against cars with the same physics as yours."],
 	"rally": ["Rally and hill climb", "One car at a time against the clock, from the start line to the finish arch."],
-	"drift": ["Drift", "Slide for points. More angle, more speed and longer drifts give more; a spin loses the drift."]}
+	"drift": ["Drift", "Slide for points. More angle, more speed and longer drifts give more; a spin loses the drift."],
+	"touge": ["Touge", "A mountain pass at night, one rival, two runs: one with each car in front."]}
 const CARD := Vector2(486, 540)
 const PICTURE_H := 360.0
 const LAPS := [[2, "2"], [3, "3"], [5, "5"], [8, "8"], [10, "10"], [15, "15"], [20, "20"]]
 const RIVALS := [[1, "1"], [3, "3"], [5, "5"], [7, "7"], [9, "9"], [11, "11"], [15, "15"], [19, "19"]]
 const STARTS := [["back", "From the back"], ["middle", "From the middle"], ["front", "From the front"]]
-const CARS := [["same", "The same as mine"], ["cup", "Cup race cars"], ["road", "Road MX-5s"], ["seven", "Caterham Sevens"], ["mixed", "Cup and Caterham"]]
+const CARS := [["same", "The same as mine"], ["cup", "Cup race cars"], ["road", "Road MX-5s"], ["seven", "Caterham Sevens"], ["hatch", "Small hatchbacks"], ["coupe", "Street coupes"], ["rally", "Rally cars"], ["gt3", "GT3 Cup cars"], ["mixed", "Cup and Caterham"]]
 ## Cars built for a mode: [preset, name].
-const SUITED := {"rally": [["rally_road", "Clubman rally car"], ["rally_car", "Rally car"], ["rally_car_turbo", "Turbo rally car"], ["rally_tarmac", "Tarmac rally car"]],
-	"drift": [["drift_standard", "Standard-engine drift car"], ["drift_starter", "Turbo drift car"]]}
+const SUITED := {"rally": [["rally_road", "Clubman rally car"], ["rally_car", "Rally car"], ["rally_car_turbo", "Turbo rally car"], ["rally_tarmac", "Tarmac rally car"], ["escort_gravel", "Escort, gravel"], ["escort_tarmac", "Escort, tarmac"], ["evo_gravel", "Evo VI, gravel"]],
+	"drift": [["drift_standard", "Standard-engine drift car"], ["drift_starter", "Turbo drift car"], ["s15_drift", "Silvia S15 drift car"]]}
 
 var mode := "drive"
 var _focus := ""                     ## the card to go back to
@@ -37,6 +38,7 @@ func build() -> void:
 		"race": _race_rows(col)
 		"rally": _suited(col, "The rally cars have gravel tyres, long suspension and a handbrake. On tarmac stages and hill climbs take the tarmac car.")
 		"drift": _suited(col, "Any car slides, but the drift cars have the steering angle, handbrake and locking differential to hold it.")
+		"touge": rows_for_mode(col, p)
 	if mode == "drift":
 		_drift_best(col, String(p.id))
 	Ui.spring(col)
@@ -61,6 +63,11 @@ func _car_card(row: Node) -> PickTile:
 	_corner(t, "Car")
 	t.pressed.connect(func() -> void: _pick("car", CarPicker.new(mode)))
 	return t
+
+
+## The choices only one kind of session has, for a screen of its own (TougeScreen).
+func rows_for_mode(_col: Node, _place: Dictionary) -> void:
+	pass
 
 
 ## Power and weight as the garage works them out, for a card.
@@ -94,7 +101,7 @@ func _weather_card(row: Node) -> PickTile:
 	var t := PickTile.new(CARD, PICTURE_H)
 	row.add_child(t)
 	var w := Conditions.row(Conditions.weather())
-	var time := Conditions.pick("time", Conditions.TIMES)
+	var time := "night" if mode == "touge" else Conditions.pick("time", Conditions.TIMES)       # the pass is always driven at night
 	t.picture.add_child(SkyPicture.new(Conditions.weather(), time))
 	t.fact("temp", "%d °C" % roundi(float(w.air_c)))
 	t.fact("drop", "Changing" if w.has("changes") else ("Dry road" if float(w.wetness) == 0.0 else ("Damp road" if float(w.wetness) < 0.7 else "Wet road")))
@@ -133,7 +140,11 @@ func _suited(col: Node, text: String) -> void:
 		return
 	var v := Ui.vbox(Ui.card(col), Ui.SPACE_S)
 	Ui.para(v, text, Ui.SIZE_BODY)
-	var cars := Ui.hbox(v, Ui.SPACE_M)
+	var cars := GridContainer.new()
+	cars.columns = 4
+	cars.add_theme_constant_override("h_separation", Ui.SPACE_M)
+	cars.add_theme_constant_override("v_separation", Ui.SPACE_S)
+	v.add_child(cars)
 	for c: Array in SUITED[mode]:
 		var b := Ui.icon_button(cars, "car", c[1], func() -> void: _take(c[0]))
 		b.disabled = Game.garage.SetupId(Game.garage.Preset(c[0])) == String(Game.garage_info.get("setup_id", ""))

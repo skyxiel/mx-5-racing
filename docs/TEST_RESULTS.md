@@ -2,6 +2,29 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-29: cars for the other series (ADR-150)
+- Physics suite: 1172 of 1174 passed; the two known failures (KL-020, KL-022) are unchanged. 40 new tests for the cars (`CarRangeTests`) and the drive layouts.
+- 0 to 60 mph and top speed in the simulation: Mini 9.7 s, 98 mph; 205 GTI 7.5 s, 130 mph; Escort 5.9 s, 115 mph; Evo VI 5.2 s, 151 mph; S15 5.8 s, 160 mph; Mustang 5.0 s, 179 mph; 911 GT3 Cup 3.5 s, 176 mph. Front wheels lock first on all of them.
+- Self-test: main part (all 18 builds shown, standing and driving off), race, drift, foot, endurance event: 0 failures. Pad menus: 158 checks, 0 failed.
+- Drawing: 911 about 50,000 triangles and 60 surfaces close up. Twelve 911s at the start at Brands Hatch: 1.95 M triangles and 1,160 draw calls (limits 2.5 M and 1,500), drawn at 1280x720.
+- **Not tested:** a person driving them, a controller in the hand, a real graphics card, full championship seasons.
+
+## 2026-12-29: track builder (ADR-140)
+- Physics suite: 775 of 777 passed; the two known failures (KL-020, KL-022) are unchanged. Four new tests for the track maker.
+- Self-test parts builder, race, uk1, drift and debug: 0 failures. The computer drives a valid lap on the three tarmac starters. Pad menus: 118 checks, 0 failed.
+- A 5-lap race with 12 computer drivers on the club starter ran to its result; best laps about 51 s.
+- Drawing: club starter 1.41 million triangles and 780 draw calls at its heaviest place (limits 1.5 million and 800); Cadwell Park 1.63 million and 829 in the same check. With 12 cars at the start 2.78 million and 3544: over the limits, because of the cars.
+- After joining 0.2.3: self-test parts builder, race and drive 0 failures, pad menus 149 checks and 0 failed, track maker and touge physics tests 9 of 9. The other parts were not run again here.
+- **Not tested:** a real controller, a real graphics card, a person's own drawings.
+
+## 2026-12-28: London street circuit (ADR-115)
+- Self-test `street:london`: no failures. The computer driver laps in 141.0 s (top 159 km/h, Cup car) without touching a wall; driven flat out into the wall, the car stops. British circuits, first third: no failures.
+- Drawing (`--budget`): 0.74 M triangles, 856 draw calls, 219 MB alone; with 12 cars at the start 3.66 M and 5,208, of which the other cars 2.9 M and 4,345: over the limit.
+- Monaco: self-test `street:monaco` passes, computer lap 157.8 s without touching a wall (top 146 km/h); 0.65 M triangles, 789 draw calls, 213 MB alone.
+- Tokyo: self-test `street:tokyo` passes, computer lap 284.7 s without touching a wall (top 160 km/h, all the Cup car has); 1.30 M triangles, 685 draw calls, 265 MB alone.
+- Three test races on London (10, 10 and 12 cars, two laps) by the street racing work: every car finished. No races run on Monaco or Tokyo yet.
+- Not tested: KL-115.
+
 ## 2026-12-28: rally seasons (ADR-094)
 - Computer over all 10 stages in the season cars, dry, damp and wet (42 searches of 30 tries): 41 best runs without leaving the road for good, one (Vale stage, clubman car, wet) put back once.
 - New physics tests: the closed road keeps its samples on three stages, and Shelsley Walsh in the tarmac car. They pass with the lap and sprint tests, 10 of 10. The full physics suite was not run here.
@@ -801,3 +824,10 @@ New tests (all pass, all print what they measure):
   - Per-axle load sensitivity is used. Coasting Ω_R/Ω_F = R_e,F/R_e,R (0.97090 vs 0.97087), and the engine speed at reset uses the rear R_e.
   - Energy residual 0.156 % with different front/rear I_w and R_e.
 - Adapted: T-GAR-3 maps `mass_composition` and the effective rear tyre (`TyreRear ?? Tyre`); all T-GAR pass.
+
+## Touge (2026-12-29, ADR-130)
+- `TougeTests`: 5 of 5. Two computer drivers finish both roads without a rescue and stop before the road ends; at most 1.2 m past the edge, in a test without guard rails.
+- `Race`, `OpenRoad` and `Field` tests: 346 of 346. The other xUnit tests were not run again for this change.
+- `--selftest --part=touge`: 33 checks pass, with a whole battle of two runs. Parts `drive`, `race`, `drift`, `debug` and `stages1` to `stages3` pass.
+- `--budget`: `tg_rokko_up` OK, 0.51 M triangles, 720 draws, 213 MB; `tg_rokko_down` OK, 0.50 M triangles, 751 draws, 211 MB (320x180 window).
+- Not checked: a person driving it, a controller, a real graphics card.

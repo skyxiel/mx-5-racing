@@ -12,7 +12,7 @@ extends Node3D
 ## use_sim_physics = false: the old StandInVehicle placeholder.
 ##
 ## Game commands: keyboard keys from Settings > Controls (defaults: Esc/P pause menu,
-## V camera, 1-5 pick a camera, R reset to the nearest road, Backspace restart lap,
+## V camera, F get out of the car and in again, 1-6 pick a camera, R reset to the nearest road, Backspace restart lap,
 ## G garage, T test pad / time-trial start, F3 FFB panel, F10 screenshot, F12 debug
 ## overlay, M minimap zoom, F1 next controls profile, F5 reload controls, F2 next map);
 ## pad and wheel buttons from the active controls profile's "commands"
@@ -46,8 +46,10 @@ const ObstacleFieldScript := preload("res://godot/scripts/track/ObstacleField.cs
 const PAD_KEY := KEY_T                               ## self-test: the default test-pad key
 const TerrainBuilderScript := preload("res://godot/scripts/track/TerrainBuilder.cs")
 const CircuitBuildingsScript := preload("res://godot/scripts/track/CircuitBuildings.cs")
+const CityBuildingsScript := preload("res://godot/scripts/track/CityBuildings.cs")
 const SimAdapter := preload("res://godot/scripts/SimVehicleAdapter.cs")
 const WheelEffectsScript := preload("res://godot/scripts/effects/WheelEffects.cs")
+const ReplayTapeScript := preload("res://godot/scripts/replay/ReplayTape.cs")
 const CarAudioScript := preload("res://godot/scripts/audio/CarAudio.cs")
 const CarScene := preload("res://godot/assets/car/mx5_car.tscn")
 const SIM_BANNER := "SIM PHYSICS stage 1 - road height from the track file, one grip level, %d TEST VALUES in use (not validated)"
@@ -102,6 +104,8 @@ var tt: TimeTrial = null              ## timed runs on the Vale course or a Brit
 var course: Dictionary = Courses.TIME_TRIAL   ## the timed course (its id names the saved times)
 var drift: DriftSession = null        ## points for sliding, in mode "drift"
 var race: RaceSession = null          ## a race against other cars, in mode "race"
+var tape: RefCounted = null           ## ReplayTape: the last minutes of driving, when use_sim_physics
+var replay: DroneReplay = null        ## while the drone or photo mode is on; the drive stands still
 var event: EventSession = null        ## a motorsport event, in mode "event" (ADR-090)
 var rally: RallySession = null        ## the rally stage, in mode "rally"
 var roads: ValeRoads = null           ## Vale road centre lines (minimap, teleports, reset)
@@ -116,8 +120,10 @@ var dev: DriveDev
 var builder: DriveWorld
 var standin: DriveStandIn
 var seat: DriveSeat                   ## stands the drawn cars on the drawn road
+var on_foot: OnFoot                   ## out of the car and walking about
 var pit: PitStop                      ## fuel and the pit lane
 var pad_steering := PadSteering.new()
+var intro: MapIntro = null            ## while the map is being shown before the driving starts
 var speed: SpeedTest = null           ## while a speed test runs or after it
 
 func _ready() -> void:
@@ -131,7 +137,8 @@ func _ready() -> void:
 	standin = DriveStandIn.new(self)
 	pit = PitStop.new(self)
 	seat = DriveSeat.new(self)
-	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit, PadRumble.new(self)]:
+	on_foot = OnFoot.new(self)
+	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit, on_foot, PadRumble.new(self)]:
 		add_child(part)
 	_setup()
 
@@ -154,15 +161,17 @@ func _setup() -> void:
 			_mode = "rally"
 		elif a == "--drift":
 			_mode = "drift"
+		elif a == "--touge":
+			_mode = "touge"
 		elif a == "--race":
 			_mode = "race"
 	var sketch := UkCircuits.has(circuit)
-	if (_selftest and _mode not in Game.OWN_MODES) or not (CIRCUITS.has(circuit) or sketch or UkStages.has(circuit)):
+	if (_selftest and _mode not in Game.OWN_MODES and _mode != "touge") or not (CIRCUITS.has(circuit) or sketch or UkStages.has(circuit)):
 		circuit = "mini"
-	if circuit != "vale":
-		_mode = (_mode if _mode in Game.OWN_MODES and use_sim_physics else "time_trial") if sketch and (not _selftest or _mode in Game.OWN_MODES) else "drive"   # laps of a British circuit are always timed
 	if UkStages.has(circuit):
-		_mode = "rally"                   # a hill climb or a stage is always run against the clock
+		_mode = UkStages.mode_for(circuit, _mode)     # a hill climb or a stage is always run against the clock
+	elif circuit != "vale":
+		_mode = (_mode if _mode in Game.OWN_MODES and use_sim_physics else "time_trial") if sketch and (not _selftest or _mode in Game.OWN_MODES) else "drive"   # laps of a British circuit are always timed
 	_circuit = CIRCUITS[circuit] if CIRCUITS.has(circuit) else (UkStages.circuit(circuit) if UkStages.has(circuit) else UkCircuits.circuit(circuit))
 	if circuit == "vale":
 		course = Courses.for_mode(_mode)
@@ -240,6 +249,7 @@ func _setup() -> void:
 		(car_visual as Mx5Car).set_look(Game.car_look())
 		(car_visual as Mx5Car).configure_from_sim(sim)
 		garage.fit_body()
+		show_driver()
 	if _selftest:
 		rig.persist = false   # the self-test never changes the saved camera
 	# <<< car model + cameras
@@ -259,14 +269,17 @@ func _setup() -> void:
 		effects.Sim = sim
 		effects.Wet = weather.wetness if weather != null else 0.0
 		add_child(effects)
-	if _mode == "race":
-		race = RaceSession.new(self)
+	if _mode in ["race", "touge"] and sim != null:
+		race = RaceSession.new(self) if _mode == "race" else TougeSession.new(self)
 		add_child(race)
 		race.auto = "--race-auto" in OS.get_cmdline_user_args()
 		if not await race.build():
 			push_error("The race could not be set up")
 			race.queue_free()
 			race = null
+	if sim != null:
+		tape = ReplayTapeScript.new()
+		tape.Setup(sim, race.grid if race != null else null, sound, effects)
 	await builder.add_scenery()
 	if day != null:
 		day.start($WorldEnvironment as WorldEnvironment, $Sun as DirectionalLight3D)
@@ -289,6 +302,7 @@ func _setup() -> void:
 	dev.apply_args()
 	_progress(1.0, "Ready")
 	_ready_done = true
+	MapIntro.begin(self)
 	Game.drive_ready(self)
 	if _selftest:
 		var st := DriveSelftest.new(self)
@@ -297,7 +311,7 @@ func _setup() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not _ready_done or timer == null or not use_sim_physics or paused:
+	if not _ready_done or timer == null or not use_sim_physics or paused or replay != null or intro != null:
 		return
 	_controls = mapper.update(delta)
 	_steer_pad(delta)
@@ -311,6 +325,7 @@ func _physics_process(delta: float) -> void:
 	if event != null:
 		event.hold_car(_controls)
 	pit.hold(_controls)
+	on_foot.hold_car(_controls)
 	var shift := 1 if _controls.gear_up else (-1 if _controls.gear_down else 0)
 	previous = current
 	car.on_grass = not _on_asphalt(current.position)   # shown on the HUD only: stage 1 has one grip level
@@ -334,6 +349,8 @@ func _physics_process(delta: float) -> void:
 	pit.step(delta)
 	if drift != null:
 		drift.step(delta)
+	if not speed_test_running():
+		tape.Record(_controls.brake)
 	if vale != null:
 		vale.UpdateTriggers(current.position)
 		garage._garage_stop_check(delta)
@@ -367,7 +384,10 @@ func _pick_time() -> DayCycle:
 	if Game.speed_test_waiting():
 		t = "day"
 		p = "off"
-	return DayCycle.new(self, t, p)
+	var deep := String(track.meta.get("night", "")) == "dark"      # a place that only exists after dark
+	var cycle := DayCycle.new(self, "night" if deep else t, "off" if deep else p)
+	cycle.deep = deep
+	return cycle
 
 
 ## The tyres' names are garage data; the sim's own car description does not carry them.
@@ -385,8 +405,8 @@ func apply_sound() -> void:
 	sound.SetVolumes(float(s.get_value("sound", "engine")), float(s.get_value("sound", "tyres")), float(s.get_value("sound", "wind")))
 	var l: Dictionary = Game.car_look()
 	var parts: Dictionary = l.get("parts", {})
-	sound.Turbo = String(parts.get("engine", "")).contains("turbo")
-	sound.StraightCut = String(parts.get("gearbox", "")).contains("sadev") or String(parts.get("gearbox", "")).contains("sequential")
+	sound.Turbo = String(parts.get("engine", "")).contains("turbo") or Mx5Car.car_key(l) in ["evo", "s15"]
+	sound.StraightCut = String(parts.get("gearbox", "")).contains("sadev") or ["sequential", "dog"].any(func(w: String) -> bool: return String(parts.get("gearbox", "")).contains(w)) or Mx5Car.car_key(l) in ["gt3", "escort"]
 	sound.Rain = weather.rain if weather != null else 0.0
 	sound.Wet = weather.wetness if weather != null else 0.0
 	sound.OpenCar = Mx5Car.car_key(l) == "seven"
@@ -399,26 +419,29 @@ func apply_sound() -> void:
 ## Racing silencer or a sports exhaust: louder, sharper, and it pops when the throttle closes.
 static func open_exhaust(look: Dictionary) -> bool:
 	var exhaust := String((look.get("parts", {}) as Dictionary).get("intake_exhaust", ""))
-	return Mx5Car.car_key(look) == "cup" or exhaust.contains("roadstersport") or exhaust.contains("catback") or exhaust.contains("track_exhaust")
+	return Mx5Car.car_key(look) in ["cup", "gt3", "escort"] or (Mx5Car.car_key(look) in Mx5Car.RANGE_KEYS and look.parts.has("roof")) or exhaust.contains("roadstersport") or exhaust.contains("catback") or exhaust.contains("track_exhaust")
 
 
 func _process(delta: float) -> void:
+	if replay != null:
+		replay.frame(delta)
+		return
 	if sound != null:
-		sound.Active = _ready_done and not paused and not _selftest and not speed_test_running()
-		sound.InCar = rig.inside_car()
+		sound.Active = _ready_done and not paused and not _selftest and not speed_test_running() and (intro == null or intro.at_the_car())
+		sound.InCar = rig.inside_car() and not on_foot.active
 	if not _ready_done or timer == null or speed_test_running():   # SpeedTest draws its own frames
 		return
 	if not _selftest:
 		display.follow_device()
 		if ffb != null:   # a wheel nobody holds must not turn by itself
-			ffb.Paused = paused or (pad_driving() and PadDevice.pad_last())
-		var menu := Game.menu_open()
+			ffb.Paused = paused or intro != null or (pad_driving() and PadDevice.pad_last())
+		var menu := Game.menu_open() or intro != null   # the press that skips the intro is no driving command either
 		for cmd: StringName in mapper.poll_commands():
 			if menu:
 				if cmd == &"pause" and Game.top_screen() is PauseMenu:   # other screens have Back, which saves
 					Game.toggle_pause()
 			elif not _menu_was_open:   # the press that closed a menu is not also a driving command
-				run_command(cmd)
+				_player_command(cmd)
 		_menu_was_open = menu
 		rig.look(mapper.command_held(&"look_left"), mapper.command_held(&"look_right"), mapper.command_held(&"look_back"))
 	if day != null:
@@ -431,11 +454,13 @@ func _process(delta: float) -> void:
 	if ffb != null:
 		hud.apply_ffb(ffb.GetHistory(), ffb.GetRequestedHistory(), ffb.MaxOutput, ffb.ClipFraction(), display._ffb_text())
 	if use_sim_physics:
-		alpha = 1.0 if paused else Engine.get_physics_interpolation_fraction()
+		alpha = 1.0 if paused or intro != null else Engine.get_physics_interpolation_fraction()
 		display_state = VehicleState.interpolate(previous, current, alpha)
 		seat.settle(car_visual as Mx5Car, display_state, delta)
 		car_visual.apply_state(display_state)
 		(car_visual as Mx5Car).set_brake(_controls.brake)   # car model: brake lights
+		if not paused:
+			_move_driver(delta)
 		hud.apply_state(display_state)
 		if race != null:
 			race.draw(alpha, delta)
@@ -457,7 +482,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _ready_done or Game.menu_open() or speed_test_running():
+	if not _ready_done or replay != null or intro != null or Game.menu_open() or speed_test_running():
 		return
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo:
@@ -472,7 +497,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_reload_controls"):
 		reload_controls()
 		return
-	if code >= KEY_1 and code <= KEY_5 and code - KEY_1 < rig.cameras.size():
+	if on_foot.active and Game.settings.command_for_key(code) == "":
+		return                                  # map and camera keys wait for the car
+	if code >= KEY_1 and code <= KEY_6 and code - KEY_1 < rig.cameras.size():
 		rig.select(code - KEY_1)
 		return
 	if code == KEY_F2:
@@ -485,11 +512,35 @@ func _unhandled_input(event: InputEvent) -> void:
 	var cmd := Game.settings.command_for_key(code)
 	match cmd:
 		"pause", "pause_alt":
-			run_command(&"pause")
+			_player_command(&"pause")
 		"":
 			pass
 		_:
-			run_command(StringName(cmd))
+			_player_command(StringName(cmd))
+
+
+## A command from the player's own hands: while they walk, most keys and buttons belong to the walking.
+func _player_command(cmd: StringName) -> void:
+	if on_foot.active:
+		on_foot.command(cmd)
+	else:
+		run_command(cmd)
+
+
+## The driver in the car, unless they are out of it or switched off in the settings.
+func show_driver() -> void:
+	var car_: Mx5Car = car_visual as Mx5Car
+	if car_ != null and not on_foot.active:
+		car_.seat_driver(bool(Game.settings.get_value("gameplay", "show_driver")), OnFoot.suit_colour(Game.car_look()))
+
+
+func _move_driver(delta: float) -> void:
+	var car_: Mx5Car = car_visual as Mx5Car
+	if not car_.driver_seated():
+		return
+	car_.driver.from_inside = rig.inside_car() and rig.active_camera().current
+	car_.set_pedals(_controls.clutch, _controls.brake, _controls.throttle, _controls.handbrake if sim.HasHandbrake else 0.0)
+	car_.move_driver(display_state, delta)
 
 
 ## One game command (from a key or the active profile's buttons).
@@ -497,6 +548,8 @@ func run_command(cmd: StringName) -> void:
 	match cmd:
 		&"camera_next":
 			rig.cycle()
+		&"get_out":
+			on_foot.press()
 		&"reset_car":
 			spawner.reset_to_road()
 		&"restart_lap":
@@ -551,6 +604,7 @@ func reload_controls() -> void:
 
 func _on_settings_changed() -> void:
 	apply_sound()
+	show_driver()
 	hud.settings_changed()
 	if sim != null:
 		sim.SetFuelRate(PitStop.rate())
@@ -588,6 +642,15 @@ func teleport_targets() -> Array:
 
 func teleport(id: String) -> void:
 	spawner.teleport(id)
+
+
+## From the pause menu: fly the drone round what was just driven, or take a photo of this moment.
+func start_replay(photo := false) -> void:
+	if replay != null or on_foot.active or tape == null or tape.LengthS < DroneReplay.LEAST_S:
+		return
+	Game.close_pause()
+	replay = DroneReplay.new(self, photo)
+	add_child(replay)
 
 
 func start_speed_test(short: bool, quit_after: bool) -> void:

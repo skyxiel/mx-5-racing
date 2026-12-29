@@ -10,7 +10,7 @@ namespace Mx5.Sim.Model;
 /// The stage-1 car: 6-DOF rigid body on four massless corner spring-dampers (PHYSICS_MODEL §4.3), tyre MX5-T1
 /// with relaxation states, engine, SADEV gearbox + final drive + clutch + LSD, brakes, kinematic steering.
 /// Integration (§2.2, ADR-026 as amended by ADR-030): semi-implicit Euler for the body; linearly implicit
-/// per-block update for wheel spin and lagged slips (front wheels one block each; rear axle + engine one block);
+/// per-block update for wheel spin and lagged slips (each undriven wheel one block; the driven wheels + engine one block);
 /// stick/slip for brakes, clutch and LSD; penalty contact only.
 /// </summary>
 public sealed class Vehicle
@@ -79,8 +79,12 @@ public sealed class Vehicle
     private readonly BlockInputs _blk = new();
     private readonly List<Pair> _pairs = [], _stuck = [];
     private readonly List<double[]> _rows = [];
-    private static readonly int[][] FrontWheel = [[0], [1]];
-    private static readonly int[] RearWheels = [2, 3], RearWheelsAndEngine = [2, 3, EngineId];
+    // Drive layout (ADR-150): which wheels the gearbox turns, and the others.
+    private readonly int[][] _free;
+    private readonly int[] _driven, _drivenAndEngine;
+    /// <summary>Four-wheel drive only: front differential and centre coupling. The rear differential is <see cref="_lsd"/>.</summary>
+    private readonly Pair _lsdFront = new(), _centre = new();
+    private readonly bool _all;
 
     private readonly double[] _cornerMassKg = new double[4];
 
@@ -100,8 +104,19 @@ public sealed class Vehicle
             throw new ArgumentException($"N = {substepsPerTick} substeps of {Dt} s do not make the tick {TickDtS} s exactly.");
         GroundHeightM = settings.GroundHeightM;
         _clutchContext = new ClutchContext(_clutch);
+        _all = spec.Drivetrain.Layout == DriveLayout.All;
+        _driven = _all ? [0, 1, 2, 3] : spec.Drivetrain.Layout == DriveLayout.Front ? [0, 1] : [2, 3];
+        _drivenAndEngine = [.. _driven, EngineId];
+        _free = _all ? [] : spec.Drivetrain.Layout == DriveLayout.Front ? [[2], [3]] : [[0], [1]];
         for (int i = 0; i < 4; i++) _cornerMassKg[i] = spec.Corners[i].StaticLoadN / Units.StandardGravity;
     }
+
+    /// <summary>The wheels the gearbox turns (ids FL 0, FR 1, RL 2, RR 3).</summary>
+    public IReadOnlyList<int> DrivenWheels => _driven;
+    /// <summary>Speed of the gearbox output seen by the final drive: the mean of the driven wheels. [rad/s]</summary>
+    public double DrivenSpeed => MeanDriven(State.WheelSpin);
+
+    private double MeanDriven(double[] w) => _all ? 0.25 * (w[0] + w[1] + w[2] + w[3]) : 0.5 * (w[_driven[0]] + w[_driven[1]]);
 
     public double SimTimeS => State.StepCount * Dt;
 
@@ -170,13 +185,14 @@ public sealed class Vehicle
             s.PositionE = new Vec3(xE, yE, gs.Height + heightOffsetM) + n * Spec.CgHeightM;
             s.VelocityE = s.OrientationEB.ToMatrix() * Vec3.UnitX * speedMs;
         }
-        double re = Spec.TyreAt(2).RollingRadiusM; // gear-to-road speed from the rear R_e (§7.2)
+        double re = Spec.TyreAt(_driven[^1]).RollingRadiusM; // gear-to-road speed from the driven R_e (§7.2)
         for (int i = 0; i < 4; i++)
         {
             s.WheelSpin[i] = speedMs / Spec.TyreAt(i).RollingRadiusM;
             s.BrakeDir[i] = Math.Sign(s.WheelSpin[i]);
         }
         s.LsdStuck = true;
+        s.FrontLsdStuck = s.CentreStuck = _all;
         // Rolling in the direction the gear drives (forward gears V > 0, reverse V < 0): engine turns with the wheels.
         if (s.Gear != 0 && s.Gear * speedMs > 0)
         {
@@ -360,7 +376,7 @@ public sealed class Vehicle
         double ratio = s.Gear != 0 ? dts.OverallRatio(s.Gear) : 0.0;
         double eta = dts.Efficiency;
         double omegaE = s.EngineSpeed;
-        double omegaM = 0.5 * (s.WheelSpin[2] + s.WheelSpin[3]);
+        double omegaM = MeanDriven(s.WheelSpin);
         double cEff = Math.Clamp(u.Clutch, 0, 1);
         if (AutoClutch && !pathOpen) cEff = Math.Max(cEff, AutoClutchCommand(omegaE));
         double clutchCap = (1 - cEff) * dts.ClutchCapacityNm;
@@ -380,7 +396,8 @@ public sealed class Vehicle
         if (pathOpen) s.ClutchStuck = false;
         // Diff types (PHYSICS_MODEL §7.9): a spool is the locked limit, T_lock = +inf, so the pair never releases
         // (|lambda| / inf = 0 in the release check); open and 1-/2-way plate diffs are parameter sets of the same law.
-        double tLock = dts.DiffType == DiffType.Spool ? double.PositiveInfinity : dts.LsdPreloadNm + dts.LsdLockingAccel * Math.Max(s.CarrierTorque, 0) + dts.LsdLockingDecel * Math.Max(-s.CarrierTorque, 0);
+        double onAxle = _all ? 0.5 * s.CarrierTorque : s.CarrierTorque;
+        double tLock = dts.DiffType == DiffType.Spool ? double.PositiveInfinity : dts.LsdPreloadNm + dts.LsdLockingAccel * Math.Max(onAxle, 0) + dts.LsdLockingDecel * Math.Max(-onAxle, 0);
 
         // Friction pairs (fixed order).
         var brakes = _brakes;
@@ -426,12 +443,29 @@ public sealed class Vehicle
         }
         var lsd = _lsd;
         lsd.Set(tLock, s.LsdStuck, s.LsdDir);
-        lsd.Row[2] = -0.5; lsd.Row[3] = 0.5; // relative speed (Omega_RR - Omega_RL)/2; lambda = T_x (L1)
-        double lsdRel = 0.5 * (s.WheelSpin[3] - s.WheelSpin[2]);
+        int dl = _driven[^2], dr = _driven[^1];      // the axle this differential is on: rear, or front with front-wheel drive
+        lsd.Row[dl] = -0.5; lsd.Row[dr] = 0.5; // relative speed (Omega_RR - Omega_RL)/2; lambda = T_x (L1)
+        double lsdRel = 0.5 * (s.WheelSpin[dr] - s.WheelSpin[dl]);
         if (!lsd.Stuck && lsdRel != 0) lsd.Dir = Math.Sign(lsdRel);
         var clutch = _clutch;
         clutch.Set(clutchCap, s.ClutchStuck, s.ClutchDir);
-        clutch.Row[EngineId] = 1; clutch.Row[2] = -0.5 * ratio; clutch.Row[3] = -0.5 * ratio;
+        clutch.Row[EngineId] = 1;
+        double share = _all ? 0.25 : 0.5;
+        foreach (int i in _driven) clutch.Row[i] = -share * ratio;
+        if (_all)
+        {
+            // Front differential and centre coupling: the same friction law as the rear one. The centre sees the whole
+            // gearbox torque, each axle half of it. A pulled handbrake frees the centre, as on rally cars (ASSUMED).
+            double tc = Math.Abs(s.CarrierTorque);
+            _lsdFront.Set(dts.FrontLsdPreloadNm + 0.5 * dts.FrontLsdLocking * tc, s.FrontLsdStuck, s.FrontLsdDir);
+            _lsdFront.Row[0] = -0.5; _lsdFront.Row[1] = 0.5;
+            double fr = 0.5 * (s.WheelSpin[1] - s.WheelSpin[0]);
+            if (!_lsdFront.Stuck && fr != 0) _lsdFront.Dir = Math.Sign(fr);
+            _centre.Set(u.Handbrake > 0.1 ? 0 : dts.CentrePreloadNm + dts.CentreLocking * tc, s.CentreStuck, s.CentreDir);
+            _centre.Row[0] = _centre.Row[1] = -0.25; _centre.Row[2] = _centre.Row[3] = 0.25;
+            double cr = 0.25 * (s.WheelSpin[2] + s.WheelSpin[3] - s.WheelSpin[0] - s.WheelSpin[1]);
+            if (!_centre.Stuck && cr != 0) _centre.Dir = Math.Sign(cr);
+        }
         double clutchRel = omegaE - ratio * omegaM;
         if (!clutch.Stuck && clutchRel != 0) clutch.Dir = Math.Sign(clutchRel);
 
@@ -465,22 +499,25 @@ public sealed class Vehicle
             blk.DQ[i] = qNew[i] - s.SlipQ[i];
         }
 
-        // 7b/7c. Front blocks.
+        // 7b/7c. Undriven wheels.
         var xNew = _w.Copy(blk.X);
         var kNew = _w.Copy(blk.Kappa);
-        for (int i = 0; i < 2; i++)
+        foreach (int[] one in _free)
         {
+            int i = one[0];
             _pairs.Clear();
             _pairs.Add(brakes[i]);
-            var res = SolveWithStickSlip(blk, FrontWheel[i], null, ref s.PivotGuardCount);
+            var res = SolveWithStickSlip(blk, one, null, ref s.PivotGuardCount);
             xNew[i] = res.X[i]; kNew[i] = res.Kappa[i];
         }
 
-        // Rear block: RL, RR (+ engine when the clutch is STUCK and the gear path is closed).
+        // Driven block: the driven wheels (+ engine when the clutch is STUCK and the gear path is closed).
         double tCl;
         {
             _pairs.Clear();
-            _pairs.Add(brakes[2]); _pairs.Add(brakes[3]); _pairs.Add(lsd);
+            foreach (int i in _driven) _pairs.Add(brakes[i]);
+            _pairs.Add(lsd);
+            if (_all) { _pairs.Add(_lsdFront); _pairs.Add(_centre); }
             ClutchContext? cc = null;
             if (!pathOpen)
             {
@@ -488,8 +525,8 @@ public sealed class Vehicle
                 cc = _clutchContext;
                 cc.EngineTorque = te; cc.Ratio = ratio; cc.EtaS = etaS; cc.Eta = eta;
             }
-            var res = SolveWithStickSlip(blk, RearWheels, cc, ref s.PivotGuardCount);
-            xNew[2] = res.X[2]; xNew[3] = res.X[3]; kNew[2] = res.Kappa[2]; kNew[3] = res.Kappa[3];
+            var res = SolveWithStickSlip(blk, _driven, cc, ref s.PivotGuardCount);
+            foreach (int i in _driven) { xNew[i] = res.X[i]; kNew[i] = res.Kappa[i]; }
             if (pathOpen)
             {
                 tCl = 0;
@@ -562,6 +599,17 @@ public sealed class Vehicle
             pNc += fD.Dot(vB + wB.Cross(rD));
             d.AeroDragN = fD.X;
         }
+        // Downforce of each axle (ADR-150): 1/2 rho CzA v_x^2 along -z_B at the axle, height of the CG. Null without wings.
+        if (sp.Aero.LiftAreaFrontM2 != 0 || sp.Aero.LiftAreaRearM2 != 0)
+        {
+            double vx = (Rt * s.VelocityE).X, q = 0.5 * Settings.AirDensityKgM3 * vx * vx;
+            double zf = -q * sp.Aero.LiftAreaFrontM2, zr = -q * sp.Aero.LiftAreaRearM2;
+            var fZ = new Vec3(0, 0, zf + zr);
+            var mZ = new Vec3(0, sp.CgToRearAxleM * zr - sp.CgToFrontAxleM * zf, 0);
+            fE += R * fZ;
+            mB += mZ;
+            pNc += (R * fZ).Dot(s.VelocityE) + mZ.Dot(wB);
+        }
         d.AccelerationE = fE / mass;
         d.MomentB = mB;
         d.TestLoadsActive = tl.Active;
@@ -602,6 +650,7 @@ public sealed class Vehicle
             s.BrakeDir[i] = brakes[i].Dir;
         }
         s.LsdStuck = lsd.Stuck; s.LsdDir = lsd.Dir;
+        if (_all) { s.FrontLsdStuck = _lsdFront.Stuck; s.FrontLsdDir = _lsdFront.Dir; s.CentreStuck = _centre.Stuck; s.CentreDir = _centre.Dir; }
         if (!pathOpen) { s.ClutchStuck = clutch.Stuck; s.ClutchDir = clutch.Dir; }
         // Carrier torque for the LSD capacity; with the clutch stuck the driveline loss is already in T_e,eff.
         s.CarrierTorque = pathOpen ? 0 : (clutch.Stuck ? 1.0 : (tCl >= 0 ? eta : 1.0 / eta)) * ratio * tCl;
@@ -639,7 +688,8 @@ public sealed class Vehicle
     {
         double p = 0;
         for (int i = 0; i < 4; i++) p += brakes[i].Lambda * s.WheelSpin[i];
-        p += lsd.Lambda * 0.5 * (s.WheelSpin[3] - s.WheelSpin[2]);
+        p += lsd.Lambda * 0.5 * (s.WheelSpin[_driven[^1]] - s.WheelSpin[_driven[^2]]);
+        if (_all) p += _lsdFront.Lambda * 0.5 * (s.WheelSpin[1] - s.WheelSpin[0]) + _centre.Lambda * 0.25 * (s.WheelSpin[2] + s.WheelSpin[3] - s.WheelSpin[0] - s.WheelSpin[1]);
         if (pathOpen)
         {
             p += (s.Stalled ? Engine.ClosedThrottle(omegaE).T : te) * omegaE;
@@ -687,15 +737,15 @@ public sealed class Vehicle
         double cEff = Math.Clamp(clutchPedal, 0, 1);
         if (AutoClutch) cEff = Math.Max(cEff, AutoClutchCommand(s.EngineSpeed));
         double n = Spec.Drivetrain.OverallRatio(s.Gear);
-        double iD = Spec.TyreAt(2).WheelSpinInertiaKgM2 + Spec.TyreAt(3).WheelSpinInertiaKgM2, iE = Spec.Engine.InertiaKgM2;
-        double omegaM = 0.5 * (s.WheelSpin[2] + s.WheelSpin[3]);
+        double iD = 0, iE = Spec.Engine.InertiaKgM2;
+        foreach (int i in _driven) iD += Spec.TyreAt(i).WheelSpinInertiaKgM2;
+        double omegaM = MeanDriven(s.WheelSpin);
         if (cEff <= 0)
         {
             double om = (iD * omegaM + n * iE * s.EngineSpeed) / (iD + n * n * iE);
             double dw = s.EngineSpeed - n * omegaM;
             Diag.ShiftShockEnergy = 0.5 * (iE * iD / (iD + n * n * iE)) * dw * dw;
-            s.WheelSpin[2] += om - omegaM;
-            s.WheelSpin[3] += om - omegaM;
+            foreach (int i in _driven) s.WheelSpin[i] += om - omegaM;
             s.EngineSpeed = n * om;
             s.ClutchStuck = true;
         }
@@ -816,8 +866,8 @@ public sealed class Vehicle
         return result;
     }
 
-    /// <summary>Ids of the block's unknown speeds. Only the rear block can hold the engine.</summary>
-    private static int[] Coords(int[] wheels, bool withEngine) => withEngine ? RearWheelsAndEngine : wheels;
+    /// <summary>Ids of the block's unknown speeds. Only the driven block can hold the engine.</summary>
+    private int[] Coords(int[] wheels, bool withEngine) => withEngine ? _drivenAndEngine : wheels;
 
     /// <summary>Constant torques this step over ids 0..4: kinetic friction of slipping pairs, slipping clutch.</summary>
     private double[] ExternalTorques(List<Pair> all, ClutchContext? cc)
@@ -832,8 +882,8 @@ public sealed class Vehicle
                 // Slipping clutch: T_cl = Cap*Dir from engine to gearbox; carrier gets eta^s N T_cl split equally (D3, L1).
                 double tcl = -tk;
                 double etaCl = tcl >= 0 ? cc.Eta : 1.0 / cc.Eta;
-                ext[2] += 0.5 * etaCl * cc.Ratio * tcl;
-                ext[3] += 0.5 * etaCl * cc.Ratio * tcl;
+                double share = _all ? 0.25 : 0.5;
+                foreach (int i in _driven) ext[i] += share * etaCl * cc.Ratio * tcl;
                 ext[EngineId] -= tcl;
             }
             else

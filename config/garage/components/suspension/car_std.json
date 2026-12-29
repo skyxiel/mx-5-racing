@@ -1,0 +1,57 @@
+{
+  "schema": "mx5-component/2",
+  "id": "suspension.std",
+  "name": "Standard springs and dampers",
+  "description": "As delivered.",
+  "category": "suspension",
+  "slot": "springs",
+  "compatible": {
+    "bases": [
+      "mini",
+      "gti",
+      "escort",
+      "evo",
+      "s15",
+      "mustang",
+      "gt3",
+      "single"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [
+    "car_ride_height",
+    "car_springs",
+    "car_front_bar",
+    "car_rear_bar",
+    "car_dampers",
+    "car_brakes",
+    "car_fuel"
+  ],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes nothing (as delivered).",
+    "affects": []
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {}
+}

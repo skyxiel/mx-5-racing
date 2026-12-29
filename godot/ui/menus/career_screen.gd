@@ -2,7 +2,7 @@ class_name CareerScreen
 extends MenuScreen
 ## The career: the divisions side by side, the highest tier on top, and the season to go on with.
 
-const WIDTH := 1516.0                 ## of all columns together
+const WIDTH := 1530.0                 ## of all columns together
 
 
 func build() -> void:

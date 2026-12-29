@@ -1,0 +1,89 @@
+{
+  "schema": "mx5-component/2",
+  "id": "engine.evo_tuned",
+  "name": "Bigger turbo and exhaust",
+  "description": "About 340 hp. It wakes up later than the standard engine and then pulls much harder.",
+  "category": "engine",
+  "slot": "engine",
+  "compatible": {
+    "bases": [
+      "evo"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "engine_curve_mods_v1"
+  ],
+  "effects": [
+    {
+      "key": "engine.rev_limit",
+      "op": "set",
+      "value": 7600,
+      "range": [7220.0, 7980.0],
+      "unit": "rpm",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "About 340 hp.",
+    "affects": [
+      "Engine.RevLimitRadS",
+      "Engine.WotSpeedRadS",
+      "Engine.WotTorqueNm"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {},
+  "engine_curve": {
+    "kind": "table",
+    "points": [
+      [850, 125],
+      [1500, 165],
+      [2000, 215],
+      [2500, 290],
+      [3000, 375],
+      [3500, 432],
+      [4000, 440],
+      [4500, 436],
+      [5000, 426],
+      [5500, 410],
+      [6000, 393],
+      [6500, 372],
+      [7000, 345],
+      [7700, 295]
+    ],
+    "unit": "rpm, N*m",
+    "status": "ASSUMED",
+    "ref": "RR-309",
+    "notes": "Shape and size assumed from what tuners of this engine commonly quote; no single source."
+  }
+}

@@ -434,13 +434,13 @@ A car that leaves the road into a pond drives on the bottom as if on grass: no d
 ### KL-086 The MX-5's look (ADR-076): OPEN
 Compared by eye with photographs of the 2016 Cup car, not with drawings or measurements: curves, lamps and cockpit sizes are by eye. The photographed car's window net and door bars are not modelled. Mirrors show only sky. The frame rate was not measured on a graphics card, only triangles and a software renderer. There is no driver in the car.
 
-### KL-106 Street racing (ADR-097): OPEN
-Race distances, number of rivals and difficulty are guesses. Computer-driven races with 10 cars, one per street track at least, all finished: no car had to be put back. London (2 laps) and Monaco (3 laps medium, 4 laps hard) had at most 2 recorded touches between cars, Tokyo (1 lap, hard) 7, most of them at its first tight turn (about 4,400 m). The walls were touched lightly at Monaco near 1,100 m and Tokyo near 6,450 m, at 3 m/s at most. No person has driven any of them. Nine rivals at most, because of the drawing cost of a full grid in a city. All cars are MX-5s for now.
-
 ### KL-102 New menus and driving displays (ADR-093): OPEN
 - Tried with sent button events and still pictures, not with a real controller in the hand. The frame rate with the new displays was not measured on a graphics card.
 - The steering marker shows how far the steering is turned as a part of full lock, not degrees.
 - The setup explanations are general vehicle dynamics. Not each one was checked against this game's physics.
+
+### KL-106 Street racing (ADR-097): OPEN
+Race distances, number of rivals and difficulty are guesses. Tried only with other circuits standing in for the three street tracks, driven by the computer. Rivals have not been tried between close walls. All cars are MX-5s for now.
 
 ### KL-101 The game can get slow after it has been open for a while (ADR-091): OPEN
 - One report: 23 fps after 17 minutes on a GTX 1060 3GB, against 88 fps freshly started with the same settings, triangles and draw calls. Every scene was about four times slower.
@@ -483,6 +483,14 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - The drag strip has no rubber, no burnout and no handicap start.
 - Godot reports a few leaked objects when it closes after an event self-test. Cause not found; no effect seen in play.
 
+### KL-115 Street circuits (ADR-115): OPEN
+- Driven by the computer driver only. Nobody has driven them with a controller or a wheel, and no frame rate is measured on the owner's PC.
+- Road widths, walls and corner shapes are ASSUMED. No street camber, manhole covers or road markings other than lane lines.
+- No pit lane, so no pit stops there.
+- Tokyo has no other traffic, and its two turns do not exist in reality.
+- Buildings are outlines pulled straight up, with a few kinds of front. They look like the city, not like the real buildings.
+- With twelve cars at the start the picture is over the speed limits (London 3.7 M triangles, 5,200 draw calls), of which the other cars are 2.9 M and 4,300. The street itself is within them.
+
 ### KL-103 Computer drivers seldom pass each other on a clear lap (ADR-086): OPEN
 - Two Cup cars, the faster one behind, 200 s, six circuits: with 0.18 more pace it got past on 3 of 6 (1 of 6 before ADR-086); with 0.10 more on none (1 of 6 before). It closes up in the corners and then follows, as both have the same engine. Places change mostly in the first corners.
 - They do not defend a place, do not make mistakes on purpose, and do not know blue flags.
@@ -493,3 +501,57 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Times are for the round's own car. Better tyres or suspension from the garage are an advantage the rivals do not answer.
 - Changing weather gives the rivals the middle of a dry and a wet time, whatever the road was like for the player.
 - A stage can be started again until its first valid finish.
+
+### KL-110 Midnight Docks (ADR-110): OPEN
+- Not driven by a person yet: how dark it is, the width and the places of the clipping points were judged from pictures and a scripted driver.
+- Frame rate not measured on a real graphics card.
+- The lamps throw no shadows, so their light also falls behind containers.
+- Nothing but the barriers, sheds and the start gantry is solid; the barriers keep every car away from the rest.
+
+### KL-105 The garage (ADR-095)
+- Frame rate on the owner's GTX 1060 and the feel on a real controller are not checked. The pad was tested with made-up button events only.
+- A car changed outside the garage, under "Parts and paint" in the main menu, does not change in the garage.
+- Mirrors show no picture, and doors do not open.
+- Own designs (ADR-099): the cost of 16 pieces on a real graphics card is not measured. Pieces lie flat on the side, top, nose or tail, so they stretch where the body curves away. Only the player's cars wear them, not the rivals.
+
+### KL-107 Drone and photo mode (ADR-098): OPEN
+- Not flown with a real controller yet: the stick feel of both ways to fly needs the owner's opinion. Frame rate with the wide lens not measured on the owner's PC.
+- The drone stays out of the ground and the player's car, but flies through trees, buildings and other cars.
+- A replay cannot be saved: it is gone when the map is left, the race is started again or the car is changed. The game does not make video files; record the screen (Windows: Win+Alt+R).
+- Other cars' smoke is not in the replay. Weather and time of day stay as they were when the drive was paused.
+- Not reachable from the result screens after a race or event, only from the pause menu.
+
+### KL-120 The driver and walking (ADR-120): OPEN
+- Not tried with a real controller in the hand, and the frame rate is not measured on the owner's PC.
+- Doors do not open: the driver climbs over them, or the picture fades in cars with a roof or a cage.
+- The gear lever and handbrake of the road MX-5 are part of the console and stay still under the hand. The Seven's lever moves.
+- Rivals and the ghost do not see someone standing on the track: they drive through them.
+- No going into buildings, no jumping and no sitting in the passenger seat. The driver has one face and one kind of suit.
+
+### KL-130 Touge (ADR-130): OPEN
+- Road width, guard rails, walls, lamps and signs are not surveyed. The height data is coarser than in Britain, so short crests and dips are missing.
+- The rivals' pace is a guess: nobody has driven against them yet.
+- A rival does not defend its line and seldom passes (KL-103), so a run is mostly decided by the gap.
+- Drift scoring has no hairpin zones on the pass.
+- Frame rate was not measured on a real graphics card; only triangles, draw calls and memory were counted.
+
+### KL-140 Track builder (ADR-140)
+- Loops only: no stages from A to B, no bridges or crossings, no banking, no pit lane, no second layout on one track.
+- The land is made up round the road. Kerbs and barriers are placed by rule and cannot be moved by hand.
+- The computer's test lap was checked on the three tarmac starters, not on the rallycross one or on drawings by people.
+- With a full grid, the start is over the draw call limit, as on the British circuits: that is the rivals' cars, not the track.
+- Tried with simulated controller input only, and drawn without a graphics card. Not tried on the owner's PC.
+
+### KL-125 Cutscenes (ADR-105)
+- Checked in software rendering and by self-test; not yet timed on the owner's graphics card, and nobody has listened to the music yet.
+- No map has hand-placed shots so far; all use the ones worked out from the road.
+- On Vale in free drive the shots show the time trial circuit, then the car where it stands.
+
+### KL-150 Cars for the other series (ADR-150)
+- The hill climb single-seater has physics data but no body, so the menus do not offer it.
+- Not driven by a person yet. Only acceleration, top speed, which wheels lock first and steady cornering were compared with reports; damping, bars, centre of gravity, inertia and most suspension data are estimates or assumptions.
+- One tyre grip per tyre class. A real Mini on 1960s tyres and a 205 on its own differ more than here.
+- The Evo's centre and rear differentials are plain couplings: no active yaw control. The Mustang's rear axle and the Mini's cones are described by wheel rates only.
+- Engine sound is the four-cylinder one for every car, so the Mustang's V8 and the 911's flat six do not sound right yet.
+- No reference time for the new cars in the autotests, and no rally or drift season for them yet; they can be driven there.
+- Drawn without a graphics card only: frame rate is not measured on the owner's PC.

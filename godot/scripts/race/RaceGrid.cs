@@ -38,10 +38,8 @@ public partial class RaceGrid : Node
         try
         {
             _line = LineFor(csv);
-            using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(DataPaths.Root, "config/race/ai.json")));
-            _cfg = doc.RootElement.Clone();
+            Read(seed);
             var c = _cfg.GetProperty("car_contact");
-            _rnd = new Random(seed);
             _field = new RaceField(_line, laps, 1.0 / SimInfo.TickRateHz, seed)
             {
                 Restitution = c.GetProperty("restitution").GetDouble(), Friction = c.GetProperty("friction").GetDouble(),
@@ -53,10 +51,70 @@ public partial class RaceGrid : Node
         catch (Exception e) { LoadError = e.Message; GD.PushError("RaceGrid: " + e.Message); return false; }
     }
 
+    /// <summary>One run along a road from A to B instead of laps (touge, ADR-130). The finish and the end of the road are in metres after the start line.</summary>
+    public bool PrepareRoad(string csv, double finishM, double endM, int seed)
+    {
+        try
+        {
+            _line = RoadFor(csv);
+            Read(seed);
+            _road = (finishM, endM - 12, seed);
+            _field = NewRun();
+            return true;
+        }
+        catch (Exception e) { LoadError = e.Message; GD.PushError("RaceGrid: " + e.Message); return false; }
+    }
+
+    private (double FinishM, double StopM, int Seed) _road;
+
+    private RaceField NewRun() => new(_line!, 1, 1.0 / SimInfo.TickRateHz, _road.Seed++)
+    {
+        Restitution = _cfg.GetProperty("car_contact").GetProperty("restitution").GetDouble(), Friction = _cfg.GetProperty("car_contact").GetProperty("friction").GetDouble(),
+        Walls = k => { if (_cars[k].Obstacles != null) _cars[k].ResolveObstacles(); }, FinishM = _road.FinishM, StopM = _road.StopM,
+    };
+
+    /// <summary>The same cars and drivers for another run on the road, with the player in front or behind.</summary>
+    public void Again(bool playerFirst)
+    {
+        var was = _field!.Entries;
+        _field = NewRun();
+        for (int k = 0; k < was.Count; k++)
+        {
+            var e = was[k];
+            e.Driver.Cap = double.PositiveInfinity;
+            _field.Entries.Add(new RaceEntry
+            {
+                Name = e.Name, CarName = e.CarName, Human = e.Human, HalfLen = e.HalfLen, HalfWid = e.HalfWid, Driver = e.Driver,
+                Sets = e.Sets, On = e.On, Patience = e.Patience, Slot = k == _slot == playerFirst ? 0 : 1,
+            });
+        }
+    }
+
+    /// <summary>Metres car k has driven since the start line.</summary>
+    public double DistanceOf(int k) => _field!.Entries[k].Distance;
+    /// <summary>Time car k took, with its penalties; -1 = not there yet. [s]</summary>
+    public double RunTimeOf(int k) => _field!.Entries[k].Finished ? _field.Entries[k].RaceTimeS : -1;
+    public double PenaltyOf(int k) => _field!.Entries[k].PenaltyS;
+
+    private static RaceLine RoadFor(string csv)
+    {
+        string key = DataPaths.At(csv) + "|road";
+        if (Lines.TryGetValue(key, out var l)) return l;
+        var (c, firstS) = RoadColumns(csv);
+        return Lines[key] = OpenRoad.Close(c[1], c[2], c[3], c[4], c[5], (int)Math.Round(-firstS / ((c[0][^1] - firstS) / (c[0].Length - 1))));
+    }
+
     public static RaceLine LineFor(string csv)
     {
         string path = DataPaths.At(csv);
         return Lines.TryGetValue(path, out var l) ? l : Lines[path] = LoadLine(path);
+    }
+
+    private void Read(int seed)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(DataPaths.Root, "config/race/ai.json")));
+        _cfg = doc.RootElement.Clone();
+        _rnd = new Random(seed);
     }
 
     private static readonly Dictionary<string, Puddles> Waters = [];
@@ -90,11 +148,17 @@ public partial class RaceGrid : Node
     /// <summary>A road from A to B, closed by an imaginary way back, and the distance of its first sample from the start line.</summary>
     public static (RaceLine Line, double FirstS) StageLine(string csv)
     {
+        var (c, firstS) = RoadColumns(csv);
+        return (OpenRoad.Close(c[1], c[2], c[3], c[4], c[5]), firstS);
+    }
+
+    /// <summary>s, x, y, z, width left, width right of a road file, and its first s.</summary>
+    private static (double[][] Columns, double FirstS) RoadColumns(string csv)
+    {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var rows = File.ReadLines(DataPaths.At(csv)).Where(l => l.Length > 0 && (char.IsDigit(l[0]) || l[0] == '-'))
             .Select(l => l.Split(',').Take(6).Select(t => double.Parse(t, inv)).ToArray()).ToArray();
-        double[] C(int k) => [.. rows.Select(r => r[k])];
-        return (OpenRoad.Close(C(1), C(2), C(3), C(4), C(5)), rows[0][0]);
+        return ([.. Enumerable.Range(0, 6).Select(k => rows.Select(r => r[k]).ToArray())], rows[0][0]);
     }
 
     /// <summary>[id, title] of the difficulty levels.</summary>
@@ -174,7 +238,7 @@ public partial class RaceGrid : Node
     }
 
     /// <summary>Where the player's car belongs on the grid: [ground point, Godot yaw].</summary>
-    public Godot.Collections.Array PlayerPlace() => PlaceOf(_field!.GridPlace(_player));
+    public Godot.Collections.Array PlayerPlace() => PlaceOf(_field!.GridPlace(_field.SlotOf(_player)));
 
     private Godot.Collections.Array PlaceOf((int Index, double Off) place)
     {

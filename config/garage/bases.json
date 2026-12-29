@@ -36,6 +36,78 @@
         "open"
       ],
       "minimum_mass": null
+    },
+    "mini": {
+      "title": "Mini Cooper S 1275",
+      "database": "config/vehicle/cars/mini.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
+    },
+    "gti": {
+      "title": "Peugeot 205 GTI 1.9",
+      "database": "config/vehicle/cars/gti.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
+    },
+    "escort": {
+      "title": "Ford Escort RS1800",
+      "database": "config/vehicle/cars/escort.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
+    },
+    "evo": {
+      "title": "Mitsubishi Lancer Evolution VI",
+      "database": "config/vehicle/cars/evo.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
+    },
+    "s15": {
+      "title": "Nissan Silvia S15",
+      "database": "config/vehicle/cars/s15.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
+    },
+    "mustang": {
+      "title": "Ford Mustang GT",
+      "database": "config/vehicle/cars/mustang.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
+    },
+    "gt3": {
+      "title": "Porsche 911 GT3 Cup",
+      "database": "config/vehicle/cars/gt3.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
+    },
+    "single": {
+      "title": "Hill climb single-seater",
+      "database": "config/vehicle/cars/single.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
     }
   }
 }

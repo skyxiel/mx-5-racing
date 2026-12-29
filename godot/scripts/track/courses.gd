@@ -27,7 +27,7 @@ static func for_mode(mode: String) -> Dictionary:
 
 ## A British circuit as a timed course. "_v1" is the version of its road: raise it if the road changes enough that old times no longer compare.
 static func for_circuit(circuit: String) -> Dictionary:
-	return {"id": circuit + "_v1", "title": String(UkCircuits.card(circuit).get("title", circuit)), "word": "lap"}
+	return {"id": MyTracks.course_id(circuit) if MyTracks.mine(circuit) else circuit + "_v1", "title": String(UkCircuits.card(circuit).get("title", circuit)), "word": "lap"}
 
 
 ## A British hill climb or rally stage: one run from A to B.
@@ -41,11 +41,11 @@ static func title(id: String) -> String:
 	for c: Dictionary in [TIME_TRIAL] + STAGES:
 		if c.id == part[0]:
 			return c.title if part.size() < 2 else "%s, %s" % [c.title, String(Conditions.row(part[1]).title).to_lower()]
-	for c in UkCircuits.ids() + UkStages.ids():
+	for c: String in UkCircuits.ids() + UkStages.ids() + UkStages.ids("touge") + UkCircuits.drift_places().map(func(p: Array) -> String: return p[0]):
 		if part[0] == c + "_v1":
 			var name := String((UkStages.card(c) if UkStages.has(c) else UkCircuits.card(c)).title)
 			return name if part.size() < 2 else "%s, %s" % [name, String(Conditions.row(part[1]).title).to_lower()]
-	var event := MotorEvents.course_title(part[0])
+	var event := MyTracks.course_title(part[0]) if MyTracks.mine(part[0]) else MotorEvents.course_title(part[0])
 	if event != "":
 		return event if part.size() < 2 else "%s, %s" % [event, String(Conditions.row(part[1]).title).to_lower()]
 	return id
@@ -55,7 +55,7 @@ static func title(id: String) -> String:
 static func mode_title(mode: String) -> String:
 	if mode == "event":
 		return MotorEvents.full_title(MotorEvents.current())
-	return {"time_trial": "Time trial", "rally": "Rally and hill climb", "race": "Race", "drift": "Drift"}.get(mode, "Free drive")
+	return {"time_trial": "Time trial", "rally": "Rally and hill climb", "race": "Race", "drift": "Drift", "touge": "Touge"}.get(mode, "Free drive")
 
 
 static func is_timed(mode: String) -> bool:

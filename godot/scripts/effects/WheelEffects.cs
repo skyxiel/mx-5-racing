@@ -62,46 +62,92 @@ public partial class WheelEffects : Node3D
         Draw();
     }
 
-    private void Emit(SimVehicleAdapter sim, float dt, bool marks)
+    /// <summary>What one wheel throws up and leaves behind at one moment: puffs per second by kind, and the mark under it.</summary>
+    public struct Throw
+    {
+        public bool Known, Contact;
+        public Vector3 At, Up;
+        public float Dust, Spray, Smoke, DustPower, SprayPower, SmokePower;
+        public Color DustColour, SprayColour, MarkColour;
+        public float MarkWidth, Mark;
+    }
+
+    /// <summary>Reads the four wheels of a car from its physics.</summary>
+    public static void Read(SimVehicleAdapter sim, float wet, Span<Throw> to)
     {
         var v = sim.Vehicle; var s = v.State; var d = v.Diag;
         var at = sim.WheelContacts();
         var up = sim.GroundNormals();
-        var car = SimVehicleAdapter.IsoToGodot(s.VelocityE);
-        float speed = car.Length();
+        float speed = SimVehicleAdapter.IsoToGodot(s.VelocityE).Length();
         for (int i = 0; i < 4; i++)
         {
-            if (!marks && i < 2) continue;                       // a rival's back wheels are enough to see
-            if (!d.Contact[i]) { if (marks) Marks.Put(i, at[i], Vector3.Up, 0, Colors.Black, 0, dt); continue; }
+            ref var w = ref to[i];
+            w = new Throw { Known = true, Contact = d.Contact[i], At = at[i], Up = up[i] };
+            if (!w.Contact) continue;
             var ty = v.TyreAt(i).Spec;
             double loose = v.Surfaces == null ? 0 : v.Surfaces.Table[d.SurfaceMain[i]].Tyre.Looseness;
             string ground = v.Surfaces == null ? "asphalt" : v.Surfaces.Table[d.SurfaceMain[i]].Name;
             double vx = v.ContactVx[i], roll = s.WheelSpin[i] * ty.RollingRadiusM;
             double sx = roll - vx, sy = v.ContactVy[i];
             double slide = Math.Sqrt(sx * sx + sy * sy);                         // [m/s] rubber over ground
-            if (!double.IsFinite(slide)) continue;
+            if (!double.IsFinite(slide)) { w.Known = false; continue; }
             double ref_ = Math.Max(Math.Max(Math.Abs(vx), Math.Abs(roll)), 1.0);
             double use = Math.Sqrt(Math.Pow(sx / ref_ / ty.SlipRatioAtPeak, 2) + Math.Pow(sy / ref_ / Math.Tan(ty.SlipAngleAtPeakRad), 2));
             float load = (float)Math.Clamp(d.NormalLoad[i] / v.Spec.Corners[i].StaticLoadN, 0, 1.3);
-            float dry = 1 - Mathf.Clamp(Wet, 0, 1);
+            float dry = 1 - Mathf.Clamp(wet, 0, 1);
             var col = GroundColour(ground);
             float thrown = (float)Math.Clamp(speed / 22.0 + slide / 7.0, 0, 1.8) * load;
             if (loose > 0.5)
             {
                 float much = ground == "grass" ? 0.25f : 1f;
-                Owe(i, Puff.Dust, thrown > 0.12f ? 38f * thrown * much * dry : 0, at[i], car, col, thrown, dt);
-                Owe(i, Puff.Spray, speed > 4 ? 16f * thrown * much * Wet : 0, at[i], car, col.Darkened(0.45f), thrown, dt);
-                if (marks) Marks.Put(i, at[i], up[i], 0.20f, col.Darkened(0.55f), (float)Math.Clamp((slide - 1.2) / 6, 0, 0.55) * Math.Min(load, 1) * much, dt);
+                w.Dust = thrown > 0.12f ? 38f * thrown * much * dry : 0; w.DustColour = col; w.DustPower = thrown;
+                w.Spray = speed > 4 ? 16f * thrown * much * wet : 0; w.SprayColour = col.Darkened(0.45f); w.SprayPower = thrown;
+                w.MarkWidth = 0.20f; w.MarkColour = col.Darkened(0.55f); w.Mark = (float)Math.Clamp((slide - 1.2) / 6, 0, 0.55) * Math.Min(load, 1) * much;
             }
             else
             {
                 float splash = v.Conditions is { } c ? (float)Math.Min(c.WaterM[i] / 0.004, 1.5) : 0;      // through a puddle
-                Owe(i, Puff.Spray, Wet > 0.05f ? (1 + 2.5f * splash) * 30f * Wet * Mathf.Clamp((speed - 6) / 22f, 0, 1.4f) : 0, at[i], car, new Color(0.80f, 0.84f, 0.88f), thrown + 0.5f * splash, dt);
+                w.Spray = wet > 0.05f ? (1 + 2.5f * splash) * 30f * wet * Mathf.Clamp((speed - 6) / 22f, 0, 1.4f) : 0;
+                w.SprayColour = new Color(0.80f, 0.84f, 0.88f); w.SprayPower = thrown + 0.5f * splash;
                 float burn = (float)(Math.Clamp((use - 1.0) / 1.2, 0, 1) * Math.Clamp((slide - 1.0) / 4.0, 0, 1)) * Math.Min(load, 1f);
-                Owe(i, Puff.Smoke, burn > 0.25f ? 34f * burn * dry * dry : 0, at[i], car, new Color(0.86f, 0.87f, 0.89f), burn, dt);
-                if (marks) Marks.Put(i, at[i], up[i], 0.19f, new Color(0.035f, 0.035f, 0.04f), 0.62f * burn * dry, dt);
+                w.Smoke = burn > 0.25f ? 34f * burn * dry * dry : 0; w.SmokePower = burn;
+                w.MarkWidth = 0.19f; w.MarkColour = new Color(0.035f, 0.035f, 0.04f); w.Mark = 0.62f * burn * dry;
             }
         }
+    }
+
+    private readonly Throw[] _throws = new Throw[4];
+
+    private void Emit(SimVehicleAdapter sim, float dt, bool marks)
+    {
+        Read(sim, Wet, _throws);
+        var car = SimVehicleAdapter.IsoToGodot(sim.Vehicle.State.VelocityE);
+        for (int i = marks ? 0 : 2; i < 4; i++)                  // a rival's back wheels are enough to see
+        {
+            ref readonly var w = ref _throws[i];
+            if (!w.Known) continue;
+            if (marks) Marks.Put(i, w.At, w.Contact ? w.Up : Vector3.Up, w.MarkWidth, w.MarkColour, w.Mark, dt);
+            if (w.Contact) Puffs(i, w, car, dt);
+        }
+    }
+
+    private void Puffs(int i, in Throw w, Vector3 car, float dt)
+    {
+        Owe(i, Puff.Dust, w.Dust, w.At, car, w.DustColour, w.DustPower, dt);
+        Owe(i, Puff.Spray, w.Spray, w.At, car, w.SprayColour, w.SprayPower, dt);
+        Owe(i, Puff.Smoke, w.Smoke, w.At, car, SmokeColour, w.SmokePower, dt);
+    }
+
+    private static readonly Color SmokeColour = new(0.86f, 0.87f, 0.89f);
+
+    /// <summary>One step of a replay: puffs from recorded wheels instead of the physics. The marks are on the road already.</summary>
+    public void StepRecorded(ReadOnlySpan<Throw> wheels, Vector3 car, float dt, bool draw)
+    {
+        _car = 0;
+        for (int i = 0; i < wheels.Length; i++)
+            if (wheels[i].Known && wheels[i].Contact) Puffs(i, wheels[i], car, dt);
+        Move(dt);
+        if (draw) Draw();
     }
 
     private static Color GroundColour(string ground) => ground switch

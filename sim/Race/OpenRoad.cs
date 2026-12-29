@@ -11,8 +11,9 @@ public static class OpenRoad
 {
     private const double StraightM = 80;                     // straight on at both ends, so the way back changes nothing on the road itself
 
-    /// <summary>The road as a closed line; the road's own samples keep their numbers, from 0.</summary>
-    public static RaceLine Close(double[] x, double[] y, double[] z, double[] halfLeft, double[] halfRight)
+    /// <summary>The road as a closed line. The road's sample <paramref name="first"/> gets number 0, those before it the last numbers;
+    /// so with first = 0 the road's own samples keep their numbers.</summary>
+    public static RaceLine Close(double[] x, double[] y, double[] z, double[] halfLeft, double[] halfRight, int first = 0)
     {
         int n = x.Length;
         double step = 0;
@@ -46,6 +47,8 @@ public static class OpenRoad
             Z[n + k] = z[^1] + share * (z[0] - z[^1]);
             L[n + k] = halfLeft[^1]; R[n + k] = halfRight[^1];
         }
+        if (first > 0)
+            foreach (var v in new[] { X, Y, Z, L, R }) Turn(v, first);
         return new RaceLine(X, Y, Z, L, R);
     }
 
@@ -55,6 +58,13 @@ public static class OpenRoad
     {
         double dx = x[b] - x[a], dy = y[b] - y[a], l = Math.Sqrt(dx * dx + dy * dy);
         return (dx / l, dy / l);
+    }
+
+    private static void Turn(double[] v, int first)
+    {
+        double[] head = v[..first];
+        Array.Copy(v, first, v, 0, v.Length - first);
+        head.CopyTo(v, v.Length - first);
     }
 
     private static double[] Longer(double[] v, int extra)

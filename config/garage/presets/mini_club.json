@@ -1,0 +1,20 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "mini_club",
+  "name": "Mini Cooper S, club racer",
+  "base": "mini",
+  "class": "open",
+  "components": {
+    "engine": "engine.mini_club",
+    "clutch": "clutch.race",
+    "gearbox": "gearbox.dog",
+    "differential": "differential.plate",
+    "springs": "suspension.sport",
+    "tyre": "tyres.r_compound",
+    "roof": "chassis.race_shell",
+    "side_skirts": "aerodynamics.wide_arches"
+  },
+  "setup": {},
+  "notes": "About 100 hp and hardly any weight: for autotests, sprints and club races."
+}
