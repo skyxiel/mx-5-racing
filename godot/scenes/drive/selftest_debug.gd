@@ -14,6 +14,9 @@ func run() -> PackedStringArray:
 	_check(drive.race != null and t == DebugTools.of(drive), "debug: one set of tools for the drive")
 	_championships()
 	_steps_race()
+	var rep := ReplaySelftest.new(drive)
+	drive.add_child(rep)
+	_failures.append_array(rep.rivals())
 	await _skips()
 	_finishes()
 	await _menu()
@@ -137,7 +140,7 @@ func _menu() -> void:
 		_check(m._first != null and m.is_ancestor_of(m._first), "debug: %s tab builds" % x[1])
 	Game.clear_screens()
 	for mode: Array in DebugMenu.MODES:
-		_check(DebugMenu.maps(mode[0]).all(func(x: Array) -> bool: return UkCircuits.has(x[0]) or DriveScene.CIRCUITS.has(x[0])), "debug: %s: every track exists" % mode[1])
+		_check(DebugMenu.maps(mode[0]).all(func(x: Array) -> bool: return UkCircuits.has(x[0]) or UkStages.has(x[0]) or DriveScene.CIRCUITS.has(x[0])), "debug: %s: every track exists" % mode[1])
 	var before := Game.garage_selection
 	var car: Node = drive.SimAdapter.new()
 	add_child(car)

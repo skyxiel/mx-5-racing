@@ -3,6 +3,9 @@ extends PanelContainer
 ## Rally pace note at the top of the screen: an arrow with the shape of the next corner, its grade
 ## (1 very tight ... 6 nearly straight) and the distance to it. "then" names a corner that follows at once.
 
+const LEAD_S := 4.0            ## [s] at the current speed a note is shown before its corner
+const LEAD_MIN_M := 45.0
+
 var _arrow := Arrow.new()
 var _main: Label
 var _sub: Label
@@ -44,6 +47,20 @@ func show_note(n: Dictionary, distance: float, after: Dictionary) -> void:
 		_arrow.turn = turn
 		_arrow.col = col
 		_arrow.queue_redraw()
+
+
+## Shows the corner the car is in or coming up to, out of a stage's list, and nothing while it is still far away.
+func follow(notes: Array, s: float, speed: float, on := true) -> void:
+	var k := 0
+	while k < notes.size() and float(notes[k].end_s_m) < s:
+		k += 1
+	if not on or k >= notes.size() or float(notes[k].s_m) - s >= maxf(speed * LEAD_S, LEAD_MIN_M):
+		visible = false
+		return
+	var after: Dictionary = notes[k + 1] if k + 1 < notes.size() else {}
+	if not after.is_empty() and float(after.s_m) - float(notes[k].end_s_m) > 40.0:
+		after = {}
+	show_note(notes[k], maxf(float(notes[k].s_m) - s, 0.0), after)
 
 
 ## Straight on, then bent by `turn` [rad, + = right].

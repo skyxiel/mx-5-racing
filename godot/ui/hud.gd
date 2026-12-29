@@ -337,7 +337,7 @@ func _shift_lights(rpm: float) -> void:
 
 func set_camera_name(camera_name: String) -> void:
 	if camera_label:
-		camera_label.text = "Camera: %s   [V / camera button, 1-5]" % camera_name
+		camera_label.text = "Camera: %s   [V / camera button, 1-6]" % camera_name
 
 
 ## Driver inputs (dimensionless, VehicleControls conventions).

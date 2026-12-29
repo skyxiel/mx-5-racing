@@ -1,0 +1,18 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "street_turbo",
+  "name": "Street racer, turbo",
+  "base": "road_nd2_club",
+  "components": {
+    "engine": "engine.bbr_turbo_stage1_class",
+    "clutch": "clutch.act_hd_street_class",
+    "tyre": "tyres.tw200",
+    "springs": "suspension.koni_gts",
+    "sway_bars": "suspension.fm_sway_bars",
+    "wheels": "wheels.kogeki_17x8"
+  },
+  "setup": {},
+  "notes": "The fast road car with the turbo engine and a stronger clutch, for the World street tour.",
+  "class": "open"
+}

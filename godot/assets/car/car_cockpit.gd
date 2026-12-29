@@ -80,6 +80,11 @@ func apply(s: VehicleState, wheel_angle: float) -> void:
 
 
 ## The player's setting (same source as the HUD).
+## The node that turns with the steering.
+func wheel_node() -> Node3D:
+	return _wheel
+
+
 func _wants_mph() -> bool:
 	var game := _wheel.get_node_or_null(^"/root/Game")
 	var settings: Variant = game.get(&"settings") if game != null else null

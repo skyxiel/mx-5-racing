@@ -1,0 +1,72 @@
+{
+  "_note": "Upgrade screen (ADR-096): each line is one area of the car, each step a set of parts from components/. Step 1 is always the standard car. No numbers here: they come from the parts. Bases that are missing here have no Upgrades entry and use Parts and paint.",
+  "format": "mx5-upgrades/1",
+  "bases": {
+    "road_nd2_club": [
+      {"id": "engine", "title": "Engine", "slots": ["engine", "ecu", "intake_exhaust", "clutch"], "steps": [
+        {"title": "Engine tune", "parts": {"ecu": "tune_n1_class"}},
+        {"title": "Exhaust and tune", "parts": {"intake_exhaust": "intake_exhaust.catback_tune_class"}},
+        {"title": "Turbo", "parts": {"engine": "engine.bbr_turbo_stage1_class", "clutch": "clutch.act_hd_street_class"}}]},
+      {"id": "tyres", "title": "Tyres", "slots": ["tyre"], "steps": [
+        {"title": "Sticky road tyre", "parts": {"tyre": "tw200"}},
+        {"title": "Track tyre", "parts": {"tyre": "r_compound"}}]},
+      {"id": "suspension", "title": "Springs and dampers", "slots": ["springs"], "steps": [
+        {"title": "Sport", "parts": {"springs": "suspension.koni_gts"}},
+        {"title": "Fast road", "parts": {"springs": "ohlins_70_40"}},
+        {"title": "Track", "parts": {"springs": "suspension.meisterr_zetarace"}}]},
+      {"id": "bars", "title": "Anti-roll bars", "slots": ["sway_bars"], "steps": [
+        {"title": "Stiffer", "parts": {"sway_bars": "suspension.fm_sway_bars"}},
+        {"title": "Stiffest", "parts": {"sway_bars": "tube_racing_beat_class"}}]},
+      {"id": "brakes", "title": "Brakes", "slots": ["brake_front"], "steps": [
+        {"title": "Light calipers", "parts": {"brake_front": "brakes.fm_little_big_brake_front"}},
+        {"title": "Big brakes", "parts": {"brake_front": "brakes.fm_stage4_big_brake"}}]},
+      {"id": "wheels", "title": "Wheels", "slots": ["wheels"], "steps": [
+        {"title": "Light", "parts": {"wheels": "wheels.konig_hypergram_17x8"}},
+        {"title": "Lightest", "parts": {"wheels": "te37_17x75"}}]},
+      {"id": "aero", "title": "Wings and splitters", "slots": ["front_splitter", "side_skirts", "rear_wing", "canards", "rear_diffuser"], "steps": [
+        {"title": "Street", "parts": {"front_splitter": "aerodynamics.maxton_lip", "side_skirts": "aerodynamics.maxton_side_skirts", "rear_wing": "aerodynamics.carbonmiata_ducktail"}},
+        {"title": "Track", "parts": {"front_splitter": "aerodynamics.verus_splitter", "rear_wing": "aerodynamics.apr_gtc200", "rear_diffuser": "aerodynamics.verus_rear_diffuser", "canards": "aerodynamics.verus_canards"}}]},
+      {"id": "weight", "title": "Weight", "slots": ["weight_reduction", "bonnet", "driver_seat"], "steps": [
+        {"title": "Light battery", "parts": {"weight_reduction": "weight_reduction.antigravity_atx20"}},
+        {"title": "Battery, bonnet, seat", "parts": {"weight_reduction": "weight_reduction.antigravity_atx20", "bonnet": "chassis.carbon_bonnet", "driver_seat": "chassis.omp_wrc_xl_seat"}}]}
+    ],
+    "caterham_420r": [
+      {"id": "engine", "title": "Engine", "slots": ["engine", "clutch"], "steps": [
+        {"title": "480 tune", "parts": {"engine": "engine.seven_480", "clutch": "clutch.seven_light_flywheel"}},
+        {"title": "Supercharged 620", "parts": {"engine": "engine.seven_620", "clutch": "clutch.seven_light_flywheel"}}]},
+      {"id": "gearbox", "title": "Gearbox", "slots": ["gearbox"], "steps": [
+        {"title": "Sequential", "parts": {"gearbox": "gearbox.seven_sequential"}}]},
+      {"id": "tyres", "title": "Wheels and tyres", "slots": ["tyre", "tyre_rear", "wheels"], "steps": [
+        {"title": "Track, 13 inch", "parts": {"tyre": "tyres.seven_zzr", "tyre_rear": "tyres.seven_rear_zzr_215", "wheels": "wheels.seven_apollo_13"}},
+        {"title": "Slicks, 13 inch", "parts": {"tyre": "tyres.seven_slick", "tyre_rear": "tyres.seven_rear_slick_215", "wheels": "wheels.seven_apollo_13"}}]},
+      {"id": "suspension", "title": "Springs and dampers", "slots": ["springs"], "steps": [
+        {"title": "Track", "parts": {"springs": "suspension.seven_track"}},
+        {"title": "Race", "parts": {"springs": "suspension.seven_race"}}]},
+      {"id": "brakes", "title": "Brakes", "slots": ["brake_front", "brake_bias"], "steps": [
+        {"title": "Adjustable balance", "parts": {"brake_bias": "brakes.seven_bias_valve"}}]},
+      {"id": "diff", "title": "Differential", "slots": ["differential"], "steps": [
+        {"title": "Plate", "parts": {"differential": "differential.seven_plate"}}]},
+      {"id": "aero", "title": "Wing, wishbones, cage", "slots": ["rear_wing", "wishbones", "roll_bar"], "steps": [
+        {"title": "Aero wishbones", "parts": {"wishbones": "aerodynamics.seven_aero_wishbones"}},
+        {"title": "Rear wing and cage", "parts": {"wishbones": "aerodynamics.seven_aero_wishbones", "rear_wing": "aerodynamics.seven_rear_wing", "roll_bar": "chassis.seven_race_cage"}}]},
+      {"id": "weight", "title": "Weight", "slots": ["weight_reduction", "wings", "nosecone", "roof"], "steps": [
+        {"title": "Light battery", "parts": {"weight_reduction": "weight_reduction.seven_gel_battery"}},
+        {"title": "Carbon body", "parts": {"weight_reduction": "weight_reduction.seven_gel_battery", "wings": "chassis.seven_carbon_wings", "nosecone": "chassis.seven_carbon_nose", "roof": "chassis.seven_aero_screen"}}]}
+    ],
+    "cup_2026": [
+      {"id": "engine", "title": "Engine", "slots": ["engine", "intake_exhaust", "clutch"], "steps": [
+        {"title": "Exhaust and tune", "parts": {"intake_exhaust": "intake_exhaust.catback_tune_class"}},
+        {"title": "Turbo", "parts": {"engine": "engine.bbr_turbo_stage1_class", "clutch": "clutch.act_hd_race_class"}}]},
+      {"id": "tyres", "title": "Tyres", "slots": ["tyre"], "steps": [
+        {"title": "Soft hill climb tyre", "parts": {"tyre": "autocross_soft"}}]},
+      {"id": "diff", "title": "Differential", "slots": ["differential"], "steps": [
+        {"title": "Plate, 1-way", "parts": {"differential": "differential.plate_lsd_1way"}},
+        {"title": "Plate, 2-way", "parts": {"differential": "differential.plate_lsd_2way"}}]},
+      {"id": "aero", "title": "Wings and splitters", "slots": ["front_splitter", "side_skirts", "rear_wing", "canards", "rear_diffuser"], "steps": [
+        {"title": "Lip and ducktail", "parts": {"front_splitter": "aerodynamics.maxton_lip", "rear_wing": "aerodynamics.carbonmiata_ducktail"}},
+        {"title": "Splitter and wing", "parts": {"front_splitter": "aerodynamics.verus_splitter", "rear_wing": "aerodynamics.apr_gtc200", "rear_diffuser": "aerodynamics.verus_rear_diffuser", "canards": "aerodynamics.verus_canards"}}]},
+      {"id": "weight", "title": "Weight", "slots": ["bonnet"], "steps": [
+        {"title": "Carbon bonnet", "parts": {"bonnet": "chassis.carbon_bonnet"}}]}
+    ]
+  }
+}

@@ -2,7 +2,7 @@ class_name CameraPage
 extends SettingsPage
 ## Camera: start camera, field of view, screen-based FOV calculator, head movement.
 
-const CAMERAS := ["Driver", "Bonnet", "Chase", "FarChase", "Replay"]
+const CAMERAS := ["Driver", "Bonnet", "Chase", "FarChase", "Replay", "Drone"]
 
 var _cam: Dictionary = {}
 var _fov_label: Label
@@ -23,8 +23,8 @@ func build() -> void:
 		_changed())
 	Ui.section(body, "Field of view (vertical)")
 	var fovs: Dictionary = _cam.get("fov", {})
-	for c: String in ["Driver", "Bonnet", "Chase", "FarChase"]:
-		var cur := float(fovs.get(c, CameraRig.DEFAULT_DRIVER_FOV if c != "Chase" else 65.0))
+	for c: String in ["Driver", "Bonnet", "Chase", "FarChase", "Drone"]:
+		var cur := float(fovs.get(c, {"Chase": 65.0, "Drone": 78.0}.get(c, CameraRig.DEFAULT_DRIVER_FOV)))
 		Ui.slider_row(body, c, 30.0, 100.0, 1.0, cur, "%.0f deg", func(x: float) -> void:
 			(_cam["fov"] as Dictionary)[c] = x
 			_changed())
@@ -36,6 +36,9 @@ func build() -> void:
 	Ui.slider_row(body, "Head movement amount", 0.0, 2.0, 0.05, float(_cam.get("head_motion_gain", 1.0)), "%.2f x", func(x: float) -> void:
 		_cam["head_motion_gain"] = x
 		_changed())
+	Ui.section(body, "Driver")
+	Ui.check_row(body, "Show the driver in the car (arms and hands in the driver view)", bool(Game.settings.get_value("gameplay", "show_driver")), func(on: bool) -> void:
+		Game.settings.set_value("gameplay", "show_driver", on))
 	_changed(false)
 
 

@@ -7,10 +7,15 @@
 - **Newest on `unfinished2` (2026-12-28):** racing in the rain (ADR-067), slipstream and track limits (ADR-068), the computer's lap in your car (ADR-069), rivals' fuel, puddles and uneven tyre wear (ADR-070), race flags and penalties for collisions (ADR-071). **0.2.0-alpha.2 (2026-12-28)** (the first draft, 0.2.0-alpha, was not published: races with a road MX-5 failed, KL-096) combines pull requests 2 to 6: flags and penalties, Xbox controller, sound, nature in Vale, and the launcher. Finished later work goes into 0.2.1.
 - **Race starts and pack driving (2026-12-28, ADR-086):** computer drivers go straight ahead off the grid until the first corner, and touch each other far less. Not raced against by the owner yet.
 - **Xbox controller (2026-12-28, ADR-073):** every menu works with a pad alone, new button layout, speed-sensitive steering and vibration. Not tried on a real pad yet (KL-090).
+- **Garage (2026-12-28, ADR-095):** the player's cars in a hall, to place, look at, sit in and change. Not tried on a real controller or graphics card yet (KL-105). Pictures: `-- --garage-shots=DIR`.
+- **FPV drone and photo mode (2026-12-28, ADR-098):** in the pause menu, over a recording of the last five minutes. Not flown with a real pad yet (KL-107).
+- **The driver, and walking (2026-12-29, ADR-120):** a driver sits in every car and can get out and walk in first or third person. Code in `godot/character/` and `godot/scenes/drive/on_foot.gd`. Test: `--selftest --part=foot`; pictures: `--foot-shots=FOLDER`. Not tried on a real controller (KL-120).
 - **Look:** an Art of Rally type look with more realistic cars (`STYLE_GUIDE.md`, ADR-092).
 - **Menus and driving displays (2026-12-28, ADR-093):** side menu, a page of cards per way of driving, a setup page with explanations, pedal lines and a round dial. A new menu page starts with `page(here)`; a new place or mode goes into `godot/game/session.gd`. Not tried on a real controller yet (KL-102).
 - **British hill climbs and rally stages (2026-12-28, ADR-084):** 11 courses on real roads, from A to B, in the menu "Rally and hill climb". Tested by a computer driver, not yet driven by a person (KL-098).
 - **Motorsport events (2026-12-28, ADR-090):** time attack, sprint, autotest, drag racing, endurance and rallycross, from the "Events" button. List in `config/events/events.json`. Test one with `--selftest --part=event:<id>`. Not driven by hand yet (KL-100).
+- **Midnight Docks (2026-12-28, ADR-110):** a dark drift circuit in a container dockyard, in the Drift menu. Not driven by a person yet (KL-110).
+- **Street circuits (2026-12-28, ADR-115):** London, on real streets, by day or night (`st_*`, same menus as the British circuits). Monaco and Tokyo follow. Not driven by hand yet (KL-115).
 - **Look:** clean low poly, "something like base game Assetto Corsa, but low poly".
 - **Owner's PC:** RX 6600, Ryzen 5 PRO 5650GE, 1080p at 75 Hz, Thrustmaster TMX.
 - **Look:** clean low poly, "something like base game Assetto Corsa, but low poly".
