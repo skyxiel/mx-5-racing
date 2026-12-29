@@ -46,6 +46,7 @@ const ObstacleFieldScript := preload("res://godot/scripts/track/ObstacleField.cs
 const PAD_KEY := KEY_T                               ## self-test: the default test-pad key
 const TerrainBuilderScript := preload("res://godot/scripts/track/TerrainBuilder.cs")
 const CircuitBuildingsScript := preload("res://godot/scripts/track/CircuitBuildings.cs")
+const CityBuildingsScript := preload("res://godot/scripts/track/CityBuildings.cs")
 const SimAdapter := preload("res://godot/scripts/SimVehicleAdapter.cs")
 const WheelEffectsScript := preload("res://godot/scripts/effects/WheelEffects.cs")
 const CarAudioScript := preload("res://godot/scripts/audio/CarAudio.cs")
