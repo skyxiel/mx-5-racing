@@ -348,6 +348,10 @@ func _cabin(k: CarMeshKit) -> void:
 		_window(k, which, pane, 2)
 	for sgn: float in [-1.0, 1.0]:
 		var rows := []
+		var foot := PackedVector3Array()          # runs on down into the shoulder, so no gap shows along it
+		for i in 19:
+			foot.append(house(1, i / 18.0, 0.0) - Vector3(-0.004, 0.35 * float(s.get("shoulder", 0.05)) + 0.035, 0))
+		rows.append(foot)
 		for j in UP + 1:
 			var row := PackedVector3Array()
 			for i in 19:

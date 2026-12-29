@@ -283,15 +283,8 @@ func _disc(at: Callable, r: float) -> void:
 		for i in 33:
 			row.append(at.call(Vector2.from_angle(TAU * i / 32.0) * r * f))
 		rows.append(row)
-	k.grid(CarDecals.WHITE, rows)
+	k.grid(CarDecals.BORDER, rows)
 
 
 func _text(at: Callable, what: String, height: float, centre: Vector2, key: StringName) -> void:
-	var a := CarMeshKit.text_arrays(what, height)
-	var v := PackedVector3Array()
-	var lift: Vector3 = at.call(centre + Vector2(0.0, 0.01))
-	for p: Vector3 in a[0]:
-		var q: Vector3 = at.call(centre + Vector2(p.x, p.y))
-		q.x += signf(q.x) * 0.0015 if absf(lift.x) > 0.3 else 0.0
-		v.append(q)
-	k.add_tris(key, v, CarMeshKit.smooth_normals(v, a[2]), a[2])
+	CarDecals._text(k, key, at, what, height, centre, 0.0)

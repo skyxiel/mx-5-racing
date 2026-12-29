@@ -59,10 +59,13 @@ public partial class GarageBridge : Node
 
     // ------------------------------------------------------------------- catalogue
 
+    /// <summary>Cars with physics data but no body yet (KL-120): not offered in menus.</summary>
+    static readonly string[] NotDrawnYet = ["single"];
+
     public GArray Bases()
     {
         var a = new GArray();
-        foreach (var b in Svc.Bases)
+        foreach (var b in Svc.Bases.Where(b => !NotDrawnYet.Contains(b.Id)))
             a.Add(new GDict { ["id"] = b.Id, ["title"] = b.Title, ["modes"] = new GArray(b.Modes.Select(m => (Variant)ModeName(m))) });
         return a;
     }

@@ -320,6 +320,8 @@ func driver_fit() -> Dictionary:
 		var f := _seven.cockpit.driver_fit() as Dictionary
 		f.closed = String(parts.get("roll_bar", "")).contains("cage")
 		return f
+	if _range != null:
+		return _range.driver_fit()
 	var road := bool(look.get("road", false))
 	var f := {"hip": Vector3(SEAT_X, 0.385, 0.800), "eye": EYE_ESTIMATED, "lean": 0.17, "wheel": _cockpit.wheel_node(), "rim_r": Cockpit.RIM_R,
 		"lever": Vector3(0, 0.598, 0.318) if road else Vector3(-0.036, 0.712, 0.357), "paddles": not road,
@@ -352,7 +354,7 @@ func _fit_driver() -> void:
 	if not driver_seated():
 		return
 	_seated = DriverSeated.new(driver_fit())
-	driver.helmet = car_key(look) != "road"
+	driver.helmet = _range.is_race(look.get("parts", {})) if _range != null else car_key(look) != "road"
 	driver.belted = driver.helmet
 	pose_driver(0.0, 0, 0.0)
 

@@ -422,9 +422,9 @@ func _cage(k: CarMeshKit) -> void:
 		var p := _b.house(1, u, v)
 		return Vector3(p.x - in_, p.y, p.z)
 	var foot := Vector3(_wall(z_hoop) - 0.05, float(_q.floor), z_hoop)
-	var head: Vector3 = side.call(hoop_u, 0.95, 0.085)
+	var head: Vector3 = side.call(hoop_u, 0.95, 0.115)
 	head.z = z_hoop
-	head.y -= 0.02
+	head.y -= 0.045
 	var mid: Vector3 = Vector3(minf(foot.x, _b.width(z_hoop) - _b.tuck(z_hoop) - 0.10), _b.belt(z_hoop), z_hoop)
 	var roof_y := head.y + 0.015
 	var hoop := PackedVector3Array([foot, mid, head, Vector3(head.x - 0.07, roof_y, z_hoop)])
@@ -438,7 +438,7 @@ func _cage(k: CarMeshKit) -> void:
 		var m := RangeBody.mirrored(sgn)
 		var a := PackedVector3Array([Vector3(head.x - 0.01, head.y, z_hoop)])
 		for u: float in [0.35, 0.20, 0.08]:
-			var p: Vector3 = side.call(u, 0.94, 0.075)
+			var p: Vector3 = side.call(u, 0.94, 0.105) - Vector3(0, 0.035, 0)
 			if p.z < z_hoop - 0.05:
 				a.append(p)
 		for v: float in [0.75, 0.45, 0.15]:
@@ -450,5 +450,5 @@ func _cage(k: CarMeshKit) -> void:
 		k.tube(&"cage", PackedVector3Array([Vector3(foot.x, foot.y + 0.16, z_hoop), Vector3(dx, foot.y + 0.40, door_z)]), R * 0.9, 8, m)
 		k.tube(&"cage", PackedVector3Array([Vector3(mid.x - 0.01, foot.y + 0.42, z_hoop), Vector3(dx, foot.y + 0.14, door_z)]), R * 0.9, 8, m)
 		k.tube(&"cage", PackedVector3Array([Vector3(head.x - 0.06, head.y - 0.02, z_hoop), Vector3(_wall(z_hoop + 0.75) - 0.06, float(_q.floor) + 0.22, minf(z_hoop + 0.80, float(_b.s.cab.base.y) - 0.15))]), R * 0.9, 8, m)
-	var front: Vector3 = side.call(0.05, 0.955, 0.075)
+	var front: Vector3 = side.call(0.05, 0.955, 0.105) - Vector3(0, 0.03, 0)
 	k.tube(&"cage", PackedVector3Array([Vector3(front.x, front.y - 0.01, front.z), Vector3(0, front.y + 0.012, front.z - 0.05), Vector3(-front.x, front.y - 0.01, front.z)]), R * 0.9, 8)
