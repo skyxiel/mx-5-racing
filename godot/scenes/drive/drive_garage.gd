@@ -29,6 +29,7 @@ func apply_garage() -> String:
 	var err: String = Game.garage.ApplyTo(drive.sim, Game.garage_selection)
 	if err != "":
 		return err
+	drive.tape.Clear()                      # the replay is drawn with the car now in use
 	if drive.weather != null:
 		drive.weather_tyres()
 	drive.apply_sound()

@@ -24,7 +24,8 @@ A Mazda MX-5 driving simulator for Windows, built in Godot 4.8 with its own phys
 - Run a 3.1 km rally stage on dirt trails, with a countdown and corner notes. A rally car is ready to use.
 - Choose dry, damp or rain, and set tyre pressures. Tyres warm up, cool down and lose grip outside their range.
 - Change parts and paint with the car in 3D as you do it, and the setup on its own page that explains each setting. Estimated parts are flagged, and race rules are checked.
-- Switch between driver, bonnet, chase, far chase and replay cameras.
+- Switch between driver, bonnet, chase, far chase, replay and drone cameras.
+- Fly an **FPV drone** round a replay of your last five minutes, in real time or slow motion, or stop a moment in **photo mode**.
 
 ## Screenshots
 

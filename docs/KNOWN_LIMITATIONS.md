@@ -511,3 +511,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Frame rate on the owner's GTX 1060 and the feel on a real controller are not checked. The pad was tested with made-up button events only.
 - A car changed outside the garage, under "Parts and paint" in the main menu, does not change in the garage.
 - Mirrors show no picture, and doors do not open.
+
+### KL-107 Drone and photo mode (ADR-098): OPEN
+- Not flown with a real controller yet: the stick feel of both ways to fly needs the owner's opinion. Frame rate with the wide lens not measured on the owner's PC.
+- The drone stays out of the ground and the player's car, but flies through trees, buildings and other cars.
+- A replay cannot be saved: it is gone when the map is left, the race is started again or the car is changed. The game does not make video files; record the screen (Windows: Win+Alt+R).
+- Other cars' smoke is not in the replay. Weather and time of day stay as they were when the drive was paused.
+- Not reachable from the result screens after a race or event, only from the pause menu.

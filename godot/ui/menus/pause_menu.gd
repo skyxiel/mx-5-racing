@@ -24,6 +24,9 @@ func build() -> void:
 	Ui.menu_button(col, "Reset car to the road" if Game.mode != "rally" else "Put car back on the stage (+10 s)", func() -> void:
 		Game.close_pause()
 		d.run_command(&"reset_car"))
+	if d.tape != null and d.tape.LengthS >= DroneReplay.LEAST_S:
+		Ui.menu_button(col, "Drone replay", d.start_replay)
+		Ui.menu_button(col, "Photo mode", d.start_replay.bind(true))
 	var computer: ComputerLap = d.laps.computer
 	if computer != null and computer.possible():
 		var b := Ui.menu_button(col, computer.button_text(), func() -> void:

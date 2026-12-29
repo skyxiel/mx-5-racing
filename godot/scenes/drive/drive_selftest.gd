@@ -1,7 +1,7 @@
 class_name DriveSelftest
 extends WeatherSelftest
 ## Self-test runner (`-- --selftest`): the scripted checks, in order; exit 0 / 1.
-## `--part=drive|vale|rally|race|drift|docks|debug|uk|street|stages|event:<id>` runs one part, so that they can run side by side; without it, all but the British circuits
+## `--part=drive|vale|rally|race|drift|docks|replay|debug|uk|street|stages|event:<id>` runs one part, so that they can run side by side; without it, all but the British circuits
 ## (uk, or uk1, uk2 and uk3 for a third each) and the British stages (stages, stages1 ..), which have their own steps in the checks.
 
 
@@ -18,6 +18,10 @@ func _run_selftest() -> void:
 			_selftest_weather()
 		"docks":
 			_selftest_docks()
+		"replay":
+			var rep := ReplaySelftest.new(drive)
+			drive.add_child(rep)
+			_failures.append_array(await rep.run())
 		"debug":
 			var d := DebugSelftest.new(drive)
 			drive.add_child(d)
@@ -45,7 +49,7 @@ func _drive_part() -> void:
 	_check(drive.track.is_valid() and drive.track.size() > 100, "track loaded (%d samples, %.1f m)" % [drive.track.size(), drive.track.length])
 	_check(drive.track_builder.get_child_count() >= 5, "road mesh and markings built")
 	_check(drive._on_asphalt(drive.current.position), "grid spawn is on the road")
-	_check(drive.rig.cameras.size() == 5, "5 cameras (Driver, Bonnet, Chase, FarChase, Replay)")   # car model + cameras
+	_check(drive.rig.cameras.size() == 6, "6 cameras (Driver, Bonnet, Chase, FarChase, Replay, Drone)")   # car model + cameras
 	if drive.use_sim_physics:
 		var ax: String = drive.SimAdapter.AxisSelfCheck()
 		_check(ax == "", "T-AX-1..3 axis conversion checks %s" % ax)

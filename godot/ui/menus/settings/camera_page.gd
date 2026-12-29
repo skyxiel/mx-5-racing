@@ -2,7 +2,7 @@ class_name CameraPage
 extends SettingsPage
 ## Camera: start camera, field of view, screen-based FOV calculator, head movement.
 
-const CAMERAS := ["Driver", "Bonnet", "Chase", "FarChase", "Replay"]
+const CAMERAS := ["Driver", "Bonnet", "Chase", "FarChase", "Replay", "Drone"]
 
 var _cam: Dictionary = {}
 var _fov_label: Label
@@ -23,8 +23,8 @@ func build() -> void:
 		_changed())
 	Ui.section(body, "Field of view (vertical)")
 	var fovs: Dictionary = _cam.get("fov", {})
-	for c: String in ["Driver", "Bonnet", "Chase", "FarChase"]:
-		var cur := float(fovs.get(c, CameraRig.DEFAULT_DRIVER_FOV if c != "Chase" else 65.0))
+	for c: String in ["Driver", "Bonnet", "Chase", "FarChase", "Drone"]:
+		var cur := float(fovs.get(c, {"Chase": 65.0, "Drone": 78.0}.get(c, CameraRig.DEFAULT_DRIVER_FOV)))
 		Ui.slider_row(body, c, 30.0, 100.0, 1.0, cur, "%.0f deg", func(x: float) -> void:
 			(_cam["fov"] as Dictionary)[c] = x
 			_changed())

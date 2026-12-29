@@ -1241,3 +1241,14 @@ Owner: "could we get a late night dark drift map as well?" The place and layout 
 5. **Places of our own** are found by the start of their id (`UkCircuits.OWN`): `rx_` rallycross, `dr_` drift.
 
 Test: `--selftest --part=docks`. Limits: KL-110.
+
+## ADR-098 FPV drone, replay and photo mode (2026-12-28)
+Owner: "I want to start making FPV drones in the game. So then I can do cool drift shots with them"; later yes to "a photo mode to go with the drone".
+1. **Fly round a replay.** Nobody can drive and fly at once, so the drone films a recording. There was none ("Replay" was a live trackside camera), so `ReplayTape` keeps the last 300 s in memory at 60 moments a second: pose, wheels, what the tyres throw up, tyre marks and sound, and the poses of the other cars in a race. It only reads the physics.
+2. **The drive waits.** `DriveScene.replay` is not null while the drone or photo mode is on: no physics tick, no driving command, HUD hidden. Leaving goes back to the pause menu and the same moment.
+3. **Two ways to fly** (`DroneFlight`). Real FPV: the sticks set turning rates (Betaflight's "Actual" rates formula), thrust along the drone's own axis, drag. Easy: the sticks set speeds, and locked on the car it travels along and aims by itself. The middle of the throttle stick is hover thrust, because a pad's stick springs back.
+4. **All drone figures are ASSUMED**, chosen for a pad and for filming. The drone is a camera; it does not touch the car's physics.
+5. **Cheap to draw.** The drone adds no models. Background blur and photo looks are on in photo mode only.
+6. **A sixth camera, "Drone",** follows the way the car goes, not its nose, so a slide is seen from its side.
+
+Files: `godot/scripts/replay/ReplayTape.cs`, `godot/cameras/drone_flight.gd`, `drone_chase_camera.gd`, `godot/scenes/drive/drone_replay.gd`, `godot/ui/drone_panel.gd`. Test: `--selftest --part=replay` (`--drone-shots=FOLDER` saves pictures).
