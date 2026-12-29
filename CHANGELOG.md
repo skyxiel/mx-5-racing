@@ -11,6 +11,9 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Three championships** in the circuit racing career: Minis, hot hatches and the GT cup
 - **Rivals** in small hatchbacks, street coupes, rally cars or 911s
 
+### Fixed
+- The page of a rally season stopped half way and had no start button. Every season can be started again
+
 ### Known limits
 - The new cars share the old engine sound for now, so the Mustang and the 911 do not sound like themselves yet
 

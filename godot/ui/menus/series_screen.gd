@@ -20,7 +20,7 @@ func build() -> void:
 		var b := Ui.button(tabs, String(RaceSeries.of(id).title), func() -> void: _choose(id), 330)
 		b.toggle_mode = true
 		b.set_pressed_no_signal(id == chosen)
-	var far := "about %d km" % int(s.race_km) if s.has("race_km") else "%d laps" % int(s.laps)
+	var far := "about %d km" % int(s.race_km) if s.has("race_km") else "%d laps" % int(s.get("laps", 0))
 	var rally := RallyRounds.is_rally(s)
 	var what := "%d rallies of three or four stages against %d rivals. The lowest total time wins a rally." % [(s.rounds as Array).size(), int(s.rivals)] if rally \
 		else "%d races of %s against %d rivals." % [(s.rounds as Array).size(), far, int(s.rivals)]
