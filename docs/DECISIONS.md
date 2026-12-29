@@ -1296,3 +1296,11 @@ Owner: "Can we also add a track builder?", with tracks that can be saved and put
 4. **Putting a track into the game:** "Save as a file" writes a `.mx5track` to Downloads. Copy it to `track/player/<name>.mx5track` in the repository; it then appears for everyone as `own_<name>`. There is no online sharing.
 5. **A changed layout starts new lap records;** a new name does not.
 6. **Cost to draw** is that of a British circuit: see `TEST_RESULTS.md`.
+
+## ADR-105 Cutscenes: an opening and an intro for every map (2026-12-29)
+Owner: "Could we do a entry cutscene?" and "Can we do a cutscene for each map?". How to use it: `docs/CUTSCENES.md`.
+1. **Played live**, not as a video: `Cutscene` moves its own camera through a list of shots and gives the old camera back. Any pad, wheel, mouse or key press ends it, and that press does nothing else.
+2. **Opening** (`Opening`) plays in the main menu's scene and ends on the menu's own picture. Its road is built one part per frame behind black (about 0.55 s of work, measured headless in the cloud), so the menu itself loads as before and a skip works at once. The road is freed afterwards.
+3. **Map intro** (`MapIntro`): shots worked out from the road data, so a new map needs nothing. Hand-placed shots can be added in `track/geometry/intro_shots.json`. The physics, clocks and start lights stand still meanwhile. Not after a restart.
+4. The car on the opening's road is moved along it for looks (`CarPuppet`); no physics is behind it.
+5. The music is our own, made by `tools/audio/make_cutscene_music.py`.

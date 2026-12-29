@@ -191,8 +191,8 @@ func top_screen() -> Control:
 	return null if _stack.is_empty() else _stack.back()
 
 
-## Called by main_menu.tscn when it is ready.
-func on_menu_scene_ready() -> void:
+## Called by main_menu.tscn when it is ready. scene: where the opening scene can play.
+func on_menu_scene_ready(scene: Node3D = null) -> void:
 	drive = null
 	paused = false
 	in_my_garage = false
@@ -239,6 +239,13 @@ func on_menu_scene_ready() -> void:
 						map = b.trim_prefix("--circuit=")
 				start_drive(map, "race" if "--race" in args else ("drift" if "--drift" in args else "touge" if "--touge" in args else ("rally" if "--rally" in args else ("time_trial" if "--tt" in args else "drive"))))
 				return
+	if scene != null and _open_next.is_empty() and Opening.due():
+		Opening.start(scene, _show_menu)
+		return
+	_show_menu()
+
+
+func _show_menu() -> void:
 	push_screen(MainMenu.new())
 	for screen: GDScript in _open_next:
 		push_screen(screen.new())
@@ -255,6 +262,12 @@ func goto_main_menu(open: Array = []) -> void:
 	paused = false
 	clear_screens()
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+## Debug menu: the scene from the start of the game once more.
+func replay_opening() -> void:
+	Opening.again()
+	goto_main_menu()
 
 
 func quit_game() -> void:
@@ -442,6 +455,7 @@ func drive_ready(scene: Node) -> void:
 
 func restart_session() -> void:
 	var again := race_setup
+	MapIntro.skip_next = true
 	start_drive(map_id, mode, event_run)
 	race_setup = again
 
@@ -458,6 +472,8 @@ func toggle_pause() -> void:
 func open_pause() -> void:
 	if drive == null or loading != null:
 		return
+	if drive.intro != null:               # the window lost the focus during the map's intro
+		drive.intro.stop()
 	if drive.replay != null:            # the drive stands still already
 		drive.replay.hold()
 		return

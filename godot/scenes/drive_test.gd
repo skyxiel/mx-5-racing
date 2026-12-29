@@ -123,6 +123,7 @@ var seat: DriveSeat                   ## stands the drawn cars on the drawn road
 var on_foot: OnFoot                   ## out of the car and walking about
 var pit: PitStop                      ## fuel and the pit lane
 var pad_steering := PadSteering.new()
+var intro: MapIntro = null            ## while the map is being shown before the driving starts
 var speed: SpeedTest = null           ## while a speed test runs or after it
 
 func _ready() -> void:
@@ -301,6 +302,7 @@ func _setup() -> void:
 	dev.apply_args()
 	_progress(1.0, "Ready")
 	_ready_done = true
+	MapIntro.begin(self)
 	Game.drive_ready(self)
 	if _selftest:
 		var st := DriveSelftest.new(self)
@@ -309,7 +311,7 @@ func _setup() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not _ready_done or timer == null or not use_sim_physics or paused or replay != null:
+	if not _ready_done or timer == null or not use_sim_physics or paused or replay != null or intro != null:
 		return
 	_controls = mapper.update(delta)
 	_steer_pad(delta)
@@ -425,15 +427,15 @@ func _process(delta: float) -> void:
 		replay.frame(delta)
 		return
 	if sound != null:
-		sound.Active = _ready_done and not paused and not _selftest and not speed_test_running()
+		sound.Active = _ready_done and not paused and not _selftest and not speed_test_running() and (intro == null or intro.at_the_car())
 		sound.InCar = rig.inside_car() and not on_foot.active
 	if not _ready_done or timer == null or speed_test_running():   # SpeedTest draws its own frames
 		return
 	if not _selftest:
 		display.follow_device()
 		if ffb != null:   # a wheel nobody holds must not turn by itself
-			ffb.Paused = paused or (pad_driving() and PadDevice.pad_last())
-		var menu := Game.menu_open()
+			ffb.Paused = paused or intro != null or (pad_driving() and PadDevice.pad_last())
+		var menu := Game.menu_open() or intro != null   # the press that skips the intro is no driving command either
 		for cmd: StringName in mapper.poll_commands():
 			if menu:
 				if cmd == &"pause" and Game.top_screen() is PauseMenu:   # other screens have Back, which saves
@@ -452,7 +454,7 @@ func _process(delta: float) -> void:
 	if ffb != null:
 		hud.apply_ffb(ffb.GetHistory(), ffb.GetRequestedHistory(), ffb.MaxOutput, ffb.ClipFraction(), display._ffb_text())
 	if use_sim_physics:
-		alpha = 1.0 if paused else Engine.get_physics_interpolation_fraction()
+		alpha = 1.0 if paused or intro != null else Engine.get_physics_interpolation_fraction()
 		display_state = VehicleState.interpolate(previous, current, alpha)
 		seat.settle(car_visual as Mx5Car, display_state, delta)
 		car_visual.apply_state(display_state)
@@ -480,7 +482,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _ready_done or replay != null or Game.menu_open() or speed_test_running():
+	if not _ready_done or replay != null or intro != null or Game.menu_open() or speed_test_running():
 		return
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo:

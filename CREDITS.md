@@ -29,3 +29,6 @@ The game is not connected with, or approved by, any city, venue or event. Walls,
 
 ## Cars
 The game is not connected with, or approved by, Mazda or Caterham Cars. Car names only say what a model represents. The 3D models are our own, made in code, with no badges or logos. Sources for the figures are in `docs/RESEARCH_REGISTER.md`.
+
+## Music
+The music of the opening and the map intros is our own, made in code (`tools/audio/make_cutscene_music.py`).

@@ -540,3 +540,8 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - The computer's test lap was checked on the three tarmac starters, not on the rallycross one or on drawings by people.
 - With a full grid, the start is over the draw call limit, as on the British circuits: that is the rivals' cars, not the track.
 - Tried with simulated controller input only, and drawn without a graphics card. Not tried on the owner's PC.
+
+### KL-125 Cutscenes (ADR-105)
+- Checked in software rendering and by self-test; not yet timed on the owner's graphics card, and nobody has listened to the music yet.
+- No map has hand-placed shots so far; all use the ones worked out from the road.
+- On Vale in free drive the shots show the time trial circuit, then the car where it stands.
