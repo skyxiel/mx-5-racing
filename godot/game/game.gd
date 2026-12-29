@@ -614,6 +614,10 @@ func run_flow_selftest() -> void:
 		set_garage_selection(garage.Preset("drift_starter"))
 		start_drive("vale", "drift")
 		return
+	if DriveSelftest.part() == "docks":
+		set_garage_selection(garage.Preset("drift_starter"))
+		start_drive("dr_midnight_docks", "drift")
+		return
 	if DriveSelftest.part() in ["vale", "rally"] or DriveSelftest.part().begins_with("stages"):   # one part only: no menu checks
 		start_drive("mini", "drive")
 		return

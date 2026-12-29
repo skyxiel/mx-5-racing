@@ -493,3 +493,9 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Times are for the round's own car. Better tyres or suspension from the garage are an advantage the rivals do not answer.
 - Changing weather gives the rivals the middle of a dry and a wet time, whatever the road was like for the player.
 - A stage can be started again until its first valid finish.
+
+### KL-110 Midnight Docks (ADR-110): OPEN
+- Not driven by a person yet: how dark it is, the width and the places of the clipping points were judged from pictures and a scripted driver.
+- Frame rate not measured on a real graphics card.
+- The lamps throw no shadows, so their light also falls behind containers.
+- Nothing but the barriers, sheds and the start gantry is solid; the barriers keep every car away from the rest.

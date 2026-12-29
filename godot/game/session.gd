@@ -28,7 +28,8 @@ static func choose(in_mode: String, id: String) -> void:
 static func groups(in_mode: String) -> Array:
 	match in_mode:
 		"drive": return [["vale", "Vale and test tracks"], ["uk", "British circuits"]]
-		"time_trial", "drift": return [["vale", "Vale"], ["uk", "British circuits"]]
+		"time_trial": return [["vale", "Vale"], ["uk", "British circuits"]]
+		"drift": return [["vale", "Drift tracks"], ["uk", "British circuits"]]
 		"rally": return [["vale", "Vale stages"], ["rally", "British rally stages"], ["hill", "British hill climbs"]]
 	return [["uk", "British circuits"]]
 
@@ -62,6 +63,10 @@ static func places(in_mode: String) -> Array:
 				out.append(p)
 		"drift":
 			out.append(_place("vale", "vale", "Vale round pad", "Vale Proving Ground", VALE_ROADS, "A wide flat pad with cones in the middle.", [["watch", "%d s" % int(DriftSession.PAD_S)]]))
+			for o: Array in UkCircuits.drift_places():
+				var r := UkCircuits.own(o[0])
+				out.append(_place(o[0], "vale", o[1], String(r.layout), UkCircuits.csv(o[0]), String(r.about), [["length", "%.2f km" % (float(r.length_m) / 1000.0)],
+					["corner", "%d corners" % int(r.corners)], ["watch", "%d s" % int(DriftSession.CIRCUIT_S)]]))
 	if in_mode != "rally":
 		for r: Dictionary in UkCircuits.rows():
 			var id := "uk_" + String(r.id)

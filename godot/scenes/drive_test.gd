@@ -367,7 +367,10 @@ func _pick_time() -> DayCycle:
 	if Game.speed_test_waiting():
 		t = "day"
 		p = "off"
-	return DayCycle.new(self, t, p)
+	var deep := String(track.meta.get("night", "")) == "dark"      # a place that only exists after dark
+	var cycle := DayCycle.new(self, "night" if deep else t, "off" if deep else p)
+	cycle.deep = deep
+	return cycle
 
 
 ## The tyres' names are garage data; the sim's own car description does not carry them.

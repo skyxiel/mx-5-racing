@@ -3,10 +3,11 @@ class_name UkCircuits
 ## circuit needs no code. A circuit's id is "uk_" and its name in the list.
 
 const LIST := "res://track/geometry/uk_circuits.json"
-const RALLYCROSS := "res://track/geometry/rx_circuits.json"   ## our own, for the rallycross events only: not in the menus' list
+## Our own circuits by the start of their id: rallycross events and the night drift map. Not in the menus' list of British circuits.
+const OWN := {"rx_": "res://track/geometry/rx_circuits.json", "dr_": "res://track/geometry/dr_circuits.json"}
 
 static var _rows: Array = []
-static var _rx: Array = []
+static var _own_rows := {}
 
 
 ## [{id, title, layout, length_m, height_range_m, corners}]
@@ -28,16 +29,28 @@ static func ids() -> Array[String]:
 
 
 static func has(id: String) -> bool:
-	return id in ids() or not _rallycross(id).is_empty()
+	return id in ids() or not own(id).is_empty()
 
 
-static func _rallycross(id: String) -> Dictionary:
-	if _rx.is_empty():
-		_rx = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(RALLYCROSS))).circuits
-	for r: Dictionary in _rx:
-		if "rx_" + String(r.id) == id:
-			return r
+static func _own_list(start: String) -> Array:
+	if not _own_rows.has(start):
+		_own_rows[start] = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(OWN[start]))).circuits
+	return _own_rows[start]
+
+
+## The row of one of our own circuits; {} if it is none.
+static func own(id: String) -> Dictionary:
+	for start: String in OWN:
+		if id.begins_with(start):
+			for r: Dictionary in _own_list(start):
+				if start + String(r.id) == id:
+					return r
 	return {}
+
+
+## Circuits made for drift mode: [[id, title]].
+static func drift_places() -> Array:
+	return _own_list("dr_").map(func(r: Dictionary) -> Array: return ["dr_" + String(r.id), String(r.title)])
 
 
 static func csv(id: String) -> String:
@@ -52,7 +65,9 @@ static func circuit(id: String) -> Dictionary:
 
 ## Title and text for the map list and the loading screen; {} if unknown.
 static func card(id: String) -> Dictionary:
-	var rx := _rallycross(id)
+	var rx := own(id)
+	if rx.has("about"):
+		return {"id": id, "title": String(rx.title), "tt": false, "desc": String(rx.about)}
 	if not rx.is_empty():
 		return {"id": id, "title": String(rx.title), "tt": false,
 			"desc": "Rallycross, %d m, %d %% of it dirt. Our own circuit." % [int(rx.length_m), roundi(100.0 * float(rx.dirt_share))]}

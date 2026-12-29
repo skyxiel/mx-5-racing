@@ -1,6 +1,6 @@
 class_name DriftSession
 extends Node3D
-## Drift mode (ADR-064): a run against the clock for points, on Vale's round pad or a British circuit. The clock starts with
+## Drift mode (ADR-064): a run against the clock for points, on Vale's round pad, the night docks (ADR-110) or a British circuit. The clock starts with
 ## the first drift. Scoring is sim/Drift/DriftScore through DriftJudge.
 
 const JudgeScript := preload("res://godot/scripts/drift/DriftJudge.cs")
@@ -19,6 +19,7 @@ var rank := 0
 var scores_path := DriftScores.PATH
 var _panel: DriftPanel
 var _centre := Vector3.INF             ## of the pad
+var clips: Array[Vector3] = []         ## clipping points of a drift circuit, 2 m inside the edge of the road
 var _limit := PAD_S
 var _close := false
 
@@ -37,6 +38,9 @@ func _ready() -> void:
 		_cones()
 	else:
 		_limit = CIRCUIT_S
+		for c: Dictionary in drive.track.meta.get("clips", []):
+			var i := drive._index_at_s(float(c.s_m))
+			clips.append(drive.track.at(i, drive.track.half_width_left[i] - 2.0 if c.side == "left" else 2.0 - drive.track.half_width_right[i]))
 
 
 ## A ring of cones to slide round, in the middle of the pad. They fall over for nobody: no contact.
@@ -71,6 +75,8 @@ func step(dt: float) -> void:
 	if _centre != Vector3.INF:
 		var r := Vector2(p.x - _centre.x, p.z - _centre.z).length()
 		_close = r > RING and r < RING + CLOSE
+	for c in clips:
+		_close = _close or Vector2(p.x - c.x, p.z - c.z).length_squared() < CLOSE * CLOSE
 	match String(judge.Step(drive.sim, CLOSE_WORTH if _close else 1.0, dt)):
 		"lost":
 			drive.hud.show_message("Lost it", 1.2)

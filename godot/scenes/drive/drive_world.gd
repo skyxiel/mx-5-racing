@@ -68,7 +68,8 @@ func _dress_circuit(ground: Node3D) -> void:
 	drive._progress(0.55, "Barriers and boards")
 	await get_tree().process_frame
 	var stage: bool = drive._circuit.has("stage")
-	var dressing := StageDressing.new() if stage else CircuitDressing.new()
+	var docks := scene.has("containers")
+	var dressing: CircuitDressing = StageDressing.new() if stage else (DockDressing.new() if docks else CircuitDressing.new())
 	drive.dressing = dressing
 	dressing.name = "Dressing"
 	drive.add_child(dressing)
@@ -77,7 +78,7 @@ func _dress_circuit(ground: Node3D) -> void:
 		var extra := BrooklandsWorks.new()
 		drive.add_child(extra)
 		extra.build(drive.track, ground)
-	if not drive._selftest and bool(Game.settings.get_value("graphics", "scenery")):
+	if not docks and not drive._selftest and bool(Game.settings.get_value("graphics", "scenery")):
 		drive._progress(0.65, "Trees and hedges")
 		await get_tree().process_frame
 		var sc := StageScenery.new() if stage else CircuitScenery.new()
@@ -132,7 +133,7 @@ func replay_mounts() -> PackedVector3Array:
 	var step := maxi(1, int(70.0 / (track.length / track.size())))
 	for i in range(0, track.size(), step):
 		var side := 1.0 if not track.bowl.is_empty() and track.bowl[i] < 0.0 else -1.0      # from inside a banking, not from behind it
-		var p := track.at(i, side * (track.half_width_right[i] + (14.0 if track.closed else 7.0))) + Vector3.UP * 3.0
+		var p := track.at(i, side * (track.half_width_right[i] + (5.3 if drive.dressing is DockDressing else (14.0 if track.closed else 7.0)))) + Vector3.UP * 3.0
 		var ground := drive.get_node_or_null("Terrain")
 		if not track.closed and ground != null:       # beside a stage the hill can be higher than the road
 			p.y = maxf(p.y, float(ground.FieldHeightAt(p)) + 2.5)

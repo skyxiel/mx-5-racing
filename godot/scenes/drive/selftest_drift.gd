@@ -96,3 +96,58 @@ func slide(deg: float, seconds: float, pad := false) -> float:
 		if d.over:
 			break
 	return far
+
+
+## Self-test part "docks": the night drift circuit loads, is dark, can be lapped between its barriers, and scores slides and clipping points.
+func _selftest_docks() -> void:
+	const ID := "dr_midnight_docks"
+	var d := drive.drift
+	var t := drive.track
+	_check(d != null and drive.circuit == ID and t.is_valid(), "docks: drift mode starts on the night circuit")
+	if d == null:
+		return
+	drive.set_physics_process(false)          # stepped here
+	SaveStore.remove(SCORES)
+	d.scores_path = SCORES
+	drive.garage._apply_garage_at_load()
+	_check(t.closed and t.length > 1000.0 and t.points[0].distance_to(t.points[t.size() - 1]) < 3.0, "docks: a closed loop of %.0f m" % t.length)
+	_check(Courses.title(ID + "_v1") == "Midnight Docks" and UkCircuits.drift_places()[0][0] == ID and not UkCircuits.ids().has(ID), "docks: in the drift menu under its name")
+	_surroundings_clear(t, drive.get_node("Terrain"), "docks")
+	var yard := drive.dressing as DockDressing
+	_check(yard != null and yard.solids > 0.95 * t.size() and yard.containers > 1000 and yard.masts > 20, "docks: %d barrier pieces, %d containers, %d lamp masts" % [yard.solids, yard.containers, yard.masts])
+	_check(drive.circuit_buildings.LampPoints.size() <= 60, "docks: %d real lights" % drive.circuit_buildings.LampPoints.size())
+	var day := drive._pick_time()
+	drive.add_child(day)
+	day.start(drive.get_node("WorldEnvironment"), drive.get_node("Sun"))
+	_check(day.deep and day.passing == 0.0 and day.dark > 0.99 and (drive.get_node("Sun") as DirectionalLight3D).light_energy < 0.2, "docks: always late and dark, whatever the player picked")
+	_autopilot_lap(UkCircuits.circuit(ID), "docks", 45.0, drive.dressing_obstacles, 1)
+	# A flick with the handbrake on the long straight scores; the clock starts with it.
+	d.start()
+	_check(is_equal_approx(d._limit, DriftSession.CIRCUIT_S) and d.clips.size() >= 5, "docks: %d s, %d clipping points" % [int(d._limit), d.clips.size()])
+	var c := VehicleControls.new()
+	var best := 0.0
+	var since := 0.0                          # seconds since the flick
+	for k in 240 * 12:
+		since += 1.0 / 240.0 if since > 0.0 or drive.current.speed > 19.0 else 0.0
+		var fast := since > 0.0
+		c.throttle = 0.7
+		c.steering = 0.35 if fast and since < 0.6 else (-0.45 if fast else 0.0)
+		c.handbrake = 1.0 if fast and since < 0.5 else 0.0
+		c.clutch = 1.0 if fast and since < 0.5 else 0.0
+		c.throttle = c.throttle if fast else 1.0
+		drive.sim.StepTick(c, 1 if not fast and drive.current.gear < 2 and drive.current.speed > 11.0 else 0)
+		drive.previous = drive.current
+		drive.current = VehicleState.new()
+		drive.sim.FillState(drive.current)
+		d.step(1.0 / 240.0)
+		best = maxf(best, d.judge.Pending)
+	_check(d.started and best > 50.0 and d.left < d._limit, "docks: a slide scores (%d points) and starts the clock" % best)
+	var close := 0
+	for clip in d.clips:
+		drive.current.position = clip
+		d.step(1.0 / 240.0)
+		close += 1 if d._close else 0
+	drive.current.position = t.points[0]
+	d.step(1.0 / 240.0)
+	_check(close == d.clips.size() and not d._close, "docks: every clipping point counts, the straight does not")
+	SaveStore.remove(SCORES)
