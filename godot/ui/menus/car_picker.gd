@@ -8,8 +8,12 @@ var _tab := ""
 var _here := "home"               ## entry of the side menu
 
 
-func _init(here := "home") -> void:
+var _pick := Callable()           ## called with the build instead of making it the car in use (the garage)
+
+
+func _init(here := "home", pick := Callable()) -> void:
 	_here = here
+	_pick = pick
 
 
 func build() -> void:
@@ -18,7 +22,7 @@ func build() -> void:
 	if _tab == "":
 		_tab = Game.car_key_of(Game.garage_selection)
 	var col := page(_here)
-	Ui.title(col, "Choose a car")
+	Ui.title(col, "Choose a car" if not _pick.is_valid() else "Add a car to the garage")
 	PlacePicker.tab_row(col, TABS, _tab, func(id: String) -> void: _show(id))
 	var grid := PlacePicker.tile_grid(col, 3)
 	var shots := CarShots.new()
@@ -27,7 +31,7 @@ func build() -> void:
 	for b: Dictionary in builds:
 		if not bool(b.ok) or (_tab == "mine") == bool(b.preset) or (_tab != "mine" and Game.car_key_of(b.selection) != _tab):
 			continue
-		var on := String(b.setup_id) == now
+		var on := String(b.setup_id) == now and not _pick.is_valid()
 		var t := PickTile.new(Vector2(486, 390), 250, on)
 		grid.add_child(t)
 		shots.picture(t.picture, Game.car_look(b.selection))
@@ -44,12 +48,17 @@ func build() -> void:
 		Ui.para(col, "None yet. Build one under Parts and paint, and save it there.", Ui.SIZE_BODY)
 	var foot := Ui.hbox(col, Ui.SPACE_M)
 	var back_b := back_button(foot)
-	Ui.icon_button(foot, "wrench", "Parts and paint", func() -> void: Game.open_garage("menu"))
+	if not _pick.is_valid():
+		Ui.icon_button(foot, "wrench", "Parts and paint", func() -> void: Game.open_garage("menu"))
 	if _first == null:
 		_first = back_b
 
 
 func _take(b: Dictionary) -> void:
+	if _pick.is_valid():
+		Game.pop_screen()
+		_pick.call(b)
+		return
 	var err := ""
 	if bool(b.preset):
 		var id: String = Game.garage.PresetId(b.name)

@@ -2,6 +2,31 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## 0.2.3-alpha (not published yet): street racing, a garage, a drone and walking about
+
+### New
+- **Opening scene** when the game starts: your own car wakes up in the dark workshop, drives the coast road at Great Orme and comes back into the main menu. Any button skips it
+- **An intro for every map** before you drive, with its name and length. Any button skips it, and a restart does not play it again. Settings > Gameplay turns either off, and Settings > Sound has the volume of their music
+- **London**, a 3.9 km street circuit on real streets along the river, past the clock tower and through the arch, by day or by night
+- **Monaco**, 3.2 km through the streets the Grand Prix uses, with the harbour, yachts and the tunnel by the sea
+- **Tokyo's bayside expressway**, an 11 km loop with two harbour tunnels, made for the night
+- **Street racing**, a fifth career division with three seasons, mostly at night: London, then London and Monaco, then a tour of all three
+- **Midnight Docks**, a drift circuit late at night: 1.2 km through a container dockyard, lit by your headlights and a few lamps. Drift close to the striped boxes inside the bends for half as many points again
+- **Touge:** a mountain pass above Kobe in Japan, uphill and downhill, with hairpins, guard rails, concrete walls and the city lights far below. It is dark, so the headlights do the work
+- **Battles** on the pass: two runs against one rival, one with each car in front. The time between you at the finish counts and the better total wins. Four rivals, from easy to hard. The pass is also there for drift runs and for driving against the clock
+- **Garage:** a hall for up to 12 of your cars, in the main menu. Add any car, pick it up, move and turn it, go round the room, or sit inside. Each car keeps its own parts and colours, and you can drive, tune or paint it from there. Works with a controller, or by dragging with the mouse
+- **Upgrades**, from a car's menu in the garage: engine, tyres, suspension, brakes, wings and more in big steps, or the whole car to Street or Track with one press. The car and its figures change as you choose. Everything is free
+- **Design your own car**, from the same menu: up to 16 stripes, shapes, names and numbers in any colour, put on the sides, top, nose or tail. Slide each piece straight over the car with the stick, or begin with a ready-made design. Every car keeps its own
+- **FPV drone:** "Drone replay" in the pause menu plays your last five minutes again, with smoke, tyre marks and sound, while you fly a drone round it. Easy flying locks on the car and films it for you; real FPV flies like the real thing. Slow motion down to 1/8, rewind and zoom
+- **Photo mode** in the pause menu: stop any moment, move the camera, soft background, four looks
+- **Drone camera** while driving: flies behind the car by itself and shows a slide from the side
+- **Get out and walk:** stop the car and click the left stick (F on the keyboard) to climb out, walk or run about and look around, in first or third person. A gets you back in. In free drive, time trials and drift mode
+- **You can see your driver:** hands on the wheel in the driver view, taking a new hold on long turns, changing gear, pulling the handbrake and working the pedals. Rivals have drivers too. Can be switched off in Settings > Camera
+- **Track builder** in the main menu: draw a circuit with corners, hills, width and dirt stretches, test drive it, race on it and save it. The game adds the land, barriers, gravel traps and scenery. Works with a controller, a mouse or the keyboard. A track can be saved as a file and brought in on another PC
+
+### Improved
+- **Lighter races:** rivals further away are drawn in a simpler version, so a full grid asks about a third of the triangles and a fifth of the draw calls it did at Brands Hatch
+
 ## 0.2.2-alpha (not published yet): new menus, rally seasons and cleaner racing
 
 ### New

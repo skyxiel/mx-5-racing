@@ -25,11 +25,16 @@ static func top() -> int:
 	return int(data().top)
 
 
+## Ids of a tier's seasons that can be driven: a planned one, or one whose circuits are not in the game yet, is not there.
+static func seasons(tier: Dictionary) -> Array:
+	return tier.get("series", []).filter(func(id: String) -> bool: return not RaceSeries.of(id).is_empty())
+
+
 ## Ids of the seasons of a division that can be driven, lowest tier first.
 static func series_of(division: Dictionary) -> Array:
 	var out := []
 	for t: Dictionary in division.tiers:
-		out.append_array(t.get("series", []))
+		out.append_array(seasons(t))
 	return out
 
 
@@ -37,7 +42,7 @@ static func series_of(division: Dictionary) -> Array:
 static func where(id: String) -> Dictionary:
 	for d: Dictionary in divisions():
 		for k in (d.tiers as Array).size():
-			if id in (d.tiers[k] as Dictionary).get("series", []):
+			if id in seasons(d.tiers[k]):
 				return {"division": d, "tier": k}
 	return {}
 
@@ -67,13 +72,13 @@ static func recorded(id: String) -> bool:
 ## Seasons of the tier below; empty for the lowest tier.
 static func below(id: String) -> Array:
 	var w := where(id)
-	return [] if w.is_empty() or int(w.tier) == 0 else (w.division.tiers[int(w.tier) - 1] as Dictionary).get("series", [])
+	return [] if w.is_empty() or int(w.tier) == 0 else seasons(w.division.tiers[int(w.tier) - 1])
 
 
 ## Seasons of the tier above; empty for the highest tier.
 static func above(id: String) -> Array:
 	var w := where(id)
-	return [] if w.is_empty() or int(w.tier) + 1 >= (w.division.tiers as Array).size() else (w.division.tiers[int(w.tier) + 1] as Dictionary).get("series", [])
+	return [] if w.is_empty() or int(w.tier) + 1 >= (w.division.tiers as Array).size() else seasons(w.division.tiers[int(w.tier) + 1])
 
 
 ## The lowest tier is always open, the others after a top place in any season of the tier below.
@@ -132,7 +137,7 @@ static func next() -> String:
 ## Divisions whose highest tier the player has won.
 static func titles() -> int:
 	return divisions().filter(func(d: Dictionary) -> bool:
-		return ((d.tiers as Array)[-1] as Dictionary).get("series", []).any(func(x: String) -> bool: return best(x) == 1)).size()
+		return seasons((d.tiers as Array)[-1]).any(func(x: String) -> bool: return best(x) == 1)).size()
 
 
 static func _titles(ids: Array, word: String) -> String:

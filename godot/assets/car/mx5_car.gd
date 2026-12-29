@@ -63,6 +63,8 @@ var look := {}
 ## How far the drawn road lies above the simulated ground under each wheel [m] (DriveSeat).
 var road_lift := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 
+## The person in the seat (seat_driver); null in the menus and on the ghost.
+var driver: DriverFigure
 var driver_eye := EYE_ESTIMATED
 var bonnet_eye := BONNET_MOUNT
 var wheel_radius := WHEEL_RADIUS
@@ -87,6 +89,9 @@ var _from_sim := false                       ## wheel size comes from the runnin
 var _seven: SevenBody                        ## the other car's body, built when it is first shown
 var _mx5_nodes: Array[Node] = []             ## the MX-5's body and cockpit, hidden while the Seven is shown
 var _drop := Vector2.ZERO                    ## ride-height change front, rear [m], drawn only
+var _seated: DriverSeated                    ## moves the driver's arms and feet
+var _pedal_in := Vector3.ZERO                ## clutch, brake, throttle as given by set_pedals
+var _handbrake_in := 0.0
 
 
 func _ready() -> void:
@@ -127,6 +132,9 @@ func set_look(to: Dictionary) -> void:
 	for k: StringName in [&"tub", &"body"]:
 		(_mats[k] as ShaderMaterial).set_shader_parameter(&"side_band", not is_seven())
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"livery", livery_of(look))
+	var design: Array = CarDesign.clean(look.get("design", []))
+	for k: StringName in [&"tub", &"body"]:
+		CarDesign.show_on(_mats[k], design)
 	var style := CarWheelStyles.of(String(parts.get("wheels", "")))
 	var rear_style := CarWheelStyles.rear_of(style, parts)
 	if not _from_sim:
@@ -163,8 +171,10 @@ func set_look(to: Dictionary) -> void:
 				_names = _add_mesh(_extras, CarDecals.names(_mats), "Names")
 				_names.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_names.visibility_range_end = 50.0          # too small to read beyond that
-	if _names != null:
-		_names.visible = livery_of(look) == 1 and not is_seven()
+	if _names != null:                          # a design of the player's own replaces the car's stickers
+		_names.visible = livery_of(look) == 1 and not is_seven() and design.is_empty()
+	if _extras.has_node("Numbers"):
+		(_extras.get_node("Numbers") as Node3D).visible = design.is_empty()
 	var before: Dictionary = was.get("parts", {})
 	if swapped or ["wheels", "brake_front", "tyre", "tyre_rear", "wings"].any(func(s: String) -> bool: return before.get(s, "") != parts.get(s, "")):
 		for n in _wheel_nodes:
@@ -175,8 +185,11 @@ func set_look(to: Dictionary) -> void:
 			if is_seven() and i < 2:                 # cycle wings ride and steer with the wheels
 				var k := _kit()
 				SevenBody.front_wing(k, -1.0 if i == 0 else 1.0, float(style.get("tyre_r", WHEEL_RADIUS)), &"carbon" if parts.has("wings") else &"body")
-				_wheel_nodes.append(_add_mesh(_corner[i], k, "Wing"))
+				var wing := _add_mesh(_corner[i], k, "Wing")
+				wing.set_instance_shader_parameter(&"design_on", 0.0)
+				_wheel_nodes.append(wing)
 	_place_wheels_static()
+	_fit_driver()
 
 
 func is_seven() -> bool:
@@ -272,6 +285,83 @@ func apply_state(s: VehicleState) -> void:
 	_dash().apply(s, s.steering_angle * steering_ratio)
 
 
+# --------------------------------------------------------------------- driver --
+
+## Where a driver sits and what they hold, in the car's frame. Every car body that wants a driver gives this:
+##   hip      hip joint; eye: the eyes; lean: how far the back leans rearwards [rad]
+##   wheel    the node that turns with the steering, rim in its XY plane, +Z towards the driver; rim_r: middle of the rim
+##   lever    centre of the gear knob; paddles: gears change at the wheel, so the hand stays there; handbrake: optional
+##   pedals   [clutch, brake, throttle], centre of each pad
+##   elbows   optional: how far the elbows point outwards (0.62; near 0 in a narrow car)
+##   closed   a roof or a cage in the way of climbing over the door
+func driver_fit() -> Dictionary:
+	var parts: Dictionary = look.get("parts", {})
+	if is_seven():
+		var f := _seven.cockpit.driver_fit() as Dictionary
+		f.closed = String(parts.get("roll_bar", "")).contains("cage")
+		return f
+	var road := bool(look.get("road", false))
+	var f := {"hip": Vector3(SEAT_X, 0.385, 0.800), "eye": EYE_ESTIMATED, "lean": 0.17, "wheel": _cockpit.wheel_node(), "rim_r": Cockpit.RIM_R,
+		"lever": Vector3(0, 0.598, 0.318) if road else Vector3(-0.036, 0.712, 0.357), "paddles": not road,
+		"pedals": [Vector3(-0.48, 0.300, -0.110), Vector3(-0.37, 0.300, -0.110), Vector3(-0.27, 0.290, 0.040)],
+		"closed": not road or String(parts.get("roof", "")) in ["rf", "chassis.rally_hardtop"] or parts.has("roll_bar")}
+	if road:
+		f.handbrake = Vector3(0.068, 0.484, 0.385)
+	return f
+
+
+## Puts the driver in the seat, or takes them out.
+func seat_driver(on: bool, accent := Color(0, 0, 0, 0)) -> void:
+	if on and driver == null:
+		driver = DriverFigure.new()
+		add_child(driver)
+	if driver == null:
+		return
+	driver.visible = on
+	if accent.a > 0.0:
+		driver.accent = accent
+	_seated = null
+	_fit_driver()
+
+
+func driver_seated() -> bool:
+	return driver != null and driver.visible
+
+
+func _fit_driver() -> void:
+	if not driver_seated():
+		return
+	_seated = DriverSeated.new(driver_fit())
+	driver.helmet = car_key(look) != "road"
+	driver.belted = driver.helmet
+	pose_driver(0.0, 0, 0.0)
+
+
+## What the driver's feet and the handbrake do (0..1 each).
+func set_pedals(clutch: float, brake: float, throttle: float, handbrake: float) -> void:
+	_pedal_in = Vector3(clutch, brake, throttle)
+	_handbrake_in = handbrake
+
+
+## The driver as they sit now. wheel_angle: steering wheel, + = left [rad].
+func pose_driver(wheel_angle: float, gear: int, delta: float) -> DriverPose:
+	var column: Node3D = _seated.fit.wheel.get_parent()
+	var at := column.transform
+	var up := column.get_parent()
+	while up != self:                            # step by step: far from the map's middle the global way is too coarse
+		at = (up as Node3D).transform * at
+		up = up.get_parent()
+	var p := _seated.step(at, wheel_angle, gear, _pedal_in, _handbrake_in, delta)
+	driver.show_pose(p)
+	return p
+
+
+## Once a frame, after apply_state.
+func move_driver(s: VehicleState, delta: float) -> void:
+	if driver_seated() and _seated != null:
+		pose_driver(s.steering_angle * steering_ratio, s.gear, delta)
+
+
 ## Brake lights from the brake input (0..1).
 func set_brake(b: float) -> void:
 	_tail_mat.emission_energy_multiplier = _tail_base + 3.0 * clampf(b * 4.0, 0.0, 1.0)
@@ -295,7 +385,7 @@ func body_shape() -> Dictionary:
 	var box := AABB()
 	var inv := global_transform.affine_inverse()
 	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		if mi.mesh == null or not mi.is_visible_in_tree() or mi.get_parent().is_queued_for_deletion() or _corner.any(func(c: Node3D) -> bool: return c.is_ancestor_of(mi)):
+		if mi.mesh == null or (driver != null and driver.is_ancestor_of(mi)) or not mi.is_visible_in_tree() or mi.get_parent().is_queued_for_deletion() or _corner.any(func(c: Node3D) -> bool: return c.is_ancestor_of(mi)):
 			continue
 		box = box.merge((inv * mi.global_transform) * mi.mesh.get_aabb())
 	var under := PackedVector3Array()
@@ -311,6 +401,19 @@ func body_shape() -> Dictionary:
 func give_shape(sim: Node) -> void:
 	var b := body_shape()
 	sim.SetBodyShape(b.front, b.rear, b.half_width, b.mirrors, b.under)
+
+
+## For CarFar: a material by its key, wheel i's frame without its spin, and what belongs to the wheels.
+func material(key: StringName) -> Material:
+	return _mats.get(key)
+
+
+func wheel_frame(i: int) -> Transform3D:
+	return _corner[i].global_transform
+
+
+func is_wheel_part(n: Node) -> bool:
+	return _corner.any(func(c: Node3D) -> bool: return c.is_ancestor_of(n)) and n.name != &"Wing"
 
 
 func wheel_centre_global(i: int) -> Vector3:

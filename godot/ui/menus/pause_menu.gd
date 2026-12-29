@@ -15,8 +15,8 @@ func build() -> void:
 	Ui.label(col, "%s  ·  %s" % [String(Game._map_card(Game.map_id).title), Courses.mode_title(Game.mode)], 18, Ui.DIM)
 	Ui.gap(col, 26)
 	_first = Ui.primary(Ui.menu_button(col, "Resume", Game.close_pause))
-	Ui.menu_button(col, {"time_trial": "Restart lap", "rally": "Restart stage", "race": "Restart the race", "drift": "Start a new run", "event": "Start the event again"}.get(Game.mode, "Back to the start"), func() -> void:
-		if Game.mode == "race":
+	Ui.menu_button(col, {"time_trial": "Restart lap", "rally": "Restart stage", "race": "Restart the race", "touge": "Restart the battle", "drift": "Start a new run", "event": "Start the event again"}.get(Game.mode, "Back to the start"), func() -> void:
+		if Game.mode in ["race", "touge"]:
 			Game.restart_session()
 			return
 		Game.close_pause()
@@ -24,6 +24,9 @@ func build() -> void:
 	Ui.menu_button(col, "Reset car to the road" if Game.mode != "rally" else "Put car back on the stage (+10 s)", func() -> void:
 		Game.close_pause()
 		d.run_command(&"reset_car"))
+	if d.tape != null and not d.on_foot.active and d.tape.LengthS >= DroneReplay.LEAST_S:
+		Ui.menu_button(col, "Drone replay", d.start_replay)
+		Ui.menu_button(col, "Photo mode", d.start_replay.bind(true))
 	var computer: ComputerLap = d.laps.computer
 	if computer != null and computer.possible():
 		var b := Ui.menu_button(col, computer.button_text(), func() -> void:
@@ -32,13 +35,17 @@ func build() -> void:
 		b.disabled = computer.busy()
 	if d.pit.in_box():
 		Ui.menu_button(col, "Pit stop", func() -> void: Game.push_screen(PitScreen.new()))
-	if Game.mode not in ["race", "event"] and d.has_method("teleport_targets") and not d.teleport_targets().is_empty():
+	if Game.mode not in ["race", "touge", "event"] and d.has_method("teleport_targets") and not d.teleport_targets().is_empty():
 		Ui.menu_button(col, "Teleport", func() -> void: Game.push_screen(TeleportMenu.new()))
-	if Game.mode not in ["race", "event"]:
+	if Game.mode not in ["race", "touge", "event"]:
 		Ui.menu_button(col, "Setup", func() -> void: Game.push_screen(SetupScreen.new("drive")))
 		Ui.menu_button(col, "Parts and paint", func() -> void: Game.push_screen(ModsScreen.new("drive")))
 	Ui.menu_button(col, "Settings", func() -> void: Game.push_screen(SettingsScreen.new()))
 	DebugMenu.add_button(col)
+	if Game.map_id.begins_with("my_") and MyTracks.has(Game.map_id):
+		Ui.menu_button(col, "Change this track", func() -> void:
+			TrackEditor.wanted = Game.map_id
+			Game.goto_main_menu([TracksScreen, TrackEditor]))
 	Ui.gap(col, 6)
 	Ui.menu_button(col, "Reload the map", Game.restart_session)
 	Ui.menu_button(col, "Main menu", Game.goto_main_menu)

@@ -43,7 +43,7 @@ func build(dressing: CircuitDressing, pit: PitLane, ground: Node3D, buildings: N
 	if title != "Dunsfold":
 		_trade_boards()
 		_flags(String(FLAG_OF.get(title, "england")))
-	_theme(THEMES.get(title, []), obstacles)
+	_theme(_track.meta.get("themes", THEMES.get(title, [])), obstacles)
 
 
 func _pick(from: Array) -> Color:
