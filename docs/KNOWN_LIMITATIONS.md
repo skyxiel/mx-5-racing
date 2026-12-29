@@ -435,7 +435,7 @@ A car that leaves the road into a pond drives on the bottom as if on grass: no d
 Compared by eye with photographs of the 2016 Cup car, not with drawings or measurements: curves, lamps and cockpit sizes are by eye. The photographed car's window net and door bars are not modelled. Mirrors show only sky. The frame rate was not measured on a graphics card, only triangles and a software renderer. There is no driver in the car.
 
 ### KL-106 Street racing (ADR-097): OPEN
-Race distances, number of rivals and difficulty are guesses. On London, computer-driven races of two laps with 10 cars (easy and medium) and 12 (hard, turbo) all finished: no car had to be put back, and there were 2, 0 and 4 recorded touches between cars. Touches of the walls were not counted. Monaco and Tokyo were not in the game yet. Nine rivals at most, because of the drawing cost of a full grid in a city. All cars are MX-5s for now.
+Race distances, number of rivals and difficulty are guesses. Computer-driven races with 10 cars, one per street track at least, all finished: no car had to be put back. London (2 laps) and Monaco (3 laps medium, 4 laps hard) had at most 2 recorded touches between cars, Tokyo (1 lap, hard) 7, most of them at its first tight turn (about 4,400 m). The walls were touched lightly at Monaco near 1,100 m and Tokyo near 6,450 m, at 3 m/s at most. No person has driven any of them. Nine rivals at most, because of the drawing cost of a full grid in a city. All cars are MX-5s for now.
 
 ### KL-102 New menus and driving displays (ADR-093): OPEN
 - Tried with sent button events and still pictures, not with a real controller in the hand. The frame rate with the new displays was not measured on a graphics card.
