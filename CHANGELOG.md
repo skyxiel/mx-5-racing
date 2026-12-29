@@ -19,6 +19,9 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Get out and walk:** stop the car and click the left stick (F on the keyboard) to climb out, walk or run about and look around, in first or third person. A gets you back in. In free drive, time trials and drift mode
 - **You can see your driver:** hands on the wheel in the driver view, taking a new hold on long turns, changing gear, pulling the handbrake and working the pedals. Rivals have drivers too. Can be switched off in Settings > Camera
 
+### Improved
+- **Lighter races:** rivals further away are drawn in a simpler version, so a full grid asks about a third of the triangles and a fifth of the draw calls it did at Brands Hatch
+
 ## 0.2.2-alpha (not published yet): new menus, rally seasons and cleaner racing
 
 ### New

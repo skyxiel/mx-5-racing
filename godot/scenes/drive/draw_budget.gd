@@ -63,6 +63,8 @@ func run() -> void:
 func _look(cam: Camera3D, i: int) -> void:
 	var t := drive.track.tangents[i]
 	cam.look_at_from_position(drive.track.points[i] - t * 6.0 + Vector3.UP * EYE, drive.track.points[i] + t * 20.0 + Vector3.UP * EYE)
+	if drive.race != null:
+		drive.race.draw(1.0, 0.0)          # rivals choose between their full and their simple version
 
 
 ## [triangles, draws], shadows included.

@@ -1278,3 +1278,12 @@ Owner: "Could we also add some Toge?" The road and the rules below are the direc
 4. **Pace.** The fastest rival drives at 0.86. At 0.90 and more the computer left the road by over 1.2 m, where the guard rail stands at 0.9 m (`TougeTests`).
 5. **Also for drift and rally.** The same roads are places for a drift run and a run against the clock. Night is the dark setting of ADR-097.
 6. **Cheap to draw** (ADR-100): rails, walls and lines are cut into pieces of 240 m, the city below is one mesh of lights, and there is one lamp with a real light at a hairpin. Heaviest place 0.5 M triangles and about 750 draw calls (`--budget`).
+
+## ADR-100 Speed rules, and simple rivals at a distance (2026-12-29)
+Owner: optimise the game further, and "remember to do this before while making any new tracks and cars".
+1. **Rules with limits** for new tracks and cars: `docs/performance-rules.md`. `--circuit=NAME [--race] --budget` checks a map against them without a graphics card.
+2. **Measured first.** At the start of a 12-car race at Brands Hatch in 0.2.1 the 11 rivals were 2.8 of 4.1 M triangles and 4,300 of 5,450 draw calls. The scenery was not the problem.
+3. **Rivals further than 22 m** (at 65 degrees of view) are drawn as one mesh with at most four surfaces, made from the car's own parts when the race loads (`CarFar`). Paint and brake lights stay the car's own; clear glass, interior details and turning wheels are left out. The same mesh throws every rival's shadow, near and far. New car models get this without any work.
+4. **Equal parts share one mesh** (`CarMeshKit.node`), with coarser versions that Godot picks by size on screen. Before, every wheel and every built part had a mesh of its own at full detail.
+5. Result at the same place: 1.3 M triangles and 1,040 draw calls. Counted on a server; not yet timed on the owner's PC.
+6. Next, not done: the barriers, fences and verges of the British circuits still run round the lap in one piece.

@@ -403,6 +403,19 @@ func give_shape(sim: Node) -> void:
 	sim.SetBodyShape(b.front, b.rear, b.half_width, b.mirrors, b.under)
 
 
+## For CarFar: a material by its key, wheel i's frame without its spin, and what belongs to the wheels.
+func material(key: StringName) -> Material:
+	return _mats.get(key)
+
+
+func wheel_frame(i: int) -> Transform3D:
+	return _corner[i].global_transform
+
+
+func is_wheel_part(n: Node) -> bool:
+	return _corner.any(func(c: Node3D) -> bool: return c.is_ancestor_of(n)) and n.name != &"Wing"
+
+
 func wheel_centre_global(i: int) -> Vector3:
 	return _corner[i].global_position
 
