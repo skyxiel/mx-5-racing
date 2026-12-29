@@ -3,10 +3,13 @@ extends PanelContainer
 ## The race order while driving: place, lap, and the cars around the player with their gaps.
 
 const SHOWN := 9
+const WIDTHS := [34.0, 196.0, 92.0]     ## place, name, gap
 
 var _head: Label
 var _lap: Label
-var _rows: Array = []
+var _rows: Array = []                   ## [place, name, gap, the strip behind them]
+var _plain := Ui.box(Color(1, 1, 1, 0.05), 3, 4)
+var _mine := Ui.box(Ui.ACCENT, 3, 4)    ## the player's line
 
 
 func _ready() -> void:
@@ -19,14 +22,22 @@ func _ready() -> void:
 	_head = Ui.label(top, "", 34, Ui.ACCENT)
 	_lap = Ui.label(top, "", 20, Ui.DIM)
 	_lap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	Ui.gap(v, 2)
 	for k in SHOWN:
-		var row := Ui.hbox(v, 8)
+		var strip := PanelContainer.new()
+		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		strip.add_theme_stylebox_override("panel", _plain)
+		v.add_child(strip)
+		var row := Ui.hbox(strip, 8)
 		var cells: Array = []
-		for w: float in [30.0, 170.0, 86.0]:
+		for w: float in WIDTHS:
 			var l := Ui.label(row, "", 17)
 			l.custom_minimum_size.x = w
 			cells.append(l)
-		(cells[2] as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		cells[0].horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cells[1].clip_text = true
+		cells[2].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		cells.append(strip)
 		_rows.append(cells)
 
 
@@ -41,16 +52,19 @@ func show_rows(rows: Array, place: int, laps: int, racing: bool, left_s := -1.0)
 	for k in SHOWN:
 		var i := first + k
 		var cells: Array = _rows[k]
-		if i >= rows.size():
-			for c: Label in cells:
-				c.text = ""
+		var strip: PanelContainer = cells[3]
+		strip.visible = i < rows.size()
+		if not strip.visible:
 			continue
 		var r: Dictionary = rows[i]
 		cells[0].text = str(i + 1)
 		cells[1].text = String(r.name) + ("  +%d s" % int(r.penalty) if float(r.get("penalty", 0.0)) > 0.0 else "")
 		cells[2].text = "" if not racing else ("in pits" if bool(r.get("pits", false)) else gap_text(r, i))
-		for c: Label in cells:
-			c.add_theme_color_override("font_color", Ui.ACCENT if r.player else Ui.TEXT)
+		var box := _mine if r.player else _plain
+		if strip.get_theme_stylebox(&"panel") != box:   # setting it lays the line out again
+			strip.add_theme_stylebox_override("panel", box)
+			for k2 in 3:
+				(cells[k2] as Label).add_theme_color_override("font_color", Ui.INK if r.player else Ui.TEXT)
 
 
 static func gap_text(r: Dictionary, i: int) -> String:

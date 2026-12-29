@@ -10,9 +10,9 @@
       ] },
     { "id": "rally", "title": "Rally", "practice": "Rally stages",
       "tiers": [
-        { "title": "Club", "plan": "Clubman rally car on the four Vale stages" },
-        { "title": "National", "plan": "Rally car on UK forest stages" },
-        { "title": "British", "plan": "Turbo rally car on gravel and tarmac" }
+        { "title": "Club", "series": ["rally_club"] },
+        { "title": "National", "series": ["rally_national"] },
+        { "title": "British", "series": ["rally_british"] }
       ] },
     { "id": "drift", "title": "Drifting", "practice": "Drift mode",
       "tiers": [
