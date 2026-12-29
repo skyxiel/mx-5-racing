@@ -301,14 +301,14 @@ func _views(list: String) -> void:
 	get_tree().quit()
 
 
-## Dev: `-- --topcam=x,y,height,look_x,look_y` (ISO metres) adds a fixed camera for overview screenshots.
+## Dev: `-- --topcam=x,y,height,look_x,look_y[,look_height]` (ISO metres) adds a fixed camera for overview screenshots.
 func _top_camera(spec: String) -> void:
 	var v := spec.split_floats(",")
 	var cam := Camera3D.new()
 	cam.far = 4000.0
 	drive.add_child(cam)
 	var at := TrackGeometry.iso_to_godot(Vector3(v[0], v[1], v[2]))
-	var look := TrackGeometry.iso_to_godot(Vector3(v[3], v[4], 0.0))
+	var look := TrackGeometry.iso_to_godot(Vector3(v[3], v[4], v[5] if v.size() > 5 else 0.0))
 	if drive.sim != null and drive.vale != null:
 		look.y = drive.sim.FieldHeightAt(look)
 	cam.look_at_from_position(at, look)

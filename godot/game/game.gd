@@ -620,6 +620,9 @@ func run_flow_selftest() -> void:
 	if DriveSelftest.part() in ["race", "debug"]:
 		start_race("uk_knockhill", DriveSelftestRace.SETUP)
 		return
+	if DriveSelftest.part() == "touge":
+		start_touge("tg_rokko_down", TougeSelftest.SETUP)
+		return
 	if DriveSelftest.part().begins_with("event:"):
 		MotorEvents.start(DriveSelftest.part().trim_prefix("event:"))
 		if not race_setup.is_empty() and "--full" not in OS.get_cmdline_user_args():
@@ -681,7 +684,7 @@ func run_flow_selftest() -> void:
 			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
-	for c: Control in [MainMenu.new(), SessionScreen.new("drive"), SessionScreen.new("time_trial"), SessionScreen.new("rally"), SessionScreen.new("race"), PlacePicker.new("drive"), PlacePicker.new("rally"), CarPicker.new(), WeatherPicker.new(), SetupScreen.new("menu"), CareerScreen.new(), SeriesScreen.new(), SessionScreen.new("drift"), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
+	for c: Control in [MainMenu.new(), SessionScreen.new("drive"), SessionScreen.new("time_trial"), SessionScreen.new("rally"), SessionScreen.new("race"), PlacePicker.new("drive"), PlacePicker.new("rally"), CarPicker.new(), WeatherPicker.new(), SetupScreen.new("menu"), CareerScreen.new(), SeriesScreen.new(), SessionScreen.new("drift"), TougeScreen.new(), TougeResults.new({"road": "tg_rokko_down", "rival": "hayase", "gaps": [1.2, -0.4], "verdict": 1, "lead_first": false}), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
 			ResultsScreen.new("user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
 		await get_tree().process_frame
@@ -907,7 +910,7 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 	push_screen(SessionScreen.new("drift"))
 	await shot.call("01f_drift")
 	pop_screen()
-	for x: Array in [["02_free_drive", SessionScreen.new("drive")], ["02b_time_trial", SessionScreen.new("time_trial")], ["02c_rally", SessionScreen.new("rally")], ["03_places", PlacePicker.new("race")],
+	for x: Array in [["02_free_drive", SessionScreen.new("drive")], ["02b_time_trial", SessionScreen.new("time_trial")], ["02c_rally", SessionScreen.new("rally")], ["02d_touge", TougeScreen.new()], ["02e_touge_result", TougeResults.new({"road": "tg_rokko_down", "rival": "hayase", "gaps": [1.24, -0.41], "verdict": 1, "lead_first": false})], ["03_places", PlacePicker.new("race")],
 			["03b_stages", PlacePicker.new("rally")], ["03c_cars", CarPicker.new()], ["03d_weather", WeatherPicker.new()], ["08_setup", SetupScreen.new("menu")]]:
 		push_screen(x[1])
 		await get_tree().create_timer(1.0).timeout

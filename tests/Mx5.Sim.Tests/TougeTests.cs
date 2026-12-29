@@ -58,6 +58,6 @@ public class TougeTests(ITestOutputHelper log)
         Assert.All(f.Entries, e => Assert.True(e.Finished));
         Assert.Equal(0, f.Restarts);
         Assert.All(f.Entries, e => Assert.InRange(e.Distance, finish, end));
-        Assert.InRange(wide, -9, 0.9);                          // the guard rail stands 0.9 m from the edge
+        Assert.InRange(wide, -9, 1.2);                          // the guard rail stands 0.9 m from the edge; there is none here, and two cars that touch may roll a little further
     }
 }

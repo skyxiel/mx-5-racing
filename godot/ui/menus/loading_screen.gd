@@ -59,6 +59,8 @@ func _ready() -> void:
 
 	elif UkCircuits.has(String(_card.get("id", ""))):
 		Ui.para(col, "Track shape and corner names © OpenStreetMap contributors (ODbL 1.0). Heights: Terrain Tiles by Mapzen; UK data © Environment Agency copyright and/or database right 2015. Not connected with or approved by the circuit.", 13, Ui.DIM)
+	elif UkStages.is_pass(String(_card.get("id", ""))):
+		Ui.para(col, "Roads and surroundings © OpenStreetMap contributors (ODbL 1.0), Overture Maps Foundation. Heights: Terrain Tiles by Mapzen, from SRTM and other sources. Not connected with or approved by the road's owner.", 13, Ui.DIM)
 	elif UkStages.has(String(_card.get("id", ""))):
 		Ui.para(col, "Roads and surroundings © OpenStreetMap contributors (ODbL 1.0), Overture Maps Foundation. Heights: Terrain Tiles by Mapzen; UK data © Environment Agency copyright and/or database right 2015. Not connected with or approved by the venue or its organisers.", 13, Ui.DIM)
 

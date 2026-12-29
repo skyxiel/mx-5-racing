@@ -250,8 +250,8 @@ func _mirror(p: Vector3, face: Vector3, i: int) -> void:
 	t.bar(Vector3(0.75, 2.75, 0.02), Vector3(0.75, 2.75, 0.03), 0.37, 0.37, Color(0.46, 0.56, 0.62), 10)
 
 
-## A lamp on a post outside the rail: the head glows, a pale pool is painted on the road, and one real light without shadows
-## (DayCycle makes it out of LampPoints) lights the cars that pass.
+## A lamp on a post outside the rail: the head glows, and one real light without shadows (DayCycle makes it out of
+## LampPoints) lights the road and the cars that pass.
 func _lamp(i: int, sign_: float, buildings: Node3D) -> void:
 	var p := _point(i, sign_, verge_at(i, sign_) + 0.4)
 	if _other_road(p, i) < _track.half_width_left[i] + 0.6:

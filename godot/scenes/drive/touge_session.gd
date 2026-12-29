@@ -15,6 +15,7 @@ var _wait := 0.0
 var _first_done := -1.0                ## [s] when the first car reached the finish
 var _notes: Array = []
 var _battle: BattlePanel
+var _his_lights: CarLights             ## seen in the mirror and on the road when they are behind
 
 
 func pick_setup() -> Dictionary:
@@ -37,6 +38,10 @@ func build() -> bool:
 	_me = _rivals.find(null)
 	_him = 1 - _me
 	_panel.visible = false
+	drive.hud._timing.visible = false      # there are no laps here; the panel at the top says it all
+	if not drive._selftest:
+		_his_lights = CarLights.new(_rivals[_him].car)
+		_rivals[_him].car.add_child(_his_lights)
 	_notes = drive.track.meta.get("notes", [])
 	_battle = BattlePanel.new()
 	drive.hud.add_top_widget(_battle)
@@ -122,5 +127,7 @@ func _refresh() -> void:
 	var to_go: float = maxf(drive.track.finish_s - maxf(grid.DistanceOf(_me), 0.0), 0.0)
 	_battle.show_run(run, leading(), gap if not _scored else float(gaps[-1]), to_go, gaps, float(grid.PenaltyOf(_me)), _scored)
 	_battle.pace.follow(_notes, drive.timer.s, drive.current.speed, grid.Racing and to_go > 0.0)
+	if _his_lights != null and drive.day != null:
+		_his_lights.update(drive.day.dark, drive.weather != null and drive.weather.rain > 0.3)
 	var p: Vector3 = grid.PositionOf(_him)
 	drive.hud.minimap.set_rivals(PackedVector2Array([Vector2(p.x, p.z)]))

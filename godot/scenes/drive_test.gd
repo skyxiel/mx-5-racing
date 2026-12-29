@@ -159,7 +159,7 @@ func _setup() -> void:
 		elif a == "--race":
 			_mode = "race"
 	var sketch := UkCircuits.has(circuit)
-	if (_selftest and _mode not in Game.OWN_MODES) or not (CIRCUITS.has(circuit) or sketch or UkStages.has(circuit)):
+	if (_selftest and _mode not in Game.OWN_MODES and _mode != "touge") or not (CIRCUITS.has(circuit) or sketch or UkStages.has(circuit)):
 		circuit = "mini"
 	if UkStages.has(circuit):
 		_mode = UkStages.mode_for(circuit, _mode)     # a hill climb or a stage is always run against the clock

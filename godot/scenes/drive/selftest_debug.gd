@@ -137,7 +137,7 @@ func _menu() -> void:
 		_check(m._first != null and m.is_ancestor_of(m._first), "debug: %s tab builds" % x[1])
 	Game.clear_screens()
 	for mode: Array in DebugMenu.MODES:
-		_check(DebugMenu.maps(mode[0]).all(func(x: Array) -> bool: return UkCircuits.has(x[0]) or DriveScene.CIRCUITS.has(x[0])), "debug: %s: every track exists" % mode[1])
+		_check(DebugMenu.maps(mode[0]).all(func(x: Array) -> bool: return UkCircuits.has(x[0]) or UkStages.has(x[0]) or DriveScene.CIRCUITS.has(x[0])), "debug: %s: every track exists" % mode[1])
 	var before := Game.garage_selection
 	var car: Node = drive.SimAdapter.new()
 	add_child(car)
