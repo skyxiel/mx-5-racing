@@ -391,6 +391,7 @@ func open_menu() -> void:
 	if not UpgradeScreen.areas(car.sel).is_empty():
 		_entry(v, "bolt", "Upgrades", func() -> void: _edit(UpgradeScreen.new()))
 	_entry(v, "wrench", "Parts and paint", func() -> void: _edit(ModsScreen.new("menu")))
+	_entry(v, "corner", "Design", func() -> void: _edit(DesignScreen.new()))
 	_entry(v, "sliders", "Setup", func() -> void: _edit(SetupScreen.new("menu")))
 	_entry(v, "car", "Sit inside", func() -> void:
 		close_menu()
@@ -452,7 +453,7 @@ func on_return() -> void:
 	if not title.begins_with("Unsaved "):
 		car.name = title
 	car.sel = Game.garage_selection.duplicate(true)
-	car.colours = Game.colours[Game.car_key_of(car.sel)].duplicate()
+	car.colours = Game.colours[Game.car_key_of(car.sel)].duplicate(true)
 	room.show_car(car)
 	if not room.fits(car):               # wider or longer than before
 		room.find_place(car)

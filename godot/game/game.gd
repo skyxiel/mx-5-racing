@@ -42,8 +42,8 @@ var ffb: Node = null            ## ForceFeedback (C#), lives for the whole run
 var garage: Node = null         ## GarageBridge (C#)
 var garage_ok := false
 var garage_selection: Dictionary = {}   ## applied selection {base, mode, options}
-var colours := {"road": {"paint": "", "rims": "", "livery": ""}, "cup": {"paint": "", "rims": "", "livery": ""},
-	"seven": {"paint": "", "rims": "", "livery": ""}}   ## "#rrggbb", a Mx5Car.LIVERIES name, or "" = standard; per car, looks only
+var colours := {"road": {"paint": "", "rims": "", "livery": "", "design": []}, "cup": {"paint": "", "rims": "", "livery": "", "design": []},
+	"seven": {"paint": "", "rims": "", "livery": "", "design": []}}   ## "#rrggbb", a Mx5Car.LIVERIES name, or "" = standard; per car, looks only
 var garage_info: Dictionary = {}        ## GarageBridge.Evaluate(garage_selection)
 var map_id := "vale"
 var mode := "drive"             ## "drive" | "time_trial" | "rally"
@@ -510,7 +510,8 @@ func _load_garage_current() -> void:
 	if not selftest:
 		var c := SaveStore.read(COLOURS)
 		for k: String in colours:
-			for f: String in colours[k]:
+			colours[k].design = CarDesign.clean((c.get(k, {}) as Dictionary).get("design", []) if c.get(k, {}) is Dictionary else [])
+			for f: String in ["paint", "rims", "livery"]:
 				var v := String((c.get(k, {}) as Dictionary).get(f, "")) if c.get(k, {}) is Dictionary else ""
 				colours[k][f] = v if (v in Mx5Car.LIVERIES if f == "livery" else Color.html_is_valid(v)) else ""
 

@@ -511,6 +511,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Frame rate on the owner's GTX 1060 and the feel on a real controller are not checked. The pad was tested with made-up button events only.
 - A car changed outside the garage, under "Parts and paint" in the main menu, does not change in the garage.
 - Mirrors show no picture, and doors do not open.
+- Own designs (ADR-099): the cost of 16 pieces on a real graphics card is not measured. Pieces lie flat on the side, top, nose or tail, so they stretch where the body curves away. Only the player's cars wear them, not the rivals.
 
 ### KL-107 Drone and photo mode (ADR-098): OPEN
 - Not flown with a real controller yet: the stick feel of both ways to fly needs the owner's opinion. Frame rate with the wide lens not measured on the owner's PC.

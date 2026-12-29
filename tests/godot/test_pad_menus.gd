@@ -411,6 +411,7 @@ func _test_garage() -> void:
 	_true("garage: only that car has the new paint", mine.colours.paint == "#0c3b24" and room.node_of(mine).look.paint == "#0c3b24" and room.visible
 		and cars.filter(func(c: Dictionary) -> bool: return c.colours.paint == "#0c3b24").size() == 1)
 	await _upgrades(ui, room)
+	await _design(ui, room)
 	ui.open_menu()
 	ui.ask_remove()
 	await _frames(2)
@@ -471,3 +472,36 @@ func _upgrades(ui: Control, room: Node3D) -> void:
 	room.garage.remove(e)
 	room.hide_car(e)
 	ui.choose(room.garage.cars.back())
+
+
+## The livery editor: every control in reach, a piece placed with the sticks, and the result on that garage car alone.
+func _design(ui: Control, room: Node3D) -> void:
+	var file := load("res://godot/scripts/data/car_design.gd") as GDScript
+	var odd: Array = file.call("clean", [{"shape": "star", "zone": "top", "a": 99, "b": "x", "w": -1, "h": 0.2, "turn": 540, "color": "pink?"}, {"shape": "blob", "zone": "top"}, 7])
+	_true("design: a damaged file is put right", odd.size() == 1 and odd[0].a <= 2.1 and odd[0].w > 0.0 and file.call("clean", odd) == odd)
+	var e: Dictionary = ui.car
+	ui._edit((load("res://godot/ui/menus/design_screen.gd") as GDScript).new())
+	var d: Control = game.top_screen()
+	await _check_screen("design: paint", d)
+	d._add("text")
+	await _check_screen("design: a text", d)
+	var piece: Dictionary = d._c.design[0]
+	d._place()
+	var was := piece.duplicate()
+	_stick(1.0, 0.0)
+	_button(JOY_BUTTON_RIGHT_SHOULDER, true)
+	await _frames(20)
+	_stick(0.0, 0.0)
+	_button(JOY_BUTTON_RIGHT_SHOULDER, false)
+	_true("design: the stick moves the piece towards the tail, RB turns it", piece.a < was.a and piece.turn != was.turn)
+	_press(JOY_BUTTON_B)
+	_true("design: B puts it back", piece.a == was.a and piece.turn == was.turn and not d._placing and game.top_screen() == d)
+	piece.text = "Ab 9"
+	d._tidy()
+	d._apply()
+	await _frames(2)
+	var mat: ShaderMaterial = room.node_of(e)._mats[&"body"]
+	_true("design: it is on that car alone", game.top_screen() == ui and e.colours.design.size() == 1 and e.colours.design[0].text == "AB 9" and mat.get_shader_parameter(&"layer_count") == 1
+		and room.garage.cars.filter(func(c: Dictionary) -> bool: return not c.colours.design.is_empty()).size() == 1)
+	var again: Array = (load("res://godot/scripts/data/my_garage.gd") as GDScript).call("open").cars
+	_true("design: it is saved", again.any(func(c: Dictionary) -> bool: return c.colours.design == e.colours.design))

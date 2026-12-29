@@ -132,6 +132,9 @@ func set_look(to: Dictionary) -> void:
 	for k: StringName in [&"tub", &"body"]:
 		(_mats[k] as ShaderMaterial).set_shader_parameter(&"side_band", not is_seven())
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"livery", livery_of(look))
+	var design: Array = CarDesign.clean(look.get("design", []))
+	for k: StringName in [&"tub", &"body"]:
+		CarDesign.show_on(_mats[k], design)
 	var style := CarWheelStyles.of(String(parts.get("wheels", "")))
 	var rear_style := CarWheelStyles.rear_of(style, parts)
 	if not _from_sim:
@@ -168,8 +171,10 @@ func set_look(to: Dictionary) -> void:
 				_names = _add_mesh(_extras, CarDecals.names(_mats), "Names")
 				_names.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_names.visibility_range_end = 50.0          # too small to read beyond that
-	if _names != null:
-		_names.visible = livery_of(look) == 1 and not is_seven()
+	if _names != null:                          # a design of the player's own replaces the car's stickers
+		_names.visible = livery_of(look) == 1 and not is_seven() and design.is_empty()
+	if _extras.has_node("Numbers"):
+		(_extras.get_node("Numbers") as Node3D).visible = design.is_empty()
 	var before: Dictionary = was.get("parts", {})
 	if swapped or ["wheels", "brake_front", "tyre", "tyre_rear", "wings"].any(func(s: String) -> bool: return before.get(s, "") != parts.get(s, "")):
 		for n in _wheel_nodes:
@@ -180,7 +185,9 @@ func set_look(to: Dictionary) -> void:
 			if is_seven() and i < 2:                 # cycle wings ride and steer with the wheels
 				var k := _kit()
 				SevenBody.front_wing(k, -1.0 if i == 0 else 1.0, float(style.get("tyre_r", WHEEL_RADIUS)), &"carbon" if parts.has("wings") else &"body")
-				_wheel_nodes.append(_add_mesh(_corner[i], k, "Wing"))
+				var wing := _add_mesh(_corner[i], k, "Wing")
+				wing.set_instance_shader_parameter(&"design_on", 0.0)
+				_wheel_nodes.append(wing)
 	_place_wheels_static()
 	_fit_driver()
 
