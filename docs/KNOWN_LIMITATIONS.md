@@ -439,6 +439,9 @@ Compared by eye with photographs of the 2016 Cup car, not with drawings or measu
 - The steering marker shows how far the steering is turned as a part of full lock, not degrees.
 - The setup explanations are general vehicle dynamics. Not each one was checked against this game's physics.
 
+### KL-106 Street racing (ADR-097): OPEN
+Race distances, number of rivals and difficulty are guesses. Tried only with other circuits standing in for the three street tracks, driven by the computer. Rivals have not been tried between close walls. All cars are MX-5s for now.
+
 ### KL-101 The game can get slow after it has been open for a while (ADR-091): OPEN
 - One report: 23 fps after 17 minutes on a GTX 1060 3GB, against 88 fps freshly started with the same settings, triangles and draw calls. Every scene was about four times slower.
 - Suspected, not proven: the card's memory was full. The game used about 1.55 GB and other programs about 1.5 GB of 3 GB. ADR-091 lowers the game's share.
