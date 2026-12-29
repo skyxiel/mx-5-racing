@@ -139,6 +139,7 @@ func _check_seven() -> void:
 ## The closed cars of RangeBody: every ready-made build shows its own body on the simulated wheels and drives off.
 func _check_range() -> void:
 	var seen := {}
+	await _wait(0.5)                             # the pedal of the check before comes up first
 	for b: Dictionary in Game.garage.Builds():
 		var key := Game.car_key_of(b.selection)
 		if not bool(b.preset) or key not in Mx5Car.RANGE_KEYS:
