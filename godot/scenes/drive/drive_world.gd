@@ -61,7 +61,8 @@ func _dress_circuit(ground: Node3D) -> void:
 	var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(drive._circuit.scene)))
 	drive._progress(0.4, "Buildings")
 	await get_tree().process_frame
-	drive.circuit_buildings = drive.CircuitBuildingsScript.new()
+	var city := String(drive.track.meta.get("city", ""))       # a street circuit has its own buildings, walls and trees
+	drive.circuit_buildings = drive.CityBuildingsScript.new() if city != "" else drive.CircuitBuildingsScript.new()
 	drive.circuit_buildings.name = "Buildings"
 	drive.add_child(drive.circuit_buildings)
 	drive.circuit_buildings.Build(scene, ground, drive.dressing_obstacles)
@@ -69,7 +70,7 @@ func _dress_circuit(ground: Node3D) -> void:
 	await get_tree().process_frame
 	var stage: bool = drive._circuit.has("stage")
 	var docks := scene.has("containers")
-	var dressing: CircuitDressing = StageDressing.new() if stage else (DockDressing.new() if docks else CircuitDressing.new())
+	var dressing: CircuitDressing = CityDressing.new() if city != "" else StageDressing.new() if stage else DockDressing.new() if docks else CircuitDressing.new()
 	drive.dressing = dressing
 	dressing.name = "Dressing"
 	drive.add_child(dressing)
@@ -81,11 +82,13 @@ func _dress_circuit(ground: Node3D) -> void:
 	if not docks and not drive._selftest and bool(Game.settings.get_value("graphics", "scenery")):
 		drive._progress(0.65, "Trees and hedges")
 		await get_tree().process_frame
-		var sc := StageScenery.new() if stage else CircuitScenery.new()
+		var sc: CircuitScenery = CityScenery.new() if city != "" else StageScenery.new() if stage else CircuitScenery.new()
 		sc.name = "Scenery"
 		drive.add_child(sc)
 		sc.foliage = String(Game.settings.get_value("graphics", "foliage"))
-		if stage:
+		if city != "":
+			(sc as CityScenery).build_city(ground, scene, city)
+		elif stage:
 			(sc as StageScenery).build_stage(drive.track, ground, scene)
 		else:
 			sc.build_circuit(ground, scene, drive.dressing_obstacles)
@@ -133,7 +136,7 @@ func replay_mounts() -> PackedVector3Array:
 	var step := maxi(1, int(70.0 / (track.length / track.size())))
 	for i in range(0, track.size(), step):
 		var side := 1.0 if not track.bowl.is_empty() and track.bowl[i] < 0.0 else -1.0      # from inside a banking, not from behind it
-		var p := track.at(i, side * (track.half_width_right[i] + (5.3 if drive.dressing is DockDressing else (14.0 if track.closed else 7.0)))) + Vector3.UP * 3.0
+		var p := track.at(i, side * (track.half_width_right[i] + (1.4 if track.meta.has("city") else 5.3 if drive.dressing is DockDressing else 14.0 if track.closed else 7.0))) + Vector3.UP * 3.0
 		var ground := drive.get_node_or_null("Terrain")
 		if not track.closed and ground != null:       # beside a stage the hill can be higher than the road
 			p.y = maxf(p.y, float(ground.FieldHeightAt(p)) + 2.5)

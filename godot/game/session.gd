@@ -27,11 +27,11 @@ static func choose(in_mode: String, id: String) -> void:
 ## [[id, title], ...] of the lists of places a mode offers.
 static func groups(in_mode: String) -> Array:
 	match in_mode:
-		"drive": return [["vale", "Vale and test tracks"], ["uk", "British circuits"]]
-		"time_trial": return [["vale", "Vale"], ["uk", "British circuits"]]
-		"drift": return [["vale", "Drift tracks"], ["uk", "British circuits"]]
+		"drive": return [["vale", "Vale and test tracks"], ["uk", "British circuits"], ["street", "Street circuits"]]
+		"time_trial": return [["vale", "Vale"], ["uk", "British circuits"], ["street", "Street circuits"]]
+		"drift": return [["vale", "Drift tracks"], ["uk", "British circuits"], ["street", "Street circuits"]]
 		"rally": return [["vale", "Vale stages"], ["rally", "British rally stages"], ["hill", "British hill climbs"]]
-	return [["uk", "British circuits"]]
+	return [["uk", "British circuits"], ["street", "Street circuits"]]
 
 
 ## Places of a mode: {id, group, title, sub, csv, course, zoom, pills: [[icon, text]], desc, best_key}.
@@ -68,9 +68,10 @@ static func places(in_mode: String) -> Array:
 				out.append(_place(o[0], "vale", o[1], String(r.layout), UkCircuits.csv(o[0]), String(r.about), [["length", "%.2f km" % (float(r.length_m) / 1000.0)],
 					["corner", "%d corners" % int(r.corners)], ["watch", "%d s" % int(DriftSession.CIRCUIT_S)]]))
 	if in_mode != "rally":
-		for r: Dictionary in UkCircuits.rows():
-			var id := "uk_" + String(r.id)
-			var p := _place(id, "uk", String(r.title), String(r.layout), UkCircuits.csv(id), "", [["length", "%.2f km" % (float(r.length_m) / 1000.0)],
+		for id in UkCircuits.ids():
+			var r := UkCircuits.row(id)
+			var street := id.begins_with("st_")
+			var p := _place(id, "street" if street else "uk", String(r.title), String(r.layout), UkCircuits.csv(id), String(r.about) if street else "", [["length", "%.2f km" % (float(r.length_m) / 1000.0)],
 				["corner", "%d corners" % int(r.corners)], ["hill", "%d m" % roundi(float(r.height_range_m))]])
 			p.best_key = Courses.for_circuit(id).id if in_mode in ["drive", "time_trial"] else ""
 			out.append(p)

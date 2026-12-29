@@ -1,11 +1,14 @@
 class_name UkCircuits
 ## The British circuits, made by tools/track/build_uk_circuits.py and build_brooklands.py. The list is a data file, so a new
-## circuit needs no code. A circuit's id is "uk_" and its name in the list.
+## circuit needs no code. The street circuits (build_street_circuits.py, ids "st_...") follow the British ones in ids(). A circuit's id is "uk_" and its name in the list.
 
 const LIST := "res://track/geometry/uk_circuits.json"
 ## Our own circuits by the start of their id: rallycross events and the night drift map. Not in the menus' list of British circuits.
 const OWN := {"rx_": "res://track/geometry/rx_circuits.json", "dr_": "res://track/geometry/dr_circuits.json"}
 
+const STREET := "res://track/geometry/st_circuits.json"        ## London, Monaco, Tokyo: made by tools/track/build_street_circuits.py
+
+static var _st: Array = []
 static var _rows: Array = []
 static var _own_rows := {}
 
@@ -21,11 +24,37 @@ static func rows() -> Array:
 	return _rows
 
 
+## Every circuit a player can pick: the British ones, then the street circuits.
 static func ids() -> Array[String]:
+	return british_ids() + street_ids()
+
+
+static func british_ids() -> Array[String]:
 	var out: Array[String] = []
 	for r: Dictionary in rows():
 		out.append("uk_" + String(r.id))
 	return out
+
+
+static func street_ids() -> Array[String]:
+	var out: Array[String] = []
+	for r in _street():
+		out.append("st_" + String(r.id))
+	return out
+
+
+## The list's row of a circuit in ids().
+static func row(id: String) -> Dictionary:
+	for r: Dictionary in (_street() if id.begins_with("st_") else rows()):
+		if id.substr(3) == String(r.id):
+			return r
+	return {}
+
+
+static func _street() -> Array:
+	if _st.is_empty():
+		_st = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(STREET))).circuits
+	return _st
 
 
 static func has(id: String) -> bool:
@@ -71,6 +100,9 @@ static func card(id: String) -> Dictionary:
 	if not rx.is_empty():
 		return {"id": id, "title": String(rx.title), "tt": false,
 			"desc": "Rallycross, %d m, %d %% of it dirt. Our own circuit." % [int(rx.length_m), roundi(100.0 * float(rx.dirt_share))]}
+	for r: Dictionary in _street():
+		if "st_" + String(r.id) == id:
+			return {"id": id, "title": String(r.title), "tt": false, "desc": "%s, %.2f km.  %s" % [r.layout, float(r.length_m) / 1000.0, r.about]}
 	for r: Dictionary in rows():
 		if "uk_" + String(r.id) == id:
 			return {"id": id, "title": String(r.title), "tt": false,

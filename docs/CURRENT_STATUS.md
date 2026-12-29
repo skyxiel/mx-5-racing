@@ -12,6 +12,7 @@
 - **British hill climbs and rally stages (2026-12-28, ADR-084):** 11 courses on real roads, from A to B, in the menu "Rally and hill climb". Tested by a computer driver, not yet driven by a person (KL-098).
 - **Motorsport events (2026-12-28, ADR-090):** time attack, sprint, autotest, drag racing, endurance and rallycross, from the "Events" button. List in `config/events/events.json`. Test one with `--selftest --part=event:<id>`. Not driven by hand yet (KL-100).
 - **Midnight Docks (2026-12-28, ADR-110):** a dark drift circuit in a container dockyard, in the Drift menu. Not driven by a person yet (KL-110).
+- **Street circuits (2026-12-28, ADR-115):** London, on real streets, by day or night (`st_*`, same menus as the British circuits). Monaco and Tokyo follow. Not driven by hand yet (KL-115).
 - **Look:** clean low poly, "something like base game Assetto Corsa, but low poly".
 - **Owner's PC:** RX 6600, Ryzen 5 PRO 5650GE, 1080p at 75 Hz, Thrustmaster TMX.
 - **Look:** clean low poly, "something like base game Assetto Corsa, but low poly".

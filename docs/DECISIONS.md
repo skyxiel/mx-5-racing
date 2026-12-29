@@ -1190,6 +1190,17 @@ Owner's order: autotest, sprints, rallycross, time attack, endurance ("add all o
 5. **Endurance** (12 min, 25 min, 1 hour) is `RaceField` over time: the count of laps is estimated again at each crossing of the leader, and the race ends at the leader's first crossing with the time up. The event sets fuel use and tyre wear (2 to 6 times real) so that stops are needed in a short race. A game rule.
 6. **Rallycross** (2 circuits of our own, 0.9 and 1.1 km, 42 and 45 % dirt, `tools/track/build_rallycross.py`): six cars, 5 or 10 laps. The computer driver reads the ground under its line and its tyres' loose-ground factors, plans the lap for that grip and lets the tyres slide further there (`RaceDriver.ReadGround`). On a circuit sealed all round nothing changes; a test checks it.
 
+## ADR-115 Street circuits (2026-12-28)
+Owner: a Tokyo Wangan, a Monaco Grand Prix circuit "and then also create a cool London type racetrack". London first.
+1. **One tool, one list.** `tools/track/build_street_circuits.py` lays a lap over real streets (OpenStreetMap through Overture Maps, extract by `street_source.py`) and writes the same files as the British circuits. Ids are `st_<city>`, listed in `track/geometry/st_circuits.json`; `UkCircuits.ids()` returns them after the British ones, so time trial, race and drift work without more code. No pit lanes.
+2. **London (3.9 km, anticlockwise)** is our own lap: the streets are real, the choice of streets is ours. **What is real:** street lines, building outlines, river, parks, trees. **What is ours (ASSUMED):** road width (11 m), walls, kerbs, lamps, corner shapes, building looks, and heights by the river, which the height map gets wrong. Buildings without a height on the map get a guessed one.
+3. **Landmarks are kinds of building** (a clock tower, a wheel, a column, a gate), simple models of our own without names. Nothing refers to an event, a team or a sponsor.
+4. **Walls close to the road.** Beyond 1.8 m of pavement stands a solid wall all the way round, so a mistake costs. The computer's lap keeps clear of it.
+5. **Built for speed** (`performance-rules.md`): only buildings that can be seen from the road (588 of 1,572 in London) and only their visible walls; windows and shops are drawn by a shader without textures; everything in pieces of 180 to 240 m; lamps, trees, people and vehicles as copies. London alone: at most 0.74 M triangles, 219 MB at the test window size.
+6. **Night.** Windows, shops, lamp heads and clock faces follow the global value `night`; the nearest lamps become real lights through `LampPoints`.
+
+Files: `city_dressing.gd`, `city_works.gd`, `city_scenery.gd`, `CityBuildings.cs`, `city_*.gdshader`. Test: `--selftest --part=street` or `street:london`.
+
 ## ADR-086 Race starts and driving in a pack (2026-12-28)
 Owner: "they always take the driving line [at the start] as that's incorrect, as you would normally go straight ahead at the start. So fix that for lap one of the race", "and overall improve AI". Code: `sim/Race/RaceDriver.cs`.
 1. **Straight ahead off the grid.** From a grid (also after a red flag) a driver keeps its own distance from the middle of the road until the turn-in to the first corner that a car from a standstill has to slow for. It leaves that way only to pass a car it catches by more than 2.5 m/s, or to make room. Then it moves over to the racing line, if there is room.
