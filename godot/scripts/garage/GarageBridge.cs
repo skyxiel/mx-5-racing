@@ -59,7 +59,7 @@ public partial class GarageBridge : Node
 
     // ------------------------------------------------------------------- catalogue
 
-    /// <summary>Cars with physics data but no body yet (KL-120): not offered in menus.</summary>
+    /// <summary>Cars with physics data but no body yet (KL-150): not offered in menus.</summary>
     static readonly string[] NotDrawnYet = ["single"];
 
     public GArray Bases()

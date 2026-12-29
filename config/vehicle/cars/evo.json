@@ -1,17 +1,17 @@
 {
-  "_note": "Mitsubishi Lancer Evolution VI (ADR-110). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
+  "_note": "Mitsubishi Lancer Evolution VI (ADR-150). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
   "schema_version": "1.2.0",
   "vehicle": {
     "name": "Mitsubishi Lancer Evolution VI GSR, four-wheel drive",
     "base_id": "evo",
     "definition_version": "evo v1",
-    "purpose": "A car for the other series (ADR-110).",
+    "purpose": "A car for the other series (ADR-150).",
     "owner": "technical-researcher (edits with director approval, ADR-019)",
-    "decision": "ADR-110",
+    "decision": "ADR-150",
     "register": "docs/RESEARCH_REGISTER.md",
     "created": "2026-12-28",
     "updated": "2026-12-28",
-    "not_yet_car_data": "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-120."
+    "not_yet_car_data": "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-150."
   },
   "conventions": {
     "dev_placeholder": "ASSUMED values whose notes say 'dev placeholder' exist only to exercise code paths and tests; no handling conclusion may rest on them.",
@@ -279,7 +279,7 @@
         "ref": "RR-303",
         "url": "https://www.auto-data.net/en/mitsubishi-lancer-evolution-vi-2.0-16v-280hp-4wd-15658",
         "confidence": "high",
-        "notes": "0 rear, 1 front, 2 all four (ADR-110)."
+        "notes": "0 rear, 1 front, 2 all four (ADR-150)."
       },
       "ring_and_pinion": {
         "value": 4.529,

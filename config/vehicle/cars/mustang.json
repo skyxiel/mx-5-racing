@@ -1,17 +1,17 @@
 {
-  "_note": "Ford Mustang GT (ADR-110). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
+  "_note": "Ford Mustang GT (ADR-150). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
   "schema_version": "1.2.0",
   "vehicle": {
     "name": "Ford Mustang GT 2018, 6-speed manual",
     "base_id": "mustang",
     "definition_version": "mustang v1",
-    "purpose": "A car for the other series (ADR-110).",
+    "purpose": "A car for the other series (ADR-150).",
     "owner": "technical-researcher (edits with director approval, ADR-019)",
-    "decision": "ADR-110",
+    "decision": "ADR-150",
     "register": "docs/RESEARCH_REGISTER.md",
     "created": "2026-12-28",
     "updated": "2026-12-28",
-    "not_yet_car_data": "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-120."
+    "not_yet_car_data": "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-150."
   },
   "conventions": {
     "dev_placeholder": "ASSUMED values whose notes say 'dev placeholder' exist only to exercise code paths and tests; no handling conclusion may rest on them.",
@@ -278,7 +278,7 @@
         "ref": "RR-306",
         "url": "https://www.cjponyparts.com/resources/2015-2020-mustang-mt82-transmission",
         "confidence": "high",
-        "notes": "0 rear, 1 front, 2 all four (ADR-110)."
+        "notes": "0 rear, 1 front, 2 all four (ADR-150)."
       },
       "ring_and_pinion": {
         "value": 3.55,

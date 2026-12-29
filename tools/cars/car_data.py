@@ -1,4 +1,4 @@
-"""Figures for the cars of ADR-110. Published numbers carry their status; everything build_cars.py works out from
+"""Figures for the cars of ADR-150. Published numbers carry their status; everything build_cars.py works out from
 them (springs, bars, brakes, inertias) is an estimate or an assumption and is written that way into the database.
 
 P = (value, status, note). V verified, I published but incomplete or from one secondary source, E estimated, A assumed."""

@@ -69,7 +69,7 @@ public sealed class VehicleState
     public int ClutchDir;
     public bool LsdStuck;
     public int LsdDir;
-    /// <summary>Four-wheel drive only: front differential and centre coupling (ADR-110).</summary>
+    /// <summary>Four-wheel drive only: front differential and centre coupling (ADR-150).</summary>
     public bool FrontLsdStuck, CentreStuck;
     public int FrontLsdDir, CentreDir;
     /// <summary>Carrier torque of the previous substep, for the LSD capacity (differential.md §3.2). [N m]</summary>

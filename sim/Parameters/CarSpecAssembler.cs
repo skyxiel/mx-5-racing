@@ -50,7 +50,7 @@ public static class CarSpecAssembler
         double zetaRebR = p.Scalar("suspension.damping_ratio_rebound_rear");
 
         var tyre = ReadTyre(p, settings);
-        // A car whose rear tyres are another size has a tyre_rear group (size only; the compound is the front's, ADR-110).
+        // A car whose rear tyres are another size has a tyre_rear group (size only; the compound is the front's, ADR-150).
         var tyreRear = rearTyre is null && !p.Contains("tyre_rear.radius_unloaded") ? null : ReadTyre(rearTyre ?? p, settings, true);
         if (tyreRear != null && p.Contains("tyre_rear.load_nominal")) tyreRear = Tyres.TyreReference.Reexpress(tyreRear, Tyres.TyreReference.ProjectReferenceLoadN);
 
@@ -91,7 +91,7 @@ public static class CarSpecAssembler
             LsdPreloadNm = p.Scalar("transmission.lsd_preload"),
             LsdLockingAccel = p.Scalar("transmission.lsd_locking_coefficient_accel"),
             LsdLockingDecel = p.Scalar("transmission.lsd_locking_coefficient_decel"),
-            // Absent = rear-wheel drive, as every car before ADR-110. 0 rear, 1 front, 2 all.
+            // Absent = rear-wheel drive, as every car before ADR-150. 0 rear, 1 front, 2 all.
             Layout = (DriveLayout)(int)Optional(p, "transmission.driven_axles", 0),
             FrontLsdPreloadNm = Optional(p, "transmission.front_lsd_preload", 0),
             FrontLsdLocking = Optional(p, "transmission.front_lsd_locking_coefficient", 0),

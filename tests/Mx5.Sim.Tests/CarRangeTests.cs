@@ -9,7 +9,7 @@ using Xunit.Abstractions;
 
 namespace Mx5.Sim.Tests;
 
-/// <summary>The cars for the other series (ADR-110): the published figures reach them, and what they do on the road is in the range reported for such cars.</summary>
+/// <summary>The cars for the other series (ADR-150): the published figures reach them, and what they do on the road is in the range reported for such cars.</summary>
 public class CarRangeTests(ITestOutputHelper output)
 {
     private const double Mph = 0.44704, Rpm = Math.PI / 30;

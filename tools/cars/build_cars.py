@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the databases, garage parts and builds of the cars in car_data.py (ADR-110).
+"""Writes the databases, garage parts and builds of the cars in car_data.py (ADR-150).
 
 Run from the repository root:  python3 tools/cars/build_cars.py
 Writes config/vehicle/cars/*.json, config/garage/components/*/car_*.json, config/garage/presets/car_*.json,
@@ -55,7 +55,7 @@ def database(b, c):
     put("engine.stall_speed", round(c["idle"] / 3, -1), "rpm", A, "A third of the idle speed, as the MX-5.")
     # Transmission
     peak = c["torque"][0]
-    put("transmission.driven_axles", c["drive"], "none", V, "0 rear, 1 front, 2 all four (ADR-110).")
+    put("transmission.driven_axles", c["drive"], "none", V, "0 rear, 1 front, 2 all four (ADR-150).")
     put("transmission.ring_and_pinion", *[c["final"][0], "none", c["final"][1], c["final"][2]])
     put("transmission.gear_ratios_1st_to_6th", c["gears"][0], "none", c["gears"][1], c["gears"][2])
     put("transmission.reverse_gear_ratio", c["reverse"], "none", c["gears"][1])
@@ -135,11 +135,11 @@ def database(b, c):
     cl = c.get("ClA", (0, 0, "None assumed: no figure found."))
     put("aero.drag_area_CdA", c["CdA"][0], "m^2", c["CdA"][1], c["CdA"][2])
     put("aero.lift_area_ClA_front", cl[0], "m^2", A, cl[2] + " Positive presses down."); put("aero.lift_area_ClA_rear", cl[1], "m^2", A, cl[2] + " Positive presses down.")
-    doc = {"_note": f"{c['title']} (ADR-110). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
+    doc = {"_note": f"{c['title']} (ADR-150). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
         "schema_version": TEMPLATE["schema_version"],
-        "vehicle": {"name": c["name"], "base_id": b, "definition_version": f"{b} v1", "purpose": "A car for the other series (ADR-110).", "owner": "technical-researcher (edits with director approval, ADR-019)",
-            "decision": "ADR-110", "register": "docs/RESEARCH_REGISTER.md", "created": "2026-12-28", "updated": "2026-12-28",
-            "not_yet_car_data": "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-120."},
+        "vehicle": {"name": c["name"], "base_id": b, "definition_version": f"{b} v1", "purpose": "A car for the other series (ADR-150).", "owner": "technical-researcher (edits with director approval, ADR-019)",
+            "decision": "ADR-150", "register": "docs/RESEARCH_REGISTER.md", "created": "2026-12-28", "updated": "2026-12-28",
+            "not_yet_car_data": "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-150."},
         "conventions": TEMPLATE["conventions"], "parameters": pars}
     save(f"config/vehicle/cars/{b}.json", doc)
 
@@ -222,7 +222,7 @@ def parts():
 def setup():
     one = lambda key, v, unit, op="scale": {"key": key, "op": op, "value": v, "range": [min(v, 0.5 * v), 1.5 * v], "unit": unit, "status": A, "ref": "RR-309", "confidence": "low", "notes": "Assumed step."}
     base = lambda id, label, layer, opts, cap=None: save(f"config/garage/setup/{id}.json", {"schema": "mx5-setup-parameter/1", "id": id, "label": label, "category": "setup", "layer": layer,
-        "exposed_by": [f"suspension.{s}" for s in SUSP], "requires_capability": cap, "kind": "discrete", "range_basis": "Assumed sensible limits (ADR-110).",
+        "exposed_by": [f"suspension.{s}" for s in SUSP], "requires_capability": cap, "kind": "discrete", "range_basis": "Assumed sensible limits (ADR-150).",
         "options": [{"id": o[0], "title": o[1], "bases": ALL, "modes": ["open"], "default_on": ALL if o[0] == "std" else [], "entries": o[2] if len(o) > 2 else [], **(o[3] if len(o) > 3 else {})} for o in opts]})
     scale = lambda keys, k: [one(x, k, "none") for x in keys]
     def steps(id, label, layer, keys, soft=(0.7, 0.85), hard=(1.2, 1.4), words=("Softest", "Softer", "Standard", "Stiffer", "Stiffest")):
@@ -288,7 +288,7 @@ def shared():
     f = path("config/sim/tyre_conditions.json"); t = open(f).read()
     if "tyres.race_slick" not in t:
         rows = {"road_std": (15, 95, 0.05, 1.0, 3), "tarmac_rally": (40, 108, 0.09, 0.85, 1.5), "race_slick": (60, 115, 0.12, 0.62, 1.0), "race_wet": (10, 60, 0.10, 1.15, 0.5)}
-        add = "".join(f'    "tyres.{k}": {{"low": {v[0]}, "high": {v[1]}, "loss_at_30": {v[2]}, "wet": {v[3]}, "life": {v[4]}, "status": "ASSUMED", "basis": "By class, as the project\'s other tyres (ADR-110)."}},\n' for k, v in rows.items())
+        add = "".join(f'    "tyres.{k}": {{"low": {v[0]}, "high": {v[1]}, "loss_at_30": {v[2]}, "wet": {v[3]}, "life": {v[4]}, "status": "ASSUMED", "basis": "By class, as the project\'s other tyres (ADR-150)."}},\n' for k, v in rows.items())
         t = t.replace('    "tyres.gravel_rally":', add + '    "tyres.gravel_rally":', 1)
         open(f, "w").write(t)
     f = path("config/sim/fuel.json"); t = open(f).read()

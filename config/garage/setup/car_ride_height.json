@@ -11,7 +11,7 @@
   ],
   "requires_capability": "ride_height_v1",
   "kind": "discrete",
-  "range_basis": "Assumed sensible limits (ADR-110).",
+  "range_basis": "Assumed sensible limits (ADR-150).",
   "options": [
     {
       "id": "down20",

@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Mx5.Sim.Tests;
 
-/// <summary>Front- and four-wheel drive and downforce (ADR-110), on the Cup car's data with only the layout changed.</summary>
+/// <summary>Front- and four-wheel drive and downforce (ADR-150), on the Cup car's data with only the layout changed.</summary>
 public class DriveLayoutTests
 {
     private static Vehicle Car(DriveLayout layout, Func<CarSpec, CarSpec>? also = null)
