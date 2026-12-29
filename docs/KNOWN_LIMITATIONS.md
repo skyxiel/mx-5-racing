@@ -440,7 +440,7 @@ Compared by eye with photographs of the 2016 Cup car, not with drawings or measu
 - The setup explanations are general vehicle dynamics. Not each one was checked against this game's physics.
 
 ### KL-106 Street racing (ADR-097): OPEN
-Race distances, number of rivals and difficulty are guesses. Tried only with other circuits standing in for the three street tracks, driven by the computer. Rivals have not been tried between close walls. All cars are MX-5s for now.
+Race distances, number of rivals and difficulty are guesses, and no person has driven these seasons. Computer-driven races with 10 cars (2026-12-29) all finished and no car was put back on the road: 205s on London, Silvias on Monaco, Evos and Mustangs on Monaco and Tokyo. At most 4 recorded touches between cars in a race, walls touched at 3.4 m/s at most. Nine rivals at most, because of the drawing cost of a full grid in a city.
 
 ### KL-101 The game can get slow after it has been open for a while (ADR-091): OPEN
 - One report: 23 fps after 17 minutes on a GTX 1060 3GB, against 88 fps freshly started with the same settings, triangles and draw calls. Every scene was about four times slower.
