@@ -153,6 +153,9 @@ func _series_rules() -> void:
 	Career.path = "user://career_selftest.json"
 	SaveStore.remove(Career.path)
 	for s: Dictionary in RaceSeries.all():
+		if RallyRounds.is_rally(s):
+			_rally_season(s)
+			continue
 		_check((s.rounds as Array).all(func(c: String) -> bool: return UkCircuits.has(c)) and Game.car_key_of(Game.garage.Preset(s.preset)) == s.car
 			and RaceSession.CAR_SETS.has(s.cars), "series: %s, %d rounds on circuits we have, with a car for it" % [s.title, (s.rounds as Array).size()])
 	for x: Dictionary in RaceSeries.data().series:       # street seasons too when their circuits are not in the game yet
@@ -189,6 +192,48 @@ func _series_rules() -> void:
 	RaceSeries.path = RaceSeries.PATH
 	SaveStore.remove(Career.path)
 	Career.path = Career.PATH
+
+
+## A rally season: its stages, cars and rivals' times, and one rally from the first stage to the points.
+func _rally_season(s: Dictionary) -> void:
+	var id := String(s.id)
+	var bad := []
+	var quickest := INF
+	var slowest := 0.0
+	for n in (s.rounds as Array).size():
+		var car := RallyRounds.preset(s, n)
+		if not RallyRounds.car_fits(s, n, Game.garage.Preset(car)) or RallyRounds.car_fits(s, n, Game.garage.Preset("seven_cup")) or RallyRounds.stages(s, n).size() not in [3, 4]:
+			bad.append(RallyRounds.round_title(s, n))
+		for k in RallyRounds.stages(s, n).size():
+			var stage := String(RallyRounds.stages(s, n)[k])
+			var course := RallyRounds.course(stage)
+			if course.is_empty():
+				bad.append(stage)
+				continue
+			var length := float((JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(course.json))) as Dictionary).finish_s_m)
+			var dry := RallyRounds.computer_time(stage, car, "dry")
+			for w: String in Conditions.ORDER:
+				if RallyRounds.computer_time(stage, car, w) < 0.98 * dry or dry <= 0.0:
+					bad.append("%s, %s" % [stage, w])
+			var times := RallyRounds.rival_times(s, n, k, "dry").values()
+			quickest = minf(quickest, length / times.max() * 3.6)
+			slowest = maxf(slowest, length / times.min() * 3.6)
+	_check(bad.is_empty() and quickest > 30.0 and slowest < 125.0, "rally season: %s, %d rallies with a car, stages and rivals' times for every weather (%.0f to %.0f km/h) %s" % [s.title, (s.rounds as Array).size(), quickest, slowest, bad])
+	var need := RallyRounds.stages(s, 0).size()
+	var res := {}
+	for k in need:
+		var at := RallyRounds.driven(id).size()
+		res = RallyRounds.add_stage(id, 0, k, 30.0, "dry")
+		if k == 0:
+			_check(at == 0 and RallyRounds.add_stage(id, 0, 0, 20.0, "dry").is_empty() and RallyRounds.driven(id).size() == 1 and not res.last, "rally season: a stage counts once, and the rally goes on after it")
+	_check(res.last and RallyRounds.place_in(res.rows) == 1 and is_equal_approx(float(res.rows[0].time), 30.0 * need) and int(RaceSeries.progress(id).round) == 1 and RallyRounds.driven(id).is_empty(), "rally season: the lowest total wins, and the next rally starts from nothing")
+	var table := RaceSeries.standings(id)
+	_check(int(table[0].points) == 25 and int(table[1].points) == 18 and int(table[9].points) == 1, "rally season: 25, 18 and so on to 1 for tenth (%d, %d, %d)" % [table[0].points, table[1].points, table[9].points])
+	var screen := RallyResults.new(res)
+	drive.add_child(screen)
+	_check(screen.find_children("*", "Button", true, false).size() >= 2, "rally season: the results build")
+	screen.queue_free()
+	RaceSeries.reset(id)
 
 
 ## Tiers: what opens the next championship, on files of its own.

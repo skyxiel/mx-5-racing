@@ -2,11 +2,32 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version
+
+### New
+- **Street racing**, a fifth career division with three seasons, mostly at night: London, then London and Monaco, then a tour with Tokyo. Each season appears once its street tracks are in the game
+
+## 0.2.2-alpha (not published yet): new menus, rally seasons and cleaner racing
+
+### New
+- **New main menu:** a side menu that stays on every page, and one button that starts what you drove last
+- **Cards instead of long lists:** each way of driving has one page with a card for the car, the track and the weather. Press a card to change it, with pictures of every car, track and sky
+- **Setup page:** tyres, chassis, dampers and fuel in tabs. Change a value with left and right, see at once what you changed, and read in plain words what each setting does. Also in the pause and pit menus
+- **Pedals on screen:** throttle and brake as lines over the last five seconds, with a bar for each pedal
+- **Round dial** with gear, speed, revs and a marker for the steering
+- **Rally seasons** in the career: Club on Vale's stages in the clubman car, National on real forest roads in the rally car, and British with the turbo car on gravel and the tarmac car on closed roads. A rally is three or four stages, the lowest total time wins, and you can stop between stages and go on later
+
+### Improved
+- **Race starts:** the computer drivers go straight ahead off the grid and take up the racing line at the first corner. Each reacts to the lights in its own time
+- **Racing in a pack:** they leave room side by side, brake in time behind each other and run off the road far less
+- The race order marks your own line, and the time difference to your best lap has a bar
+- Timing takes less room, and the tyres moved to the bottom corner
+- "Mods" is now "Parts and paint"; "Race series" is under "Career"
+
 ## 0.2.1-alpha (not published yet): a career, real rally stages and hill climbs, events and a new look
 
 ### New
 - **Career:** rally, drifting, hill climb and circuit racing, each from Club to National to British level. Circuit racing can be driven now: finish a season in the top three to open the next championship. It replaces "Race series" in the main menu, and seasons you already started carry on
-- **Street racing**, a fifth career division with three seasons, mostly at night: London, then London and Monaco, then a tour with Tokyo. Each season appears once its street tracks are in the game
 - **Five British hill climbs:** Shelsley Walsh, Craigantlet, Cairncastle, Rest and Be Thankful and Goodwood
 - **Six British rally stages:** Great Orme and Mishnish Lochs on tarmac, Myherin, Sweet Lamb, Grizedale and Kielder on gravel. Real roads and hills, with pace notes, splits, saved runs and a ghost
 - **Events**, a new button in the main menu, with six kinds of motorsport: time attack, sprint, autotest, drag racing, endurance and rallycross. 30 events in all, each with a result table and your best saved
