@@ -26,11 +26,12 @@ static func choose(in_mode: String, id: String) -> void:
 
 ## [[id, title], ...] of the lists of places a mode offers.
 static func groups(in_mode: String) -> Array:
+	var own := [] if MyTracks.ids().is_empty() else [["own", "Track builder"]]
 	match in_mode:
-		"drive": return [["vale", "Vale and test tracks"], ["uk", "British circuits"]]
-		"time_trial", "drift": return [["vale", "Vale"], ["uk", "British circuits"]]
+		"drive": return [["vale", "Vale and test tracks"], ["uk", "British circuits"]] + own
+		"time_trial", "drift": return [["vale", "Vale"], ["uk", "British circuits"]] + own
 		"rally": return [["vale", "Vale stages"], ["rally", "British rally stages"], ["hill", "British hill climbs"]]
-	return [["uk", "British circuits"]]
+	return [["uk", "British circuits"]] + own
 
 
 ## Places of a mode: {id, group, title, sub, csv, course, zoom, pills: [[icon, text]], desc, best_key}.
@@ -67,6 +68,12 @@ static func places(in_mode: String) -> Array:
 			var id := "uk_" + String(r.id)
 			var p := _place(id, "uk", String(r.title), String(r.layout), UkCircuits.csv(id), "", [["length", "%.2f km" % (float(r.length_m) / 1000.0)],
 				["corner", "%d corners" % int(r.corners)], ["hill", "%d m" % roundi(float(r.height_range_m))]])
+			p.best_key = Courses.for_circuit(id).id if in_mode in ["drive", "time_trial"] else ""
+			out.append(p)
+		for id: String in MyTracks.ids():
+			var f := MyTracks.facts(MyTracks.find(id))
+			var p := _place(id, "own", String(MyTracks.find(id).name), "Your own track" if not MyTracks.shipped(id) else "Built in the track builder", MyTracks.csv(id), "",
+				[["length", "%.2f km" % (f.length / 1000.0)], ["corner", "%d corners" % f.corners], ["hill", "%d m" % roundi(f.range)]])
 			p.best_key = Courses.for_circuit(id).id if in_mode in ["drive", "time_trial"] else ""
 			out.append(p)
 	return out

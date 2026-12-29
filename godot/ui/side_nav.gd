@@ -31,6 +31,7 @@ static func entries() -> Array:
 		["drift", "drift", "Drift", func() -> Control: return SessionScreen.new("drift")],
 		["events", "list", "Events", func() -> Control: return EventsScreen.new()],
 		["career", "trophy", "Career", func() -> Control: return CareerScreen.new()],
+		["builder", "pencil", "Track builder", func() -> Control: return TracksScreen.new()],
 		["Car"],
 		["garage", "wrench", "Parts and paint", func() -> Control: return ModsScreen.new("menu")],
 		["setup", "sliders", "Setup", func() -> Control: return SetupScreen.new("menu")],

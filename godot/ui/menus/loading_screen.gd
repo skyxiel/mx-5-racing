@@ -55,6 +55,8 @@ func _ready() -> void:
 	elif _card.get("id", "") == "uk_brooklands":
 		Ui.para(col, "Track shape from published dimensions, as it was before 1939. Heights: Terrain Tiles by Mapzen; UK data © Environment Agency copyright and/or database right 2015. Not connected with or approved by the Brooklands Museum.", 13, Ui.DIM)
 
+	elif MyTracks.mine(String(_card.get("id", ""))):
+		pass                                # nothing on it comes from a map
 	elif UkCircuits.has(String(_card.get("id", ""))):
 		Ui.para(col, "Track shape and corner names © OpenStreetMap contributors (ODbL 1.0). Heights: Terrain Tiles by Mapzen; UK data © Environment Agency copyright and/or database right 2015. Not connected with or approved by the circuit.", 13, Ui.DIM)
 	elif UkStages.has(String(_card.get("id", ""))):

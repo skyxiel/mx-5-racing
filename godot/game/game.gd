@@ -358,6 +358,14 @@ func _load_and_go(map: String) -> void:
 			l.set_progress(0.55, "Drive surface failed: " + err)
 			push_error("Loading: " + err)
 		print("LOAD drive surface %.2f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
+	elif MyTracks.has(map):
+		MyTracks.csv(map)
+		var making := Thread.new()
+		making.start(func() -> String: return MyTracks.make_ground(map))
+		while making.is_alive():
+			l.set_progress(0.2, "Making the land and scenery")
+			await get_tree().process_frame
+		making.wait_to_finish()
 	l.set_progress(0.56, "Building the scene")
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -614,7 +622,7 @@ func run_flow_selftest() -> void:
 		set_garage_selection(garage.Preset("drift_starter"))
 		start_drive("vale", "drift")
 		return
-	if DriveSelftest.part() in ["vale", "rally"] or DriveSelftest.part().begins_with("stages"):   # one part only: no menu checks
+	if DriveSelftest.part() in ["vale", "rally", "builder"] or DriveSelftest.part().begins_with("stages"):   # one part only: no menu checks
 		start_drive("mini", "drive")
 		return
 	flow_check(Ui.theme() != null, "flow: UI theme builds")
