@@ -192,7 +192,8 @@ public sealed class RaceLine : Tyres.IDryLine
     /// braking can reach, with the grip a corner leaves over (friction ellipse).
     /// </summary>
     /// <param name="ground">Grip of the ground under the line against tarmac, per sample; null = tarmac all round.</param>
-    public double[] Plan(CarLimits car, double pace, double[]? ground = null)
+    /// <param name="brakesOnly">Leave out what the engine can reach: the highest speed from which the corners ahead can still be made.</param>
+    public double[] Plan(CarLimits car, double pace, double[]? ground = null, bool brakesOnly = false)
     {
         int n = Count;
         var v = new double[n];
@@ -204,7 +205,7 @@ public sealed class RaceLine : Tyres.IDryLine
         for (int i = 0; i < n; i++) v[i] = CornerSpeed(i, Math.Max(Math.Abs(Curvature[i]), 1e-5), car, pace * (ground?[i] ?? 1), lean[i]);
         for (int pass = 0; pass < 2; pass++)
         {
-            for (int c = 0; c < n; c++)
+            for (int c = 0; c < n && !brakesOnly; c++)
             {
                 int i = c, j = Mod(c + 1);
                 double grip = pace * car.MuLong * Load(i, v[i]), lat = Side(i, v[i]) / (pace * car.MuLat * Load(i, v[i]));

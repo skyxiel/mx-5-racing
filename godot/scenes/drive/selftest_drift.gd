@@ -32,7 +32,7 @@ func _selftest_drift() -> void:
 	_check(d.judge.LongestS > 8.0, "drift: a pad has enough opposite lock to hold a drift (%.1f s)" % d.judge.LongestS)
 	SaveStore.remove(SCORES)
 	d.start()
-	var scr := DriftSetup.new()
+	var scr := SessionScreen.new("drift")
 	drive.add_child(scr)
 	_check(scr.find_children("*", "Button", true, false).size() >= 5, "drift: the menu builds")
 	scr.queue_free()

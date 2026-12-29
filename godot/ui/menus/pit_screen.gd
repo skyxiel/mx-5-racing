@@ -66,7 +66,8 @@ func build() -> void:
 	else:
 		_first = Ui.primary(Ui.menu_button(col, "Drive on", Game.close_pause))
 	if Game.drive.race == null:
-		Ui.menu_button(col, "Change parts and setup", func() -> void: Game.push_screen(ModsScreen.new("drive")))
+		Ui.menu_button(col, "Change the setup", func() -> void: Game.push_screen(SetupScreen.new("drive")))
+		Ui.menu_button(col, "Change parts", func() -> void: Game.push_screen(ModsScreen.new("drive")))
 	Ui.menu_button(col, "Leave without service", Game.close_pause)
 	Ui.spring(col)
 	MainMenu.car_card(col)
