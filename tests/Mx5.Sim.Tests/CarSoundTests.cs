@@ -46,6 +46,21 @@ public class CarSoundTests(ITestOutputHelper output)
         Assert.True(at > 4 * beside);
     }
 
+    /// <summary>The firing note follows the number of cylinders, and only the V8 with a cross-plane crank burbles below it.</summary>
+    [Theory]
+    [InlineData(EngineKind.V8Cross, 8, 3500)] [InlineData(EngineKind.FlatSix, 6, 6000)] [InlineData(EngineKind.V8Flat, 8, 8000)]
+    public void OtherEngines_FireAtTheirOwnPitch_AsLoudAsTheFour(EngineKind engine, int cylinders, float rpm)
+    {
+        var state = Idle with { Rpm = rpm, Throttle = 1, OpenExhaust = true, Engine = engine };
+        var x = Render(new CarSoundSynth(), state, 1); var four = Render(new CarSoundSynth(), state with { Engine = EngineKind.Four }, 1);
+        double firing = rpm / 120.0 * cylinders, at = Tone(x, firing), beside = new[] { 0.57, 0.81, 1.19, 1.43 }.Max(f => Tone(x, firing * f));
+        double turn = rpm / 60.0, below = Enumerable.Range(1, cylinders - 1).Max(i => Tone(x, turn * 0.5 * i)) / at, level = 20 * Math.Log10(Rms(x) / Rms(four));
+        output.WriteLine($"{engine}: firing {firing:F0} Hz, {20 * Math.Log10(at / beside):F0} dB above its neighbours; strongest note below it {below:F2} of it; {level:F1} dB against the four");
+        Assert.True(at > 4 * beside);
+        Assert.InRange(level, -3, 3);
+        if (engine == EngineKind.V8Cross) Assert.True(below > 0.35); else Assert.True(below < 0.35);
+    }
+
     [Fact]
     public void Levels_AreOrdered_NeverClip_AndFadeToSilence()
     {

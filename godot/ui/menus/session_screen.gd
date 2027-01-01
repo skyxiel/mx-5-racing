@@ -16,7 +16,7 @@ const RIVALS := [[1, "1"], [3, "3"], [5, "5"], [7, "7"], [9, "9"], [11, "11"], [
 const STARTS := [["back", "From the back"], ["middle", "From the middle"], ["front", "From the front"]]
 const CARS := [["same", "The same as mine"], ["cup", "Cup race cars"], ["road", "Road MX-5s"], ["seven", "Caterham Sevens"], ["hatch", "Small hatchbacks"], ["coupe", "Street coupes"], ["rally", "Rally cars"], ["gt3", "GT3 Cup cars"], ["mixed", "Cup and Caterham"]]
 ## Cars built for a mode: [preset, name].
-const SUITED := {"rally": [["rally_road", "Clubman rally car"], ["rally_car", "Rally car"], ["rally_car_turbo", "Turbo rally car"], ["rally_tarmac", "Tarmac rally car"], ["escort_gravel", "Escort, gravel"], ["escort_tarmac", "Escort, tarmac"], ["evo_gravel", "Evo VI, gravel"]],
+const SUITED := {"rally": [["rally_road", "Clubman rally car"], ["rally_car", "Rally car"], ["rally_car_turbo", "Turbo rally car"], ["rally_tarmac", "Tarmac rally car"], ["escort_gravel", "Escort, gravel"], ["escort_tarmac", "Escort, tarmac"], ["evo_gravel", "Evo VI, gravel"], ["hill_single", "Hill climb single-seater"]],
 	"drift": [["drift_standard", "Standard-engine drift car"], ["drift_starter", "Turbo drift car"], ["s15_drift", "Silvia S15 drift car"]]}
 
 var mode := "drive"

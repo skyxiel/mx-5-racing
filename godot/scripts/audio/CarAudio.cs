@@ -22,6 +22,8 @@ public partial class CarAudio : Node
     public bool StraightCut { get; set; }
     public bool OpenExhaust { get; set; }
     public bool OpenCar { get; set; }
+    /// <summary>EngineKind of the car, as a number because GDScript sets it.</summary>
+    public int Engine { get; set; }
     /// <summary>Drawn kerbs of a circuit, one flag per track sample and side; empty = the ground's own surface map knows them.</summary>
     public byte[] KerbLeft { get; set; } = [];
     public byte[] KerbRight { get; set; } = [];
@@ -156,11 +158,11 @@ public partial class CarAudio : Node
     private static readonly System.Collections.Generic.Dictionary<string, AudioStreamWav> Loops = [];
 
     /// <summary>The engine of another car, pulling and coasting at the same revs and in step: RivalSound fades between the two.</summary>
-    public static AudioStreamWav EngineLoop(float rpm, float throttle, bool openExhaust)
+    public static AudioStreamWav EngineLoop(float rpm, float throttle, bool openExhaust, int engine)
     {
-        string key = $"{rpm} {throttle} {openExhaust}";
+        string key = $"{rpm} {throttle} {openExhaust} {engine}";
         if (Loops.TryGetValue(key, out var made)) return made;
-        var x = CarSoundSynth.EngineLoop(rpm, throttle, openExhaust, 48);
+        var x = CarSoundSynth.EngineLoop(rpm, throttle, openExhaust, 48, (EngineKind)engine);
         var data = new byte[x.Length * 2];
         for (int i = 0; i < x.Length; i++) BitConverter.TryWriteBytes(data.AsSpan(i * 2), (short)(x[i] * 32000));
         return Loops[key] = new AudioStreamWav
@@ -178,7 +180,7 @@ public partial class CarAudio : Node
         {
             Rpm = (float)(s.EngineSpeed * 60 / (2 * Math.PI)), Throttle = (float)Math.Clamp(s.ThrottleEff, 0, 1), SpeedMs = (float)s.VelocityE.Length,
             Cut = s.LimiterCut, Running = !s.Stalled, Gear = s.Gear, Wet = Wet, Rain = Rain, Turbo = Turbo, StraightCut = StraightCut,
-            OpenExhaust = OpenExhaust, OpenCar = OpenCar, InCar = InCar, Audible = Active,
+            OpenExhaust = OpenExhaust, OpenCar = OpenCar, Engine = (EngineKind)Engine, InCar = InCar, Audible = Active,
             Shelter = (float)Math.Clamp((1 - v.AirShare) / 0.3, 0, 1),
         };
         float slideL = 0, slideR = 0, kerbL = 0, kerbR = 0;

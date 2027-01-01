@@ -597,7 +597,7 @@ func keep_unsaved_car() -> String:
 
 ## Names of the cars for menus, by car key.
 const CAR_TITLES := {"seven": "Caterham Seven 420R", "road": "Road car", "cup": "Cup race car", "mini": "Mini Cooper S", "gti": "Peugeot 205 GTI", "escort": "Ford Escort RS1800", "evo": "Lancer Evolution VI",
-	"s15": "Nissan Silvia S15", "mustang": "Ford Mustang GT", "gt3": "Porsche 911 GT3 Cup"}
+	"s15": "Nissan Silvia S15", "mustang": "Ford Mustang GT", "gt3": "Porsche 911 GT3 Cup", "single": "Hill climb single-seater"}
 
 
 ## Which car a selection is: a Mx5Car.CAR_KEYS name (the colour sets).
