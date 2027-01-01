@@ -33,6 +33,7 @@ var _all_info := {}
 var _old_vsync := DisplayServer.VSYNC_ENABLED
 var _old_max_fps := 0
 var _vp := RID()
+var _card: Thread          ## reads the graphics card while the last scene is drawn
 
 
 func _init(scene: DriveScene, short_run: bool, quit_when_done: bool) -> void:
@@ -81,6 +82,9 @@ func _start_scene(i: int) -> void:
 	_label.text = "Speed test: %s (%d of %d). Esc cancels." % [SpeedRoute.SCENES[i], i + 1, SpeedRoute.SCENES.size()]
 	_show_pose(0.0)
 	_last_usec = 0
+	if i == SpeedRoute.SCENES.size() - 1:   # its start is not counted
+		_card = Thread.new()
+		_card.start(SlowWatch.read_card.bind(RenderingServer.get_video_adapter_vendor()))
 
 
 func _process(_delta: float) -> void:
@@ -181,6 +185,8 @@ static func _size(v: Vector2i) -> String:
 
 func _finish() -> void:
 	var result := _result()
+	result["card"] = _card.wait_to_finish()
+	_card = null
 	_restore()
 	result["verdict"] = SpeedReport.verdict(result)
 	var saved := SpeedReport.append(result)
@@ -232,6 +238,8 @@ func _restore() -> void:
 
 
 func _exit_tree() -> void:
+	if _card != null:
+		_card.wait_to_finish()
 	if running:   # the scene is going away: only the engine-wide settings matter
 		running = false
 		DisplayServer.window_set_vsync_mode(_old_vsync)

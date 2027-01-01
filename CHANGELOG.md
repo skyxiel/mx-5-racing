@@ -2,6 +2,14 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version
+
+### New
+- **Slowdown record:** if the game stays below 40 fps for 20 seconds, it saves how the graphics card was doing (memory, clock speed, temperature) in a file on your PC, and tells you if the card's memory is full. NVIDIA cards only for the card's own figures. The speed test shows them too
+
+### Improved
+- Barriers, fences and grass edges of the British circuits cost less to draw
+
 ## 0.2.4-alpha (not published yet): seven new cars
 
 ### New
