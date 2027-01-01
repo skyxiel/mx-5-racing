@@ -59,13 +59,10 @@ static func run(room: GarageRoom, dir: String) -> void:
 		room.get_tree().quit()
 		return
 	Game.garage_selection = Game.garage.Preset("road_stock")
-	var up := Game.push_screen(UpgradeScreen.new()) as UpgradeScreen
-	up._change(UpgradeScreen.at_level(up._sel, 99))
-	up._lines[6 if up._lines.size() > 6 else 0].grab_focus()
-	await room.get_tree().create_timer(1.5).timeout
-	await RenderingServer.frame_post_draw
-	room.get_viewport().get_texture().get_image().save_png(dir + "/7_upgrades.png")
-	Game.pop_screen()
+	await _tune(room, dir)
+	if "--tune" in OS.get_cmdline_user_args():
+		room.get_tree().quit()
+		return
 	Game.selftest = true                 # colours are not saved from here on
 	for v: Array in [["8_design_road", "road_stock", "Twin stripes", "#0b5a5c", 3], ["9_design_cup", "cup_spec", "Chequered", "#123f8c", 1], ["10_design_seven", "seven_race", "Night runner", "#0b0c0e", 3]]:
 		Game.garage_selection = Game.garage.Preset(v[1])
@@ -82,3 +79,22 @@ static func run(room: GarageRoom, dir: String) -> void:
 		Game.pop_screen()
 	SaveStore.remove(room.garage.path)
 	room.get_tree().quit()
+
+
+## Upgrade and tune: the list of areas, and the camera at some parts of a few cars.
+static func _tune(room: GarageRoom, dir: String) -> void:
+	for v: Array in [["a_areas", "road_stock", "", ""], ["b_brakes", "road_stock", "brakes", "brake_front"], ["c_springs", "road_stock", "suspension", "springs"],
+			["d_gearing", "cup_spec", "drive", "tune_final_drive"], ["e_wing", "evo", "aero", "rear_wing"], ["f_toe", "mini", "steering", "tune_toe_front"], ["g_wing", "single", "aero", "tune_wing_rear"]]:
+		Game.garage_selection = Game.garage.Preset(v[1]) if Game.garage.PresetId(v[1]) != "" or v[1] in ["road_stock", "cup_spec"] else Game.garage.DefaultSelection(v[1], "open")
+		var t := Game.push_screen(TuneScreen.new()) as TuneScreen
+		if v[2] == "":
+			t._change(UpgradeSteps.at_level(t._sel, 1))
+			(t._lines["tyres"] as Control).grab_focus()
+		else:
+			t._open(v[2])
+			(t._lines[v[3]] as Stepper).grab_focus()
+			(t._lines[v[3]] as Stepper).step(1)
+		await room.get_tree().create_timer(2.0).timeout
+		await RenderingServer.frame_post_draw
+		room.get_viewport().get_texture().get_image().save_png("%s/tune_%s.png" % [dir, v[0]])
+		Game.pop_screen()
