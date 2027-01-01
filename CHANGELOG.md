@@ -6,7 +6,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 
 ### New
 - **Opening scene** when the game starts: your own car wakes up in the dark workshop, drives the coast road at Great Orme and comes back into the main menu. Any button skips it
-- **An intro for every map** before you drive, with its name and length. Any button skips it, and a restart does not play it again. Settings > Gameplay turns either off, and Settings > Sound has the volume of their music
+- **An intro for every map** before you drive, with its name and length. Any button skips it, and a restart does not play it again. Brooklands, Brands Hatch, Cadwell Park, London, Monaco, Tokyo, Midnight Docks, the Kobe pass and Great Orme have shots made for them. Settings > Gameplay turns either off, and Settings > Sound has the volume of their music
 - **London**, a 3.9 km street circuit on real streets along the river, past the clock tower and through the arch, by day or by night
 - **Monaco**, 3.2 km through the streets the Grand Prix uses, with the harbour, yachts and the tunnel by the sea
 - **Tokyo's bayside expressway**, an 11 km loop with two harbour tunnels, made for the night
@@ -26,6 +26,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 
 ### Improved
 - **Lighter races:** rivals further away are drawn in a simpler version, so a full grid asks about a third of the triangles and a fifth of the draw calls it did at Brands Hatch
+- **London's big wheel** can be seen: a grey block the size of the wheel stood in front of it
 
 ## 0.2.2-alpha (not published yet): new menus, rally seasons and cleaner racing
 

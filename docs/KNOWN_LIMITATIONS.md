@@ -544,5 +544,5 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 
 ### KL-125 Cutscenes (ADR-105)
 - Checked in software rendering and by self-test; not yet timed on the owner's graphics card, and nobody has listened to the music yet.
-- No map has hand-placed shots so far; all use the ones worked out from the road.
+- Hand-placed shots: Brooklands, Brands Hatch, Cadwell Park, London, Monaco, Tokyo, Midnight Docks, Omote-Rokko both ways, Great Orme. All other maps use the ones worked out from the road. The night maps are dark in them.
 - On Vale in free drive the shots show the time trial circuit, then the car where it stands.
