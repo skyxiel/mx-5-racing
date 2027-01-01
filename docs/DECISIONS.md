@@ -1318,3 +1318,10 @@ Owner: "adding cars for each spec series and adding everything for each series. 
 7. **One body builder** (`godot/assets/car/range/`): a table of sizes per car (`RangeShapes`) and shared code for panels, glass, lamps, cockpit and cage. Published length, width, height, wheelbase and track; the rest by eye. No makers' badges, logos or files; numbers and sponsors are made up. A new closed car needs a table entry only.
 8. **Within the speed rules** (ADR-100): about 50,000 triangles and 60 surfaces close up, shared meshes, `CarFar` beyond 22 m, no new textures.
 9. **Three championships** in the circuit division: Small saloon trophy (Minis), Hot hatch cup (205s), GT cup (911s). Game rules and venues, not a real series.
+
+## ADR-160 Weather that changes within the race (2027-01-01)
+Owner said yes to weather that changes mid-race. ADR-065 and ADR-067 already had the rain, grip, drying line and rivals' stops, but the first shower came after 70 to 240 s whatever the race, so a short one could stay dry, and the driver was told nothing in advance.
+1. **Planned for the race.** `WeatherCycle.PlanFor` gets the expected race time (laps times the planned lap, or the time of a timed race). The first change falls at 20 to 45 % of it from dry, 6 to 18 % from wet. Above 20 minutes the later spells grow with the race. Rain in a race has at least 0.65 of full strength. All ASSUMED game rules. Outside races nothing changes.
+2. **"Changing: surprise":** the seed picks a wet or dry start, and there is no forecast, only the clouds.
+3. **Weather box** under the minimap, only with changing weather: sky, wetness of the racing line, the next change up to 4 minutes ahead, and "Pit for rain tyres" when `RaceField.WorthAStop` finds that a stop now would pay. That is the sum the computer drivers do (`PitStrategy.Decide`), every 4 s and not per frame.
+4. No new drawing cost: the same rain, sky and road shader as before, plus one small panel.

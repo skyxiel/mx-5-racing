@@ -9,7 +9,7 @@ var _tyres: Label
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.66), 8, 12))
+	add_theme_stylebox_override("panel", Ui.box(Color(Ui.HUD_BG, 0.80), 8, 12))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size.x = Minimap.SIZE.x
 	var row := Ui.hbox(self, 12)
@@ -19,7 +19,7 @@ func _ready() -> void:
 		_icons[n] = i
 	var v := Ui.vbox(row, 0)
 	_road = Ui.label(v, "", 20)
-	_next = Ui.label(v, "", 17, Ui.DIM)
+	_next = Ui.label(v, "", 17)
 	_tyres = Ui.label(v, "", 17, Ui.WARN)
 	_tyres.visible = false
 

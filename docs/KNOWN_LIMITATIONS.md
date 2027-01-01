@@ -555,3 +555,13 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Engine sound is the four-cylinder one for every car, so the Mustang's V8 and the 911's flat six do not sound right yet.
 - No reference time for the new cars in the autotests, and no rally or drift season for them yet; they can be driven there.
 - Drawn without a graphics card only: frame rate is not measured on the owner's PC.
+
+### KL-160 Weather within the race (ADR-160): OPEN
+- The forecast is always right, and the rivals do not use it: they judge the road as it is now. So does the tyre advice.
+- In a short race a tyre stop rarely pays (about 30 s lost), so the right answer is often to stay out. There is then no advice.
+- Touge battles, rally stages and events without a race keep the general timing: first change after 70 to 240 s from dry.
+- Rain also falls in the tunnels of Monaco and Tokyo, and their road gets wet.
+- Not yet driven by a person or timed on the owner's graphics card.
+
+### KL-161 One unexplained crash while loading Vale: OPEN
+- Seen once in eight headless self-test runs of the drag event on a cloud machine (2027-01-01): the engine aborted in `ValeWorld.BuildTerrain` while adding a mesh, with two other copies of the game running. It did not happen again and the cause is not known. Worth a look if a map ever fails to load.
