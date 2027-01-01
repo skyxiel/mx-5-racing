@@ -172,7 +172,7 @@ public class WheelLoadTests(ITestOutputHelper output)
     [Fact]
     public void W3_InsideFrontMayUnload_AtTheOracleAy()
     {
-        var sp0 = TestCar.Spec;
+        var sp0 = TestCar.Plain;
         var o0 = Oracle.Of(sp0);
         // h from the lift condition a_lift K_F m h = F_s t_F (K − m g h):  h = F_s t_F K / (m (a_lift K_F + F_s t_F g)).
         double aLift = 5.0, k = o0.KF + o0.KR;

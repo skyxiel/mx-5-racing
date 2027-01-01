@@ -12,7 +12,36 @@
   "options": [
     {
       "id": "linear",
-      "title": "Straight-line damper (stock car default)",
+      "title": "Straight-line damper (simple model)",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damper_curve_on",
+          "op": "set",
+          "value": 0,
+          "range": [
+            0,
+            0
+          ],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-097",
+          "confidence": "low",
+          "notes": "Model choice, not car data."
+        }
+      ],
+      "caveat": "Much too stiff over kerbs; kept for comparison."
+    },
+    {
+      "id": "typical",
+      "title": "Published Penske curve, 6 clicks from hard (standard)",
       "bases": [
         "cup_2026"
       ],
@@ -23,33 +52,7 @@
       "default_on": [
         "cup_2026"
       ],
-      "entries": []
-    },
-    {
-      "id": "typical",
-      "title": "Published Penske curve, 6 clicks from hard",
-      "bases": [
-        "cup_2026"
-      ],
-      "modes": [
-        "cup",
-        "open"
-      ],
-      "default_on": [],
       "entries": [],
-      "model_inputs": {
-        "damper_curve": "typical",
-        "damper_ratio_low_bump_front": {
-          "value": 1.0,
-          "unit": "none",
-          "status": "ESTIMATED",
-          "ref": "RR-097",
-          "range": [
-            0.9,
-            1.1
-          ]
-        }
-      },
       "caveat": "Two-slope fit to Penske's 'typical' force-speed curve, read off a plot (about 10 lbf). Firm for slow body movement, much softer over kerbs than the straight-line damper."
     }
   ],
@@ -57,7 +60,7 @@
   "unit_display": "curve",
   "maps_to": [
     {
-      "model_input": "damper_curve"
+      "parameter": "suspension.damper_curve_on"
     }
   ],
   "range_basis": "One published curve per axle (RR-097), high-speed lever on Soft."

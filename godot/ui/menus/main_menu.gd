@@ -66,9 +66,9 @@ func _go_on(row: Node) -> void:
 	Ui.label(v, "%s: %s" % [SessionScreen.TITLES[mode][0], p.title], Ui.SIZE_HEADING)
 	var facts := Ui.hbox(v, Ui.SPACE_S)
 	Ui.pill(facts, "sun" if Conditions.weather() == "dry" else "drop", Conditions.row(Conditions.weather()).title)
-	if mode == "race":
-		Ui.pill(facts, "watch", "%d laps" % int(Game.settings.get_value("race", "laps")))
-		Ui.pill(facts, "people", "%d other cars" % int(Game.settings.get_value("race", "rivals")))
+	if mode == "race" or (mode == "kart" and String(Game.settings.get_value("kart", "event")) == "race"):
+		Ui.pill(facts, "watch", "%d laps" % int(Game.settings.get_value(mode, "laps")))
+		Ui.pill(facts, "people", "%d other %ss" % [int(Game.settings.get_value(mode, "rivals")), "kart" if mode == "kart" else "car"])
 	else:
 		for f: Array in (p.pills as Array).slice(0, 2):
 			Ui.pill(facts, f[0], f[1])
@@ -76,7 +76,7 @@ func _go_on(row: Node) -> void:
 	var buttons := Ui.hbox(v, Ui.SPACE_M)
 	_first = Ui.primary(Ui.icon_button(buttons, Session.ICONS[mode], Session.START_TEXT[mode], func() -> void: Session.start(mode)))
 	_first.custom_minimum_size.y = 52
-	Ui.icon_button(buttons, "sliders", "Change it", func() -> void: Game.push_screen(TougeScreen.new() if mode == "touge" else SessionScreen.new(mode))).custom_minimum_size.y = 52
+	Ui.icon_button(buttons, "sliders", "Change it", func() -> void: Game.push_screen(TougeScreen.new() if mode == "touge" else KartScreen.new() if mode == "kart" else SessionScreen.new(mode))).custom_minimum_size.y = 52
 
 
 func _car(row: Node) -> void:
@@ -95,7 +95,7 @@ func _car(row: Node) -> void:
 	var buttons := Ui.hbox(v, Ui.SPACE_M)
 	Ui.icon_button(buttons, "car", "Change car", func() -> void: Game.push_screen(CarPicker.new())).custom_minimum_size.y = 52
 	Ui.icon_button(buttons, "home", "Garage", Game.open_my_garage).custom_minimum_size.y = 52
-	Ui.icon_button(buttons, "sliders", "Setup", func() -> void: Game.push_screen(SetupScreen.new("menu"))).custom_minimum_size.y = 52
+	Ui.icon_button(buttons, "bolt", "Upgrade and tune", func() -> void: Game.push_screen(TuneScreen.new())).custom_minimum_size.y = 52
 
 
 ## The car in use, on the pause menu.

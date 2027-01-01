@@ -1,0 +1,183 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "tune_toe_rear",
+  "label": "Toe, rear",
+  "category": "setup",
+  "layer": 85,
+  "exposed_by": [
+    "suspension.bilstein_b14",
+    "suspension.gravel",
+    "suspension.sport",
+    "suspension.std",
+    "suspension.cup_penske_eibach",
+    "suspension.fm_300_175",
+    "suspension.fm_fox",
+    "suspension.koni_gts",
+    "suspension.meisterr_zetarace",
+    "suspension.meisterr_zetasport",
+    "suspension.ohlins_70_40",
+    "suspension.rally_long_travel",
+    "suspension.seven_race",
+    "suspension.seven_road",
+    "suspension.seven_track",
+    "suspension.springs_oem",
+    "suspension.tein_mono_sport"
+  ],
+  "requires_capability": "toe_v1",
+  "kind": "discrete",
+  "range_basis": "Assumed sensible limits (ADR-280).",
+  "options": [
+    {
+      "id": "out1",
+      "title": "0.10 deg out",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "toe_rear": {
+          "value": -0.1,
+          "unit": "deg",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "range": [-0.1, -0.1]
+        }
+      }
+    },
+    {
+      "id": "std",
+      "title": "Straight",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r"
+      ],
+      "entries": []
+    },
+    {
+      "id": "in1",
+      "title": "0.10 deg in",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "toe_rear": {
+          "value": 0.1,
+          "unit": "deg",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "range": [0.1, 0.1]
+        }
+      }
+    },
+    {
+      "id": "in2",
+      "title": "0.20 deg in",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "toe_rear": {
+          "value": 0.2,
+          "unit": "deg",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "range": [0.2, 0.2]
+        }
+      }
+    },
+    {
+      "id": "in3",
+      "title": "0.30 deg in",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "toe_rear": {
+          "value": 0.3,
+          "unit": "deg",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "range": [0.3, 0.3]
+        }
+      }
+    }
+  ]
+}

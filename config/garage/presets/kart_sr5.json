@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "kart_sr5",
+  "name": "Sodi SR5 hire kart",
+  "base": "sr5",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "9 hp four-stroke hire kart, 50 mph. Rear brakes only and no differential."
+}

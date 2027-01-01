@@ -503,7 +503,7 @@ public sealed partial class GarageService
 
         bool modified = nonDefault.Count > 0 || cont.Count > 0;
         bool damperHeld = !SuspensionSetup.HasDamperCurve(nonDefault)
-            && !nonDefault.Any(o => o.Entries.Any(e => e.Key.StartsWith("suspension.damping_ratio_", StringComparison.Ordinal)));
+            && !nonDefault.Any(o => o.Entries.Any(e => e.Key.StartsWith("suspension.damping_ratio_", StringComparison.Ordinal) || e.Key == "suspension.damper_curve_on"));
         if (modified && damperHeld)
         {
             var baseCorners = BaseSpec(b.Id).Corners;
@@ -513,6 +513,8 @@ public sealed partial class GarageService
                 {
                     DampingBumpNsPerM = baseCorners[i].DampingBumpNsPerM,
                     DampingReboundNsPerM = baseCorners[i].DampingReboundNsPerM,
+                    DampingBumpHighNsPerM = baseCorners[i].DampingBumpHighNsPerM, DampingReboundHighNsPerM = baseCorners[i].DampingReboundHighNsPerM,
+                    DamperKneeBumpMs = baseCorners[i].DamperKneeBumpMs, DamperKneeReboundMs = baseCorners[i].DamperKneeReboundMs,
                 }).ToArray(),
             };
         }
@@ -588,6 +590,15 @@ public sealed partial class GarageService
                         result = StatusTag.Weakest(result, db.Entry("suspension.toe_measurement_diameter").Status); // D is ASSUMED (KL-049)
                         var toe = (double[])spec.ToeRad.Clone();
                         if (mi.Name == "toe_front_mm") toe[0] = toe[1] = tau; else toe[2] = toe[3] = tau;
+                        spec = spec with { ToeRad = toe };
+                        break;
+                    }
+                    case "toe_front":
+                    case "toe_rear":        // an angle per wheel, + = in: needs no measurement diameter (ADR-280)
+                    {
+                        double tau = Units.ToSi(mi.Value, mi.Unit, mi.Name);
+                        var toe = (double[])spec.ToeRad.Clone();
+                        if (mi.Name == "toe_front") toe[0] = toe[1] = tau; else toe[2] = toe[3] = tau;
                         spec = spec with { ToeRad = toe };
                         break;
                     }

@@ -497,7 +497,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 
 ### KL-103 Computer drivers seldom pass each other on a clear lap (ADR-086): OPEN
 - Two Cup cars, the faster one behind, 200 s, six circuits: with 0.18 more pace it got past on 3 of 6 (1 of 6 before ADR-086); with 0.10 more on none (1 of 6 before). It closes up in the corners and then follows, as both have the same engine. Places change mostly in the first corners.
-- They do not defend a place, do not make mistakes on purpose, and do not know blue flags.
+- Since ADR-260 they let a leader by under a blue flag, push harder when stuck behind a car, and pass and defend more with the aggression slider up. They still make no mistakes on purpose.
 
 ### KL-104 Rally seasons (ADR-094)
 - The rivals are times only; nobody is seen on the stage, and no rival ever retires or crashes.
@@ -541,7 +541,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Frame rate was not measured on a real graphics card; only triangles, draw calls and memory were counted.
 
 ### KL-140 Track builder (ADR-140)
-- Loops only: no stages from A to B, no bridges or crossings, no banking, no pit lane, no second layout on one track.
+- Loops only: no stages from A to B, no banking, no pit lane, no second layout on one track.
 - The land is made up round the road. Kerbs and barriers are placed by rule and cannot be moved by hand.
 - The computer's test lap was checked on the three tarmac starters, not on the rallycross one or on drawings by people.
 - With a full grid, the start is over the draw call limit, as on the British circuits: that is the rivals' cars, not the track.
@@ -585,10 +585,23 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Only the Thrustmaster TMX is driven (vendor and product number in `ForceFeedback.cs`).
 - The model still has no power steering and no weight jacking (KL-030).
 
+### KL-185 Bridges and the 3D view in the track builder (ADR-185): OPEN
+- Not used by a person yet, nor with a real controller or on a real graphics card.
+- Only roads over roads: no tunnels, no junctions on one level, no bridges over water or over nothing.
+- Camera cars, the drone and walking were not tried under or on a bridge. Rain falls under bridges too.
+- The model shows simpler trees and buildings than the game.
+
 ### KL-190 Updates from the main menu (ADR-190): OPEN
 - Tried against a pretend server on Linux: finding the version, fetching the launcher, a wrong checksum, no connection. Starting the launcher from the game on Windows has not been tried.
 - Versions before 0.3.1 do not have the button. They need the launcher.
 - Only versions the owner has published are found, not drafts.
+
+### KL-260 Sliders and adaptive AI (ADR-260): OPEN
+- Not raced against by a person yet. The player's measurement was only tested with a computer driver in the car; it read up to 0.03 of pace (8 skill points) off.
+- It rewards pace on clean stretches only. Somebody who is quick but crashes often gets rivals who are too quick; the low challenge helps.
+- The quickest computer driver is skill 100. A quicker player outruns them, whatever the challenge.
+- "Gentle" drivers touch each other less often, but not more softly.
+- The sliders do nothing in drag races, autotests and other events against a table of times; there an own skill number counts as the nearest of the four levels.
 
 ### KL-230 Heat in the ground (ADR-230): OPEN
 - The computer drivers' tyres are always at their best temperature, as before: a hot or cold road changes the player's tyres, not theirs.
@@ -608,3 +621,23 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - A replay shows the damage of its last moment from the start. The ghost is never damaged.
 - Stripes and numbers painted by the shader slide a little over a dent.
 - Nobody has judged by driving whether "normal" is too much or too little.
+
+### KL-250 The feel changes of ADR-250: OPEN
+- Measured in scripted runs, not yet driven by a person.
+- There is still no tyre bounce stiffness or separate wheel mass (KL-057), so a sharp kerb edge goes straight into the spring and damper. Cars without a damper knee (Mini, 205, Evo, Silvia, Mustang, road MX-5, Caterham and the sport suspension) still hit kerbs harder than they should.
+- The damper knee of the Escort, 911 and single-seater and every peak slip angle are ASSUMED.
+
+### KL-270 Go-karts and Daytona Milton Keynes (ADR-270): OPEN
+- Not driven by a person yet, neither with a controller nor a wheel. The gamepad's steering range for karts is tested in the physics only.
+- The frame does not flex: a real kart's frame twists and lifts the inner rear wheel. Here the steering jacking and stiff springs do that.
+- The SR5's best computer lap is 78.4 s, the real record 71.6 s. Likely causes, none proven: tyre grip, driver weight (75 kg here), width and use of the kerbs, the slow pull below 2700 rpm.
+- The tyre's build-up of side force is 1.3 percentage points off at 20 m/s (limit 1, T-TC-10), because a kart tyre's short relaxation length meets the same time step.
+- No tyre, drag or clutch data of either kart was found; no real DMAX lap time either.
+- Track: 1158 m against 1360 m published (perhaps with a loop that is not in this layout). Width 7.5 m and the start line are estimates. The heights come from a coarse terrain model, and the banking and raised edges of some corners are missing.
+- Buildings, railway and tyre walls are our own simple shapes.
+
+### KL-280 Upgrade and tune (ADR-280): OPEN
+- The size of every step is assumed: directions hold, amounts are a guess (RR-309).
+- Inner parts such as the engine, gearbox and springs are not modelled; the camera goes to where they sit.
+- Camber cannot be changed yet, because the tyre model has no camber. Gears cannot be set one by one; the final drive moves them all.
+- Not tried with a real controller, and the frame rate on the owner's PC is not measured.

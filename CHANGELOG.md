@@ -2,6 +2,29 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## 0.3.3-alpha (not published yet): better driving feel, go-karts, a 3D track builder and smarter rivals
+
+### Better to drive
+- **MX-5 Cup over kerbs:** the car now soaks them up instead of being thrown into the air, with the real car's published dampers
+- **MX-5 Cup turn-in:** it answers the wheel a little sooner, with the Cup guide's own wheel alignment
+- **Porsche 911, Escort and hill climb single-seater:** much calmer over kerbs
+- **Road cars:** the tyres let go more gradually, so you can feel the limit coming. Older cars with tall tyres slide at a bigger angle than modern ones
+- **Classic Mini:** it no longer spins or falls over by itself in a fast corner; it runs wide, as the real one does
+
+### New
+- **Upgrade and tune:** one full-screen menu for parts and settings. The car fills the screen and the camera glides to the part you are changing. In the garage, the side menu and the pause menu. LB / RB goes to the next area
+- **More to change on every car:** final drive, differential lock, brake strength, steering speed, toe, extra weight and, where the car has them, spring balance, rake, compression, rebound and wing angle
+- **New parts for the road cars:** big brakes, quick steering rack, race clutch, light panels, track day slicks and a first engine tune for four of them
+- **Tall rear wings press the car down** and add a little drag. They were only for looks before
+- **Go-karts**, under their own heading in the menu: the Sodi SR5 hire kart (9 hp, 50 mph) and the DMAX race kart (23 hp two-stroke, 70 mph), each with its own physics, body, driver and sound
+- **Daytona Milton Keynes**, built from the real map, with its tyre walls and the railway beside it. Race up to 15 other karts or drive against the clock. Every other circuit works with the karts too
+- **The track builder is in 3D.** You see your track as a model with its land, trees, barriers and buildings while you draw it, before loading in. Right stick turns it, LT / RT zoom, a click on the right stick shows it from above. With a mouse: middle button turns, wheel zooms, V changes the view
+- **Bridges:** a road may now cross over itself. Draw it across, then press "Make a bridge"; press again to swap which road is on top. Three looks: concrete, steel, stone arch
+- **Bridge circuit**, a fifth track to start from: a figure of eight
+- **Sliders for the computer drivers:** aggression, patience and clean racing, on the race page and in the pause menu, where they work at once
+- **Match my pace:** the others get quicker or slower during the race to stay level with you, with a low, medium or high challenge
+- **Skill numbers:** every driver has one in the race order and the results, and races give you your own
+
 ## 0.3.2-alpha (not published yet): crash physics and road heat
 
 ### New

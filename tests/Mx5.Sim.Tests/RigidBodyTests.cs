@@ -13,9 +13,9 @@ public class RigidBodyTests(ITestOutputHelper output)
 {
     private static readonly double G = Units.StandardGravity;
 
-    private static CarSpec Undamped() => TestCar.Spec with
+    private static CarSpec Undamped() => TestCar.Plain with
     {
-        Corners = TestCar.Spec.Corners.Select(c => c with { DampingBumpNsPerM = 0, DampingReboundNsPerM = 0 }).ToArray(),
+        Corners = TestCar.Plain.Corners.Select(c => c with { DampingBumpNsPerM = 0, DampingReboundNsPerM = 0 }).ToArray(),
     };
 
     /// <summary>S1 configuration of §4.3: no tyre horizontal forces.</summary>

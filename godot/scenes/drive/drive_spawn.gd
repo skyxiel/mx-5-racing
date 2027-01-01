@@ -44,7 +44,7 @@ func reset_to_road() -> void:
 		if not r.is_empty():
 			_place(r.pos, r.forward, false)
 			return
-	var i := drive.track.nearest_index(drive.current.position)
+	var i := drive.track.clear_of_bridges(drive.track.nearest_index(drive.current.position))
 	_place(drive.track.points[i], drive.track.tangents[i], false)
 
 

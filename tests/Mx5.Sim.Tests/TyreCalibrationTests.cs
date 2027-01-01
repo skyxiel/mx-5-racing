@@ -98,6 +98,7 @@ public class TyreCalibrationTests(ITestOutputHelper output)
     /// (road-base R-compound/200TW, reference_base cup_2026). Before F1 they combined the Cup mu0 (defined at 2752 N)
     /// with the road load law (about 2790 N), a reference-load mismatch F1 removes; they may move by at most 0.5 %
     /// and are listed. P-7 (stage 4) replaces that mechanism.
+    /// 2027-01-01 (ADR-250): the road base's own tyres were recorded again after their peak slip angle moved to 0.12 rad.
     /// Regenerate the golden only with MX5_WRITE_TYRE_GOLDEN=1 and only before a deliberate behaviour change.
     /// </summary>
     [Fact]
@@ -129,7 +130,7 @@ public class TyreCalibrationTests(ITestOutputHelper output)
         Assert.True(worst < 1e-12, $"worst {worst:E3}");
         Assert.True(worstX < 5e-3, $"cross-referenced worst {worstX:E3}");
         foreach (var (label, spec) in tyres)
-            Assert.Equal(TyreReference.ProjectReferenceLoadN, spec.NominalLoadN);
+            Assert.Equal((label.StartsWith("sr5") || label.StartsWith("dmax")) && label.EndsWith("/front") ? 600 : TyreReference.ProjectReferenceLoadN, spec.NominalLoadN);   // a kart's front tyre is stated at 600 N; its rear one is re-expressed on loading (ADR-270)
     }
 
     /// <summary>T-TC-01b: the re-expression algebra itself, both directions, every tyre.</summary>
@@ -341,8 +342,9 @@ public class TyreCalibrationTests(ITestOutputHelper output)
                 output.WriteLine($"T-TC-10 sigma {sigma} m, V {vx} m/s: q'/q_ss after sigma = {1 - Math.Exp(-1) + e1:F4} (exact 0.6321); err dt {e1:E2}, dt/2 {e2:E2}, dt/4 {e4:E2}");
                 // Criterion: 63 % point within 1 percentage point at the sim dt. The implicit update has a first-order error
                 // proportional to V dt / sigma; at 40 m/s with sigma 0.3 m it is 1.3 points (finding, TEST_RESULTS 2026-12-24).
-                // Asserted for V <= 20 m/s; at 40 m/s reported, and first-order convergence asserted at every V.
-                if (vx <= 20) Assert.True(Math.Abs(e1) < 0.01, $"63 % point off by {e1:E2} at V {vx}");
+                // The short relaxation length of a kart's small tyre (0.15 m) meets it up to 10 m/s only: same V dt / sigma (KL-270).
+                // Asserted for V <= 20 m/s with a car's tyre; at 40 m/s reported, and first-order convergence asserted at every V.
+                if (vx / sigma <= 20 / 0.29) Assert.True(Math.Abs(e1) < 0.01, $"63 % point off by {e1:E2} at V {vx}");
                 else if (Math.Abs(e1) >= 0.01) output.WriteLine($"  FINDING: 63 % point off by {e1 * 100:F2} points at V {vx} m/s (dt {dtSim:E3} s, V dt/sigma {vx * dtSim / sigma:F3})");
                 Assert.True(Math.Abs(e2) < Math.Abs(e1) * 0.6 && Math.Abs(e4) < Math.Abs(e2) * 0.6, "not converging with dt");
             }

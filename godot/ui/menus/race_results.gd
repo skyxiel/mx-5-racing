@@ -17,11 +17,11 @@ func build() -> void:
 	var list := Ui.scroll(body, 560)
 	list.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var g := GridContainer.new()
-	g.columns = 5
+	g.columns = 6
 	g.add_theme_constant_override("h_separation", 34)
 	g.add_theme_constant_override("v_separation", 6)
 	list.add_child(g)
-	for h: String in ["", "Driver", "Car", "Time", "Best lap"]:
+	for h: String in ["", "Driver", "Skill", "Car", "Time", "Best lap"]:
 		Ui.label(g, h, 15, Ui.DIM)
 	var rows: Array = result.rows
 	var fastest := INF
@@ -33,6 +33,7 @@ func build() -> void:
 		var c := Ui.ACCENT if r.player else Ui.TEXT
 		Ui.label(g, str(k + 1), 20, c)
 		Ui.label(g, String(r.name), 20, c).custom_minimum_size.x = 260
+		Ui.label(g, RacePanel.skill_text(r), 20, Ui.DIM if not r.player else c)
 		Ui.label(g, String(r.car), 20, Ui.DIM if not r.player else c).custom_minimum_size.x = 260
 		Ui.label(g, RacePanel.gap_text(r, k) if float(r.finish) >= 0.0 else "still racing", 20, c).text += "   (%d s penalty)" % int(r.penalty) if float(r.get("penalty", 0.0)) > 0.0 else ""
 		Ui.label(g, Ui.time(float(r.best)) if float(r.best) > 0.0 else "-", 20, Ui.BEST if is_equal_approx(float(r.best), fastest) else c)
@@ -44,6 +45,8 @@ func build() -> void:
 		SeriesScreen.table(side, result.series)
 		if not bool(result.get("counted", true)):
 			Ui.para(side, "This round was already scored, so this race adds no points.", 16)
+	if result.has("skill"):
+		Ui.label(col, "Your skill in this race: %d.  Overall: %d" % [roundi(float(result.skill)), roundi(float(result.skill_overall))], Ui.SIZE_BODY, Ui.BEST)
 	Ui.spring(col)
 	var foot := Ui.hbox(col, 16)
 	foot.alignment = BoxContainer.ALIGNMENT_BEGIN

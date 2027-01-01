@@ -136,7 +136,7 @@ func _step_other(dt: float, go: bool, finished: bool) -> void:
 func _make_field() -> void:
 	field = []
 	_rng.seed = int(extra.get("seed", hash(String(ev.id))))
-	var level: Dictionary = rules.levels.get(String(Game.settings.get_value("race", "level")), rules.levels.medium)
+	var level: Dictionary = rules.levels.get(AiChoice.named(), rules.levels.medium)
 	var who := MotorEvents.rivals(ev, extra)
 	var dt := 1.0 / Engine.physics_ticks_per_second
 	for k in 7:

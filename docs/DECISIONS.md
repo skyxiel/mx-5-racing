@@ -1354,12 +1354,36 @@ Owner: the force feels clunky, "it like snaps to one side", take iRacing as the 
 8. **Old settings are dropped** except on/off and the wheel's rotation: they were chosen against a force of the wrong sign.
 All comfort values are ASSUMED. Sources: iRacing support article 31000133335, irFFB's wiki (60 and 360 Hz), driver61's guide.
 
+## ADR-185 Track builder in 3D, with bridges (2027-01-01)
+Owner: "So for the 3D track builder, we need to work on that. Seeing as it's only 2D. So we need to be able to see the map before loading in as a 3D model. We also need to be able to add bridge options for overhead racing."
+1. **The model is the drawing.** `track_canvas.gd` works out where a point falls in the picture itself (`to_px`, `to_m`), for both views, so picking, moving and the pad work the same in 3D. `TrackModel` draws the picture with a matching camera, without textures, only when something changes. The road follows at once; the land comes from `TrackPlan.Preview` on a thread a quarter of a second after the last change.
+2. **Bridges are found, not stored.** Where the road crosses itself with at least 5.5 m between the levels there is a bridge; otherwise the builder asks for one. "Make a bridge" only changes the heights of points (6.5 m, sloping over up to 140 m). Old track files still load. Limits, all ASSUMED: crossing at 30 degrees or more, 200 m of lap between the two levels, not near the start, 75 m between bridges.
+3. **Two levels in the game:** the road under a car is searched near its last place along the lap, so cars keep to their level. On tracks with bridges, searches from nothing also weigh the height, barriers only work on their own level (`ObstacleField.AddBarrier`), a reset never lands on or under a bridge, and the bodywork touches the ground its wheels are on. Tracks without bridges use the old code.
+4. **The look of the bridge is only a look.** It does not change lap records.
+
 ## ADR-190 The game offers its own updates (2027-01-01)
 Owner: "allow updates ... it should update directly from GitHub. The newest version."
 1. **The launcher still does the updating** (ADR-072): a running program cannot replace itself, and the safe download is already there. The game looks once per start for a newer published version and shows it in the main menu. "Update" starts the launcher and closes the game.
 2. **No launcher on the PC:** the game fetches it (0.2 MB) to the folder where the launcher keeps itself, and only keeps it if it matches the checksum GitHub gives.
 3. **Nothing by itself:** nothing is downloaded until the player presses Update. Settings > Gameplay turns the look-up off. It sends nothing about the player.
 4. Same rules for "newest" as the launcher's `ReleaseFeed.cs` and `GameVersion.cs`; `updates.gd` repeats them because the game cannot load the launcher's code. Tested in `test_pad_menus.gd`.
+
+## ADR-260 Sliders for the computer drivers, skill numbers and adaptive AI (2027-01-01)
+Owner: "AI sliders for more aggression, patience, clean racing, adaptive and adaptive AI. So you know how good they are, like iRacing has."
+1. **Three sliders, 0 to 100** (`DriverStyle`), for every race including the career. Aggression: passes on a smaller advantage and under braking, follows closer, covers the inside once per straight. Patience: 3 to 75 s behind a car before it pushes. Clean racing: room beside and behind, giving way, letting a leader by under a blue flag. Each name adds up to 15 points of its own either way, the same every time. No slider changes the car or its grip.
+2. **One skill number for everybody** (`Skill`): a driver's pace (share of the tyres' grip it uses), stretched to 0..100. Easy is 27, Medium 54, Hard 76, Expert 92. Shown in the race order and the result.
+3. **The player is measured** (`PaceMeter`) against what computer drivers of ten paces plan for the same car, stretch by stretch. Stretches with a mistake, contact or yellow flag do not count; one behind another car counts only when it was quicker than expected. A race needs 8 stretches to change the player's own number (`user://driver_skill.json`).
+4. **"Match my pace":** rivals start at the player's number and move to the measured pace, at most 0.015 at a time, one driver each half second. The challenge (low, medium, high, as iRacing offers) shifts them by -0.035, 0 or +0.02. The field keeps its order of talent. Not in the career (a season has its level) or touge (the rival has one).
+5. **Measured** (`tools/race_bench`, 12 Cup cars, 8 circuits, 90 s each; aggression/patience/clean):
+
+| Sliders | Passes | Contacts | Harder than 2.5 m/s |
+|---|---|---|---|
+| 50/50/50 | 51 | 15 | 4 |
+| 20/80/90 Gentle | 28 | 9 | 7 |
+| 85/30/75 Hard but fair | 75 | 16.5 | 14 |
+| 100/0/10 No mercy | 86 | 35 | 10 |
+
+One race per circuit, so small differences mean nothing. A computer driver's own pace was measured to within 0.03. All sizes in the code are ASSUMED.
 
 ## ADR-230 Heat in the ground (2027-01-01)
 Owner: "add heat to the ground and how that affects tires". Until now the road was as warm as the air, all day.
@@ -1380,3 +1404,30 @@ Owner: "Start making crash physics." Until now a car was a rigid box that stoppe
 6. **Repairs:** a pit stop (4 s and 10 s per metre of dents, at most 30), every fresh start, and a reset in free drive. A reset in a race, event or stage only bends it back by 40 %. Rivals stop when a wheel or the engine needs it.
 7. **Bits** are one MultiMesh of at most 120, taken away after 20 s. Steam uses the puffs of `WheelEffects`.
 The side and tail strength, depth limits and all effects on driving are ASSUMED (`config/sim/crash.json`).
+
+## ADR-250 Cars that feel better to drive (2027-01-01)
+Owner: "focus on improving the general physics and the feel of the car, as a general improvement". No single complaint, so all eleven cars were measured with the same scripted runs (slow ramp of steering at 25 m/s, step steer, lift, brake and full throttle near the limit, a row of 40 mm kerbs at 30 m/s) and the worst results were fixed.
+1. **Cup car: the published Penske damper curve is standard** (`suspension.damper_curve_on`, was an option). The straight-line damper was known to be 3 to 6 times too stiff over kerbs. Over the kerbs: left front off the ground 387 -> 100 ms of 470, highest wheel load 31.4 -> 10.1 kN, highest vertical acceleration 4.7 -> 0.7 g. "Straight-line damper" stays as a choice.
+2. **Cup car: the Cup guide's toe is standard** (`suspension.toe_front` -1.5 mm, `toe_rear` +1 mm, RR-116; was zero). Yaw rate reaches 90 % of its final value in 267 ms instead of 296.
+3. **Digressive dampers for the Escort, 911 and single-seater:** new keys `damper_knee_speed_*` (0.06 m/s at the wheel) and `damper_high_speed_ratio_*` (0.25), ASSUMED after the shape of the Penske curve. 911: 3.9 -> 0.9 g over the same kerbs.
+4. **Road tyres slide more gradually:** peak slip angle 0.12 rad (MX-5 road car, Evo, Silvia), 0.14 (Mini, 205: tall sidewalls), 0.11 (Mustang: low profile); it was 0.10 for every car, the racing tyre's placeholder. Published range for production tyres 6 to 10 deg (RR-183). ASSUMED within it. Peak grip is unchanged: the road MX-5 still gives its published 0.95 g and 34.1 m stop. Track tyres, whose ratio is to the road tyre, keep their own absolute value. 0.14 on the slip ratio too was tried and dropped: it undid the braking fit and the gravel figures.
+5. **Classic Mini:** CG height 0.49 -> 0.47 m and front share of roll 0.52 -> 0.60, both ASSUMED and inside the stated range. Before, it leaned 10 deg and then spun or fell over on dry tarmac at a steady throttle. Now it runs wide at 0.97 g, as a front-drive car should.
+Hand-calculation tests that assume straight-line dampers or straight wheels use `TestCar.Plain`. The road tyres in the tyre golden file were recorded again.
+
+## ADR-270 Go-karts and Daytona Milton Keynes (2027-01-01)
+Owner: a go-kart based on the Sodis and DMAXes at Daytona Milton Keynes, each researched, then the track, all under a go-kart heading.
+1. **Two karts through the same car system** (`tools/cars/car_data.py`, ADR-150): `kart_sr5` (Honda GX270, 9 hp, 50 mph) and `kart_dmax` (Rotax Junior MAX, 23 hp, 70 mph). Published figures: RR-330, RR-331. What no source gives (tyres, final drive, drag area, centre of gravity, clutch speeds) is ESTIMATED or ASSUMED in the data.
+2. **What a kart needs from the physics** (PHYSICS_MODEL §7.19): a solid rear axle, front wheels that move up and down with the steering so that the inner rear wheel gets light, a centrifugal clutch, rear brakes only, and the frame as the only spring. All are zero or off for every other car.
+3. **Grip checked against a real lap.** The SR5's lap record there is 71.6 s (RR-333), set by a light driver. With the first guess (peak friction 1.24) the computer's best lap was 83.7 s. Raised to 1.45: 78.4 s. Not raised further to force a match, because driver weight, line width and track length are uncertain too. The DMAX got the same rise (1.66 to 1.85, 65.8 s); no real DMAX time was found to check it.
+4. **Gamepad:** a kart has no understeer, so the usual full-stick angle spun it. Karts get 0.7 of the corner's angle plus 0.2 of the peak slip angle (test `Kart_TakesFullStick`, 8 to 22 m/s).
+5. **Track from OpenStreetMap** (way 160481719, RR-332) by `tools/track/build_kart_tracks.py`, direction from a corner guide. The mapped line cuts the corners, so they are widened by up to 1.9 m. 1158 m; the venue says 1360 m (KL-270).
+6. **Names, no badges:** the karts and the track carry their names in text only, with made-up sponsors, as for the other cars and circuits.
+7. **Menu:** own heading "Go-karts" with one page (`kart_screen.gd`). The car used before comes back when another way of driving is opened.
+
+## ADR-280 Upgrade and tune (2027-01-01)
+Owner: "expand the mod menu with more options to change stuff", with the camera zooming to the part it affects, "and then that should feel seamless".
+1. **One screen** (`TuneScreen`) for parts and settings, by area of the car. Areas open in place; only the camera moves. It replaces the Upgrades page (its steps live on in `UpgradeSteps` as the "Whole car" line). Parts list, paint, builds and compare stay in `ModsScreen`; `SetupScreen` stays in the pause and pit menus.
+2. **Camera** (`CarView`): a critically damped spring. On a long way it pulls back, goes round the car and comes in again. It starts where the garage camera was. A test samples the way between views on all cars: it never enters the car. What is behind the full-screen car is not drawn.
+3. **More settings:** `config/garage/setup/tune_*.json`, written by `tools/cars/build_cars.py`. All steps are round ASSUMED figures (RR-309) on values the cars already have, and only without race rules. Standard is always "no change", so standard cars and saved builds give the same results.
+4. **Toe as an angle:** model inputs `toe_front` and `toe_rear` (degrees per wheel, + = in), because the new cars have no toe measuring diameter.
+5. **Tall wing and street kit** now have assumed downforce and drag instead of "looks only". Builds with those parts drive differently from before.

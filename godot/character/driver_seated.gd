@@ -162,6 +162,9 @@ func _feet(p: DriverPose, pedals: Vector3, delta: float) -> void:
 	var braking := smoothstep(0.02, 0.15, _pedal.y)
 	var right := (pads[2] as Vector3).lerp(pads[1], braking) + Vector3(0, -0.3, -1.0) * (0.022 * maxf(_pedal.y, _pedal.z * (1.0 - braking)))
 	right.z += 0.03 * sin(PI * braking)          # over the edge of the pedal between the two
+	if fit.get("left_brake", false):             # a kart: one foot for each pedal
+		left = (pads[1] as Vector3) + Vector3(0, -0.3, -1.0) * (0.022 * _pedal.y)
+		right = (pads[2] as Vector3) + Vector3(0, -0.3, -1.0) * (0.022 * _pedal.z)
 	for s in 2:
 		var tilt := Basis(Vector3.RIGHT, 0.80 - 0.10 * (_pedal.x if s == 0 else maxf(_pedal.y, _pedal.z)))
 		p.foot[s] = Transform3D(tilt, (left if s == 0 else right) - tilt * Vector3(0, -DriverMesh.ANKLE_Y, -0.115))

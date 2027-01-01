@@ -85,7 +85,7 @@ public partial class RaceGrid : Node
             _field.Entries.Add(new RaceEntry
             {
                 Name = e.Name, CarName = e.CarName, Human = e.Human, HalfLen = e.HalfLen, HalfWid = e.HalfWid, Driver = e.Driver,
-                Sets = e.Sets, On = e.On, Patience = e.Patience, Slot = k == _slot == playerFirst ? 0 : 1,
+                Sets = e.Sets, On = e.On, Patience = e.Patience, PaceOff = e.PaceOff, Slot = k == _slot == playerFirst ? 0 : 1,
             });
         }
     }
@@ -183,12 +183,11 @@ public partial class RaceGrid : Node
     {
         var v = sim.Vehicle;
         bool human = level == "";
-        double pace = 0.9, slip = 1, gap = 0.3;
+        double pace = 0.9, slip = 1, gap = 0.3, middle = 0.9;
         if (!human)
         {
-            var l = _cfg.GetProperty("levels").GetProperty(level);
-            pace = l.GetProperty("pace").GetDouble() + talent * l.GetProperty("spread").GetDouble();
-            slip = l.GetProperty("slip").GetDouble(); gap = l.GetProperty("gap_s").GetDouble();
+            (middle, double spread, slip, gap) = LevelOf(level);
+            pace = Math.Min(middle + talent * spread, level is "custom" or "adaptive" ? Skill.MostPace : 1);
             v.AutoClutch = true;
         }
         List<TyreSet> sets = [];
@@ -207,7 +206,7 @@ public partial class RaceGrid : Node
         _field!.Entries.Add(new RaceEntry
         {
             Name = name, CarName = carName, Human = human, HalfLen = hl, HalfWid = hw,
-            Driver = new RaceDriver(v, _line!, pace) { SlipUse = slip, GapS = gap, Path = _field.Pits },
+            Driver = new RaceDriver(v, _line!, pace) { SlipUse = slip, GapS = gap, Path = _field.Pits, Style = _style.For(name) }, PaceOff = pace - middle,
             Sets = sets, On = on, Patience = 4 * _rnd.NextDouble(),
         });
         var grip = RaceField.GripNow(_field.Entries[^1]);
@@ -317,7 +316,7 @@ public partial class RaceGrid : Node
             double gap = e.Finished && first.Finished ? e.RaceTimeS - first.RaceTimeS : behind / Math.Max(first.Finished ? 30 : first.Car.State.VelocityE.Length, 12);
             rows.Add(new Godot.Collections.Dictionary { ["index"] = k, ["name"] = e.Name, ["car"] = e.CarName, ["player"] = k == _slot, ["laps"] = e.Laps, ["distance"] = e.Distance,
                 ["gap"] = gap, ["laps_down"] = e.Finished && first.Finished ? first.Laps >= f.LapCount && e.Laps < f.LapCount ? f.LapCount - e.Laps : 0 : (int)(behind / _line!.LengthM),
-                ["last"] = e.LastLapS, ["best"] = e.BestLapS, ["finish"] = e.Finished ? e.RaceTimeS : -1.0, ["penalty"] = e.PenaltyS, ["cuts"] = e.Cuts, ["contacts"] = e.Contacts,
+                ["last"] = e.LastLapS, ["best"] = e.BestLapS, ["skill"] = k == _player ? PlayerSkill : ShownSkill(e.Driver.Pace), ["finish"] = e.Finished ? e.RaceTimeS : -1.0, ["penalty"] = e.PenaltyS, ["cuts"] = e.Cuts, ["contacts"] = e.Contacts,
                 ["pits"] = k == _player ? PlayerInPits : e.Driver.Pit is RaceDriver.PitPhase.Lane or RaceDriver.PitPhase.Work or RaceDriver.PitPhase.Leave, ["stops"] = e.Stops, ["tyres"] = e.On?.Id ?? "" });
         }
         return rows;
@@ -389,7 +388,7 @@ public partial class RaceGrid : Node
     {
         var e = _field!.Entries[_player];
         e.Human = false;
-        e.Driver = new RaceDriver(e.Car, _line!, _cfg.GetProperty("levels").GetProperty(level).GetProperty("pace").GetDouble()) { Path = _field.Pits };
+        e.Driver = new RaceDriver(e.Car, _line!, LevelOf(level).Pace) { Path = _field.Pits };
         e.Driver.Placed();
         if (!Racing) e.Driver.OnGrid();
         _grip[_player] = RaceField.GripNow(e);

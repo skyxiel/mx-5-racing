@@ -140,6 +140,7 @@ func _looks(out: String) -> void:
 		car.stand()
 		if "--driver" in OS.get_cmdline_user_args():
 			car.seat_driver(true)
+		var small := 0.62 if car.range_body() is KartBody else 1.0       # closer to a kart
 		print("LOOK %s built in %d ms, %d triangles" % [n, Time.get_ticks_msec() - t0, car.tri_count])
 		if "--count" in OS.get_cmdline_user_args():
 			for m: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
@@ -147,8 +148,8 @@ func _looks(out: String) -> void:
 					print("  %s/%s: %d, %d surfaces" % [m.get_parent().name, m.name, m.mesh.get_faces().size() / 3, m.mesh.get_surface_count()])
 		cam.fov = 32.0
 		for v: Array in [["front", Vector3(-4.2, 1.5, -5.4), Vector3(0, 0.5, -0.1)], ["rear", Vector3(4.0, 1.9, 5.4), Vector3(0, 0.55, 0.2)], ["side", Vector3(-7.4, 0.9, 0.0), Vector3(0, 0.55, 0)], ["wheel", Vector3(-2.6, 0.55, -2.1), Vector3(-0.75, 0.32, -1.155)]]:
-			cam.position = v[1]
-			cam.look_at(v[2])
+			cam.position = v[1] * small
+			cam.look_at(v[2] * small)
 			await _shot("%s/%s_%s.png" % [out, n, v[0]])
 		cam.fov = 60.0
 		cam.near = 0.02

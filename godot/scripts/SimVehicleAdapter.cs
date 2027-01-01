@@ -673,6 +673,8 @@ public partial class SimVehicleAdapter : Node
         double gx = st.PositionE.X, gy = st.PositionE.Y;
         double cx = gx + off * hx, cy = gy + off * hy;
         Obstacles!.Query(cx, cy, body.Hl + 25.0, _near);
+        for (int k = _near.Count - 1; k >= 0; k--)                                    // on the other level of a bridge
+            if (Obstacles.Shapes[_near[k]] is var q && (st.PositionE.Z < q.Low || st.PositionE.Z > q.High)) _near.RemoveAt(k);
         if (_near.Count == 0) return;
         bool crash = v.Damage != null;
         if (crash)

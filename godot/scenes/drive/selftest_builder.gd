@@ -79,5 +79,15 @@ static func _one(t: DriveSelftest, kind: String) -> void:
 	dressing.free()
 	houses.free()
 	ground.free()
+	if kind == "bridge":
+		_levels(t, g, field, what)
 	if kind != "dirt":                       # the autopilot plans for tarmac
 		t._autopilot_lap(cc, what, 45.0, field, 1)
+
+
+## Where the road crosses itself: nothing of one level is in the way on the other, and a car is found on the level it is on.
+static func _levels(t: DriveSelftest, g: TrackGeometry, field: RefCounted, what: String) -> void:
+	var b: Dictionary = g.meta.bridges[0]
+	var gap: float = g.points[b.over].y - g.points[b.under].y
+	var found: bool = absi(g.nearest_index(g.points[b.over]) - int(b.over)) <= 1 and absi(g.nearest_index(g.points[b.under]) - int(b.under)) <= 1
+	t._check(gap > 5.5 and found, "%s: one bridge, road %.1f m above road, both levels told apart" % [what, gap])

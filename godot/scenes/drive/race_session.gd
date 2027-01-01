@@ -73,6 +73,7 @@ func build() -> bool:
 	await get_tree().process_frame
 	if not prepare_grid(seed_):
 		return false
+	AiChoice.prepare(grid, String(_setup.level))
 	var count := clampi(int(_setup.rivals), 1, 19) + 1
 	var at: int = int(_setup.start) if not (_setup.start is String) else {"front": 0, "middle": count / 2}.get(String(_setup.start), count - 1)
 	var names: Array = Array(RaceGridScript.Names())
@@ -329,12 +330,18 @@ func _refresh() -> void:
 func _finish() -> void:
 	over_shown = true
 	_refresh()
+	var mine: float = grid.PlayerSkill
+	var learnt: bool = grid.Player >= 0 and counts and mine >= 0.0 and int(grid.PlayerStretches) >= AiChoice.LEAST
+	var overall := AiChoice.add_race(mine) if learnt else -1.0
 	if not Game.event_run.is_empty():
 		MotorEvents.finish_race(self)
 		return
-	var points_row := rows.map(func(r: Dictionary) -> Dictionary: return {"name": r.name, "car": r.car, "player": r.player, "laps": r.laps, "best": r.best, "finish": r.finish, "gap": r.gap, "laps_down": r.laps_down, "penalty": r.penalty})
+	var points_row := rows.map(func(r: Dictionary) -> Dictionary: return {"name": r.name, "car": r.car, "player": r.player, "laps": r.laps, "best": r.best, "finish": r.finish, "gap": r.gap, "laps_down": r.laps_down, "penalty": r.penalty, "skill": r.skill})
 	var result := {"date": Time.get_datetime_string_from_system(), "circuit": drive.circuit, "laps": grid.Laps, "level": String(_setup.level),
 		"place": place, "cars": rows.size(), "touches": grid.PlayerContacts, "setup": Game.setup_name(), "rows": points_row, "series": String(_setup.get("series", ""))}
+	if learnt:
+		result["skill"] = mine
+		result["skill_overall"] = overall
 	if result.series != "" and grid.Player >= 0:
 		result["counted"] = RaceSeries.add_result(result.series, int(_setup.round), rows)
 	if grid.Player >= 0 and counts:

@@ -1,0 +1,185 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "tune_rake",
+  "label": "Nose up or down",
+  "category": "setup",
+  "layer": 88,
+  "exposed_by": [
+    "suspension.std",
+    "suspension.sport",
+    "suspension.gravel"
+  ],
+  "requires_capability": "ride_height_v1",
+  "kind": "discrete",
+  "range_basis": "Assumed sensible limits (ADR-280).",
+  "options": [
+    {
+      "id": "down2",
+      "title": "20 mm nose down",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": -10,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "range": [-10, -10]
+        },
+        "ride_height_delta_rear": {
+          "value": 10,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "range": [10, 10]
+        }
+      }
+    },
+    {
+      "id": "down1",
+      "title": "10 mm nose down",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": -5,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "range": [-5, -5]
+        },
+        "ride_height_delta_rear": {
+          "value": 5,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "range": [5, 5]
+        }
+      }
+    },
+    {
+      "id": "std",
+      "title": "Level",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "entries": []
+    },
+    {
+      "id": "up1",
+      "title": "10 mm nose up",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": 5,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "range": [5, 5]
+        },
+        "ride_height_delta_rear": {
+          "value": -5,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "range": [-5, -5]
+        }
+      }
+    },
+    {
+      "id": "up2",
+      "title": "20 mm nose up",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "model_inputs": {
+        "ride_height_delta_front": {
+          "value": 10,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "range": [10, 10]
+        },
+        "ride_height_delta_rear": {
+          "value": -10,
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "range": [-10, -10]
+        }
+      }
+    }
+  ]
+}

@@ -27,6 +27,12 @@ These are unofficial versions. The game is not connected with, or approved by, a
 
 The game is not connected with, or approved by, any city, venue or event. Walls, kerbs, lamps, landmarks and building fronts are our own.
 
+## Kart tracks
+- Daytona Milton Keynes, track shape and surroundings: © OpenStreetMap contributors, Open Database Licence (ODbL) 1.0. The derived data is in `track/source/osm/kart_tracks_osm.json.gz`, and what is built from it in `track/geometry/kt_*` and `track/terrain/kt_*`, under the same licence.
+- Heights: Terrain Tiles by Mapzen, as for the British circuits.
+
+The game is not connected with, or approved by, Daytona Motorsport, Sodikart, Birel, Rotax or Honda. Names only say what a model represents; the karts and the track's surroundings are our own work.
+
 ## Cars
 The game is not connected with, or approved by, Mazda or Caterham Cars. Car names only say what a model represents. The 3D models are our own, made in code, with no badges or logos. Sources for the figures are in `docs/RESEARCH_REGISTER.md`.
 

@@ -3,11 +3,11 @@ extends RefCounted
 ## What the player is about to drive: the kind of session and, for each kind, the place picked last.
 ## The one list of places the menus show, whichever file they come from.
 
-const MODES := ["drive", "time_trial", "race", "rally", "drift", "touge"]
-const START_TEXT := {"drive": "Start driving", "time_trial": "Start time trial", "race": "Start the race", "rally": "Start the stage", "drift": "Start drifting", "touge": "Start the battle"}
-const ICONS := {"drive": "wheel", "time_trial": "watch", "race": "flag", "rally": "rally", "drift": "drift", "touge": "corner"}
+const MODES := ["drive", "time_trial", "race", "rally", "drift", "touge", "kart"]
+const START_TEXT := {"drive": "Start driving", "time_trial": "Start time trial", "race": "Start the race", "rally": "Start the stage", "drift": "Start drifting", "touge": "Start the battle", "kart": "Start karting"}
+const ICONS := {"drive": "wheel", "time_trial": "watch", "race": "flag", "rally": "rally", "drift": "drift", "touge": "corner", "kart": "kart"}
 const VALE_ROADS := "res://track/geometry/vale_pg_v1_roads.csv"
-const FIRST := {"drive": "vale", "time_trial": "vale", "race": "uk_brands_hatch", "rally": "vale_rally_v1", "drift": "vale", "touge": "tg_rokko_down"}
+const FIRST := {"drive": "vale", "time_trial": "vale", "race": "uk_brands_hatch", "rally": "vale_rally_v1", "drift": "vale", "touge": "tg_rokko_down", "kart": "kt_daytona_mk"}
 
 
 static func mode() -> String:
@@ -28,12 +28,13 @@ static func choose(in_mode: String, id: String) -> void:
 static func groups(in_mode: String) -> Array:
 	var own := [] if MyTracks.ids().is_empty() else [["own", "Track builder"]]
 	match in_mode:
-		"drive": return [["vale", "Vale and test tracks"], ["uk", "British circuits"], ["street", "Street circuits"]] + own
-		"time_trial": return [["vale", "Vale"], ["uk", "British circuits"], ["street", "Street circuits"]] + own
+		"drive": return [["vale", "Vale and test tracks"], ["uk", "British circuits"], ["street", "Street circuits"], ["kart", "Kart tracks"]] + own
+		"time_trial": return [["vale", "Vale"], ["uk", "British circuits"], ["street", "Street circuits"], ["kart", "Kart tracks"]] + own
+		"kart": return [["kart", "Kart tracks"], ["uk", "British circuits"], ["street", "Street circuits"]] + own
 		"drift": return [["vale", "Drift tracks"], ["touge", "Mountain passes"], ["uk", "British circuits"], ["street", "Street circuits"]] + own
 		"touge": return [["touge", "Mountain passes"]]
 		"rally": return [["vale", "Vale stages"], ["rally", "British rally stages"], ["hill", "British hill climbs"], ["touge", "Mountain passes"]]
-	return [["uk", "British circuits"], ["street", "Street circuits"]] + own
+	return [["uk", "British circuits"], ["street", "Street circuits"], ["kart", "Kart tracks"]] + own
 
 
 ## Places of a mode: {id, group, title, sub, csv, course, zoom, pills: [[icon, text]], desc, best_key}.
@@ -72,15 +73,18 @@ static func places(in_mode: String) -> Array:
 		for id in UkCircuits.ids():
 			var r := UkCircuits.row(id)
 			var street := id.begins_with("st_")
-			var p := _place(id, "street" if street else "uk", String(r.title), String(r.layout), UkCircuits.csv(id), String(r.about) if street else "", [["length", "%.2f km" % (float(r.length_m) / 1000.0)],
+			var kart := id.begins_with("kt_")
+			if kart and in_mode == "drift":
+				continue
+			var p := _place(id, "street" if street else "kart" if kart else "uk", String(r.title), String(r.layout), UkCircuits.csv(id), String(r.about) if street or kart else "", [["length", "%.2f km" % (float(r.length_m) / 1000.0)],
 				["corner", "%d corners" % int(r.corners)], ["hill", "%d m" % roundi(float(r.height_range_m))]])
-			p.best_key = Courses.for_circuit(id).id if in_mode in ["drive", "time_trial"] else ""
+			p.best_key = Courses.for_circuit(id).id if in_mode in ["drive", "time_trial", "kart"] else ""
 			out.append(p)
 		for id: String in MyTracks.ids():
 			var f := MyTracks.facts(MyTracks.find(id))
 			var p := _place(id, "own", String(MyTracks.find(id).name), "Your own track" if not MyTracks.shipped(id) else "Built in the track builder", MyTracks.csv(id), "",
 				[["length", "%.2f km" % (f.length / 1000.0)], ["corner", "%d corners" % f.corners], ["hill", "%d m" % roundi(f.range)]])
-			p.best_key = Courses.for_circuit(id).id if in_mode in ["drive", "time_trial"] else ""
+			p.best_key = Courses.for_circuit(id).id if in_mode in ["drive", "time_trial", "kart"] else ""
 			out.append(p)
 	return out
 
@@ -146,6 +150,12 @@ static func start(in_mode: String) -> void:
 			Game.start_race(id)
 		"touge":
 			Game.start_touge(id)
+		"kart":
+			KartScreen.take()
+			if String(Game.settings.get_value("kart", "event")) == "race":
+				Game.start_race(id, KartScreen.race())
+			else:
+				Game.start_drive(id, "time_trial")
 		"rally":
 			for k in Courses.STAGES.size():
 				if Courses.STAGES[k].id == id:

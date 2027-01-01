@@ -108,6 +108,24 @@
         "open"
       ],
       "minimum_mass": null
+    },
+    "sr5": {
+      "title": "Sodi SR5 hire kart",
+      "database": "config/vehicle/cars/sr5.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
+    },
+    "dmax": {
+      "title": "Daytona DMAX race kart",
+      "database": "config/vehicle/cars/dmax.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
     }
   }
 }

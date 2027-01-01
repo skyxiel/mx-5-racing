@@ -16,14 +16,16 @@ namespace Mx5.Sim.Tests;
 /// <summary>AI drivers on the real circuits (ADR-062).</summary>
 public class RaceTests(ITestOutputHelper log)
 {
-    public static string Csv(string id) => ParameterDatabase.FindRepoFile(Path.Combine("track", "geometry", $"uk_{id}.csv"));
+    public static string Csv(string id) => ParameterDatabase.FindRepoFile(Path.Combine("track", "geometry", (id.StartsWith("kt_") ? "" : "uk_") + id + ".csv"));
 
-    public static RaceLine LineOf(string id)
+    public static RaceLine LineOf(string id) => LineIn(Csv(id));
+
+    public static RaceLine LineIn(string csv)
     {
-        var rows = File.ReadLines(Csv(id)).Where(l => l.Length > 0 && (char.IsDigit(l[0]) || l[0] == '-'))
+        var rows = File.ReadLines(csv).Where(l => l.Length > 0 && (char.IsDigit(l[0]) || l[0] == '-'))
             .Select(l => l.Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToArray()).ToArray();
         double[] C(int k) => rows.Select(r => r[k]).ToArray();
-        return new RaceLine(C(1), C(2), C(3), C(4), C(5), File.ReadLines(Csv(id)).First().EndsWith(",bowl_m") ? C(7) : null);
+        return new RaceLine(C(1), C(2), C(3), C(4), C(5), File.ReadLines(csv).First().EndsWith(",bowl_m") ? C(7) : null);
     }
 
     private static Vehicle Car(RoadSurface road)
