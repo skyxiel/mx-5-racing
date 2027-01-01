@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>iRacing Lap Coach</title>
+<style>
+:root{color-scheme:light;--bg:#f5f5f4;--card:#fff;--ink:#191919;--soft:#666;--line:#dcdcda;--ref:#257de0;--you:#f47230;--pick:#e9f1fc}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111;--card:#191919;--ink:#efefef;--soft:#9c9c9c;--line:#383838;--ref:#338ced;--you:#e76624;--pick:#1d2a3a}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0}h2{font-size:19px;margin:0 0 10px}p{margin:6px 0}.soft{color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:16px}
+#drop{border:2px dashed var(--line);text-align:center;padding:26px}#drop.over{border-color:var(--ref)}
+button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:7px;padding:7px 13px;max-width:100%}
+button{cursor:pointer}button.main{background:#1b64be;border-color:#1b64be;color:#fff}button:hover{border-color:var(--ref)}
+:focus-visible{outline:2px solid var(--ref);outline-offset:2px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.mid{justify-content:center}label{max-width:100%}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.big{font-size:28px;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px}.cols>*{min-width:0}
+ol.todo{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+ol.todo button{width:100%;height:100%;text-align:left;padding:14px;display:flex;flex-direction:column}
+.todo b{font-size:18px}.todo ul,#tips{margin:6px 0 0;padding-left:20px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:500;color:var(--soft)}
+th:first-child,td:first-child{text-align:left}tr.sel td{background:var(--pick)}td button{padding:2px 9px}
+svg{display:block;width:100%}svg text{fill:var(--soft);font-size:12px}
+.key i{display:inline-block;width:20px;height:3px;vertical-align:middle;margin-right:6px}
+#read{min-height:3em;font-variant-numeric:tabular-nums}#msg{white-space:pre-line}
+</style></head><body><main>
+<div class="row" style="justify-content:space-between"><h1>iRacing Lap Coach</h1><button id="unit">Show km/h</button></div>
+<div class="card" id="drop">
+ <p><b>Drop your iRacing recordings here</b> (.ibt files, several at once is fine)</p>
+ <div class="row mid"><button class="main" id="pick">Choose recordings</button><button id="pickOther">Add a faster driver's recording</button><button id="demo">Show an example</button></div>
+ <input type="file" id="f1" accept=".ibt" multiple hidden><input type="file" id="f2" accept=".ibt" multiple hidden>
+ <p class="soft">Nothing is uploaded: the files are read on this computer only.</p>
+ <p id="msg" role="status"></p>
+</div>
+<details class="card" id="how" open><summary><b>How to make a recording</b></summary>
+ <ol><li>Get in the car in iRacing and press <b>Alt+L</b> to start recording.</li><li>Drive at least five laps without stopping. More laps give better answers.</li>
+ <li>Press <b>Alt+L</b> again to stop.</li><li>The file is in the <b>telemetry</b> folder inside your iRacing documents folder.</li></ol></details>
+<div id="out" hidden>
+ <div class="card"><div class="row"><select id="combo" aria-label="Car and track"></select><label id="sesL">Recording <select id="ses"></select></label>
+  <label>Look at <select id="lap"></select></label><label>against <select id="ref"></select></label></div><p class="soft" id="note"></p></div>
+ <div class="card tiles" id="tiles"></div>
+ <div class="card"><h2>Work on these first</h2><ol class="todo" id="todo"></ol></div>
+ <div class="cols"><div class="card"><h2>Track map</h2><div id="map"></div><p class="soft">Corners are numbered from the start line, counting only those where you slow down, so the numbers can differ from the official ones.</p></div>
+ <div class="card"><h2>Every corner</h2><div class="scroll"><table id="corners"></table></div></div></div>
+ <div class="card" id="detail"><h2 id="dt"></h2><ul id="tips"></ul>
+  <div class="row key" style="margin-top:12px"><span><i style="background:var(--you)"></i><span id="kYou"></span></span><span><i style="background:var(--ref)"></i><span id="kRef"></span></span></div>
+  <p id="read" class="soft"></p><div id="charts"></div></div>
+ <div class="card"><h2>Your laps</h2><div class="scroll"><table id="laps"></table></div></div>
+</div></main>
+<script id="core">
+"use strict";
+// ---- reading .ibt: main header, variable headers (144 bytes each), session text, then fixed-size rows
+const SIZE=[1,1,4,4,4,8], WANT=["SessionTime","LapDistPct","LapDist","Speed","Throttle","Brake","Gear","Lat","Lon","IsOnTrack","OnPitRoad","PlayerTrackSurface","PlayerCarMyIncidentCount","LatAccel","AirTemp","TrackTempCrew","TrackTemp","TrackWetness"];
+async function readIbt(blob){
+  const buf=async(a,n)=>{if(a<0||n<0||a+n>blob.size)throw Error("the file is cut off or is not an iRacing recording");return blob.slice(a,a+n).arrayBuffer()};
+  const h=new DataView(await buf(0,112)),I=o=>h.getInt32(o,true);
+  const rate=I(8),tl=I(16),ta=I(20),nv=I(24),va=I(28),rb=I(36),ra=I(52);
+  if(I(0)<1||I(0)>10||rate<1||rate>1000||nv<1||nv>5000||rb<1||rb>1<<20||tl<0||tl>1<<24||ra<112)throw Error("this is not an iRacing recording");
+  const vb=await buf(va,nv*144),vd=new DataView(vb),vars={},dec=new TextDecoder("latin1"),str=(b,o,n)=>dec.decode(new Uint8Array(b,o,n)).split("\0")[0];
+  for(let i=0;i<nv;i++){const o=i*144,t=vd.getInt32(o,true),off=vd.getInt32(o+4,true);if(t>=0&&t<6&&off>=0&&off+SIZE[t]<=rb)vars[str(vb,o+16,32)]={t,off}}
+  const text=str(await buf(ta,tl),0,tl),n=Math.max(0,Math.floor((blob.size-ra)/rb)),ch={};
+  for(const w of["SessionTime","LapDistPct","Speed","Throttle","Brake"])if(!vars[w])throw Error("the recording has no "+w);
+  const use=WANT.filter(w=>vars[w]);for(const w of use)ch[w]=new Float64Array(n);
+  const step=Math.max(1,Math.floor((8<<20)/rb));
+  for(let a=0;a<n;a+=step){const m=Math.min(step,n-a),d=new DataView(await buf(ra+a*rb,m*rb));
+    for(const w of use){const{t,off}=vars[w],c=ch[w];for(let k=0;k<m;k++){const o=k*rb+off;c[a+k]=t<2?d.getUint8(o):t<4?d.getInt32(o,true):t==4?d.getFloat32(o,true):d.getFloat64(o,true)}}}
+  const val=(key,from=0)=>{const m=new RegExp("^[ \\-]*"+key+":[ ]*(.*)$","m").exec(text.slice(from));return m?m[1].trim().replace(/^"|"$/g,""):""};
+  const id=val("DriverCarIdx"),at=id===""?0:Math.max(0,text.search(new RegExp("- CarIdx: "+id+"\\s*$","m")));
+  const cfg=val("TrackConfigName");
+  let len=parseFloat(val("TrackLength"))*(/mi/.test(val("TrackLength"))?1609.344:1000);
+  if(ch.LapDist){const r=[];for(let k=0;k<n;k+=30)if(ch.LapDistPct[k]>.2&&ch.LapDist[k]>50)r.push(ch.LapDist[k]/ch.LapDistPct[k]);if(r.length)len=median(r)}
+  if(!(len>100))throw Error("the recording does not say how long the track is");
+  const mean=w=>{if(!ch[w]||!n)return null;let q=0,m=0;for(let k=0;k<n;k+=60){q+=ch[w][k];m++}return q/m};
+  const cond={air:mean("AirTemp"),road:mean("TrackTempCrew")??mean("TrackTemp"),wet:ch.TrackWetness?Math.max(...Array.from({length:Math.ceil(n/60)},(_,i)=>ch.TrackWetness[i*60])):0};
+  return{cond,track:(val("TrackDisplayName")||"Unknown track")+(cfg&&cfg!="null"?" "+cfg:""),car:val("CarScreenName",at)||"Unknown car",len,n,ch};
+}
+function median(a){const s=a.filter(x=>x!=null&&!isNaN(x)).sort((x,y)=>x-y),m=s.length>>1;return s.length?s.length%2?s[m]:(s[m-1]+s[m])/2:null}
+// ---- laps: complete ones only, put on an even grid of distance
+const DS=2;
+function findLaps(r,src){
+  const c=r.ch,P=c.LapDistPct,T=c.SessionTime,laps=[],N=Math.round(r.len/DS);let a=-1;
+  for(let k=1;k<r.n;k++){
+    const d=P[k]-P[k-1],on=!c.IsOnTrack||c.IsOnTrack[k];
+    if(!on||T[k]-T[k-1]>.5||T[k]<T[k-1]){a=-1;continue}
+    if(d<-.9){if(a>=0)laps.push(makeLap(r,a,k,N,src));a=k}
+    else if(Math.abs(d)>.01)a=-1;                     // towed, reset or taken back to the pits
+  }
+  return laps.filter(Boolean);
+}
+function makeLap(r,a,b,N,src){                          // rows a-1 and b are the other side of the line
+  const c=r.ch,P=c.LapDistPct,T=c.SessionTime,pos=k=>k<a?P[k]-1:k>=b?P[k]+1:P[k];
+  const names=["Speed","Throttle","Brake","Gear","Lat","Lon","LatAccel"],out={t:new Float64Array(N+1)};for(const w of names)if(c[w])out[w]=new Float64Array(N+1);
+  let k=a,why="";
+  for(let i=0;i<=N;i++){const x=i/N;while(k<b&&pos(k)<x)k++;
+    const p0=pos(k-1),p1=pos(k),f=p1>p0?Math.min(1,Math.max(0,(x-p0)/(p1-p0))):1;
+    out.t[i]=T[k-1]+f*(T[k]-T[k-1]);for(const w of names)if(out[w])out[w][i]=w=="Gear"?c[w][k]:c[w][k-1]+f*(c[w][k]-c[w][k-1])}
+  const t0=out.t[0];for(let i=0;i<=N;i++)out.t[i]-=t0;
+  for(let j=a;j<b;j++){if(c.OnPitRoad&&c.OnPitRoad[j]){why="pits";break}if(c.PlayerTrackSurface&&c.PlayerTrackSurface[j]===0)why="off track"}
+  if(!why&&c.PlayerCarMyIncidentCount&&c.PlayerCarMyIncidentCount[b-1]>c.PlayerCarMyIncidentCount[a])why="incident";
+  return Object.assign(out,{time:out.t[N],why,N,src,len:r.len});
+}
+// ---- corners: a real drop in speed on the best lap. Everything up to the next braking belongs to the corner before it.
+function findCorners(best,laps){
+  const N=best.N,v=best.Speed,found=[];let pk=0,lo=0,fall=false;
+  for(let i=0;i<=N;i++){
+    if(!fall){if(v[i]>=v[pk])pk=i;else if(v[i]<v[pk]-2){fall=true;lo=i}}
+    else if(v[i]<v[lo])lo=i;else if(v[i]>v[lo]+2){fall=false;found.push({pk,lo});pk=i}}
+  if(fall&&N-lo>10)found.push({pk,lo});
+  // A section starts before the earliest braking of any lap, so braking early counts against the right corner.
+  found.forEach((c,j)=>{const from=j?found[j-1].lo:0,floor=Math.round(c.pk-Math.min(75,(c.pk-from)/2));let s=c.pk;
+    for(const l of laps)for(let i=floor;i<c.pk;i++)if(l.Brake[i]>.08){s=Math.min(s,i);break}
+    c.s=Math.max(floor,s-5)});
+  const secs=found.map((c,j)=>({n:j+1,s:c.s,lo:c.lo,e:j+1<found.length?found[j+1].s:N}));
+  if(secs.length&&secs[0].s>0){if(secs[0].s*DS<60)secs[0].s=0;else secs.unshift({n:0,s:0,lo:-1,e:secs[0].s})}
+  for(const s of secs){if(s.lo<0)continue;s.a=s.lo;s.b=s.lo;while(s.a>s.s&&v[s.a-1]<1.08*v[s.lo])s.a--;while(s.b<s.e&&v[s.b+1]<1.08*v[s.lo])s.b++}
+  return secs;
+}
+const sec=(l,s)=>l.t[s.e]-l.t[s.s];
+function measure(l,s){                                  // what the driver did in one corner
+  if(s.lo<0)return{time:sec(l,s)};
+  let low=s.lo;for(let i=Math.max(s.s,s.lo-30);i<=Math.min(s.e,s.lo+30);i++)if(l.Speed[i]<l.Speed[low])low=i;
+  let on=null,press=0,coast=0,gas=null,lift=0;
+  for(let i=s.s;i<low;i++){press=Math.max(press,l.Brake[i]);if(l.Throttle[i]<.1&&l.Brake[i]<.04)coast+=DS}
+  // The braking that leads to the slowest point, not a dab for a kink before it; gaps under 16 m belong to the same braking.
+  for(let i=low,idle=0;i>=s.s;i--){if(l.Brake[i]>.08){on=i*DS;idle=0}else if(on!=null&&++idle>8)break}
+  for(let i=low;i<s.e-2;i++)if(l.Throttle[i]>.9&&l.Throttle[i+2]>.9){gas=i*DS;break}
+  if(gas!=null)for(let i=gas/DS,run=0;i<s.e;i++){let sh=false;if(l.Gear)for(let j=Math.max(s.s,i-10);j<Math.min(s.e,i+10);j++)if(l.Gear[j]!=l.Gear[j+1])sh=true;
+    run=l.Throttle[i]<.5&&l.Brake[i]<.04&&!sh?run+DS:0;if(run>=10)lift=1}
+  return{time:sec(l,s),entry:l.t[s.a]-l.t[s.s],mid:l.t[s.b]-l.t[s.a],exit:l.t[s.e]-l.t[s.b],on,press,coast,gas,lift,slow:l.Speed[low],gear:l.Gear?l.Gear[low]:null,end:l.Speed[s.e]};
+}
+function outward(l,r,s){                                // metres further from the inside than the reference, at its slowest point
+  if(s.lo<0||!l.Lat||!r.Lat)return null;const i=s.lo,w=Math.min(15,i,r.N-i);if(w<3)return null;
+  const mx=111320*Math.cos(r.Lat[i]*Math.PI/180),my=111320,d=(a,b)=>[(r.Lon[b]-r.Lon[a])*mx,(r.Lat[b]-r.Lat[a])*my];
+  const p=d(i-w,i),q=d(i,i+w),turn=Math.sign(p[0]*q[1]-p[1]*q[0]),h=d(i-w,i+w),n=Math.hypot(...h);
+  const ox=(l.Lon[i]-r.Lon[i])*mx,oy=(l.Lat[i]-r.Lat[i])*my,left=n?(h[0]*oy-h[1]*ox)/n:0;
+  return Math.abs(left)>25?null:-turn*left;
+}
+function compare(mine,pickLap,pickRef,secs,others){     // pickLap: a lap or null = typical; pickRef: a lap or null = own best per corner
+  return secs.map(s=>{
+    const r=pickRef||mine.reduce((a,b)=>sec(b,s)<sec(a,s)?b:a),R=measure(r,s);let l=pickLap,L,out;
+    if(l){L=measure(l,s);out=outward(l,r,s)}
+    else{const all=mine.map(x=>measure(x,s));L={};for(const k in all[0])L[k]=median(all.map(x=>x[k]));out=median(mine.map(x=>outward(x,r,s)));
+      l=mine.reduce((a,b)=>Math.abs(sec(b,s)-L.time)<Math.abs(sec(a,s)-L.time)?b:a)}
+    return{s,lap:l,ref:r,L,R,loss:L.time-R.time,tips:advise(L,R,out)};
+  });
+}
+function advise(L,R,out){                               // differences, the part of the corner that cost the most time first
+  if(L.entry==null)return[];
+  const t=[],cost={entry:L.entry-R.entry,mid:L.mid-R.mid,exit:L.exit-R.exit},m=x=>Math.round(Math.abs(x)),add=(part,size,f)=>t.push({part,score:cost[part]+size*1e-3,f});
+  if(L.time-R.time<.02)return[];
+  const early=L.on!=null&&R.on!=null?R.on-L.on:0;
+  if(early>8)add("entry",3,()=>`Brake about ${m(early)} m later.`);
+  else if(early<-8&&(L.slow<R.slow-.5||L.end<R.end-.5||cost.mid+cost.exit>.03))add("mid",3,()=>`Brake about ${m(early)} m sooner. Braking later here costs you time in the corner or on the way out.`);
+  if(L.on!=null&&R.on==null&&L.press>.15)add("entry",4,()=>"The faster run did not use the brakes here. Try only lifting off.");
+  if(R.press-L.press>.12)add("entry",2,()=>`Press the brake harder: ${m(R.press*100)}% instead of ${m(L.press*100)}%.`);
+  if(L.coast-R.coast>12)add("entry",1,()=>`Spend less time on no pedal at all: you roll ${m(L.coast)} m, the faster run ${m(R.coast)} m.`);
+  if(R.slow-L.slow>.7)add("mid",2,u=>`Carry more speed through the middle: ${u(R.slow)} instead of ${u(L.slow)}.`);
+  if(out>1)add("mid",1,()=>`Get about ${out.toFixed(1)} m closer to the inside at the slowest point.`);
+  if(L.gear!=null&&L.gear!=R.gear&&Number.isInteger(L.gear))add("mid",0,()=>`Try gear ${R.gear} instead of ${L.gear} in the middle.`);
+  if(L.gas!=null&&R.gas!=null&&L.gas-R.gas>10)add("exit",2,()=>`Get to full throttle about ${m(L.gas-R.gas)} m sooner.`);
+  if(L.lift>=.5&&!R.lift)add("exit",3,()=>"You have to lift again on the way out. Wait a moment longer, then keep your foot down.");
+  return t.filter(x=>x.score>.005).sort((a,b)=>b.score-a.score).slice(0,3);
+}
+function usable(laps){                                  // clean laps near the best time; all complete laps when none is clean
+  let g=laps.filter(l=>!l.why);const clean=g.length>0;if(!clean)g=laps.filter(l=>l.why!="pits");
+  const b=Math.min(...g.map(l=>l.time));return{clean,laps:g.filter(l=>l.time<1.07*b)};
+}
+// ---- what the car could do: your own line, with the grip, braking and pull these laps have already shown, used in every corner.
+// An estimate. Left out: a better line, fuel burnt off, tyre wear, and slopes and banking other than what the laps show.
+function carLimit(laps,secs){
+  const cs=secs.filter(s=>s.lo>=0);if(laps.length<3||cs.length<2||laps.some(l=>!l.LatAccel))return null;
+  const N=laps[0].N,sm=(a,w)=>{const o=new Float64Array(N+1);for(let i=0;i<=N;i++){let q=0,m=0;for(let j=Math.max(0,i-w);j<=Math.min(N,i+w);j++){q+=a[j];m++}o[i]=q/m}return o};
+  const top=(a,f)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(f*s.length))]};
+  const D=laps.map(l=>{const v=sm(l.Speed,2),lat=sm(l.LatAccel,4),a=new Float64Array(N+1);for(let i=2;i<N-1;i++)a[i]=(v[i+2]**2-v[i-2]**2)/(8*DS);return{l,v,lat,a:sm(a,2)}});
+  const bend=Array.from({length:N+1},(_,i)=>Math.abs(median(D.map(d=>d.lat[i]/Math.max(d.v[i],5)**2))));
+  // Grip per corner: the most any lap held there, or what three quarters of the corners stay under, whichever is more.
+  const held=cs.map(s=>Math.max(...D.map(d=>{let m=0;for(let i=s.a;i<=s.b;i++)m=Math.max(m,Math.abs(d.lat[i]));return m})));
+  const slows=cs.map(s=>Math.max(...D.map(d=>{const q=[];for(let i=s.s;i<s.lo;i++)if(d.l.Brake[i]>.3)q.push(-d.a[i]);return q.length>8?top(q,.7):0})));
+  const grip=top(held,.74),real=slows.filter(x=>x>1),stop=real.length?top(real,.74):grip*.8;
+  const at=new Float64Array(N+1).fill(grip),br=new Float64Array(N+1).fill(stop);
+  cs.forEach((s,j)=>{for(let i=s.s;i<=s.e;i++){at[i]=Math.max(grip,held[j]);br[i]=Math.max(stop,slows[j])}});
+  // Pull at full throttle by speed, corrected at each place by what was measured there, so hills count.
+  const bins=[];for(const d of D)for(let i=3;i<N-3;i++)if(d.l.Throttle[i]>.97&&d.l.Brake[i]<.02)(bins[Math.floor(d.v[i]/3)]??=[]).push(d.a[i]);
+  const known=[];bins.forEach((b,k)=>{if(b.length>=10)known.push([k*3+1.5,median(b)])});if(known.length<2)return null;
+  const pull=v=>{let j=1;while(j<known.length-1&&known[j][0]<v)j++;const[a,b]=[known[j-1],known[j]],f=Math.max(0,(v-a[0])/(b[0]-a[0]));return a[1]+Math.min(f,1.5)*(b[1]-a[1])};
+  const hill=Array.from({length:N+1},(_,i)=>{const q=D.filter(d=>d.l.Throttle[i]>.97&&d.l.Brake[i]<.02).map(d=>d.a[i]-pull(d.v[i]));return q.length?median(q):0});
+  const most=Math.max(...D.map(d=>Math.max(...d.l.Speed)))*1.03,v=new Float64Array(N+1);for(let i=0;i<=N;i++)v[i]=Math.min(most,Math.sqrt(at[i]/Math.max(bend[i],1e-5)));
+  const spare=(i,z)=>Math.sqrt(Math.max(0,1-Math.min(1,z*z*bend[i]/at[i])**2));
+  for(let p=0;p<2;p++){
+    for(let i=1;i<=N;i++){const z=v[i-1],a=Math.min(pull(z)+hill[i-1],stop*spare(i-1,z));v[i]=Math.min(v[i],Math.sqrt(Math.max(z*z+2*DS*a,1)))}
+    for(let i=N-1;i>=0;i--)v[i]=Math.min(v[i],Math.sqrt(v[i+1]**2+2*DS*br[i]*Math.max(.25,spare(i+1,v[i+1]))));
+    v[0]=v[N]=Math.min(v[0],v[N])}
+  const k=laps[0].len/N;let t=0;
+  for(const s of secs){let q=0;for(let i=s.s;i<s.e;i++)q+=k/Math.max((v[i]+v[i+1])/2,1);t+=Math.min(q,...laps.map(l=>sec(l,s)))}
+  return t;
+}
+// ---- the example: a made-up track and laps with known mistakes, written in iRacing's own file layout
+function exampleIbt(plan){
+  const n0=7200,X=[],Y=[];for(let i=0;i<=n0;i++){const a=i/n0*2*Math.PI,r=430*(1+.22*Math.cos(2*a+.6)+.2*Math.sin(3*a)+.1*Math.cos(5*a));X.push(r*Math.cos(a));Y.push(r*Math.sin(a))}
+  const S=[0];for(let i=1;i<=n0;i++)S.push(S[i-1]+Math.hypot(X[i]-X[i-1],Y[i]-Y[i-1]));
+  const len=S[n0],M=Math.round(len),x=[],y=[];for(let i=0,k=1;i<M;i++){const s=i*len/M;while(S[k]<s)k++;const f=(s-S[k-1])/(S[k]-S[k-1]);x.push(X[k-1]+f*(X[k]-X[k-1]));y.push(Y[k-1]+f*(Y[k]-Y[k-1]))}
+  const md=i=>(i+M)%M,cap=[],nx=[],ny=[],kk=[];
+  for(let i=0;i<M;i++){const a=md(i-6),b=md(i+6),hx=x[b]-x[a],hy=y[b]-y[a],h=Math.hypot(hx,hy),t1=Math.atan2(y[i]-y[a],x[i]-x[a]),t2=Math.atan2(y[b]-y[i],x[b]-x[i]),k=Math.atan2(Math.sin(t2-t1),Math.cos(t2-t1))/6;kk.push(k);
+    cap.push(Math.min(70,Math.sqrt(10.5/Math.max(Math.abs(k),1e-4))));nx.push(-hy/h*Math.sign(k));ny.push(hx/h*Math.sign(k))}
+  const lows=[];for(let i=0;i<M;i++){let ok=cap[i]<38;for(let d=-60;d<=60&&ok;d++)if(cap[md(i+d)]<cap[i]||(d<0&&cap[md(i+d)]==cap[i]))ok=false;if(ok)lows.push(i)}
+  const rows=[];let t=0,carry=.5;
+  const push=plan.map((_,q)=>1-.004*((q*7)%5)/4);
+  plan.forEach((faults,q)=>{const c=cap.map(z=>z*push[q]),wide=new Float64Array(M);
+    for(const f of faults){const i=lows[f.corner];if(i==null)continue;
+      if(f.early)for(let d=0;d<=f.early;d++)c[md(i-d)]=Math.min(c[md(i-d)],c[i]);
+      if(f.late)for(let d=0;d<=f.late;d++)c[md(i+d)]=Math.min(c[md(i+d)],c[i]);
+      if(f.slow)for(let d=-50;d<=50;d++)c[md(i+d)]*=1-f.slow;
+      if(f.wide)for(let d=-60;d<=60;d++)wide[md(i+d)]=f.wide*Math.cos(d/60*Math.PI/2)}
+    const v=c.slice(),acc=z=>Math.min(5,190/z)-.0012*z*z;
+    for(let p=0;p<2;p++){for(let i=0;i<M;i++){const o=v[md(i-1)];v[i]=Math.min(v[i],Math.sqrt(o*o+2*acc(o)))}for(let i=M-1;i>=0;i--){const o=v[md(i+1)];v[i]=Math.min(v[i],Math.sqrt(o*o+18))}}
+    let s=carry;while(s<M){const i=Math.floor(s),a=(v[md(i+1)]**2-v[i]**2)/2,g=a/acc(v[i]);
+      const lat=51+(y[i]-wide[i]*ny[i])/111320;
+      rows.push([t,s/M,s*len/M,v[i],a<0?0:Math.min(1,g+.02),a<-.3?Math.min(1,-a/9.5):0,Math.min(6,Math.max(2,Math.ceil(v[i]/11))),lat,-1+(x[i]-wide[i]*nx[i])/(111320*Math.cos(51*Math.PI/180)),1,0,3,0,v[i]*v[i]*kk[i],21,32]);t+=1/60;s+=v[i]/60*M/len}
+    carry=s-M});
+  const ty=[5,4,4,4,4,4,2,5,5,1,1,2,2,4,4,4],yaml=`---\nWeekendInfo:\n TrackDisplayName: Example track (made up)\n TrackConfigName: \n TrackLength: ${(len/1000).toFixed(2)} km\nDriverInfo:\n DriverCarIdx: 7\n Drivers:\n - CarIdx: 0\n   CarScreenName: Pace Car\n - CarIdx: 7\n   CarScreenName: Example car\n...\n`;
+  const rb=ty.reduce((a,b)=>a+SIZE[b],0),ta=144+144*ty.length,ra=ta+yaml.length,b=new ArrayBuffer(ra+rb*rows.length),d=new DataView(b),put=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i))};
+  [2,1,60,0,yaml.length,ta,ty.length,144,1,rb,0,0,0,ra].forEach((z,i)=>d.setInt32(i*4,z,true));
+  let off=0;ty.forEach((z,i)=>{const o=144+144*i;d.setInt32(o,z,true);d.setInt32(o+4,off,true);d.setInt32(o+8,1,true);put(o+16,WANT[i]);off+=SIZE[z]});put(ta,yaml);
+  rows.forEach((r,k)=>{let o=ra+k*rb;r.forEach((z,i)=>{const q=ty[i];q<2?d.setUint8(o,z):q<4?d.setInt32(o,z,true):q==4?d.setFloat32(o,z,true):d.setFloat64(o,z,true);o+=SIZE[q]})});
+  return new Blob([b]);
+}
+const EXAMPLE=[[],[{corner:0,early:25},{corner:2,late:35}],[{corner:0,early:22},{corner:2,late:30},{corner:3,slow:.06}],[{corner:0,early:28},{corner:2,late:32},{corner:1,wide:2}],[{corner:2,late:40},{corner:0,early:20}],[{corner:3,slow:.05}],[]];
+</script>
+<script id="ui">
+"use strict";
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+let all=[],groups=[],G=null,res=[],cur=0,kmh=false;
+const spd=v=>(v*(kmh?3.6:2.236936)).toFixed(0)+(kmh?" km/h":" mph"),clock=t=>{const ms=Math.round(t*1000),m=Math.floor(ms/60000);return m+":"+((ms%60000)/1000).toFixed(3).padStart(6,"0")},gap=t=>(t>=0?"+":"−")+Math.abs(t).toFixed(2)+" s";
+async function load(files,other){
+  const say=[];let key=null;
+  for(const f of files){$("msg").textContent="Reading "+f.name+" …";
+    try{if(all.some(x=>x.id==f.name+f.size)){say.push(f.name+": already added.");continue}
+      const r=await readIbt(f.blob||f),laps=findLaps(r,{name:f.name,other});laps.forEach((l,i)=>l.label=`lap ${i+1}`);
+      if(!laps.length){say.push(f.name+": no complete lap from start line to start line.");continue}
+      laps.forEach(l=>{l.cond=r.cond;l.file=f.name+f.size});all.push({id:f.name+f.size,laps,len:r.len,key:r.track+" · "+r.car});key=r.track+" · "+r.car;say.push(`${f.name}: ${laps.length} complete lap${laps.length>1?"s":""}.`);
+    }catch(e){say.push(`${f.name}: could not be read, ${e.message}.`)}}
+  $("msg").textContent=say.join("\n");if(key)regroup(key);
+}
+function regroup(key){
+  groups=[...new Set(all.map(x=>x.key))].map(k=>{const fs=all.filter(x=>x.key==k),N=fs[0].laps[0].N;return{key:k,laps:fs.flatMap(x=>x.laps).filter(l=>l.N==N||(regrid(l,N),true))}});
+  $("combo").replaceChildren(...groups.map(g=>el("option",g.key)));$("combo").value=key;sessions();
+}
+function regrid(l,N){for(const k of["t","Speed","Throttle","Brake","Gear","Lat","Lon","LatAccel"])if(l[k]){const a=l[k],o=new Float64Array(N+1);for(let i=0;i<=N;i++){const x=i*l.N/N,j=Math.min(l.N-1,Math.floor(x));o[i]=k=="Gear"?a[j]:a[j]+(x-j)*(a[j+1]-a[j])}l[k]=o}l.N=N}
+function sessions(){                                  // one recording at a time, so the target fits that session's conditions
+  const g=groups.find(x=>x.key==$("combo").value),ids=[...new Set(g.laps.filter(l=>!l.src.other).map(l=>l.file))];
+  $("ses").replaceChildren(...ids.map(i=>{const e=el("option",g.laps.find(l=>l.file==i).src.name);e.value=i;return e}));
+  if(ids.length>1){const e=el("option","all together");e.value="*";$("ses").append(e)}
+  $("ses").value=ids[ids.length-1]??"";$("sesL").hidden=ids.length<2;choose();
+}
+function choose(){
+  const g=groups.find(x=>x.key==$("combo").value),pickS=$("ses").value,own=g.laps.filter(l=>!l.src.other&&(pickS=="*"||l.file==pickS)),oth=g.laps.filter(l=>l.src.other);
+  $("how").open=false;$("out").hidden=!own.length;
+  if(!own.length){$("msg").textContent+="\nNow add one of your own recordings with the same car and track.";return}
+  const u=usable(own),o=oth.length?usable(oth).laps:[];
+  if(!u.laps.length){$("out").hidden=true;$("msg").textContent+="\nEvery lap goes through the pits, so there is nothing to compare yet.";return}
+  const best=u.laps.reduce((a,b)=>b.time<a.time?b:a);G={own,oth:o,mine:u.laps,clean:u.clean,best,secs:findCorners(best,u.laps.concat(o))};
+  G.limit=carLimit(u.laps,G.secs);const files=new Set(own.map(l=>l.src.name)).size,name=l=>`${clock(l.time)}, ${l.label}${files>1?" of "+l.src.name:""}`;
+  const opt=(l,i,p)=>{const e=el("option",name(l));e.value=p+i;return e},first=t=>{const e=el("option",t);e.value="";return e};
+  $("lap").replaceChildren(first("your typical lap"),...own.map((l,i)=>opt(l,i,"m")));
+  $("ref").replaceChildren(first("your best run through each corner"),...o.map((l,i)=>{const e=opt(l,i,"o");e.textContent="faster driver: "+e.textContent;return e}),...u.laps.map((l,i)=>opt(l,i,"u")));
+  if(o.length)$("ref").value="o"+o.indexOf(o.reduce((a,b)=>b.time<a.time?b:a));
+  cur=null;calc();
+}
+function calc(){
+  const a=$("lap").value,b=$("ref").value;G.lap=a?G.own[+a.slice(1)]:null;G.ref=b?(b[0]=="o"?G.oth:G.mine)[+b.slice(1)]:null;
+  res=compare(G.mine,G.lap,G.ref,G.secs);if(cur==null)cur=res.indexOf(res.reduce((x,y)=>y.loss>x.loss?y:x));draw();
+}
+const title=s=>s.n?"Corner "+s.n:"Start straight";
+function tipsOf(r){if(r.s.lo<0)return r.loss>.02?["This comes from how you left the last corner on the lap before."]:["Nothing to gain here."];
+  return r.tips.length?r.tips.map(t=>t.f(spd)):[r.loss<.02?"Nothing to gain here. Keep doing this.":"No single cause stands out. Compare the lines below."]}
+function draw(){
+  const typical=median(G.mine.map(l=>l.time)),ideal=G.secs.reduce((t,s)=>t+Math.min(...G.mine.map(l=>sec(l,s))),0);
+  $("unit").textContent=kmh?"Show mph":"Show km/h";
+  const used=G.mine.length;$("note").textContent=(G.clean?"":"None of your laps was clean, so laps with mistakes are used. ")+(used<4?`Only ${used} usable lap${used>1?"s":""}: drive more for advice you can trust. `:"")+"Advice describes what the faster run did differently, so try one change at a time."+conditions();
+  $("tiles").replaceChildren(...[["Your best lap",clock(G.best.time)],["Target: your best corners in one lap",clock(ideal)],["Estimate: what the car could do",G.limit?"about "+clock(Math.round(G.limit*10)/10).slice(0,-2):"needs 3 clean laps"],["Your typical lap",clock(typical)],["Laps used",`${used} of ${G.own.length}`]].map(([k,v])=>{const d=el("div");d.append(el("div",k,"soft"),el("div",v,"big"));return d}));
+  const top=res.map((r,i)=>({r,i})).filter(x=>x.r.loss>.02&&x.r.s.n).sort((a,b)=>b.r.loss-a.r.loss).slice(0,3);
+  $("todo").replaceChildren(...top.map(({r,i})=>{const li=el("li"),b=el("button"),u=el("ul");b.append(el("b",title(r.s)),el("div",`costs you ${r.loss.toFixed(2)} s a lap`,"soft"));tipsOf(r).forEach(t=>u.append(el("li",t)));b.append(u);b.onclick=()=>{go(i);$("detail").scrollIntoView({behavior:"smooth"})};li.append(b);return li}));
+  if(!top.length)$("todo").append(el("li",used<2&&!G.ref&&!G.lap?"One lap has nothing to be compared with. Record more laps, or add a faster driver's recording.":"No corner loses more than 0.02 s in this comparison."));
+  const head=el("tr");["","Lost","Slowest","Faster run"].forEach(h=>head.append(el("th",h)));
+  $("corners").replaceChildren(head,...res.map((r,i)=>{const tr=el("tr",null,i==cur?"sel":""),td=el("td"),b=el("button",title(r.s));b.onclick=()=>go(i);td.append(b);tr.append(td,el("td",gap(r.loss)),el("td",r.L.slow?spd(r.L.slow):""),el("td",r.R.slow?spd(r.R.slow):""));return tr}),
+    (()=>{const tr=el("tr");tr.append(el("td","Whole lap"),el("td",gap(res.reduce((t,r)=>t+r.loss,0))),el("td"),el("td"));return tr})());
+  const lh=el("tr");["Lap","Time","Behind best",""].forEach(h=>lh.append(el("th",h)));
+  $("laps").replaceChildren(lh,...G.own.map(l=>{const tr=el("tr",null,l==G.best?"sel":"");tr.append(el("td",l.label+" · "+l.src.name),el("td",clock(l.time)),el("td",l==G.best?"best":gap(l.time-G.best.time)),el("td",G.mine.includes(l)?l.why:(l.why||"much slower")+", not used"));return tr}));
+  map();detail();
+}
+function conditions(){
+  const c=G.best.cond,a=[];if(c.road!=null)a.push(`track ${c.road.toFixed(0)} °C`);if(c.air!=null)a.push(`air ${c.air.toFixed(0)} °C`);if(c.wet>1)a.push("damp or wet track");
+  return(a.length?` Conditions${$("ses").value=="*"?" on your best lap":""}: ${a.join(", ")}.`:"")+(G.limit?" The target only uses corners you have really driven. The estimate takes your line and the grip and braking you have already shown in this car, and uses them everywhere. It is a rough guide, not a promise.":"");
+}
+function go(i){cur=i;draw()}
+function map(){
+  const l=G.best;if(!l.Lat||!(Math.abs(l.Lat[0])+Math.abs(l.Lon[0])>0)){$("map").textContent="This recording has no positions, so there is no map.";return}
+  const k=Math.cos(l.Lat[0]*Math.PI/180),X=[...l.Lon].map(v=>v*k),Y=[...l.Lat].map(v=>-v),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),z=Math.min(520/(x1-x0||1),360/(y1-y0||1));
+  const W=(x1-x0)*z+60,H=(y1-y0)*z+60,p=i=>[(X[i]-x0)*z+30,(Y[i]-y0)*z+30],path=(a,b)=>{let d="";for(let i=a;i<=b;i+=i+3>b&&i<b?b-i:3)d+=(d?"L":"M")+p(i).map(q=>q.toFixed(1)).join(" ");return d};
+  const s=res[cur].s;let h=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="max-height:400px" role="img" aria-label="Track map with numbered corners"><path d="${path(0,l.N)}" fill="none" stroke="var(--line)" stroke-width="9" stroke-linejoin="round"/><path d="${path(s.s,s.e)}" fill="none" stroke="var(--ref)" stroke-width="5" stroke-linejoin="round"/>`;
+  const a=p(0);h+=`<text x="${a[0]+9}" y="${a[1]-9}">Start</text><circle cx="${a[0]}" cy="${a[1]}" r="4" fill="var(--ink)"/>`;
+  res.forEach((r,i)=>{if(!r.s.n)return;const q=p(r.s.lo);h+=`<g data-i="${i}" style="cursor:pointer"><circle cx="${q[0]}" cy="${q[1]}" r="13" fill="var(--card)" stroke="${i==cur?"var(--ref)":"var(--soft)"}" stroke-width="2"/><text x="${q[0]}" y="${q[1]+4}" text-anchor="middle" style="fill:var(--ink)">${r.s.n}</text></g>`});
+  $("map").innerHTML=h+"</svg>";$("map").querySelectorAll("g").forEach(g=>g.onclick=()=>go(+g.dataset.i));
+}
+function detail(){
+  const r=res[cur],{s,lap:l,ref:f}=r,W=1000,PL=46,n=s.e-s.s,x=i=>PL+(i-s.s)/n*(W-PL-8);
+  $("dt").textContent=`${title(s)}: ${gap(r.loss)}`;$("tips").replaceChildren(...tipsOf(r).map(t=>el("li",t)));
+  $("kYou").textContent=(G.lap?"You, ":"You, a typical run, ")+l.label;$("kRef").textContent=(f.src.other?"Faster driver, ":"Your faster run, ")+f.label;
+  const k=kmh?3.6:2.236936,D=Float64Array.from({length:l.N+1},(_,i)=>l.t[i]-l.t[s.s]-(f.t[i]-f.t[s.s]));
+  let h="";const plot=(name,H,ser,lo,hi,fmt)=>{if(!(hi>lo))hi=lo+1;const y=v=>H-8-(v-lo)/(hi-lo)*(H-36);h+=`<svg viewBox="0 0 ${W} ${H}"><text x="0" y="13">${name}</text>`;
+    for(const v of[lo,hi])h+=`<line x1="${PL}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${PL-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+    for(const[a,c]of ser){let d="";for(let i=s.s;i<=s.e;i++)d+=(d?"L":"M")+x(i).toFixed(1)+" "+y(a(i)).toFixed(1);h+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`}
+    h+=`<line class="cross" y1="20" y2="${H-8}" stroke="var(--soft)" visibility="hidden"/></svg>`};
+  const both=(w,m)=>[[i=>f[w][i]*m,"var(--ref)"],[i=>l[w][i]*m,"var(--you)"]],V=[];let dm=.05;for(let i=s.s;i<=s.e;i++){V.push(l.Speed[i]*k,f.Speed[i]*k);dm=Math.max(dm,Math.abs(D[i]))}
+  const pc=v=>v.toFixed(0)+"%";
+  plot("Speed, "+(kmh?"km/h":"mph"),210,both("Speed",k),Math.floor(Math.min(...V)/10)*10,Math.ceil(Math.max(...V)/10)*10,v=>v.toFixed(0));
+  plot("Throttle",110,both("Throttle",100),0,100,pc);plot("Brake",110,both("Brake",100),0,100,pc);
+  plot("Time behind the faster run, seconds (up is slower)",140,[[i=>D[i],"var(--you)"]],-dm,dm,v=>v.toFixed(2));
+  const c=$("charts"),idle="Move over the lines to read the numbers at any point.";c.innerHTML=h;$("read").textContent=idle;
+  c.onpointermove=e=>{const b=c.getBoundingClientRect(),i=Math.round(s.s+((e.clientX-b.left)/b.width*W-PL)/(W-PL-8)*n);if(i<s.s||i>s.e)return;
+    c.querySelectorAll(".cross").forEach(q=>{q.setAttribute("x1",x(i));q.setAttribute("x2",x(i));q.setAttribute("visibility","visible")});
+    const one=q=>`${spd(q.Speed[i])}, throttle ${pc(q.Throttle[i]*100)}, brake ${pc(q.Brake[i]*100)}${q.Gear?", gear "+q.Gear[i]:""}`;
+    $("read").textContent=`${(i-s.s)*DS} m in, ${gap(D[i])}. You: ${one(l)}. Faster run: ${one(f)}.`};
+  c.onpointerleave=()=>{$("read").textContent=idle;c.querySelectorAll(".cross").forEach(q=>q.setAttribute("visibility","hidden"))};
+}
+$("pick").onclick=()=>$("f1").click();$("pickOther").onclick=()=>$("f2").click();
+$("f1").onchange=e=>{load([...e.target.files],false).then(()=>e.target.value="")};$("f2").onchange=e=>{load([...e.target.files],true).then(()=>e.target.value="")};
+$("demo").onclick=()=>{const b=exampleIbt(EXAMPLE);load([{name:"Example, made-up laps",size:b.size,blob:b}],false)};
+$("combo").onchange=sessions;$("ses").onchange=choose;$("lap").onchange=$("ref").onchange=()=>{cur=null;calc()};$("unit").onclick=()=>{kmh=!kmh;if(G)draw();else $("unit").textContent=kmh?"Show mph":"Show km/h"};
+addEventListener("dragover",e=>{e.preventDefault();$("drop").classList.add("over")});addEventListener("dragleave",()=>$("drop").classList.remove("over"));
+addEventListener("drop",e=>{e.preventDefault();$("drop").classList.remove("over");load([...e.dataTransfer.files],false)});
+</script></body></html>
