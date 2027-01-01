@@ -20,6 +20,7 @@ public sealed class WeatherCycle
     private Random _rnd = new(0);
     private double _until, _strength;
     private bool _shower;
+    private double _raceS;
 
     public double TimeS { get; private set; }
     /// <summary>0 none .. 1 heavy.</summary>
@@ -36,9 +37,10 @@ public sealed class WeatherCycle
     public double LeftS => Math.Max(0, _until - TimeS);
     public bool Showering => _shower;
 
-    public WeatherCycle(int seed, bool startsWet)
+    /// <param name="raceS">About how long the race takes [s]: the first change then always falls inside it (ADR-160). 0 = no race.</param>
+    public WeatherCycle(int seed, bool startsWet, double raceS = 0)
     {
-        _seed = seed; _startsWet = startsWet;
+        _seed = seed; _startsWet = startsWet; _raceS = raceS;
         Restart();
     }
 
@@ -48,7 +50,17 @@ public sealed class WeatherCycle
         TimeS = 0; _strength = 1; _shower = _startsWet;
         Rain = _startsWet ? 0.7 : 0; Cloud = _startsWet ? 1 : 0.2; Wetness = LineWetness = _startsWet ? 1 : 0;
         _until = _startsWet ? Between(25, 60) : Between(70, 240);
+        if (_raceS > 0) _until = _raceS * (_startsWet ? Between(0.06, 0.18) : Between(0.20, 0.45));
     }
+
+    /// <summary>The same weather for a race of about this length, from its beginning.</summary>
+    public void PlanFor(double raceS) { _raceS = Math.Max(raceS, 0); Restart(); }
+
+    /// <summary>Brings the next change this near, if it is further off. [s]</summary>
+    public void Hurry(double inS) => _until = Math.Min(_until, TimeS + inS);
+
+    /// <summary>In races longer than this the spells grow with the race, so it does not rain on and off all the way. [s]</summary>
+    public const double LongRaceS = 1200;
 
     private double Between(double a, double b) => a + (b - a) * _rnd.NextDouble();
 
@@ -58,8 +70,8 @@ public sealed class WeatherCycle
         if (TimeS >= _until)
         {
             _shower = !_shower;
-            _strength = _shower ? Between(0.45, 1) : 0;
-            _until = TimeS + (_shower ? Between(80, 200) : Between(200, 420));
+            _strength = _shower ? Between(_raceS > 0 ? 0.65 : 0.45, 1) : 0;      // in a race rain is worth a thought about tyres
+            _until = TimeS + Math.Max(1, _raceS / LongRaceS) * (_shower ? Between(80, 200) : Between(200, 420));
         }
         double cloud = _shower ? 0.7 + 0.3 * _strength : LeftS < WarningS ? 0.8 : 0.2;
         Rain = Towards(Rain, _shower ? _strength : 0, dt / RampS);

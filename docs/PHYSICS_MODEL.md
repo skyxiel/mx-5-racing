@@ -831,6 +831,8 @@ Code in `sim/Race/`, step 240 Hz. Everything here acts through `DriverInputs` or
 ## 10. Changing weather (ADR-065)
 Code in `sim/Weather/WeatherCycle.cs`. Dry spells and showers follow each other with random lengths from a seed. Rain R moves to the shower's strength in 20 s, cloud arrives 45 s earlier. Wetness w: rises by R/100 s up to min(1, 1.25 R), falls by 1.5 (0.4 + 0.6 w)/330 s. All ASSUMED. w is the wetness of §7.17; loose ground follows in steps of 5 %, each checked against the tyre.
 
+**In a race of about T seconds (ADR-160)** the first change comes at 0.20 to 0.45 T from dry, 0.06 to 0.18 T from wet; later spells are times max(1, T / 1200 s); rain strength 0.65 to 1. All ASSUMED.
+
 **Drying line (ADR-067).** The racing line has its own wetness w_L <= w, which rises alike and falls 2.5 times as fast (ASSUMED). A tyre d metres from the line feels w + s(d)(w_L - w), with s = 1 up to 1.3 m, 0 from 2.8 m, smooth between. The distance is taken at each wheel, once a tick.
 
 **Other tyres on the same car.** `TyreConditions.Fit` swaps the compound and multiplies the grip by the new tyre's dry peak over the old one's.

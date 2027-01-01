@@ -5,6 +5,12 @@ Honest record of what was run, on what, and the result. Untested work is listed 
 ## 2027-01-01: hill climb single-seater's body and new engine sounds (ADR-150)
 Self-test main and race parts: 0 failures; the single-seater stands still, drives off and has its wheels on the simulated ones. Sound, car and garage physics tests: 698 of 698. Firing notes: V8 233 Hz at 3500 rpm, flat six 300 Hz at 6000 rpm, racing V8 533 Hz at 8000 rpm, each within 3 dB of the four's loudness. Only the V8 has a strong note below its firing note (0.45 of it; flat six 0.26, racing V8 0.02). About 20,000 triangles for the car without driver. Not judged by ear, not driven by a person.
 
+## 2027-01-01: weather within the race (ADR-160)
+- Physics tests for weather, wear and rain races: 22 of 22 passed. 40 seeds, wet and dry start, races of 150 s, 10 min and 90 min: the change always falls before 46 % of the race. The full suite runs in the pull request's checks.
+- Self-test parts main, race, drift, debug and the drag event: 0 failures. One of the drag runs crashed in the engine while building Vale's terrain, before any weather code; see KL-161.
+- Drawn without a graphics card: rain arriving at Brands Hatch with 12 cars, "Pit for dry tyres" on a drying Knockhill, the weather menu.
+- **Not tested:** a person driving it, a controller, a real graphics card.
+
 ## 2026-12-29: cars for the other series (ADR-150)
 - Physics suite: 1172 of 1174 passed; the two known failures (KL-020, KL-022) are unchanged. 40 new tests for the cars (`CarRangeTests`) and the drive layouts.
 - 0 to 60 mph and top speed in the simulation: Mini 9.7 s, 98 mph; 205 GTI 7.5 s, 130 mph; Escort 5.9 s, 115 mph; Evo VI 5.2 s, 151 mph; S15 5.8 s, 160 mph; Mustang 5.0 s, 179 mph; 911 GT3 Cup 3.5 s, 176 mph. Front wheels lock first on all of them.

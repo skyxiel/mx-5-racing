@@ -45,6 +45,42 @@ public class WeatherWearTests(ITestOutputHelper output)
         return c;
     }
 
+    /// <summary>However short or long the race: the change comes before half distance, and there is time left to use it (ADR-160).</summary>
+    [Theory]
+    [InlineData(150)]
+    [InlineData(600)]
+    [InlineData(5400)]
+    public void EveryRaceGetsItsChange(double raceS)
+    {
+        for (int seed = 0; seed < 40; seed++)
+            foreach (bool wet in new[] { false, true })
+            {
+                var c = new WeatherCycle(seed, wet, raceS);
+                double changed = -1, most = 0; int changes = 0; bool was = wet;
+                for (double t = 0; t < raceS; t += 0.25)
+                {
+                    c.Step(0.25);
+                    most = Math.Max(most, c.LineWetness);
+                    if (c.Showering == was) continue;
+                    was = c.Showering; changes++;
+                    if (changed < 0) changed = t;
+                }
+                Assert.InRange(changed, 0.05 * raceS, 0.46 * raceS);
+                Assert.InRange(changes, 1, 12);
+                if (!wet) Assert.True(most > 0.35, $"seed {seed}: only {most:P0} wet");      // past where rain tyres win
+                if (wet && raceS >= 600) { var d = new WeatherCycle(seed, true, raceS); double least = 1; for (double t = 0; t < raceS; t += 0.25) { d.Step(0.25); least = Math.Min(least, d.LineWetness); } Assert.True(least < 0.3, $"seed {seed}: never below {least:P0}"); }
+            }
+    }
+
+    [Fact]
+    public void WithoutARaceTheWeatherIsAsBefore()
+    {
+        var a = new WeatherCycle(7, false); var b = new WeatherCycle(7, false, 900); b.PlanFor(0);
+        for (int k = 0; k < 4000; k++) { a.Step(0.25); b.Step(0.25); Assert.Equal(a.Wetness, b.Wetness); }
+        b.Restart(); b.Hurry(10);
+        Assert.InRange(b.LeftS, 9.99, 10);
+    }
+
     /// <summary>Work the tyres do in racing laps, which is what the life in the data file is set from.</summary>
     [Theory]
     [InlineData("brands_hatch")]

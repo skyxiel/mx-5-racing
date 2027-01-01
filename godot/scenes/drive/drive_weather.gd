@@ -11,6 +11,7 @@ var drive: DriveScene
 var id := "dry"
 var rain := 0.0                      ## now, 0 none .. 1 heavy
 var wetness := 0.0
+var start_wet := 0.0                 ## wetness when the drive begins
 var line_wet := 0.0                  ## the racing line, which dries first
 var changes := false
 var _rain: MultiMeshInstance3D
@@ -18,9 +19,14 @@ var _sky: RefCounted
 var _due := 0.0
 var _clear := {}
 var _told := ""
+var _panel: WeatherPanel
+var _advice := ""                     ## title of the tyres worth a stop now
+var _asked := 0.0
 
 const SkyScript := preload("res://godot/scripts/WeatherSky.cs")
 const STEP := 0.25
+const ASK_S := 4.0                   ## [s] between two looks at whether a tyre stop pays
+const FORECAST_S := 240.0            ## [s] a change is announced this long before
 ## What the sky, haze and light turn towards: light cloud, and rain.
 const LOOKS := {
 	"damp": {"top": Color(0.36, 0.49, 0.66), "horizon": Color(0.72, 0.78, 0.83), "cloud_lit": Color(0.88, 0.90, 0.93), "cloud_shade": Color(0.60, 0.65, 0.72), "cover": 0.36,
@@ -44,7 +50,11 @@ func _init(scene: DriveScene, weather: String) -> void:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--weather-seed="):
 				rng = int(a.trim_prefix("--weather-seed="))
-		_sky.Begin(rng, id == "drying")
+		_sky.Begin(rng, id == "drying" or (id == "surprise" and rng % 2 == 1))
+		rain = _sky.Rain
+		wetness = _sky.Wetness
+		line_wet = wetness
+	start_wet = wetness
 
 
 func _exit_tree() -> void:
@@ -55,7 +65,7 @@ func _exit_tree() -> void:
 ## Before the ground is loaded.
 func to_sim() -> void:
 	var w := Conditions.row(id)
-	drive.sim.SetWeather(w.wetness, w.air_c, String(Game.settings.get_value("conditions", "tyre_temp")))
+	drive.sim.SetWeather(start_wet, w.air_c, String(Game.settings.get_value("conditions", "tyre_temp")))
 
 
 func show_it(we: WorldEnvironment, sun: DirectionalLight3D) -> void:
@@ -64,7 +74,7 @@ func show_it(we: WorldEnvironment, sun: DirectionalLight3D) -> void:
 		puddles_to(drive.sim, id, drive._circuit.csv)
 		var csv: String = drive._circuit.csv
 		drive.track_builder.show_puddles(RaceSession.RaceGridScript.PuddleRows(csv), RaceSession.RaceGridScript.LengthOf(csv))
-	RenderingServer.global_shader_parameter_set(&"wetness", w.wetness)
+	RenderingServer.global_shader_parameter_set(&"wetness", start_wet)
 	if id == "dry":
 		return
 	if changes:
@@ -137,6 +147,10 @@ func start_changes() -> void:
 	if drive._circuit.has("sketch"):
 		drive.sim.SetDryLine(drive._circuit.csv)
 		drive.track_builder.show_line(preload("res://godot/scripts/race/RaceGrid.cs").LineOffsets(drive._circuit.csv))
+	if drive.race != null and drive._circuit.has("sketch"):
+		_sky.PlanFor(drive.race.grid.ExpectedS)       # the change falls inside the race, however short or long
+	_panel = WeatherPanel.new()
+	drive.hud.add_weather(_panel)
 	restart()
 
 
@@ -149,6 +163,8 @@ func restart() -> void:
 				for k in int(a.trim_prefix("--weather-skip=")) * 4:
 					_sky.Step(0.25)
 		_told = "rain" if _sky.Showering else ""
+		_advice = ""
+		_asked = 0.0
 		apply()
 
 
@@ -168,6 +184,41 @@ func step(delta: float) -> void:
 		if not (now == "" and _told == "cloud"):
 			drive.hud.show_message(words[now], 3.0)
 		_told = now
+	_asked += STEP
+	if _asked >= ASK_S:
+		_asked = 0.0
+		_ask_tyres()
+
+
+## In a race: would a stop for other tyres pay now? The same sum the computer drivers do before the pit entry.
+func _ask_tyres() -> void:
+	if drive.race == null or drive.pit.lane == null or drive.pit.in_lane or not drive.race.grid.Racing or drive.race.auto:
+		_advice = ""
+		return
+	var want: String = drive.race.grid.PlayerShouldFit()
+	var title := ""
+	for s: Dictionary in drive.race.sets:
+		if String(s.id) == want:
+			title = String(s.title)
+	if title != "" and title != _advice:
+		drive.hud.show_message("%s would be faster now, even with the stop" % title, 4.0, 32)
+	_advice = title
+
+
+## What the road is like, for the driver: [word, wetness of the racing line in percent].
+static func road_word(wet: float) -> String:
+	return "Dry road" if wet < 0.05 else ("Damp road" if wet < 0.35 else ("Wet road" if wet < 0.75 else "Very wet road"))
+
+
+## The next change in words. Surprise weather has no forecast, only the clouds.
+func forecast() -> String:
+	var left: float = _sky.LeftS
+	if id == "surprise":
+		return "Raining" if _sky.Showering else ("Clouds are building" if _sky.Cloud > 0.45 and left < 60.0 else "No forecast")
+	var what := "Rain stops" if _sky.Showering else "Rain"
+	if left > FORECAST_S:
+		return "Rain for now" if _sky.Showering else "No rain in sight"
+	return what + " very soon" if left < 30.0 else "%s in about %d min" % [what, maxi(roundi(left / 60.0), 1)]
 
 
 ## Hands the present weather to the cars, the road, the sky, the rain and the sound.
@@ -185,6 +236,8 @@ func apply() -> void:
 	if drive.sound != null:
 		drive.sound.Rain = rain
 		drive.sound.Wet = wetness
+	if _panel != null:
+		_panel.show_weather(rain, _sky.Cloud, line_wet, forecast(), "Pit for %s" % _advice.to_lower() if _advice != "" else "")
 	if _rain != null:
 		_rain.multimesh.visible_instance_count = roundi(STREAKS * rain)
 		_rain.visible = rain > 0.02

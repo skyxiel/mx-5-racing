@@ -76,7 +76,7 @@ func _search() -> void:
 	var ok: bool = _sim.Setup()
 	if ok and drive.weather != null:
 		var w := Conditions.row(drive.weather.id)
-		_sim.SetWeather(w.wetness, w.air_c, "off")
+		_sim.SetWeather(drive.weather.start_wet, w.air_c, "off")
 		DriveWeather.puddles_to(_sim, drive.weather.id, drive._circuit.csv)
 	ok = ok and _sim.UseRoad(drive._circuit.csv)
 	if ok and Game.garage_ok:

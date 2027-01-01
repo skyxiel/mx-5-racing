@@ -92,7 +92,7 @@ func _add_other() -> void:
 	other.Setup()
 	if drive.weather != null:
 		var w := Conditions.row(drive.weather.id)
-		other.SetWeather(w.wetness, w.air_c, "off")
+		other.SetWeather(drive.weather.start_wet, w.air_c, "off")
 	other.UseHeightfield(drive.vale.GroundJson)
 	if Game.garage_ok:
 		var err: String = Game.garage.ApplyTo(other, Game.garage_selection)

@@ -19,6 +19,14 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 ### New
 - **Street racing in the new cars:** Peugeot 205 GTIs in London, Silvias in the Two cities cup, and the Lancer Evo against Evos and Mustangs on the World street tour
 
+## Next version (not published yet): weather that changes the race
+
+### New
+- **The weather changes in every race** when you choose one of the "Changing" weathers, however few laps you drive. The first change always comes before half distance
+- **Surprise weather:** wet or dry at the start and no forecast, so watch the clouds
+- **Weather on the driving display:** how wet the racing line is and when the rain is due or stops. In a race it also tells you when a stop for other tyres would pay off. Settings > HUD & units turns it off
+- **Debug menu:** "Change in 15 seconds" brings the next change of weather at once
+
 ## 0.2.4-alpha (not published yet): seven new cars
 
 ### New
