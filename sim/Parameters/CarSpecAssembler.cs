@@ -97,6 +97,9 @@ public static class CarSpecAssembler
             LsdLockingDecel = p.Scalar("transmission.lsd_locking_coefficient_decel"),
             // Absent = rear-wheel drive, as every car before ADR-150. 0 rear, 1 front, 2 all.
             Layout = (DriveLayout)(int)Optional(p, "transmission.driven_axles", 0),
+            DiffType = Optional(p, "transmission.solid_axle", 0) != 0 ? DiffType.Spool : DiffType.ClutchPack,
+            CentrifugalStartRadS = Optional(p, "transmission.centrifugal_clutch_start", 0),
+            CentrifugalFullRadS = Optional(p, "transmission.centrifugal_clutch_full", 0),
             FrontLsdPreloadNm = Optional(p, "transmission.front_lsd_preload", 0),
             FrontLsdLocking = Optional(p, "transmission.front_lsd_locking_coefficient", 0),
             CentrePreloadNm = Optional(p, "transmission.centre_coupling_preload", 0),
@@ -218,6 +221,7 @@ public static class CarSpecAssembler
             SteeringRatio = ratio,
             MechanicalTrailM = trailM,
             ScrubRadiusM = scrubM,
+            SteerJackingArmM = Optional(p, "steering.jacking_arm", 0),
             RoadWheelLockRad = wheelLock,
             AckermannFraction = ack,
             KingpinTrackM = kingpinTrack,

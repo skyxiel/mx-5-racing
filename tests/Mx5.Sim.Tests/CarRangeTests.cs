@@ -14,7 +14,7 @@ public class CarRangeTests(ITestOutputHelper output)
 {
     private const double Mph = 0.44704, Rpm = Math.PI / 30;
     private static readonly GarageService G = GarageService.LoadDefault();
-    private static readonly string[] Cars = ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single"];
+    private static readonly string[] Cars = ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax"];
 
     private static CarSpec Preset(string id)
     {
@@ -50,7 +50,7 @@ public class CarRangeTests(ITestOutputHelper output)
     /// <summary>Left alone in first gear at idle with the automatic clutch, a car on the level stays where it is.</summary>
     [Theory]
     [InlineData("mini_road")] [InlineData("mini_club")] [InlineData("gti_road")] [InlineData("gti_club")] [InlineData("escort_tarmac")] [InlineData("evo_road")] [InlineData("evo_cross")] [InlineData("s15_road")] [InlineData("s15_drift")]
-    [InlineData("mustang_road")] [InlineData("mustang_drag")] [InlineData("gt3_cup")] [InlineData("hill_single")] [InlineData("cup_spec")]
+    [InlineData("mustang_road")] [InlineData("mustang_drag")] [InlineData("gt3_cup")] [InlineData("hill_single")] [InlineData("cup_spec")] [InlineData("kart_sr5")] [InlineData("kart_dmax")]
     public void AtIdle_TheEngineKeepsRunning_AndTheCarStays(string id)
     {
         var v = new Vehicle(Preset(id), TestCar.Settings) { AutoClutch = true };
@@ -116,6 +116,8 @@ public class CarRangeTests(ITestOutputHelper output)
     [InlineData("mustang_road", 0.85, 1.15)]
     [InlineData("gt3_cup", 1.10, 1.50)]
     [InlineData("hill_single", 1.25, 2.0)]
+    [InlineData("kart_sr5", 1.0, 1.5)]
+    [InlineData("kart_dmax", 1.4, 2.2)]
     public void Cornering_IsSane_AndTheFrontGivesUpFirst(string id, double least, double most)
     {
         var s = Preset(id);
@@ -124,7 +126,88 @@ public class CarRangeTests(ITestOutputHelper output)
         output.WriteLine($"{id}: skidpad {k.MaxSteadyLatAccelG:F3} g, understeer {k.UndersteerGradientRadPerG * 180 / Math.PI:F2} deg/g; 60-0 mph {st.DistanceM:F1} m");
         Assert.InRange(k.MaxSteadyLatAccelG, least, most);
         Assert.True(k.UndersteerGradientRadPerG > -0.012);
-        Assert.InRange(st.DistanceM, 18, 48);
+        Assert.InRange(st.DistanceM, 18, id.StartsWith("kart") ? 70 : 48);        // karts brake with the rear wheels only
+    }
+
+    /// <summary>The karts of Daytona Milton Keynes (ADR-270): published top speeds 50 and 70 mph (RR-330, RR-331).</summary>
+    [Theory]
+    [InlineData("kart_sr5", 46, 54)]
+    [InlineData("kart_dmax", 65, 75)]
+    public void Kart_ReachesItsPublishedSpeed(string id, double least, double most)
+    {
+        var s = Preset(id);
+        var v = new Vehicle(s, TestCar.Settings);          // no driver aid: the centrifugal clutch works by itself
+        v.Reset(0, 0, 0, 0, 1);
+        double t30 = double.NaN, t40 = double.NaN;
+        for (int i = 0; i < 40 * SimInfo.TickRateHz; i++)
+        {
+            v.Tick(new DriverInputs { Throttle = 1 });
+            double mph = v.State.VelocityE.X / Mph;
+            if (double.IsNaN(t30) && mph > 30) t30 = (double)i / SimInfo.TickRateHz;
+            if (double.IsNaN(t40) && mph > 40) t40 = (double)i / SimInfo.TickRateHz;
+        }
+        output.WriteLine($"{id}: {s.MassKg:F0} kg, 0-30 mph {t30:F2} s, 0-40 {t40:F2} s, {v.State.VelocityE.X / Mph:F1} mph at {v.State.EngineSpeed / Rpm:F0} rpm");
+        Assert.InRange(v.State.VelocityE.X / Mph, least, most);
+    }
+
+    /// <summary>A kart has to turn on its solid axle: it does, by taking the load off the inner rear wheel.</summary>
+    [Theory]
+    [InlineData("kart_sr5")]
+    [InlineData("kart_dmax")]
+    public void Kart_TurnsOnItsSolidAxle(string id)
+    {
+        var s = Preset(id);
+        Assert.Equal(DiffType.Spool, s.Drivetrain.DiffType);
+        Assert.Equal(0, s.BrakeTorqueMaxNm[0]);
+        foreach (double speed in new[] { 6.0, 10.0, 16.0 })
+        {
+            double best = 0;
+            foreach (double steer in new[] { 0.15, 0.3, 0.5, 0.8 })
+            {
+                var v = new Vehicle(s, TestCar.Settings);
+                v.Reset(0, 0, 0, speed, 1);
+                double ay = 0; int n = 0;
+                for (int i = 0; i < 3 * SimInfo.TickRateHz; i++)
+                {
+                    v.Tick(new DriverInputs { SteerCmd = Math.Min(steer, i / 60.0 * steer), Throttle = Math.Clamp(0.3 + 0.5 * (speed - v.State.VelocityE.Length), 0, 1) });
+                    if (i > 2 * SimInfo.TickRateHz) { ay += Math.Abs(v.State.AngularVelocityB.Z) * v.State.VelocityE.Length / 9.80665; n++; }
+                }
+                output.WriteLine($"{id} {speed} m/s steer {steer}: {ay / n:F2} g at {v.State.VelocityE.Length:F1} m/s, rear loads {v.Diag.NormalLoad[2]:F0} {v.Diag.NormalLoad[3]:F0}");
+                best = Math.Max(best, ay / n);
+            }
+            Assert.True(best > (speed < 8 ? 0.6 : 0.9), $"{id} at {speed} m/s reaches only {best:F2} g");
+        }
+    }
+
+    /// <summary>A gamepad's full stick (the angle SimVehicleAdapter.PadSteerRange gives a kart) turns hard and does not spin it.</summary>
+    [Theory]
+    [InlineData("kart_sr5", 8)]
+    [InlineData("kart_sr5", 12)]
+    [InlineData("kart_sr5", 10)]
+    [InlineData("kart_sr5", 15)]
+    [InlineData("kart_dmax", 11)]
+    [InlineData("kart_sr5", 18)]
+    [InlineData("kart_dmax", 8)]
+    [InlineData("kart_dmax", 14)]
+    [InlineData("kart_dmax", 22)]
+    public void Kart_TakesFullStick(string id, double speed)
+    {
+        var s = Preset(id);
+        var v = new Vehicle(s, TestCar.Settings);
+        v.Reset(0, 0, 0, speed, 1);
+        double most = 0, slide = 0;
+        for (int i = 0; i < 2 * SimInfo.TickRateHz; i++)
+        {
+            double u = Math.Max(v.State.VelocityE.Length, 3);
+            double share = Math.Min((0.2 * v.TyreAt(0).Spec.SlipAngleAtPeakRad + 0.7 * Math.Atan(s.WheelbaseM * 9.81 * v.TyreAt(0).Spec.MuY0 / (u * u))) / s.RoadWheelLockRad, 1);
+            v.Tick(new DriverInputs { SteerCmd = share * Math.Min(i / 36.0, 1), Throttle = Math.Clamp(0.3 + 0.5 * (speed - u), 0, 1) });
+            var body = v.State.OrientationEB.ToMatrix().Transposed() * v.State.VelocityE;
+            most = Math.Max(most, Math.Abs(v.State.AngularVelocityB.Z) * u / 9.80665);
+            slide = Math.Max(slide, Math.Abs(Math.Atan2(body.Y, body.X)) * 180 / Math.PI);
+        }
+        output.WriteLine($"{id} {speed} m/s, full stick: up to {most:F2} g, slides {slide:F0} deg");
+        Assert.InRange(slide, 0, 15);
+        Assert.True(most > 0.8, $"only {most:F2} g");
     }
 
     [Fact]

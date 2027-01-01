@@ -70,7 +70,7 @@ func _dress_circuit(ground: Node3D) -> void:
 	await get_tree().process_frame
 	var stage: bool = drive._circuit.has("stage")
 	var docks := scene.has("containers")
-	var dressing: CircuitDressing = CityDressing.new() if city != "" else TougeDressing.new() if stage and drive.track.meta.has("touge") else StageDressing.new() if stage else DockDressing.new() if docks else CircuitDressing.new()
+	var dressing: CircuitDressing = CityDressing.new() if city != "" else TougeDressing.new() if stage and drive.track.meta.has("touge") else StageDressing.new() if stage else DockDressing.new() if docks else KartDressing.new() if scene.has("tents") else CircuitDressing.new()
 	drive.dressing = dressing
 	dressing.name = "Dressing"
 	drive.add_child(dressing)

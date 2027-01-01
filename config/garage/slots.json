@@ -19,7 +19,9 @@
         "s15": "tyres.road_std",
         "mustang": "tyres.road_std",
         "gt3": "tyres.race_slick",
-        "single": "tyres.race_slick"
+        "single": "tyres.race_slick",
+        "sr5": "tyres.kart_hard",
+        "dmax": "tyres.kart_slick"
       }
     },
     "tyre_rear": {
@@ -113,7 +115,9 @@
         "s15": "suspension.std",
         "mustang": "suspension.std",
         "gt3": "suspension.std",
-        "single": "suspension.std"
+        "single": "suspension.std",
+        "sr5": "suspension.kart_frame",
+        "dmax": "suspension.kart_frame"
       }
     },
     "sway_bars": {

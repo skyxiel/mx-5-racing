@@ -2,7 +2,7 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
-## 0.3.3-alpha (not published yet): better driving feel, a 3D track builder and smarter rivals
+## 0.3.3-alpha (not published yet): better driving feel, go-karts, a 3D track builder and smarter rivals
 
 ### Better to drive
 - **MX-5 Cup over kerbs:** the car now soaks them up instead of being thrown into the air, with the real car's published dampers
@@ -12,6 +12,8 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Classic Mini:** it no longer spins or falls over by itself in a fast corner; it runs wide, as the real one does
 
 ### New
+- **Go-karts**, under their own heading in the menu: the Sodi SR5 hire kart (9 hp, 50 mph) and the DMAX race kart (23 hp two-stroke, 70 mph), each with its own physics, body, driver and sound
+- **Daytona Milton Keynes**, built from the real map, with its tyre walls and the railway beside it. Race up to 15 other karts or drive against the clock. Every other circuit works with the karts too
 - **The track builder is in 3D.** You see your track as a model with its land, trees, barriers and buildings while you draw it, before loading in. Right stick turns it, LT / RT zoom, a click on the right stick shows it from above. With a mouse: middle button turns, wheel zooms, V changes the view
 - **Bridges:** a road may now cross over itself. Draw it across, then press "Make a bridge"; press again to swap which road is on top. Three looks: concrete, steel, stone arch
 - **Bridge circuit**, a fifth track to start from: a figure of eight

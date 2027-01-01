@@ -54,6 +54,9 @@ func apply_garage() -> String:
 ## What the player sees touch a wall or the ground is what touches.
 func fit_body() -> void:
 	(drive.car_visual as Mx5Car).give_shape(drive.sim)
+	for c: Camera3D in drive.rig.cameras:
+		if c is ChaseCamera:
+			(c as ChaseCamera).closeness = 0.66 if (drive.car_visual as Mx5Car).range_body() is KartBody else 1.0
 
 
 func _apply_garage_at_load() -> void:

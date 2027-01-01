@@ -8,7 +8,8 @@ const TITLES := {"drive": ["Free drive", "No clock and no rivals on Vale. The Br
 	"race": ["Race", "From a standing start, against cars with the same physics as yours."],
 	"rally": ["Rally and hill climb", "One car at a time against the clock, from the start line to the finish arch."],
 	"drift": ["Drift", "Slide for points. More angle, more speed and longer drifts give more; a spin loses the drift."],
-	"touge": ["Touge", "A mountain pass at night, one rival, two runs: one with each car in front."]}
+	"touge": ["Touge", "A mountain pass at night, one rival, two runs: one with each car in front."],
+	"kart": ["Go-karts", "The hire karts of Daytona Milton Keynes on their own track, or on any circuit you like."]}
 const CARD := Vector2(486, 540)
 const PICTURE_H := 360.0
 const LAPS := [[2, "2"], [3, "3"], [5, "5"], [8, "8"], [10, "10"], [15, "15"], [20, "20"]]
@@ -28,6 +29,8 @@ func _init(session_mode := "drive") -> void:
 
 
 func build() -> void:
+	if mode != "kart":
+		KartScreen.give_back()
 	var col := page(mode)
 	Ui.title(col, TITLES[mode][0], TITLES[mode][1])
 	var row := Ui.hbox(col, 20)
@@ -38,12 +41,12 @@ func build() -> void:
 		"race": _race_rows(col)
 		"rally": _suited(col, "The rally cars have gravel tyres, long suspension and a handbrake. On tarmac stages and hill climbs take the tarmac car.")
 		"drift": _suited(col, "Any car slides, but the drift cars have the steering angle, handbrake and locking differential to hold it.")
-		"touge": rows_for_mode(col, p)
+		"touge", "kart": rows_for_mode(col, p)
 	if mode == "drift":
 		_drift_best(col, String(p.id))
 	Ui.spring(col)
 	var foot := Ui.hbox(col, Ui.SPACE_M)
-	if mode in ["time_trial", "rally"]:
+	if mode in ["time_trial", "rally"] or (mode == "kart" and String(Game.settings.get_value("kart", "event")) == "time_trial"):
 		var course := Conditions.course_key(String(p.best_key), Conditions.weather())
 		LeaderboardScreen.against_row(foot, course, func() -> void: pass)
 		Ui.icon_button(foot, "podium", "Leaderboard", func() -> void: _pick("", LeaderboardScreen.new(course)))
@@ -66,7 +69,7 @@ func _car_card(row: Node) -> PickTile:
 	for f: Array in car_facts(Game.garage_selection):
 		t.fact(f[0], f[1])
 	t.words(Game.setup_name(), Game.car_title(Game.garage_selection, true))
-	_corner(t, "Car")
+	_corner(t, "Kart" if mode == "kart" else "Car")
 	t.pressed.connect(func() -> void: _pick("car", CarPicker.new(mode)))
 	return t
 

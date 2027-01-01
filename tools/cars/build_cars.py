@@ -11,7 +11,8 @@ from car_data import CARS, ENGINES, V, I, E, A, ROAD
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 G0, RHO, DRIVER = 9.80665, 1.225, 77.1
 TEMPLATE = json.load(open(os.path.join(ROOT, "config/vehicle/caterham/seven_420r.json")))
-ALL = list(CARS)
+KARTS = [b for b in CARS if CARS[b].get("kart")]
+ALL = [b for b in CARS if b not in KARTS]            # cars with springs, bars and a gearbox to set
 ROADCARS = [b for b in ALL if not CARS[b].get("race")]
 
 
@@ -39,7 +40,7 @@ def database(b, c):
     # What is not this car's own: model settings, as every other car has them.
     for g, group in TEMPLATE["parameters"].items():
         for k, v in group.items():
-            if str(v["notes"]).startswith("Model setting"):
+            if str(v["notes"]).startswith("Model setting") and not (c.get("closed") and k.startswith("closed_throttle")):
                 pars.setdefault(g, {})[k] = dict(v)
     # Engine
     curve = [list(x) for x in c["curve"]]
@@ -53,6 +54,9 @@ def database(b, c):
     put("engine.rotating_inertia", c["inertia"], "kg*m^2", A, "Not published."); put("engine.idle_speed", c["idle"], "rpm", A)
     put("engine.idle_throttle_max", 0.35, "none", A, "How far the idle control may open the throttle. With the MX-5's 0.15 the Mini's engine died away at idle.")
     put("engine.stall_speed", round(c["idle"] / 3, -1), "rpm", A, "A third of the idle speed, as the MX-5.")
+    if "closed" in c:
+        for k, v, unit in zip(("c0", "c1", "c2"), (*c["closed"], 0), ("N*m", "N*m*s/rad", "N*m*s^2/rad^2")):
+            put("engine.closed_throttle_" + k, v, unit, A, "Scaled down from a car engine to one small cylinder.")
     # Transmission
     peak = c["torque"][0]
     put("transmission.driven_axles", c["drive"], "none", V, "0 rear, 1 front, 2 all four (ADR-150).")
@@ -62,6 +66,9 @@ def database(b, c):
     put("transmission.lsd_preload", c["lsd"][0], "N*m", A, c["lsd"][2])
     for side in ("accel", "decel"):
         put(f"transmission.lsd_locking_coefficient_{side}", c["lsd"][1], "none", A, c["lsd"][2])
+    if c.get("kart"):
+        put("transmission.solid_axle", 1, "none", V, "Karts have no differential (ADR-270).")
+        put("transmission.centrifugal_clutch_start", c["clutch"][0], "rpm", c["clutch"][2], c["clutch"][3]); put("transmission.centrifugal_clutch_full", c["clutch"][1], "rpm", c["clutch"][2], c["clutch"][3])
     if c["drive"] == 2:
         put("transmission.front_lsd_preload", c["front_lsd"][0], "N*m", A); put("transmission.front_lsd_locking_coefficient", c["front_lsd"][1], "none", A)
         put("transmission.centre_coupling_preload", c["centre"][0], "N*m", A, "The torque is shared equally; the coupling resists a speed difference.")
@@ -86,7 +93,7 @@ def database(b, c):
     put("dimensions_mass.cg_height", h, "m", A, c["h"][2] or "Not published; by the car's height and kind.")
     put("dimensions_mass.unsprung_mass_front", c["unsprung"][0], "kg", A); put("dimensions_mass.unsprung_mass_rear", c["unsprung"][1], "kg", A)
     t = (tf + tr) / 2
-    put("dimensions_mass.inertia_roll_Ixx", round(410 * (m / 1138) * (t / 1.5) ** 2), "kg*m^2", A, "The MX-5's, scaled with mass and track.")
+    put("dimensions_mass.inertia_roll_Ixx", c.get("Ixx", round(410 * (m / 1138) * (t / 1.5) ** 2)), "kg*m^2", A, "Mostly the seated driver." if "Ixx" in c else "The MX-5's, scaled with mass and track.")
     put("dimensions_mass.inertia_pitch_Iyy", round(0.93 * c["kI"] * m * a * bb), "kg*m^2", A, "A little under yaw.")
     put("dimensions_mass.inertia_yaw_Izz", round(c["kI"] * m * a * bb), "kg*m^2", A, f"{c['kI']} x m a b, by how far the heavy parts sit from the middle.")
     # Springs from the ride frequency, bars from the roll per g and the front share of it.
@@ -112,17 +119,23 @@ def database(b, c):
     caster = c.get("caster", 5); R, W = c["tyre"][1], c["tyre"][2]
     put("steering.caster_angle", caster, "deg", V if "caster" in c else A)
     put("steering.mechanical_trail", round(R * math.tan(math.radians(caster)), 4), "m", E, "Radius x tan(caster)."); put("steering.scrub_radius", 0.015 if c["drive"] == 0 else 0.0, "m", A)
+    if c.get("kart"):
+        put("steering.ackermann_fraction", 0.6, "none", A, "Karts turn the inner wheel further; how much is not published.")
+        put("steering.jacking_arm", round(0.09 * math.sin(math.radians(caster)), 4), "m", A, "Kingpin offset of about 0.09 m x sin(caster): steering lowers the inner front wheel and lifts the outer one.")
     # Tyres
-    mu = c["mu"]; nominal = 2750
+    mu = c["mu"]; nominal = c.get("load", 2750)
     put("tyres_wheels.tyre_dry", c["tyre"][0], "text", I if b != "single" else E)
-    put("tyre.load_nominal", nominal, "N", A, "Project reference load (ADR-037).")
+    put("tyre.load_nominal", nominal, "N", A, "Project reference load (ADR-037)." if nominal == 2750 else "What a kart's front tyre carries in a corner; the grip class is meant at this load.")
     put("tyre.load_max", c["tyre"][3], "N", E); put("tyre.load_clamp_model", round(1.5 * c["tyre"][3]), "N", A, "1.5 x rated load.")
     put("tyre.radius_unloaded", R, "m", E, "From the size."); put("tyre.radius_effective_rolling", round(R * 0.984, 4), "m", E, "0.984 x unloaded."); put("tyre.width", W, "m", E)
-    put("tyre.contact_pressure", 180000 if not c.get("race") else (180000 if b == "gt3" else 120000), "Pa", A)
+    put("tyre.contact_pressure", c["pressure"] if "pressure" in c else 180000 if not c.get("race") else (180000 if b == "gt3" else 120000), "Pa", A)
     put("tyre.mu_y_peak_nominal", mu, "none", E, "Grip class only, not this tyre's data."); put("tyre.mu_x_peak_nominal", round(mu * 1.0727, 4), "none", E, "As sideways grip x 1.07, the project's proportion.")
     put("tyre.wheel_spin_inertia", c["spin"], "kg*m^2", A)
-    if not c.get("race") and b != "escort":   # road tyres slide more gradually than racing tyres (ADR-250)
+    if not c.get("race") and not c.get("kart") and b != "escort":   # road tyres slide more gradually than racing tyres (ADR-250)
         put("tyre.slip_angle_at_peak", c.get("peak", 0.12), "rad", A, "Production tyres peak at 6 to 10 deg (RR-180, RR-183): tall old sidewalls late, low-profile ones early (ADR-250).")
+    if c.get("kart"):
+        for k in ("long", "lat"): put("tyre.relaxation_length_" + k, 0.15, "m", A, "Small, stiff tyre: half the project's value for a car tyre.")
+        put("tyre.rolling_resistance_coeff", 0.02, "none", A, "Small wheel, low pressure.")
     if "rear" in c:
         n, r, w, mx, ln, js = c["rear"]
         put("tyres_wheels.tyre_dry_rear", n, "text", I if b != "single" else E)
@@ -135,16 +148,20 @@ def database(b, c):
     put("brakes.abs_enabled", c["abs"], "none", I if c["abs"] else A); put("brakes.ebd_enabled", c["abs"], "none", A, "Goes with ABS.")
     put("brakes.brake_torque_max_front_per_wheel", round(1.25 * grip * Nf * R, -1), "N*m", A, "Not published. A quarter above what locks the front wheels on dry tarmac.")
     put("brakes.brake_torque_hardware_rear_per_wheel", round((1.25 if not c["abs"] else 2.0) * 0.92 * grip * max(Nr, 0.055 * m * G0) * Rr, -1), "N*m", A, "Not published. Set so that the front wheels lock first.")
+    if "brakes" in c:
+        put("brakes.brake_torque_max_front_per_wheel", 0, "N*m", V, "One disc on the rear axle, no front brakes.")
+        put("brakes.brake_torque_hardware_rear_per_wheel", round(c["brakes"][1] * grip * m * G0 * (1 - f - 0.6 * d * h / L) / 2 * Rr, -1), "N*m", A, "Not published. Just enough to lock the rear axle on dry tarmac.")
     put("brakes.handbrake_torque_max_per_wheel", c.get("handbrake", 0), "N*m", A, "A lever that can lock the rear wheels." if "handbrake" in c else "As the MX-5: the lever holds the parked car.")
     # Air
     cl = c.get("ClA", (0, 0, "None assumed: no figure found."))
     put("aero.drag_area_CdA", c["CdA"][0], "m^2", c["CdA"][1], c["CdA"][2])
     put("aero.lift_area_ClA_front", cl[0], "m^2", A, cl[2] + " Positive presses down."); put("aero.lift_area_ClA_rear", cl[1], "m^2", A, cl[2] + " Positive presses down.")
-    doc = {"_note": f"{c['title']} (ADR-150). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
+    adr = "ADR-270" if c.get("kart") else "ADR-150"
+    doc = {"_note": f"{c['title']} ({adr}). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
         "schema_version": TEMPLATE["schema_version"],
-        "vehicle": {"name": c["name"], "base_id": b, "definition_version": f"{b} v1", "purpose": "A car for the other series (ADR-150).", "owner": "technical-researcher (edits with director approval, ADR-019)",
-            "decision": "ADR-150", "register": "docs/RESEARCH_REGISTER.md", "created": "2026-12-28", "updated": "2026-12-28",
-            "not_yet_car_data": "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-150."},
+        "vehicle": {"name": c["name"], "base_id": b, "definition_version": f"{b} v1", "purpose": "A car for the other series (ADR-150)." if adr == "ADR-150" else "A hire kart of Daytona Milton Keynes (ADR-270).", "owner": "technical-researcher (edits with director approval, ADR-019)",
+            "decision": adr, "register": "docs/RESEARCH_REGISTER.md", "created": "2026-12-28" if adr == "ADR-150" else "2027-01-01", "updated": "2026-12-28" if adr == "ADR-150" else "2027-01-01",
+            "not_yet_car_data": "Tyre and frame stiffness, centre of gravity height, inertias, brake torque, clutch speeds, steering and tyre force data. See KNOWN_LIMITATIONS KL-270." if c.get("kart") else "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-150."},
         "conventions": TEMPLATE["conventions"], "parameters": pars}
     save(f"config/vehicle/cars/{b}.json", doc)
 
@@ -224,6 +241,15 @@ def parts():
         part("wheels", id, name, text, [b for b in ROADCARS if b not in ("mini", "escort")], "wheels", looks=True, caveat="same size and weight as the standard wheels.")
 
 
+def kart_parts():
+    n = "Assumed step."
+    part("suspension", "kart_frame", "Kart frame", "No springs: the tyres and the steel tubes do the work.", KARTS, "springs", says="Changes nothing (as delivered).")
+    part("tyres", "kart_hard", "Hire kart tyre", "Hard rubber that lasts for months and slides early.", ["sr5"], "tyre", says="Changes nothing (as delivered).", caveat="Grip is an estimated tyre class.")
+    part("tyres", "kart_slick", "Kart racing slick", "Soft dry-weather tyre.", ["dmax"], "tyre", says="Changes nothing (as delivered).", caveat="Grip is an estimated tyre class.")
+    part("tyres", "kart_wet", "Kart rain tyre", "Grooved and soft, for a wet track.", KARTS, "tyre",
+        [("tyre.mu_x_peak_nominal", "scale", 0.88, "none", n), ("tyre.mu_y_peak_nominal", "scale", 0.88, "none", n)], says="Less grip in the dry, much more in the wet.", direction={"lateral_grip": "-", "longitudinal_grip": "-"})
+
+
 def setup():
     one = lambda key, v, unit, op="scale": {"key": key, "op": op, "value": v, "range": [min(v, 0.5 * v), 1.5 * v], "unit": unit, "status": A, "ref": "RR-309", "confidence": "low", "notes": "Assumed step."}
     base = lambda id, label, layer, opts, cap=None: save(f"config/garage/setup/{id}.json", {"schema": "mx5-setup-parameter/1", "id": id, "label": label, "category": "setup", "layer": layer,
@@ -244,6 +270,7 @@ def setup():
     base("car_fuel", "Fuel against half a tank", 72, [("minus10l", "10 L less", [], fuel(-10)), ("std", "Half a tank"), ("plus10l", "10 L more", [], fuel(10))])
 
 
+KART_TYRES = {"sr5": "tyres.kart_hard", "dmax": "tyres.kart_slick"}
 PRESETS = [
     ("mini_road", "mini", "Mini Cooper S, standard", {}, "76 hp and 650 kg, driven by the front wheels."),
     ("mini_club", "mini", "Mini Cooper S, club racer", {"engine": "engine.mini_club", "clutch": "clutch.race", "gearbox": "gearbox.dog", "differential": "differential.plate", "springs": "suspension.sport", "tyre": "tyres.r_compound", "roof": "chassis.race_shell", "side_skirts": "aerodynamics.wide_arches"}, "About 100 hp and hardly any weight: for autotests, sprints and club races."),
@@ -263,6 +290,8 @@ PRESETS = [
     ("mustang_street", "mustang", "Ford Mustang GT, street build", {"springs": "suspension.sport", "tyre": "tyres.tw200", "front_splitter": "aerodynamics.street_kit", "wheels": "wheels.six_spoke"}, "The standard V8 with lower springs and better tyres."),
     ("mustang_drag", "mustang", "Ford Mustang GT, drag car", {"engine": "engine.mustang_drag", "clutch": "clutch.race", "gearbox": "gearbox.sequential", "differential": "differential.plate_2way", "tyre": "tyres.r_compound", "roof": "chassis.race_shell", "wheels": "wheels.deep_dish"}, "About 700 hp in a straight line."),
     ("gt3_cup", "gt3", "Porsche 911 GT3 Cup", {}, "510 hp, slicks, a big wing and no driver aids."),
+    ("kart_sr5", "sr5", "Sodi SR5 hire kart", {}, "9 hp four-stroke hire kart, 50 mph. Rear brakes only and no differential."),
+    ("kart_dmax", "dmax", "Daytona DMAX race kart", {}, "23 hp two-stroke, 140 kg and slicks: 70 mph, a few centimetres above the road."),
     ("hill_single", "single", "Hill climb single-seater", {}, "650 hp in 450 kg with big wings. The fastest thing here up a hill."),
 ]
 
@@ -273,6 +302,9 @@ def shared():
         d["bases"][b] = {"title": c["title"], "database": f"config/vehicle/cars/{b}.json", "test_values": None, "modes": ["open"], "minimum_mass": None}
     save(f, d)
     f = "config/garage/slots.json"; d = json.load(open(path(f)))
+    for b in KARTS:
+        d["slots"]["springs"]["default"][b] = "suspension.kart_frame"
+        d["slots"]["tyre"]["default"][b] = KART_TYRES[b]
     for b in ALL:
         d["slots"]["springs"]["default"][b] = "suspension.std"
         d["slots"]["tyre"]["default"][b] = "tyres.race_slick" if CARS[b].get("race") else "tyres.tarmac_rally" if b == "escort" else "tyres.road_std"
@@ -285,15 +317,21 @@ def shared():
             pi = d["performance_implications"]
             open(f, "w", encoding="utf-8").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
     f = path("config/race/ai.json"); t = open(f).read()
-    for b in ALL:
+    for b in CARS:
         if f'"{b}":' not in t:
-            pair = ("tyres.race_slick", "tyres.race_wet") if CARS[b].get("race") else (("tyres.tarmac_rally" if b == "escort" else "tyres.road_std"), "touring_all_season")
+            pair = (KART_TYRES[b], "tyres.kart_wet") if b in KARTS else ("tyres.race_slick", "tyres.race_wet") if CARS[b].get("race") else (("tyres.tarmac_rally" if b == "escort" else "tyres.road_std"), "touring_all_season")
             t = t.replace('"dry": "tyres.seven_zzs",      "wet": "tyres.seven_zzs" }', f'"dry": "tyres.seven_zzs",      "wet": "tyres.seven_zzs" }},\n    "{b}": {{ "dry": "{pair[0]}", "wet": "{pair[1]}" }}', 1)
     open(f, "w").write(t)
     f = path("config/sim/tyre_conditions.json"); t = open(f).read()
     if "tyres.race_slick" not in t:
         rows = {"road_std": (15, 95, 0.05, 1.0, 3), "tarmac_rally": (40, 108, 0.09, 0.85, 1.5), "race_slick": (60, 115, 0.12, 0.62, 1.0), "race_wet": (10, 60, 0.10, 1.15, 0.5)}
         add = "".join(f'    "tyres.{k}": {{"low": {v[0]}, "high": {v[1]}, "loss_at_30": {v[2]}, "wet": {v[3]}, "life": {v[4]}, "status": "ASSUMED", "basis": "By class, as the project\'s other tyres (ADR-150)."}},\n' for k, v in rows.items())
+        t = t.replace('    "tyres.gravel_rally":', add + '    "tyres.gravel_rally":', 1)
+        open(f, "w").write(t)
+    t = open(f).read()
+    if "tyres.kart_hard" not in t:
+        rows = {"kart_hard": (10, 95, 0.05, 0.85, 8), "kart_slick": (35, 100, 0.10, 0.62, 2), "kart_wet": (5, 55, 0.10, 1.15, 1.0)}
+        add = "".join(f'    "tyres.{k}": {{"low": {v[0]}, "high": {v[1]}, "loss_at_30": {v[2]}, "wet": {v[3]}, "life": {v[4]}, "status": "ASSUMED", "basis": "By class, as the project\'s other tyres (ADR-270)."}},\n' for k, v in rows.items())
         t = t.replace('    "tyres.gravel_rally":', add + '    "tyres.gravel_rally":', 1)
         open(f, "w").write(t)
     f = path("config/sim/fuel.json"); t = open(f).read()
@@ -307,5 +345,5 @@ def shared():
 
 for b, c in CARS.items():
     database(b, c)
-parts(); setup(); shared()
+parts(); kart_parts(); setup(); shared()
 print(f"{len(CARS)} cars, {len(PRESETS)} builds")

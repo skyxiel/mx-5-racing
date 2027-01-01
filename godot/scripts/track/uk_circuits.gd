@@ -3,8 +3,8 @@ class_name UkCircuits
 ## circuit needs no code. The street circuits (build_street_circuits.py, ids "st_...") follow the British ones in ids(). A circuit's id is "uk_" and its name in the list. Tracks from the track builder (MyTracks) are circuits too.
 
 const LIST := "res://track/geometry/uk_circuits.json"
-## Our own circuits by the start of their id: rallycross events and the night drift map. Not in the menus' list of British circuits.
-const OWN := {"rx_": "res://track/geometry/rx_circuits.json", "dr_": "res://track/geometry/dr_circuits.json"}
+## Our own circuits by the start of their id: rallycross events, the night drift map and the kart tracks (build_kart_tracks.py), which are in ids() as well.
+const OWN := {"rx_": "res://track/geometry/rx_circuits.json", "dr_": "res://track/geometry/dr_circuits.json", "kt_": "res://track/geometry/kt_circuits.json"}
 
 const STREET := "res://track/geometry/st_circuits.json"        ## London, Monaco, Tokyo: made by tools/track/build_street_circuits.py
 
@@ -24,9 +24,9 @@ static func rows() -> Array:
 	return _rows
 
 
-## Every circuit a player can pick: the British ones, then the street circuits.
+## Every circuit a player can pick: the British ones, the street circuits, the kart tracks.
 static func ids() -> Array[String]:
-	return british_ids() + street_ids()
+	return british_ids() + street_ids() + kart_ids()
 
 
 static func british_ids() -> Array[String]:
@@ -43,8 +43,17 @@ static func street_ids() -> Array[String]:
 	return out
 
 
+static func kart_ids() -> Array[String]:
+	var out: Array[String] = []
+	for r in _own_list("kt_"):
+		out.append("kt_" + String(r.id))
+	return out
+
+
 ## The list's row of a circuit in ids().
 static func row(id: String) -> Dictionary:
+	if id.begins_with("kt_"):
+		return own(id)
 	for r: Dictionary in (_street() if id.begins_with("st_") else rows()):
 		if id.substr(3) == String(r.id):
 			return r

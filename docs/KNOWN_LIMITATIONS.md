@@ -626,3 +626,12 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Measured in scripted runs, not yet driven by a person.
 - There is still no tyre bounce stiffness or separate wheel mass (KL-057), so a sharp kerb edge goes straight into the spring and damper. Cars without a damper knee (Mini, 205, Evo, Silvia, Mustang, road MX-5, Caterham and the sport suspension) still hit kerbs harder than they should.
 - The damper knee of the Escort, 911 and single-seater and every peak slip angle are ASSUMED.
+
+### KL-270 Go-karts and Daytona Milton Keynes (ADR-270): OPEN
+- Not driven by a person yet, neither with a controller nor a wheel. The gamepad's steering range for karts is tested in the physics only.
+- The frame does not flex: a real kart's frame twists and lifts the inner rear wheel. Here the steering jacking and stiff springs do that.
+- The SR5's best computer lap is 78.4 s, the real record 71.6 s. Likely causes, none proven: tyre grip, driver weight (75 kg here), width and use of the kerbs, the slow pull below 2700 rpm.
+- The tyre's build-up of side force is 1.3 percentage points off at 20 m/s (limit 1, T-TC-10), because a kart tyre's short relaxation length meets the same time step.
+- No tyre, drag or clutch data of either kart was found; no real DMAX lap time either.
+- Track: 1158 m against 1360 m published (perhaps with a loop that is not in this layout). Width 7.5 m and the start line are estimates. The heights come from a coarse terrain model, and the banking and raised edges of some corners are missing.
+- Buildings, railway and tyre walls are our own simple shapes.

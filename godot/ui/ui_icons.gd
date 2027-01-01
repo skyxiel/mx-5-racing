@@ -24,6 +24,7 @@ const SHAPES := {
 	"length": "<path d='M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3'/>",
 	"hill": "<path d='M2.5 19 9 8l4.5 7L17 10l4.5 9z'/>",
 	"corner": "<path d='M6 20v-7a5 5 0 0 1 5-5h8M15 4l4 4-4 4'/>",
+	"kart": "<circle cx='6' cy='17' r='2.5'/><circle cx='18' cy='17' r='2.5'/><path d='M8.500 17h7M2 14l3-3h5l2 2h5l1-5M14 9l-3 1.500'/><circle cx='15.500' cy='5.500' r='1.800'/>",
 	"bolt": "<path d='M13 3 5 14h6l-1 7 8-11h-6z'/>",
 	"weight": "<path d='M5 20 7 9h10l2 11z'/><circle cx='12' cy='6' r='2.5'/>",
 	"temp": "<path d='M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v7'/>",

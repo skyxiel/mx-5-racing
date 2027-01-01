@@ -37,6 +37,8 @@ public sealed class Vehicle
     /// <summary>Air drag left by a car close in front (<see cref="Race.Slipstream"/>); 1 = clean air.</summary>
     public double AirShare { get; set; } = 1;
     public bool AutoClutch { get; set; }
+    /// <summary>The clutch works by itself: the driver aid, or a kart's centrifugal clutch, which has no pedal (ADR-270).</summary>
+    private bool SelfClutch => AutoClutch || Spec.Drivetrain.CentrifugalClutch;
     /// <summary>Flat ground height z_g. [m]</summary>
     public double GroundHeightM
     {
@@ -325,6 +327,9 @@ public sealed class Vehicle
             d.GroundHeight[i] = gs.Height; d.GroundNormal[i] = gs.Normal; d.Surface[i] = gs.Surface;
             delta[i] = sp.Corners[i].DesignCompressionM + gs.Normal.Z * (gs.Height - P[i].Z);
             deltaDot[i] = -vP[i].Dot(gs.Normal);
+            // Steering pushes the inner front wheel down and lifts the outer one: how a kart takes the load off its inner rear
+            // wheel, which it must to turn on a solid axle (§7.19). Skipped at zero, so every other car is unchanged bitwise.
+            if (i < 2 && sp.SteerJackingArmM != 0) delta[i] += (i == 0 ? 1 : -1) * sp.SteerJackingArmM * Math.Sin(wheelAngle[i]);
         }
 
         // 3. Corner elements (§4.3 steps 3-4).
@@ -387,7 +392,7 @@ public sealed class Vehicle
         double omegaE = s.EngineSpeed;
         double omegaM = MeanDriven(s.WheelSpin);
         double cEff = Math.Clamp(u.Clutch, 0, 1);
-        if (AutoClutch && !pathOpen) cEff = Math.Max(cEff, AutoClutchCommand(omegaE));
+        if (SelfClutch && !pathOpen) cEff = Math.Max(cEff, AutoClutchCommand(omegaE));
         double clutchCap = (1 - cEff) * dts.ClutchCapacityNm;
 
         double uCmd = Math.Max(Math.Clamp(u.Throttle, 0, 1), Engine.IdleThrottle(omegaE));
@@ -745,7 +750,7 @@ public sealed class Vehicle
         s.ShiftDirection = 0;
         if (s.Gear == 0 || s.Stalled) return;
         double cEff = Math.Clamp(clutchPedal, 0, 1);
-        if (AutoClutch) cEff = Math.Max(cEff, AutoClutchCommand(s.EngineSpeed));
+        if (SelfClutch) cEff = Math.Max(cEff, AutoClutchCommand(s.EngineSpeed));
         double n = Spec.Drivetrain.OverallRatio(s.Gear);
         double iD = 0, iE = Spec.Engine.InertiaKgM2;
         foreach (int i in _driven) iD += Spec.TyreAt(i).WheelSpinInertiaKgM2;
@@ -769,6 +774,8 @@ public sealed class Vehicle
     /// <summary>Auto-clutch command (driver aid): 1 at idle speed falling to 0 at the full-engagement speed.</summary>
     public double AutoClutchCommand(double omegaE)
     {
+        var c = Spec.Drivetrain;
+        if (c.CentrifugalClutch) return 1.0 - Math.Clamp((omegaE - c.CentrifugalStartRadS) / (c.CentrifugalFullRadS - c.CentrifugalStartRadS), 0.0, 1.0);
         double lo = Spec.Engine.IdleSpeedRadS, hi = Settings.AutoClutchFullEngagementRadS;
         return 1.0 - Math.Clamp((omegaE - lo) / (hi - lo), 0.0, 1.0);
     }

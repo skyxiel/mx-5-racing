@@ -10,6 +10,14 @@ Honest record of what was run, on what, and the result. Untested work is listed 
 - Pictures looked at: the builder in both views, all three bridge looks from above and below.
 - **Not tested:** a person using it, a real controller, a real graphics card. A full race with pictures was stopped after 9 minutes because the cloud draws too slowly.
 
+## 2027-01-01: go-karts and Daytona Milton Keynes (ADR-270)
+- Physics suite: 1238 of 1240 passed; the two known failures (KL-020, KL-022) are unchanged. Three tests that assumed a car's tyre (reference load, relaxation length, rain grip) now allow for the karts.
+- SR5: 51.5 mph, 0-30 mph 9.2 s, 1.12 g on the skid pad, best computer lap 78.4 s (real record 71.6 s). DMAX: 70.5 mph, 0-30 mph 6.8 s, 1.79 g, 65.8 s. Full stick on a gamepad does not spin either of them from 8 to 22 m/s.
+- Self-test parts drive, race, debug, crash and karts (new), after merging crash physics and track heat: 0 failures. Parts cinema and foot and the pad menus (190 checks) passed before that merge.
+- Races of 12 karts over 5 laps ran to their result with both karts, all driven by the computer.
+- Drawing at the heaviest place: 0.78 M triangles and 622 draw calls in the race check (limits 2.5 M and 1,500), 1280x720, without a graphics card.
+- **Not tested:** a person driving, a controller or a wheel in the hand, a real graphics card, the frame rate.
+
 ## 2027-01-01: hill climb single-seater's body and new engine sounds (ADR-150)
 Self-test main and race parts: 0 failures; the single-seater stands still, drives off and has its wheels on the simulated ones. Sound, car and garage physics tests: 698 of 698. Firing notes: V8 233 Hz at 3500 rpm, flat six 300 Hz at 6000 rpm, racing V8 533 Hz at 8000 rpm, each within 3 dB of the four's loudness. Only the V8 has a strong note below its firing note (0.45 of it; flat six 0.26, racing V8 0.02). About 20,000 triangles for the car without driver. Not judged by ear, not driven by a person.
 

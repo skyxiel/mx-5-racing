@@ -603,7 +603,7 @@ func keep_unsaved_car() -> String:
 
 ## Names of the cars for menus, by car key.
 const CAR_TITLES := {"seven": "Caterham Seven 420R", "road": "Road car", "cup": "Cup race car", "mini": "Mini Cooper S", "gti": "Peugeot 205 GTI", "escort": "Ford Escort RS1800", "evo": "Lancer Evolution VI",
-	"s15": "Nissan Silvia S15", "mustang": "Ford Mustang GT", "gt3": "Porsche 911 GT3 Cup", "single": "Hill climb single-seater"}
+	"s15": "Nissan Silvia S15", "mustang": "Ford Mustang GT", "gt3": "Porsche 911 GT3 Cup", "single": "Hill climb single-seater", "sr5": "Sodi SR5 hire kart", "dmax": "DMAX race kart"}
 
 
 ## Which car a selection is: a Mx5Car.CAR_KEYS name (the colour sets).
@@ -774,6 +774,13 @@ func run_flow_selftest() -> void:
 			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
+	var used: Dictionary = garage_selection.duplicate(true)
+	push_screen(KartScreen.new())
+	flow_check(KartScreen.is_kart(garage_selection) and not Session.find("kart", Session.place("kart")).is_empty(), "flow: the go-karts page brings a kart")
+	clear_screens()
+	push_screen(SessionScreen.new("drive"))
+	flow_check(garage_selection == used, "flow: and the car from before comes back")
+	clear_screens()
 	for c: Control in [MainMenu.new(), SessionScreen.new("drive"), SessionScreen.new("time_trial"), SessionScreen.new("rally"), SessionScreen.new("race"), AiScreen.new(), PlacePicker.new("drive"), PlacePicker.new("rally"), CarPicker.new(), WeatherPicker.new(), SetupScreen.new("menu"), CareerScreen.new(), SeriesScreen.new(), SessionScreen.new("drift"), TougeScreen.new(), TougeResults.new({"road": "tg_rokko_down", "rival": "hayase", "gaps": [1.2, -0.4], "verdict": 1, "lead_first": false}), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
 			ResultsScreen.new("user://time_trials_selftest_flow.json"), LeaderboardScreen.new("", "user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
@@ -986,6 +993,13 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 	await shot.call("01h_computer_drivers")
 	pop_screen()
 	settings.set_value("race", "level", level_was)
+	push_screen(KartScreen.new())
+	await shot.call("01i_karts")
+	push_screen(CarPicker.new("kart"))
+	await shot.call("01i_karts_pick")
+	pop_screen()
+	pop_screen()
+	KartScreen.give_back()
 	var demo_rows: Array = []
 	for k in 12:
 		demo_rows.append({"name": "You" if k == 3 else RaceSession.RaceGridScript.Names()[k], "car": "DEMO DATA", "player": k == 3, "laps": 5, "skill": 71 - 2 * k, "best": 61.2 + 0.31 * ((k * 5) % 7), "finish": 318.4 + 2.7 * k, "gap": 2.7 * k, "laps_down": 0})
