@@ -548,10 +548,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - On Vale in free drive the shots show the time trial circuit, then the car where it stands.
 
 ### KL-150 Cars for the other series (ADR-150)
-- The hill climb single-seater has physics data but no body, so the menus do not offer it.
+- The hill climb single-seater is our own design; its shape and most of its figures are estimates (RR-307). No computer rivals drive it in the hill climb yet.
 - Not driven by a person yet. Only acceleration, top speed, which wheels lock first and steady cornering were compared with reports; damping, bars, centre of gravity, inertia and most suspension data are estimates or assumptions.
 - One tyre grip per tyre class. A real Mini on 1960s tyres and a 205 on its own differ more than here.
 - The Evo's centre and rear differentials are plain couplings: no active yaw control. The Mustang's rear axle and the Mini's cones are described by wheel rates only.
-- Engine sound is the four-cylinder one for every car, so the Mustang's V8 and the 911's flat six do not sound right yet.
+- The V8 and flat-six sounds are generated, not recorded. Their pitch is right; their character was measured but not yet judged by ear.
 - No reference time for the new cars in the autotests, and no rally or drift season for them yet; they can be driven there.
 - Drawn without a graphics card only: frame rate is not measured on the owner's PC.

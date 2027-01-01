@@ -109,6 +109,7 @@ func _add_other() -> void:
 	RaceSession._lighten(_car)
 	_sound = RivalSound.new()
 	_sound.open_exhaust = drive.open_exhaust(look)
+	_sound.engine = drive.engine_kind(look)
 	_car.add_child(_sound)
 
 

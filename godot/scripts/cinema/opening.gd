@@ -91,6 +91,7 @@ func _run(after: Callable) -> void:
 	add_child(_sound)
 	_sound.OpenExhaust = DriveScene.open_exhaust(Game.car_look())
 	_sound.OpenCar = car.is_seven()
+	_sound.Engine = DriveScene.engine_kind(Game.car_look())
 	var list := _shots()
 	var end := Cutscene.length_of(list)
 	scene.title("MX-5 RACING", "", scene._age + end - 3.4, scene._age + end - 0.2, 104)

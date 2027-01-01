@@ -2,6 +2,12 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version (not published yet)
+
+### New
+- **Hill climb single-seater:** 650 hp in about 450 kg, with open wheels, big wings and a screen on the steering wheel. Find it under GT and hill climb when you choose a car, or under Rally and hill climb
+- **Engine sounds of their own** for the Mustang (V8), the 911 (flat six) and the single-seater (racing V8), for rivals too
+
 ## 0.2.4-alpha (not published yet): seven new cars
 
 ### New

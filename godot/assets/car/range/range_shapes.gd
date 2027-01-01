@@ -17,7 +17,7 @@ const PAINTS := {"mini": Color(0.42, 0.02, 0.025), "gti": Color(0.62, 0.03, 0.03
 
 
 static func of(car: String) -> Dictionary:
-	return {"mini": MINI, "gti": GTI, "escort": ESCORT, "evo": EVO, "s15": S15, "mustang": MUSTANG, "gt3": GT3}[car]
+	return {"mini": MINI, "gti": GTI, "escort": ESCORT, "evo": EVO, "s15": S15, "mustang": MUSTANG, "gt3": GT3, "single": SINGLE}[car]
 
 
 const MINI := {
@@ -229,4 +229,11 @@ const GT3 := {
 	"wheel": {"spokes": 5, "pair": 0.19, "hub_w": 0.013, "rim_w": 0.016, "dish": 0.045, "width": 12.0, "color": Color(0.14, 0.14, 0.15), "metal": 0.6, "rough": 0.35, "rim_r": 0.2286, "tyre_r": 0.325, "tyre_w": 0.300, "disc_r": 0.190},
 	"wheel_rear": {"tyre_r": 0.355, "tyre_w": 0.310, "width": 13.0, "dish": 0.090},
 	"seat": {"x": -0.360, "eye": Vector3(-0.360, 1.000, 0.200), "floor": 0.150, "wheel_r": 0.150, "wheel_tilt": 15.0, "kind": "gt"}, "race": true, "cage": true, "number": Vector2(0.0, 0.52),
+}
+
+## Open-wheeled: its shape is in SingleBody, here is only what it shares with the others.
+const SINGLE := {
+	"wb": 2.600, "tf": 1.560, "tr": 1.500, "nose": -2.095, "tail": 2.255, "half_width": 0.940, "race": true, "lamp_at": Vector3(0.30, 0.35, -2.00),
+	"wheel": {"spokes": 6, "pair": 0.10, "hub_w": 0.012, "rim_w": 0.013, "dish": 0.040, "width": 9.0, "color": Color(0.09, 0.09, 0.10), "metal": 0.6, "rough": 0.35, "rim_r": 0.1651, "tyre_r": 0.262, "tyre_w": 0.230, "disc_r": 0.135},
+	"wheel_rear": {"tyre_r": 0.284, "tyre_w": 0.330, "width": 13.0, "dish": 0.100},
 }
