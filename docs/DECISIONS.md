@@ -1380,3 +1380,13 @@ Owner: "Start making crash physics." Until now a car was a rigid box that stoppe
 6. **Repairs:** a pit stop (4 s and 10 s per metre of dents, at most 30), every fresh start, and a reset in free drive. A reset in a race, event or stage only bends it back by 40 %. Rivals stop when a wheel or the engine needs it.
 7. **Bits** are one MultiMesh of at most 120, taken away after 20 s. Steam uses the puffs of `WheelEffects`.
 The side and tail strength, depth limits and all effects on driving are ASSUMED (`config/sim/crash.json`).
+
+## ADR-260 Go-karts and Daytona Milton Keynes (2027-01-01)
+Owner: a go-kart based on the Sodis and DMAXes at Daytona Milton Keynes, each researched, then the track, all under a go-kart heading.
+1. **Two karts through the same car system** (`tools/cars/car_data.py`, ADR-150): `kart_sr5` (Honda GX270, 9 hp, 50 mph) and `kart_dmax` (Rotax Junior MAX, 23 hp, 70 mph). Published figures: RR-330, RR-331. What no source gives (tyres, final drive, drag area, centre of gravity, clutch speeds) is ESTIMATED or ASSUMED in the data.
+2. **What a kart needs from the physics** (PHYSICS_MODEL §7.19): a solid rear axle, front wheels that move up and down with the steering so that the inner rear wheel gets light, a centrifugal clutch, rear brakes only, and the frame as the only spring. All are zero or off for every other car.
+3. **Grip checked against a real lap.** The SR5's lap record there is 71.6 s (RR-333), set by a light driver. With the first guess (peak friction 1.24) the computer's best lap was 83.7 s. Raised to 1.45: 78.4 s. Not raised further to force a match, because driver weight, line width and track length are uncertain too. The DMAX got the same rise (1.66 to 1.85, 65.8 s); no real DMAX time was found to check it.
+4. **Gamepad:** a kart has no understeer, so the usual full-stick angle spun it. Karts get 0.7 of the corner's angle plus 0.2 of the peak slip angle (test `Kart_TakesFullStick`, 8 to 22 m/s).
+5. **Track from OpenStreetMap** (way 160481719, RR-332) by `tools/track/build_kart_tracks.py`, direction from a corner guide. The mapped line cuts the corners, so they are widened by up to 1.9 m. 1158 m; the venue says 1360 m (KL-260).
+6. **Names, no badges:** the karts and the track carry their names in text only, with made-up sponsors, as for the other cars and circuits.
+7. **Menu:** own heading "Go-karts" with one page (`kart_screen.gd`). The car used before comes back when another way of driving is opened.

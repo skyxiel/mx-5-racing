@@ -2,6 +2,12 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version: go-karts
+
+### New
+- **Go-karts**, under their own heading in the menu: the Sodi SR5 hire kart (9 hp, 50 mph) and the DMAX race kart (23 hp two-stroke, 70 mph), each with its own physics, body, driver and sound
+- **Daytona Milton Keynes**, built from the real map, with its tyre walls and the railway beside it. Race up to 15 other karts or drive against the clock. Every other circuit works with the karts too
+
 ## 0.3.2-alpha (not published yet): crash physics and road heat
 
 ### New

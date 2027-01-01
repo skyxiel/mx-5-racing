@@ -115,7 +115,7 @@ public class TyreConditionTests(ITestOutputHelper output)
         foreach (var o in CatalogueTests.G.Categories.Where(c => c.Id is "tyre" or "tyre_rear").SelectMany(c => c.Options))
         {
             Assert.Equal(o.Component!.Id, D.For(o.Id).Id);
-            Assert.InRange(D.For(o.Id).Wet, 0.5, o.Id is "cup_wet_p2h" or "tyres.race_wet" ? 1.2 : 1.1);   // the real rain tyres
+            Assert.InRange(D.For(o.Id).Wet, 0.5, o.Id is "cup_wet_p2h" or "tyres.race_wet" or "tyres.kart_wet" ? 1.2 : 1.1);   // the real rain tyres
         }
     }
 

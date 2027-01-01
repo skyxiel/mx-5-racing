@@ -804,6 +804,13 @@ Tyre lift: an "add" on the unloaded radius raises the body by the same amount (�
 ### 7.18 Fuel (`FuelTank`, ADR-061)
 Optional. `Vehicle.Fuel = null` gives the model without it. Once per tick: dV/dt = max(T_engine − T_closed throttle, 0)·ω / (η_i·H_u·ρ), with η_i = 0.37, H_u = 43 MJ/kg, ρ = 0.745 kg/L, all ASSUMED. Mass change (V − V_ref)·ρ at the CG, where V_ref is the level the listed weight belongs to. Empty: closed-throttle torque only.
 
+### 7.19 Karts (ADR-260)
+All off for other cars, which stay bitwise the same.
+- **Solid rear axle** (`transmission.solid_axle`): both rear wheels turn together (`DiffType.Spool`), so they drag in a corner.
+- **Steering jacking** (`SteerJackingArmM` a = kingpin offset × sin caster): front wheel contact moves by ±a·sin δ. The inner front wheel pushes down and the outer one lifts, which takes load off the inner rear wheel and lets the solid axle turn. Arm ASSUMED (0.09 m × sin caster).
+- **Centrifugal clutch:** open share = 1 − clamp((ω − ω_start)/(ω_full − ω_start), 0, 1), from engine speed alone; no pedal. SR5 1900 to 2700 rpm, DMAX 3600 to 5800 rpm, both ASSUMED.
+- **Springs:** the frame, as stiff springs at 5 to 5.6 Hz with little damping; the tyres do most of the work. Frame twist is not modelled (KL-260).
+
 ### 7.17 Not modelled (stated so the shop never implies otherwise)
 - Chassis torsional stiffness: the body is rigid, so bracing is mass only.
 - Roll centres, anti-dive/squat, camber gain, bump steer: hard points UNKNOWN (S5 path in `suspension.md` §7).
