@@ -1,0 +1,45 @@
+{
+  "schema": "mx5-component/2",
+  "id": "wheels.deep_dish",
+  "name": "Deep-dish wheels",
+  "description": "Polished lips and a deep centre.",
+  "category": "wheels",
+  "slot": "wheels",
+  "compatible": {
+    "bases": [
+      "gti",
+      "evo",
+      "s15",
+      "mustang"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Polished lips and a deep centre.",
+    "affects": []
+  },
+  "caveat": "Looks only: same size and weight as the standard wheels.",
+  "metadata": {}
+}

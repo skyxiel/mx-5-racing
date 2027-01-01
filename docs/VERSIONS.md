@@ -9,8 +9,9 @@ Oldest first. A higher update number is always newer. What each one added in det
 | – | 0.2.0-alpha | Broken copy of update 3 | Do not publish: the road MX-5 has a wall fault (KL-096) | branch `broken` |
 | 3 | 0.2.0-alpha.2 | Launcher, Flags and Controller | Kept as an old version | `old-versions`, commit `c7dd2b3` |
 | 4 | 0.2.1-alpha | Careers, Rallies and Events | Kept as an old version | `old-versions`, commit `37cad84` |
-| 5 | 0.2.2-alpha | New Menus, Rally Seasons and Cleaner Racing | Kept as an old version | branch `old-versions` |
-| 6 | 0.2.3-alpha | Street Racing, Garage and Drone | Newest | `main` |
+| 5 | 0.2.2-alpha | New Menus, Rally Seasons and Cleaner Racing | Kept as an old version | `old-versions`, commit `283af40` |
+| 6 | 0.2.3-alpha | Street Racing, Garage and Drone | Kept as an old version | branch `old-versions` |
+| 7 | 0.2.4-alpha | Seven New Cars | Newest | `main` |
 
 Each update contains everything in the updates before it.
 

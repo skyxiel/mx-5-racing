@@ -1,0 +1,19 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "mustang_drag",
+  "name": "Ford Mustang GT, drag car",
+  "base": "mustang",
+  "class": "open",
+  "components": {
+    "engine": "engine.mustang_drag",
+    "clutch": "clutch.race",
+    "gearbox": "gearbox.sequential",
+    "differential": "differential.plate_2way",
+    "tyre": "tyres.r_compound",
+    "roof": "chassis.race_shell",
+    "wheels": "wheels.deep_dish"
+  },
+  "setup": {},
+  "notes": "About 700 hp in a straight line."
+}

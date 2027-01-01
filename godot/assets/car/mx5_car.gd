@@ -53,7 +53,8 @@ const Cockpit := preload("res://godot/assets/car/car_cockpit.gd")
 const PAINT_CUP := Color(0.70, 0.025, 0.045)
 const PAINT_RALLY := Color(0.90, 0.91, 0.93)     ## under the blue and orange bands
 const LIVERIES := ["plain", "race", "rally"]
-const CAR_KEYS := ["cup", "road", "seven"]      ## colour sets (Game.colours), in menu order
+const RANGE_KEYS := ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3"]   ## closed cars drawn by RangeBody
+const CAR_KEYS := ["cup", "road", "seven", "mini", "gti", "escort", "evo", "s15", "mustang", "gt3"]      ## colour sets (Game.colours), in menu order
 const BARE_ALUMINIUM := Color(0.60, 0.61, 0.63)
 const PAINT_ROAD := Color(0.42, 0.015, 0.025)
 
@@ -87,7 +88,8 @@ var _extras: Node3D                          ## cage, roof, splitter ... (CarBod
 var _wheel_nodes: Array[Node] = []           ## wheel and caliper meshes, rebuilt with the wheel style
 var _from_sim := false                       ## wheel size comes from the running sim, not from the look
 var _seven: SevenBody                        ## the other car's body, built when it is first shown
-var _mx5_nodes: Array[Node] = []             ## the MX-5's body and cockpit, hidden while the Seven is shown
+var _range: RangeBody                        ## body of one of the other closed cars, built when it is first shown
+var _mx5_nodes: Array[Node] = []             ## the MX-5's body and cockpit, hidden while another car is shown
 var _drop := Vector2.ZERO                    ## ride-height change front, rear [m], drawn only
 var _seated: DriverSeated                    ## moves the driver's arms and feet
 var _pedal_in := Vector3.ZERO                ## clutch, brake, throttle as given by set_pedals
@@ -130,13 +132,14 @@ func set_look(to: Dictionary) -> void:
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"base_color", BARE_ALUMINIUM if is_seven() and String(look.get("livery", "")) == "" else body.get_shader_parameter(&"base_color"))
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"bare_metal", is_seven() and String(look.get("livery", "")) == "")
 	for k: StringName in [&"tub", &"body"]:
-		(_mats[k] as ShaderMaterial).set_shader_parameter(&"side_band", not is_seven())
+		(_mats[k] as ShaderMaterial).set_shader_parameter(&"side_band", is_mx5())
+		(_mats[k] as ShaderMaterial).set_shader_parameter(&"closed_roof", _range != null)
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"livery", livery_of(look))
 	var design: Array = CarDesign.clean(look.get("design", []))
 	for k: StringName in [&"tub", &"body"]:
 		CarDesign.show_on(_mats[k], design)
-	var style := CarWheelStyles.of(String(parts.get("wheels", "")))
-	var rear_style := CarWheelStyles.rear_of(style, parts)
+	var style := _range.wheel_style(true, parts) if _range != null else CarWheelStyles.of(String(parts.get("wheels", "")))
+	var rear_style := _range.wheel_style(false, parts) if _range != null else CarWheelStyles.rear_of(style, parts)
 	if not _from_sim:
 		wheel_radius = float(style.get("tyre_r", WHEEL_RADIUS))
 		rear_wheel_radius = float(rear_style.get("tyre_r", WHEEL_RADIUS))
@@ -146,12 +149,12 @@ func set_look(to: Dictionary) -> void:
 	rim.metallic = style.metal
 	rim.roughness = style.rough
 	var brakes := String(parts.get("brake_front", ""))
-	(_mats[&"caliper"] as StandardMaterial3D).albedo_color = Color(0.13, 0.13, 0.14) if road and not is_seven() and not (brakes.contains("little_big") or brakes.contains("big_brake")) else Color(0.72, 0.08, 0.06)
-	_cockpit.set_trim(road, not is_seven())
-	_cockpit.seat.visible = road and not is_seven() and not parts.has("driver_seat")
+	(_mats[&"caliper"] as StandardMaterial3D).albedo_color = Color(0.13, 0.13, 0.14) if (road or _range != null and not _range.is_race(parts)) and not is_seven() and not (brakes.contains("little_big") or brakes.contains("big_brake")) else Color(0.72, 0.08, 0.06)
+	_cockpit.set_trim(road, is_mx5())
+	_cockpit.seat.visible = road and is_mx5() and not parts.has("driver_seat")
 	_drop = Vector2(float(look.get("drop_front", 0.0)), float(look.get("drop_rear", 0.0)))
-	driver_eye = (SevenBody.EYE if is_seven() else EYE_ESTIMATED) + Vector3(0, lerpf(_drop.x, _drop.y, 0.85), 0)
-	bonnet_eye = (SevenBody.BONNET_EYE if is_seven() else BONNET_MOUNT) + Vector3(0, _drop.x, 0)
+	driver_eye = (_range.eye() if _range != null else SevenBody.EYE if is_seven() else EYE_ESTIMATED) + Vector3(0, lerpf(_drop.x, _drop.y, 0.85), 0)
+	bonnet_eye = (_range.bonnet_eye() if _range != null else SevenBody.BONNET_EYE if is_seven() else BONNET_MOUNT) + Vector3(0, _drop.x, 0)
 	var swapped := was.is_empty() or car_key(was) != car_key(look)
 	if swapped or was.get("parts") != parts:
 		if _extras != null:
@@ -162,6 +165,8 @@ func set_look(to: Dictionary) -> void:
 		add_child(_extras)
 		if is_seven():
 			_seven.dress(parts)
+		elif _range != null:
+			_range.dress(parts)
 		else:
 			var k := _kit()
 			CarBodyParts.new(self, k).build(look)
@@ -172,9 +177,11 @@ func set_look(to: Dictionary) -> void:
 				_names.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				_names.visibility_range_end = 50.0          # too small to read beyond that
 	if _names != null:                          # a design of the player's own replaces the car's stickers
-		_names.visible = livery_of(look) == 1 and not is_seven() and design.is_empty()
+		_names.visible = livery_of(look) == 1 and is_mx5() and design.is_empty()
 	if _extras.has_node("Numbers"):
 		(_extras.get_node("Numbers") as Node3D).visible = design.is_empty()
+	if _range != null:
+		_range.show_stickers(design.is_empty())
 	var before: Dictionary = was.get("parts", {})
 	if swapped or ["wheels", "brake_front", "tyre", "tyre_rear", "wings"].any(func(s: String) -> bool: return before.get(s, "") != parts.get(s, "")):
 		for n in _wheel_nodes:
@@ -196,18 +203,27 @@ func is_seven() -> bool:
 	return car_key(look) == "seven"
 
 
-## "road", "cup" or "seven": which car a look shows.
+func is_mx5() -> bool:
+	return car_key(look) in ["road", "cup"]
+
+
+## Body of the shown car when it is one of RANGE_KEYS, else null.
+func range_body() -> RangeBody:
+	return _range
+
+
+## "road", "cup", "seven" or one of RANGE_KEYS: which car a look shows.
 static func car_key(l: Dictionary) -> String:
-	return "seven" if String(l.get("car", "")) == "seven" else ("road" if bool(l.get("road", false)) else "cup")
+	return String(l.car) if String(l.get("car", "")) == "seven" or RANGE_KEYS.has(l.get("car", "")) else ("road" if bool(l.get("road", false)) else "cup")
 
 
 static func standard_paint(key: String) -> Color:
-	return {"road": PAINT_ROAD, "cup": PAINT_CUP, "seven": SevenBody.PAINT}[key]
+	return RangeShapes.PAINTS[key] if RangeShapes.PAINTS.has(key) else {"road": PAINT_ROAD, "cup": PAINT_CUP, "seven": SevenBody.PAINT}[key]
 
 
 ## Where the headlamps are, left and right [m].
 func lamp_points() -> Array[Vector3]:
-	return SevenBody.LAMPS if is_seven() else ([Vector3(-0.64, 0.55, -2.02), Vector3(0.64, 0.55, -2.02)] as Array[Vector3])
+	return _range.lamps() if _range != null else SevenBody.LAMPS if is_seven() else ([Vector3(-0.64, 0.55, -2.02), Vector3(0.64, 0.55, -2.02)] as Array[Vector3])
 
 
 ## Swaps the body and, in menus, the wheel positions, when the look is for the other car.
@@ -219,11 +235,24 @@ func _show_shell() -> void:
 		_seven.build(_mats)
 		_seven.mark_springs()
 		tri_count += _seven.tri_count
+	var key := car_key(look)
+	if _range != null and _range.key != key:
+		_range.queue_free()
+		_range = null
+	if _range == null and RANGE_KEYS.has(key):
+		_range = RangeBody.new().setup(key)
+		_range.name = "Range"
+		add_child(_range)
+		_range.build(_mats)
+		tri_count += _range.tri_count
 	for n in _mx5_nodes:
-		n.visible = not is_seven()
+		n.visible = is_mx5()
 	if _seven != null:
 		_seven.visible = is_seven()
-	if not _from_sim:
+	if not _from_sim and _range != null:
+		for i in 4:
+			_corner_base[i] = Vector3(_range.half_track(i < 2) * (-1.0 if i % 2 == 0 else 1.0), 0.0, _range.half_base() * (-1.0 if i < 2 else 1.0))
+	elif not _from_sim:
 		var x := SevenBody.HALF_TRACK if is_seven() else FRONT_HALF_TRACK
 		var z := SevenBody.HALF_BASE if is_seven() else REAR_AXLE_Z
 		for i in 4:
@@ -231,7 +260,7 @@ func _show_shell() -> void:
 
 
 func _dash() -> RefCounted:
-	return _seven.cockpit if is_seven() else _cockpit
+	return _range.cockpit if _range != null else _seven.cockpit if is_seven() else _cockpit
 
 
 ## Livery number for the shader: 0 plain, 1 race stripes, 2 rally. "" = the car's own: plain on the road car, stripes on
@@ -249,7 +278,7 @@ static func livery_of(l: Dictionary) -> int:
 func _lowered() -> Transform3D:
 	if _drop == Vector2.ZERO:
 		return Transform3D.IDENTITY
-	var pitch := atan2(_drop.x - _drop.y, WHEELBASE)      # front lower: nose down (-Z down = rotation about -X)
+	var pitch := atan2(_drop.x - _drop.y, _range.half_base() * 2.0 if _range != null else WHEELBASE)      # front lower: nose down (-Z down = rotation about -X)
 	return Transform3D(Basis(Vector3.RIGHT, pitch), Vector3(0, (_drop.x + _drop.y) * 0.5, 0))
 
 
@@ -300,6 +329,8 @@ func driver_fit() -> Dictionary:
 		var f := _seven.cockpit.driver_fit() as Dictionary
 		f.closed = String(parts.get("roll_bar", "")).contains("cage")
 		return f
+	if _range != null:
+		return _range.driver_fit()
 	var road := bool(look.get("road", false))
 	var f := {"hip": Vector3(SEAT_X, 0.385, 0.800), "eye": EYE_ESTIMATED, "lean": 0.17, "wheel": _cockpit.wheel_node(), "rim_r": Cockpit.RIM_R,
 		"lever": Vector3(0, 0.598, 0.318) if road else Vector3(-0.036, 0.712, 0.357), "paddles": not road,
@@ -332,7 +363,7 @@ func _fit_driver() -> void:
 	if not driver_seated():
 		return
 	_seated = DriverSeated.new(driver_fit())
-	driver.helmet = car_key(look) != "road"
+	driver.helmet = _range.is_race(look.get("parts", {})) if _range != null else car_key(look) != "road"
 	driver.belted = driver.helmet
 	pose_driver(0.0, 0, 0.0)
 
@@ -390,11 +421,11 @@ func body_shape() -> Dictionary:
 		box = box.merge((inv * mi.global_transform) * mi.mesh.get_aabb())
 	var under := PackedVector3Array()
 	var low := _lowered()
-	for p: Vector3 in SevenBody.UNDERSIDE if is_seven() else UNDERSIDE:
+	for p: Vector3 in _range.underside() if _range != null else SevenBody.UNDERSIDE if is_seven() else UNDERSIDE:
 		under.append(low * p)
 		under.append(low * Vector3(-p.x, p.y, p.z))
-	return {"front": -box.position.z, "rear": box.end.z, "half_width": SevenBody.HALF_WIDTH_ALL if is_seven() else BODY_HALF_WIDTH, "under": under,
-		"mirrors": Vector2.ZERO if is_seven() else MIRRORS}
+	return {"front": -box.position.z, "rear": box.end.z, "half_width": _range.half_width() if _range != null else SevenBody.HALF_WIDTH_ALL if is_seven() else BODY_HALF_WIDTH, "under": under,
+		"mirrors": _range.mirrors() if _range != null else Vector2.ZERO if is_seven() else MIRRORS}
 
 
 ## Tells the sim's adapter what to test against walls and the ground. After every UseSpec or change of parts.
@@ -462,6 +493,7 @@ func _make_materials() -> void:
 		for i in names.size():
 			m.set_shader_parameter(names[i], t[i + 1])
 		_mats[t[0]] = m
+	_mats[&"amber"] = _mat(Color(0.90, 0.36, 0.02), 0.2)
 	_mats[&"stitch"] = _mat(Color(0.55, 0.06, 0.06), 0.8)
 	_mats[&"gauge"] = _mat(Color(0.012, 0.012, 0.014), 0.7)
 	_mats[&"screen"] = _mat(Color(0.010, 0.013, 0.020), 0.12)
@@ -711,7 +743,7 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String, slick := false)
 	var wall := r - rim_r
 	var half := [Vector2(rim_r + 0.002, bead - 0.004), Vector2(rim_r + wall * 0.33, lerpf(bead, hw, 0.55) + 0.003), Vector2(rim_r + wall * 0.63, hw + 0.002),
 		Vector2(r - 0.013, hw), Vector2(r - 0.003, hw - 0.012), Vector2(r, hw - 0.028), Vector2(r, 0.030), Vector2(r - 0.006, 0.027), Vector2(r - 0.006, 0.019), Vector2(r, 0.016)]
-	if slick and is_seven():
+	if slick and not is_mx5():
 		half = half.slice(0, 7)                 # no grooves
 	var section := PackedVector2Array()
 	for p: Vector2 in half:
@@ -719,13 +751,13 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String, slick := false)
 	for n in range(half.size() - 1, -1, -1):
 		section.append(half[n])
 	k.lathe(&"tyre", section, 48)
-	if not is_seven() and not bool(look.get("road", false)) and not style.has("blocks"):
+	if is_mx5() and not bool(look.get("road", false)) and not style.has("blocks"):
 		CarDecals.tyre(k, half[1], half[2])
 	if style.has("blocks"):
 		for n in 30:                          # open tread: staggered blocks standing 7 mm proud
 			for row in 3:
 				var b := Basis(Vector3.RIGHT, TAU * (n + 0.5 * (row % 2)) / 30.0)
-				k.box(&"tyre", Vector3(0.050, 0.014, 0.040), Transform3D(b, b * Vector3((row - 1) * 0.064, r - 0.001, 0)))
+				k.box(&"tyre", Vector3(hw * 0.5, 0.014, 0.040), Transform3D(b, b * Vector3((row - 1) * hw * 0.64, r - 0.001, 0)))
 	CarWheelStyles.build(k, style, rim_r)
 	# Brake disc and hat, inboard of the spokes.
 	var disc_r := float(style.get("disc_r", DISC_RADIUS))
@@ -735,6 +767,9 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String, slick := false)
 	else:
 		k.cylinder(&"disc", disc_r, 0.012 if brakes.contains("solid") else 0.025, 32, Transform3D(Basis.IDENTITY, Vector3(-0.02, 0, 0)))
 		k.cylinder(&"disc", 0.075, 0.03, 20, Transform3D(Basis.IDENTITY, Vector3(0.0, 0, 0)))
+	if _range != null:                         # fewer materials, fewer draw calls
+		for m: Array in [[&"black", &"tyre"], [&"alu", &"rim"]]:
+			RangeBody._move(k, m[0], m[1])
 	_add_mesh(holder, k, "Wheel")
 	# Caliper: on the upright (steers, does not spin), behind the axle.
 	var ck := _kit()
@@ -749,6 +784,8 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String, slick := false)
 	else:
 		ck.box(key, Vector3(0.06, 0.13 if i < 2 else 0.09, 0.05),
 			Transform3D(Basis(Vector3.RIGHT, -phi), Vector3(cx, (disc_r - 0.02) * sin(phi), (disc_r - 0.02) * cos(phi))))
+	if _range != null:
+		RangeBody._move(ck, &"alu", key)
 	_wheel_nodes.append_array([holder, _add_mesh(corner, ck, "Caliper")])
 
 

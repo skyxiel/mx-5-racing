@@ -9,6 +9,7 @@ uniform vec3 stripe_color : source_color = vec3(0.04, 0.28, 0.52);
 uniform vec3 accent_color : source_color = vec3(0.95, 0.42, 0.04);
 
 uniform bool bare_metal = false;   // unpainted aluminium (the Seven)
+uniform bool closed_roof = false; // stripes run on over the roof
 uniform bool side_band = true;     // colours along the flanks (not on the Seven)
 uniform float metallic_paint = 0.35;   // share of metal flake in the paint
 uniform int livery = 1;   // 0 plain, 1 race stripes, 2 rally
@@ -134,7 +135,7 @@ void fragment() {
 	vec3 c = base_color;
 	float ax = abs(obj.x);
 	bool upper = abs(onrm.y) > 0.45 || (obj.z > 1.70 && obj.y > 0.59);     // runs on over the edge of the boot
-	bool header = obj.y > 1.05 && obj.z < 0.30;                            // not on the windscreen frame
+	bool header = !closed_roof && obj.y > 1.05 && obj.z < 0.30;                          // not on the windscreen frame
 	if (livery == 1 && !side_band && upper && !header && ax > 0.06 && ax < 0.16 && obj.y > 0.4) {
 		c = stripe_color;
 	}

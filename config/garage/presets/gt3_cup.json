@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "gt3_cup",
+  "name": "Porsche 911 GT3 Cup",
+  "base": "gt3",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "510 hp, slicks, a big wing and no driver aids."
+}

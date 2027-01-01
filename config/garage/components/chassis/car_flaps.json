@@ -1,0 +1,45 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.flaps",
+  "name": "Mud flaps",
+  "description": "Rubber flaps behind each wheel.",
+  "category": "chassis",
+  "slot": "mud_flaps",
+  "compatible": {
+    "bases": [
+      "mini",
+      "escort",
+      "evo",
+      "gti"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Rubber flaps behind each wheel.",
+    "affects": []
+  },
+  "caveat": "Looks only: its weight and drag are not known.",
+  "metadata": {}
+}

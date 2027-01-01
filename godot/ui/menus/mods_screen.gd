@@ -165,15 +165,20 @@ func _draw_head() -> void:
 	_clear(_head)
 	var bases: Array = Game.garage.Bases()
 	bases.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return Mx5Car.CAR_KEYS.find(Game.car_key_of({"base": a.id})) < Mx5Car.CAR_KEYS.find(Game.car_key_of({"base": b.id})))
-	for b: Dictionary in bases:
-		var on := String(b.id) == String(_sel.base)
-		var t := _toggle(_head, Game.car_title({"base": b.id}), on, func() -> void:
-			if not on:
-				_sel = Game.garage.DefaultSelection(String(b.id), String(b.modes[0]))
-				_name = ""
-				_slot_id = ""
-				refresh("base/" + String(b.id)))
-		_keyed(t, "base/" + String(b.id))
+	var pick := OptionButton.new()
+	for i in bases.size():
+		pick.add_item(Game.car_title({"base": bases[i].id}))
+		if String(bases[i].id) == String(_sel.base):
+			pick.select(i)
+	pick.custom_minimum_size = Vector2(320, 48)
+	pick.item_selected.connect(func(i: int) -> void:
+		if String(bases[i].id) != String(_sel.base):
+			_sel = Game.garage.DefaultSelection(String(bases[i].id), String(bases[i].modes[0]))
+			_name = ""
+			_slot_id = ""
+			refresh("base"))
+	_head.add_child(pick)
+	_keyed(pick, "base")
 	if String(_sel.base).begins_with("cup"):
 		_keyed(Ui.check_row(_head, "Race rules (only legal Cup parts)", String(_sel.mode) == "cup", func(want: bool) -> void:
 			_sel = Game.garage.WithMode(_sel, "cup" if want else "open")
@@ -435,7 +440,7 @@ func _draw_paint() -> void:
 	var car_key: String = Game.car_key_of(_sel)
 	_view.look_at_part("")
 	var col := _column(_body, 900, true)
-	_swatches(col, "Body colour", "paint", PAINTS, {"road": "Standard red", "cup": "Race red", "seven": "Standard green"}[car_key])
+	_swatches(col, "Body colour", "paint", PAINTS, {"road": "Standard red", "cup": "Race red", "seven": "Standard green"}.get(car_key, "Standard"))
 	_swatches(col, "Wheel colour", "rims", RIMS, "As supplied")
 	Ui.label(col, "Design", 22, Ui.ACCENT)
 	var designs := Ui.hbox(col, 12)
@@ -446,7 +451,7 @@ func _draw_paint() -> void:
 		_keyed(_toggle(designs, d[0], _colours[car_key].livery == d[1], func() -> void:
 			_colours[car_key].livery = d[1]
 			refresh("livery/" + String(d[0]))), "livery/" + String(d[0]))
-	Ui.para(col, "Colours only change the look. Each car keeps its own, whichever build is loaded." + {"road": "", "cup": " Standard means stripes on the race car and the rally design once gravel suspension is fitted. The number always stays.", "seven": " Bare aluminium leaves the bonnet, sides and tail unpainted and colours the nose and wings."}[car_key], 17)
+	Ui.para(col, "Colours only change the look. Each car keeps its own, whichever build is loaded." + {"road": "", "cup": " Standard means stripes on the race car and the rally design once gravel suspension is fitted. The number always stays.", "seven": " Bare aluminium leaves the bonnet, sides and tail unpainted and colours the nose and wings."}.get(car_key, ""), 17)
 	Ui.para(_side, "The windscreen, aero screen and roll cage are on the Parts tab, under Body." if car_key == "seven" else "Wheels, lip, splitter, spoiler, wing, bonnet, roof and roll bar are on the Parts tab, under Wheels, Aerodynamics and Body.", 18)
 
 

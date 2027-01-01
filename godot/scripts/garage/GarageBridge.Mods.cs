@@ -107,7 +107,7 @@ public partial class GarageBridge
         var (parts, f, r) = Svc.LookOf(s);
         var d = new GDict();
         foreach (var (k, v) in parts) d[k] = v;
-        return new GDict { ["car"] = s.BaseId.StartsWith("caterham") ? "seven" : "mx5", ["road"] = s.BaseId.StartsWith("road"), ["drop_front"] = f, ["drop_rear"] = r, ["parts"] = d };
+        return new GDict { ["car"] = s.BaseId.StartsWith("caterham") ? "seven" : s.BaseId.StartsWith("road") || s.BaseId.StartsWith("cup") ? "mx5" : s.BaseId, ["road"] = s.BaseId.StartsWith("road"), ["drop_front"] = f, ["drop_rear"] = r, ["parts"] = d };
     }
 
     public GDict Preset(string id) => FromSelection(Svc.Preset(id).Selection);
@@ -165,7 +165,7 @@ public partial class GarageBridge
     public GArray Builds()
     {
         var a = new GArray();
-        foreach (var p in Svc.Presets)
+        foreach (var p in Svc.Presets.Where(p => !NotDrawnYet.Contains(p.Selection.BaseId)))
             a.Add(new GDict { ["name"] = p.Title, ["preset"] = true, ["notes"] = p.Notes ?? "", ["selection"] = FromSelection(p.Selection), ["setup_id"] = SetupId(FromSelection(p.Selection)), ["changed"] = false, ["ok"] = true, ["error"] = "" });
         foreach (GDict s in SavedSetups())
         {

@@ -2,7 +2,10 @@ class_name CarPicker
 extends MenuScreen
 ## Every car ready to drive as a card: the ready-made ones by kind, and the player's own builds.
 
-const TABS := [["cup", "Cup race car"], ["road", "Road MX-5"], ["seven", "Caterham Seven"], ["mine", "Your builds"]]
+const TABS := [["cup", "Cup race car"], ["road", "Road MX-5"], ["seven", "Caterham Seven"], ["hatch", "Hatchbacks"], ["coupe", "Coupes"], ["rally", "Rally cars"], ["gt", "GT cars"], ["mine", "Your builds"]]
+
+## The tab a car key stands under, when it is not its own.
+const GROUPS := {"mini": "hatch", "gti": "hatch", "s15": "coupe", "mustang": "coupe", "escort": "rally", "evo": "rally", "gt3": "gt"}
 
 var _tab := ""
 var _here := "home"               ## entry of the side menu
@@ -20,7 +23,7 @@ func build() -> void:
 	_first = null
 	var now := String(Game.garage_info.get("setup_id", ""))
 	if _tab == "":
-		_tab = Game.car_key_of(Game.garage_selection)
+		_tab = tab_of(Game.garage_selection)
 	var col := page(_here)
 	Ui.title(col, "Choose a car" if not _pick.is_valid() else "Add a car to the garage")
 	PlacePicker.tab_row(col, TABS, _tab, func(id: String) -> void: _show(id))
@@ -29,7 +32,7 @@ func build() -> void:
 	add_child(shots)
 	var builds: Array = Game.garage.Builds() if Game.garage_ok else []
 	for b: Dictionary in builds:
-		if not bool(b.ok) or (_tab == "mine") == bool(b.preset) or (_tab != "mine" and Game.car_key_of(b.selection) != _tab):
+		if not bool(b.ok) or (_tab == "mine") == bool(b.preset) or (_tab != "mine" and tab_of(b.selection) != _tab):
 			continue
 		var on := String(b.setup_id) == now and not _pick.is_valid()
 		var t := PickTile.new(Vector2(486, 390), 250, on)
@@ -52,6 +55,10 @@ func build() -> void:
 		Ui.icon_button(foot, "wrench", "Parts and paint", func() -> void: Game.open_garage("menu"))
 	if _first == null:
 		_first = back_b
+
+
+static func tab_of(sel: Dictionary) -> String:
+	return GROUPS.get(Game.car_key_of(sel), Game.car_key_of(sel))
 
 
 func _take(b: Dictionary) -> void:
