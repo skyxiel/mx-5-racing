@@ -1,6 +1,6 @@
 class_name TuneScreen
 extends MenuScreen
-## Upgrade and tune (ADR-180): the car fills the screen, the choices stand beside it, and the camera glides to the part
+## Upgrade and tune (ADR-270): the car fills the screen, the choices stand beside it, and the camera glides to the part
 ## being changed. First the areas of the car, then, in the same place, the parts and the settings of one area.
 ## Like the other car pages it works on a copy of the car in use until "Use this car".
 

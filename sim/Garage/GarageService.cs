@@ -592,7 +592,7 @@ public sealed partial class GarageService
                         break;
                     }
                     case "toe_front":
-                    case "toe_rear":        // an angle per wheel, + = in: needs no measurement diameter (ADR-180)
+                    case "toe_rear":        // an angle per wheel, + = in: needs no measurement diameter (ADR-270)
                     {
                         double tau = Units.ToSi(mi.Value, mi.Unit, mi.Name);
                         var toe = (double[])spec.ToeRad.Clone();

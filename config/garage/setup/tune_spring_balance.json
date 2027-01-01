@@ -11,7 +11,7 @@
   ],
   "requires_capability": null,
   "kind": "discrete",
-  "range_basis": "Assumed sensible limits (ADR-180).",
+  "range_basis": "Assumed sensible limits (ADR-270).",
   "options": [
     {
       "id": "m2",

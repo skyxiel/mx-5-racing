@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the databases, garage parts and builds of the cars in car_data.py (ADR-150),
-and the further settings of every car (config/garage/setup/tune_*.json, ADR-180).
+and the further settings of every car (config/garage/setup/tune_*.json, ADR-270).
 
 Run from the repository root:  python3 tools/cars/build_cars.py
 Writes config/vehicle/cars/*.json, config/garage/components/*/car_*.json, config/garage/presets/car_*.json,
@@ -213,7 +213,7 @@ def parts():
         air = {"big_wing": [("aero.lift_area_ClA_rear", "add", 0.35, "m^2", "Assumed: a flat wing of about 0.3 m^2."), ("aero.drag_area_CdA", "add", 0.05, "m^2", n)],
                "street_kit": [("aero.lift_area_ClA_front", "add", 0.06, "m^2", n), ("aero.drag_area_CdA", "add", 0.01, "m^2", n)]}.get(id, [])
         part("aerodynamics", id, name, text, bases, slot, air, looks=not air, direction={"big_wing": {"downforce_rear": "+", "drag": "+"}, "street_kit": {"downforce_front": "+"}}.get(id), says={"big_wing": "Presses the rear down at speed, with a little more drag.", "street_kit": "Presses the nose down a little at speed."}.get(id, ""))
-    # A wider choice for the road cars (ADR-180).
+    # A wider choice for the road cars (ADR-270).
     some = [b for b in ROADCARS if b != "escort"]
     part("brakes", "big_kit", "Big brake kit", "Larger discs and four-piston calipers at the front.", ROADCARS, "brake_front", [("brakes.brake_torque_max_front_per_wheel", "scale", 1.25, "none", n)], direction={"front_brake": "+"}, says="A quarter more brake at the front for the same pedal.")
     part("steering", "quick_rack", "Quick steering rack", "Fewer turns of the wheel from lock to lock.", ROADCARS, "steering",
@@ -268,13 +268,13 @@ def slot_ids(slot, skip=()):
 
 
 def tuning():
-    """Further settings (ADR-180): round assumed steps on figures the cars already have. Only without race rules."""
+    """Further settings (ADR-270): round assumed steps on figures the cars already have. Only without race rules."""
     MX5, SEVEN, CUP = "road_nd2_club", "caterham_420r", "cup_2026"
     every = slot_ids("springs"); susp = [f"suspension.{s}" for s in SUSP]; n = "Assumed step."
     lsd = [b for b in ALL if b not in ("mini", "gti")]
     def write(id, label, layer, bases, by, opts, cap=None):
         save(f"config/garage/setup/tune_{id}.json", {"schema": "mx5-setup-parameter/1", "id": f"tune_{id}", "label": label, "category": "setup", "layer": layer, "exposed_by": by, "requires_capability": cap,
-            "kind": "discrete", "range_basis": "Assumed sensible limits (ADR-180).", "options": [{"id": i, "title": t, "bases": bases, "modes": ["open"] + (["cup"] if CUP in bases and i == "std" else []),
+            "kind": "discrete", "range_basis": "Assumed sensible limits (ADR-270).", "options": [{"id": i, "title": t, "bases": bases, "modes": ["open"] + (["cup"] if CUP in bases and i == "std" else []),
             "default_on": bases if i == "std" else [], "entries": e, **x} for i, t, e, x in opts]})
     def one(key, v, op="scale", unit="none"):
         return {"key": key, "op": op, "value": v, "range": sorted([round(0.8 * v, 4), round(1.2 * v, 4)]), "unit": unit, "status": A, "ref": "RR-309", "confidence": "low", "notes": n}
@@ -379,7 +379,7 @@ def shared():
         t = t.replace('    "tyres.gravel_rally":', add + '    "tyres.gravel_rally":', 1)
         open(f, "w").write(t)
     if "tyres.track_slick" not in t:
-        t = t.replace('    "tyres.gravel_rally":', '    "tyres.track_slick": {"low": 50, "high": 110, "loss_at_30": 0.11, "wet": 0.62, "life": 0.9, "status": "ASSUMED", "basis": "By class, as the race slick (ADR-180)."},\n    "tyres.gravel_rally":', 1)
+        t = t.replace('    "tyres.gravel_rally":', '    "tyres.track_slick": {"low": 50, "high": 110, "loss_at_30": 0.11, "wet": 0.62, "life": 0.9, "status": "ASSUMED", "basis": "By class, as the race slick (ADR-270)."},\n    "tyres.gravel_rally":', 1)
         open(f, "w").write(t)
     f = path("config/sim/fuel.json"); t = open(f).read()
     for b, c in CARS.items():
