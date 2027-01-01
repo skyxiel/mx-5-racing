@@ -2,6 +2,17 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version (not published yet): ghost cars and leaderboards
+
+### New
+- **Leaderboards** for every timed track, rally stage and hill climb, in the main menu and the pause menu: the best lap of each driver in each car, and the computer's. Type your name there, and change it when someone else drives on the same PC
+- **Race any lap on the leaderboard** as a ghost: press it. Before a time trial or stage, "Race against" also offers the best in this car, the fastest of all, the three fastest at once, or the computer
+- **Ghosts have a name, a time and the shape of the car that drove the lap**, in gold, silver and bronze when there are three. They fade out when you get close, so they never hide the road
+- The end of a lap says who you beat and your place on the leaderboard
+
+### Fixed
+- Times driven in the seven new cars were counted as times of the Cup race car
+
 ## 0.2.4-alpha (not published yet): seven new cars
 
 ### New

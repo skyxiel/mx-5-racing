@@ -2,6 +2,12 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2027-01-01: ghost cars and leaderboards (ADR-160)
+- Self-test: main part, ghosts (new), race, replay, rally, stages1, uk1, builder, debug, and the events ta_knockhill and sprint_dunsfold: 0 failures. Pad menus: 173 checks, 0 failed.
+- Three ghosts: 10,700 to 18,100 triangles each close up, one mesh each, coarser further away; about 0.03 ms of script per picture. Making their shapes took 0.3 to 1.3 s in the cloud, while the map loads.
+- The physics library was not changed, so its tests were not run again.
+- **Not tested:** a person driving against them, a controller in the hand, a real graphics card.
+
 ## 2026-12-29: cars for the other series (ADR-150)
 - Physics suite: 1172 of 1174 passed; the two known failures (KL-020, KL-022) are unchanged. 40 new tests for the cars (`CarRangeTests`) and the drive layouts.
 - 0 to 60 mph and top speed in the simulation: Mini 9.7 s, 98 mph; 205 GTI 7.5 s, 130 mph; Escort 5.9 s, 115 mph; Evo VI 5.2 s, 151 mph; S15 5.8 s, 160 mph; Mustang 5.0 s, 179 mph; 911 GT3 Cup 3.5 s, 176 mph. Front wheels lock first on all of them.

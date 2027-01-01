@@ -555,3 +555,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Engine sound is the four-cylinder one for every car, so the Mustang's V8 and the 911's flat six do not sound right yet.
 - No reference time for the new cars in the autotests, and no rally or drift season for them yet; they can be driven there.
 - Drawn without a graphics card only: frame rate is not measured on the owner's PC.
+
+### KL-160 Ghost cars and leaderboards (ADR-160)
+- Only laps on this PC: no online leaderboard, and a ghost cannot be sent to someone else yet.
+- Of laps from before this version only the best one per car has a ghost; the others have just a time. If its car is no longer known, the ghost shows the nearest build of that kind.
+- A ghost's wheels do not turn or steer.
+- Best times and sector colours while driving are per car, not per driver.
+- Not driven by a person yet, and not timed on the owner's graphics card.

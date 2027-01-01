@@ -38,7 +38,7 @@ static func entries() -> Array:
 		["garage", "wrench", "Parts and paint", func() -> Control: return ModsScreen.new("menu")],
 		["setup", "sliders", "Setup", func() -> Control: return SetupScreen.new("menu")],
 		["More"],
-		["records", "podium", "Records", func() -> Control: return ResultsScreen.new()],
+		["records", "podium", "Leaderboards", func() -> Control: return LeaderboardScreen.new()],
 		["settings", "gear", "Settings", func() -> Control: return SettingsScreen.new()],
 		["credits", "info", "Credits", func() -> Control: return CreditsScreen.new()],
 	] + ([["debug", "bug", "Debug menu", func() -> Control: return DebugMenu.new()]] if bool(Game.settings.get_value("gameplay", "debug_menu")) else [])

@@ -29,7 +29,7 @@ func _init(file_path := TimeTrial.DEFAULT_PATH) -> void:
 
 func build() -> void:
 	var col := page("records")
-	Ui.title(col, "Records", "Every timed lap and rally run driven on this PC.")
+	Ui.title(col, "Every lap", "Every timed lap and rally run driven on this PC.")
 	var top := Ui.hbox(col, 14)
 	_course_opt = OptionButton.new()
 	_course_opt.custom_minimum_size = Vector2(460, 40)
