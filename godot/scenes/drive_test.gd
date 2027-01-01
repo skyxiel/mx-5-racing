@@ -121,6 +121,7 @@ var standin: DriveStandIn
 var seat: DriveSeat                   ## stands the drawn cars on the drawn road
 var on_foot: OnFoot                   ## out of the car and walking about
 var pit: PitStop                      ## fuel and the pit lane
+var crash: DriveCrash                 ## dents, bits and repairs
 var pad_steering := PadSteering.new()
 var intro: MapIntro = null            ## while the map is being shown before the driving starts
 var speed: SpeedTest = null           ## while a speed test runs or after it
@@ -135,9 +136,10 @@ func _ready() -> void:
 	builder = DriveWorld.new(self)
 	standin = DriveStandIn.new(self)
 	pit = PitStop.new(self)
+	crash = DriveCrash.new(self)
 	seat = DriveSeat.new(self)
 	on_foot = OnFoot.new(self)
-	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit, on_foot, PadRumble.new(self)]:
+	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit, crash, on_foot, PadRumble.new(self)]:
 		add_child(part)
 	_setup()
 
@@ -279,8 +281,11 @@ func _setup() -> void:
 	if sim != null:
 		tape = ReplayTapeScript.new()
 		tape.Setup(sim, race.grid if race != null else null, sound, effects)
+		crash.build()
 	await builder.add_scenery()
 	if day != null:
+		if sim != null:
+			weather.find_shade()
 		day.start($WorldEnvironment as WorldEnvironment, $Sun as DirectionalLight3D)
 		weather.start_changes()
 		lights = CarLights.new(car_visual as Mx5Car)
@@ -469,12 +474,14 @@ func _process(delta: float) -> void:
 		hud.apply_state(display_state)
 		if race != null:
 			race.draw(alpha, delta)
+		if not paused:
+			crash.frame(delta)
 		if drift != null:
 			drift.draw()
 		if event != null:
 			event.draw(alpha, delta)
 		hud.apply_controls(_controls)
-		hud.apply_tyres(sim.TyreRows())
+		hud.apply_tyres(sim.TyreRows(), sim.RoadHere(), sim.AirHere())
 		hud.set_fuel(pit.fuel_text())
 		if hud.debug_box.visible:
 			hud.set_status(display._status_text())
@@ -612,6 +619,7 @@ func _on_settings_changed() -> void:
 	show_driver()
 	hud.settings_changed()
 	if sim != null:
+		crash.settings_changed()
 		sim.SetFuelRate(PitStop.rate())
 	display._setup_minimap()
 	start_profile = String(Game.settings.get_value("controls", "profile"))
