@@ -277,6 +277,10 @@ func _now(body: Node) -> void:
 	g = _group(body, "Time of day")
 	for id: String in Conditions.TIMES:
 		_act(g, Conditions.TIMES[id].title, t.set_time.bind(id))
+	if d.weather.heat != null:
+		g = _group(body, "Road temperature", "In the sun %.0f °C, in the shade %.0f °C, air %.0f °C. It works on the tyres when tyre temperature is on." % [d.weather.heat.SunC, d.weather.heat.ShadeC, d.weather.heat.AirC])
+		_act(g, "20 degrees hotter", t.shift_road.bind(20.0))
+		_act(g, "20 degrees colder", t.shift_road.bind(-20.0))
 	if d.weather.changes:
 		g = _group(body, "Weather now")
 		_act(g, "Make it rain", func() -> void: _weather(t, true))

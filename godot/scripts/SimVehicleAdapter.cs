@@ -295,6 +295,17 @@ public partial class SimVehicleAdapter : Node
         if (_vehicle?.Conditions is { } c) c.DryLine = _dryLine;
     }
 
+    TrackHeat? _heat;
+    /// <summary>Warmth of the ground on this map (ADR-190); null = as warm as the air. Acts only with tyre temperatures on.</summary>
+    public void SetHeat(TrackHeat? heat)
+    {
+        _heat = heat;
+        if (_vehicle?.Conditions is { } c) c.Heat = heat?.Model;
+    }
+    /// <summary>Temperature of the ground under the tyres, mean of the four. [deg C]</summary>
+    public double RoadHere() => _vehicle?.Conditions is { } c ? (c.RoadC[0] + c.RoadC[1] + c.RoadC[2] + c.RoadC[3]) / 4 : 0;
+    public double AirHere() => _vehicle?.Conditions?.AirC ?? 0;
+
     Mx5.Sim.Race.Puddles? _water;
     /// <summary>The circuit whose puddles this car meets when the road is wet enough (its csv).</summary>
     public void SetPuddles(string csv)
@@ -361,7 +372,7 @@ public partial class SimVehicleAdapter : Node
         if (_vehicle == null || !_conditions) return;
         var s = _vehicle.Spec;
         _vehicle.Conditions = new Mx5.Sim.Tyres.TyreConditions(ConditionData, _tyreFront, _tyreRear == "" ? null : _tyreRear,
-            s.TyrePressureDeltaFrontPa, s.TyrePressureDeltaRearPa, _wetness, _airC, _tyreTemp != "off", _tyreTemp == "cold") { WearRate = _wearRate, DryLine = _dryLine, Water = _water };
+            s.TyrePressureDeltaFrontPa, s.TyrePressureDeltaRearPa, _wetness, _airC, _tyreTemp != "off", _tyreTemp == "cold") { WearRate = _wearRate, DryLine = _dryLine, Water = _water, Heat = _heat?.Model };
     }
 
     /// <summary>Which entry of tyre_conditions.json the front tyres use ("" = none).</summary>

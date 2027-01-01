@@ -1,7 +1,7 @@
 class_name DayCycle
 extends Node
 ## Time of day in the drive scene: where the sun stands, the colours of the sky, haze and light, the lamps that come on
-## after dark, and time passing if the player wants it. Looks only: the physics and the lap times never see it.
+## after dark, and time passing if the player wants it. Looks only, but the hour also warms the road (DriveWeather.heat, ADR-190).
 ## It starts from what DriveWeather set up, so "day, standing still" is that picture unchanged.
 
 const STEP := 0.2                   ## [s] between updates while time passes
