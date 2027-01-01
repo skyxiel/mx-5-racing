@@ -129,7 +129,7 @@ public class CarRangeTests(ITestOutputHelper output)
         Assert.InRange(st.DistanceM, 18, id.StartsWith("kart") ? 70 : 48);        // karts brake with the rear wheels only
     }
 
-    /// <summary>The karts of Daytona Milton Keynes (ADR-180): published top speeds 50 and 70 mph (RR-320, RR-321).</summary>
+    /// <summary>The karts of Daytona Milton Keynes (ADR-190): published top speeds 50 and 70 mph (RR-320, RR-321).</summary>
     [Theory]
     [InlineData("kart_sr5", 46, 54)]
     [InlineData("kart_dmax", 65, 75)]
@@ -177,6 +177,37 @@ public class CarRangeTests(ITestOutputHelper output)
             }
             Assert.True(best > (speed < 8 ? 0.6 : 0.9), $"{id} at {speed} m/s reaches only {best:F2} g");
         }
+    }
+
+    /// <summary>A gamepad's full stick (the angle SimVehicleAdapter.PadSteerRange gives a kart) turns hard and does not spin it.</summary>
+    [Theory]
+    [InlineData("kart_sr5", 8)]
+    [InlineData("kart_sr5", 12)]
+    [InlineData("kart_sr5", 10)]
+    [InlineData("kart_sr5", 15)]
+    [InlineData("kart_dmax", 11)]
+    [InlineData("kart_sr5", 18)]
+    [InlineData("kart_dmax", 8)]
+    [InlineData("kart_dmax", 14)]
+    [InlineData("kart_dmax", 22)]
+    public void Kart_TakesFullStick(string id, double speed)
+    {
+        var s = Preset(id);
+        var v = new Vehicle(s, TestCar.Settings);
+        v.Reset(0, 0, 0, speed, 1);
+        double most = 0, slide = 0;
+        for (int i = 0; i < 2 * SimInfo.TickRateHz; i++)
+        {
+            double u = Math.Max(v.State.VelocityE.Length, 3);
+            double share = Math.Min((0.2 * v.TyreAt(0).Spec.SlipAngleAtPeakRad + 0.7 * Math.Atan(s.WheelbaseM * 9.81 * v.TyreAt(0).Spec.MuY0 / (u * u))) / s.RoadWheelLockRad, 1);
+            v.Tick(new DriverInputs { SteerCmd = share * Math.Min(i / 36.0, 1), Throttle = Math.Clamp(0.3 + 0.5 * (speed - u), 0, 1) });
+            var body = v.State.OrientationEB.ToMatrix().Transposed() * v.State.VelocityE;
+            most = Math.Max(most, Math.Abs(v.State.AngularVelocityB.Z) * u / 9.80665);
+            slide = Math.Max(slide, Math.Abs(Math.Atan2(body.Y, body.X)) * 180 / Math.PI);
+        }
+        output.WriteLine($"{id} {speed} m/s, full stick: up to {most:F2} g, slides {slide:F0} deg");
+        Assert.InRange(slide, 0, 15);
+        Assert.True(most > 0.8, $"only {most:F2} g");
     }
 
     [Fact]

@@ -37,7 +37,7 @@ public sealed class Vehicle
     /// <summary>Air drag left by a car close in front (<see cref="Race.Slipstream"/>); 1 = clean air.</summary>
     public double AirShare { get; set; } = 1;
     public bool AutoClutch { get; set; }
-    /// <summary>The clutch works by itself: the driver aid, or a kart's centrifugal clutch, which has no pedal (ADR-180).</summary>
+    /// <summary>The clutch works by itself: the driver aid, or a kart's centrifugal clutch, which has no pedal (ADR-190).</summary>
     private bool SelfClutch => AutoClutch || Spec.Drivetrain.CentrifugalClutch;
     /// <summary>Flat ground height z_g. [m]</summary>
     public double GroundHeightM
@@ -319,7 +319,7 @@ public sealed class Vehicle
             delta[i] = sp.Corners[i].DesignCompressionM + gs.Normal.Z * (gs.Height - P[i].Z);
             deltaDot[i] = -vP[i].Dot(gs.Normal);
             // Steering pushes the inner front wheel down and lifts the outer one: how a kart takes the load off its inner rear
-            // wheel, which it must to turn on a solid axle (§7.18). Skipped at zero, so every other car is unchanged bitwise.
+            // wheel, which it must to turn on a solid axle (§7.19). Skipped at zero, so every other car is unchanged bitwise.
             if (i < 2 && sp.SteerJackingArmM != 0) delta[i] += (i == 0 ? 1 : -1) * sp.SteerJackingArmM * Math.Sin(wheelAngle[i]);
         }
 

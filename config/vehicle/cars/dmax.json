@@ -1,17 +1,17 @@
 {
-  "_note": "Daytona DMAX race kart (ADR-180). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
+  "_note": "Daytona DMAX race kart (ADR-190). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
   "schema_version": "1.2.0",
   "vehicle": {
     "name": "Daytona DMAX, Birel chassis, 125 cc Rotax",
     "base_id": "dmax",
     "definition_version": "dmax v1",
-    "purpose": "A hire kart of Daytona Milton Keynes (ADR-180).",
+    "purpose": "A hire kart of Daytona Milton Keynes (ADR-190).",
     "owner": "technical-researcher (edits with director approval, ADR-019)",
-    "decision": "ADR-180",
+    "decision": "ADR-190",
     "register": "docs/RESEARCH_REGISTER.md",
     "created": "2027-01-01",
     "updated": "2027-01-01",
-    "not_yet_car_data": "Tyre and frame stiffness, centre of gravity height, inertias, brake torque, clutch speeds, steering and tyre force data. See KNOWN_LIMITATIONS KL-180."
+    "not_yet_car_data": "Tyre and frame stiffness, centre of gravity height, inertias, brake torque, clutch speeds, steering and tyre force data. See KNOWN_LIMITATIONS KL-190."
   },
   "conventions": {
     "dev_placeholder": "ASSUMED values whose notes say 'dev placeholder' exist only to exercise code paths and tests; no handling conclusion may rest on them.",
@@ -341,7 +341,7 @@
         "ref": "RR-321",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
-        "notes": "Karts have no differential (ADR-180)."
+        "notes": "Karts have no differential (ADR-190)."
       },
       "centrifugal_clutch_start": {
         "value": 3600,
@@ -1036,7 +1036,7 @@
         "notes": ""
       },
       "mu_y_peak_nominal": {
-        "value": 1.66,
+        "value": 1.85,
         "unit": "none",
         "status": "ESTIMATED",
         "ref": "RR-321",
@@ -1045,7 +1045,7 @@
         "notes": "Grip class only, not this tyre's data."
       },
       "mu_x_peak_nominal": {
-        "value": 1.7807,
+        "value": 1.9845,
         "unit": "none",
         "status": "ESTIMATED",
         "ref": "RR-321",

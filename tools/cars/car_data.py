@@ -103,7 +103,7 @@ CARS = {
         size=(4.35, 1.88, 0.98), h=(0.28, A, ""), kI=0.75, hz=(4.2, 4.4), roll=0.35, share=0.54, zeta=(0.60, 0.80), gap=0.035, unsprung=(18, 23),
         lock=(24, A, ""), ratio=9.5, tyre=("Slick 9.0/20-13", 0.262, 0.230, 6000), rear=("Slick 13.0/22-13", 0.284, 0.330, 7500, 3900, 1.0), spin=0.55, mu=1.45, abs=0,
         CdA=(1.15, E, ""), ClA=(1.75, 3.0, "Not published. A third of it at the front, as reported. About 2.2 g at 60 m/s; the 6 g reported once was in a dip."), race=True, camber=(-2.5, A, "")),
-    # Karts (ADR-180). No springs: the "ride frequency" is the give of the tyres and the frame, and the frame is stiffest in roll at the rear,
+    # Karts (ADR-190). No springs: the "ride frequency" is the give of the tyres and the frame, and the frame is stiffest in roll at the rear,
     # which is what lifts the inner rear wheel of a real kart off the road and lets it turn on a solid axle.
     "sr5": dict(
         title="Sodi SR5 hire kart", name="Sodi SR5, Honda GX270, as hired at Daytona Milton Keynes", ref="RR-320", kart=True,
@@ -116,7 +116,7 @@ CARS = {
         lsd=(0, 0.0, "No differential: a solid rear axle."), kerb=(165, V, "The track's figure. The maker gives 153 kg with this engine."), front=(0.40, E, "Engine beside the seat, just ahead of the rear axle."), driver_x=0.47,
         L=(1.060, E, "As the other kart; not on the maker's page."), tf=(1.060, E, "From the overall width."), tr=(1.120, E, "From the overall width."),
         size=(1.914, 1.332, 0.670), h=(0.27, A, "With the driver, who is the highest and heaviest part."), kI=0.42, Ixx=19, hz=(5.0, 5.3), roll=0.4, share=0.36, zeta=(0.25, 0.25), gap=0.030, unsprung=(4, 7),
-        lock=(30, A, ""), ratio=2.6, tyre=("10x4.50-5", 0.127, 0.115, 1500), rear=("11x7.10-5", 0.1397, 0.180, 2000, 1300, 0.085), spin=0.034, mu=1.24, load=600, pressure=100000, abs=0, brakes=(0, 1.05),
+        lock=(30, A, ""), ratio=2.6, tyre=("10x4.50-5", 0.127, 0.115, 1500), rear=("11x7.10-5", 0.1397, 0.180, 2000, 1300, 0.085), spin=0.034, mu=1.45, load=600, pressure=100000, abs=0, brakes=(0, 1.05),
         CdA=(0.62, E, "An upright driver in the open; no figure read."), camber=(0.0, A, ""), caster=12),
     "dmax": dict(
         title="Daytona DMAX race kart", name="Daytona DMAX, Birel chassis, 125 cc Rotax", ref="RR-321", kart=True,
@@ -129,7 +129,7 @@ CARS = {
         lsd=(0, 0.0, "No differential: a solid rear axle."), kerb=(140, V, "The track's figure."), front=(0.40, E, "Engine beside the seat, just ahead of the rear axle."), driver_x=0.47,
         L=(1.060, V, "Published as the pitch of the chassis."), tf=(1.060, V, ""), tr=(1.200, E, "1380 mm is published over the tyres; one tyre width less."),
         size=(2.000, 1.400, 0.650), h=(0.26, A, "With the driver, who is the highest and heaviest part."), kI=0.42, Ixx=18, hz=(5.3, 5.6), roll=0.35, share=0.36, zeta=(0.25, 0.25), gap=0.030, unsprung=(4, 7),
-        lock=(30, A, ""), ratio=2.6, tyre=("10x4.60-5", 0.127, 0.117, 1500), rear=("11x7.10-5", 0.1397, 0.180, 2000, 1300, 0.085), spin=0.034, mu=1.66, load=600, pressure=90000, abs=0, brakes=(0, 1.05),
+        lock=(30, A, ""), ratio=2.6, tyre=("10x4.60-5", 0.127, 0.117, 1500), rear=("11x7.10-5", 0.1397, 0.180, 2000, 1300, 0.085), spin=0.034, mu=1.85, load=600, pressure=90000, abs=0, brakes=(0, 1.05),
         CdA=(0.60, E, "No figure read."), camber=(0.0, A, ""), caster=14),
 }
 

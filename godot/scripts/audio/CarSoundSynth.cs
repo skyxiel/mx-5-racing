@@ -62,7 +62,7 @@ public sealed class CarSoundSynth
         new([1.03f, 0.94f, 1.00f, 0.96f, 1.04f, 0.93f], [0f, 0.02f, 0.01f, 0.03f, 0.01f, 0.02f], 1.22f, 1.35f, 128),
         new([1.03f, 0.93f, 1.00f, 0.95f, 1.04f, 0.92f, 1.01f, 0.94f], [0f, 0.02f, 0.01f, 0.03f, 0f, 0.02f, 0.01f, 0.02f], 1.30f, 1.40f, 96),
         new([1f], [0f], 1.15f, 0.55f, 120),                   // one four-stroke cylinder: one bang every second turn
-        new([1f, 0.98f], [0f, 0f], 1.55f, 1.55f, 84),         // one two-stroke cylinder: one bang every turn
+        new([0.72f, 0.70f], [0f, 0f], 1.55f, 1.55f, 84),         // one two-stroke cylinder: one bang every turn
     ];
     private Voice _voice = Voices[0];
     private uint _seed = 0x9E3779B9;

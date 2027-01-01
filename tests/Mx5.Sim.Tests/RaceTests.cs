@@ -16,7 +16,7 @@ namespace Mx5.Sim.Tests;
 /// <summary>AI drivers on the real circuits (ADR-062).</summary>
 public class RaceTests(ITestOutputHelper log)
 {
-    public static string Csv(string id) => ParameterDatabase.FindRepoFile(Path.Combine("track", "geometry", $"uk_{id}.csv"));
+    public static string Csv(string id) => ParameterDatabase.FindRepoFile(Path.Combine("track", "geometry", (id.StartsWith("kt_") ? "" : "uk_") + id + ".csv"));
 
     public static RaceLine LineOf(string id)
     {

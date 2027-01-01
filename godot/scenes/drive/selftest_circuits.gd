@@ -257,3 +257,36 @@ func _selftest_street() -> void:
 		SaveStore.remove(log_path)
 		_ram_barrier(cc, t, field)
 		ground.free()
+
+
+## Self-test part "karts": every kart track loads with its surroundings, its land and things stay off the road, its tyre walls stop a car, and a lap can be driven.
+func _selftest_karts() -> void:
+	_check(not UkCircuits.kart_ids().is_empty(), "kart tracks: %d in the list" % UkCircuits.kart_ids().size())
+	for id in UkCircuits.kart_ids():
+		var cc := UkCircuits.circuit(id)
+		var title := String(UkCircuits.card(id).title)
+		var t := TrackGeometry.load_files(cc.csv, cc.json)
+		if not t.is_valid():
+			_check(false, "%s: loads (%s)" % [id, ", ".join(t.problems)])
+			continue
+		_check(t.points[0].distance_to(t.points[t.size() - 1]) < 3.0, "%s: a closed loop of %.0f m" % [title, t.length])
+		var ground: Node3D = drive.TerrainBuilderScript.new()
+		_check(ground.Build(cc.terrain) and String(ground.Attribution).contains("OpenStreetMap"), "%s: ground loads with its credits" % title)
+		var field: RefCounted = drive.ObstacleFieldScript.new()
+		var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(cc.scene)))
+		var houses: Node3D = drive.CircuitBuildingsScript.new()
+		houses.Build(scene, ground, field)
+		var dressing := KartDressing.new()
+		dressing.build(t, field, ground, houses, scene)
+		_check(dressing.solids > 300 and dressing.rails > 0, "%s: %d tyre wall pieces, %d buildings, %d railway tracks, %d masts" % [title, dressing.solids, houses.Buildings, dressing.rails, dressing.masts])
+		_surroundings_clear(t, ground, title)
+		dressing.free()
+		houses.free()
+		var log_path := "user://time_trials_selftest_%s.json" % id
+		SaveStore.remove(log_path)
+		var course := Courses.for_circuit(id)
+		_autopilot_lap(cc, title, 45.0, field, 1, course.id, log_path)
+		_lap_saved(course, log_path)
+		SaveStore.remove(log_path)
+		_ram_barrier(cc, t, field)
+		ground.free()

@@ -12,6 +12,7 @@ var _starts: Array[Button] = []
 
 
 func build() -> void:
+	KartScreen.give_back()
 	var t := MotorEvents.type_of(type)
 	var col := page("events")
 	Ui.title(col, "Events", String(t.text))
