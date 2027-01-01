@@ -16,14 +16,16 @@ public partial class SimVehicleAdapter
     public int BodyGroundTicks { get; private set; }
 
     /// <summary>From Mx5Car.body_shape(): metres from the middle of the wheelbase to the nose and the tail, half the width,
-    /// the mirrors (half the width over them, metres ahead of the middle; 0 = none), which only touch what is tall, and points of the underside in the display body frame. Call again after UseSpec or UseBody.</summary>
-    public void SetBodyShape(double front, double rear, double halfWidth, Vector2 mirrors, Vector3[] underside)
+    /// the mirrors (half the width over them, metres ahead of the middle; 0 = none), which only touch what is tall, and points of the underside in the display body frame, and the height of the roof or roll bar. Call again after UseSpec or UseBody.</summary>
+    public void SetBodyShape(double front, double rear, double halfWidth, Vector2 mirrors, Vector3[] underside, double height)
     {
         _drawn = ((front + rear) / 2, halfWidth, (front - rear) / 2);
         _mirrors = mirrors.X > 0 ? (0.08, mirrors.X, mirrors.Y) : null;
         var sp = Vehicle.Spec;
         var origin = new Vec3((sp.CgToFrontAxleM - sp.CgToRearAxleM) / 2, 0, -sp.CgHeightM);
         _under = new BodyGroundContact(Array.ConvertAll(underside, p => origin + GodotToIso(p)));
+        FitShell(front, rear, halfWidth, height);
+        FitOutline();
     }
 
     private void ResolveGround()

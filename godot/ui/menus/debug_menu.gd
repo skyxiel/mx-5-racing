@@ -272,6 +272,9 @@ func _now(body: Node) -> void:
 	_act(g, "Get out of the car, or in", d.on_foot.press).disabled = d.on_foot.forbidden() != "" or (d.on_foot.active and not d.on_foot.near_car())
 	if d.race == null and not d.teleport_targets().is_empty():
 		Ui.button(g, "Teleport", func() -> void: Game.push_screen(TeleportMenu.new()), 230)
+	g = _group(body, "Crashes", "Does nothing while crash damage is off in Settings > Gameplay.")
+	for what: Array in [["front", "Crush the front"], ["side", "Dent the left side"], ["rear", "Dent the rear"], ["wheel", "Bend a front wheel"], ["roll", "Roll the car over"], ["repair", "Repair everything"]]:
+		_act(g, what[1], t.crash.bind(what[0])).disabled = not d.sim.CanBreak
 	if d.day == null or d.weather == null:
 		return
 	g = _group(body, "Time of day")
