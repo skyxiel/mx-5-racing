@@ -93,7 +93,7 @@ func _repair() -> void:
 func _roll() -> void:
 	sim.ResetCar(drive.pad.spawn_position, 0.0)
 	_go(0.5, 1.0)
-	sim.Throw(3.2, 4.5)
+	sim.Throw(4.0, 5.5)  # lands on the roof itself, not on a door edge
 	var low := 1.0
 	for k in 16:
 		_go(0.25)
