@@ -8,6 +8,7 @@ const WEATHER := {
 	"rain": {"title": "Rain", "wetness": 1.0, "air_c": 12.0, "rain": 1.0},
 	"showers": {"title": "Changing: showers", "wetness": 0.0, "air_c": 14.0, "rain": 0.0, "changes": true},
 	"drying": {"title": "Changing: after rain", "wetness": 1.0, "air_c": 14.0, "rain": 0.7, "changes": true},
+	"surprise": {"title": "Changing: surprise", "wetness": 0.0, "air_c": 14.0, "rain": 0.0, "changes": true},      # wet or dry at the start: DriveWeather.start_wet
 }
 const TIMES := {
 	"day": {"title": "Day", "hour": 13.0},
@@ -21,7 +22,7 @@ const PASSING := {
 	"fast": {"title": "A day in 12 minutes", "minutes": 12.0},
 }
 const LIGHTS := [["auto", "Automatic"], ["on", "On"], ["off", "Off"]]
-const ORDER := ["dry", "damp", "rain", "showers", "drying"]
+const ORDER := ["dry", "damp", "rain", "showers", "drying", "surprise"]
 const TYRES := [["warm", "Warm at the start"], ["cold", "Cold at the start"], ["off", "Off: always at their best"]]
 
 

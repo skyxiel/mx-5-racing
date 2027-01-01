@@ -67,6 +67,148 @@
         {"title": "Splitter and wing", "parts": {"front_splitter": "aerodynamics.verus_splitter", "rear_wing": "aerodynamics.apr_gtc200", "rear_diffuser": "aerodynamics.verus_rear_diffuser", "canards": "aerodynamics.verus_canards"}}]},
       {"id": "weight", "title": "Weight", "slots": ["bonnet"], "steps": [
         {"title": "Carbon bonnet", "parts": {"bonnet": "chassis.carbon_bonnet"}}]}
+    ],
+    "mini": [
+      {"id": "engine", "title": "Engine", "slots": ["engine", "clutch"], "steps": [
+        {"title": "Club, 1293 cc", "parts": {"engine": "engine.mini_club", "clutch": "clutch.race"}}
+      ]},
+      {"id": "gearbox", "title": "Gearbox", "slots": ["gearbox"], "steps": [
+        {"title": "Dog box", "parts": {"gearbox": "gearbox.dog"}}
+      ]},
+      {"id": "tyres", "title": "Tyres", "slots": ["tyre"], "steps": [
+        {"title": "Sticky road tyre", "parts": {"tyre": "tw200"}},
+        {"title": "Track tyre", "parts": {"tyre": "r_compound"}}
+      ]},
+      {"id": "suspension", "title": "Springs and dampers", "slots": ["springs"], "steps": [
+        {"title": "Sports, lower", "parts": {"springs": "suspension.sport"}}
+      ]},
+      {"id": "diff", "title": "Differential", "slots": ["differential"], "steps": [
+        {"title": "Plate", "parts": {"differential": "differential.plate"}}
+      ]},
+      {"id": "weight", "title": "Cabin", "slots": ["roof"], "steps": [
+        {"title": "Stripped, with cage", "parts": {"roof": "chassis.race_shell"}}
+      ]},
+      {"id": "aero", "title": "Body", "slots": ["side_skirts"], "steps": [
+        {"title": "Wide arches", "parts": {"side_skirts": "aerodynamics.wide_arches"}}
+      ]}
+    ],
+    "gti": [
+      {"id": "engine", "title": "Engine", "slots": ["engine", "clutch"], "steps": [
+        {"title": "Cams and throttle bodies", "parts": {"engine": "engine.gti_club", "clutch": "clutch.race"}}
+      ]},
+      {"id": "gearbox", "title": "Gearbox", "slots": ["gearbox"], "steps": [
+        {"title": "Dog box", "parts": {"gearbox": "gearbox.dog"}}
+      ]},
+      {"id": "tyres", "title": "Tyres", "slots": ["tyre"], "steps": [
+        {"title": "Sticky road tyre", "parts": {"tyre": "tw200"}},
+        {"title": "Track tyre", "parts": {"tyre": "r_compound"}}
+      ]},
+      {"id": "suspension", "title": "Springs and dampers", "slots": ["springs"], "steps": [
+        {"title": "Sports, lower", "parts": {"springs": "suspension.sport"}}
+      ]},
+      {"id": "diff", "title": "Differential", "slots": ["differential"], "steps": [
+        {"title": "Plate", "parts": {"differential": "differential.plate"}}
+      ]},
+      {"id": "weight", "title": "Cabin", "slots": ["roof"], "steps": [
+        {"title": "Stripped, with cage", "parts": {"roof": "chassis.race_shell"}}
+      ]},
+      {"id": "aero", "title": "Body and wing", "slots": ["front_splitter", "side_skirts", "rear_wing"], "steps": [
+        {"title": "Street kit", "parts": {"front_splitter": "aerodynamics.street_kit"}},
+        {"title": "Wide, with tall wing", "parts": {"front_splitter": "aerodynamics.street_kit", "side_skirts": "aerodynamics.wide_arches", "rear_wing": "aerodynamics.big_wing"}}
+      ]}
+    ],
+    "evo": [
+      {"id": "engine", "title": "Engine", "slots": ["engine", "clutch"], "steps": [
+        {"title": "Bigger turbo", "parts": {"engine": "engine.evo_tuned", "clutch": "clutch.race"}},
+        {"title": "Rallycross", "parts": {"engine": "engine.evo_cross", "clutch": "clutch.race"}}
+      ]},
+      {"id": "gearbox", "title": "Gearbox", "slots": ["gearbox"], "steps": [
+        {"title": "Dog box", "parts": {"gearbox": "gearbox.dog"}},
+        {"title": "Sequential", "parts": {"gearbox": "gearbox.sequential"}}
+      ]},
+      {"id": "tyres", "title": "Tyres", "slots": ["tyre"], "steps": [
+        {"title": "Sticky road tyre", "parts": {"tyre": "tw200"}},
+        {"title": "Track tyre", "parts": {"tyre": "r_compound"}}
+      ]},
+      {"id": "suspension", "title": "Springs and dampers", "slots": ["springs"], "steps": [
+        {"title": "Sports, lower", "parts": {"springs": "suspension.sport"}}
+      ]},
+      {"id": "diff", "title": "Differential", "slots": ["differential"], "steps": [
+        {"title": "Plate", "parts": {"differential": "differential.plate"}}
+      ]},
+      {"id": "weight", "title": "Cabin", "slots": ["roof"], "steps": [
+        {"title": "Stripped, with cage", "parts": {"roof": "chassis.race_shell"}}
+      ]},
+      {"id": "aero", "title": "Body and wing", "slots": ["front_splitter", "side_skirts", "rear_wing"], "steps": [
+        {"title": "Street kit", "parts": {"front_splitter": "aerodynamics.street_kit"}},
+        {"title": "Wide, with tall wing", "parts": {"front_splitter": "aerodynamics.street_kit", "side_skirts": "aerodynamics.wide_arches", "rear_wing": "aerodynamics.big_wing"}}
+      ]}
+    ],
+    "s15": [
+      {"id": "engine", "title": "Engine", "slots": ["engine", "clutch"], "steps": [
+        {"title": "Sports turbo", "parts": {"engine": "engine.s15_street", "clutch": "clutch.race"}},
+        {"title": "Drift", "parts": {"engine": "engine.s15_drift", "clutch": "clutch.race"}}
+      ]},
+      {"id": "gearbox", "title": "Gearbox", "slots": ["gearbox"], "steps": [
+        {"title": "Dog box", "parts": {"gearbox": "gearbox.dog"}},
+        {"title": "Sequential", "parts": {"gearbox": "gearbox.sequential"}}
+      ]},
+      {"id": "tyres", "title": "Tyres", "slots": ["tyre"], "steps": [
+        {"title": "Sticky road tyre", "parts": {"tyre": "tw200"}},
+        {"title": "Track tyre", "parts": {"tyre": "r_compound"}}
+      ]},
+      {"id": "suspension", "title": "Springs and dampers", "slots": ["springs"], "steps": [
+        {"title": "Sports, lower", "parts": {"springs": "suspension.sport"}}
+      ]},
+      {"id": "diff", "title": "Differential", "slots": ["differential"], "steps": [
+        {"title": "Plate", "parts": {"differential": "differential.plate"}},
+        {"title": "Plate, 2-way", "parts": {"differential": "differential.plate_2way"}}
+      ]},
+      {"id": "weight", "title": "Cabin", "slots": ["roof"], "steps": [
+        {"title": "Stripped, with cage", "parts": {"roof": "chassis.race_shell"}}
+      ]},
+      {"id": "aero", "title": "Body and wing", "slots": ["front_splitter", "side_skirts", "rear_wing"], "steps": [
+        {"title": "Street kit", "parts": {"front_splitter": "aerodynamics.street_kit"}},
+        {"title": "Wide, with tall wing", "parts": {"front_splitter": "aerodynamics.street_kit", "side_skirts": "aerodynamics.wide_arches", "rear_wing": "aerodynamics.big_wing"}}
+      ]}
+    ],
+    "mustang": [
+      {"id": "engine", "title": "Engine", "slots": ["engine", "clutch"], "steps": [
+        {"title": "Supercharger", "parts": {"engine": "engine.mustang_drag", "clutch": "clutch.race"}}
+      ]},
+      {"id": "gearbox", "title": "Gearbox", "slots": ["gearbox"], "steps": [
+        {"title": "Dog box", "parts": {"gearbox": "gearbox.dog"}},
+        {"title": "Sequential", "parts": {"gearbox": "gearbox.sequential"}}
+      ]},
+      {"id": "tyres", "title": "Tyres", "slots": ["tyre"], "steps": [
+        {"title": "Sticky road tyre", "parts": {"tyre": "tw200"}},
+        {"title": "Track tyre", "parts": {"tyre": "r_compound"}}
+      ]},
+      {"id": "suspension", "title": "Springs and dampers", "slots": ["springs"], "steps": [
+        {"title": "Sports, lower", "parts": {"springs": "suspension.sport"}}
+      ]},
+      {"id": "diff", "title": "Differential", "slots": ["differential"], "steps": [
+        {"title": "Plate", "parts": {"differential": "differential.plate"}},
+        {"title": "Plate, 2-way", "parts": {"differential": "differential.plate_2way"}}
+      ]},
+      {"id": "weight", "title": "Cabin", "slots": ["roof"], "steps": [
+        {"title": "Stripped, with cage", "parts": {"roof": "chassis.race_shell"}}
+      ]},
+      {"id": "aero", "title": "Body and wing", "slots": ["front_splitter", "rear_wing"], "steps": [
+        {"title": "Street kit", "parts": {"front_splitter": "aerodynamics.street_kit"}},
+        {"title": "Kit and tall wing", "parts": {"front_splitter": "aerodynamics.street_kit", "rear_wing": "aerodynamics.big_wing"}}
+      ]}
+    ],
+    "escort": [
+      {"id": "gearbox", "title": "Gearbox", "slots": ["gearbox"], "steps": [
+        {"title": "Sequential", "parts": {"gearbox": "gearbox.sequential"}}
+      ]},
+      {"id": "tyres", "title": "Tyres", "slots": ["tyre"], "steps": [
+        {"title": "Track tyre", "parts": {"tyre": "r_compound"}}
+      ]},
+      {"id": "diff", "title": "Differential", "slots": ["differential"], "steps": [
+        {"title": "Plate, 2-way", "parts": {"differential": "differential.plate_2way"}}
+      ]}
     ]
   }
 }

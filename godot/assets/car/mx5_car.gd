@@ -53,8 +53,8 @@ const Cockpit := preload("res://godot/assets/car/car_cockpit.gd")
 const PAINT_CUP := Color(0.70, 0.025, 0.045)
 const PAINT_RALLY := Color(0.90, 0.91, 0.93)     ## under the blue and orange bands
 const LIVERIES := ["plain", "race", "rally"]
-const RANGE_KEYS := ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3"]   ## closed cars drawn by RangeBody
-const CAR_KEYS := ["cup", "road", "seven", "mini", "gti", "escort", "evo", "s15", "mustang", "gt3"]      ## colour sets (Game.colours), in menu order
+const RANGE_KEYS := ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single"]   ## cars drawn by RangeBody and SingleBody
+const CAR_KEYS := ["cup", "road", "seven", "mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single"]      ## colour sets (Game.colours), in menu order
 const BARE_ALUMINIUM := Color(0.60, 0.61, 0.63)
 const PAINT_ROAD := Color(0.42, 0.015, 0.025)
 
@@ -133,7 +133,7 @@ func set_look(to: Dictionary) -> void:
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"bare_metal", is_seven() and String(look.get("livery", "")) == "")
 	for k: StringName in [&"tub", &"body"]:
 		(_mats[k] as ShaderMaterial).set_shader_parameter(&"side_band", is_mx5())
-		(_mats[k] as ShaderMaterial).set_shader_parameter(&"closed_roof", _range != null)
+		(_mats[k] as ShaderMaterial).set_shader_parameter(&"closed_roof", _range != null and not _range is SingleBody)
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"livery", livery_of(look))
 	var design: Array = CarDesign.clean(look.get("design", []))
 	for k: StringName in [&"tub", &"body"]:
@@ -240,7 +240,7 @@ func _show_shell() -> void:
 		_range.queue_free()
 		_range = null
 	if _range == null and RANGE_KEYS.has(key):
-		_range = RangeBody.new().setup(key)
+		_range = (SingleBody.new() if key == "single" else RangeBody.new()).setup(key)
 		_range.name = "Range"
 		add_child(_range)
 		_range.build(_mats)
@@ -311,6 +311,8 @@ func apply_state(s: VehicleState) -> void:
 	# Steering wheel turns anticlockwise (seen by the driver) for a left turn.
 	if is_seven():
 		_seven.pose(_corner)
+	elif _range != null:
+		_range.pose(_corner)
 	_dash().apply(s, s.steering_angle * steering_ratio)
 
 
@@ -457,6 +459,8 @@ func _place_wheels_static() -> void:
 		_corner[i].position = up * (_corner_base[i] + Vector3(0.0, wheel_radius if i < 2 else rear_wheel_radius, 0.0))
 	if is_seven() and _seven != null:
 		_seven.pose(_corner)
+	elif _range != null:
+		_range.pose(_corner)
 
 
 ## Stands the car on the ground at its ride height without a sim (menus): `at` is the ground point.

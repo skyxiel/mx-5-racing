@@ -45,6 +45,19 @@ static func run(room: GarageRoom, dir: String) -> void:
 			RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0])
 		if v[5] != "look":
 			ui.back()
+	for v: Array in [["11_walk", false, 0.35], ["12_walk_eyes", true, 0.0]]:
+		ui.choose(room.garage.cars[1 if v[1] else 5])
+		ui.walk()
+		room.walker.first_person = v[1]
+		room.walker.look_yaw += v[2]
+		await room.get_tree().create_timer(0.8).timeout
+		await RenderingServer.frame_post_draw
+		room.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [dir, v[0]])
+		print("garage shot %s: %d draw calls" % [v[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+		ui.back()
+	if "--walk" in OS.get_cmdline_user_args():
+		room.get_tree().quit()
+		return
 	Game.garage_selection = Game.garage.Preset("road_stock")
 	var up := Game.push_screen(UpgradeScreen.new()) as UpgradeScreen
 	up._change(UpgradeScreen.at_level(up._sel, 99))

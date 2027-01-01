@@ -29,6 +29,21 @@ func _selftest_weather() -> void:
 	_check(dried, "weather: the road dries again")
 	w.restart()
 	_check(w.wetness == 0.0 and w.rain == 0.0, "weather: a restart begins the same weather again")
+	_check(w._panel != null and w._panel._road.text == "Dry road" and w.forecast() != "", "weather: the display says '%s', '%s'" % [w._panel._road.text, w.forecast()])
+	w._sky.Hurry(20.0)
+	_check(w.forecast() == "Rain very soon", "weather: rain in 20 s is announced")
+	w.restart()
+	var starts := {}
+	for seed_ in 2:
+		w._sky.Begin(seed_, seed_ % 2 == 1)
+		w._sky.PlanFor(300.0)
+		starts[w._sky.Wetness] = true
+		var was: bool = w._sky.Showering
+		for k in 4 * 140:
+			w._sky.Step(0.25)
+		_check(w._sky.Showering != was or w._sky.Wetness != float(seed_ % 2), "weather: a five-minute race gets its change before half distance")
+	_check(starts.size() == 2, "weather: a surprise can start wet or dry")
+	w.restart()
 	var clear: Dictionary = w._clear
 	var wet := DriveWeather.looks_at(clear, 1.0)
 	_check(wet.sun_e < clear.sun_e and (DriveWeather.looks_at(clear, 0.0).top as Color).is_equal_approx(clear.top), "weather: the sky goes from clear to grey")

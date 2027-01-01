@@ -138,6 +138,8 @@ func _looks(out: String) -> void:
 		s.engine_rpm = 5200.0
 		car.apply_state(s)
 		car.stand()
+		if "--driver" in OS.get_cmdline_user_args():
+			car.seat_driver(true)
 		print("LOOK %s built in %d ms, %d triangles" % [n, Time.get_ticks_msec() - t0, car.tri_count])
 		if "--count" in OS.get_cmdline_user_args():
 			for m: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):

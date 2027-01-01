@@ -58,6 +58,12 @@ func press() -> void:
 		show_it()
 
 
+## It is the lap picked to race against: shown if it is not yet.
+func want() -> void:
+	if possible() and not shown and not busy():
+		press()
+
+
 ## The lap for an event's times to beat, from the file or searched for beside the game. Changing weather: for the road as it is at the start.
 func find_quietly() -> void:
 	if drive.tt == null or drive.sim == null or busy():
@@ -76,7 +82,7 @@ func _search() -> void:
 	var ok: bool = _sim.Setup()
 	if ok and drive.weather != null:
 		var w := Conditions.row(drive.weather.id)
-		_sim.SetWeather(w.wetness, w.air_c, "off")
+		_sim.SetWeather(drive.weather.start_wet, w.air_c, "off")
 		DriveWeather.puddles_to(_sim, drive.weather.id, drive._circuit.csv)
 	ok = ok and _sim.UseRoad(drive._circuit.csv)
 	if ok and Game.garage_ok:
@@ -117,6 +123,7 @@ func finish() -> void:
 		Game.toast("The computer found no clean lap in this car", 4.0, Ui.BAD)
 		return
 	lap = found
+	lap["selection"] = Game.garage_selection.duplicate(true)
 	var d := SaveStore.read(path)
 	var laps: Dictionary = d.get("laps", {})
 	laps[_for] = lap

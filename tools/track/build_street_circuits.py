@@ -51,7 +51,7 @@ SITES = {
         "land_min": 5.0, "water": 1.6, "z_sigma": 45.0, "tall": 20.0,
         "corners": [("Temple", -0.11400, 51.51124), ("Strand", -0.11445, 51.51262), ("Charing Cross", -0.12750, 51.50748), ("The Mall", -0.13063, 51.50580),
                     ("Horse Guards", -0.12930, 51.50455), ("Great George Street", -0.12970, 51.50135), ("Bridge Street", -0.12420, 51.50103)],
-        "drop": [(-0.12461, 51.50071)],
+        "drop": [(-0.12461, 51.50071), (-0.11955, 51.50330)],     # the tower and the wheel: our own models stand there
         "marks": [{"k": "clock_tower", "at": (-0.12461, 51.50071)}, {"k": "wheel", "at": (-0.11955, 51.50330), "yaw": 1.45}, {"k": "column", "at": (-0.12793, 51.50773)},
                   {"k": "gate", "on": (-0.12860, 51.50681)}],
     },

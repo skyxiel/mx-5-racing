@@ -365,6 +365,11 @@ public partial class RaceGrid : Node
         e.On = e.Sets.Find(s => s.Id == id) ?? e.On; e.Stops++;
     }
 
+    /// <summary>About how long the race takes at the player's present grip. [s]</summary>
+    public double ExpectedS => _field!.TimedS > 0 ? _field.TimedS : _field.LapCount * _field.Entries[Math.Max(_slot, 0)].Driver.LapTimeAt(1);
+    /// <summary>Id of the tyres worth a stop now for the player, "" for none. Plans laps: a few times a minute, not per frame.</summary>
+    public string PlayerShouldFit() => _player < 0 ? "" : _field!.WorthAStop(_field.Entries[_player])?.Id ?? "";
+
     /// <summary>Laps the player still has to drive.</summary>
     public double PlayerToGo => Math.Max(_field!.LapCount - _field.Entries[_slot].Distance / _line!.LengthM, 0);
     /// <summary>Litres in driver k's tank, and stops it made for fuel.</summary>

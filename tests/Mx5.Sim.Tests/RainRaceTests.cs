@@ -105,6 +105,21 @@ public class RainRaceTests(ITestOutputHelper log)
         Assert.InRange(f.Restarts, 0, 1);
     }
 
+    /// <summary>The advice for the player: none while the tyres suit the road, rain tyres once it is wet, none at the very end.</summary>
+    [Fact]
+    public void ThePlayerIsToldWhenAStopPays()
+    {
+        var f = Field("knockhill", 1, 12, 0, Slick);
+        var e = f.Entries[0];
+        Assert.Null(f.WorthAStop(e));                                // not racing yet
+        while (f.State == RaceField.Phase.Lights) f.Step();
+        Assert.Null(f.WorthAStop(e));
+        e.Car.Conditions!.SetWetness(1, 1);
+        Assert.Same(Rain, f.WorthAStop(e));
+        e.Laps = 11;
+        Assert.Null(f.WorthAStop(e));
+    }
+
     [Fact]
     public void NobodyStopsWithoutAReason()
     {

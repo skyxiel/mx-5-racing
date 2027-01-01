@@ -329,6 +329,17 @@ public sealed partial class RaceField
         d.CallIn(k * Pits.Boxes / Entries.Count, Math.Max(fuelS, pick != null ? TyreWorkS : 0));
     }
 
+    /// <summary>The tyres a stop now would pay for, as a computer driver works it out, or null: for advice to the player.</summary>
+    public TyreSet? WorthAStop(RaceEntry e)
+    {
+        int left = LapCount - e.Laps - 1;
+        if (Pits == null || State != Phase.Racing || e.Finished || e.Sets.Count < 2 || left < 1 || e.Car.Conditions is not { } now) return null;
+        double wear = now.WorstWorn / Math.Max(e.Laps + 0.5 - e.SetSinceLap, 0.5);
+        var on = e.On ?? e.Sets[0];
+        var pick = PitStrategy.Decide(e.Driver, e.Sets, on, wear, left, Pits.LossS(e.Driver.PlannedSpeed, TyreWorkS));
+        return pick == on ? null : pick;
+    }
+
     /// <summary>Grip on the racing line against new dry tyres on a dry road, and beside the line against on it.</summary>
     public static (double Grip, double Off) GripNow(RaceEntry e)
     {

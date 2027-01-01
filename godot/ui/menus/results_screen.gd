@@ -7,7 +7,7 @@ extends MenuScreen
 const REASONS := {"reset": "reset", "missed_sector": "missed sector", "off_track": "off track", "cut": "cut part of the stage", "pits": "went through the pits"}
 
 const CARS := [["", "All cars"], ["cup", "Cup race car"], ["road", "Road car"], ["seven", "Caterham Seven"], ["mini", "Mini Cooper S"], ["gti", "Peugeot 205 GTI"], ["escort", "Ford Escort RS1800"], ["evo", "Lancer Evolution VI"], ["s15", "Nissan Silvia S15"],
-	["mustang", "Ford Mustang GT"], ["gt3", "Porsche 911 GT3 Cup"]]
+	["mustang", "Ford Mustang GT"], ["gt3", "Porsche 911 GT3 Cup"], ["single", "Hill climb single-seater"]]
 
 var _path := TimeTrial.DEFAULT_PATH
 var _course := ""
@@ -29,7 +29,7 @@ func _init(file_path := TimeTrial.DEFAULT_PATH) -> void:
 
 func build() -> void:
 	var col := page("records")
-	Ui.title(col, "Records", "Every timed lap and rally run driven on this PC.")
+	Ui.title(col, "Every lap", "Every timed lap and rally run driven on this PC.")
 	var top := Ui.hbox(col, 14)
 	_course_opt = OptionButton.new()
 	_course_opt.custom_minimum_size = Vector2(460, 40)

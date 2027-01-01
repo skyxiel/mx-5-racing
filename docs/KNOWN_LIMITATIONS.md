@@ -434,19 +434,22 @@ A car that leaves the road into a pond drives on the bottom as if on grass: no d
 ### KL-086 The MX-5's look (ADR-076): OPEN
 Compared by eye with photographs of the 2016 Cup car, not with drawings or measurements: curves, lamps and cockpit sizes are by eye. The photographed car's window net and door bars are not modelled. Mirrors show only sky. The frame rate was not measured on a graphics card, only triangles and a software renderer. There is no driver in the car.
 
-### KL-106 Street racing (ADR-097): OPEN
-Race distances, number of rivals and difficulty are guesses. On London, computer-driven races of two laps with 10 cars (easy and medium) and 12 (hard, turbo) all finished: no car had to be put back, and there were 2, 0 and 4 recorded touches between cars. Touches of the walls were not counted. The computer has not raced on Monaco or Tokyo in this test. Nine rivals at most, because of the drawing cost of a full grid in a city. All cars are MX-5s for now.
-
 ### KL-102 New menus and driving displays (ADR-093): OPEN
 - Tried with sent button events and still pictures, not with a real controller in the hand. The frame rate with the new displays was not measured on a graphics card.
 - The steering marker shows how far the steering is turned as a part of full lock, not degrees.
 - The setup explanations are general vehicle dynamics. Not each one was checked against this game's physics.
 
+### KL-106 Street racing (ADR-097): OPEN
+Race distances, number of rivals and difficulty are guesses, and no person has driven these seasons. Computer-driven races with 10 cars (2026-12-29) all finished and no car was put back on the road: 205s on London, Silvias on Monaco, Evos and Mustangs on Monaco and Tokyo. At most 4 recorded touches between cars in a race, walls touched at 3.4 m/s at most. Nine rivals at most, because of the drawing cost of a full grid in a city.
+
 ### KL-101 The game can get slow after it has been open for a while (ADR-091): OPEN
 - One report: 23 fps after 17 minutes on a GTX 1060 3GB, against 88 fps freshly started with the same settings, triangles and draw calls. Every scene was about four times slower.
 - Suspected, not proven: the card's memory was full. The game used about 1.55 GB and other programs about 1.5 GB of 3 GB. ADR-091 lowers the game's share.
 - Not the cause as far as checked: the engine's memory figures stay level over three races and menus in a row, and a 12-car race takes about 0.3 ms per physics tick on the processor (measured on a server, not on that PC).
-- Not reproduced on that PC on 2026-12-28: a 12-minute session of the new build ended at 85 fps. Next: a speed test after normal play, with the card's memory read while it is slow.
+- Not reproduced on that PC on 2026-12-28: a 12-minute session of the new build ended at 85 fps.
+- 2027-01-01: no growth either over two rounds of 11 places (races, drift, rally, touge, garage and menu): 402 MB on the second and third visit to Vale.
+- The report itself had about 42 of 43 ms on the graphics card, with the same work to draw, so the card was slower, not the game's processor side. Two causes fit: its memory was full because of other programs, or it ran at a low clock speed. Nothing measured tells them apart yet.
+- Next: `user://slowdowns.json` records both by itself when it happens again (ADR-100, point 7).
 
 ### KL-096 Road MX-5: outside size taken from the Cup car (ADR-081): OPEN
 `nd2_road_club_6mt.json` has no length or width, so contact uses the Cup car's 3.915 x 1.735 m. ASSUMED. The road car's own figures need a source.
@@ -512,6 +515,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Frame rate on the owner's GTX 1060 and the feel on a real controller are not checked. The pad was tested with made-up button events only.
 - A car changed outside the garage, under "Parts and paint" in the main menu, does not change in the garage.
 - Mirrors show no picture, and doors do not open.
+- On foot (ADR-121): the driver sits down and gets out at once, without climbing over the door, and throws only a soft spot as a shadow.
 - Own designs (ADR-099): the cost of 16 pieces on a real graphics card is not measured. Pieces lie flat on the side, top, nose or tail, so they stretch where the body curves away. Only the player's cars wear them, not the rivals.
 
 ### KL-107 Drone and photo mode (ADR-098): OPEN
@@ -544,14 +548,31 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 
 ### KL-125 Cutscenes (ADR-105)
 - Checked in software rendering and by self-test; not yet timed on the owner's graphics card, and nobody has listened to the music yet.
-- No map has hand-placed shots so far; all use the ones worked out from the road.
+- Hand-placed shots: Brooklands, Brands Hatch, Cadwell Park, London, Monaco, Tokyo, Midnight Docks, Omote-Rokko both ways, Great Orme. All other maps use the ones worked out from the road. The night maps are dark in them.
 - On Vale in free drive the shots show the time trial circuit, then the car where it stands.
 
 ### KL-150 Cars for the other series (ADR-150)
-- The hill climb single-seater has physics data but no body, so the menus do not offer it.
+- The hill climb single-seater is our own design; its shape and most of its figures are estimates (RR-307). No computer rivals drive it in the hill climb yet.
 - Not driven by a person yet. Only acceleration, top speed, which wheels lock first and steady cornering were compared with reports; damping, bars, centre of gravity, inertia and most suspension data are estimates or assumptions.
 - One tyre grip per tyre class. A real Mini on 1960s tyres and a 205 on its own differ more than here.
 - The Evo's centre and rear differentials are plain couplings: no active yaw control. The Mustang's rear axle and the Mini's cones are described by wheel rates only.
-- Engine sound is the four-cylinder one for every car, so the Mustang's V8 and the 911's flat six do not sound right yet.
+- The V8 and flat-six sounds are generated, not recorded. Their pitch is right; their character was measured but not yet judged by ear.
 - No reference time for the new cars in the autotests, and no rally or drift season for them yet; they can be driven there.
 - Drawn without a graphics card only: frame rate is not measured on the owner's PC.
+
+### KL-160 Weather within the race (ADR-160): OPEN
+- The forecast is always right, and the rivals do not use it: they judge the road as it is now. So does the tyre advice.
+- In a short race a tyre stop rarely pays (about 30 s lost), so the right answer is often to stay out. There is then no advice.
+- Touge battles, rally stages and events without a race keep the general timing: first change after 70 to 240 s from dry.
+- Rain also falls in the tunnels of Monaco and Tokyo, and their road gets wet.
+- Not yet driven by a person or timed on the owner's graphics card.
+
+### KL-161 One unexplained crash while loading Vale: OPEN
+- Seen once in eight headless self-test runs of the drag event on a cloud machine (2027-01-01): the engine aborted in `ValeWorld.BuildTerrain` while adding a mesh, with two other copies of the game running. It did not happen again and the cause is not known. Worth a look if a map ever fails to load.
+
+### KL-170 Ghost cars and leaderboards (ADR-170)
+- Only laps on this PC: no online leaderboard, and a ghost cannot be sent to someone else yet.
+- Of laps from before this version only the best one per car has a ghost; the others have just a time. If its car is no longer known, the ghost shows the nearest build of that kind.
+- A ghost's wheels do not turn or steer.
+- Best times and sector colours while driving are per car, not per driver.
+- Not driven by a person yet, and not timed on the owner's graphics card.

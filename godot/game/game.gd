@@ -109,6 +109,8 @@ func _ready() -> void:
 	_toast_box.position -= Vector2(24, 24)
 	toasts.add_child(_toast_box)
 	add_child(FpsCounter.new())
+	if not selftest and OS.get_cmdline_user_args().is_empty():   # a player's run, not a test
+		add_child(SlowWatch.new())
 	if not selftest:
 		settings.apply_graphics.call_deferred(get_viewport())
 
@@ -597,7 +599,7 @@ func keep_unsaved_car() -> String:
 
 ## Names of the cars for menus, by car key.
 const CAR_TITLES := {"seven": "Caterham Seven 420R", "road": "Road car", "cup": "Cup race car", "mini": "Mini Cooper S", "gti": "Peugeot 205 GTI", "escort": "Ford Escort RS1800", "evo": "Lancer Evolution VI",
-	"s15": "Nissan Silvia S15", "mustang": "Ford Mustang GT", "gt3": "Porsche 911 GT3 Cup"}
+	"s15": "Nissan Silvia S15", "mustang": "Ford Mustang GT", "gt3": "Porsche 911 GT3 Cup", "single": "Hill climb single-seater"}
 
 
 ## Which car a selection is: a Mx5Car.CAR_KEYS name (the colour sets).
@@ -711,6 +713,9 @@ func run_flow_selftest() -> void:
 		set_garage_selection(garage.Preset("drift_starter"))
 		start_drive("vale", "drift")
 		return
+	if DriveSelftest.part() == "ghosts":
+		start_drive("vale", "time_trial")
+		return
 	if DriveSelftest.part() == "docks":
 		set_garage_selection(garage.Preset("drift_starter"))
 		start_drive("dr_midnight_docks", "drift")
@@ -766,7 +771,7 @@ func run_flow_selftest() -> void:
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
 	for c: Control in [MainMenu.new(), SessionScreen.new("drive"), SessionScreen.new("time_trial"), SessionScreen.new("rally"), SessionScreen.new("race"), PlacePicker.new("drive"), PlacePicker.new("rally"), CarPicker.new(), WeatherPicker.new(), SetupScreen.new("menu"), CareerScreen.new(), SeriesScreen.new(), SessionScreen.new("drift"), TougeScreen.new(), TougeResults.new({"road": "tg_rokko_down", "rival": "hayase", "gaps": [1.2, -0.4], "verdict": 1, "lead_first": false}), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
-			ResultsScreen.new("user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
+			ResultsScreen.new("user://time_trials_selftest_flow.json"), LeaderboardScreen.new("", "user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
 		await get_tree().process_frame
 		flow_check(c.is_inside_tree() and c.get_child_count() > 0, "flow: %s screen builds" % c.get_script().get_global_name())

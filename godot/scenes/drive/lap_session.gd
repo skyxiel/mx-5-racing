@@ -1,7 +1,7 @@
 class_name LapSession
 extends Node
 ## Time-trial session on top of LapTimer/TimeTrial: arming, the reference (best) lap
-## trace, the ghost car and the timing part of the HUD.
+## trace, the ghost cars (ADR-170) and the timing part of the HUD.
 
 var drive: DriveScene
 
@@ -16,7 +16,11 @@ var _rec_next_ghost := 0.0
 var _seen_recorded := 0
 var _best_lap_sectors: Array = []
 var _best_sectors := PackedFloat64Array()
-var ghost: Node3D = null
+var rivals: Array[Dictionary] = []    ## laps picked to race against (Leaderboard.ghost); empty = _ref
+var ghosts: Array[GhostCar] = []
+var ghosts_in_test := false
+var _stale := true                    ## the ghosts are not the ones that should be shown
+var _shapes := {}                     ## setup id -> _shape()
 var computer: ComputerLap = null
 
 
@@ -43,38 +47,48 @@ func _tt_text() -> String:
 
 # --------------------------------------------------------- time-trial live UI --
 
-## The lap to beat: the computer's when it was asked for, else the player's own best.
+## The lap to beat: the computer's when it was asked for, else the one picked, else the best in this car.
 func _against() -> Dictionary:
-	return computer.lap if computer != null and computer.shown else _ref
+	return computer.lap if computer != null and computer.shown else (rivals[0] if not rivals.is_empty() else _ref)
 
 
 ## The lap to beat has changed.
 func new_ghost() -> void:
-	if ghost != null:
-		ghost.queue_free()
-		ghost = null
+	_stale = true
 
 
-## Where this car's best lap on this course is kept in the reference file.
-func _ref_key() -> String:
-	return "%s#%s" % [drive.tt.course_id, TimeTrial.car_of(drive.tt.setup_id)]
+## Finds the laps to race against: the one picked on the leaderboard, or what "Race against" says. Events keep to the best in this car.
+func choose_rivals() -> void:
+	rivals = []
+	new_ghost()
+	if drive.tt == null or drive.event != null or drive.race != null or drive.drift != null:
+		return
+	var course := drive.tt.course_id
+	if Leaderboard.picked.get("course", "") == course:
+		var one := Leaderboard.ghost(course, Leaderboard.picked.row)
+		if not one.is_empty():
+			rivals.append(one)
+			return
+	var against := String(Game.settings.get_value("gameplay", "against"))
+	if against == "computer" and computer != null and not drive._selftest:
+		computer.want.call_deferred()
+	if against not in ["record", "three"]:
+		return
+	for row in Leaderboard.rows(course, drive.tt.path):
+		if row.ghost and rivals.size() < (3 if against == "three" else 1):
+			var d := Leaderboard.ghost(course, row)
+			if not d.is_empty():
+				rivals.append(d)
 
 
 func _load_reference() -> void:
 	_ref = {}
-	new_ghost()                           # rebuilt as the car now in use
 	if computer != null:
 		computer.car_changed()
-	if not drive._selftest:
-		var d := SaveStore.read(drive.TT_REFERENCE)
-		_ref = d.get(_ref_key(), {})
-		if _ref.is_empty():               # saved before best times were per car
-			var old: Dictionary = d.get(drive.tt.course_id, {})
-			if TimeTrial.car_of(String(old.get("setup_id", "base"))) == TimeTrial.car_of(drive.tt.setup_id):
-				_ref = old
-	# Stale (its lap was deleted from the log): drop it.
-	if not _ref.is_empty() and (drive.tt.best_lap_time < 0.0 or float(_ref.get("lap_time", 0.0)) < drive.tt.best_lap_time - 0.002):
-		_ref = {}
+	if not drive._selftest or ghosts_in_test:
+		GhostStore.bring_in_old(drive.tt.path)
+		_ref = GhostStore.read(drive.tt.path, drive.tt.course_id, TimeTrial.best_lap(drive.tt.course_id, drive.tt.path, TimeTrial.car_of(drive.tt.setup_id)))
+	choose_rivals()
 	_refresh_best_sectors()
 	_seen_recorded = drive.tt.recorded_laps
 
@@ -133,6 +147,8 @@ func _on_lap_recorded() -> void:
 	lines.append(["   ".join(sl), 17, Ui.DIM])
 	if valid and not new_best:
 		lines.append(["%+.3f to best" % (lap_time - drive.tt.best_lap_time), 18, Ui.BAD])
+	if valid and drive.race == null and drive.event == null:
+		lines.append_array(_board_lines(lap_time))
 	lines.append(["Setup: " + drive.tt.setup_name, 15, Ui.DIM])
 	if drive.weather != null and drive.weather.id != "dry":
 		lines.append(["Weather: %s (times are kept apart from dry ones)" % Conditions.row(drive.weather.id).title, 15, Ui.DIM])
@@ -148,13 +164,31 @@ func _on_lap_recorded() -> void:
 		if drive.rally != null:
 			note += "   " + String(drive.rally.finish_lines()[-1][0])
 		drive.hud.show_lap_note(note, 5.0 if drive.rally == null else 12.0)
-	if new_best and _rec_s.size() > 10:
-		_ref = {"lap_time": lap_time, "setup_id": drive.tt.setup_id, "s": Array(_rec_s), "t": Array(_rec_t), "ghost": _rec_ghost.duplicate()}
-		if not drive._selftest:
-			var all := SaveStore.read(drive.TT_REFERENCE)
-			all[_ref_key()] = _ref
-			SaveStore.write(drive.TT_REFERENCE, all, "")
+	if valid and _rec_s.size() > 10:
+		var data := {"lap_time": lap_time, "setup_id": drive.tt.setup_id, "selection": Game.garage_selection.duplicate(true), "s": Array(_rec_s), "t": Array(_rec_t), "ghost": _rec_ghost.duplicate()}
+		if new_best:
+			_ref = data
+			new_ghost()
+		if not drive._selftest or ghosts_in_test:
+			if GhostStore.keep(drive.tt.path, drive.tt.course_id, l, data) and Leaderboard.picked.get("course", "") != drive.tt.course_id:
+				choose_rivals()
 	_refresh_best_sectors()
+
+
+## The end-of-lap panel's lines about the others: the ghost beaten or not, and the place on the leaderboard.
+func _board_lines(lap_time: float) -> Array:
+	var out: Array = []
+	if not rivals.is_empty() and not (computer != null and computer.shown):
+		var gap := lap_time - float(rivals[0].lap_time)
+		out.append(["%.3f s %s %s" % [absf(gap), "ahead of" if gap < 0.0 else "behind", _rival_name(rivals[0])], 18, Ui.GOOD if gap < 0.0 else Ui.WARN])
+	var at := Leaderboard.place_of(drive.tt.course_id, drive.tt.path, lap_time)
+	if int(at[1]) > 1:
+		out.append(["%s on the leaderboard" % RaceResults.ordinal(at[0]), 18, Ui.BEST if int(at[0]) == 1 else Ui.DIM])
+	return out
+
+
+static func _rival_name(l: Dictionary) -> String:
+	return "the computer" if bool(l.get("computer", false)) else ("your ghost" if String(l.driver) == "You" else String(l.driver))
 
 
 static func invalid_note(what: String, lap_time: float, reason: String) -> String:
@@ -221,45 +255,88 @@ func _update_timing_hud() -> void:
 		state = computer.button_text()
 	elif computer != null and computer.shown:
 		state = "Computer's lap in this car: %s" % Hud.format_time(float(computer.lap.lap_time))
+	elif lapping and not rivals.is_empty():
+		state = "Racing %s: %s" % [_rival_name(rivals[0]), Hud.format_time(float(rivals[0].lap_time))]
 	drive.hud.set_timing(delta, cells, drive.tt.best_lap_time, state)
-	_update_ghost(lapping)
+	_update_ghosts(lapping)
 
 
-func _update_ghost(lapping: bool) -> void:
-	var g: Array = _against().get("ghost", [])
-	var want := lapping and g.size() > 2 and bool(Game.settings.get_value("gameplay", "ghost")) and not drive._selftest
-	if not want:
-		if ghost != null:
-			ghost.visible = false
-		return
-	if ghost == null:
-		ghost = drive.CarScene.instantiate()
-		ghost.name = "Ghost"
-		drive.add_child(ghost)
-		if drive.sim != null:
-			(ghost as Mx5Car).set_look(Game.car_look())
-			(ghost as Mx5Car).configure_from_sim(drive.sim)
-		_make_ghost_look(ghost)
-	ghost.visible = true
-	var x := drive.timer.lap_time / 0.1
-	var i := clampi(int(x), 0, g.size() - 2)
-	var f := clampf(x - i, 0.0, 1.0)
-	var a: Array = g[i]
-	var b: Array = g[i + 1]
-	var st := VehicleState.new()
-	st.position = Vector3(a[0], a[1], a[2]).lerp(Vector3(b[0], b[1], b[2]), f)
-	st.orientation = Quaternion(a[3], a[4], a[5], a[6]).normalized().slerp(Quaternion(b[3], b[4], b[5], b[6]).normalized(), f)
-	drive.seat.settle_simply(ghost as Mx5Car, st)
-	(ghost as Mx5Car).apply_state(st)
+## The laps that drive along: the one or more picked to race against, else the best in this car.
+func _shown_laps() -> Array[Dictionary]:
+	if computer != null and computer.shown:
+		return [computer.lap.merged({"driver": Leaderboard.COMPUTER, "computer": true})]
+	if not rivals.is_empty():
+		return rivals
+	if _ref.is_empty():
+		return []
+	return [_ref]
 
 
-static func _make_ghost_look(n: Node) -> void:
-	for c in n.get_children():
-		if c is GeometryInstance3D:
-			(c as GeometryInstance3D).transparency = 0.65
-			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_make_ghost_look(c)
+func _update_ghosts(lapping: bool) -> void:
+	var on := bool(Game.settings.get_value("gameplay", "ghost")) and (not drive._selftest or ghosts_in_test) and drive.sim != null
+	if on and _stale:                     # while the map loads, or just after a lap that changed them; the shapes are kept
+		_stale = false
+		_build_ghosts()
+	for g in ghosts:
+		if on and lapping:
+			g.pose(drive.timer.lap_time, _lift, drive.current.position)
+		else:
+			g.visible = false
+
+
+func _build_ghosts() -> void:
+	for g in ghosts:
+		g.queue_free()
+	ghosts.clear()
+	var laps := _shown_laps()
+	for l: Dictionary in laps:
+		if (l.get("ghost", []) as Array).size() > 2:
+			var g := GhostCar.new(l, _shape(l), GhostCar.colour_of(l, laps.size() > 1), ghosts.size())
+			ghosts.append(g)
+			drive.add_child(g)
+	_shape({"setup_id": drive.tt.setup_id})      # a lap in this car may become a ghost at the line: its shape is ready then
+
+
+## {mesh, low}: the simple shape of the car a lap was driven in, and how that car sits on its springs. Made once per build.
+func _shape(l: Dictionary) -> Dictionary:
+	var id := String(l.get("setup_id", drive.tt.setup_id))
+	if _shapes.has(id):
+		return _shapes[id]
+	var own := id == drive.tt.setup_id
+	var sel := {} if own else GhostStore.selection_of(l)
+	var sim: Node = drive.sim
+	if not sel.is_empty():
+		sim = drive.SimAdapter.new()
+		add_child(sim)
+		if not sim.Setup() or Game.garage.ApplyTo(sim, sel) != "":
+			sim.free()
+			sim = drive.sim
+			sel = {}
+	var look := Game.car_look(sel)
+	var car: Mx5Car = drive.CarScene.instantiate()
+	drive.add_child(car)
+	car.set_look(look)
+	car.configure_from_sim(sim)
+	var far := CarFar.new(car, ["ghost", id])
+	var one := SurfaceTool.new()          # one surface: one thing to draw
+	for k in far.node.mesh.get_surface_count():
+		one.append_from(far.node.mesh, k, Transform3D.IDENTITY)
+	one.index()
+	var light := ImporterMesh.from_mesh(one.commit())
+	light.generate_lods(60.0, -1.0, [])   # coarser further away
+	_shapes[id] = {"mesh": light.get_mesh(), "low": car._lowered()}
+	car.free()
+	if sim != drive.sim:
+		sim.free()
+	return _shapes[id]
+
+
+func _lift(p: Vector3) -> float:
+	return drive.vale.DrawnLift(p) if drive.vale != null else TrackBuilder.ROAD_Y
 
 
 func ghost_position() -> Vector3:
-	return ghost.global_position if ghost != null and ghost.visible else Vector3.INF
+	for g in ghosts:
+		if g.visible:
+			return g.global_position
+	return Vector3.INF

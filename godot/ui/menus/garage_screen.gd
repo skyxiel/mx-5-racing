@@ -1,10 +1,12 @@
 class_name GarageScreen
 extends MenuScreen
-## The garage's buttons and texts over GarageRoom (ADR-095). It is in one of four states:
+## The garage's buttons and texts over GarageRoom (ADR-095). It is in one of five states:
 ##   look   the left stick goes round the room; the car in the middle is the chosen one
 ##   move   the chosen car follows the left stick until it is put down
 ##   menu   a list of what can be done with the chosen car
 ##   sit    the camera is in the driver's seat
+##   walk   the player is on foot (Walker); the car within reach is the chosen one
+## After move, menu and sit it goes back to `home`: look or walk.
 ## One invisible control (_stage) holds the focus outside "menu", so the menus' own pad handling stays as it is.
 
 const PAN := 7.0                         ## [m/s] at the usual distance
@@ -15,6 +17,7 @@ const DRAG_PX := 6.0
 
 var room: GarageRoom
 var state := "look"
+var home := "look"
 var car: Dictionary = {}                 ## the chosen one, or {}
 
 var _stage: Control
@@ -69,7 +72,9 @@ func build() -> void:
 	_bar.offset_right = -Ui.SPACE_XL
 	_bar.offset_bottom = -Ui.SPACE_XXL
 	choose(room.near(room.focus))
-	visibility_changed.connect(func() -> void: room.visible = is_visible_in_tree())   # nothing to draw behind a full page
+	visibility_changed.connect(func() -> void:
+		room.visible = is_visible_in_tree()
+		_hold_walker())   # nothing to draw behind a full page
 
 
 # ------------------------------------------------------------------- texts --
@@ -103,6 +108,7 @@ func _redraw() -> void:
 				if not car.is_empty():
 					_mouse_button("Move", start_move)
 					_mouse_button("Car menu", open_menu)
+				_mouse_button("Walk", walk)
 				_mouse_button("Add a car", add_car)
 				_mouse_button("Leave", back)
 			"move":
@@ -112,9 +118,22 @@ func _redraw() -> void:
 				_mouse_button("Cancel", back)
 			"sit":
 				_mouse_button("Get out", back)
+			"walk":                          # the mouse looks round here, so these are keys
+				for h: Array in _walk_hints():
+					Ui.tag(_bar, h[0], Ui.TEXT).add_theme_color_override("font_color", Ui.INK)
+					Ui.label(_bar, h[1] + "   ", Ui.SIZE_SMALL, Ui.TEXT).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_card.set_deferred("offset_top", _card.offset_bottom)      # as small as what is in it now
 	_bar.set_deferred("offset_left", _bar.offset_right)
 	_band.visible = PadDevice.on_pad
+
+
+func _walk_hints() -> Array:
+	var pad := PadDevice.on_pad
+	var out := [["Left stick", "Walk"], ["Right stick", "Look"], ["RT", "Run"]] if pad else [["Shift", "Run"]]
+	if not car.is_empty():
+		out.append_array([["A" if pad else "F", "Sit inside"], ["X" if pad else "C", "Car menu"]])
+	out.append(["Y" if pad else "V", "Third person" if room.walker.first_person else "First person"])
+	return out + [[PadDevice.label(&"menu_back") if pad else "Esc", "Stop walking"]]
 
 
 ## For the mouse only: the focus stays on the stage.
@@ -130,11 +149,12 @@ func own_hints() -> Array:
 	match state:
 		"move": return [["Left stick", "Move the car"], [tabs, "Turn it"], [ok, "Put it down"], [no, "Cancel"], ["Right stick", "Look"]]
 		"sit": return [["Right stick", "Look round"], [no, "Get out"]]
-		"menu": return [[ok, "Select"], [no, "Close"], ["Right stick", "Look"]]
+		"menu": return [[ok, "Select"], [no, "Close"]] + ([] if home == "walk" else [["Right stick", "Look"]])
+		"walk": return _walk_hints()
 	var out := [["Left stick", "Go round"], ["Right stick", "Look"], ["LT / RT", "Zoom"], [tabs, "Next car"]]
 	if not car.is_empty():
 		out.append_array([[ok, "Move the car"], ["X", "Car menu"]])
-	return out + [["Y", "Add a car"], [no, "Leave"]]
+	return out + [["Y", "Add a car"], ["L3", "Walk"], [no, "Leave"]]
 
 
 # ------------------------------------------------------------------- input --
@@ -146,6 +166,8 @@ func _process(delta: float) -> void:
 	if state == "look" and stick != Vector2.ZERO:
 		room.focus += room.on_floor(stick) * PAN * delta * clampf(room.dist / 9.5, 0.5, 1.4)
 		car = room.near(room.focus)
+	elif state == "walk":
+		car = room.in_reach()
 	elif state == "move":
 		if stick != Vector2.ZERO:
 			var by := room.on_floor(stick) * MOVE * delta
@@ -176,16 +198,26 @@ func _input(e: InputEvent) -> void:
 		return
 	var what := ""
 	if e is InputEventJoypadButton:
-		what = {JOY_BUTTON_X: "menu", JOY_BUTTON_Y: "add"}.get(e.button_index, "")
+		what = {JOY_BUTTON_X: "menu", JOY_BUTTON_Y: "add", JOY_BUTTON_LEFT_STICK: "walk"}.get(e.button_index, "")
 	elif e is InputEventKey:
-		what = {KEY_C: "menu", KEY_N: "add", KEY_DELETE: "remove"}.get(e.keycode, "")
-	if what == "" or state != "look":
+		what = {KEY_C: "menu", KEY_N: "add", KEY_DELETE: "remove", KEY_F: "walk", KEY_V: "view"}.get(e.keycode, "")
+	if state == "walk":
+		what = {"add": "view" if e is InputEventJoypadButton else "", "walk": "sit" if e is InputEventKey else "stop"}.get(what, what)
+	if what == "" or what == "remove" and state == "walk" or what == "view" and state != "walk" or not state in ["look", "walk"]:
 		return
 	get_viewport().set_input_as_handled()
 	match what:
 		"menu": open_menu()
 		"add": add_car()
 		"remove": ask_remove()
+		"walk": walk()
+		"stop": back()
+		"sit": sit()
+		"view":
+			room.walker.first_person = not room.walker.first_person
+			if not Game.selftest:
+				Game.settings.set_value("gameplay", "walk_first_person", room.walker.first_person)
+				Game.settings.save()
 
 
 func _on_stage_input(e: InputEvent) -> void:
@@ -196,10 +228,14 @@ func _on_stage_input(e: InputEvent) -> void:
 			start_move()
 		elif state == "move":
 			put_down()
+		elif state == "walk" and not e is InputEventKey:
+			sit()
 	_stage.accept_event()
 
 
 func _mouse(e: InputEventMouse) -> void:
+	if state == "walk":
+		return
 	if e is InputEventMouseButton:
 		var b := e as InputEventMouseButton
 		if b.pressed and b.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
@@ -245,6 +281,8 @@ func _under(px: Vector2) -> Vector2:
 
 ## Right stick and triggers (PadMenus).
 func pad_look(look: Vector2, zoom: float, delta: float) -> void:
+	if room.on_foot():                       # Walker reads the stick itself
+		return
 	room.turn_view(look * 2.2 * delta)
 	if absf(zoom) > 0.05:
 		room.zoom_view(exp(-zoom * 1.3 * delta))
@@ -268,7 +306,12 @@ func back() -> void:
 		"menu": close_menu()
 		"sit":
 			room.inside = {}
+			_go_home()
+		"walk":
+			home = "look"
 			state = "look"
+			room.stop_walking()
+			car = room.near(room.focus)
 
 
 func _dialog() -> Array:
@@ -276,6 +319,38 @@ func _dialog() -> Array:
 
 
 # ----------------------------------------------------------------- actions --
+
+## On foot, beside the chosen car.
+func walk() -> void:
+	if not room.ready_now():
+		return
+	home = "walk"
+	state = "walk"
+	room.walk(car)
+	_hold_walker()
+
+
+## After move, menu and sit: back to where it was called from.
+func _go_home() -> void:
+	if home == "walk" and not room.on_foot():
+		walk()
+	state = home
+	_hold_walker()
+
+
+func _hold_walker() -> void:
+	if room.walker != null:
+		room.walker.frozen = state != "walk" or not is_visible_in_tree()
+
+
+func sit() -> void:
+	if car.is_empty():
+		return
+	if room.on_foot():
+		room.stop_walking()
+	state = "sit"
+	room.sit_in(car)
+
 
 func choose(e: Dictionary) -> void:
 	car = e
@@ -286,6 +361,9 @@ func choose(e: Dictionary) -> void:
 func start_move() -> void:
 	if car.is_empty() or room.node_of(car) == null:
 		return
+	if room.on_foot():
+		room.stop_walking()
+		room.focus = Vector2(car.x, car.z)
 	_from = {"x": car.x, "z": car.z, "yaw": car.yaw}
 	state = "move"
 
@@ -307,21 +385,22 @@ func put_down() -> void:
 		return
 	room.place(car)
 	room.focus = Vector2(car.x, car.z)
-	state = "look"
+	_go_home()
 	_from = {}
 	room.garage.save()
 
 
 func _cancel_move() -> void:
-	state = "look"
 	_drag = ""
 	if _from.has("new"):
+		state = "look"
 		_take_out()
 		return
 	car.merge(_from, true)
 	_from = {}
 	room.place(car)
 	room.focus = Vector2(car.x, car.z)
+	_go_home()
 
 
 func add_car() -> void:
@@ -369,6 +448,7 @@ func open_menu() -> void:
 	if car.is_empty():
 		return
 	state = "menu"
+	_hold_walker()
 	room.focus = Vector2(car.x, car.z)
 	_stage.focus_mode = Control.FOCUS_NONE
 	_panel = Ui.panel(self, Color(Ui.BG_SOLID, 0.94))
@@ -395,8 +475,11 @@ func open_menu() -> void:
 	_entry(v, "sliders", "Setup", func() -> void: _edit(SetupScreen.new("menu")))
 	_entry(v, "car", "Sit inside", func() -> void:
 		close_menu()
-		state = "sit"
-		room.sit_in(car))
+		sit())
+	if home == "look":
+		_entry(v, "person", "Walk round it", func() -> void:
+			close_menu()
+			walk())
 	_entry(v, "undo", "Take it out of the garage", ask_remove)
 	_entry(v, "left", "Close", close_menu)
 	focus_first()
@@ -418,7 +501,7 @@ func close_menu() -> void:
 	_stage.focus_mode = Control.FOCUS_ALL
 	_first = _stage
 	if state == "menu":
-		state = "look"
+		_go_home()
 	_stage.grab_focus()
 
 

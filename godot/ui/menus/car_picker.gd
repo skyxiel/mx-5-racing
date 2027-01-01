@@ -2,10 +2,10 @@ class_name CarPicker
 extends MenuScreen
 ## Every car ready to drive as a card: the ready-made ones by kind, and the player's own builds.
 
-const TABS := [["cup", "Cup race car"], ["road", "Road MX-5"], ["seven", "Caterham Seven"], ["hatch", "Hatchbacks"], ["coupe", "Coupes"], ["rally", "Rally cars"], ["gt", "GT cars"], ["mine", "Your builds"]]
+const TABS := [["cup", "Cup race car"], ["road", "Road MX-5"], ["seven", "Caterham Seven"], ["hatch", "Hatchbacks"], ["coupe", "Coupes"], ["rally", "Rally cars"], ["gt", "GT and hill climb"], ["mine", "Your builds"]]
 
 ## The tab a car key stands under, when it is not its own.
-const GROUPS := {"mini": "hatch", "gti": "hatch", "s15": "coupe", "mustang": "coupe", "escort": "rally", "evo": "rally", "gt3": "gt"}
+const GROUPS := {"mini": "hatch", "gti": "hatch", "s15": "coupe", "mustang": "coupe", "escort": "rally", "evo": "rally", "gt3": "gt", "single": "gt"}
 
 var _tab := ""
 var _here := "home"               ## entry of the side menu

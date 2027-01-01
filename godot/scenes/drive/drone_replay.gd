@@ -66,7 +66,7 @@ func _ready() -> void:
 	cam.doppler_tracking = Camera3D.DOPPLER_TRACKING_IDLE_STEP
 	add_child(cam)
 	cam.make_current()
-	for n: Node3D in [drive.laps.ghost, drive.laps.computer._line if drive.laps.computer != null else null]:
+	for n: Node3D in drive.laps.ghosts + [drive.laps.computer._line if drive.laps.computer != null else null]:
 		if n != null and n.visible:
 			n.visible = false
 			_hidden.append(n)

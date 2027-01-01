@@ -67,6 +67,7 @@ var _message_time := 0.0
 var _hint_time := 0.0
 const MESSAGE_SIZE := 38
 var tyre_panel: TyrePanel
+var weather_panel: WeatherPanel = null
 var own_clock := false:              ## an event keeps its own time: no timing panel
 	set(v):
 		own_clock = v
@@ -271,6 +272,11 @@ func _apply_visibility() -> void:
 	setup_label.visible = _hud("setup") and setup_label.text != ""
 	debug_box.visible = _debug
 	hint_label.visible = _hud("hint") and hint_label.text != ""
+	if weather_panel != null:
+		weather_panel.visible = _hud("weather")
+		weather_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+		if _hud("minimap"):
+			weather_panel.position.y += Minimap.SIZE.y + 10.0
 	if minimap != null and settings != null:
 		minimap.rotate_with_car = bool(settings.data.get("minimap_rotate", true))
 
@@ -402,6 +408,14 @@ func set_timing(delta: float, sectors: Array, best: float, state_text: String) -
 static func _tint(l: Label, col: Color) -> void:
 	if l.get_theme_color(&"font_color") != col:
 		l.add_theme_color_override(&"font_color", col)
+
+
+## Under the minimap, or in its place when that is off.
+func add_weather(w: WeatherPanel) -> void:
+	weather_panel = w
+	_root.add_child(w)
+	w.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_apply_visibility()
 
 
 ## A widget centred at the top, under the short messages' line.

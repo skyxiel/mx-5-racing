@@ -3,6 +3,7 @@ extends RefCounted
 ## The garage floor seen from above: where a car may stand. A footprint is {at: Vector2, half: Vector2, yaw}.
 
 const GAP := 0.12                        ## kept clear round every car [m]
+const WALL := Vector2(0.35, 0.35)        ## from the free floor to the wall
 
 var room := Vector2(12.6, 8.6)           ## half size of the free floor
 var fixed: Array[Dictionary] = []        ## benches, shelves, posts
@@ -32,6 +33,41 @@ static func overlap(a: Dictionary, b: Dictionary) -> bool:
 static func contains(p: Dictionary, at: Vector2) -> bool:
 	var a := _axes(p)
 	return absf((at - p.at).dot(a[0])) <= p.half.x and absf((at - p.at).dot(a[1])) <= p.half.y
+
+
+## How far a point is outside a footprint, and the nearest point `r` away from it.
+static func gap(p: Dictionary, at: Vector2) -> float:
+	var a := _axes(p)
+	var q := Vector2((at - p.at).dot(a[0]), (at - p.at).dot(a[1]))
+	return (q - q.clamp(-p.half, p.half)).length()
+
+
+static func out_of(p: Dictionary, at: Vector2, r: float) -> Vector2:
+	var a := _axes(p)
+	var q := Vector2((at - p.at).dot(a[0]), (at - p.at).dot(a[1]))
+	var out := q - q.clamp(-p.half, p.half)
+	if out.length() >= r:
+		return at
+	if out.length() > 1e-4:
+		q = q - out + out.normalized() * r
+	elif p.half.x - absf(q.x) < p.half.y - absf(q.y):
+		q.x = (p.half.x + r) * (1.0 if q.x >= 0.0 else -1.0)
+	else:
+		q.y = (p.half.y + r) * (1.0 if q.y >= 0.0 else -1.0)
+	return p.at + a[0] * q.x + a[1] * q.y
+
+
+## The free point near `at` for somebody of radius r, or null where it is too narrow.
+func clear(at: Vector2, r: float, others: Array) -> Variant:
+	var things := fixed + others
+	for i in 8:
+		var was := at
+		for o: Dictionary in things:
+			at = out_of(o, at, r)
+		at = at.clamp(-room - WALL + Vector2(r, r), room + WALL - Vector2(r, r))
+		if at.distance_to(was) < 0.002:
+			return at
+	return null
 
 
 ## Keeps the whole footprint inside the walls.
