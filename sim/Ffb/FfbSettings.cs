@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -13,23 +15,38 @@ namespace Mx5.Sim.Ffb;
 /// </summary>
 public sealed class FfbSettings
 {
+    public const int CurrentVersion = 2;
+    /// <summary>Format of the file. 1 (or none) = before ADR-180: the force had the wrong sign and one fixed scale for all cars.</summary>
+    [JsonPropertyName("version")] public double Version { get; set; } = CurrentVersion;
     /// <summary>Master switch. Off = the wheel is never driven.</summary>
     [JsonPropertyName("enabled")] public bool Enabled { get; set; } = true;
-    /// <summary>Overall strength multiplier, 0..2. Low default so the first hands-on test is gentle.</summary>
-    [JsonPropertyName("strength")] public double Strength { get; set; } = 0.25;
-    /// <summary>Car steering-wheel torque that gives 100 % device output at strength 1. [N m]</summary>
+    /// <summary>Overall strength multiplier, 0..2. At 1 the car's hardest cornering uses the whole wheel; above 1 it clips.</summary>
+    [JsonPropertyName("strength")] public double Strength { get; set; } = 0.8;
+    /// <summary>Scale the force to the car in use (see <see cref="CarTrim"/>). Off = <see cref="FullScaleNm"/> for every car.</summary>
+    [JsonPropertyName("auto_scale")] public bool AutoScale { get; set; } = true;
+    /// <summary>Per car: what the Auto button measured, as a share of the estimate for that car. No entry = 1.</summary>
+    [JsonPropertyName("car_trim")] public Dictionary<string, double> CarTrim { get; set; } = new();
+    /// <summary>Straight line from car torque to wheel torque. Off lifts small forces and squeezes large ones: for gear and belt wheels.</summary>
+    [JsonPropertyName("linear")] public bool Linear { get; set; } = false;
+    /// <summary>Lighter wheel when the car stands or crawls.</summary>
+    [JsonPropertyName("soften_parked")] public bool SoftenParked { get; set; } = true;
+    /// <summary>The direction check has seen the wheel turn the way it was pushed.</summary>
+    [JsonPropertyName("direction_checked")] public bool DirectionChecked { get; set; } = false;
+    /// <summary>Car steering-wheel torque that gives 100 % device output at strength 1, when <see cref="AutoScale"/> is off. [N m]</summary>
     [JsonPropertyName("full_scale_nm")] public double FullScaleNm { get; set; } = 20.0;
     /// <summary>Device damper (wheel firmware), fraction of the device's maximum coefficient, 0..1.</summary>
-    [JsonPropertyName("damping")] public double Damping { get; set; } = 0.10;
+    [JsonPropertyName("damping")] public double Damping { get; set; } = 0.15;
+    /// <summary>Drag against quick turning that grows with road speed: keeps the wheel from swinging by itself, 0..2.</summary>
+    [JsonPropertyName("steadiness")] public double Steadiness { get; set; } = 1.0;
     /// <summary>Gain on the physics torque above <see cref="RoadDetailSplitHz"/>, 0..1 (1 = unfiltered physics).</summary>
     [JsonPropertyName("road_detail")] public double RoadDetail { get; set; } = 1.0;
     /// <summary>Split frequency of the road-detail filter (one-pole low-pass). [Hz]</summary>
     [JsonPropertyName("road_detail_split_hz")] public double RoadDetailSplitHz { get; set; } = 10.0;
     /// <summary>Minimum force: output offset that overcomes the wheel's own friction near centre, 0..0.3.</summary>
-    [JsonPropertyName("min_force")] public double MinForce { get; set; } = 0.0;
+    [JsonPropertyName("min_force")] public double MinForce { get; set; } = 0.04;
     /// <summary>Hard torque cap, fraction of the device maximum, 0..1. Nothing above this is ever sent.</summary>
-    [JsonPropertyName("max_output")] public double MaxOutput { get; set; } = 0.3;
-    /// <summary>Flip the output if the wheel pushes the wrong way (checked by the owner, hands-on step 1).</summary>
+    [JsonPropertyName("max_output")] public double MaxOutput { get; set; } = 1.0;
+    /// <summary>Flip the output if the wheel pushes the wrong way (the direction check sets it).</summary>
     [JsonPropertyName("invert")] public bool Invert { get; set; } = false;
     /// <summary>Physical rotation of the wheel lock to lock, as set in the wheel's driver. [deg]</summary>
     [JsonPropertyName("wheel_rotation_deg")] public double WheelRotationDeg { get; set; } = 900;
@@ -46,13 +63,19 @@ public sealed class FfbSettings
     public FfbSettings Sanitised() => new()
     {
         Enabled = Enabled,
-        Strength = Clamp(Strength, 0, 2, 0.25),
+        Strength = Clamp(Strength, 0, 2, 0.8),
+        AutoScale = AutoScale,
+        CarTrim = (CarTrim ?? new()).Where(t => double.IsFinite(t.Value)).ToDictionary(t => t.Key, t => Math.Clamp(t.Value, 0.3, 3)),
+        Linear = Linear,
+        SoftenParked = SoftenParked,
+        DirectionChecked = DirectionChecked,
         FullScaleNm = Clamp(FullScaleNm, 0.5, 100, 20),
-        Damping = Clamp(Damping, 0, 1, 0.1),
+        Damping = Clamp(Damping, 0, 1, 0.15),
+        Steadiness = Clamp(Steadiness, 0, 2, 1),
         RoadDetail = Clamp(RoadDetail, 0, 1, 1),
         RoadDetailSplitHz = Clamp(RoadDetailSplitHz, 1, 60, 10),
-        MinForce = Clamp(MinForce, 0, 0.3, 0),
-        MaxOutput = Clamp(MaxOutput, 0, 1, 0.3),
+        MinForce = Clamp(MinForce, 0, 0.3, 0.04),
+        MaxOutput = Clamp(MaxOutput, 0, 1, 1),
         Invert = Invert,
         WheelRotationDeg = Clamp(WheelRotationDeg, 90, 2520, 900),
         RampInS = Clamp(RampInS, 0.2, 10, 1),
@@ -64,7 +87,16 @@ public sealed class FfbSettings
 
     public string ToJson() => JsonSerializer.Serialize(this, Json);
 
-    public static FfbSettings FromJson(string text) => (JsonSerializer.Deserialize<FfbSettings>(text, Json) ?? new FfbSettings()).Sanitised();
+    public static FfbSettings FromJson(string text)
+    {
+        var s = JsonSerializer.Deserialize<FfbSettings>(text, Json) ?? new FfbSettings();
+        using var d = JsonDocument.Parse(text, new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+        int version = d.RootElement.TryGetProperty("version", out var v) && v.TryGetDouble(out double n) ? (int)n : 1;
+        // Old strengths and caps were chosen against a force that pushed the wrong way, so they mean nothing now. An old
+        // "invert" undid that wrong sign, which the code itself does now: it goes back to off as well.
+        if (version < 2) s = new FfbSettings { Enabled = s.Enabled, WheelRotationDeg = s.WheelRotationDeg };
+        return s.Sanitised();
+    }
 
     /// <summary>Loads the user file if it exists, else the defaults file, else built-in defaults. Never throws.</summary>
     public static FfbSettings Load(string? userPath, string? defaultsPath, out string source)

@@ -1,19 +1,22 @@
 using System;
-using System.Diagnostics;
 using Godot;
 using Mx5.Sim.Ffb;
+using Mx5.Sim.Model;
+using Mx5.Sim.Parameters;
 
 namespace Mx5Racing.Ffb;
 
 /// <summary>
 /// Force feedback for the drive test (PROJECT_BRIEF stage 1). Physics torque in, wheel command out.
 ///
-/// Timing: <see cref="OnSimTick"/> is called by SimVehicleAdapter straight after each 240 Hz sim tick, so the
-/// command leaves in the same call that computed the tyre forces (no render-frame delay). Latency from the end of
-/// the tick to the command being issued, and the wall-clock interval between commands, are measured and logged.
+/// Timing (ADR-180): <see cref="OnSimTick"/> is called by SimVehicleAdapter straight after each 240 Hz sim tick and queues the
+/// command. The ticks come in one bunch per drawn frame, so a steady thread in WheelHaptics plays them back evenly, about one
+/// frame later (<see cref="FfbPlayout"/>). The interval between commands and that delay are measured and logged.
+///
+/// Scale: each car's own peak torque fills the wheel, from an estimate or, after the Auto button, from what was driven.
 ///
 /// Safety: ramps in from zero; fades to zero on pause, reset, window focus loss, no device, disabled; silence on
-/// quit and crash (WheelHaptics hooks); hard cap in <see cref="FfbSettings.MaxOutput"/>; watchdog in WheelHaptics.
+/// quit and crash (WheelHaptics hooks); hard cap in <see cref="FfbSettings.MaxOutput"/>; the queue fades out if the game hangs.
 /// Never opens the device in --selftest, --headless or with --no-ffb (nobody holds the wheel then).
 /// </summary>
 public partial class ForceFeedback : Node
@@ -24,16 +27,23 @@ public partial class ForceFeedback : Node
     private const double ReopenIntervalS = 2.0;
     private const double CheckIntervalS = 0.5, MinRestartGapS = 5.0;
     private const double ResetHoldS = 0.4;
-    private const double TestPushS = 0.6, TestPushLevel = 0.08;
+    private const double TestPushS = 0.6, TestPushLevel = 0.15;
+    // Direction check: push harder and harder until the rim has clearly moved, then let go.
+    // Until that check has been done a wrong sign is possible: gentle, whatever the strength says.
+    private const double UncheckedShare = 0.5;
+    private const double CheckS = 2.0, CheckLevel = 0.5, CheckMovedDeg = 6;
 
     private FfbSettings _settings = new();
     private FfbProcessor _proc = new(new FfbSettings());
     private readonly WheelHaptics _wheel = new();
-    private readonly LatencyStats _latency = new(), _interval = new();
     private readonly float[] _history = new float[HistoryTicks], _requested = new float[HistoryTicks];
     private readonly bool[] _clipHist = new bool[HistoryTicks];
     private int _head;
-    private long _lastSendTs;
+    private readonly FfbAutoScale _auto = new();
+    private CarSpec? _car;
+    private string _carKey = "";
+    private double _carEstimate, _lastSpeed;
+    private double _checkLeft, _checkFrom;
     private bool _deviceAllowed;
     private bool _focused = true;
     private bool _paused, _resumed, _sawRunning;
@@ -63,6 +73,14 @@ public partial class ForceFeedback : Node
     private string _offReason = "";
     public double WheelRotationDeg => _settings.WheelRotationDeg;
     public double MaxOutput => _settings.MaxOutput;
+    /// <summary>Torque at the car's wheel that fills the player's wheel at strength 1. [N m]</summary>
+    public double ScaleNm => _proc.ScaleNm;
+    /// <summary>0..1: driving done of what the Auto button needs.</summary>
+    public double AutoProgress => _auto.Progress;
+    /// <summary>What the direction check found, for the settings screen.</summary>
+    public string CheckResult { get; private set; } = "";
+    public bool Checking => _checkLeft > 0;
+    public bool NeedsCheck => _wheel.IsOpen && !_settings.DirectionChecked;
 
     public static string UserPath => ProjectSettings.GlobalizePath("user://ffb_settings.json");
     public static string DefaultsPath => DataPaths.At("res://config/ffb/ffb_defaults.json");
@@ -96,20 +114,46 @@ public partial class ForceFeedback : Node
     /// <summary>
     /// Called right after the sim tick. <paramref name="rimTorqueNm"/>: physics torque at the car's wheel (ISO, + = CCW);
     /// <paramref name="rimAngleRightRad"/>: rim angle, + = right; <paramref name="carLockRad"/>: car lock for the end stop
-    /// (0 = none); <paramref name="tickEndTimestamp"/>: Stopwatch timestamp taken when the tick finished.
+    /// (0 = none); <paramref name="speedMs"/>: the car's speed.
     /// </summary>
-    public void OnSimTick(double rimTorqueNm, double rimAngleRightRad, double carLockRad, long tickEndTimestamp)
+    public void OnSimTick(double rimTorqueNm, double rimAngleRightRad, double carLockRad, double speedMs)
     {
         _simTicks++;
+        _lastSpeed = speedMs;
+        _auto.Add(rimTorqueNm, speedMs, 1.0 / Engine.PhysicsTicksPerSecond);
         _lastTorque = rimTorqueNm; _lastAngle = rimAngleRightRad; _lastLock = carLockRad;
-        StepAndSend(1.0 / Engine.PhysicsTicksPerSecond, true, tickEndTimestamp);
+        StepAndSend(1.0 / Engine.PhysicsTicksPerSecond, true);
+    }
+
+    /// <summary>The car whose torque comes next: the force is scaled to it. <paramref name="key"/>: its database path, whose name keeps the Auto result.</summary>
+    public void UseCar(CarSpec car, string key)
+    {
+        if (ReferenceEquals(car, _car)) return;
+        _car = car;
+        _carKey = System.IO.Path.GetFileNameWithoutExtension(key);
+        _carEstimate = SteeringTorque.PeakEstimate(car);
+        _auto.Clear();
+        ScaleToCar();
+    }
+
+    private void ScaleToCar() => _proc.CarScaleNm = _carEstimate * (_settings.CarTrim.TryGetValue(_carKey, out double t) ? t : 1);
+
+    /// <summary>The Auto button: takes the scale from the driving done since this car was chosen. Returns what to tell the player.</summary>
+    public string AutoFromDriving()
+    {
+        double peak = _auto.PeakNm();
+        if (peak <= 0 || _carEstimate <= 0) return $"Drive a few hard laps first ({100 * _auto.Progress:F0} % done).";
+        _settings.CarTrim[_carKey] = Math.Clamp(peak / _carEstimate, 0.3, 3);
+        _settings.AutoScale = true;
+        ScaleToCar();
+        return $"Set for this car: its hardest cornering is {_proc.CarScaleNm:F0} N m.";
     }
 
     public override void _PhysicsProcess(double delta)
     {
         // No sim tick this physics frame (paused, loading, scene without sim): keep stepping with the last torque
         // so the safety fade still runs and the watchdog sees updates.
-        if (_seenTicks == _simTicks) StepAndSend(delta, false, 0);
+        if (_seenTicks == _simTicks) StepAndSend(delta, false);
         _seenTicks = _simTicks;
         if (_deviceAllowed && !_wheel.IsOpen && _settings.Enabled)
         {
@@ -117,11 +161,12 @@ public partial class ForceFeedback : Node
             if (_reopenTimer <= 0) { _reopenTimer = ReopenIntervalS; TryOpen(); }
         }
         KeepEffectAlive(delta);
+        WatchCheck();
         _logTimer += delta;
-        if (_logTimer >= 10 && _latency.Count > 0)
+        if (_logTimer >= 10 && _wheel.IsOpen)
         {
             _logTimer = 0;
-            GD.Print("FFB latency " + LatencyText());
+            GD.Print("FFB " + LatencyText());
             GD.Print($"FFB state: command {Command:0.00}, wheel effect running: {_wheel.EffectRunning()?.ToString() ?? "unknown"}, dropouts {_dropouts}");
         }
     }
@@ -134,7 +179,7 @@ public partial class ForceFeedback : Node
     private void KeepEffectAlive(double delta)
     {
         _sinceRestart += delta;
-        if (!_wheel.IsOpen || _paused || !_focused) return;
+        if (!_wheel.IsOpen || _paused || !_focused || _checkLeft > 0) return;
         if (_resumed) { _resumed = false; RestartWheel(); return; }
         _checkTimer += delta;
         if (_checkTimer < CheckIntervalS) return;
@@ -157,11 +202,12 @@ public partial class ForceFeedback : Node
         TryOpen();
     }
 
-    private void StepAndSend(double dt, bool simTicked, long tickEndTs)
+    private void StepAndSend(double dt, bool simTicked)
     {
-        bool allow = simTicked && !Paused && _focused && _wheel.IsOpen && _testTimer <= 0;
-        var o = _proc.Step(_lastTorque, _lastAngle, _lastLock, dt, allow);
+        bool allow = simTicked && !Paused && _focused && _wheel.IsOpen && _testTimer <= 0 && _checkLeft <= 0;
+        var o = _proc.Step(_lastTorque, _lastAngle, _lastLock, dt, allow, _lastSpeed);
         double cmd = o.Command;
+        if (!_settings.DirectionChecked) cmd *= UncheckedShare;
         if (_testTimer > 0)
         {
             // Owner-started direction test: a gentle half-sine push, independent of the physics.
@@ -169,31 +215,58 @@ public partial class ForceFeedback : Node
             cmd = _testDir * Math.Min(TestPushLevel, _settings.MaxOutput) * Math.Sin(Math.PI * Math.Clamp(1 - _testTimer / TestPushS, 0, 1));
             if (_settings.Invert) cmd = -cmd;
         }
+        if (_checkLeft > 0)
+        {
+            _checkLeft -= dt;
+            cmd = CheckLevel * Math.Clamp(1 - _checkLeft / CheckS, 0, 1);   // to the right, as the wheel itself sees it
+        }
         Command = cmd;
         Requested = o.Requested;
         _history[_head] = (float)cmd;
         _requested[_head] = (float)o.Requested;
         _clipHist[_head] = o.Clipped && o.Gain > 0;
         _head = (_head + 1) % HistoryTicks;
-        if (!_wheel.IsOpen) return;
-        _wheel.Send(_zeroOnly ? 0 : cmd, _zeroOnly ? 0 : o.Damper);
-        long now = Stopwatch.GetTimestamp();
-        if (simTicked && tickEndTs != 0)
-        {
-            _latency.Add(Stopwatch.GetElapsedTime(tickEndTs, now).TotalMilliseconds);
-            if (_lastSendTs != 0) _interval.Add(Stopwatch.GetElapsedTime(_lastSendTs, now).TotalMilliseconds);
-            _lastSendTs = now;
-        }
+        if (_wheel.IsOpen) _wheel.Queue.Push(_zeroOnly ? 0 : cmd, _zeroOnly ? 0 : o.Damper, WheelHaptics.Now());
+    }
+
+    /// <summary>
+    /// Finds out which way this wheel turns when it is pushed, and sets "invert" to match. Started by the player, hands off the
+    /// rim: a force that grows to half the wheel's strength over 2 s and stops as soon as the rim has moved 6 degrees.
+    /// </summary>
+    public void CheckDirection()
+    {
+        if (!_wheel.IsOpen || _checkLeft > 0) return;
+        _testTimer = 0;
+        _checkFrom = _wheel.RimPosition();
+        _checkLeft = CheckS;
+        CheckResult = "Hands off: the wheel is about to turn a little.";
+    }
+
+    private void WatchCheck()
+    {
+        if (CheckResult == "" || !CheckResult.StartsWith("Hands off")) return;
+        double moved = (_wheel.RimPosition() - _checkFrom) * _settings.WheelRotationDeg / 2;
+        bool clear = Math.Abs(moved) >= CheckMovedDeg;
+        if (!clear && _checkLeft > 0 && _wheel.IsOpen) return;
+        _checkLeft = 0;
+        _wheel.Zero();
+        if (!clear) { CheckResult = "The wheel did not turn. Is it switched on, and were your hands off it?"; return; }
+        bool was = _settings.Invert;
+        _settings.Invert = moved < 0;
+        _settings.DirectionChecked = true;
+        _proc.ApplySettings(_settings);
+        SaveSettings();
+        CheckResult = was == _settings.Invert ? "The direction is right." : "The direction was wrong. It is put right now.";
     }
 
     // ------------------------------------------------------------ safety --
 
     /// <summary>Car reset: drop to zero now, hold, then ramp in again.</summary>
-    public void NotifyReset() => _proc.Silence(ResetHoldS);
+    public void NotifyReset() { _proc.Silence(ResetHoldS); if (_checkLeft <= 0) _wheel.Queue.Flush(); }
 
     public override void _Notification(int what)
     {
-        if (what == NotificationApplicationFocusOut) _focused = false;
+        if (what == NotificationApplicationFocusOut) { _focused = false; _checkLeft = 0; }
         else if (what == NotificationApplicationFocusIn) { _focused = true; _resumed = true; }
         else if (what == NotificationWMCloseRequest || what == NotificationPredelete) Shutdown();
     }
@@ -202,7 +275,7 @@ public partial class ForceFeedback : Node
 
     private void Shutdown()
     {
-        if (_latency.Count > 0) GD.Print("FFB latency at exit " + LatencyText());
+        if (_wheel.IsOpen) GD.Print("FFB at exit: " + LatencyText());
         _wheel.Close();
     }
 
@@ -227,15 +300,14 @@ public partial class ForceFeedback : Node
         return (double)c / n;
     }
 
-    public string LatencyText() =>
-        $"tick end -> command issued: {_latency}; interval between commands: {_interval}" + (_wheel.WatchdogTrips > 0 ? $"; watchdog trips {_wheel.WatchdogTrips}" : "");
+    public string LatencyText() => _wheel.TimingText();
 
-    public void ResetLatencyStats() { _latency.Clear(); _interval.Clear(); }
+    public void ResetLatencyStats() => _wheel.ClearTiming();
 
     /// <summary>Gentle direction test started by the owner from the settings panel: +1 = push right, −1 = left.</summary>
     public void TestPush(int direction)
     {
-        if (!_wheel.IsOpen) return;
+        if (!_wheel.IsOpen || _checkLeft > 0) return;
         _testDir = Math.Sign(direction);
         _testTimer = TestPushS;
     }
@@ -257,7 +329,10 @@ public partial class ForceFeedback : Node
 
     public void RestoreDefaults()
     {
+        bool invert = _settings.Invert, known = _settings.DirectionChecked;   // a fact about the wheel, not a taste
         _settings = FfbSettings.Load(null, DefaultsPath, out _);
+        if (known) { _settings.Invert = invert; _settings.DirectionChecked = true; }
         _proc.ApplySettings(_settings);
+        ScaleToCar();
     }
 }
