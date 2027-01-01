@@ -24,7 +24,7 @@ public partial class SimVehicleAdapter
         return new CarPose
         {
             P = p, Q = q, V = IsoToGodot(s.VelocityE), Rpm = (float)(s.EngineSpeed * Mx5.Sim.Units.RadSToRpm), Gear = s.Gear,
-            Steer = (float)v.Diag.SteerAngle[0], Throttle = (float)Math.Clamp(s.ThrottleEff, 0, 1),
+            Steer = DrawnSteer, Throttle = (float)Math.Clamp(s.ThrottleEff, 0, 1),
             Spin0 = _spinAngle[0], Spin1 = _spinAngle[1], Spin2 = _spinAngle[2], Spin3 = _spinAngle[3],
             Travel0 = (float)_travel[0], Travel1 = (float)_travel[1], Travel2 = (float)_travel[2], Travel3 = (float)_travel[3],
         };
