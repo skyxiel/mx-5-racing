@@ -569,3 +569,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 
 ### KL-161 One unexplained crash while loading Vale: OPEN
 - Seen once in eight headless self-test runs of the drag event on a cloud machine (2027-01-01): the engine aborted in `ValeWorld.BuildTerrain` while adding a mesh, with two other copies of the game running. It did not happen again and the cause is not known. Worth a look if a map ever fails to load.
+
+### KL-170 Ghost cars and leaderboards (ADR-170)
+- Only laps on this PC: no online leaderboard, and a ghost cannot be sent to someone else yet.
+- Of laps from before this version only the best one per car has a ghost; the others have just a time. If its car is no longer known, the ghost shows the nearest build of that kind.
+- A ghost's wheels do not turn or steer.
+- Best times and sector colours while driving are per car, not per driver.
+- Not driven by a person yet, and not timed on the owner's graphics card.

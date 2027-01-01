@@ -2,12 +2,16 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
-## 0.2.5-alpha (not published yet): changing weather and walking in the garage
+## 0.2.5-alpha (not published yet): changing weather, ghost cars and leaderboards
 
 ### New
 - **The weather changes in every race** when you choose one of the "Changing" weathers, however few laps you drive. The first change always comes before half distance
 - **Surprise weather:** wet or dry at the start and no forecast, so watch the clouds
 - **Weather on the driving display:** how wet the racing line is and when the rain is due or stops. In a race it also tells you when a stop for other tyres would pay off. Settings > HUD & units turns it off
+- **Leaderboards** for every timed track, rally stage and hill climb, in the main menu and the pause menu: the best lap of each driver in each car, and the computer's. Type your name there, and change it when someone else drives on the same PC
+- **Race any lap on the leaderboard** as a ghost: press it. Before a time trial or stage, "Race against" also offers the best in this car, the fastest of all, the three fastest at once, or the computer
+- **Ghosts have a name, a time and the shape of the car that drove the lap**, in gold, silver and bronze when there are three. They fade out when you get close, so they never hide the road
+- The end of a lap says who you beat and your place on the leaderboard
 - **Hill climb single-seater:** 650 hp in about 450 kg, with open wheels, big wings and a screen on the steering wheel. Find it under GT and hill climb when you choose a car, or under Rally and hill climb
 - **Engine sounds of their own** for the Mustang (V8), the 911 (flat six) and the single-seater (racing V8), for rivals too
 - **Walk round your garage:** click the left stick (F on the keyboard), or choose it in a car's menu. First or third person, and you can run. Beside a car, A sits inside and X opens its menu
@@ -19,6 +23,9 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 
 ### Improved
 - Barriers, fences and grass edges of the British circuits cost less to draw
+
+### Fixed
+- Times driven in the seven new cars were counted as times of the Cup race car
 
 ## 0.2.4-alpha (not published yet): seven new cars
 

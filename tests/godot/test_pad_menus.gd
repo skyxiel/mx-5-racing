@@ -106,7 +106,7 @@ func _check_screen(title: String, screen: Control) -> void:
 func _reach_all() -> void:
 	for s: Array in [["main_menu"], ["session_screen", ["drive"]], ["session_screen", ["time_trial"]], ["session_screen", ["rally"]], ["session_screen", ["race"]], ["session_screen", ["drift"]],
 			["place_picker", ["race"]], ["car_picker"], ["weather_picker"], ["career_screen"], ["series_screen"],
-			["events_screen"], ["tracks_screen"], ["results_screen", ["user://pad_test_times.json"]], ["credits_screen"], ["debug_menu"]]:
+			["events_screen"], ["tracks_screen"], ["results_screen", ["user://pad_test_times.json"]], ["leaderboard_screen", ["", "user://pad_test_times.json"]], ["credits_screen"], ["debug_menu"]]:
 		var c := _new(s[0], s[1] if s.size() > 1 else [])
 		game.push_screen(c)
 		await _check_screen(" ".join(PackedStringArray([s[0]] + (s[1] if s.size() > 1 else []))), c)

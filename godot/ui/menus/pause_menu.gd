@@ -33,6 +33,8 @@ func build() -> void:
 			computer.press()
 			Game.close_pause())
 		b.disabled = computer.busy()
+	if d.tt != null and Game.mode in ["time_trial", "rally", "drive"]:
+		Ui.menu_button(col, "Leaderboard and ghosts", func() -> void: Game.push_screen(LeaderboardScreen.new(d.tt.course_id, d.tt.path)))
 	if d.pit.in_box():
 		Ui.menu_button(col, "Pit stop", func() -> void: Game.push_screen(PitScreen.new()))
 	if Game.mode not in ["race", "touge", "event"] and d.has_method("teleport_targets") and not d.teleport_targets().is_empty():

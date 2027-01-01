@@ -40,7 +40,6 @@ const CIRCUITS := {
 		"json": Courses.TIME_TRIAL.json, "terrain": "", "grid_before": 3.0, "pad": false},
 }
 const CIRCUIT_ORDER := ["vale", "mini", "custom"]   ## F2 cycles in this order
-const TT_REFERENCE := "user://tt_reference.json"    ## best lap's time-at-distance trace + ghost path
 const ValeWorldScript := preload("res://godot/scripts/track/ValeWorld.cs")
 const ObstacleFieldScript := preload("res://godot/scripts/track/ObstacleField.cs")
 const PAD_KEY := KEY_T                               ## self-test: the default test-pad key
@@ -166,7 +165,7 @@ func _setup() -> void:
 		elif a == "--race":
 			_mode = "race"
 	var sketch := UkCircuits.has(circuit)
-	if (_selftest and _mode not in Game.OWN_MODES and _mode != "touge") or not (CIRCUITS.has(circuit) or sketch or UkStages.has(circuit)):
+	if (_selftest and _mode not in Game.OWN_MODES and _mode != "touge" and DriveSelftest.part() != "ghosts") or not (CIRCUITS.has(circuit) or sketch or UkStages.has(circuit)):
 		circuit = "mini"
 	if UkStages.has(circuit):
 		_mode = UkStages.mode_for(circuit, _mode)     # a hill climb or a stage is always run against the clock
@@ -619,8 +618,6 @@ func _on_settings_changed() -> void:
 	display._apply_profile()
 	if laps.computer != null:
 		laps.computer.settings_changed()
-	if laps.ghost != null and not bool(Game.settings.get_value("gameplay", "ghost")):
-		laps.ghost.visible = false
 
 
 # ------------------------------------------- called by Game and the menus --

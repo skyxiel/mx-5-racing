@@ -1332,3 +1332,12 @@ Owner said yes to weather that changes mid-race. ADR-065 and ADR-067 already had
 2. **"Changing: surprise":** the seed picks a wet or dry start, and there is no forecast, only the clouds.
 3. **Weather box** under the minimap, only with changing weather: sky, wetness of the racing line, the next change up to 4 minutes ahead, and "Pit for rain tyres" when `RaceField.WorthAStop` finds that a stop now would pay. That is the sum the computer drivers do (`PitStrategy.Decide`), every 4 s and not per frame.
 4. No new drawing cost: the same rain, sky and road shader as before, plus one small panel.
+
+## ADR-170 Ghost cars and leaderboards (2027-01-01)
+Owner: yes to ghost cars with time trial leaderboards. Read as on this PC: no online service was asked for.
+1. **One row per driver and car** on each course and weather (`Leaderboard`), from the lap log, plus the computer's laps (ADR-069). A lap now carries the driver's name; laps from before there were names belong to the first name given.
+2. **One small file per ghost lap** (`GhostStore`, `user://time_trials_ghosts/<course>/`), so saving at the finish line costs the same however many there are. Each driver's best three laps per car are kept. The one best lap per car of earlier versions is brought in; its old file is left alone.
+3. **Not the replay recorder** (ADR-098): that keeps the last five minutes of everything in memory, a ghost needs one lap's path on disk, 10 times a second.
+4. **Cheap to draw** (ADR-100): a ghost is the car's simple shape (`CarFar`) as one mesh without a shadow, drawn twice (depth first, so that only its outside shows). Before, it was the full car, see-through. Shapes are made while the map loads.
+5. **Race against** (setting `gameplay/against`): best in this car, fastest, three fastest, computer; or one lap picked on the leaderboard, until another choice or the game closes. The live time gap is to the first of them. Events keep the best lap in the car.
+6. **Setup ids** are `<base>-<hash>`: `TimeTrial.car_of` now cuts the hash off, because the new cars' laps (ADR-150) were filed under the Cup car.

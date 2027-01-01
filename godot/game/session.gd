@@ -126,6 +126,16 @@ static func best(p: Dictionary) -> float:
 	return float(TimeTrial.best_times(TimeTrial.DEFAULT_PATH, Game.car_key_of(Game.garage_selection)).get(Conditions.course_key(p.best_key, Conditions.weather()), 0.0))
 
 
+## Where a timed course is driven: [mode, place id, weather], or [] when no menu leads there (an event, a track that is gone).
+static func of_course(course: String) -> Array:
+	var part := course.split("@")
+	for m: String in ["time_trial", "rally"]:
+		for p: Dictionary in places(m):
+			if p.best_key == part[0]:
+				return [m, p.id, part[1] if part.size() > 1 else "dry"]
+	return []
+
+
 static func start(in_mode: String) -> void:
 	var id := place(in_mode)
 	Game.settings.set_value("session", "mode", in_mode)
