@@ -7,6 +7,7 @@ const MARK := preload("res://godot/scenes/garage/floor_mark.gdshader")
 const MARK_MARGIN := 0.7
 const DIST := Vector2(3.0, 15.0)         ## nearest and furthest camera [m]
 const PITCH := Vector2(0.03, 1.35)       ## lowest and highest camera angle [rad]
+const REACH := 1.3                       ## how near a car must be to use it on foot [m]
 const EYE_FOV := 68.0
 const FOV := 38.0
 
@@ -20,6 +21,7 @@ var dist := 9.5
 var inside: Dictionary = {}              ## the car the camera sits in, else {}
 var look_yaw := 0.0
 var look_pitch := 0.0
+var walker: Walker                       ## the player on foot, made when first needed
 
 var _nodes := {}                         ## car id -> Mx5Car
 var _half := {}                          ## car id -> footprint: half width, half length [m]
@@ -200,6 +202,80 @@ func mark(e: Dictionary, color := Color.WHITE) -> void:
 		_mark.rotation.y = e.yaw
 
 
+# ----------------------------------------------------------------- on foot --
+
+## Puts the player on their feet beside this car, or near the middle of the view, looking at it. Its own camera takes over.
+func walk(e: Dictionary) -> void:
+	if walker == null:
+		walker = Walker.new()
+		walker.own_buttons = false       # GarageScreen reads them
+		walker.field = GarageFloor.new(self)
+		add_child(walker)
+		var shade := _floor_mark(0.0)    # the lamps' shadows are drawn again whenever something in them moves, so the driver has a soft spot instead
+		(shade.mesh as PlaneMesh).size = Vector2(1.0, 1.0)
+		(shade.material_override as ShaderMaterial).set_shader_parameter(&"half_size", Vector2(0.12, 0.10))
+		shade.position.y = 0.010
+		walker.add_child(shade)
+		walker.figure.shadows = false
+	var at := _beside(e)
+	var to := (focus if e.is_empty() else Vector2(e.x, e.z)) - at
+	inside = {}
+	walker.figure.accent = OnFoot.suit_colour(Game.car_look())
+	walker.first_person = bool(Game.settings.get_value("gameplay", "walk_first_person"))
+	walker.place(Vector3(at.x, 0, at.y), atan2(-to.x, -to.y) if to.length() > 0.1 else yaw)
+	walk_on()
+
+
+func walk_on() -> void:
+	hall.roof.visible = true
+	walker.start()
+
+
+## Back to the camera over the room, which looks at where the player stood.
+func stop_walking() -> void:
+	if on_foot():
+		focus = Vector2(walker.position.x, walker.position.z)
+		yaw = walker.look_yaw
+		_now = [focus.x, focus.y, yaw, pitch, dist]
+		walker.stop()
+	cam.make_current()
+
+
+func on_foot() -> bool:
+	return walker != null and walker.active
+
+
+## A free place to stand beside a car's doors.
+func _beside(e: Dictionary) -> Vector2:
+	var at := focus
+	var all := garage.cars.map(print_of)
+	if not e.is_empty():
+		var p := print_of(e)
+		var side := Vector2(cos(p.yaw), -sin(p.yaw)) * (float(p.half.x) + 0.75)
+		for s: float in [1.0, -1.0]:
+			at = p.at + side * s
+			var free: Variant = hall.plan.clear(at, 0.35, all)
+			if free != null and at.distance_to(free) < 0.1:
+				return at
+	var spot: Variant = hall.plan.free_spot(GaragePlan.print_of(at, Vector2(0.4, 0.4)), all)
+	return at if spot == null else spot
+
+
+## The car the player on foot can reach, rather the one they look at, or {}.
+func in_reach() -> Dictionary:
+	var at := Vector2(walker.position.x, walker.position.z)
+	var ahead := Vector2(-sin(walker.look_yaw), -cos(walker.look_yaw))
+	var best := {}
+	var least := 9.0
+	for e: Dictionary in garage.cars:
+		var gap := GaragePlan.gap(print_of(e), at)
+		var score := gap + 0.5 * absf(ahead.angle_to(Vector2(e.x, e.z) - at))
+		if gap < REACH and score < least:
+			least = score
+			best = e
+	return best
+
+
 # ------------------------------------------------------------------ camera --
 
 func turn_view(by: Vector2) -> void:
@@ -227,6 +303,8 @@ func sit_in(e: Dictionary) -> void:
 
 
 func _camera(delta: float) -> void:
+	if on_foot():
+		return
 	focus = focus.clamp(-hall.plan.room, hall.plan.room)
 	var want := [focus.x, focus.y, yaw, pitch, dist]
 	var f := 1.0 - exp(-delta * 9.0)

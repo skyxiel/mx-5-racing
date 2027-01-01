@@ -20,6 +20,7 @@ const SHAPES := {
 	"gear": "<circle cx='12' cy='12' r='3'/><path d='M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.600l2.1 2.100M16.3 16.300l2.1 2.100M5.6 18.400l2.1-2.100M16.3 7.700l2.1-2.1'/><circle cx='12' cy='12' r='6.5'/>",
 	"info": "<circle cx='12' cy='12' r='9'/><path d='M12 11v5.500M12 7.500v.01'/>",
 	"power": "<path d='M12 3v8M7 6.300a8 8 0 1 0 10 0'/>",
+	"person": "<circle cx='12' cy='7' r='3.5'/><path d='M5 21c0-5 3-7.5 7-7.500s7 2.500 7 7.5'/>",
 	"length": "<path d='M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3'/>",
 	"hill": "<path d='M2.5 19 9 8l4.5 7L17 10l4.5 9z'/>",
 	"corner": "<path d='M6 20v-7a5 5 0 0 1 5-5h8M15 4l4 4-4 4'/>",

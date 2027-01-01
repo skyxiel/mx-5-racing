@@ -13,6 +13,8 @@ var helmet := false: set = set_helmet
 var belted := false: set = set_belted
 ## The camera is in the driver's head: the head is not drawn, but still throws a shadow.
 var from_inside := false: set = set_from_inside
+## False where the caller draws a cheaper shadow of its own (the garage).
+var shadows := true: set = set_shadows
 var accent := Color(0.70, 0.05, 0.06): set = set_accent
 
 var _bones: Skeleton3D
@@ -75,6 +77,11 @@ func set_from_inside(on: bool) -> void:
 		_show_parts()
 
 
+func set_shadows(on: bool) -> void:
+	shadows = on
+	_show_parts()
+
+
 func _dress() -> void:
 	var made := DriverMesh.meshes(accent)
 	for i in 4:
@@ -82,11 +89,12 @@ func _dress() -> void:
 
 
 func _show_parts() -> void:
-	_parts[1].visible = not helmet
-	_parts[2].visible = helmet
+	var head := shadows or not from_inside
+	_parts[1].visible = head and not helmet
+	_parts[2].visible = head and helmet
 	_parts[3].visible = belted
-	for i in [1, 2]:
-		_parts[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if from_inside else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for i in 4:
+		_parts[i].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if not shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if from_inside and i in [1, 2] else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 func triangles() -> int:
