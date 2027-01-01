@@ -27,7 +27,7 @@ svg{display:block;width:100%}svg text{fill:var(--soft);font-size:12px}
 .key i{display:inline-block;width:20px;height:3px;vertical-align:middle;margin-right:6px}
 #read{min-height:3em;font-variant-numeric:tabular-nums}#msg{white-space:pre-line}
 </style></head><body><main>
-<div class="row" style="justify-content:space-between"><h1>iRacing Lap Coach</h1><button id="unit">Show km/h</button></div>
+<div class="row" style="justify-content:space-between"><h1>iRacing Lap Coach <span class="soft" style="font-size:14px;font-weight:400">version 0.2</span></h1><button id="unit">Show km/h</button></div>
 <div class="card" id="drop">
  <p><b>Drop your iRacing recordings here</b> (.ibt files, several at once is fine)</p>
  <div class="row mid"><button class="main" id="pick">Choose recordings</button><button id="pickOther">Add a faster driver's recording</button><button id="demo">Show an example</button></div>
@@ -47,26 +47,37 @@ svg{display:block;width:100%}svg text{fill:var(--soft);font-size:12px}
  <div class="card"><h2>Every corner</h2><div class="scroll"><table id="corners"></table></div></div></div>
  <div class="card" id="detail"><h2 id="dt"></h2><ul id="tips"></ul>
   <div class="row key" style="margin-top:12px"><span><i style="background:var(--you)"></i><span id="kYou"></span></span><span><i style="background:var(--ref)"></i><span id="kRef"></span></span></div>
-  <p id="read" class="soft"></p><div id="charts"></div></div>
- <div class="card"><h2>Your laps</h2><div class="scroll"><table id="laps"></table></div></div>
+  <p id="read" class="soft"></p><div id="charts"></div>
+  <div class="row" style="margin-top:12px"><label>Also show <select id="any"></select></label><span class="soft" id="anyNote"></span></div><div id="anyChart"></div>
+  <details style="margin-top:12px"><summary>All the numbers for this corner</summary><div class="scroll"><table id="nums"></table></div></details></div>
+ <div class="card"><h2>Your driving over the whole session</h2><ul id="habits"></ul><div class="scroll"><table id="steady"></table></div>
+  <p class="soft">"Varies" is how much your time through the corner changes from lap to lap. The other columns count the laps in which it happened.</p></div>
+ <div class="cols"><div class="card"><h2>Tyres</h2><div class="scroll"><table id="tyres"></table></div><p class="soft" id="tyreNote"></p></div>
+ <div class="card"><h2>Gear changes</h2><div class="scroll"><table id="gears"></table></div><p class="soft" id="gearNote"></p></div></div>
+ <div class="card"><h2>Your laps</h2><p class="soft" id="fuel"></p><div class="scroll"><table id="laps"></table></div></div>
 </div></main>
 <script id="core">
 "use strict";
 // ---- reading .ibt: main header, variable headers (144 bytes each), session text, then fixed-size rows
-const SIZE=[1,1,4,4,4,8], WANT=["SessionTime","LapDistPct","LapDist","Speed","Throttle","Brake","Gear","Lat","Lon","IsOnTrack","OnPitRoad","PlayerTrackSurface","PlayerCarMyIncidentCount","LatAccel","AirTemp","TrackTempCrew","TrackTemp","TrackWetness"];
+const SIZE=[1,1,4,4,4,8], WHEELS=["LF","RF","LR","RR"], each=f=>WHEELS.flatMap(f);
+// Channels the advice uses. Everything else in the file stays in place and is read when asked for.
+const GRID=["Speed","Throttle","Brake","Gear","Lat","Lon","LatAccel","LongAccel","SteeringWheelAngle","YawRate","VelocityX","VelocityY","RPM","BrakeABSactive",...each(w=>[w+"speed"])];
+const MEAN=["AirTemp","TrackTempCrew","TrackTemp","WindVel","dcBrakeBias",...each(w=>[w+"pressure",...["L","M","R","CL","CM","CR"].map(x=>w+"temp"+x)])], ENDS=["FuelLevel",...each(w=>["L","M","R"].map(x=>w+"wear"+x))];
+const WANT=["SessionTime","LapDistPct","LapDist","IsOnTrack","OnPitRoad","PlayerTrackSurface","PlayerCarMyIncidentCount","TrackWetness",...GRID,...MEAN,...ENDS], FINE=new Set(["SessionTime","LapDistPct","Lat","Lon"]);
+const cell=(d,o,t)=>t<2?d.getUint8(o):t<4?d.getInt32(o,true):t==4?d.getFloat32(o,true):d.getFloat64(o,true);
 async function readIbt(blob){
   const buf=async(a,n)=>{if(a<0||n<0||a+n>blob.size)throw Error("the file is cut off or is not an iRacing recording");return blob.slice(a,a+n).arrayBuffer()};
   const h=new DataView(await buf(0,112)),I=o=>h.getInt32(o,true);
   const rate=I(8),tl=I(16),ta=I(20),nv=I(24),va=I(28),rb=I(36),ra=I(52);
   if(I(0)<1||I(0)>10||rate<1||rate>1000||nv<1||nv>5000||rb<1||rb>1<<20||tl<0||tl>1<<24||ra<112)throw Error("this is not an iRacing recording");
   const vb=await buf(va,nv*144),vd=new DataView(vb),vars={},dec=new TextDecoder("latin1"),str=(b,o,n)=>dec.decode(new Uint8Array(b,o,n)).split("\0")[0];
-  for(let i=0;i<nv;i++){const o=i*144,t=vd.getInt32(o,true),off=vd.getInt32(o+4,true);if(t>=0&&t<6&&off>=0&&off+SIZE[t]<=rb)vars[str(vb,o+16,32)]={t,off}}
+  for(let i=0;i<nv;i++){const o=i*144,t=vd.getInt32(o,true),off=vd.getInt32(o+4,true);const count=Math.max(1,vd.getInt32(o+8,true));if(t>=0&&t<6&&off>=0&&off+SIZE[t]*count<=rb)vars[str(vb,o+16,32)]={t,off,count,desc:str(vb,o+48,64),unit:str(vb,o+112,32)}}
   const text=str(await buf(ta,tl),0,tl),n=Math.max(0,Math.floor((blob.size-ra)/rb)),ch={};
   for(const w of["SessionTime","LapDistPct","Speed","Throttle","Brake"])if(!vars[w])throw Error("the recording has no "+w);
-  const use=WANT.filter(w=>vars[w]);for(const w of use)ch[w]=new Float64Array(n);
+  const use=WANT.filter(w=>vars[w]);for(const w of use)ch[w]=FINE.has(w)?new Float64Array(n):new Float32Array(n);
   const step=Math.max(1,Math.floor((8<<20)/rb));
   for(let a=0;a<n;a+=step){const m=Math.min(step,n-a),d=new DataView(await buf(ra+a*rb,m*rb));
-    for(const w of use){const{t,off}=vars[w],c=ch[w];for(let k=0;k<m;k++){const o=k*rb+off;c[a+k]=t<2?d.getUint8(o):t<4?d.getInt32(o,true):t==4?d.getFloat32(o,true):d.getFloat64(o,true)}}}
+    for(const w of use){const{t,off}=vars[w],c=ch[w];for(let k=0;k<m;k++){const o=k*rb+off;c[a+k]=cell(d,o,t)}}}
   const val=(key,from=0)=>{const m=new RegExp("^[ \\-]*"+key+":[ ]*(.*)$","m").exec(text.slice(from));return m?m[1].trim().replace(/^"|"$/g,""):""};
   const id=val("DriverCarIdx"),at=id===""?0:Math.max(0,text.search(new RegExp("- CarIdx: "+id+"\\s*$","m")));
   const cfg=val("TrackConfigName");
@@ -75,7 +86,9 @@ async function readIbt(blob){
   if(!(len>100))throw Error("the recording does not say how long the track is");
   const mean=w=>{if(!ch[w]||!n)return null;let q=0,m=0;for(let k=0;k<n;k+=60){q+=ch[w][k];m++}return q/m};
   const cond={air:mean("AirTemp"),road:mean("TrackTempCrew")??mean("TrackTemp"),wet:ch.TrackWetness?Math.max(...Array.from({length:Math.ceil(n/60)},(_,i)=>ch.TrackWetness[i*60])):0};
-  return{cond,track:(val("TrackDisplayName")||"Unknown track")+(cfg&&cfg!="null"?" "+cfg:""),car:val("CarScreenName",at)||"Unknown car",len,n,ch};
+  const shift=parseFloat(val("DriverCarSLShiftRPM"))||null;
+  const raw={blob,vars,rb,ra,car:+id||0};
+  return{raw,shift,cond,track:(val("TrackDisplayName")||"Unknown track")+(cfg&&cfg!="null"?" "+cfg:""),car:val("CarScreenName",at)||"Unknown car",len,n,ch};
 }
 function median(a){const s=a.filter(x=>x!=null&&!isNaN(x)).sort((x,y)=>x-y),m=s.length>>1;return s.length?s.length%2?s[m]:(s[m-1]+s[m])/2:null}
 // ---- laps: complete ones only, put on an even grid of distance
@@ -92,15 +105,26 @@ function findLaps(r,src){
 }
 function makeLap(r,a,b,N,src){                          // rows a-1 and b are the other side of the line
   const c=r.ch,P=c.LapDistPct,T=c.SessionTime,pos=k=>k<a?P[k]-1:k>=b?P[k]+1:P[k];
-  const names=["Speed","Throttle","Brake","Gear","Lat","Lon","LatAccel"],out={t:new Float64Array(N+1)};for(const w of names)if(c[w])out[w]=new Float64Array(N+1);
+  const names=GRID,out={t:new Float64Array(N+1)};for(const w of names)if(c[w])out[w]=new Float64Array(N+1);
   let k=a,why="";
   for(let i=0;i<=N;i++){const x=i/N;while(k<b&&pos(k)<x)k++;
     const p0=pos(k-1),p1=pos(k),f=p1>p0?Math.min(1,Math.max(0,(x-p0)/(p1-p0))):1;
-    out.t[i]=T[k-1]+f*(T[k]-T[k-1]);for(const w of names)if(out[w])out[w][i]=w=="Gear"?c[w][k]:c[w][k-1]+f*(c[w][k]-c[w][k-1])}
+    out.t[i]=T[k-1]+f*(T[k]-T[k-1]);for(const w of names)if(out[w])out[w][i]=w=="Gear"||w=="BrakeABSactive"?c[w][k]:c[w][k-1]+f*(c[w][k]-c[w][k-1])}
   const t0=out.t[0];for(let i=0;i<=N;i++)out.t[i]-=t0;
   for(let j=a;j<b;j++){if(c.OnPitRoad&&c.OnPitRoad[j]){why="pits";break}if(c.PlayerTrackSurface&&c.PlayerTrackSurface[j]===0)why="off track"}
   if(!why&&c.PlayerCarMyIncidentCount&&c.PlayerCarMyIncidentCount[b-1]>c.PlayerCarMyIncidentCount[a])why="incident";
+  const avg={},use={};for(const w of MEAN)if(c[w]){let q=0,lo=1/0,hi=-1/0;for(let j=a;j<b;j++){q+=c[w][j];lo=Math.min(lo,c[w][j]);hi=Math.max(hi,c[w][j])}avg[w]=q/(b-a);if(hi-lo>.01)use[w]=1}
+  const ends={};for(const w of ENDS)if(c[w])ends[w]=[c[w][a],c[w][b-1]];
+  Object.assign(out,{avg,moves:use,ends,raw:r.raw,shift:r.shift,row:a-1,pos:Float64Array.from({length:b-a+2},(_,j)=>pos(a-1+j))});
   return Object.assign(out,{time:out.t[N],why,N,src,len:r.len});
+}
+// ---- any other channel of one lap, straight from the file
+async function channel(l,name){
+  const v=l.raw.vars[name];if(!v)return null;
+  l.buf??=l.raw.blob.slice(l.raw.ra+l.row*l.raw.rb,l.raw.ra+(l.row+l.pos.length)*l.raw.rb).arrayBuffer();
+  const d=new DataView(await l.buf),el=v.count>1&&/^CarIdx/.test(name)?Math.min(l.raw.car,v.count-1):0,n=Math.min(l.pos.length,Math.floor(d.byteLength/l.raw.rb)),o=new Float64Array(l.N+1),at=k=>cell(d,k*l.raw.rb+v.off+el*SIZE[v.t],v.t);
+  for(let i=0,k=1;i<=l.N;i++){const x=i/l.N;while(k<n-1&&l.pos[k]<x)k++;const p0=l.pos[k-1],p1=l.pos[k],f=p1>p0?Math.min(1,Math.max(0,(x-p0)/(p1-p0))):1;o[i]=v.t<4?at(k):at(k-1)+f*(at(k)-at(k-1))}
+  return o;
 }
 // ---- corners: a real drop in speed on the best lap. Everything up to the next braking belongs to the corner before it.
 function findCorners(best,laps){
@@ -129,8 +153,27 @@ function measure(l,s){                                  // what the driver did i
   for(let i=low;i<s.e-2;i++)if(l.Throttle[i]>.9&&l.Throttle[i+2]>.9){gas=i*DS;break}
   if(gas!=null)for(let i=gas/DS,run=0;i<s.e;i++){let sh=false;if(l.Gear)for(let j=Math.max(s.s,i-10);j<Math.min(s.e,i+10);j++)if(l.Gear[j]!=l.Gear[j+1])sh=true;
     run=l.Throttle[i]<.5&&l.Brake[i]<.04&&!sh?run+DS:0;if(run>=10)lift=1}
-  return{time:sec(l,s),entry:l.t[s.a]-l.t[s.s],mid:l.t[s.b]-l.t[s.a],exit:l.t[s.e]-l.t[s.b],on,press,coast,gas,lift,slow:l.Speed[low],gear:l.Gear?l.Gear[low]:null,end:l.Speed[s.e]};
+  const m=Object.assign({},deeper(l,s,low,on,press));
+  return{...m,time:sec(l,s),entry:l.t[s.a]-l.t[s.s],mid:l.t[s.b]-l.t[s.a],exit:l.t[s.e]-l.t[s.b],on,press,coast,gas,lift,slow:l.Speed[low],gear:l.Gear?l.Gear[low]:null,end:l.Speed[s.e]};
 }
+const DEG=180/Math.PI;
+function deeper(l,s,low,on,press){                      // tyres, balance and brake release; a number is missing when the file lacks the channel
+  const o={},from=on!=null?on/DS:s.a,sum=(a,b,f)=>{let q=0;for(let i=a;i<=b;i++)q+=f(i);return q/Math.max(1,b-a+1)},metres=(a,b,f)=>{let q=0;for(let i=a;i<b;i++)if(f(i))q+=DS;return q};
+  if(on!=null){let full=from,off=from;for(let i=from,idle=0;i<s.e&&idle<8;i++){if(l.Brake[i]>=.9*press)full=i;if(l.Brake[i]>.05){off=i;idle=0}else idle++}o.release=(off-full)*DS}
+  if(l.LatAccel&&l.LongAccel)o.grip=sum(from,s.b,i=>Math.hypot(l.LatAccel[i],l.LongAccel[i]))/9.81;
+  if(l.SteeringWheelAngle){o.steer=sum(s.a,s.b,i=>Math.abs(l.SteeringWheelAngle[i]))*DEG;
+    if(l.YawRate){let q=0;for(let i=0;i<=l.N;i+=5)q+=l.SteeringWheelAngle[i]*l.YawRate[i];const g=Math.sign(q);
+      o.catch=metres(Math.max(s.s,s.a-20),s.e,i=>l.Speed[i]>8&&Math.abs(l.YawRate[i])>.1&&Math.abs(l.SteeringWheelAngle[i])>.05&&g*l.SteeringWheelAngle[i]*l.YawRate[i]<0)}}
+  if(l.VelocityX&&l.VelocityY){o.slide=0;for(let i=s.s;i<=s.e;i++)if(l.VelocityX[i]>8)o.slide=Math.max(o.slide,Math.abs(Math.atan2(l.VelocityY[i],l.VelocityX[i]))*DEG)}
+  if(l.BrakeABSactive)o.abs=metres(s.s,low,i=>l.BrakeABSactive[i]>0);
+  if(WHEELS.every(w=>l[w+"speed"])){
+    for(const w of WHEELS)o["lock"+w]=metres(s.s,Math.min(s.e,low+10),i=>l.Brake[i]>.1&&l.Speed[i]>8&&l[w+"speed"][i]<.85*l.Speed[i]);
+    o.lock=Math.max(...WHEELS.map(w=>o["lock"+w]));
+    o.spin=metres(low,s.e,i=>l.Throttle[i]>.3&&l.Speed[i]>5&&Math.max(l.LRspeed[i],l.RRspeed[i])>1.1*l.Speed[i])}
+  if(l.RPM)o.rpm=l.RPM[low];
+  return o;
+}
+const NAMES={LF:"left front",RF:"right front",LR:"left rear",RR:"right rear"};
 function outward(l,r,s){                                // metres further from the inside than the reference, at its slowest point
   if(s.lo<0||!l.Lat||!r.Lat)return null;const i=s.lo,w=Math.min(15,i,r.N-i);if(w<3)return null;
   const mx=111320*Math.cos(r.Lat[i]*Math.PI/180),my=111320,d=(a,b)=>[(r.Lon[b]-r.Lon[a])*mx,(r.Lat[b]-r.Lat[a])*my];
@@ -155,14 +198,53 @@ function advise(L,R,out){                               // differences, the part
   if(early>8)add("entry",3,()=>`Brake about ${m(early)} m later.`);
   else if(early<-8&&(L.slow<R.slow-.5||L.end<R.end-.5||cost.mid+cost.exit>.03))add("mid",3,()=>`Brake about ${m(early)} m sooner. Braking later here costs you time in the corner or on the way out.`);
   if(L.on!=null&&R.on==null&&L.press>.15)add("entry",4,()=>"The faster run did not use the brakes here. Try only lifting off.");
-  if(R.press-L.press>.12)add("entry",2,()=>`Press the brake harder: ${m(R.press*100)}% instead of ${m(L.press*100)}%.`);
+  const locks=L.lock>=6&&L.lock>(R.lock||0)+4,spins=L.spin>=6&&L.spin>(R.spin||0)+4,slides=L.catch>=8&&L.catch>(R.catch||0)+6;
+  if(locks){const w=WHEELS.reduce((a,b)=>L["lock"+b]>L["lock"+a]?b:a);add("entry",5,()=>`The ${NAMES[w]} wheel locks for about ${m(L.lock)} m. Press a little less, and ease off as you start to turn.`)}
+  if(R.press-L.press>.12&&!locks&&!(L.abs>4))add("entry",2,()=>`Press the brake harder: ${m(R.press*100)}% instead of ${m(L.press*100)}%.`);
   if(L.coast-R.coast>12)add("entry",1,()=>`Spend less time on no pedal at all: you roll ${m(L.coast)} m, the faster run ${m(R.coast)} m.`);
-  if(R.slow-L.slow>.7)add("mid",2,u=>`Carry more speed through the middle: ${u(R.slow)} instead of ${u(L.slow)}.`);
+  const pushes=!slides&&L.steer>1.15*R.steer&&L.steer-R.steer>5&&L.slow<R.slow+.3;
+  if(R.slow-L.slow>.7&&!pushes&&!slides)add("mid",2,u=>`Carry more speed through the middle: ${u(R.slow)} instead of ${u(L.slow)}.`);
   if(out>1)add("mid",1,()=>`Get about ${out.toFixed(1)} m closer to the inside at the slowest point.`);
   if(L.gear!=null&&L.gear!=R.gear&&Number.isInteger(L.gear))add("mid",0,()=>`Try gear ${R.gear} instead of ${L.gear} in the middle.`);
-  if(L.gas!=null&&R.gas!=null&&L.gas-R.gas>10)add("exit",2,()=>`Get to full throttle about ${m(L.gas-R.gas)} m sooner.`);
+  if(R.release!=null&&L.release!=null&&R.release-L.release>15)add("mid",1,()=>`Let the brake off more gradually: over about ${m(R.release)} m instead of ${m(L.release)} m, so the front tyres keep their grip as you turn in.`);
+  if(slides)add("exit",4,()=>`The rear slides and you steer against it for about ${m(L.catch)} m. Be smoother with the steering and the throttle there.`);
+  else if(pushes)add("mid",2,()=>`You turn the wheel ${m(L.steer)}° where the faster run needs ${m(R.steer)}°, and you are not going faster. The front tyres are sliding: turn in a touch slower and use less steering.`);
+  if(spins)add("exit",5,()=>`The rear wheels spin for about ${m(L.spin)} m. Feed the throttle in more gently.`);
+  if(!spins&&!slides&&L.gas!=null&&R.gas!=null&&L.gas-R.gas>10)add("exit",2,()=>`Get to full throttle about ${m(L.gas-R.gas)} m sooner.`);
   if(L.lift>=.5&&!R.lift)add("exit",3,()=>"You have to lift again on the way out. Wait a moment longer, then keep your foot down.");
-  return t.filter(x=>x.score>.005).sort((a,b)=>b.score-a.score).slice(0,3);
+  const best=t.filter(x=>x.score>.005).sort((a,b)=>b.score-a.score).slice(0,4);
+  if(!best.length&&R.grip-L.grip>.05)best.push({f:()=>`You use less of the tyres' grip from braking to the middle: ${L.grip.toFixed(2)} g on average, the faster run ${R.grip.toFixed(2)} g. The car can take more there.`});
+  return best;
+}
+// ---- the whole session: how steady each corner is, gear changes, tyres and fuel
+const sd=a=>{const q=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-q)**2,0)/Math.max(1,a.length-1))};
+function steadiness(laps,secs){return secs.filter(s=>s.lo>=0).map(s=>{const M=laps.map(l=>measure(l,s)),c=(k,n)=>M[0][k]==null?null:M.filter(x=>x[k]>=n).length;return{s,sd:laps.length>1?sd(M.map(x=>x.time)):null,lock:c("lock",6),spin:c("spin",6),slide:c("catch",8)}})}
+function shifts(laps){                                  // engine speed at each change up under full throttle
+  const by={};for(const l of laps){if(!l.RPM||!l.Gear)continue;let g=0,at=0;
+    for(let i=1;i<=l.N;i++){const n=l.Gear[i];if(n<1)continue;if(g&&n==g+1&&i-at<25&&l.Throttle[Math.max(0,at-6)]>.9){let q=0;for(let j=Math.max(0,at-5);j<=at;j++)q=Math.max(q,l.RPM[j]);(by[g]??=[]).push(q)}g=n;at=i}}
+  return Object.keys(by).map(g=>({gear:+g,rpm:median(by[g]),n:by[g].length}));
+}
+function tyres(laps){
+  const mean=k=>{const a=laps.map(l=>l.avg[k]).filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+  const set=["",  "C"].find(c=>WHEELS.every(w=>["L","M","R"].every(x=>laps.every(l=>l.avg[w+"temp"+c+x]!=null)))&&laps.some(l=>l.moves["LFtemp"+c+"M"]));
+  const out=WHEELS.map(w=>{const left=w[0]=="L",T=x=>set==null?null:mean(w+"temp"+set+x),wear=["L","M","R"].map(x=>{const q=laps.map(l=>l.ends[w+"wear"+x]).filter(Boolean).map(e=>e[0]-e[1]);return q.length?median(q):null});
+    return{w,inside:T(left?"R":"L"),middle:T("M"),outside:T(left?"L":"R"),kpa:mean(w+"pressure"),wear:wear.some(x=>x!=null)?Math.max(...wear.filter(x=>x!=null)):null}});
+  return out.some(t=>t.middle!=null||t.kpa!=null)?out:null;
+}
+function fuel(laps){const q=laps.map(l=>l.ends.FuelLevel).filter(Boolean),u=median(q.map(e=>e[0]-e[1]));return u>.001?{lap:u,left:Math.min(...q.map(e=>e[1]))}:null}
+function habits(laps,secs){
+  const t=[],S=steadiness(laps,secs),n=laps.length,need=Math.max(2,Math.ceil(n/3));
+  const list=k=>S.filter(x=>x[k]>=need).map(x=>x.s.n).join(", ");
+  if(n>=4){const w=[...S].sort((a,b)=>b.sd-a.sd)[0];if(w&&w.sd>.08)t.push(`Corner ${w.s.n} varies the most from lap to lap, by about ${w.sd.toFixed(2)} s. Pick one braking point there and repeat it before trying to go faster.`)}
+  if(list("lock"))t.push(`Wheels lock up in several of your laps at corner ${list("lock")}. That wears flat spots into the tyres as well as costing time.`);
+  if(list("spin"))t.push(`The rear wheels often spin on the way out of corner ${list("spin")}.`);
+  if(list("slide"))t.push(`You often have to catch the rear at corner ${list("slide")}.`);
+  const light=laps[0].shift;if(light)for(const g of shifts(laps))if(g.n>=3&&Math.abs(g.rpm-light)>250)t.push(`You change up from gear ${g.gear} at about ${Math.round(g.rpm/50)*50} rpm. The car's shift light is set for ${Math.round(light/50)*50} rpm, so try changing ${g.rpm<light?"later":"sooner"}.`);
+  const T=tyres(laps);if(T&&T[0].middle!=null){const av=x=>(x.inside+x.middle+x.outside)/3,f=(av(T[0])+av(T[1]))/2,b=(av(T[2])+av(T[3]))/2;
+    if(f-b>8)t.push(`The front tyres run ${Math.round(f-b)} °C hotter than the rears. That usually means too much steering or too much speed at turn-in.`);
+    if(b-f>8)t.push(`The rear tyres run ${Math.round(b-f)} °C hotter than the fronts. That usually comes from wheelspin or sliding on the way out.`);
+    for(const x of T){const edge=(x.inside+x.outside)/2;if(x.middle-edge>4)t.push(`The ${NAMES[x.w]} tyre is hottest in the middle. Its pressure is probably too high, if this series lets you change it.`);else if(edge-x.middle>4)t.push(`The ${NAMES[x.w]} tyre is coolest in the middle. Its pressure is probably too low, if this series lets you change it.`)}}
+  return t;
 }
 function usable(laps){                                  // clean laps near the best time; all complete laps when none is clean
   let g=laps.filter(l=>!l.why);const clean=g.length>0;if(!clean)g=laps.filter(l=>l.why!="pits");
@@ -218,16 +300,20 @@ function exampleIbt(plan){
     for(let p=0;p<2;p++){for(let i=0;i<M;i++){const o=v[md(i-1)];v[i]=Math.min(v[i],Math.sqrt(o*o+2*acc(o)))}for(let i=M-1;i>=0;i--){const o=v[md(i+1)];v[i]=Math.min(v[i],Math.sqrt(o*o+18))}}
     let s=carry;while(s<M){const i=Math.floor(s),a=(v[md(i+1)]**2-v[i]**2)/2,g=a/acc(v[i]);
       const lat=51+(y[i]-wide[i]*ny[i])/111320;
-      rows.push([t,s/M,s*len/M,v[i],a<0?0:Math.min(1,g+.02),a<-.3?Math.min(1,-a/9.5):0,Math.min(6,Math.max(2,Math.ceil(v[i]/11))),lat,-1+(x[i]-wide[i]*nx[i])/(111320*Math.cos(51*Math.PI/180)),1,0,3,0,v[i]*v[i]*kk[i],21,32]);t+=1/60;s+=v[i]/60*M/len}
+      const E=f=>faults.find(z=>z.corner>=0&&z[f]&&lows[z.corner]!=null&&Math.abs(((i-lows[z.corner]+M*1.5)%M)-M/2-(f=='lock'?-45:f=='spin'?25:0))<(f=='under'?40:10)),yaw=v[i]*kk[i],br=a<-.3,rg=Math.min(6,Math.max(2,Math.ceil(v[i]/11))),dr=rows.length/1e4;
+      const st=(E('catch')?-.3:1)*kk[i]*26*(E('under')?1.4:1),ws=w=>v[i]*(E('lock')&&br&&w=='LF'?.6:E('spin')&&w[1]=='R'&&a>0?1.25:1),temp={LF:86,RF:84,LR:72,RR:71};
+      rows.push([t,s/M,s*len/M,v[i],a<0?0:Math.min(1,g+.02),a<-.3?Math.min(1,-a/9.5):0,rg,lat,-1+(x[i]-wide[i]*nx[i])/(111320*Math.cos(51*Math.PI/180)),1,0,3,0,v[i]*v[i]*kk[i],21,32,a,st,yaw,v[i],E('catch')?v[i]*.12:v[i]*.02,1500+5200*v[i]/(rg*11),...WHEELS.map(ws),...WHEELS.map(w=>temp[w]+6+5*dr),...WHEELS.map(w=>temp[w]+(w=='LF'?10:3)+5*dr),...WHEELS.map(w=>temp[w]+5*dr),...WHEELS.map(()=>175+10*dr),...WHEELS.map(w=>.99-.05*dr),40-6*dr,st*3]);t+=1/60;s+=v[i]/60*M/len}
     carry=s-M});
-  const ty=[5,4,4,4,4,4,2,5,5,1,1,2,2,4,4,4],yaml=`---\nWeekendInfo:\n TrackDisplayName: Example track (made up)\n TrackConfigName: \n TrackLength: ${(len/1000).toFixed(2)} km\nDriverInfo:\n DriverCarIdx: 7\n Drivers:\n - CarIdx: 0\n   CarScreenName: Pace Car\n - CarIdx: 7\n   CarScreenName: Example car\n...\n`;
+  const head=["SessionTime","LapDistPct","LapDist","Speed","Throttle","Brake","Gear","Lat","Lon","IsOnTrack","OnPitRoad","PlayerTrackSurface","PlayerCarMyIncidentCount","LatAccel","AirTemp","TrackTempCrew","LongAccel","SteeringWheelAngle","YawRate","VelocityX","VelocityY","RPM",...WHEELS.map(w=>w+"speed"),...["tempL","tempM","tempR","pressure","wearM"].flatMap(x=>WHEELS.map(w=>w+x)),"FuelLevel","SteeringWheelTorque"];
+  const units={Speed:"m/s",Throttle:"%",Brake:"%",SteeringWheelAngle:"rad",YawRate:"rad/s",RPM:"revs/min",FuelLevel:"l",SteeringWheelTorque:"N*m",LatAccel:"m/s^2",LongAccel:"m/s^2"};
+  const ty=head.map((w,i)=>[5,4,4,4,4,4,2,5,5,1,1,2,2][i]??4),yaml=`---\nWeekendInfo:\n TrackDisplayName: Example track (made up)\n TrackConfigName: \n TrackLength: ${(len/1000).toFixed(2)} km\nDriverInfo:\n DriverCarIdx: 7\n DriverCarSLShiftRPM: 7200.000\n Drivers:\n - CarIdx: 0\n   CarScreenName: Pace Car\n - CarIdx: 7\n   CarScreenName: Example car\n...\n`;
   const rb=ty.reduce((a,b)=>a+SIZE[b],0),ta=144+144*ty.length,ra=ta+yaml.length,b=new ArrayBuffer(ra+rb*rows.length),d=new DataView(b),put=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i))};
   [2,1,60,0,yaml.length,ta,ty.length,144,1,rb,0,0,0,ra].forEach((z,i)=>d.setInt32(i*4,z,true));
-  let off=0;ty.forEach((z,i)=>{const o=144+144*i;d.setInt32(o,z,true);d.setInt32(o+4,off,true);d.setInt32(o+8,1,true);put(o+16,WANT[i]);off+=SIZE[z]});put(ta,yaml);
+  let off=0;ty.forEach((z,i)=>{const o=144+144*i;d.setInt32(o,z,true);d.setInt32(o+4,off,true);d.setInt32(o+8,1,true);put(o+16,head[i]);put(o+48,head[i]=="SteeringWheelTorque"?"Output torque on steering shaft":"");put(o+112,units[head[i]]||"");off+=SIZE[z]});put(ta,yaml);
   rows.forEach((r,k)=>{let o=ra+k*rb;r.forEach((z,i)=>{const q=ty[i];q<2?d.setUint8(o,z):q<4?d.setInt32(o,z,true):q==4?d.setFloat32(o,z,true):d.setFloat64(o,z,true);o+=SIZE[q]})});
   return new Blob([b]);
 }
-const EXAMPLE=[[],[{corner:0,early:25},{corner:2,late:35}],[{corner:0,early:22},{corner:2,late:30},{corner:3,slow:.06}],[{corner:0,early:28},{corner:2,late:32},{corner:1,wide:2}],[{corner:2,late:40},{corner:0,early:20}],[{corner:3,slow:.05}],[]];
+const EXAMPLE=[[],[{corner:0,early:25,lock:1},{corner:2,late:35}],[{corner:0,early:22,lock:1},{corner:2,late:30},{corner:3,slow:.06}],[{corner:0,early:28},{corner:2,late:32},{corner:1,wide:2}],[{corner:2,late:40},{corner:0,early:20}],[{corner:3,slow:.05}],[]];
 </script>
 <script id="ui">
 "use strict";
@@ -248,7 +334,7 @@ function regroup(key){
   groups=[...new Set(all.map(x=>x.key))].map(k=>{const fs=all.filter(x=>x.key==k),N=fs[0].laps[0].N;return{key:k,laps:fs.flatMap(x=>x.laps).filter(l=>l.N==N||(regrid(l,N),true))}});
   $("combo").replaceChildren(...groups.map(g=>el("option",g.key)));$("combo").value=key;sessions();
 }
-function regrid(l,N){for(const k of["t","Speed","Throttle","Brake","Gear","Lat","Lon","LatAccel"])if(l[k]){const a=l[k],o=new Float64Array(N+1);for(let i=0;i<=N;i++){const x=i*l.N/N,j=Math.min(l.N-1,Math.floor(x));o[i]=k=="Gear"?a[j]:a[j]+(x-j)*(a[j+1]-a[j])}l[k]=o}l.N=N}
+function regrid(l,N){for(const k of["t","Speed","Throttle","Brake","Gear",...[].concat(GRID.slice(4))])if(l[k]){const a=l[k],o=new Float64Array(N+1);for(let i=0;i<=N;i++){const x=i*l.N/N,j=Math.min(l.N-1,Math.floor(x));o[i]=k=="Gear"||k=="BrakeABSactive"?a[j]:a[j]+(x-j)*(a[j+1]-a[j])}l[k]=o}l.N=N}
 function sessions(){                                  // one recording at a time, so the target fits that session's conditions
   const g=groups.find(x=>x.key==$("combo").value),ids=[...new Set(g.laps.filter(l=>!l.src.other).map(l=>l.file))];
   $("ses").replaceChildren(...ids.map(i=>{const e=el("option",g.laps.find(l=>l.file==i).src.name);e.value=i;return e}));
@@ -267,14 +353,14 @@ function choose(){
   $("lap").replaceChildren(first("your typical lap"),...own.map((l,i)=>opt(l,i,"m")));
   $("ref").replaceChildren(first("your best run through each corner"),...o.map((l,i)=>{const e=opt(l,i,"o");e.textContent="faster driver: "+e.textContent;return e}),...u.laps.map((l,i)=>opt(l,i,"u")));
   if(o.length)$("ref").value="o"+o.indexOf(o.reduce((a,b)=>b.time<a.time?b:a));
-  cur=null;calc();
+  anyList();cur=null;calc();
 }
 function calc(){
   const a=$("lap").value,b=$("ref").value;G.lap=a?G.own[+a.slice(1)]:null;G.ref=b?(b[0]=="o"?G.oth:G.mine)[+b.slice(1)]:null;
   res=compare(G.mine,G.lap,G.ref,G.secs);if(cur==null)cur=res.indexOf(res.reduce((x,y)=>y.loss>x.loss?y:x));draw();
 }
-const title=s=>s.n?"Corner "+s.n:"Start straight";
-function tipsOf(r){if(r.s.lo<0)return r.loss>.02?["This comes from how you left the last corner on the lap before."]:["Nothing to gain here."];
+const title=s=>s.n==-1?"Whole lap":s.n?"Corner "+s.n:"Start straight";
+function tipsOf(r){if(r.s.n==-1)return["Pick a corner on the map or in the table for advice."];if(r.s.lo<0)return r.loss>.02?["This comes from how you left the last corner on the lap before."]:["Nothing to gain here."];
   return r.tips.length?r.tips.map(t=>t.f(spd)):[r.loss<.02?"Nothing to gain here. Keep doing this.":"No single cause stands out. Compare the lines below."]}
 function draw(){
   const typical=median(G.mine.map(l=>l.time)),ideal=G.secs.reduce((t,s)=>t+Math.min(...G.mine.map(l=>sec(l,s))),0);
@@ -286,31 +372,50 @@ function draw(){
   if(!top.length)$("todo").append(el("li",used<2&&!G.ref&&!G.lap?"One lap has nothing to be compared with. Record more laps, or add a faster driver's recording.":"No corner loses more than 0.02 s in this comparison."));
   const head=el("tr");["","Lost","Slowest","Faster run"].forEach(h=>head.append(el("th",h)));
   $("corners").replaceChildren(head,...res.map((r,i)=>{const tr=el("tr",null,i==cur?"sel":""),td=el("td"),b=el("button",title(r.s));b.onclick=()=>go(i);td.append(b);tr.append(td,el("td",gap(r.loss)),el("td",r.L.slow?spd(r.L.slow):""),el("td",r.R.slow?spd(r.R.slow):""));return tr}),
-    (()=>{const tr=el("tr");tr.append(el("td","Whole lap"),el("td",gap(res.reduce((t,r)=>t+r.loss,0))),el("td"),el("td"));return tr})());
+    (()=>{const tr=el("tr",null,cur==-1?"sel":""),td=el("td"),b=el("button","Whole lap");b.onclick=()=>go(-1);td.append(b);tr.append(td,el("td",gap(res.reduce((t,r)=>t+r.loss,0))),el("td"),el("td"));return tr})());
   const lh=el("tr");["Lap","Time","Behind best",""].forEach(h=>lh.append(el("th",h)));
   $("laps").replaceChildren(lh,...G.own.map(l=>{const tr=el("tr",null,l==G.best?"sel":"");tr.append(el("td",l.label+" · "+l.src.name),el("td",clock(l.time)),el("td",l==G.best?"best":gap(l.time-G.best.time)),el("td",G.mine.includes(l)?l.why:(l.why||"much slower")+", not used"));return tr}));
-  map();detail();
+  session();map();detail();
 }
 function conditions(){
   const c=G.best.cond,a=[];if(c.road!=null)a.push(`track ${c.road.toFixed(0)} °C`);if(c.air!=null)a.push(`air ${c.air.toFixed(0)} °C`);if(c.wet>1)a.push("damp or wet track");
   return(a.length?` Conditions${$("ses").value=="*"?" on your best lap":""}: ${a.join(", ")}.`:"")+(G.limit?" The target only uses corners you have really driven. The estimate takes your line and the grip and braking you have already shown in this car, and uses them everywhere. It is a rough guide, not a promise.":"");
+}
+const view=()=>{if(cur>=0)return res[cur];const t=median(G.mine.map(l=>l.time)),lap=G.lap||G.mine.reduce((a,b)=>Math.abs(b.time-t)<Math.abs(a.time-t)?b:a),ref=G.ref||G.best;
+  return{s:{n:-1,s:0,e:G.best.N,lo:-1},lap,ref,L:{},R:{},loss:lap.time-ref.time,tips:[]}};
+const table=(t,head,rows)=>{const h=el("tr");head.forEach(x=>h.append(el("th",x)));t.replaceChildren(h,...rows.map(r=>{const tr=el("tr");r.forEach(x=>tr.append(el("td",x)));return tr}))};
+function session(){
+  const H=habits(G.mine,G.secs),n=G.mine.length,no=x=>x==null?"no data":`${x} of ${n}`;
+  $("habits").replaceChildren(...(H.length?H:["No bad habit stands out in these laps."]).map(t=>el("li",t)));
+  table($("steady"),["","Varies","Locked wheel","Wheelspin","Rear slide"],steadiness(G.mine,G.secs).map(x=>["Corner "+x.s.n,x.sd==null?"":"±"+x.sd.toFixed(2)+" s",no(x.lock),no(x.spin),no(x.slide)]));
+  const T=tyres(G.mine),c=x=>x==null?"no data":x.toFixed(0)+" °C",cap=s=>s[0].toUpperCase()+s.slice(1);$("tyres").hidden=!T;
+  if(T)table($("tyres"),["","Inside","Middle","Outside","Pressure","Wear a lap"],T.map(x=>[cap(NAMES[x.w]),c(x.inside),c(x.middle),c(x.outside),x.kpa==null?"no data":(x.kpa*.1450377).toFixed(1)+" psi",x.wear==null?"no data":(x.wear*100).toFixed(2)+" %"]));
+  $("tyreNote").textContent=T?"Averages over the laps used. A tyre that is a little hotter on its inside edge is normal.":"This recording has no tyre data that changes while you drive.";
+  const S=shifts(G.mine),light=G.best.shift;$("gears").hidden=!S.length;table($("gears"),["Change up","Engine speed","Times"],S.map(g=>[`${g.gear} to ${g.gear+1}`,Math.round(g.rpm)+" rpm",g.n]));
+  $("gearNote").textContent=(S.length?"Typical engine speed when you change up at full throttle.":"No changes up at full throttle were found.")+(light?` The car's shift light is set for ${Math.round(light)} rpm.`:"");
+  const F=fuel(G.mine);$("fuel").textContent=(F?`Fuel: about ${F.lap.toFixed(2)} litres a lap. The ${F.left.toFixed(1)} litres left at the end would last ${Math.floor(F.left/F.lap)} more laps. `:"")+(n>2?`Your used laps vary by about ±${sd(G.mine.map(l=>l.time)).toFixed(2)} s.`:"");
+}
+function numbers(r){
+  const u=spd,m=x=>x.toFixed(0)+" m",p=x=>(x*100).toFixed(0)+" %",d=x=>x.toFixed(0)+"°",rows=[["Time","time",x=>x.toFixed(2)+" s"],["Braking starts, metres into this part","on",(x)=>m(x-r.s.s*DS)],["Hardest braking","press",p],["Easing off the brake, over","release",m],["On no pedal","coast",m],["Slowest speed","slow",u],["Gear at the slowest point","gear",x=>x.toFixed(0)],["Engine speed there","rpm",x=>x.toFixed(0)+" rpm"],["Steering in the middle","steer",d],["Average grip used, braking to middle","grip",x=>x.toFixed(2)+" g"],["Biggest slide angle","slide",x=>x.toFixed(1)+"°"],["Steering against a slide","catch",m],["Wheel locked","lock",m],["ABS working","abs",m],["Full throttle, metres after this part begins","gas",x=>m(x-r.s.s*DS)],["Wheelspin","spin",m],["Speed at the end","end",u]];
+  const f=(x,g)=>x==null||Number.isNaN(x)?"no data":g(x);
+  table($("nums"),["","You","Faster run"],rows.filter(([,k])=>r.L[k]!=null||r.R[k]!=null).map(([t,k,g])=>[t,f(r.L[k],g),f(r.R[k],g)]));$("nums").parentElement.parentElement.hidden=r.s.lo<0;
 }
 function go(i){cur=i;draw()}
 function map(){
   const l=G.best;if(!l.Lat||!(Math.abs(l.Lat[0])+Math.abs(l.Lon[0])>0)){$("map").textContent="This recording has no positions, so there is no map.";return}
   const k=Math.cos(l.Lat[0]*Math.PI/180),X=[...l.Lon].map(v=>v*k),Y=[...l.Lat].map(v=>-v),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),z=Math.min(520/(x1-x0||1),360/(y1-y0||1));
   const W=(x1-x0)*z+60,H=(y1-y0)*z+60,p=i=>[(X[i]-x0)*z+30,(Y[i]-y0)*z+30],path=(a,b)=>{let d="";for(let i=a;i<=b;i+=i+3>b&&i<b?b-i:3)d+=(d?"L":"M")+p(i).map(q=>q.toFixed(1)).join(" ");return d};
-  const s=res[cur].s;let h=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="max-height:400px" role="img" aria-label="Track map with numbered corners"><path d="${path(0,l.N)}" fill="none" stroke="var(--line)" stroke-width="9" stroke-linejoin="round"/><path d="${path(s.s,s.e)}" fill="none" stroke="var(--ref)" stroke-width="5" stroke-linejoin="round"/>`;
+  const s=view().s;let h=`<svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" style="max-height:400px" role="img" aria-label="Track map with numbered corners"><path d="${path(0,l.N)}" fill="none" stroke="var(--line)" stroke-width="9" stroke-linejoin="round"/><path d="${path(s.s,s.e)}" fill="none" stroke="var(--ref)" stroke-width="5" stroke-linejoin="round"/>`;
   const a=p(0);h+=`<text x="${a[0]+9}" y="${a[1]-9}">Start</text><circle cx="${a[0]}" cy="${a[1]}" r="4" fill="var(--ink)"/>`;
   res.forEach((r,i)=>{if(!r.s.n)return;const q=p(r.s.lo);h+=`<g data-i="${i}" style="cursor:pointer"><circle cx="${q[0]}" cy="${q[1]}" r="13" fill="var(--card)" stroke="${i==cur?"var(--ref)":"var(--soft)"}" stroke-width="2"/><text x="${q[0]}" y="${q[1]+4}" text-anchor="middle" style="fill:var(--ink)">${r.s.n}</text></g>`});
   $("map").innerHTML=h+"</svg>";$("map").querySelectorAll("g").forEach(g=>g.onclick=()=>go(+g.dataset.i));
 }
 function detail(){
-  const r=res[cur],{s,lap:l,ref:f}=r,W=1000,PL=46,n=s.e-s.s,x=i=>PL+(i-s.s)/n*(W-PL-8);
+  const r=view(),{s,lap:l,ref:f}=r,W=1000,PL=46,n=s.e-s.s,x=i=>PL+(i-s.s)/n*(W-PL-8);
   $("dt").textContent=`${title(s)}: ${gap(r.loss)}`;$("tips").replaceChildren(...tipsOf(r).map(t=>el("li",t)));
   $("kYou").textContent=(G.lap?"You, ":"You, a typical run, ")+l.label;$("kRef").textContent=(f.src.other?"Faster driver, ":"Your faster run, ")+f.label;
   const k=kmh?3.6:2.236936,D=Float64Array.from({length:l.N+1},(_,i)=>l.t[i]-l.t[s.s]-(f.t[i]-f.t[s.s]));
-  let h="";const plot=(name,H,ser,lo,hi,fmt)=>{if(!(hi>lo))hi=lo+1;const y=v=>H-8-(v-lo)/(hi-lo)*(H-36);h+=`<svg viewBox="0 0 ${W} ${H}"><text x="0" y="13">${name}</text>`;
+  let h="";const plot=(name,H,ser,lo,hi,fmt)=>{if(!(hi>lo)){lo-=.5;hi=lo+1}const y=v=>H-8-(v-lo)/(hi-lo)*(H-36);h+=`<svg viewBox="0 0 ${W} ${H}"><text x="0" y="13">${name}</text>`;
     for(const v of[lo,hi])h+=`<line x1="${PL}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${PL-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
     for(const[a,c]of ser){let d="";for(let i=s.s;i<=s.e;i++)d+=(d?"L":"M")+x(i).toFixed(1)+" "+y(a(i)).toFixed(1);h+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`}
     h+=`<line class="cross" y1="20" y2="${H-8}" stroke="var(--soft)" visibility="hidden"/></svg>`};
@@ -318,14 +423,38 @@ function detail(){
   const pc=v=>v.toFixed(0)+"%";
   plot("Speed, "+(kmh?"km/h":"mph"),210,both("Speed",k),Math.floor(Math.min(...V)/10)*10,Math.ceil(Math.max(...V)/10)*10,v=>v.toFixed(0));
   plot("Throttle",110,both("Throttle",100),0,100,pc);plot("Brake",110,both("Brake",100),0,100,pc);
+  const range=(w,k)=>{let a=1/0,b=-1/0;for(const q of[l,f])for(let i=s.s;i<=s.e;i++){a=Math.min(a,q[w][i]*k);b=Math.max(b,q[w][i]*k)}return[a,b]},has=w=>l[w]&&f[w];
+  if(has("SteeringWheelAngle")){const[a,b]=range("SteeringWheelAngle",DEG);plot("Steering, degrees",130,both("SteeringWheelAngle",DEG),Math.floor(a/10)*10,Math.ceil(b/10)*10,v=>v.toFixed(0))}
+  if(has("Gear")){const[a,b]=range("Gear",1);plot("Gear",90,both("Gear",1),a,b,v=>v.toFixed(0))}
   plot("Time behind the faster run, seconds (up is slower)",140,[[i=>D[i],"var(--you)"]],-dm,dm,v=>v.toFixed(2));
-  const c=$("charts"),idle="Move over the lines to read the numbers at any point.";c.innerHTML=h;$("read").textContent=idle;
-  c.onpointermove=e=>{const b=c.getBoundingClientRect(),i=Math.round(s.s+((e.clientX-b.left)/b.width*W-PL)/(W-PL-8)*n);if(i<s.s||i>s.e)return;
-    c.querySelectorAll(".cross").forEach(q=>{q.setAttribute("x1",x(i));q.setAttribute("x2",x(i));q.setAttribute("visibility","visible")});
+  numbers(r);const main=h;any(r,both,plot,()=>{const q=h;h="";return q});h=main;const c=$("charts"),idle="Move over the lines to read the numbers at any point.";c.innerHTML=h;$("read").textContent=idle;
+  const all=()=>document.querySelectorAll("#charts .cross,#anyChart .cross");$("anyChart").onpointermove=c.onpointermove=e=>{const b=c.getBoundingClientRect(),i=Math.round(s.s+((e.clientX-b.left)/b.width*W-PL)/(W-PL-8)*n);if(i<s.s||i>s.e)return;
+    all().forEach(q=>{q.setAttribute("x1",x(i));q.setAttribute("x2",x(i));q.setAttribute("visibility","visible")});
     const one=q=>`${spd(q.Speed[i])}, throttle ${pc(q.Throttle[i]*100)}, brake ${pc(q.Brake[i]*100)}${q.Gear?", gear "+q.Gear[i]:""}`;
-    $("read").textContent=`${(i-s.s)*DS} m in, ${gap(D[i])}. You: ${one(l)}. Faster run: ${one(f)}.`};
-  c.onpointerleave=()=>{$("read").textContent=idle;c.querySelectorAll(".cross").forEach(q=>q.setAttribute("visibility","hidden"))};
+    const extra=anyNow?` ${anyNow.name}: you ${anyNow.y(i)}, faster run ${anyNow.r(i)}.`:"";$("read").textContent=`${(i-s.s)*DS} m in, ${gap(D[i])}. You: ${one(l)}. Faster run: ${one(f)}.${extra}`};
+  $("anyChart").onpointerleave=c.onpointerleave=()=>{$("read").textContent=idle;all().forEach(q=>q.setAttribute("visibility","hidden"))};
 }
+// Every channel in the file, by its own name and description.
+let anyNow=null,anyTurn=0;
+function anyList(){
+  const v=G.best.raw.vars,old=$("any").value,o=[el("option","choose from "+Object.keys(v).length+" kinds of data")];o[0].value="";
+  for(const k of Object.keys(v).sort((a,b)=>a.localeCompare(b))){const e=el("option",v[k].desc?`${k}: ${v[k].desc}`:k);e.value=k;o.push(e)}
+  $("any").replaceChildren(...o);$("any").value=v[old]?old:"";
+}
+async function any(r,both,plot,take){
+  const k=$("any").value,turn=++anyTurn,{s,lap:l,ref:f}=r;anyNow=null;
+  if(!k){take();$("anyChart").replaceChildren();$("anyNote").textContent="Everything iRacing wrote into this recording.";return}
+  let a,b;try{[a,b]=await Promise.all([channel(l,k),channel(f,k)])}catch(e){if(turn==anyTurn)$("anyNote").textContent="This could not be read: the recording has moved or changed.";return}
+  if(turn!=anyTurn)return;
+  const v=l.raw.vars[k]||f.raw.vars[k],u=v.unit=="%"?[100,"%"]:/^rad/.test(v.unit)?[DEG,v.unit.replace("rad","degrees")]:v.unit=="m/s"?(kmh?[3.6,"km/h"]:[2.236936,"mph"]):[1,v.unit];
+  let lo=1/0,hi=-1/0;for(const q of[a,b])if(q)for(let i=s.s;i<=s.e;i++){lo=Math.min(lo,q[i]*u[0]);hi=Math.max(hi,q[i]*u[0])}
+  const dg=hi-lo>=20||v.t<4?0:hi-lo>=2?1:hi-lo>.02?3:5,fm=x=>x.toFixed(dg);
+  const ser=[];if(b)ser.push([i=>b[i]*u[0],"var(--ref)"]);if(a)ser.push([i=>a[i]*u[0],"var(--you)"]);
+  take();plot("",170,ser,lo,hi,fm);$("anyChart").innerHTML=take();
+  const say=q=>i=>q?fm(q[i]*u[0])+(u[1]?" "+u[1]:""):"no data";anyNow={name:k,y:say(a),r:say(b)};
+  $("anyNote").textContent=(u[1]?`In ${u[1]}. `:"")+(hi==lo?"It does not change in this part. ":"")+(v.count>1?/^CarIdx/.test(k)?"Shown for your own car. ":`The first of ${v.count} values in each sample. `:"")+(!a||!b?"One of the two recordings does not have it.":"");
+}
+$("any").onchange=()=>detail();
 $("pick").onclick=()=>$("f1").click();$("pickOther").onclick=()=>$("f2").click();
 $("f1").onchange=e=>{load([...e.target.files],false).then(()=>e.target.value="")};$("f2").onchange=e=>{load([...e.target.files],true).then(()=>e.target.value="")};
 $("demo").onclick=()=>{const b=exampleIbt(EXAMPLE);load([{name:"Example, made-up laps",size:b.size,blob:b}],false)};

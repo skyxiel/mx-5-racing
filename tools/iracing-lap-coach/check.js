@@ -6,7 +6,7 @@ const show=(g,pick)=>{const c=compare(g.u.laps,pick,null,g.secs);for(const x of 
 for(const f of [{early:25},{late:35},{slow:.06},{wide:2}])for(const c of[0,2]){g=await go([[],[],[{corner:c,...f}],[]]);console.log("fault",c,f);const x=compare(g.u.laps,g.laps[1],null,g.secs);x.filter(y=>y.loss>.02||y.tips.length).forEach(y=>console.log("   C"+y.s.n,y.loss.toFixed(3),y.tips.map(t=>t.f(v=>(v*3.6).toFixed(1))).join(" | ")));}
 // every lap slow in different corners: how near does the estimate get to a perfect lap of this same made-up car?
 const perfect=(await go([[],[],[]])).best.time;const sl=[0,1,2,3,4,5];for(const mk of [q=>sl.filter(c=>c!=q%2).map(c=>({corner:c,slow:.05})),q=>sl.slice(2).map(c=>({corner:c,early:20,late:20}))]){g=await go([0,1,2,3,4].map(mk));console.log("perfect",perfect.toFixed(2),"best",g.best.time.toFixed(2),"estimate",carLimit(g.u.laps,g.secs)?.toFixed(2))}
-// cut off, junk
-const b=exampleIbt([[],[],[]]);console.log("cut",findLaps(await readIbt(b.slice(0,b.size*.7)),{}).length);
-for(const j of [b.slice(0,50),new Blob([new Uint8Array(5000)])])await readIbt(j).then(()=>console.log("BAD"),e=>console.log("ok:",e.message));
-})()
+
+for(const f of [{lock:1,early:25},{lock:1},{spin:1,slow:.05},{catch:1,slow:.05},{under:1,slow:.05}]){g=await go([[],[],[{corner:0,...f}],[]]);const x=compare(g.u.laps,g.laps[1],null,g.secs)[1];console.log(JSON.stringify(f),x.loss.toFixed(2),x.tips.map(t=>t.f(v=>v.toFixed(1))));}
+g=await go(EXAMPLE);console.log(habits(g.u.laps,g.secs),tyres(g.u.laps),shifts(g.u.laps),fuel(g.u.laps));const q=await channel(g.best,"Speed");let d=0;q.forEach((v,i)=>d=Math.max(d,Math.abs(v-g.best.Speed[i])));console.log("channel matches",d<1e-4,(await channel(g.best,"SteeringWheelTorque"))[300].toFixed(3),(3*g.best.SteeringWheelAngle[300]).toFixed(3));
+console.log("cut",findLaps(await readIbt(exampleIbt([[],[],[]])),{}).length)})()
