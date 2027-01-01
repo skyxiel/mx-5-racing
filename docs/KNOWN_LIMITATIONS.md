@@ -163,10 +163,11 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 - **Impact:** if Godot stops getting wheel input while forces run, the wheel would be undrivable with FFB on.
 - **Plan:** owner hands-on step 0. Fallback (director decision): read the wheel's axes and buttons through our SDL as well.
 
-### KL-028 FFB commands leave in bursts at the render rate: OPEN
+### KL-028 FFB commands leave in bursts at the render rate: CLOSED
 - **What:** the command is sent in the same call as the sim tick (no render-frame delay), but Godot runs the 240 Hz physics ticks back-to-back at the start of each rendered frame (4 per frame at 60 fps). So the wheel sees ~4 updates within ~1 ms, then a gap of one frame. Latency stats (tick end → command issued, interval between commands) are measured and logged every 10 s and at exit, but have not yet been measured with the wheel connected.
 - **Impact:** effective FFB update ≈ the frame rate; at 60 fps up to ~17 ms between fresh values.
-- **Plan:** read the logged numbers from the owner; if the interval matters, run the sim on its own 240 Hz thread (architect review) so commands are evenly spaced.
+- **Update 2027-01-01 (ADR-180):** CLOSED. A steady thread plays the queued ticks back every 4 ms. The owner's log had shown gaps of 13 to 15 ms (99th percentile) between bunches.
+- **Plan (old):** read the logged numbers from the owner; if the interval matters, run the sim on its own 240 Hz thread (architect review) so commands are evenly spaced.
 
 ### KL-029 Wheel button numbers are guesses: OPEN
 - **What:** the TMX's buttons 2–14 were recorded without names. Defaults: D-pad (Godot 11–14) for garage/reset/test pad/camera, buttons 9 (pause) and 8 (FFB panel) unverified. Garage is a placeholder message (no garage yet).
@@ -576,3 +577,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - A ghost's wheels do not turn or steer.
 - Best times and sector colours while driving are per car, not per driver.
 - Not driven by a person yet, and not timed on the owner's graphics card.
+
+### KL-180 Force feedback (ADR-180): OPEN
+- Not felt on a real wheel yet. The direction comes from the documentation and other programs; the direction check in the settings settles it.
+- Hands off, the simulated wheel centres up to 40 m/s at strength 1.5 and up to 50 m/s at 0.8. Faster or stronger than that it can still swing by itself unless it is held. The TMX's inertia and friction in that test are ASSUMED.
+- The force runs about one drawn frame behind the tyres, more when the frame rate is uneven.
+- Only the Thrustmaster TMX is driven (vendor and product number in `ForceFeedback.cs`).
+- The model still has no power steering and no weight jacking (KL-030).

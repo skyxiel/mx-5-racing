@@ -241,6 +241,9 @@ func _check_ffb_while_steering_left() -> void:
 	s2.Setup()
 	s2.ResetCar(Vector3.ZERO, 0.0)
 	s2.Ffb = drive.ffb
+	var d: Dictionary = drive.ffb.GetSettings()
+	for plain: Array in [["linear", true], ["min_force", 0.0]]:   # the bare law; the tests of sim/ cover the curve
+		drive.ffb.SetSetting(plain[0], plain[1])
 	var c := VehicleControls.new()
 	var st := VehicleState.new()
 	for k in 240 * 12:
@@ -253,13 +256,15 @@ func _check_ffb_while_steering_left() -> void:
 		s2.StepTick(c, 0)
 	s2.FillState(st)
 	var t: float = s2.SteeringTorqueNm
-	var d: Dictionary = drive.ffb.GetSettings()
-	var expect := clampf(-t / float(d.full_scale_nm) * float(d.strength), -1.0, 1.0)
+	var expect := clampf(-t / float(drive.ffb.ScaleNm) * float(d.strength), -1.0, 1.0)
+	_check(drive.ffb.ScaleNm > 20.0 and drive.ffb.ScaleNm < 40.0, "FFB is scaled to the car (%.1f N m fills the wheel)" % drive.ffb.ScaleNm)
 	print("INFO  FFB steering left 0.04 at %.1f m/s: T_sw %.3f N m, requested %+.4f (expected %+.4f), sent %+.4f, gain %.2f" % [
 		st.speed, t, drive.ffb.Requested, expect, drive.ffb.Command, drive.ffb.Gain])
 	_check(t < 0.0, "T-STR-9 (headless): left turn gives restoring rim torque T_sw < 0 (%.3f N m)" % t)
 	_check(drive.ffb.Requested > 0.0, "T-STR-9 (headless): FFB command pushes the rim right, back to centre (%+.4f)" % drive.ffb.Requested)
-	_check(absf(drive.ffb.Requested - expect) < 1e-3, "FFB magnitude = -T_sw / full_scale x strength (%+.4f vs %+.4f)" % [drive.ffb.Requested, expect])
+	_check(absf(drive.ffb.Requested - expect) < 1e-3, "FFB magnitude = -T_sw / car scale x strength (%+.4f vs %+.4f)" % [drive.ffb.Requested, expect])
+	for key: String in ["linear", "min_force"]:
+		drive.ffb.SetSetting(key, d[key])
 	s2.Ffb = null
 	s2.free()
 

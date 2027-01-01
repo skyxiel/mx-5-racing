@@ -23,7 +23,8 @@ public struct FfbOutput
 /// Turns the physics steering torque into a wheel command (steering.md §4.1–4.3, PHYSICS_MODEL §4.5). No device
 /// code here, so it runs and is tested headless. Layers, in order:
 ///   1. road-detail split: one-pole low-pass at f_split; out = LP + road_detail·(T − LP)   (physics content only)
-///   2. scale: x = −T / full_scale · strength                   (ISO + = CCW  →  + = push right)
+///   2. scale: x = −T / full_scale · strength                   (ISO + = CCW  →  + = push right), softer when parked,
+///      then the response curve for gear and belt wheels unless "linear" is on
 ///   3. end stop (approximated rack stop, steering.md §4.2) when the rim is past the car's lock
 ///   4. minimum force (smooth near zero), 5. hard cap + clip flag, 6. safety ramp gain (ramp in / fade out).
 /// Anything non-finite is treated as zero and fades the output out.
@@ -35,6 +36,19 @@ public sealed class FfbProcessor
     private bool _lpInit;
     private double _gain;
     private double _holdS;
+    private double _rimWas = double.NaN, _rimRate;
+    /// <summary>Drag of a real steering column and its servo, which the physics leaves out: share of the wheel's force per rad/s of rim
+    /// speed and (m/s)² of road speed. Without it a wheel let go at speed swings wider and wider (FfbFeelTests). ASSUMED: the least
+    /// that settles it. Never more than <see cref="DragMax"/>, so quick corrections stay light.</summary>
+    private const double DragPerMs2 = 7.5e-5, DragMax = 0.35;
+    private const double RateSplitHz = 20;
+    private const double CurveLift = 0.35;      // ASSUMED, by feel: small forces 1.35 times as strong, full force unchanged
+    private const double ParkedShare = 0.25, ParkedMs = 1.0, RollingMs = 5.0;   // ASSUMED, by feel
+
+    /// <summary>Rim torque of the car in use that fills the wheel at strength 1 [N m]; 0 = not known, the setting counts.</summary>
+    public double CarScaleNm { get; set; }
+    /// <summary>The scale in force now. [N m]</summary>
+    public double ScaleNm => Settings.AutoScale && CarScaleNm > 0 ? CarScaleNm : Settings.FullScaleNm;
 
     public FfbProcessor(FfbSettings settings) => Settings = settings.Sanitised();
 
@@ -56,7 +70,8 @@ public sealed class FfbProcessor
     /// <param name="carLockRad">the car's steering-wheel lock each side [rad]; the end stop acts beyond it</param>
     /// <param name="dt">tick period [s]</param>
     /// <param name="allow">false = fade out (pause, reset, focus lost, no device, disabled)</param>
-    public FfbOutput Step(double rimTorqueNm, double rimAngleRightRad, double carLockRad, double dt, bool allow)
+    /// <param name="speedMs">the car's speed, for the lighter wheel when parked [m/s]</param>
+    public FfbOutput Step(double rimTorqueNm, double rimAngleRightRad, double carLockRad, double dt, bool allow, double speedMs)
     {
         var s = Settings;
         var o = new FfbOutput();
@@ -70,7 +85,14 @@ public sealed class FfbProcessor
         double t = _lp + s.RoadDetail * (rimTorqueNm - _lp);
 
         // 2. Scale to device fraction, + = right.
-        double x = -t / s.FullScaleNm * s.Strength;
+        double x = -t / ScaleNm * s.Strength;
+        double rate = double.IsNaN(_rimWas) ? 0 : (rimAngleRightRad - _rimWas) / dt;
+        _rimWas = rimAngleRightRad;
+        _rimRate += (rate - _rimRate) * (1 - Math.Exp(-2 * Math.PI * RateSplitHz * dt));
+        if (s.SoftenParked) x *= ParkedShare + (1 - ParkedShare) * SmoothStep(ParkedMs, RollingMs, Math.Abs(speedMs));
+        if (!s.Linear && Math.Abs(x) < 1) x *= (1 + CurveLift) / (1 + CurveLift * Math.Abs(x));
+
+        x -= Math.Clamp(s.Steadiness * DragPerMs2 * Math.Min(speedMs * speedMs, 3600) * _rimRate, -DragMax, DragMax);
 
         // 3. End stop beyond the car's lock (only reachable if the wheel turns further than the car's lock).
         double over = Math.Abs(rimAngleRightRad) - carLockRad;
@@ -80,10 +102,10 @@ public sealed class FfbProcessor
             x += o.EndStop;
         }
 
-        // 4. Minimum force, blended in over |x| < 0.02 so there is no step at zero.
+        // 4. Minimum force, blended in over a width that grows with it: no step at zero, or the centre would feel like a notch.
         double ax = Math.Abs(x);
         if (s.MinForce > 0 && ax > 0)
-            x = Math.Sign(x) * (s.MinForce * SmoothStep(0, 0.02, ax) + (1 - s.MinForce) * ax);
+            x = Math.Sign(x) * (s.MinForce * SmoothStep(0, Math.Max(0.02, s.MinForce), ax) + (1 - s.MinForce) * ax);
 
         // 5. Hard cap.
         o.Requested = x;
