@@ -2,7 +2,19 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
-## Next version
+## Next version: force feedback
+
+### Fixed
+- **The steering wheel no longer snaps to one side.** The force most likely pushed away from the centre instead of back to it, and it was often stuck at its limit
+- The force came in steps, one per picture. It is now sent evenly, 250 times a second
+
+### New
+- **Check direction** (Settings > Force feedback): take your hands off, press it, and the game finds out which way your wheel turns. Do this once; until then the force is at half strength
+- **The force suits each car**, and "Auto strength for this car" sets the most it can use without clipping, after about a minute of hard driving
+- Linear mode, a lighter wheel when parked, and "Steadiness at speed"
+- Your old force feedback settings are reset once, because they were chosen for the wrong force
+
+## Next version: heat in the road
 
 ### New
 - **The road has a temperature, and your tyres feel it.** Sun heats the tarmac; shade, cloud, rain and night cool it. A hot road warms the tyres, raises their pressure and wears overheated ones faster. On a cold one slicks take longer to grip
