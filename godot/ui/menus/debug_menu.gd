@@ -272,11 +272,18 @@ func _now(body: Node) -> void:
 	_act(g, "Get out of the car, or in", d.on_foot.press).disabled = d.on_foot.forbidden() != "" or (d.on_foot.active and not d.on_foot.near_car())
 	if d.race == null and not d.teleport_targets().is_empty():
 		Ui.button(g, "Teleport", func() -> void: Game.push_screen(TeleportMenu.new()), 230)
+	g = _group(body, "Crashes", "Does nothing while crash damage is off in Settings > Gameplay.")
+	for what: Array in [["front", "Crush the front"], ["side", "Dent the left side"], ["rear", "Dent the rear"], ["wheel", "Bend a front wheel"], ["roll", "Roll the car over"], ["repair", "Repair everything"]]:
+		_act(g, what[1], t.crash.bind(what[0])).disabled = not d.sim.CanBreak
 	if d.day == null or d.weather == null:
 		return
 	g = _group(body, "Time of day")
 	for id: String in Conditions.TIMES:
 		_act(g, Conditions.TIMES[id].title, t.set_time.bind(id))
+	if d.weather.heat != null:
+		g = _group(body, "Road temperature", "In the sun %.0f °C, in the shade %.0f °C, air %.0f °C. It works on the tyres when tyre temperature is on." % [d.weather.heat.SunC, d.weather.heat.ShadeC, d.weather.heat.AirC])
+		_act(g, "20 degrees hotter", t.shift_road.bind(20.0))
+		_act(g, "20 degrees colder", t.shift_road.bind(-20.0))
 	if d.weather.changes:
 		g = _group(body, "Weather now")
 		_act(g, "Make it rain", func() -> void: _weather(t, true))

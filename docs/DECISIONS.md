@@ -1358,7 +1358,7 @@ All comfort values are ASSUMED. Sources: iRacing support article 31000133335, ir
 Owner: "So for the 3D track builder, we need to work on that. Seeing as it's only 2D. So we need to be able to see the map before loading in as a 3D model. We also need to be able to add bridge options for overhead racing."
 1. **The model is the drawing.** `track_canvas.gd` works out where a point falls in the picture itself (`to_px`, `to_m`), for both views, so picking, moving and the pad work the same in 3D. `TrackModel` draws the picture with a matching camera, without textures, only when something changes. The road follows at once; the land comes from `TrackPlan.Preview` on a thread a quarter of a second after the last change.
 2. **Bridges are found, not stored.** Where the road crosses itself with at least 5.5 m between the levels there is a bridge; otherwise the builder asks for one. "Make a bridge" only changes the heights of points (6.5 m, sloping over up to 140 m). Old track files still load. Limits, all ASSUMED: crossing at 30 degrees or more, 200 m of lap between the two levels, not near the start, 75 m between bridges.
-3. **Two levels in the game:** the road under a car is searched near its last place along the lap, so cars keep to their level. On tracks with bridges, searches from nothing also weigh the height, barriers only work on their own level (`ObstacleField.AddBarrier`), and a reset never lands on or under a bridge. Tracks without bridges use the old code.
+3. **Two levels in the game:** the road under a car is searched near its last place along the lap, so cars keep to their level. On tracks with bridges, searches from nothing also weigh the height, barriers only work on their own level (`ObstacleField.AddBarrier`), a reset never lands on or under a bridge, and the bodywork touches the ground its wheels are on. Tracks without bridges use the old code.
 4. **The look of the bridge is only a look.** It does not change lap records.
 
 ## ADR-190 The game offers its own updates (2027-01-01)
@@ -1367,3 +1367,23 @@ Owner: "allow updates ... it should update directly from GitHub. The newest vers
 2. **No launcher on the PC:** the game fetches it (0.2 MB) to the folder where the launcher keeps itself, and only keeps it if it matches the checksum GitHub gives.
 3. **Nothing by itself:** nothing is downloaded until the player presses Update. Settings > Gameplay turns the look-up off. It sends nothing about the player.
 4. Same rules for "newest" as the launcher's `ReleaseFeed.cs` and `GameVersion.cs`; `updates.gd` repeats them because the game cannot load the launcher's code. Tested in `test_pad_menus.gd`.
+
+## ADR-230 Heat in the ground (2027-01-01)
+Owner: "add heat to the ground and how that affects tires". Until now the road was as warm as the air, all day.
+1. **Energy balance, not a table** (`RoadHeat`, PHYSICS_MODEL §11): sun, cloud, sky, wind, drying, rain and a lower layer, for level asphalt in the sun and in the shade. Nothing was tuned to fit: checked against the one measured race day found (RR-323) it gave 43 to 46 °C in the sun, measured 38 to 44 °C, with the cloud of that day unknown.
+2. **A place lies between sun and shade** by what stands between it and the sun (`ShadeMap`: trees, buildings, tunnel roofs) and by its slope. Other surfaces are a share of asphalt's warmth above the air, ASSUMED.
+3. **It acts through the existing tyre model only** (§7.17): the road term of the tread's heat balance uses the ground's temperature, the air terms the hour's. No extra grip factor for a hot road. Without `Heat` the old results are bit-identical.
+4. **With the clock standing still the road keeps its temperature** until the weather changes, so that laps can be compared. With passing time it follows the sun.
+5. **"Warmth"** moves the day's air by -10, 0 or +12 K. ASSUMED game choice. Lap records are not kept apart by it, nor by the time of day, as with the tyre temperature setting.
+6. **Left out because it is small:** heat the cars put into the road, worked out at well under 1 K per pass of a rolling tyre.
+
+## ADR-240 Crash physics (2027-01-01)
+Owner: "Start making crash physics." Until now a car was a rigid box that stopped at a wall unharmed.
+1. **Own small model, not soft bodies.** Twelve pieces of the outline (three per side of the car) each have a depth. The force per metre of width is A + B · depth, the usual model of accident reconstruction; A and B are the class average for cars of about 1.1 t (RR-310). A crash from 15 m/s takes about 0.1 s and 0.5 m, so its deceleration is of a real size instead of one blow. Parting speed is 2.2 m/s (RR-311).
+2. **In `sim/`, without Godot** (`Crash/`): `CrashContact` finds the contact on the crumpled outline, pushes in three dimensions at 0.42 m above the ground, and works for walls, trees and cars. `Vehicle.Damage` null = every result bit-identical to before. The garage, rivals, self-tests and physics tests that do not ask for it run without.
+3. **What it does to the car:** a bent wheel points elsewhere, grips less and drags; a broken radiator runs dry in a minute or more and the engine loses power; a crushed nose costs air drag and front downforce. "Normal" gives half of that, "full" all of it with an engine that can break, "only looks" none. Setting `gameplay/damage`, standard "normal".
+4. **Rolling over:** twenty points on sides, bonnet, boot and roof meet the ground, tested only beyond 40 degrees of lean.
+5. **Dents** (`CarDents`) move the points of the car's own meshes to the depths of the physics. The meshes are read once while loading; after a crash the new points are worked out on another thread and handed to the graphics card, as a copy that belongs to that car. An undamaged car costs nothing and shares its meshes as before. The simple far-away car (ADR-100) and its shadow are bent too.
+6. **Repairs:** a pit stop (4 s and 10 s per metre of dents, at most 30), every fresh start, and a reset in free drive. A reset in a race, event or stage only bends it back by 40 %. Rivals stop when a wheel or the engine needs it.
+7. **Bits** are one MultiMesh of at most 120, taken away after 20 s. Steam uses the puffs of `WheelEffects`.
+The side and tail strength, depth limits and all effects on driving are ASSUMED (`config/sim/crash.json`).

@@ -5,6 +5,7 @@ Honest record of what was run, on what, and the result. Untested work is listed 
 ## 2027-01-01: track builder in 3D, with bridges (ADR-185)
 - Full physics tests: 1197 of 1199 passed; the two failures are the known ones (KL-020, KL-022). New since: 8 computer cars race 3 laps over and under a bridge, all finish, each on its own level.
 - Self-test part builder: 0 failures, with an autopilot lap of the Bridge circuit (79.8 s, no barrier touched). Parts race and uk1: 0 failures. Pad menus: 214 checks, 0 failed, in a fresh user folder; two garage design checks fail when the test runs again on the files of an earlier run, also without this change.
+- After combining with crash physics and road heat: TrackPlan and crash tests 20 of 20, self-test parts builder, race and crash 0 failures, pad menus 214 checks, 0 failed. The full suite then runs in the pull request.
 - Cost to draw the Bridge circuit: 0.99 M triangles and 712 draws, with a race 0.99 M and 716 (limits 1.5 M / 800 and 2.5 M / 1500).
 - Pictures looked at: the builder in both views, all three bridge looks from above and below.
 - **Not tested:** a person using it, a real controller, a real graphics card. A full race with pictures was stopped after 9 minutes because the cloud draws too slowly.
@@ -859,3 +860,20 @@ Cloud container, no wheel. `dotnet test`: 1195 passed, 2 failed (TNum9_SlowFullL
 - Steps in the force, slalom at 25 m/s: 10.4 times smaller at 30 fps, 4.4 at 60, 4.6 at 90.
 - Peak estimate against a steering ramp, all 37 ready-made builds: ratio 0.54 (single-seater, downforce) to 1.29 (Mini), most about 0.9.
 - Simulated wheel let go at 20 degrees: centres at 12, 25 and 40 m/s (strength 0.8 and 1.5) and 50 m/s (0.8). With the wrong sign, or the right sign without drag, it runs to the stop.
+
+## Heat in the ground (2027-01-01, ADR-230)
+- `RoadHeatTests`: 7 of 7. British Grand Prix day 2026: 43 to 46 °C worked out, 37.5 to 43.8 °C measured (RR-323). Mild noon 37 °C in the sun, 19 °C in the shade; hot noon 49 °C; night 16 °C; ten minutes of rain 37 to 27 °C.
+- Two minutes of bends on slicks: tread 48 °C on a cool night, 63 °C at a mild noon, 70 °C at a hot noon; pressure 27.9, 29.1 and 29.7 psi; grip by temperature 0.98, 1.00 and 1.00. Rain tyres at a hot noon wear 15 % faster than at a mild one.
+- All xUnit tests: 1187 of 1189; the two that fail are the known ones (KL-020, KL-022).
+- `--selftest` parts `drift` (with the new checks), `race` and `debug` pass. Brands Hatch: 5,619 trees and buildings for shade, found in 35 ms.
+- Not checked: a person driving it, a real graphics card, the cost per frame on the owner's PC.
+
+## Crash physics (ADR-240), 2027-01-01
+Cloud container without a graphics card.
+- `dotnet test`: 1208 passed, 2 failed (TNum9_SlowFullLock and TNum11, the known KL-020 and KL-022).
+- `--selftest`: 0 failures in the main run and in the parts race, touge, drift, docks, replay, ghosts, foot, debug, crash, cinema, builder, street, uk1, stages1, rallycross and garage autotest. Parts uk2, uk3, stages2, stages3 and the other events were left to the checks on GitHub. All but the crash part drive with damage off. Pad menus: 206 checks, 0 failed. After merging 0.3.1 only the part `crash` and the pad menus were run again.
+- Part `crash` (new): a wall at 14.8 m/s pushes the front in by 0.54 m, and the nose is drawn within 0.1 m of that. Repair, rolling over, settings and debug buttons work.
+- A race of 12 computer cars at Brands Hatch with damage on, 130 s: one light touch (3.9 m/s), dents of 1 cm, nobody slowed.
+- Bending a car's 23,000 points: 4 to 7 ms on another thread, 2 to 3 ms on the game's own, once or twice per crash (software drawing).
+- `--budget=3 --race`, `uk_brands_hatch`: OK, 1.27 M triangles, 1099 draws, 260 MB (320x180 window), with undamaged cars.
+- Not checked: a person driving it, a real graphics card, many damaged cars at once.

@@ -198,6 +198,14 @@ public class TrackPlanTests
                 v.AutoClutch = true; v.Ground = road;
                 f.Entries.Add(new RaceEntry { Name = $"{k}", Driver = new RaceDriver(v, line, 0.90 - 0.01 * k) });
             }
+            var low = t.Crossings[0].Under;                                     // the floor of a car that stops under the bridge, having been elsewhere
+            var car = f.Entries[0].Car;
+            var floor = new BodyGroundContact([new Vec3(1, 0, -0.1), new Vec3(-1, 0, -0.1)]);
+            foreach (int at in new[] { 0, low })
+            {
+                RaceField.Put(car, line, (int)((long)at * line.Count / t.Count), 0);
+                Assert.Equal(0, floor.Resolve(car, 0.5));
+            }
             f.ToGrid();
             double wrong = 0, past = 0;
             for (int k = 0; f.State != RaceField.Phase.Finished && f.TimeS < 300; k++)

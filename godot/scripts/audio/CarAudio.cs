@@ -43,7 +43,7 @@ public partial class CarAudio : Node
     private readonly int[] _hint = [-1, -1, -1, -1];
     private Vec3 _lastV;
     private long _lastStep = -1;
-    private int _lastTouches;
+    private int _lastTouches, _lastCrash = -1;
 
     public override void _Ready()
     {
@@ -124,6 +124,13 @@ public partial class CarAudio : Node
             var left = s.OrientationEB.ToMatrix() * Vec3.UnitY;
             now.HitPan = (float)Math.Clamp((dv.X * left.X + dv.Y * left.Y) / Math.Sqrt(dv.X * dv.X + dv.Y * dv.Y), -1, 1);      // pushed left = struck on the right
         }
+        // Crumpling takes a crash many ticks, so no single jump is large: the physics says how hard the blow was.
+        if (_lastCrash >= 0 && sim.CrashCount != _lastCrash)
+        {
+            now.Hit = Math.Max(now.Hit, (float)Math.Clamp(0.18 + sim.CrashMs / 7.0, 0, 1));
+            now.HitPan = Mathf.Clamp(sim.CrashPoint.X, -1, 1);
+        }
+        _lastCrash = sim.CrashCount;
         if (touches > 0) now.Scrape = (float)Math.Clamp(now.SpeedMs / 12.0, 0, 1);
     }
 

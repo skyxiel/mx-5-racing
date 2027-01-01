@@ -18,6 +18,7 @@ const WOOD_CELL := 9.5               ## woodland lattice [m], one candidate per 
 const DENSITY := {"low": 0.35, "medium": 0.65, "high": 1.0}
 const GRASS := {"low": [0, 0.0], "medium": [110, 45.0], "high": [170, 70.0]}   ## [lattice side, half extent m]
 const KINDS := ["round", "conifer", "poplar", "birch"]
+const CROWN := {"round": [3.0, 2.8, 8.2], "conifer": [2.0, 1.2, 10.0], "poplar": [1.3, 1.6, 11.6], "birch": [1.9, 3.0, 8.6]}   ## as _tree_mesh draws them
 const BUSHES := ["bush", "shrub", "gorse", "bramble"]     ## no trunk to hit: the car goes through them
 const BUSH_NEAR := 120.0
 const BARK := Vector2(0.0, 1.0)                           ## UV of trunks and stems: they do not take the plant's tint
@@ -27,6 +28,7 @@ var tree_count := 0
 var bush_count := 0
 var hedge_count := 0
 var draw_items := 0
+var crowns := PackedFloat32Array()   ## per tree: foot x, y, z, radius of the crown, its lower and upper end above the foot: what shades the road (ADR-230)
 var foliage := "high"
 var nature: NatureFeatures = null    ## ponds, flowers, boulders and single trees (Vale only)
 
@@ -223,6 +225,9 @@ func _plant(sim: Node, p: Vector3, kind: String, s: float, rng: RandomNumberGene
 		bush_count += 1
 	elif kind != "rock":
 		tree_count += 1
+	if kind in KINDS:
+		var c: Array = CROWN[kind]
+		crowns.append_array([p.x, p.y, p.z, c[0] * s, c[1] * s, c[2] * s])
 	if obstacles != null and kind in KINDS:
 		obstacles.AddTree(p, s * (0.7 if kind == "birch" else 1.0))
 

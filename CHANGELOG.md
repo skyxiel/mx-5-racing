@@ -2,12 +2,27 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
-## Next version
+## 0.3.2-alpha (not published yet): crash physics, road heat and a 3D track builder
 
 ### New
 - **The track builder is in 3D.** You see your track as a model with its land, trees, barriers and buildings while you draw it, before loading in. Right stick turns it, LT / RT zoom, a click on the right stick shows it from above. With a mouse: middle button turns, wheel zooms, V changes the view
 - **Bridges:** a road may now cross over itself. Draw it across, then press "Make a bridge"; press again to swap which road is on top. Three looks: concrete, steel, stone arch
 - **Bridge circuit**, a fifth track to start from: a figure of eight
+- **Cars crumple.** Hit a wall, a tree or another car and the bodywork folds where it was struck, as deep as the speed deserves. Bits fly off and stay on the road for a while
+- **Damage changes the driving:** bent wheels pull to one side and grip less, and a broken radiator steams until the engine loses power
+- **Cars can roll over** and lie on their roof. Reset puts you back on your wheels
+- **Crash damage** (Settings > Gameplay): off, only looks, normal or full
+- **Repairs:** tick "Repair the damage" at a pit stop. Restarting repairs everything; a reset during a race only bends the car back far enough to drive
+- **Damage display:** a small car from above shows what is bent, only while something is. Rivals get damaged too and come in for repairs
+- **The road has a temperature, and your tyres feel it.** Sun heats the tarmac; shade, cloud, rain and night cool it. A hot road warms the tyres, raises their pressure and wears overheated ones faster. On a cold one slicks take longer to grip
+- **Shade counts:** the road is cooler behind trees and buildings and in tunnels
+- **Warmth of the day:** cool, normal or hot, under Weather and time of day, which also shows how hot the road will be
+- **Road and air temperature** on the tyre display
+- **Debug menu:** crush, dent, bend, roll and repair the car from "Car and weather"
+- **Debug menu:** make the road 20 degrees hotter or colder at once
+
+### Fixed
+- Wheels in the air no longer hang far below the car
 
 ## 0.3.1-alpha (not published yet): force feedback and updates
 
