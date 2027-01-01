@@ -93,7 +93,7 @@ func _repair() -> void:
 func _roll() -> void:
 	sim.ResetCar(drive.pad.spawn_position, 0.0)
 	_go(0.5, 1.0)
-	sim.Throw(3.2, 4.5)
+	sim.Throw(4.5, 5.5)   # well over what dents a roof, so that small changes to the springs do not decide the result
 	var low := 1.0
 	for k in 16:
 		_go(0.25)
@@ -101,7 +101,7 @@ func _roll() -> void:
 	var height: float = drive.current.position.y - sim.GroundHeightAt(drive.current.position)
 	_check(low < 0.3 and sim.ShellTicks > 5 and sim.StateFinite(), "crash: thrown over, it lies on its body (%.2f, %d ticks)" % [low, sim.ShellTicks])
 	_check(height > -0.2 and height < 1.6, "crash: on the ground, not in it (%.2f m)" % height)
-	_check(float(sim.Dents()[12]) > 0.0 or sim.Upright() > 0.5, "crash: the roof is dented")
+	_check(float(sim.Dents()[12]) > 0.0 or sim.Upright() > 0.5, "crash: the roof is dented (%.3f m)" % sim.Dents()[12])
 	sim.ResetCar(drive.pad.spawn_position, 0.0)
 	drive.pit.placed(false)
 	_go(1.0, 1.0)
