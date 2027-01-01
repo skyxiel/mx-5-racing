@@ -836,3 +836,13 @@ Code in `sim/Weather/WeatherCycle.cs`. Dry spells and showers follow each other 
 **Drying line (ADR-067).** The racing line has its own wetness w_L <= w, which rises alike and falls 2.5 times as fast (ASSUMED). A tyre d metres from the line feels w + s(d)(w_L - w), with s = 1 up to 1.3 m, 0 from 2.8 m, smooth between. The distance is taken at each wheel, once a tick.
 
 **Other tyres on the same car.** `TyreConditions.Fit` swaps the compound and multiplies the grip by the new tyre's dry peak over the old one's.
+
+## 11. Heat in the ground (ADR-230)
+Code in `sim/Weather/RoadHeat.cs` and `ShadeMap.cs`, numbers in `config/sim/road_heat.json`. Two states (sun, shade) of two layers each, 2 cm and 15 cm:
+- Top: C d1 dT/dt = a G + e s (T_sky^4 - T^4) - (h + h_rain)(T - T_air) - E - k (T - T_low) / ((d1 + d2)/2). Lower: gains that flow, loses k (T_low - T_deep) / (2 d2).
+- Sun (RR-320, RR-321): G = 1098 sin(el) exp(-0.059 / sin(el)) (1 - 0.75 N^3.4), N the cloud. Shade gets 15 % of it.
+- Sky: T_sky = 0.0552 T_air^1.5 (clear, textbook form, source not read), towards T_air with cloud. Wind: h = 5.7 + 3.8 v, v = 2.5 m/s. Drying: E = w h / 66 (p(T) - 0.7 p(T_air)). Rain: 12 mm/h of water at air temperature.
+- Air over the day: +-5 K about a peak at 15:00 (less under cloud), fixed to the weather's figure at 13:00.
+- Start: two days of this weather run in advance. Clock standing still: the rates of the start are taken off, so the road holds its temperature until cloud, rain or wetness change.
+- At a wheel: T = T_shade + lit (n.s / s_z)(T_sun - T_shade); other ground T_air + share (T - T_air). lit = 0 behind a building or under a roof, x 0.25 per tree. Looked up 20 times a second, one wheel at a time.
+- In §7.17 T_road replaces T_air in the road term, and T_air follows the hour.

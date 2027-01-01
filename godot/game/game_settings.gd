@@ -51,7 +51,7 @@ const DEFAULTS := {
 	"minimap_rotate": true,
 	"graphics": {"window_mode": "windowed", "resolution": "1600x900", "vsync": "on", "aa": "fxaa",
 		"shadows": "medium", "render_scale": 1.0, "fps_cap": 0, "fps_counter": "off", "scenery": true, "foliage": "high"},
-	"conditions": {"weather": "dry", "tyre_temp": "warm", "time": "day", "time_pass": "off", "headlights": "auto"},
+	"conditions": {"weather": "dry", "tyre_temp": "warm", "time": "day", "time_pass": "off", "day": "normal", "headlights": "auto"},
 	"sound": {"master": 0.8, "engine": 1.0, "tyres": 1.0, "wind": 1.0, "music": 0.7},
 	"cutscenes": {"opening": true, "maps": true},
 	"gameplay": {"auto_pause": true, "ghost": true, "brake_line": true, "fuel_rate": 1.0, "wear_rate": 1.0, "pit_limiter": true, "debug_menu": true, "show_driver": true, "walk_first_person": false, "against": "best", "look_for_updates": true},

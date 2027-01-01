@@ -1360,3 +1360,12 @@ Owner: "allow updates ... it should update directly from GitHub. The newest vers
 2. **No launcher on the PC:** the game fetches it (0.2 MB) to the folder where the launcher keeps itself, and only keeps it if it matches the checksum GitHub gives.
 3. **Nothing by itself:** nothing is downloaded until the player presses Update. Settings > Gameplay turns the look-up off. It sends nothing about the player.
 4. Same rules for "newest" as the launcher's `ReleaseFeed.cs` and `GameVersion.cs`; `updates.gd` repeats them because the game cannot load the launcher's code. Tested in `test_pad_menus.gd`.
+
+## ADR-230 Heat in the ground (2027-01-01)
+Owner: "add heat to the ground and how that affects tires". Until now the road was as warm as the air, all day.
+1. **Energy balance, not a table** (`RoadHeat`, PHYSICS_MODEL §11): sun, cloud, sky, wind, drying, rain and a lower layer, for level asphalt in the sun and in the shade. Nothing was tuned to fit: checked against the one measured race day found (RR-323) it gave 43 to 46 °C in the sun, measured 38 to 44 °C, with the cloud of that day unknown.
+2. **A place lies between sun and shade** by what stands between it and the sun (`ShadeMap`: trees, buildings, tunnel roofs) and by its slope. Other surfaces are a share of asphalt's warmth above the air, ASSUMED.
+3. **It acts through the existing tyre model only** (§7.17): the road term of the tread's heat balance uses the ground's temperature, the air terms the hour's. No extra grip factor for a hot road. Without `Heat` the old results are bit-identical.
+4. **With the clock standing still the road keeps its temperature** until the weather changes, so that laps can be compared. With passing time it follows the sun.
+5. **"Warmth"** moves the day's air by -10, 0 or +12 K. ASSUMED game choice. Lap records are not kept apart by it, nor by the time of day, as with the tyre temperature setting.
+6. **Left out because it is small:** heat the cars put into the road, worked out at well under 1 K per pass of a rolling tyre.

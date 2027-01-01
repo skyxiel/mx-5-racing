@@ -281,6 +281,8 @@ func _setup() -> void:
 		tape.Setup(sim, race.grid if race != null else null, sound, effects)
 	await builder.add_scenery()
 	if day != null:
+		if sim != null:
+			weather.find_shade()
 		day.start($WorldEnvironment as WorldEnvironment, $Sun as DirectionalLight3D)
 		weather.start_changes()
 		lights = CarLights.new(car_visual as Mx5Car)
@@ -474,7 +476,7 @@ func _process(delta: float) -> void:
 		if event != null:
 			event.draw(alpha, delta)
 		hud.apply_controls(_controls)
-		hud.apply_tyres(sim.TyreRows())
+		hud.apply_tyres(sim.TyreRows(), sim.RoadHere(), sim.AirHere())
 		hud.set_fuel(pit.fuel_text())
 		if hud.debug_box.visible:
 			hud.set_status(display._status_text())

@@ -359,10 +359,11 @@ func apply_controls(c: VehicleControls) -> void:
 
 
 ## Empty when the tyre model is off: nothing to show then.
-func apply_tyres(rows: Array) -> void:
+func apply_tyres(rows: Array, road_c := 0.0, air_c := 0.0) -> void:
 	tyre_panel.visible = _hud("tyres") and not rows.is_empty()
 	if tyre_panel.visible:
 		tyre_panel.show_tyres(rows)
+		tyre_panel.show_ground(road_c, air_c)
 
 
 ## Empty: nothing to show.
