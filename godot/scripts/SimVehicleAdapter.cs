@@ -689,6 +689,7 @@ public partial class SimVehicleAdapter : Node
         foreach (int id in _near)
         {
             var s = Obstacles.Shapes[id];
+            if (st.PositionE.Z < s.Low || st.PositionE.Z > s.High) continue;       // on the other level of a bridge
             Touch(s, body);
             if (s.Tall && _mirrors is { } m2) Touch(s, m2);
         }

@@ -161,8 +161,9 @@ public sealed class Vehicle
     /// Places the car at the design pose (corner compressions = delta_0) with the CG above ground point
     /// (x, y), heading yaw (ISO, + = left), moving forward at <paramref name="speedMs"/>
     /// (negative = backwards) in <paramref name="gear"/> (-1 = reverse, 0 = neutral).
+    /// <paramref name="groundHint"/>: where on a road that crosses over itself (<see cref="Road.RoadSurface.Layered"/>).
     /// </summary>
-    public void Reset(double xE, double yE, double yawRad, double speedMs = 0, int gear = 0, double heightOffsetM = 0)
+    public void Reset(double xE, double yE, double yawRad, double speedMs = 0, int gear = 0, double heightOffsetM = 0, int groundHint = -1)
     {
         SteeringWheelTorqueTickMeanNm = 0;
         Diag.SteeringWheelTorqueNm = 0;
@@ -172,7 +173,8 @@ public sealed class Vehicle
             OrientationEB = Quat.FromAxisAngle(Vec3.UnitZ, yawRad),
             Gear = Math.Clamp(gear, DrivetrainSpec.Reverse, Spec.Drivetrain.GearCount),
         };
-        int hint = -1;
+        int hint = groundHint;
+        if (groundHint >= 0) Array.Fill(s.GroundHint, groundHint);
         var gs = Ground.Sample(xE, yE, ref hint);
         var n = gs.Normal;
         s.PositionE = new Vec3(xE, yE, gs.Height + Spec.CgHeightM + heightOffsetM);

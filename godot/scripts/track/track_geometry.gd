@@ -124,9 +124,10 @@ func nearest_index(p: Vector3, hint: int = -1, window: int = 40) -> int:
 	var best := 0
 	var best_d := INF
 	if hint < 0:
+		var levels := 1.0 if not (meta.get("bridges", []) as Array).is_empty() else 0.0       # over or under: the height decides
 		for i in n:
 			var q := points[i]
-			var d := Vector2(q.x - p.x, q.z - p.z).length_squared()
+			var d := Vector2(q.x - p.x, q.z - p.z).length_squared() + 9.0 * levels * (q.y - p.y) * (q.y - p.y)
 			if d < best_d:
 				best_d = d
 				best = i
@@ -144,6 +145,16 @@ func nearest_index(p: Vector3, hint: int = -1, window: int = 40) -> int:
 			best_d = d
 			best = i
 	return best
+
+
+## Where a car can be put down for sample i: i itself, or a little before a bridge, where a place on the map means only one road.
+func clear_of_bridges(i: int) -> int:
+	for b: Dictionary in meta.get("bridges", []):
+		for k: String in ["over", "under"]:
+			var away := (posmod(i - int(b[k]) + size() / 2, size()) - size() / 2) * length / size()
+			if absf(away) < 35.0:
+				return posmod(int(b[k]) - int(35.0 * size() / length), size())
+	return i
 
 
 ## Signed lateral offset of `p` from the centreline at sample i [m], + = left.

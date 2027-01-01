@@ -8,7 +8,8 @@ namespace Mx5Racing;
 /// Static obstacles of a world (buildings, tree trunks, hedges) as 2-D shapes in the ISO earth frame (x east, y north),
 /// with a uniform spatial hash for cheap queries near the car. The sim has no obstacle contact yet (KL-044); the adapter
 /// (<see cref="SimVehicleAdapter.ResolveObstacles"/>) uses this field for a Godot-side impulse response until the
-/// proposed sim interface exists. Shapes are infinite in height (a car cannot drive over a tree or a shed).
+/// proposed sim interface exists. Shapes are infinite in height (a car cannot drive over a tree or a shed), but for the barriers of a
+/// road that crosses over itself (<see cref="AddBarrier"/>).
 /// </summary>
 public partial class ObstacleField : RefCounted
 {
@@ -16,7 +17,7 @@ public partial class ObstacleField : RefCounted
 
     /// <summary>Circle: centre (Cx, Cy), radius Hl. Box: centre, unit axis (Ux, Uy), half-length Hl along it, half-width Hw.
     /// Tall: reaches up to a car's mirrors (walls of buildings; not steel barriers).</summary>
-    public readonly record struct Shape(Kind K, double Cx, double Cy, double Ux, double Uy, double Hl, double Hw, bool Tall = false)
+    public readonly record struct Shape(Kind K, double Cx, double Cy, double Ux, double Uy, double Hl, double Hw, bool Tall = false, double Low = double.NegativeInfinity, double High = double.PositiveInfinity)
     {
         public double Reach => K == Kind.Circle ? Hl : Math.Sqrt(Hl * Hl + Hw * Hw);
     }
@@ -74,6 +75,10 @@ public partial class ObstacleField : RefCounted
     /// <summary>Box at a Godot position with Godot yaw (rotation.y = ISO yaw); length along the node's local Z.</summary>
     public void AddBox(Vector3 p, float godotYaw, float halfLen, float halfWid) => AddBoxIso(-p.Z, -p.X, godotYaw, halfLen, halfWid);
 
+    /// <summary>As AddBox, only for what is on this level: a car on the bridge does not touch the barriers below it, nor the other way round.</summary>
+    public void AddBarrier(Vector3 p, float godotYaw, float halfLen, float halfWid) =>
+        Insert(new Shape(Kind.Box, -p.Z, -p.X, Math.Cos(godotYaw), Math.Sin(godotYaw), halfLen, halfWid, false, p.Y - 2, p.Y + 3));
+
     /// <summary>As AddBox, for what is high enough to touch a car's mirrors.</summary>
     public void AddWall(Vector3 p, float godotYaw, float halfLen, float halfWid) => AddBoxIso(-p.Z, -p.X, godotYaw, halfLen, halfWid, true);
 
@@ -108,6 +113,7 @@ public partial class ObstacleField : RefCounted
             foreach (int id in _walk)
             {
                 var s = _shapes[id];
+                if (p.Y < s.Low || p.Y > s.High) continue;
                 double dx = x - s.Cx, dy = y - s.Cy;
                 double lx = dx * s.Ux + dy * s.Uy, ly = dy * s.Ux - dx * s.Uy;
                 double hl = s.K == Kind.Circle ? 0 : s.Hl, hw = s.K == Kind.Circle ? 0 : s.Hw, reach = r + (s.K == Kind.Circle ? s.Hl : 0);

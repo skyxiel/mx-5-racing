@@ -155,6 +155,10 @@ public sealed class RoadSurface : IGround
     public double LengthM { get; }
     /// <summary>False: a point-to-point road. Stations then run from <see cref="FirstStationM"/> to <see cref="LengthM"/> and do not wrap.</summary>
     public bool Closed { get; }
+    /// <summary>The road crosses over itself ("bridges" in the track's json, ADR-185): a place on the map alone does not say which of the two roads is meant.</summary>
+    public bool Layered { get; private init; }
+    public int SampleAt(double s) => _x.IntervalOf(_x.Wrap(s));
+    public double StationOf(int sample) => _sk[sample];
     public double FirstStationM => _sk[0];
     public int SampleCount => _sk.Length;
     public string SourcePath { get; }
@@ -203,7 +207,7 @@ public sealed class RoadSurface : IGround
             S.Add(P(cs)); X.Add(P(cx)); Y.Add(P(cy)); Z.Add(P(cz)); WL.Add(P(cwl)); WR.Add(P(cwr)); B.Add(cb >= 0 ? P(cb) : 0); O.Add(co >= 0 ? P(co) : 0);
         }
         if (closed && S[^1] >= length) throw new InvalidDataException($"{csvPath}: last station {S[^1]} must be below length_m {length} on a closed track");
-        return new RoadSurface(name, csvPath, length, [.. S], [.. X], [.. Y], [.. Z], [.. B], [.. WL], [.. WR], closed, [.. O]);
+        return new RoadSurface(name, csvPath, length, [.. S], [.. X], [.. Y], [.. Z], [.. B], [.. WL], [.. WR], closed, [.. O]) { Layered = root.TryGetProperty("bridges", out var br) && br.ValueKind == JsonValueKind.Array && br.GetArrayLength() > 0 };
     }
 
     // ----------------------------------------------------------- centre line --

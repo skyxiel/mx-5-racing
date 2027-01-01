@@ -22,6 +22,9 @@ var _run_off: OptionButton
 var _drive: Button
 var _race: Button
 var _undo: Button
+var _view: Button
+var _bridge: Button
+var _bridge_look: OptionButton
 var _redo: Button
 var _filling := false                 ## the panel is being brought up to date, not used
 
@@ -47,6 +50,7 @@ func build() -> void:
 		changed = true
 		_show())
 	canvas.picked.connect(_show)
+	canvas.view_changed.connect(_show)
 	canvas.panel_wanted.connect(func() -> void: (_drive if not _drive.disabled else _name as Control).grab_focus())
 	_panel()
 	_first = canvas
@@ -81,6 +85,7 @@ func _panel() -> void:
 	two = Ui.hbox(v)
 	_undo = Ui.icon_button(two, "undo", "Undo", func() -> void: canvas.undo(), 195)
 	_redo = Ui.button(two, "Redo", func() -> void: canvas.redo(), 195)
+	_view = Ui.button(v, "", func() -> void: canvas.set_flat(not TrackCanvas.flat))
 	_point = Ui.section(v, "Point")
 	_height = Ui.slider_row(v, "Height", -100, 100, 1, 0, "%+d m", func(x: float) -> void: _change(2, x), 80)
 	_width = Ui.slider_row(v, "Width", 7, 18, 0.5, 10, "%.1f m", func(x: float) -> void: _change(3, x), 80)
@@ -90,6 +95,13 @@ func _panel() -> void:
 	two = Ui.hbox(v)
 	Ui.button(two, "Start the lap here", func() -> void: canvas.start_here(), 195)
 	Ui.button(two, "Remove point", func() -> void: canvas.remove(), 195)
+	Ui.section(v, "Bridge")
+	_bridge = Ui.button(v, "", _make_bridge)
+	_bridge_look = Ui.option_row(v, "Look", TrackBridge.LOOKS.keys().map(func(k: String) -> Array: return [k, TrackBridge.LOOKS[k]]), track.get("bridge", "concrete"), func(id: Variant) -> void:
+		canvas.remember()
+		track.bridge = String(id)
+		canvas.refresh(), 190)
+	_bridge_look.custom_minimum_size.x = 190
 	Ui.section(v, "Track")
 	_run_off = Ui.option_row(v, "Space beside the road", [["narrow", "Narrow"], ["normal", "Normal"], ["wide", "Wide"]], track.run_off, func(id: Variant) -> void:
 		canvas.remember()
@@ -122,10 +134,21 @@ func _show() -> void:
 	_height.value = p[2]
 	_width.value = p[3]
 	_dirt.set_pressed_no_signal(p[4] > 0.5)
+	_view.text = "Show as a 3D model" if TrackCanvas.flat else "Show from above"
+	var c := canvas.crossing()
+	_bridge.text = "Swap over and under" if c.get("ok", false) else "Make a bridge"
+	for k in _bridge_look.item_count:
+		if _bridge_look.get_item_metadata(k) == track.get("bridge", ""):
+			_bridge_look.select(k)
 	for k in _run_off.item_count:
 		if _run_off.get_item_metadata(k) == track.run_off:
 			_run_off.select(k)
 	_filling = false
+
+
+func _make_bridge() -> void:
+	if not canvas.bridge():
+		Game.toast("Draw the road across itself first. Then this button lifts one part over the other.", 5.0)
 
 
 func _change(what: int, value: float) -> void:
@@ -219,4 +242,4 @@ func pad_look(look: Vector2, zoom: float, delta: float) -> void:
 func pad_hints() -> Array:
 	if not canvas.has_focus():
 		return []
-	return [["Left stick", "Move"], ["A", "Put down" if canvas.carrying else "Pick up / add a point"], ["D-pad", "Height, width"], ["X", "Remove"], ["LB / RB", "Undo / redo"], ["Y", "Test drive, save, more"], ["Right stick, LT / RT", "Look, zoom"]]
+	return [["Left stick", "Move"], ["A", "Put down" if canvas.carrying else "Pick up / add a point"], ["D-pad", "Height, width"], ["X", "Remove"], ["LB / RB", "Undo / redo"], ["Y", "Test drive, save, more"], ["Right stick, LT / RT", "Look, zoom"], ["Click it", "3D / from above"]]

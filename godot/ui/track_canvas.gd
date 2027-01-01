@@ -1,15 +1,17 @@
 class_name TrackCanvas
 extends Control
-## The drawing in the track builder, seen from above, north up. The road is drawn through the points and coloured by its
-## height; the strip at the bottom is the same lap from the side.
+## The drawing in the track builder: a model to look round (TrackModel), or a plan from above, north up, coloured by height.
+## Everything works the same in both. The strip at the bottom is the same lap from the side.
 ##   Pad:   left stick moves the pointer, A picks a point up and puts it down (on the road between two points: a new one),
 ##          X removes, D-pad up / down height, left / right width, LB / RB undo and redo, Y goes to the panel.
-##   Mouse: drag a point, click the road for a new one, right click removes, wheel zooms, middle button moves the map.
-##   Keys:  arrows height and width, Delete, Ctrl+Z, Ctrl+Y.
+##          Right stick turns the model (moves the plan), LT / RT zoom, a click on it changes between the two.
+##   Mouse: drag a point, click the road for a new one, right click removes, wheel zooms, middle button turns the model; drag empty land to move.
+##   Keys:  V changes the view, arrows height and width, Delete, Ctrl+Z, Ctrl+Y.
 
 signal edited                         ## the track has changed
 signal picked                         ## another point is chosen
 signal panel_wanted
+signal view_changed
 
 const REACH := 30.0                   ## [px] how near the pointer has to be
 const LOW := Color(0.30, 0.62, 0.66)
@@ -18,7 +20,15 @@ const DIRT := Color(0.62, 0.46, 0.31)
 const PROFILE_H := 120.0
 const KEEP := 100                     ## steps to undo
 
+static var flat := false              ## seen from above; kept from one track to the next
+
 var track: Dictionary
+var model: TrackModel
+var _yaw := 0.35                      ## [rad] of the model: 0 = looking north
+var _pitch := 0.75                    ## [rad] down
+var _level := 0.0                     ## [m] height the view turns about
+var _turn := false
+var _low := 0.0                       ## [m] of the lap
 var shape: Dictionary = {}            ## TrackMaker.Shape of the points now
 var chosen := 0
 var carrying := false
@@ -39,6 +49,8 @@ func _init(t: Dictionary) -> void:
 	track = t
 	focus_mode = Control.FOCUS_ALL
 	clip_contents = true
+	model = TrackModel.new()
+	add_child(model)
 	refresh(false)
 
 
@@ -47,9 +59,12 @@ func ok() -> bool:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_RESIZED and not _placed and size.x > 100.0:
-		_placed = true
-		fit()
+	if what == NOTIFICATION_RESIZED and size.x > 100.0:
+		model.size = Vector2i(size)
+		if not _placed:
+			_placed = true
+			fit()
+		_look_again()
 
 
 ## The whole track in view, the pointer on the chosen point.
@@ -60,9 +75,44 @@ func fit() -> void:
 		r = r.expand(p)
 	_centre = r.get_center()
 	_scale = clampf(minf((size.x - 160) / maxf(r.size.x, 50), (size.y - 160 - PROFILE_H) / maxf(r.size.y, 50)), 0.05, 6.0)
-	_centre.y += PROFILE_H * 0.5 / _scale
-	_pointer = to_px(at(chosen))
+	if flat:
+		_centre.y += PROFILE_H * 0.5 / _scale
+	else:                                    # the model is seen at a slant: what is near needs more room
+		_scale *= 0.85
+		_level = (shape.z as PackedFloat32Array)[0] if not line.is_empty() else 0.0
+		_centre += Vector2(sin(_yaw), cos(_yaw)) * PROFILE_H * 0.35 / _scale
+	_pointer = px_of(chosen)
+	_look_again()
+
+
+## From above, or as a model.
+func set_flat(yes: bool) -> void:
+	if flat == yes:
+		return
+	flat = yes
+	_turn = false
+	fit()
+	view_changed.emit()
+
+
+func _look_again() -> void:
 	queue_redraw()
+	if flat or not is_inside_tree():
+		return
+	var v := _view()
+	model.camera.transform = Transform3D(Basis(v[1], v[2], v[3]), v[0])
+	model.redraw()
+
+
+## Of the model's camera: place, right, up, back. At the middle of the picture a metre is _scale pixels.
+func _view() -> Array:
+	var back := Vector3(sin(_yaw) * cos(_pitch), sin(_pitch), cos(_yaw) * cos(_pitch))
+	var right := Vector3(cos(_yaw), 0, -sin(_yaw))
+	return [Vector3(_centre.x, _level, _centre.y) + back * _focal() / _scale, right, back.cross(right), back]
+
+
+func _focal() -> float:
+	return size.y * 0.5 / tan(deg_to_rad(TrackModel.FOV * 0.5))
 
 
 ## A point's place, east and south [m].
@@ -70,12 +120,39 @@ func at(i: int) -> Vector2:
 	return Vector2(track.points[i][0], -track.points[i][1])
 
 
-func to_px(m: Vector2) -> Vector2:
-	return (m - _centre) * _scale + size * 0.5
+## A drawn point in the picture.
+func px_of(i: int) -> Vector2:
+	return to_px(at(i), track.points[i][2])
 
 
-func to_m(px: Vector2) -> Vector2:
-	return (px - size * 0.5) / _scale + _centre
+## A lap sample in the picture.
+func px_on(i: int) -> Vector2:
+	return to_px(shape.line[i], shape.z[i])
+
+
+## h: height, which the plan from above does not need.
+func to_px(m: Vector2, h := 0.0) -> Vector2:
+	if flat:
+		return (m - _centre) * _scale + size * 0.5
+	var v := _view()
+	var d: Vector3 = Vector3(m.x, h, m.y) - v[0]
+	var deep := -d.dot(v[3])
+	if deep < 1.0:                           # behind the camera: far out of the picture
+		return Vector2(-1e5, -1e5)
+	return size * 0.5 + Vector2(d.dot(v[1]), -d.dot(v[2])) * _focal() / deep
+
+
+## The place on level land of height h under a spot in the picture.
+func to_m(px: Vector2, h := NAN) -> Vector2:
+	if flat:
+		return (px - size * 0.5) / _scale + _centre
+	h = _level if is_nan(h) else h
+	var v := _view()
+	var q := px - size * 0.5
+	var ray: Vector3 = v[1] * q.x - v[2] * q.y - v[3] * _focal()
+	var far := (h - (v[0] as Vector3).y) / minf(ray.y, -0.02 * _focal())        # near the horizon: no further than this
+	var p: Vector3 = v[0] + ray * maxf(far, 0.0)
+	return Vector2(p.x, p.z)
 
 
 # --------------------------------------------------------------------- changes --
@@ -83,13 +160,15 @@ func to_m(px: Vector2) -> Vector2:
 func refresh(tell := true) -> void:
 	chosen = clampi(chosen, 0, (track.points as Array).size() - 1)
 	shape = MyTracks.shape(track)
+	_low = Array(shape.z).min() if not (shape.z as PackedFloat32Array).is_empty() else 0.0
+	model.show_track(track, shape)
 	queue_redraw()
 	if tell:
 		edited.emit()
 
 
 func _state() -> Dictionary:
-	return {"points": (track.points as Array).duplicate(true), "run_off": track.run_off, "chosen": chosen}
+	return {"points": (track.points as Array).duplicate(true), "run_off": track.run_off, "bridge": track.get("bridge", "concrete"), "chosen": chosen}
 
 
 ## Call before a change.
@@ -104,6 +183,7 @@ func remember(state := {}) -> void:
 func _restore(s: Dictionary) -> void:
 	track.points = (s.points as Array).duplicate(true)
 	track.run_off = s.run_off
+	track.bridge = s.bridge
 	chosen = s.chosen
 	carrying = false
 	refresh()
@@ -182,12 +262,50 @@ func turn_round() -> void:
 	refresh()
 
 
+## The crossing nearest the chosen point, or {}.
+func crossing() -> Dictionary:
+	var best := {}
+	var near := INF
+	for c: Dictionary in shape.get("crossings", []):
+		var d := at(chosen).distance_to(c.at)
+		if d < near:
+			near = d
+			best = c
+	return best
+
+
+## Lifts the road over the other one at the nearest crossing: the stretch of the chosen point goes on top. Where there is a
+## bridge already, over and under change places. False: the road does not cross itself.
+func bridge() -> bool:
+	var c := crossing()
+	if c.is_empty() or carrying:
+		return false
+	var n := (shape.line as PackedVector2Array).size()
+	var me: int = shape.at[chosen]
+	var far := func(i: int) -> int: return mini(posmod(i - me, n), posmod(me - i, n))
+	var over: int = c.over
+	var under: int = c.under
+	if c.ok or far.call(under) < far.call(over):
+		over = c.under
+		under = c.over
+	remember()
+	track.points = MyTracks.with_bridge(track, over, under)
+	shape = MyTracks.shape(track)
+	var top := 0
+	for k in (track.points as Array).size():                     # the highest point at the crossing is the bridge
+		if at(k).distance_to(c.at) < 30.0 and (at(top).distance_to(c.at) >= 30.0 or track.points[k][2] > track.points[top][2]):
+			top = k
+	chosen = top
+	refresh()
+	return true
+
+
 ## The point under the pointer, or -1.
 func point_under() -> int:
 	var best := -1
 	var near := REACH
 	for i in (track.points as Array).size():
-		var d := to_px(at(i)).distance_to(_pointer)
+		var d := px_of(i).distance_to(_pointer)
 		if d < near:
 			near = d
 			best = i
@@ -197,15 +315,14 @@ func point_under() -> int:
 ## The lap sample under the pointer, or -1.
 func road_under() -> int:
 	var line: PackedVector2Array = shape.line
-	var m := to_m(_pointer)
 	var best := -1
 	var near := INF
 	for i in line.size():
-		var d := line[i].distance_squared_to(m)
+		var d := px_on(i).distance_squared_to(_pointer)
 		if d < near:
 			near = d
 			best = i
-	return best if best >= 0 and sqrt(near) * _scale < maxf(REACH, float(shape.half[best]) * _scale + 6.0) else -1
+	return best if best >= 0 and sqrt(near) < maxf(REACH, float(shape.half[best]) * _scale + 6.0) else -1
 
 
 ## Picks up the point under the pointer, or a new one where the pointer is on the road. False: nothing there.
@@ -221,7 +338,7 @@ func pick_up() -> bool:
 		for k in (shape.at as PackedInt32Array).size():
 			if shape.at[k] <= s:
 				i = k
-		var m := to_m(_pointer)
+		var m := to_m(_pointer, shape.z[s])
 		(track.points as Array).insert(i + 1, [m.x, -m.y, snappedf(shape.z[s], 0.5), snappedf(2.0 * float(shape.half[s]), 0.5), track.points[i][4]])
 		i += 1
 	chosen = i
@@ -244,13 +361,13 @@ func put_down() -> void:
 
 func put_back() -> void:
 	_restore(_before)
-	_pointer = to_px(at(chosen))
+	_pointer = px_of(chosen)
 
 
 func _move_pointer(to: Vector2) -> void:
 	_pointer = to.clamp(Vector2.ZERO, size)
 	if carrying:
-		var m := to_m(_pointer)
+		var m := to_m(_pointer, track.points[chosen][2])
 		if at(chosen).distance_to(m) > 0.05:
 			track.points[chosen][0] = snappedf(m.x, 0.1)
 			track.points[chosen][1] = snappedf(-m.y, 0.1)
@@ -263,19 +380,35 @@ func _move_pointer(to: Vector2) -> void:
 func look(dir: Vector2, zoom: float, delta: float) -> void:
 	if not has_focus():
 		return
-	_centre += dir * 900.0 * delta / _scale
+	if flat:
+		_centre += dir * 900.0 * delta / _scale
+	else:
+		turn(-dir.x * 1.9 * delta, dir.y * 1.2 * delta)
 	if absf(zoom) > 0.05:
 		_zoom(exp(zoom * 1.6 * delta), _pointer)
 	if carrying:
 		_move_pointer(_pointer)
-	queue_redraw()
+	if dir != Vector2.ZERO or absf(zoom) > 0.05:
+		_look_again()
+
+
+## Walks round the model, and up or down.
+func turn(round_: float, down: float) -> void:
+	_yaw = wrapf(_yaw + round_, -PI, PI)
+	_pitch = clampf(_pitch + down, 0.16, 1.5)
+	_look_again()
 
 
 func _zoom(by: float, about: Vector2) -> void:
 	var m := to_m(about)
 	_scale = clampf(_scale * by, 0.05, 12.0)
-	_centre = m - (about - size * 0.5) / _scale
-	queue_redraw()
+	_slide(m - to_m(about))
+
+
+## Moves the view over the land. Towards the horizon a small step in the picture is a very long way: not further than a few times the middle's.
+func _slide(by: Vector2) -> void:
+	_centre += by.limit_length(300.0 / _scale)
+	_look_again()
 
 
 func _process(delta: float) -> void:
@@ -293,7 +426,8 @@ func stick(v: Vector2, delta: float) -> void:
 	var step := v / push * pow(minf((push - 0.15) / 0.85, 1.0), 1.8) * 900.0 * delta
 	var to := _pointer + step
 	var inside := to.clamp(Vector2(60, 60), size - Vector2(60, 60 + PROFILE_H))
-	_centre += (to - inside) / _scale
+	if to != inside:
+		_slide((to - inside).rotated(0.0 if flat else -_yaw) / _scale)
 	_move_pointer(inside)
 
 
@@ -322,9 +456,10 @@ func _gui_input(e: InputEvent) -> void:
 			put_down()
 		elif not pick_up():
 			Game.toast("Move the pointer onto a point, or onto the road for a new one.", 3.0)
-	elif pad != null and pad.pressed and pad.button_index in [JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+	elif pad != null and pad.pressed and pad.button_index in [JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
 		accept_event()
 		match pad.button_index:
+			JOY_BUTTON_RIGHT_STICK: set_flat(not flat)
 			JOY_BUTTON_X:
 				if carrying or _take_hovered():
 					remove()
@@ -337,6 +472,8 @@ func _gui_input(e: InputEvent) -> void:
 	elif key != null and key.pressed:
 		if key.keycode == KEY_DELETE:
 			remove()
+		elif key.keycode == KEY_V:
+			set_flat(not flat)
 		elif key.ctrl_pressed and key.keycode == KEY_Z:
 			undo()
 		elif key.ctrl_pressed and key.keycode == KEY_Y:
@@ -358,8 +495,11 @@ func _take_hovered() -> bool:
 func _mouse(e: InputEventMouse) -> void:
 	var b := e as InputEventMouseButton
 	if b == null:
-		if _pan:
-			_centre -= (e as InputEventMouseMotion).relative / _scale
+		var by := (e as InputEventMouseMotion).relative
+		if _turn:
+			turn(-by.x * 0.006, by.y * 0.005)
+		elif _pan:
+			_slide(to_m(e.position - by) - to_m(e.position))
 		_move_pointer(e.position)
 		return
 	accept_event()
@@ -368,7 +508,9 @@ func _mouse(e: InputEventMouse) -> void:
 	match b.button_index:
 		MOUSE_BUTTON_WHEEL_UP: _zoom(1.15, e.position)
 		MOUSE_BUTTON_WHEEL_DOWN: _zoom(1.0 / 1.15, e.position)
-		MOUSE_BUTTON_MIDDLE: _pan = b.pressed
+		MOUSE_BUTTON_MIDDLE:
+			_turn = b.pressed and not flat
+			_pan = b.pressed and flat
 		MOUSE_BUTTON_RIGHT:
 			_pointer = e.position
 			if b.pressed and _take_hovered():
@@ -393,6 +535,30 @@ func _colour(i: int, low: float, high: float) -> Color:
 
 
 func _draw() -> void:
+	if flat:
+		_plan()
+	else:
+		draw_texture_rect(model.get_texture(), Rect2(Vector2.ZERO, size), false)
+	for p: Dictionary in shape.problems:
+		var q := to_px(p.at, _height_near(p.at))
+		draw_circle(q, 26.0, Color(Ui.BAD, 0.25))
+		draw_arc(q, 26.0, 0, TAU, 32, Ui.BAD, 3.0, true)
+	_marks()
+
+
+## Height of the road nearest to a place.
+func _height_near(m: Vector2) -> float:
+	var near := INF
+	var h := 0.0
+	for i in (shape.line as PackedVector2Array).size():
+		var d: float = (shape.line[i] as Vector2).distance_squared_to(m)
+		if d < near:
+			near = d
+			h = shape.z[i]
+	return h
+
+
+func _plan() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.16, 0.20, 0.13))
 	var grid := 100.0 if _scale > 0.25 else 500.0
 	var a := (to_m(Vector2.ZERO) / grid).ceil() * grid
@@ -407,17 +573,23 @@ func _draw() -> void:
 	var n := line.size()
 	if n > 2:
 		_road(line, n)
-	for p: Dictionary in shape.problems:
-		draw_circle(to_px(p.at), 26.0, Color(Ui.BAD, 0.25))
-		draw_arc(to_px(p.at), 26.0, 0, TAU, 32, Ui.BAD, 3.0, true)
+		for c: Dictionary in shape.crossings:            # the road on top again, with a dark edge, so that it is seen to be on top
+			if c.ok:
+				_stretch(line, int(c.over), n)
+
+
+func _marks() -> void:
+	var n := (shape.line as PackedVector2Array).size()
 	var under := point_under() if not carrying else -1
 	for i in (track.points as Array).size():
-		var q := to_px(at(i))
+		var q := px_of(i)
 		var on := i == chosen
+		if on and not flat:                  # how high it is above the lowest part of the lap
+			draw_line(q, to_px(at(i), minf(_low, track.points[i][2])), Color(Ui.ACCENT, 0.8), 2.0)
 		draw_circle(q, 11.0 if on or i == under else 8.0, Ui.INK)
 		draw_circle(q, 8.0 if on or i == under else 5.5, Ui.ACCENT if on else (Color.WHITE if i == under else Ui.DIM))
 	var font := get_theme_font("font", "Label")
-	var c := to_px(at(chosen))
+	var c := px_of(chosen)
 	draw_string_outline(font, c + Vector2(16, -12), "%+d m, %.1f m wide" % [roundi(track.points[chosen][2]), track.points[chosen][3]], HORIZONTAL_ALIGNMENT_LEFT, -1, Ui.SIZE_BODY, 6, Ui.OUTLINE)
 	draw_string(font, c + Vector2(16, -12), "%+d m, %.1f m wide" % [roundi(track.points[chosen][2]), track.points[chosen][3]], HORIZONTAL_ALIGNMENT_LEFT, -1, Ui.SIZE_BODY, Ui.TEXT)
 	if has_focus() and PadDevice.on_pad:
@@ -425,6 +597,20 @@ func _draw() -> void:
 			draw_line(_pointer + d * 9.0, _pointer + d * 24.0, Ui.INK, 5.0)
 			draw_line(_pointer + d * 10.0, _pointer + d * 23.0, Color.WHITE, 2.5)
 	_side_view(font, n)
+
+
+func _stretch(line: PackedVector2Array, mid: int, n: int) -> void:
+	var z: PackedFloat32Array = shape.z
+	var low := Array(z).min() as float
+	var high := Array(z).max() as float
+	for side: float in [1.0, -1.0]:
+		for i in range(mid - 9, mid + 9):
+			var a := line[posmod(i, n)]
+			var b := line[posmod(i + 1, n)]
+			var t := (b - a).normalized().orthogonal() * side * maxf(float(shape.half[posmod(i, n)]), 3.0 / _scale)
+			var q := PackedVector2Array([to_px(a), to_px(b), to_px(b + t), to_px(a + t)])
+			draw_colored_polygon(q, _colour(posmod(i, n), low, high))
+			draw_line(q[3], q[2], Color.WHITE, 3.0)
 
 
 func _road(line: PackedVector2Array, n: int) -> void:
