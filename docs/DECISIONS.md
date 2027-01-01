@@ -1341,3 +1341,15 @@ Owner: yes to ghost cars with time trial leaderboards. Read as on this PC: no on
 4. **Cheap to draw** (ADR-100): a ghost is the car's simple shape (`CarFar`) as one mesh without a shadow, drawn twice (depth first, so that only its outside shows). Before, it was the full car, see-through. Shapes are made while the map loads.
 5. **Race against** (setting `gameplay/against`): best in this car, fastest, three fastest, computer; or one lap picked on the leaderboard, until another choice or the game closes. The live time gap is to the first of them. Events keep the best lap in the car.
 6. **Setup ids** are `<base>-<hash>`: `TimeTrial.car_of` now cuts the hash off, because the new cars' laps (ADR-150) were filed under the Cup car.
+
+## ADR-180 Force feedback made like iRacing's (2027-01-01)
+Owner: the force feels clunky, "it like snaps to one side", take iRacing as the example. Found on the owner's PC (log and settings of 2026-12-30, TMX): strength 1.2 of 20 N m with a 0.4 cap, and the command often at exactly +0.40 or -0.40.
+1. **The sign was wrong.** SDL and DirectInput name the side a force comes FROM, so a positive level pushes the rim left; our code took it as right. The hands-on direction check planned in December was never recorded. `WheelHaptics` now turns the sign. Evidence: SDL's `SDL_haptic.h` and its Linux code (steering axis = 0x4000, "left"), and the soft lock in ikt32/GTAVManualTransmission. Not seen on the wheel itself yet, so:
+2. **Direction check** in the settings: hands off, a growing push until the rim moves 6 degrees, then "invert" is set to match. Until it is done the force is halved.
+3. **Even output.** The 240 ticks a second come in one bunch per drawn frame (KL-028). `FfbPlayout` queues them and a thread sends the force every 4 ms, about one frame late. That is the idea of iRacing's 360 Hz mode. The wheel angle, read once per frame, is shared out over the frame's ticks (`SteerSmoother`).
+4. **Scale per car**, as iRacing's strength is: `SteeringTorque.PeakEstimate` says what the car's hardest cornering gives (Cup car 30 N m), strength 1 fills the wheel there. The Auto button replaces the estimate by what was driven (99.8 % of the time at speed, at least 60 s).
+5. **Non-linear by default**, minimum force 4 %, lighter when parked: iRacing offers the same for belt and gear wheels. The shape of iRacing's own curve is not published; ours is by feel.
+6. **Steadiness:** drag on the rim that grows with the square of road speed. With the right sign and no drag, a wheel let go at 25 m/s swings wider and wider (simulated wheel). A real column and servo have drag, the model has none (steering.md 3.4). It is added on the device side only; the car's physics is unchanged.
+7. **No invented effects.** As in iRacing, everything else felt comes from the front tyres.
+8. **Old settings are dropped** except on/off and the wheel's rotation: they were chosen against a force of the wrong sign.
+All comfort values are ASSUMED. Sources: iRacing support article 31000133335, irFFB's wiki (60 and 360 Hz), driver61's guide.

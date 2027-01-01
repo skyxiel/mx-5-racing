@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
+using Mx5.Sim.Ffb;
 using SDL;
 using static SDL.SDL3;
 
@@ -14,13 +15,13 @@ namespace Mx5Racing.Ffb;
 ///
 /// Safety (stage 1 item 7):
 ///  - every SDL call is under one lock; levels are clamped to ±1 here as a last line;
-///  - a watchdog thread zeroes both effects if no update arrives for <see cref="WatchdogMs"/> (main thread stalled);
+///  - a steady output thread sends what <see cref="Queue"/> holds; with no new tick for 0.1 s (main thread stalled) that is zero;
 ///  - process exit and unhandled exceptions close every open device (effects stopped, level 0);
 ///  - repeated send failures close the device (unplugged); the caller may reopen, starting again from zero.
 /// </summary>
 public sealed unsafe class WheelHaptics : IDisposable
 {
-    public const int WatchdogMs = 150;
+    public const int OutputPeriodMs = 4;
     private static readonly List<WheelHaptics> Open_ = new();
     private static bool _hooks;
 
@@ -30,19 +31,25 @@ public sealed unsafe class WheelHaptics : IDisposable
     private SDL_HapticEffectID _constId = (SDL_HapticEffectID)(-1), _damperId = (SDL_HapticEffectID)(-1);
     private SDL_HapticEffect _const, _damper;
     private bool _sdlInit;
-    private long _lastSend;
+    private double _lastOut;
+    private int _run;
     private short _lastLevel;
     private ushort _lastDamper;
     private int _failures;
     private bool _hasStatus;
-    private Thread? _watchdog;
-    private volatile bool _stopWatchdog;
+    private Thread? _output;
+
+    /// <summary>The force of each tick, played back evenly. Push from the game, the output thread reads it.</summary>
+    public FfbPlayout Queue { get; } = new();
+    /// <summary>Time between two commands to the wheel. Read it with <see cref="TimingText"/>.</summary>
+    private LatencyStats Interval { get; } = new();
 
     public bool IsOpen { get { lock (_lock) return _hap != null; } }
     public string Status { get; private set; } = "not opened";
     public string DeviceName { get; private set; } = "";
     public bool HasDamper { get; private set; }
-    public int WatchdogTrips { get; private set; }
+    public string TimingText() { lock (_lock) return $"interval between commands: {Interval}; force runs {1000 * Queue.LagS:F0} ms behind the tyres"; }
+    public void ClearTiming() { lock (_lock) Interval.Clear(); }
 
     /// <summary>Opens the first joystick with this USB vendor/product id as a haptic device. All forces start at zero.</summary>
     public bool Open(ushort vendor, ushort product)
@@ -112,56 +119,53 @@ public sealed unsafe class WheelHaptics : IDisposable
             }
             _hasStatus = (f & SDL_HAPTIC_STATUS) != 0;
             _lastLevel = 0; _lastDamper = 0; _failures = 0;
-            _lastSend = Stopwatch.GetTimestamp();
+            _lastOut = 0;
+            Queue.Flush();
             Status = $"open: {DeviceName}" + (HasDamper ? "" : " (no damper effect)");
             lock (Open_) { Open_.Add(this); InstallHooks(); }
-            _stopWatchdog = false;
-            _watchdog = new Thread(WatchdogLoop) { IsBackground = true, Name = "FFB watchdog" };
-            _watchdog.Start();
+            int run = ++_run;
+            _output = new Thread(() => OutputLoop(run)) { IsBackground = true, Name = "FFB output", Priority = ThreadPriority.AboveNormal };
+            _output.Start();
             return true;
         }
     }
 
-    /// <summary>Sends one command. <paramref name="level"/>: −1..1 of device maximum in SDL's sign;
-    /// <paramref name="damper"/>: 0..1. Returns false if the device is not open or the call failed.</summary>
-    public bool Send(double level, double damper)
+    /// <summary>Sends one command. <paramref name="right"/>: −1..1 of device maximum, + = push the rim to the right;
+    /// <paramref name="damper"/>: 0..1. SDL and DirectInput name the side a force comes FROM: a positive level pushes the rim
+    /// to the left (ADR-180). Until then the sign was missed and the force pushed away from the centre.</summary>
+    private void SendLocked(double right, double damper)
     {
-        lock (_lock)
+        double level = -right;
+        if (!double.IsFinite(level)) level = 0;
+        if (!double.IsFinite(damper)) damper = 0;
+        short l = (short)Math.Round(Math.Clamp(level, -1, 1) * 32767);
+        bool ok = true;
+        if (l != _lastLevel)
         {
-            if (_hap == null) return false;
-            if (!double.IsFinite(level)) level = 0;
-            if (!double.IsFinite(damper)) damper = 0;
-            short l = (short)Math.Round(Math.Clamp(level, -1, 1) * 32767);
-            bool ok = true;
-            if (l != _lastLevel)
-            {
-                _const.constant.level = l;
-                fixed (SDL_HapticEffect* p = &_const) ok = SDL_UpdateHapticEffect(_hap, _constId, p);
-                if (ok) _lastLevel = l;
-            }
-            ushort d = (ushort)Math.Round(Math.Clamp(damper, 0, 1) * 32767);
-            if (HasDamper && Math.Abs(d - _lastDamper) > 160) // ~0.5 % steps: no USB traffic for nothing
-            {
-                _damper.condition.right_coeff[0] = (short)d;
-                _damper.condition.left_coeff[0] = (short)d;
-                fixed (SDL_HapticEffect* p = &_damper)
-                    if (SDL_UpdateHapticEffect(_hap, _damperId, p)) _lastDamper = d; else ok = false;
-            }
-            _lastSend = Stopwatch.GetTimestamp();
-            if (ok) _failures = 0;
-            else if (++_failures >= 10)
-            {
-                Status = "lost (send failed: " + SDL_GetError() + ")";
-                CloseLocked();
-            }
-            return ok;
+            _const.constant.level = l;
+            fixed (SDL_HapticEffect* p = &_const) ok = SDL_UpdateHapticEffect(_hap, _constId, p);
+            if (ok) _lastLevel = l;
+        }
+        ushort d = (ushort)Math.Round(Math.Clamp(damper, 0, 1) * 32767);
+        if (HasDamper && Math.Abs(d - _lastDamper) > 160) // ~0.5 % steps: no USB traffic for nothing
+        {
+            _damper.condition.right_coeff[0] = (short)d;
+            _damper.condition.left_coeff[0] = (short)d;
+            fixed (SDL_HapticEffect* p = &_damper)
+                if (SDL_UpdateHapticEffect(_hap, _damperId, p)) _lastDamper = d; else ok = false;
+        }
+        if (ok) _failures = 0;
+        else if (++_failures >= 10)
+        {
+            Status = "lost (send failed: " + SDL_GetError() + ")";
+            CloseLocked();
         }
     }
 
     /// <summary>Both effects to zero now (the effects stay running).</summary>
     public void Zero()
     {
-        lock (_lock) ZeroLocked();
+        lock (_lock) { Queue.Flush(); ZeroLocked(); }
     }
 
     private void ZeroLocked()
@@ -181,27 +185,52 @@ public sealed unsafe class WheelHaptics : IDisposable
 
     /// <summary>
     /// Is the constant-force effect still playing on the wheel? null = not open or the driver cannot say.
-    /// Updates to a stopped effect still succeed, so <see cref="Send"/> alone cannot notice that the wheel dropped it.
+    /// Updates to a stopped effect still succeed, so sending alone cannot notice that the wheel dropped it.
     /// </summary>
     public bool? EffectRunning()
     {
         lock (_lock) return _hap == null || !_hasStatus ? null : (bool)SDL_GetHapticEffectStatus(_hap, _constId);
     }
 
-    private void WatchdogLoop()
+    /// <summary>The steady output: every <see cref="OutputPeriodMs"/> ms the force of that moment goes to the wheel, however the game's
+    /// frames fall. If the game hangs, the queue fades to zero by itself.</summary>
+    private void OutputLoop(int run)
     {
-        while (!_stopWatchdog)
+        double period = OutputPeriodMs / 1000.0, next = Now();
+        try
         {
-            Thread.Sleep(20);
-            lock (_lock)
+            while (true)
             {
-                if (_hap == null) return;
-                if ((_lastLevel != 0 || _lastDamper != 0) && Stopwatch.GetElapsedTime(_lastSend).TotalMilliseconds > WatchdogMs)
+                double now = Now();
+                if (now < next) { Thread.Sleep(Math.Max(1, (int)((next - now) * 1000))); continue; }
+                next = Math.Max(next + period, now);
+                lock (_lock)
                 {
-                    ZeroLocked();
-                    WatchdogTrips++;
+                    if (_hap == null || run != _run) return;
+                    var (level, damper) = Queue.Sample(now);
+                    SendLocked(level, damper);
+                    if (_lastOut > 0) Interval.Add(1000 * (now - _lastOut));
+                    _lastOut = now;
                 }
             }
+        }
+        catch (Exception e)
+        {
+            lock (_lock) { if (run == _run) { Status = "output stopped: " + e.Message; CloseLocked(); } }
+        }
+    }
+
+    /// <summary>The clock of the queue. [s]</summary>
+    public static double Now() => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+
+    /// <summary>Where the rim is, −1..1 over the wheel's whole rotation, + = right. 0 if the wheel is not open.</summary>
+    public double RimPosition()
+    {
+        lock (_lock)
+        {
+            if (_joy == null) return 0;
+            SDL_UpdateJoysticks();
+            return SDL_GetJoystickAxis(_joy, 0) / 32768.0;
         }
     }
 
@@ -209,12 +238,12 @@ public sealed unsafe class WheelHaptics : IDisposable
     public void Close()
     {
         lock (_lock) CloseLocked();
-        _watchdog?.Join(200);
+        if (_output != Thread.CurrentThread) _output?.Join(200);
     }
 
     private void CloseLocked()
     {
-        _stopWatchdog = true;
+        _run++;
         if (_hap != null)
         {
             ZeroLocked();
