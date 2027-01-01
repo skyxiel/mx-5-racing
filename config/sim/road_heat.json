@@ -1,5 +1,5 @@
 {
-  "purpose": "Temperature of the ground under the tyres (PHYSICS_MODEL §11, ADR-190). Simulation data, not vehicle data. Every number is tagged.",
+  "purpose": "Temperature of the ground under the tyres (PHYSICS_MODEL §11, ADR-230). Simulation data, not vehicle data. Every number is tagged.",
   "schema": "1.0.0",
   "sun": {
     "latitude_deg": { "value": 52.07, "unit": "deg", "status": "ASSUMED", "basis": "Vale's, for every map: the sun in the picture (DayCycle) stands there too." },

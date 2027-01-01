@@ -28,7 +28,7 @@ var tree_count := 0
 var bush_count := 0
 var hedge_count := 0
 var draw_items := 0
-var crowns := PackedFloat32Array()   ## per tree: foot x, y, z, radius of the crown, its lower and upper end above the foot: what shades the road (ADR-190)
+var crowns := PackedFloat32Array()   ## per tree: foot x, y, z, radius of the crown, its lower and upper end above the foot: what shades the road (ADR-230)
 var foliage := "high"
 var nature: NatureFeatures = null    ## ponds, flowers, boulders and single trees (Vale only)
 

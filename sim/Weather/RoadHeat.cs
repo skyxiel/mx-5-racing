@@ -28,7 +28,7 @@ public sealed record RoadHeatData(
 }
 
 /// <summary>
-/// Temperature of the ground (ADR-190, PHYSICS_MODEL §11): an energy balance of sun, cloud, sky, wind, rain and the ground below,
+/// Temperature of the ground (ADR-230, PHYSICS_MODEL §11): an energy balance of sun, cloud, sky, wind, rain and the ground below,
 /// for level asphalt in the sun and in the shade. Any place lies between the two, by its shade (<see cref="Shade"/>) and its slope
 /// towards the sun. One state for the whole map, shared by every car on it.
 /// </summary>

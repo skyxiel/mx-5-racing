@@ -5,7 +5,7 @@ using Mx5.Sim.Weather;
 
 namespace Mx5Racing;
 
-/// <summary>The warmth of the ground on this map (<see cref="RoadHeat"/>, ADR-190) for the drive scene's scripts, and what casts shade on it.</summary>
+/// <summary>The warmth of the ground on this map (<see cref="RoadHeat"/>, ADR-230) for the drive scene's scripts, and what casts shade on it.</summary>
 public partial class TrackHeat : RefCounted
 {
     public RoadHeat Model { get; } = new(RoadHeatData.LoadDefault(DataPaths.Root)) { Shade = new ShadeMap() };

@@ -14,7 +14,7 @@ var wetness := 0.0
 var start_wet := 0.0                 ## wetness when the drive begins
 var line_wet := 0.0                  ## the racing line, which dries first
 var changes := false
-var heat: TrackHeatScript = null      ## warmth of the road (ADR-190); null without a time of day, and in the self-test
+var heat: TrackHeatScript = null      ## warmth of the road (ADR-230); null without a time of day, and in the self-test
 var _rain: MultiMeshInstance3D
 var _sky: RefCounted
 var _due := 0.0

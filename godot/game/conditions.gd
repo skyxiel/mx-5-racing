@@ -23,7 +23,7 @@ const PASSING := {
 	"fast": {"title": "A day in 12 minutes", "minutes": 12.0},
 }
 const LIGHTS := [["auto", "Automatic"], ["on", "On"], ["off", "Off"]]
-## The day's air against the weather's own (ADR-190). The sun then warms the road from there.
+## The day's air against the weather's own (ADR-230). The sun then warms the road from there.
 const DAYS := {
 	"normal": {"title": "Normal day", "by": 0.0},
 	"cool": {"title": "Cool day", "by": -10.0},

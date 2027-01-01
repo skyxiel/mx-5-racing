@@ -853,7 +853,7 @@ Cloud container, no wheel. `dotnet test`: 1195 passed, 2 failed (TNum9_SlowFullL
 - Peak estimate against a steering ramp, all 37 ready-made builds: ratio 0.54 (single-seater, downforce) to 1.29 (Mini), most about 0.9.
 - Simulated wheel let go at 20 degrees: centres at 12, 25 and 40 m/s (strength 0.8 and 1.5) and 50 m/s (0.8). With the wrong sign, or the right sign without drag, it runs to the stop.
 
-## Heat in the ground (2027-01-01, ADR-190)
+## Heat in the ground (2027-01-01, ADR-230)
 - `RoadHeatTests`: 7 of 7. British Grand Prix day 2026: 43 to 46 °C worked out, 37.5 to 43.8 °C measured (RR-323). Mild noon 37 °C in the sun, 19 °C in the shade; hot noon 49 °C; night 16 °C; ten minutes of rain 37 to 27 °C.
 - Two minutes of bends on slicks: tread 48 °C on a cool night, 63 °C at a mild noon, 70 °C at a hot noon; pressure 27.9, 29.1 and 29.7 psi; grip by temperature 0.98, 1.00 and 1.00. Rain tyres at a hot noon wear 15 % faster than at a mild one.
 - All xUnit tests: 1187 of 1189; the two that fail are the known ones (KL-020, KL-022).

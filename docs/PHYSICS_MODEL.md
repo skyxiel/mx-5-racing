@@ -837,7 +837,7 @@ Code in `sim/Weather/WeatherCycle.cs`. Dry spells and showers follow each other 
 
 **Other tyres on the same car.** `TyreConditions.Fit` swaps the compound and multiplies the grip by the new tyre's dry peak over the old one's.
 
-## 11. Heat in the ground (ADR-190)
+## 11. Heat in the ground (ADR-230)
 Code in `sim/Weather/RoadHeat.cs` and `ShadeMap.cs`, numbers in `config/sim/road_heat.json`. Two states (sun, shade) of two layers each, 2 cm and 15 cm:
 - Top: C d1 dT/dt = a G + e s (T_sky^4 - T^4) - (h + h_rain)(T - T_air) - E - k (T - T_low) / ((d1 + d2)/2). Lower: gains that flow, loses k (T_low - T_deep) / (2 d2).
 - Sun (RR-320, RR-321): G = 1098 sin(el) exp(-0.059 / sin(el)) (1 - 0.75 N^3.4), N the cloud. Shade gets 15 % of it.

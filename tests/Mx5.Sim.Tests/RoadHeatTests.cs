@@ -10,7 +10,7 @@ using Xunit.Abstractions;
 
 namespace Mx5.Sim.Tests;
 
-/// <summary>Temperature of the ground and what it does to the tyres (PHYSICS_MODEL §11, ADR-190).</summary>
+/// <summary>Temperature of the ground and what it does to the tyres (PHYSICS_MODEL §11, ADR-230).</summary>
 public class RoadHeatTests(ITestOutputHelper output)
 {
     private static readonly RoadHeatData H = RoadHeatData.LoadDefault();

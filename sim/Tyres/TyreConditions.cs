@@ -81,7 +81,7 @@ public interface IStandingWater
     double DepthM(double x, double y, ref int hint);
 }
 
-/// <summary>Warmth of the ground and the air (ADR-190).</summary>
+/// <summary>Warmth of the ground and the air (ADR-230).</summary>
 public interface IRoadHeat
 {
     double AirC { get; }

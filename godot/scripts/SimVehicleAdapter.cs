@@ -297,7 +297,7 @@ public partial class SimVehicleAdapter : Node
     }
 
     TrackHeat? _heat;
-    /// <summary>Warmth of the ground on this map (ADR-190); null = as warm as the air. Acts only with tyre temperatures on.</summary>
+    /// <summary>Warmth of the ground on this map (ADR-230); null = as warm as the air. Acts only with tyre temperatures on.</summary>
     public void SetHeat(TrackHeat? heat)
     {
         _heat = heat;

@@ -11,7 +11,7 @@ It offers the newest **published** release on GitHub that has a Windows zip. Dra
 
 1. Raise `VERSION` and add its section to `CHANGELOG.md` (that text is what the launcher shows as news).
 2. Merge to `main`. GitHub builds the game and the launcher and makes a draft release.
-3. Publish the draft. Every launcher finds it the next time it is opened.
+3. Publish the draft. Every launcher finds it the next time it is opened, and the game's main menu offers it from 0.3.1 on.
 
 Build it with `dotnet build launcher/app -c Release`. The tests, `dotnet test launcher/tests`, open the real window against a test server and need Windows; the Checks workflow runs them and keeps pictures of the window (`launcher-screenshots`).
 

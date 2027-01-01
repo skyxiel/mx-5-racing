@@ -585,7 +585,12 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Only the Thrustmaster TMX is driven (vendor and product number in `ForceFeedback.cs`).
 - The model still has no power steering and no weight jacking (KL-030).
 
-### KL-190 Heat in the ground (ADR-190): OPEN
+### KL-190 Updates from the main menu (ADR-190): OPEN
+- Tried against a pretend server on Linux: finding the version, fetching the launcher, a wrong checksum, no connection. Starting the launcher from the game on Windows has not been tried.
+- Versions before 0.3.1 do not have the button. They need the launcher.
+- Only versions the owner has published are found, not drafts.
+
+### KL-230 Heat in the ground (ADR-230): OPEN
 - The computer drivers' tyres are always at their best temperature, as before: a hot or cold road changes the player's tyres, not theirs.
 - One measured day is the only check. How much a real tyre's grip changes with the road's temperature was not validated: the tyres' working ranges and the heat flow from the road are ASSUMED (§7.17).
 - A place that has just come out of the shade is at once as warm as if it had always been in the sun. Only matters with passing time.
