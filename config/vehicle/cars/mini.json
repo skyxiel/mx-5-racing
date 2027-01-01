@@ -471,13 +471,13 @@
         "notes": "Twin tanks were an option; one tank assumed."
       },
       "cg_height": {
-        "value": 0.49,
+        "value": 0.47,
         "unit": "m",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Between 0.46 and 0.52 m is plausible."
+        "notes": "Between 0.46 and 0.52 m is plausible. At 0.49 m the car could roll over on dry tarmac, which the real one is not known for (ADR-250)."
       },
       "unsprung_mass_front": {
         "value": 24,
@@ -635,22 +635,22 @@
         "notes": ""
       },
       "arb_front_stiffness": {
-        "value": 7100.0,
+        "value": 9880.0,
         "unit": "N*m/rad",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Not published. For about 4.0 deg of roll at 1 g with 52% of it held at the front."
+        "notes": "Not published. For about 4.0 deg of roll at 1 g with 60% of it held at the front."
       },
       "arb_rear_stiffness": {
-        "value": 8970.0,
+        "value": 4150.0,
         "unit": "N*m/rad",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Not published. For about 4.0 deg of roll at 1 g with 52% of it held at the front."
+        "notes": "Not published. For about 4.0 deg of roll at 1 g with 60% of it held at the front."
       },
       "bump_stop_gap_from_static": {
         "value": 0.055,
@@ -792,13 +792,13 @@
         "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
       },
       "slip_angle_at_peak": {
-        "value": 0.1,
+        "value": 0.14,
         "unit": "rad",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+        "notes": "Production tyres peak at 6 to 10 deg (RR-180, RR-183): tall old sidewalls late, low-profile ones early (ADR-250)."
       },
       "sliding_ratio_x": {
         "value": 0.8,
@@ -1055,7 +1055,7 @@
         "notes": "Goes with ABS."
       },
       "brake_torque_max_front_per_wheel": {
-        "value": 1150.0,
+        "value": 1130.0,
         "unit": "N*m",
         "status": "ASSUMED",
         "ref": null,
@@ -1064,7 +1064,7 @@
         "notes": "Not published. A quarter above what locks the front wheels on dry tarmac."
       },
       "brake_torque_hardware_rear_per_wheel": {
-        "value": 150.0,
+        "value": 160.0,
         "unit": "N*m",
         "status": "ASSUMED",
         "ref": null,

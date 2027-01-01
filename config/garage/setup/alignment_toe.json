@@ -12,7 +12,49 @@
   "options": [
     {
       "id": "zero",
-      "title": "Zero toe (stock car default)",
+      "title": "Zero toe",
+      "bases": [
+        "cup_2026"
+      ],
+      "modes": [
+        "cup",
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.toe_front",
+          "op": "set",
+          "value": 0,
+          "range": [
+            0,
+            0
+          ],
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-073",
+          "confidence": "low",
+          "notes": "Straight wheels."
+        },
+        {
+          "key": "suspension.toe_rear",
+          "op": "set",
+          "value": 0,
+          "range": [
+            0,
+            0
+          ],
+          "unit": "mm",
+          "status": "ASSUMED",
+          "ref": "RR-073",
+          "confidence": "low",
+          "notes": "Straight wheels."
+        }
+      ]
+    },
+    {
+      "id": "cup_baseline",
+      "title": "Cup guide baseline (standard): 1.5 mm out front, 1 mm in rear (per tyre)",
       "bases": [
         "cup_2026"
       ],
@@ -23,42 +65,7 @@
       "default_on": [
         "cup_2026"
       ],
-      "entries": []
-    },
-    {
-      "id": "cup_baseline",
-      "title": "Cup guide baseline: 1.5 mm out front, 1 mm in rear (per tyre)",
-      "bases": [
-        "cup_2026"
-      ],
-      "modes": [
-        "cup",
-        "open"
-      ],
-      "default_on": [],
       "entries": [],
-      "model_inputs": {
-        "toe_front_mm": {
-          "value": -1.5,
-          "unit": "mm",
-          "status": "PUBLISHED-INCOMPLETE",
-          "ref": "RR-116, RR-073",
-          "range": [
-            -1.5,
-            -1.5
-          ]
-        },
-        "toe_rear_mm": {
-          "value": 1.0,
-          "unit": "mm",
-          "status": "PUBLISHED-INCOMPLETE",
-          "ref": "RR-116, RR-073",
-          "range": [
-            1.0,
-            1.0
-          ]
-        }
-      },
       "caveat": "Converted to an angle at the rim diameter (17 in, ASSUMED, ADR-034 item 5): front 0.20 deg out, rear 0.13 deg in per wheel. At the tyre OD the angles would be x0.71 (KL-049)."
     }
   ],
@@ -66,10 +73,10 @@
   "unit_display": "mm per tyre, + = toe-in",
   "maps_to": [
     {
-      "model_input": "toe_front_mm"
+      "parameter": "suspension.toe_front"
     },
     {
-      "model_input": "toe_rear_mm"
+      "parameter": "suspension.toe_rear"
     }
   ],
   "range_basis": "Only sourced values are offered: no Cup toe limit or tie-rod range is published (RR-073/RR-116 give a baseline only)."

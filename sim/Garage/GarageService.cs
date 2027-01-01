@@ -503,7 +503,7 @@ public sealed partial class GarageService
 
         bool modified = nonDefault.Count > 0 || cont.Count > 0;
         bool damperHeld = !SuspensionSetup.HasDamperCurve(nonDefault)
-            && !nonDefault.Any(o => o.Entries.Any(e => e.Key.StartsWith("suspension.damping_ratio_", StringComparison.Ordinal)));
+            && !nonDefault.Any(o => o.Entries.Any(e => e.Key.StartsWith("suspension.damping_ratio_", StringComparison.Ordinal) || e.Key == "suspension.damper_curve_on"));
         if (modified && damperHeld)
         {
             var baseCorners = BaseSpec(b.Id).Corners;
@@ -513,6 +513,8 @@ public sealed partial class GarageService
                 {
                     DampingBumpNsPerM = baseCorners[i].DampingBumpNsPerM,
                     DampingReboundNsPerM = baseCorners[i].DampingReboundNsPerM,
+                    DampingBumpHighNsPerM = baseCorners[i].DampingBumpHighNsPerM, DampingReboundHighNsPerM = baseCorners[i].DampingReboundHighNsPerM,
+                    DamperKneeBumpMs = baseCorners[i].DamperKneeBumpMs, DamperKneeReboundMs = baseCorners[i].DamperKneeReboundMs,
                 }).ToArray(),
             };
         }

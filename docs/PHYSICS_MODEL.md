@@ -650,6 +650,7 @@ Why this section exists: `docs/MODIFICATION_BRIEF.md` (MB) requires every modifi
 - **Tests:** T-CAM-1, the sign: at γ < 0 (top left) and α = 0, F_y > 0. T-CAM-2: μ_y(γ) = μ_y0(1 − c_μγ γ²) at the oracle. T-CAM-3: γ_i follows φ_rel in a steady corner (headless). T-CAM-4: a skid-pad sweep of static camber gives a maximum lateral a_y at a negative camber (direction check, not a value).
 
 ### 7.4 Static toe per wheel (`toe_v1`) — S
+**Standard on the Cup car since ADR-250** (DB keys `suspension.toe_front`, `toe_rear`; absent = 0).
 - **Model:** the road-wheel angle of each wheel gets a constant offset. With setup toe τ_i positive = **toe-in** (wheel front toward the centreline):
   δ_i = δ_steer,i + s_i·τ_i,   s = +1 for right wheels, −1 for left wheels (§1.4: a left wheel toed in points right, δ < 0).
   Rear wheels get δ_RL = −τ_RL and δ_RR = +τ_RR. Today `Vehicle` sets the rear angle to 0 and the front to one shared angle. Both become per-wheel `δ_i`. The steering-torque path (§4.5) uses the per-wheel angles unchanged.
@@ -700,6 +701,7 @@ Why this section exists: `docs/MODIFICATION_BRIEF.md` (MB) requires every modifi
 - **Tests (drag, `AeroDragTests`):** AERO-1 coast-down v(t), x(t) vs the analytic 1/(1 + k v₀ t/m) solution; AERO-2 terminal speed √(F/k) and the tanh approach; AERO-3 kinetic energy lost = drag work; AERO-4 zero at rest, sign, ρ from settings; AERO-5 (report) road CdA sensitivity; CT-2 on-ground equilibrium vs M2 with drag. Still to come with components: T-MOD-AERO-1 (∝ v², balance, x_cp); T-AERO-2: coast-down deceleration a = F_D/m_eq against the hand calc; T-AERO-3: the PB 4a wing hand calc; T-AERO-4: the headless top speed matches F_tractive = F_D + F_rr within 1 %.
 
 ### 7.8 Bilinear damper with click map (`damper_bilinear_v1`) — M
+**Standard on the Cup car since ADR-250** (`suspension.damper_curve_on`). Other cars may give `damper_knee_speed_*` (at the wheel) and `damper_high_speed_ratio_*`; absent = straight line.
 - **Status:** built 2026-12-25 as a setup option; the stock car keeps the linear damper. Three published points per direction give (c₁, c₂, v_k) with nothing tuned. Click force is ESTIMATED for front rebound and ASSUMED for the other three adjusters (ADR-039, KL-061).
 - **Model** (per corner, per direction, wheel-referred, v = δ̇ > 0 in bump):
   F_d(v) = c₁ v for |v| ≤ v_k; F_d(v) = sgn(v)·[c₁ v_k + c₂(|v| − v_k)] beyond. The bump and rebound each have (c₁, c₂, v_k). The function is continuous, and its derivative jumps at the knee. The semi-implicit force is evaluated at step k (§4) with no solver change. Wheel-referred c = c_damper·MR².

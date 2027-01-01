@@ -110,7 +110,7 @@ public class PuddleTests(ITestOutputHelper log)
     {
         Vehicle Run(IStandingWater? water)
         {
-            var a = TestCar.Make();
+            var a = TestCar.Make(TestCar.Plain);   // straight wheels: with toe-out the dry side steers the car
             var v = new Vehicle(a.Spec, a.Settings) { AutoClutch = true, Conditions = new TyreConditions(D, "tyres.oe_road_summer", null, wetness: 1, thermal: false) { Water = water } };
             v.Reset(0, 0, 0, 32, 5);
             for (int k = 0; k < 120; k++) v.Tick(new DriverInputs { SteerCmd = oneSide ? 0 : 0.1 });

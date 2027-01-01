@@ -119,6 +119,9 @@ public class GarageTests(ITestOutputHelper output)
         ["brakes.handbrake_torque_max_per_wheel"] = @"^HandbrakeTorqueMaxNm$",
         ["model:diff_type"] = @"^Drivetrain\.DiffType$",
         // Model inputs (PHYSICS_MODEL §7.4): toe per axle.
+        ["suspension.toe_front"] = @"^ToeRad\[[01]\]$",
+        ["suspension.toe_rear"] = @"^ToeRad\[[23]\]$",
+        ["suspension.damper_curve_on"] = DamperFields,
         ["model:toe_front_mm"] = @"^ToeRad\[[01]\]$",
         ["model:toe_rear_mm"] = @"^ToeRad\[[23]\]$",
         ["mass_composition"] = @"^(MassKg|CgToFrontAxleM|CgToRearAxleM|CgHeightM|CgLateralOffsetM)$|^Inertia|^UnsprungMassKg\[\d\]$|^Corners\[\d\]\.(PositionB|StaticLoadN|DesignCompressionM|BumpStopStartM)$",

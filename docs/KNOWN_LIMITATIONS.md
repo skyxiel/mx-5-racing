@@ -614,3 +614,8 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - A replay shows the damage of its last moment from the start. The ghost is never damaged.
 - Stripes and numbers painted by the shader slide a little over a dent.
 - Nobody has judged by driving whether "normal" is too much or too little.
+
+### KL-250 The feel changes of ADR-250: OPEN
+- Measured in scripted runs, not yet driven by a person.
+- There is still no tyre bounce stiffness or separate wheel mass (KL-057), so a sharp kerb edge goes straight into the spring and damper. Cars without a damper knee (Mini, 205, Evo, Silvia, Mustang, road MX-5, Caterham and the sport suspension) still hit kerbs harder than they should.
+- The damper knee of the Escort, 911 and single-seater and every peak slip angle are ASSUMED.

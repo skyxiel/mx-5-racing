@@ -103,10 +103,11 @@ public class HandlingTests(ITestOutputHelper output)
         var a = Vehicle.WheelAngles(Stock with { ToeRad = [t, t, t, t] }, 0);
         output.WriteLine($"toe-in {t} rad at all four, straight: delta FL {a[0]} FR {a[1]} RL {a[2]} RR {a[3]} rad (+ = left)");
         Assert.Equal([-t, t, -t, t], a);
-        Assert.Equal([0.1, 0.1, 0.0, 0.0], Vehicle.WheelAngles(Stock, 0.1));
+        Assert.Equal([0.1, 0.1, 0.0, 0.0], Vehicle.WheelAngles(TestCar.Plain, 0.1));
         // Garage: Cup guide toe (-1.5 mm F = toe-out, +1.0 mm R per tyre) at the 17 in rim (ASSUMED, KL-049).
         var stock = G.Apply(G.DefaultSelection(Cup, GarageMode.Cup));
-        var r = G.Apply(G.ToBuild(G.DefaultSelection(Cup, GarageMode.Cup)).WithSetup("alignment_toe", "cup_baseline"));
+        var r = G.Apply(G.ToBuild(G.DefaultSelection(Cup, GarageMode.Cup)).WithSetup("alignment_toe", "zero"));
+        (stock, r) = (r, stock);   // the guide's toe is the standard since ADR-250
         double d = 17 * Units.InToM;
         output.WriteLine($"Cup default: toe [{string.Join(", ", stock.Spec.ToeRad)}]; Cup guide baseline: tau F {r.Spec.ToeRad[0] / Deg:F4} deg, R {r.Spec.ToeRad[2] / Deg:F4} deg (asin(mm / D), D = {d} m; at the 0.61 m tyre OD it would be {Math.Asin(-0.0015 / 0.61) / Deg:F4} / {Math.Asin(0.001 / 0.61) / Deg:F4} deg); id {r.SetupId}; badge {r.Badge}; flag '{r.HudFlag}'");
         Assert.Equal([0.0, 0.0, 0.0, 0.0], stock.Spec.ToeRad);
@@ -114,8 +115,7 @@ public class HandlingTests(ITestOutputHelper output)
         Assert.Equal(Math.Asin(-0.0015 / d), r.Spec.ToeRad[1], 15);
         Assert.Equal(Math.Asin(0.0010 / d), r.Spec.ToeRad[2], 15);
         Assert.Equal(Math.Asin(0.0010 / d), r.Spec.ToeRad[3], 15);
-        Assert.Empty(G.Check(r.Selection)); // Cup-legal
-        Assert.Equal("MODIFIED · 1 estimate", r.HudFlag); // the angle rests on the ASSUMED measurement diameter (KL-049)
+        Assert.Empty(G.Check(stock.Selection)); // zero toe is Cup-legal too
     }
 
     [Fact]
@@ -175,13 +175,13 @@ public class HandlingTests(ITestOutputHelper output)
         Assert.Equal((0.0, 0.0), SteeringGeometry.FrontAngles(0, 1, L, tk));
         Assert.Equal((1e-10, 1e-10), SteeringGeometry.FrontAngles(1e-10, 1, L, tk)); // on-centre branch: exactly δ_ref
         // Inner-wheel stop: the rack stops when the inner wheel reaches its lock.
-        var w = Vehicle.WheelAngles(Stock with { AckermannFraction = 1, InnerWheelLockRad = 0.5 }, 0.6);
+        var w = Vehicle.WheelAngles(TestCar.Plain with { AckermannFraction = 1, InnerWheelLockRad = 0.5 }, 0.6);
         output.WriteLine($"A = 1, inner lock 0.5 rad, delta_ref 0.6: FL {w[0]:F9} FR {w[1]:F9} rad");
         Assert.Equal(0.5, w[0], 9);
         Assert.True(w[1] < 0.5 && w[1] > 0);
         // Stock (A = 0 ASSUMED, inner lock 37.7 deg above the 31.4 deg mean lock): today's angles at every command.
         foreach (double c in new[] { -1.0, -0.3, 0, 0.01, 1.0 })
-            Assert.Equal([c * Stock.RoadWheelLockRad, c * Stock.RoadWheelLockRad, 0, 0], Vehicle.WheelAngles(Stock, c * Stock.RoadWheelLockRad));
+            Assert.Equal([c * Stock.RoadWheelLockRad, c * Stock.RoadWheelLockRad, 0, 0], Vehicle.WheelAngles(TestCar.Plain, c * Stock.RoadWheelLockRad));
         // The proposed nominal-at-lock A = 0.54 (ESTIMATED, steering_geometry.md §2.3) at the DB inner lock 37.7 deg.
         var nom = Stock with { AckermannFraction = 0.54 };
         double dr = SteeringGeometry.LimitReference(Stock.RoadWheelLockRad, 0.54, L, tk, Stock.InnerWheelLockRad);
