@@ -6,7 +6,7 @@ using Mx5.Sim.Model;
 
 namespace Mx5Racing;
 
-/// <summary>Crashes (ADR-190): gives the car its <see cref="CrashDamage"/>, feeds it walls and rolling over, and tells the game what happened.</summary>
+/// <summary>Crashes (ADR-240): gives the car its <see cref="CrashDamage"/>, feeds it walls and rolling over, and tells the game what happened.</summary>
 public partial class SimVehicleAdapter
 {
     /// <summary>The body leans this far before its sides and roof are tested against the ground (cosine; about 40 degrees).</summary>

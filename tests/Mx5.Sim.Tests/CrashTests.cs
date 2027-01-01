@@ -7,7 +7,7 @@ using Solid = Mx5.Sim.Crash.CrashContact.Solid;
 
 namespace Mx5.Sim.Tests;
 
-/// <summary>Bodywork that gives way (ADR-190).</summary>
+/// <summary>Bodywork that gives way (ADR-240).</summary>
 public class CrashTests
 {
     private static readonly CrashData Data = CrashData.LoadDefault();

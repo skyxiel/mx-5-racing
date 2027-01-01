@@ -1,6 +1,6 @@
 class_name DriveCrash
 extends Node
-## What a crash looks like and what it costs (ADR-190): dents, bent wheels, bits, smoke, the jolt of the camera, the damage
+## What a crash looks like and what it costs (ADR-240): dents, bent wheels, bits, smoke, the jolt of the camera, the damage
 ## panel and repairs. How hard a crash was and what gave way is worked out in sim/Crash; this only shows it.
 
 const DentsScript := preload("res://godot/scripts/crash/CarDents.cs")

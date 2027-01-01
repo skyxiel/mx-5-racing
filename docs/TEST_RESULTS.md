@@ -853,10 +853,10 @@ Cloud container, no wheel. `dotnet test`: 1195 passed, 2 failed (TNum9_SlowFullL
 - Peak estimate against a steering ramp, all 37 ready-made builds: ratio 0.54 (single-seater, downforce) to 1.29 (Mini), most about 0.9.
 - Simulated wheel let go at 20 degrees: centres at 12, 25 and 40 m/s (strength 0.8 and 1.5) and 50 m/s (0.8). With the wrong sign, or the right sign without drag, it runs to the stop.
 
-## Crash physics (ADR-190), 2027-01-01
+## Crash physics (ADR-240), 2027-01-01
 Cloud container without a graphics card.
 - `dotnet test`: 1208 passed, 2 failed (TNum9_SlowFullLock and TNum11, the known KL-020 and KL-022).
-- `--selftest`: 0 failures in the main run and in the parts race, touge, drift, docks, replay, ghosts, foot, debug, crash, cinema, builder, street, uk1, stages1, rallycross and garage autotest. Parts uk2, uk3, stages2, stages3 and the other events were left to the checks on GitHub. All but the crash part drive with damage off. Pad menus: 190 checks, 0 failed.
+- `--selftest`: 0 failures in the main run and in the parts race, touge, drift, docks, replay, ghosts, foot, debug, crash, cinema, builder, street, uk1, stages1, rallycross and garage autotest. Parts uk2, uk3, stages2, stages3 and the other events were left to the checks on GitHub. All but the crash part drive with damage off. Pad menus: 206 checks, 0 failed. After merging 0.3.1 only the part `crash` and the pad menus were run again.
 - Part `crash` (new): a wall at 14.8 m/s pushes the front in by 0.54 m, and the nose is drawn within 0.1 m of that. Repair, rolling over, settings and debug buttons work.
 - A race of 12 computer cars at Brands Hatch with damage on, 130 s: one light touch (3.9 m/s), dents of 1 cm, nobody slowed.
 - Bending a car's 23,000 points: 4 to 7 ms on another thread, 2 to 3 ms on the game's own, once or twice per crash (software drawing).

@@ -1354,7 +1354,14 @@ Owner: the force feels clunky, "it like snaps to one side", take iRacing as the 
 8. **Old settings are dropped** except on/off and the wheel's rotation: they were chosen against a force of the wrong sign.
 All comfort values are ASSUMED. Sources: iRacing support article 31000133335, irFFB's wiki (60 and 360 Hz), driver61's guide.
 
-## ADR-190 Crash physics (2027-01-01)
+## ADR-190 The game offers its own updates (2027-01-01)
+Owner: "allow updates ... it should update directly from GitHub. The newest version."
+1. **The launcher still does the updating** (ADR-072): a running program cannot replace itself, and the safe download is already there. The game looks once per start for a newer published version and shows it in the main menu. "Update" starts the launcher and closes the game.
+2. **No launcher on the PC:** the game fetches it (0.2 MB) to the folder where the launcher keeps itself, and only keeps it if it matches the checksum GitHub gives.
+3. **Nothing by itself:** nothing is downloaded until the player presses Update. Settings > Gameplay turns the look-up off. It sends nothing about the player.
+4. Same rules for "newest" as the launcher's `ReleaseFeed.cs` and `GameVersion.cs`; `updates.gd` repeats them because the game cannot load the launcher's code. Tested in `test_pad_menus.gd`.
+
+## ADR-240 Crash physics (2027-01-01)
 Owner: "Start making crash physics." Until now a car was a rigid box that stopped at a wall unharmed.
 1. **Own small model, not soft bodies.** Twelve pieces of the outline (three per side of the car) each have a depth. The force per metre of width is A + B · depth, the usual model of accident reconstruction; A and B are the class average for cars of about 1.1 t (RR-310). A crash from 15 m/s takes about 0.1 s and 0.5 m, so its deceleration is of a real size instead of one blow. Parting speed is 2.2 m/s (RR-311).
 2. **In `sim/`, without Godot** (`Crash/`): `CrashContact` finds the contact on the crumpled outline, pushes in three dimensions at 0.42 m above the ground, and works for walls, trees and cars. `Vehicle.Damage` null = every result bit-identical to before. The garage, rivals, self-tests and physics tests that do not ask for it run without.

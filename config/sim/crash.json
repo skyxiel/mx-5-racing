@@ -1,5 +1,5 @@
 {
-  "_note": "Crash model (ADR-190). Read by sim/Crash/CrashData.cs. Crush force per metre of contact width F/w = A + B C over the crush depth C, the usual model of accident reconstruction. Body strength is a class average, not a measurement of any car in the game.",
+  "_note": "Crash model (ADR-240). Read by sim/Crash/CrashData.cs. Crush force per metre of contact width F/w = A + B C over the crush depth C, the usual model of accident reconstruction. Body strength is a class average, not a measurement of any car in the game.",
   "crush_a_n_per_m": { "value": 52957, "status": "ESTIMATED", "ref": "RR-310", "notes": "class 1 (about 1120 kg) passenger cars, front" },
   "crush_b_n_per_m2": { "value": 324475, "status": "ESTIMATED", "ref": "RR-310", "notes": "class 1, front; together 3.45 m/s without lasting damage, then 1 m of crush per 21 m/s" },
   "side_strength": { "value": 0.6, "status": "ASSUMED", "notes": "doors and sills against the front, A and B alike" },

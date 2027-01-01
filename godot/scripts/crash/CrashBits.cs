@@ -3,7 +3,7 @@ using Godot;
 
 namespace Mx5Racing;
 
-/// <summary>Bits of bodywork, plastic and glass that fly off in a crash and stay on the road for a while (ADR-190). One draw call. Looks only: cars drive through them.</summary>
+/// <summary>Bits of bodywork, plastic and glass that fly off in a crash and stay on the road for a while (ADR-240). One draw call. Looks only: cars drive through them.</summary>
 public partial class CrashBits : Node3D
 {
     private const int Most = 120;

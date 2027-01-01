@@ -55,7 +55,7 @@ public sealed class Vehicle
     public TyreConditions? Conditions { get; set; }
     /// <summary>Fuel on board (PHYSICS_MODEL §7.18). Null: none of it, bit-identical to before.</summary>
     public FuelTank? Fuel { get; set; }
-    /// <summary>Crumpled bodywork and what it does to the driving (ADR-190). Null: none of it, bit-identical to before.</summary>
+    /// <summary>Crumpled bodywork and what it does to the driving (ADR-240). Null: none of it, bit-identical to before.</summary>
     public Crash.CrashDamage? Damage { get; set; }
     /// <summary>The car with the fuel now on board. [kg]</summary>
     public double MassKg => Fuel is null ? Spec.MassKg : Spec.MassKg + Fuel.ExtraMassKg;

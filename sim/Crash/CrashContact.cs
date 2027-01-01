@@ -4,7 +4,7 @@ using Mx5.Sim.Model;
 namespace Mx5.Sim.Crash;
 
 /// <summary>
-/// A car meeting a wall, a tree or another car, with bodywork that gives way (ADR-190). Works once per tick on what a flat
+/// A car meeting a wall, a tree or another car, with bodywork that gives way (ADR-240). Works once per tick on what a flat
 /// contact test found: push direction n, overlap of the undamaged outlines, and the stretch over which they touch.
 /// Light touches are a rigid impulse as before. Harder ones let the cars run into each other while the crush force
 /// (A + B·C)·width slows them, until what is left of the closing speed is no more than the body can spring back from.

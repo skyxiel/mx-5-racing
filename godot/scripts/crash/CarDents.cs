@@ -7,7 +7,7 @@ using Godot;
 namespace Mx5Racing;
 
 /// <summary>
-/// Bends the drawn bodywork to the depths the physics worked out (ADR-190). The car's meshes are read once while loading.
+/// Bends the drawn bodywork to the depths the physics worked out (ADR-240). The car's meshes are read once while loading.
 /// After a crash the changed points are worked out beside the game and only then handed to the graphics card, as a copy of the
 /// mesh that belongs to this car alone; a whole car keeps sharing its meshes and costs nothing. Looks only.
 /// </summary>

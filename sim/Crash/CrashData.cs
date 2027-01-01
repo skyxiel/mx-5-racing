@@ -5,7 +5,7 @@ using Mx5.Sim.Parameters;
 
 namespace Mx5.Sim.Crash;
 
-/// <summary>Numbers of <c>config/sim/crash.json</c> in SI units (ADR-190).</summary>
+/// <summary>Numbers of <c>config/sim/crash.json</c> in SI units (ADR-240).</summary>
 public sealed record CrashData
 {
     /// <summary>Crush force per metre of width at the first lasting dent, and its growth with depth. [N/m], [N/m²]</summary>

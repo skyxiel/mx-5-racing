@@ -837,7 +837,7 @@ Code in `sim/Weather/WeatherCycle.cs`. Dry spells and showers follow each other 
 
 **Other tyres on the same car.** `TyreConditions.Fit` swaps the compound and multiplies the grip by the new tyre's dry peak over the old one's.
 
-## 11. Crashes (ADR-190)
+## 11. Crashes (ADR-240)
 Once per tick, after the tyres, for cars with `Vehicle.Damage` set. In plan, the crumpled outlines are tested with separating directions (the car's two axes, the other thing's two axes, or the line to a round trunk). The overlap left is depth x.
 - Crush force over contact width w: F = (A + B·C)·w, times the strength of the side struck and the square of the share of the push that goes into it. While the closing energy is more than the body springs back from (A²·w/2B), the impulse per tick is F·Δt and the crush C grows by x.
 - After that the impulse brings the cars to a parting speed of 2.2 m/s, spread over ticks by at most 2F. Blows that crush nothing bounce by the old coefficient of restitution.

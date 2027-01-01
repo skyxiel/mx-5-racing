@@ -4,7 +4,7 @@ using Mx5.Sim.Model;
 namespace Mx5.Sim.Crash;
 
 /// <summary>
-/// What crashes have done to a car (ADR-190): how deep twelve pieces of its outline are pushed in, and what follows for the
+/// What crashes have done to a car (ADR-240): how deep twelve pieces of its outline are pushed in, and what follows for the
 /// wheels, the engine and the air. Set as <see cref="Vehicle.Damage"/>; null there = the car cannot be damaged, bit-identical to before.
 /// </summary>
 public sealed class CrashDamage(CrashData data, double effect)

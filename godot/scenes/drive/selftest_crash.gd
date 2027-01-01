@@ -1,6 +1,6 @@
 class_name CrashSelftest
 extends DriveSelftestBase
-## Self-test part "crash" (ADR-190): walls, dents on the drawn car, rolling over, repairs and the settings, on the test pad.
+## Self-test part "crash" (ADR-240): walls, dents on the drawn car, rolling over, repairs and the settings, on the test pad.
 
 var sim: Node
 var car: Mx5Car

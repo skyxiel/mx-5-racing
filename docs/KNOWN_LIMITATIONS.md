@@ -585,7 +585,12 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Only the Thrustmaster TMX is driven (vendor and product number in `ForceFeedback.cs`).
 - The model still has no power steering and no weight jacking (KL-030).
 
-### KL-190 Crash physics (ADR-190): OPEN
+### KL-190 Updates from the main menu (ADR-190): OPEN
+- Tried against a pretend server on Linux: finding the version, fetching the launcher, a wrong checksum, no connection. Starting the launcher from the game on Windows has not been tried.
+- Versions before 0.3.1 do not have the button. They need the launcher.
+- Only versions the owner has published are found, not drafts.
+
+### KL-240 Crash physics (ADR-240): OPEN
 - One class-average body strength for every car, and no roll cage in it. Nothing was compared with a crash test of an MX-5: no free data was found.
 - Hedges and barriers are as rigid as walls. Real hedges, tyre stacks and steel barriers give way.
 - The contact is flat: a car cannot be thrown over a barrier by the blow, and a low wall counts as a high one.
