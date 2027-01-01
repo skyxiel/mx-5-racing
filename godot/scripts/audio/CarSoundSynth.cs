@@ -4,7 +4,7 @@ namespace Mx5Racing.Audio;
 
 /// <summary>Kinds of engine by the order their cylinders are heard in. V8Cross: road V8 with its crank throws at right angles;
 /// V8Flat: racing V8, throws in one plane.</summary>
-public enum EngineKind { Four, V8Cross, FlatSix, V8Flat }
+public enum EngineKind { Four, V8Cross, FlatSix, V8Flat, Single, TwoStroke }
 
 /// <summary>What the car is doing now, as far as it can be heard. Filled once per drawn frame.</summary>
 public struct CarSoundState
@@ -61,6 +61,8 @@ public sealed class CarSoundSynth
         new([1.34f, 0.50f, 1.26f, 0.54f, 0.46f, 1.32f, 0.52f, 1.24f], [0f, 0.10f, 0.03f, 0.13f, 0.09f, 0.02f, 0.12f, 0.04f], 0.80f, 0.75f, 236),
         new([1.03f, 0.94f, 1.00f, 0.96f, 1.04f, 0.93f], [0f, 0.02f, 0.01f, 0.03f, 0.01f, 0.02f], 1.22f, 1.35f, 128),
         new([1.03f, 0.93f, 1.00f, 0.95f, 1.04f, 0.92f, 1.01f, 0.94f], [0f, 0.02f, 0.01f, 0.03f, 0f, 0.02f, 0.01f, 0.02f], 1.30f, 1.40f, 96),
+        new([1f], [0f], 1.15f, 0.55f, 120),                   // one four-stroke cylinder: one bang every second turn
+        new([1f, 0.98f], [0f, 0f], 1.55f, 1.55f, 84),         // one two-stroke cylinder: one bang every turn
     ];
     private Voice _voice = Voices[0];
     private uint _seed = 0x9E3779B9;

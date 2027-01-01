@@ -53,8 +53,9 @@ const Cockpit := preload("res://godot/assets/car/car_cockpit.gd")
 const PAINT_CUP := Color(0.70, 0.025, 0.045)
 const PAINT_RALLY := Color(0.90, 0.91, 0.93)     ## under the blue and orange bands
 const LIVERIES := ["plain", "race", "rally"]
-const RANGE_KEYS := ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single"]   ## cars drawn by RangeBody and SingleBody
-const CAR_KEYS := ["cup", "road", "seven", "mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single"]      ## colour sets (Game.colours), in menu order
+const RANGE_KEYS := ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax"]   ## cars drawn by RangeBody, SingleBody and KartBody
+const CAR_KEYS := ["cup", "road", "seven", "mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax"]      ## colour sets (Game.colours), in menu order
+const KARTS := ["sr5", "dmax"]
 const BARE_ALUMINIUM := Color(0.60, 0.61, 0.63)
 const PAINT_ROAD := Color(0.42, 0.015, 0.025)
 
@@ -133,7 +134,7 @@ func set_look(to: Dictionary) -> void:
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"bare_metal", is_seven() and String(look.get("livery", "")) == "")
 	for k: StringName in [&"tub", &"body"]:
 		(_mats[k] as ShaderMaterial).set_shader_parameter(&"side_band", is_mx5())
-		(_mats[k] as ShaderMaterial).set_shader_parameter(&"closed_roof", _range != null and not _range is SingleBody)
+		(_mats[k] as ShaderMaterial).set_shader_parameter(&"closed_roof", _range != null and not _range is SingleBody and not _range is KartBody)
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"livery", livery_of(look))
 	var design: Array = CarDesign.clean(look.get("design", []))
 	for k: StringName in [&"tub", &"body"]:
@@ -240,7 +241,7 @@ func _show_shell() -> void:
 		_range.queue_free()
 		_range = null
 	if _range == null and RANGE_KEYS.has(key):
-		_range = (SingleBody.new() if key == "single" else RangeBody.new()).setup(key)
+		_range = (SingleBody.new() if key == "single" else KartBody.new() if key in KARTS else RangeBody.new()).setup(key)
 		_range.name = "Range"
 		add_child(_range)
 		_range.build(_mats)
@@ -324,6 +325,7 @@ func apply_state(s: VehicleState) -> void:
 ##   lever    centre of the gear knob; paddles: gears change at the wheel, so the hand stays there; handbrake: optional
 ##   pedals   [clutch, brake, throttle], centre of each pad
 ##   elbows   optional: how far the elbows point outwards (0.62; near 0 in a narrow car)
+##   left_brake  optional: the left foot brakes and the right one stays on the throttle; belts: false for none
 ##   closed   a roof or a cage in the way of climbing over the door
 func driver_fit() -> Dictionary:
 	var parts: Dictionary = look.get("parts", {})
@@ -366,7 +368,7 @@ func _fit_driver() -> void:
 		return
 	_seated = DriverSeated.new(driver_fit())
 	driver.helmet = _range.is_race(look.get("parts", {})) if _range != null else car_key(look) != "road"
-	driver.belted = driver.helmet
+	driver.belted = driver.helmet and bool(_seated.fit.get("belts", true))
 	pose_driver(0.0, 0, 0.0)
 
 
@@ -762,6 +764,13 @@ func _build_mx5_wheel(i: int, style: Dictionary, brakes: String, slick := false)
 			for row in 3:
 				var b := Basis(Vector3.RIGHT, TAU * (n + 0.5 * (row % 2)) / 30.0)
 				k.box(&"tyre", Vector3(hw * 0.5, 0.014, 0.040), Transform3D(b, b * Vector3((row - 1) * hw * 0.64, r - 0.001, 0)))
+	if _range is KartBody:                     # no brakes in the wheels: one disc on the rear axle
+		KartBody.wheel(k, style)
+		RangeBody._move(k, &"black", &"tyre")
+		RangeBody._move(k, &"alu", &"rim")
+		_add_mesh(holder, k, "Wheel")
+		_wheel_nodes.append(holder)
+		return
 	CarWheelStyles.build(k, style, rim_r)
 	# Brake disc and hat, inboard of the spokes.
 	var disc_r := float(style.get("disc_r", DISC_RADIUS))

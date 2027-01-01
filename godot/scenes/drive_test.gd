@@ -408,7 +408,7 @@ func apply_sound() -> void:
 	sound.StraightCut = String(parts.get("gearbox", "")).contains("sadev") or ["sequential", "dog"].any(func(w: String) -> bool: return String(parts.get("gearbox", "")).contains(w)) or Mx5Car.car_key(l) in ["gt3", "escort", "single"]
 	sound.Rain = weather.rain if weather != null else 0.0
 	sound.Wet = weather.wetness if weather != null else 0.0
-	sound.OpenCar = Mx5Car.car_key(l) in ["seven", "single"]
+	sound.OpenCar = Mx5Car.car_key(l) in ["seven", "single", "sr5", "dmax"]
 	sound.OpenExhaust = open_exhaust(l)
 	sound.Engine = engine_kind(l)
 	sound.KerbLeft = track_builder.kerb_left
@@ -419,12 +419,12 @@ func apply_sound() -> void:
 ## Racing silencer or a sports exhaust: louder, sharper, and it pops when the throttle closes.
 static func open_exhaust(look: Dictionary) -> bool:
 	var exhaust := String((look.get("parts", {}) as Dictionary).get("intake_exhaust", ""))
-	return Mx5Car.car_key(look) in ["cup", "gt3", "escort", "single"] or (Mx5Car.car_key(look) in Mx5Car.RANGE_KEYS and look.parts.has("roof")) or exhaust.contains("roadstersport") or exhaust.contains("catback") or exhaust.contains("track_exhaust")
+	return Mx5Car.car_key(look) in ["cup", "gt3", "escort", "single", "dmax"] or (Mx5Car.car_key(look) in Mx5Car.RANGE_KEYS and look.parts.has("roof")) or exhaust.contains("roadstersport") or exhaust.contains("catback") or exhaust.contains("track_exhaust")
 
 
-## Which engine is heard (CarSoundSynth.EngineKind): 0 four in line, 1 road V8, 2 flat six, 3 racing V8.
+## Which engine is heard (CarSoundSynth.EngineKind): 0 four in line, 1 road V8, 2 flat six, 3 racing V8, 4 one four-stroke cylinder, 5 one two-stroke.
 static func engine_kind(look: Dictionary) -> int:
-	return int({"mustang": 1, "gt3": 2, "single": 3}.get(Mx5Car.car_key(look), 0))
+	return int({"mustang": 1, "gt3": 2, "single": 3, "sr5": 4, "dmax": 5}.get(Mx5Car.car_key(look), 0))
 
 
 func _process(delta: float) -> void:

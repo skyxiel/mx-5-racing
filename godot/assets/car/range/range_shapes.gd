@@ -13,11 +13,12 @@ extends RefCounted
 const V := Vector2.ZERO
 
 const PAINTS := {"mini": Color(0.42, 0.02, 0.025), "gti": Color(0.62, 0.03, 0.03), "escort": Color(0.80, 0.81, 0.80), "evo": Color(0.72, 0.03, 0.03), "s15": Color(0.03, 0.12, 0.33),
-	"mustang": Color(0.80, 0.33, 0.02), "gt3": Color(0.76, 0.78, 0.80), "single": Color(0.02, 0.16, 0.40)}
+	"mustang": Color(0.80, 0.33, 0.02), "gt3": Color(0.76, 0.78, 0.80), "single": Color(0.02, 0.16, 0.40),
+	"sr5": Color(0.02, 0.28, 0.42), "dmax": Color(0.72, 0.045, 0.03)}
 
 
 static func of(car: String) -> Dictionary:
-	return {"mini": MINI, "gti": GTI, "escort": ESCORT, "evo": EVO, "s15": S15, "mustang": MUSTANG, "gt3": GT3, "single": SINGLE}[car]
+	return {"mini": MINI, "gti": GTI, "escort": ESCORT, "evo": EVO, "s15": S15, "mustang": MUSTANG, "gt3": GT3, "single": SINGLE, "sr5": SR5, "dmax": DMAX}[car]
 
 
 const MINI := {
@@ -236,4 +237,17 @@ const SINGLE := {
 	"wb": 2.600, "tf": 1.560, "tr": 1.500, "nose": -2.095, "tail": 2.255, "half_width": 0.940, "race": true, "lamp_at": Vector3(0.30, 0.35, -2.00),
 	"wheel": {"spokes": 6, "pair": 0.10, "hub_w": 0.012, "rim_w": 0.013, "dish": 0.040, "width": 9.0, "color": Color(0.09, 0.09, 0.10), "metal": 0.6, "rough": 0.35, "rim_r": 0.1651, "tyre_r": 0.262, "tyre_w": 0.230, "disc_r": 0.135},
 	"wheel_rear": {"tyre_r": 0.284, "tyre_w": 0.330, "width": 13.0, "dish": 0.100},
+}
+
+## Karts (KartBody): overall sizes, tracks and the race kart's wheelbase and disc are published (RR-320, RR-321).
+const SR5 := {
+	"kart": "hire", "wb": 1.060, "tf": 1.060, "tr": 1.120, "nose": -0.957, "tail": 0.957, "half_width": 0.666, "race": true, "lamp_at": Vector3(0.385, 0.158, -0.91), "disc_r": 0.095, "number_text": "14", "sponsor": "TARNBECK",
+	"wheel": {"width": 4.5, "color": Color(0.10, 0.10, 0.11), "metal": 0.5, "rough": 0.4, "rim_r": 0.066, "tyre_r": 0.127, "tyre_w": 0.115},
+	"wheel_rear": {"tyre_r": 0.1397, "tyre_w": 0.180, "width": 7.0},
+}
+
+const DMAX := {
+	"kart": "race", "wb": 1.060, "tf": 1.060, "tr": 1.200, "nose": -1.000, "tail": 1.000, "half_width": 0.700, "race": true, "lamp_at": Vector3(0.385, 0.158, -0.95), "disc_r": 0.090, "number_text": "27", "sponsor": "OAKMERE",
+	"wheel": {"width": 4.5, "color": Color(0.78, 0.66, 0.30), "metal": 0.6, "rough": 0.35, "rim_r": 0.066, "tyre_r": 0.127, "tyre_w": 0.117},
+	"wheel_rear": {"tyre_r": 0.1397, "tyre_w": 0.180, "width": 7.0},
 }

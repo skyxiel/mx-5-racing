@@ -61,6 +61,19 @@ public class CarSoundTests(ITestOutputHelper output)
         if (engine == EngineKind.V8Cross) Assert.True(below > 0.35); else Assert.True(below < 0.35);
     }
 
+    /// <summary>A kart's single cylinder: the four-stroke bangs every second turn, the two-stroke every turn.</summary>
+    [Theory]
+    [InlineData(EngineKind.Single, 5000, 0.5)] [InlineData(EngineKind.TwoStroke, 9000, 1.0)]
+    public void KartEngines_FireAtTheirOwnPitch(EngineKind engine, float rpm, double perTurn)
+    {
+        var state = Idle with { Rpm = rpm, Throttle = 1, OpenExhaust = true, Engine = engine };
+        var x = Render(new CarSoundSynth(), state, 1); var four = Render(new CarSoundSynth(), state with { Engine = EngineKind.Four }, 1);
+        double firing = rpm / 60.0 * perTurn, beside = new[] { 0.57, 0.81, 1.19, 1.43 }.Max(f => Tone(x, firing * f)), level = 20 * Math.Log10(Rms(x) / Rms(four));
+        output.WriteLine($"{engine}: firing {firing:F0} Hz, {20 * Math.Log10(Tone(x, firing) / beside):F0} dB above its neighbours; {level:F1} dB against the four");
+        Assert.True(Tone(x, firing) > 4 * beside);
+        Assert.InRange(level, -4, 3);
+    }
+
     [Fact]
     public void Levels_AreOrdered_NeverClip_AndFadeToSilence()
     {
