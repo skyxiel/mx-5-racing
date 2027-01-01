@@ -67,7 +67,7 @@ def database(b, c):
     for side in ("accel", "decel"):
         put(f"transmission.lsd_locking_coefficient_{side}", c["lsd"][1], "none", A, c["lsd"][2])
     if c.get("kart"):
-        put("transmission.solid_axle", 1, "none", V, "Karts have no differential (ADR-190).")
+        put("transmission.solid_axle", 1, "none", V, "Karts have no differential (ADR-260).")
         put("transmission.centrifugal_clutch_start", c["clutch"][0], "rpm", c["clutch"][2], c["clutch"][3]); put("transmission.centrifugal_clutch_full", c["clutch"][1], "rpm", c["clutch"][2], c["clutch"][3])
     if c["drive"] == 2:
         put("transmission.front_lsd_preload", c["front_lsd"][0], "N*m", A); put("transmission.front_lsd_locking_coefficient", c["front_lsd"][1], "none", A)
@@ -151,12 +151,12 @@ def database(b, c):
     cl = c.get("ClA", (0, 0, "None assumed: no figure found."))
     put("aero.drag_area_CdA", c["CdA"][0], "m^2", c["CdA"][1], c["CdA"][2])
     put("aero.lift_area_ClA_front", cl[0], "m^2", A, cl[2] + " Positive presses down."); put("aero.lift_area_ClA_rear", cl[1], "m^2", A, cl[2] + " Positive presses down.")
-    adr = "ADR-190" if c.get("kart") else "ADR-150"
+    adr = "ADR-260" if c.get("kart") else "ADR-150"
     doc = {"_note": f"{c['title']} ({adr}). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
         "schema_version": TEMPLATE["schema_version"],
-        "vehicle": {"name": c["name"], "base_id": b, "definition_version": f"{b} v1", "purpose": "A car for the other series (ADR-150)." if adr == "ADR-150" else "A hire kart of Daytona Milton Keynes (ADR-190).", "owner": "technical-researcher (edits with director approval, ADR-019)",
+        "vehicle": {"name": c["name"], "base_id": b, "definition_version": f"{b} v1", "purpose": "A car for the other series (ADR-150)." if adr == "ADR-150" else "A hire kart of Daytona Milton Keynes (ADR-260).", "owner": "technical-researcher (edits with director approval, ADR-019)",
             "decision": adr, "register": "docs/RESEARCH_REGISTER.md", "created": "2026-12-28" if adr == "ADR-150" else "2027-01-01", "updated": "2026-12-28" if adr == "ADR-150" else "2027-01-01",
-            "not_yet_car_data": "Tyre and frame stiffness, centre of gravity height, inertias, brake torque, clutch speeds, steering and tyre force data. See KNOWN_LIMITATIONS KL-190." if c.get("kart") else "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-150."},
+            "not_yet_car_data": "Tyre and frame stiffness, centre of gravity height, inertias, brake torque, clutch speeds, steering and tyre force data. See KNOWN_LIMITATIONS KL-260." if c.get("kart") else "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-150."},
         "conventions": TEMPLATE["conventions"], "parameters": pars}
     save(f"config/vehicle/cars/{b}.json", doc)
 
@@ -326,7 +326,7 @@ def shared():
     t = open(f).read()
     if "tyres.kart_hard" not in t:
         rows = {"kart_hard": (10, 95, 0.05, 0.85, 8), "kart_slick": (35, 100, 0.10, 0.62, 2), "kart_wet": (5, 55, 0.10, 1.15, 1.0)}
-        add = "".join(f'    "tyres.{k}": {{"low": {v[0]}, "high": {v[1]}, "loss_at_30": {v[2]}, "wet": {v[3]}, "life": {v[4]}, "status": "ASSUMED", "basis": "By class, as the project\'s other tyres (ADR-190)."}},\n' for k, v in rows.items())
+        add = "".join(f'    "tyres.{k}": {{"low": {v[0]}, "high": {v[1]}, "loss_at_30": {v[2]}, "wet": {v[3]}, "life": {v[4]}, "status": "ASSUMED", "basis": "By class, as the project\'s other tyres (ADR-260)."}},\n' for k, v in rows.items())
         t = t.replace('    "tyres.gravel_rally":', add + '    "tyres.gravel_rally":', 1)
         open(f, "w").write(t)
     f = path("config/sim/fuel.json"); t = open(f).read()

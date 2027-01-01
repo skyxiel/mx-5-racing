@@ -34,7 +34,7 @@ public class FastLapTests(ITestOutputHelper log)
         Assert.InRange(f.Points[^1].T, f.LapS - 0.05, f.LapS);
     }
 
-    /// <summary>The hire karts at Daytona Milton Keynes (RR-323): the SR5's real lap record there is 71.6 s, by a light driver; the computer must come near it, not beat it.</summary>
+    /// <summary>The hire karts at Daytona Milton Keynes (RR-333): the SR5's real lap record there is 71.6 s, by a light driver; the computer must come near it, not beat it.</summary>
     [Theory]
     [InlineData("kart_sr5", 71.6, 80)]
     [InlineData("kart_dmax", 55, 68)]

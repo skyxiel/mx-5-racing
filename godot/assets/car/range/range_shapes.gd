@@ -239,7 +239,7 @@ const SINGLE := {
 	"wheel_rear": {"tyre_r": 0.284, "tyre_w": 0.330, "width": 13.0, "dish": 0.100},
 }
 
-## Karts (KartBody): overall sizes, tracks and the race kart's wheelbase and disc are published (RR-320, RR-321).
+## Karts (KartBody): overall sizes, tracks and the race kart's wheelbase and disc are published (RR-330, RR-331).
 const SR5 := {
 	"kart": "hire", "wb": 1.060, "tf": 1.060, "tr": 1.120, "nose": -0.957, "tail": 0.957, "half_width": 0.666, "race": true, "lamp_at": Vector3(0.385, 0.158, -0.91), "disc_r": 0.095, "number_text": "14", "sponsor": "TARNBECK",
 	"wheel": {"width": 4.5, "color": Color(0.10, 0.10, 0.11), "metal": 0.5, "rough": 0.4, "rim_r": 0.066, "tyre_r": 0.127, "tyre_w": 0.115},

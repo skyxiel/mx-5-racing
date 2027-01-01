@@ -1,7 +1,7 @@
 class_name DriveSelftest
 extends WeatherSelftest
 ## Self-test runner (`-- --selftest`): the scripted checks, in order; exit 0 / 1.
-## `--part=drive|vale|rally|race|drift|docks|replay|ghosts|debug|cinema|builder|foot|uk|street|stages|touge|event:<id>` runs one part, so that they can run side by side; without it, all but the British circuits
+## `--part=drive|vale|rally|race|drift|docks|replay|ghosts|debug|crash|cinema|builder|foot|uk|street|stages|touge|event:<id>` runs one part, so that they can run side by side; without it, all but the British circuits
 ## (uk, or uk1, uk2 and uk3 for a third each) and the British stages (stages, stages1 ..), which have their own steps in the checks.
 
 
@@ -32,6 +32,8 @@ func _run_selftest() -> void:
 			var d := DebugSelftest.new(drive)
 			drive.add_child(d)
 			_failures.append_array(await d.run())
+		"crash":
+			_failures.append_array(await CrashSelftest.new(drive).run())
 		"cinema":
 			var c := CinemaSelftest.new(drive)
 			drive.add_child(c)

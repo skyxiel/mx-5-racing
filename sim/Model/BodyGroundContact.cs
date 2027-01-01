@@ -25,12 +25,17 @@ public sealed class BodyGroundContact
         Array.Fill(_hint, -1);
     }
 
+    /// <summary>Hardest closing speed of the last pass [m/s], and the point it was at (body frame).</summary>
+    public double HardestMs { get; private set; }
+    public Vec3 HardestB { get; private set; }
+
     /// <summary>One pass over the points. Returns the greatest depth found below the ground [m], 0 if clear.</summary>
     public double Resolve(Vehicle car, double friction)
     {
         var s = car.State;
         double im = 1 / car.MassKg, deepest = 0;
         Mat3 inv = car.Spec.InertiaB.Inverse();
+        HardestMs = 0;
         for (int i = 0; i < _points.Length; i++)
         {
             Mat3 R = s.OrientationEB.ToMatrix();
@@ -47,6 +52,7 @@ public sealed class BodyGroundContact
             double vn = v.Dot(n);
             if (vn < 0)
             {
+                if (-vn > HardestMs) { HardestMs = -vn; HardestB = _points[i]; }
                 double jn = -vn / Inv(n);
                 Vec3 j = n * jn, slide = v - n * vn;
                 double vt = slide.Length;

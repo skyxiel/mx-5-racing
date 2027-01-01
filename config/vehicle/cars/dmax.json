@@ -1,17 +1,17 @@
 {
-  "_note": "Daytona DMAX race kart (ADR-190). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
+  "_note": "Daytona DMAX race kart (ADR-260). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
   "schema_version": "1.2.0",
   "vehicle": {
     "name": "Daytona DMAX, Birel chassis, 125 cc Rotax",
     "base_id": "dmax",
     "definition_version": "dmax v1",
-    "purpose": "A hire kart of Daytona Milton Keynes (ADR-190).",
+    "purpose": "A hire kart of Daytona Milton Keynes (ADR-260).",
     "owner": "technical-researcher (edits with director approval, ADR-019)",
-    "decision": "ADR-190",
+    "decision": "ADR-260",
     "register": "docs/RESEARCH_REGISTER.md",
     "created": "2027-01-01",
     "updated": "2027-01-01",
-    "not_yet_car_data": "Tyre and frame stiffness, centre of gravity height, inertias, brake torque, clutch speeds, steering and tyre force data. See KNOWN_LIMITATIONS KL-190."
+    "not_yet_car_data": "Tyre and frame stiffness, centre of gravity height, inertias, brake torque, clutch speeds, steering and tyre force data. See KNOWN_LIMITATIONS KL-260."
   },
   "conventions": {
     "dev_placeholder": "ASSUMED values whose notes say 'dev placeholder' exist only to exercise code paths and tests; no handling conclusion may rest on them.",
@@ -86,7 +86,7 @@
         "value": "Rotax 125 Junior MAX evo, single cylinder two-stroke, water-cooled",
         "unit": "text",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": ""
@@ -95,7 +95,7 @@
         "value": 23,
         "unit": "hp",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": ""
@@ -104,7 +104,7 @@
         "value": 8500,
         "unit": "rpm",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": ""
@@ -113,7 +113,7 @@
         "value": 19,
         "unit": "N*m",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": ""
@@ -122,7 +122,7 @@
         "value": 8500,
         "unit": "rpm",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": ""
@@ -131,7 +131,7 @@
         "value": 13200,
         "unit": "rpm",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "Not published for this kart; from the published 70 mph and a usual sprocket."
@@ -152,7 +152,7 @@
         ],
         "unit": "table[rpm, N*m]",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "Goes through the published peaks; the shape between and below them is ours. The key name comes from the MX-5."
@@ -275,7 +275,7 @@
         "value": 0,
         "unit": "none",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": "0 rear, 1 front, 2 all four (ADR-150)."
@@ -284,7 +284,7 @@
         "value": 5.8,
         "unit": "none",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "Set so that it reaches the published 70 mph near the rev limit."
@@ -293,7 +293,7 @@
         "value": [1.0],
         "unit": "none",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": "One gear."
@@ -302,7 +302,7 @@
         "value": 1.0,
         "unit": "none",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": ""
@@ -338,10 +338,10 @@
         "value": 1,
         "unit": "none",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
-        "notes": "Karts have no differential (ADR-190)."
+        "notes": "Karts have no differential (ADR-260)."
       },
       "centrifugal_clutch_start": {
         "value": 3600,
@@ -403,7 +403,7 @@
         "value": 1.06,
         "unit": "m",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": "Published as the pitch of the chassis."
@@ -412,7 +412,7 @@
         "value": 1.06,
         "unit": "m",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": ""
@@ -421,7 +421,7 @@
         "value": 1.2,
         "unit": "m",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "1380 mm is published over the tyres; one tyre width less."
@@ -430,7 +430,7 @@
         "value": 2.0,
         "unit": "m",
         "status": "PUBLISHED-INCOMPLETE",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "medium",
         "notes": ""
@@ -439,7 +439,7 @@
         "value": 1.4,
         "unit": "m",
         "status": "PUBLISHED-INCOMPLETE",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "medium",
         "notes": ""
@@ -448,7 +448,7 @@
         "value": 0.65,
         "unit": "m",
         "status": "PUBLISHED-INCOMPLETE",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "medium",
         "notes": ""
@@ -457,7 +457,7 @@
         "value": 140,
         "unit": "kg",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": "The track's figure."
@@ -475,7 +475,7 @@
         "value": 0.4,
         "unit": "none",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "Engine beside the seat, just ahead of the rear axle."
@@ -484,7 +484,7 @@
         "value": 0.425,
         "unit": "none",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "With the driver. The key name comes from the Cup car."
@@ -493,7 +493,7 @@
         "value": 0.01,
         "unit": "m^3",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": ""
@@ -740,7 +740,7 @@
         "value": 78.0,
         "unit": "deg",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "Lock x ratio."
@@ -749,7 +749,7 @@
         "value": 14,
         "unit": "deg",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": ""
@@ -758,7 +758,7 @@
         "value": 0.0317,
         "unit": "m",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "Radius x tan(caster)."
@@ -985,7 +985,7 @@
         "value": 1500,
         "unit": "N",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": ""
@@ -1003,7 +1003,7 @@
         "value": 0.127,
         "unit": "m",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "From the size."
@@ -1012,7 +1012,7 @@
         "value": 0.125,
         "unit": "m",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "0.984 x unloaded."
@@ -1021,7 +1021,7 @@
         "value": 0.117,
         "unit": "m",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": ""
@@ -1039,7 +1039,7 @@
         "value": 1.85,
         "unit": "none",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "Grip class only, not this tyre's data."
@@ -1048,7 +1048,7 @@
         "value": 1.9845,
         "unit": "none",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "As sideways grip x 1.07, the project's proportion."
@@ -1113,7 +1113,7 @@
         "value": 0,
         "unit": "N*m",
         "status": "VERIFIED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "high",
         "notes": "One disc on the rear axle, no front brakes."
@@ -1151,7 +1151,7 @@
         "value": 0.6,
         "unit": "m^2",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "No figure read."
@@ -1180,7 +1180,7 @@
         "value": "10x4.60-5",
         "unit": "text",
         "status": "PUBLISHED-INCOMPLETE",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "medium",
         "notes": ""
@@ -1189,7 +1189,7 @@
         "value": "11x7.10-5",
         "unit": "text",
         "status": "PUBLISHED-INCOMPLETE",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": "https://daytonamax.co.uk/technical",
         "confidence": "medium",
         "notes": ""
@@ -1200,7 +1200,7 @@
         "value": 0.1397,
         "unit": "m",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": "From the size."
@@ -1209,7 +1209,7 @@
         "value": 0.1375,
         "unit": "m",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": ""
@@ -1218,7 +1218,7 @@
         "value": 0.18,
         "unit": "m",
         "status": "ESTIMATED",
-        "ref": "RR-321",
+        "ref": "RR-331",
         "url": null,
         "confidence": "low",
         "notes": ""

@@ -1,11 +1,11 @@
-"""Daytona Milton Keynes, the kart track (ADR-190).
+"""Daytona Milton Keynes, the kart track (ADR-260).
 
 Usage:  python tools/track/build_kart_tracks.py                      build from the files in the repository
         python tools/track/build_kart_tracks.py --extract FILE.osm    take the track and its surroundings out of an OpenStreetMap file first
 
 Writes the same files as build_uk_circuits.py, so the game loads them the same way: track/geometry/kt_<name>.csv/.json/_scene.json,
 track/terrain/kt_<name>_ground.f32/.json, _far_ground.f32, _cover.bin, and the list track/geometry/kt_circuits.json.
-Sources: RR-322. The centre line is OpenStreetMap way 160481719 (ODbL); the heights are the elevation tiles build_uk_circuits.py uses.
+Sources: RR-332. The centre line is OpenStreetMap way 160481719 (ODbL); the heights are the elevation tiles build_uk_circuits.py uses.
 Its drawn line cuts the corners, so it is moved outwards there (WIDER). Width, start line and direction were checked by eye
 against an aerial photograph, which is not part of this project; nothing is traced from it.
 """

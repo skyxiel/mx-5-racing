@@ -154,7 +154,7 @@ public sealed record DrivetrainSpec
     /// <summary>Which axles are driven (ADR-150). The Lsd values belong to the driven axle, with four-wheel drive to the rear one.</summary>
     public DriveLayout Layout { get; init; } = DriveLayout.Rear;
     /// <summary>Four-wheel drive only: front differential and centre coupling, friction torque = preload + locking x torque through it.</summary>
-    /// <summary>A centrifugal clutch (karts, ADR-190): starts to take hold at the first speed, holds fully from the second. 0 = none. [rad/s]</summary>
+    /// <summary>A centrifugal clutch (karts, ADR-260): starts to take hold at the first speed, holds fully from the second. 0 = none. [rad/s]</summary>
     public double CentrifugalStartRadS { get; init; }
     public double CentrifugalFullRadS { get; init; }
     public bool CentrifugalClutch => CentrifugalFullRadS > CentrifugalStartRadS;

@@ -53,6 +53,7 @@ var race_setup := {}                  ## the race to run; {} = as chosen in the 
 var event_run := {}                   ## {id, extra} of the motorsport event being driven, else {}
 var drive: Node = null          ## the drive scene while driving
 var paused := false
+var updates := Updates.new()  ## a newer version on GitHub, offered in the main menu
 var in_my_garage := false       ## the garage scene is open (GarageRoom)
 var _controllers := {}          ## joypad id -> name: the name is gone once a device is unplugged
 var flow_failures := PackedStringArray()
@@ -109,8 +110,11 @@ func _ready() -> void:
 	_toast_box.position -= Vector2(24, 24)
 	toasts.add_child(_toast_box)
 	add_child(FpsCounter.new())
+	add_child(updates)
 	if not selftest and OS.get_cmdline_user_args().is_empty():   # a player's run, not a test
 		add_child(SlowWatch.new())
+		if Updates.possible():
+			updates.look.call_deferred()
 	if not selftest:
 		settings.apply_graphics.call_deferred(get_viewport())
 

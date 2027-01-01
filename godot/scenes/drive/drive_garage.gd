@@ -36,6 +36,7 @@ func apply_garage() -> String:
 	(drive.car_visual as Mx5Car).set_look(Game.car_look())
 	(drive.car_visual as Mx5Car).configure_from_sim(drive.sim)
 	fit_body()
+	drive.crash.refit()
 	drive.show_driver()
 	drive.hud.set_rev_limit(drive.sim.RevLimitRpm)
 	_update_tt_setup()

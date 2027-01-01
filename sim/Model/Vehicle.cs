@@ -37,7 +37,7 @@ public sealed class Vehicle
     /// <summary>Air drag left by a car close in front (<see cref="Race.Slipstream"/>); 1 = clean air.</summary>
     public double AirShare { get; set; } = 1;
     public bool AutoClutch { get; set; }
-    /// <summary>The clutch works by itself: the driver aid, or a kart's centrifugal clutch, which has no pedal (ADR-190).</summary>
+    /// <summary>The clutch works by itself: the driver aid, or a kart's centrifugal clutch, which has no pedal (ADR-260).</summary>
     private bool SelfClutch => AutoClutch || Spec.Drivetrain.CentrifugalClutch;
     /// <summary>Flat ground height z_g. [m]</summary>
     public double GroundHeightM
@@ -57,6 +57,8 @@ public sealed class Vehicle
     public TyreConditions? Conditions { get; set; }
     /// <summary>Fuel on board (PHYSICS_MODEL §7.18). Null: none of it, bit-identical to before.</summary>
     public FuelTank? Fuel { get; set; }
+    /// <summary>Crumpled bodywork and what it does to the driving (ADR-240). Null: none of it, bit-identical to before.</summary>
+    public Crash.CrashDamage? Damage { get; set; }
     /// <summary>The car with the fuel now on board. [kg]</summary>
     public double MassKg => Fuel is null ? Spec.MassKg : Spec.MassKg + Fuel.ExtraMassKg;
     /// <summary>Speed of each contact point along and across its wheel, last substep. [m/s]</summary>
@@ -226,6 +228,7 @@ public sealed class Vehicle
         SteeringWheelTorqueTickMeanNm = sum / SubstepsPerTick;
         Conditions?.Step(this, TickDtS);
         Fuel?.Step(this, TickDtS);
+        Damage?.Step(TickDtS);
     }
 
     /// <summary>Mean over the last tick's substeps of <see cref="StepDiagnostics.SteeringWheelTorqueNm"/> (ISO, + = CCW). [N m]</summary>
@@ -287,6 +290,8 @@ public sealed class Vehicle
         double steer = Math.Clamp(u.SteerCmd, -1, 1) * sp.RoadWheelLockRad;
         var wheelAngle = _w.Vector(4);
         WheelAngles(sp, steer, wheelAngle); // per-wheel road-wheel angles (PHYSICS_MODEL §7.4)
+        var hurt = Damage is { Any: true, Effect: > 0 } ? Damage : null;
+        if (hurt != null) for (int i = 0; i < 4; i++) wheelAngle[i] += hurt.ToeRad[i];
         Vec3[] P = _p, vP = _vP, nG = _nG;
         var delta = _w.Vector(4);
         var deltaDot = _w.Vector(4);
@@ -313,6 +318,8 @@ public sealed class Vehicle
                 }
             }
             if (Conditions != null) sfc[i] = Conditions.Apply(i, sfc[i], vP[i].Length, sp.TyreAt(i).RollingResistanceCoeff);
+            if (hurt != null && hurt.Bend[i] > 0)
+                sfc[i] = sfc[i] with { MuScale = sfc[i].MuScale * hurt.Grip[i], StiffnessScale = sfc[i].StiffnessScale * hurt.Grip[i], RollingResistanceExtra = sfc[i].RollingResistanceExtra + hurt.Drag[i] };
             d.SurfaceMuScale[i] = sfc[i].MuScale;
             nG[i] = gs.Normal;
             d.GroundHeight[i] = gs.Height; d.GroundNormal[i] = gs.Normal; d.Surface[i] = gs.Surface;
@@ -396,6 +403,7 @@ public sealed class Vehicle
         // No auto-blip into reverse (selected at a standstill): ignition cut while it engages, as for N -> 1.
         bool cut = s.LimiterCut || (shifting && (s.ShiftDirection > 0 || s.Gear < 0)) || Fuel is { Empty: true };
         var (te, dTe) = s.Stalled ? (0.0, 0.0) : Engine.Torque(omegaE, s.ThrottleEff, cut);
+        if (hurt != null && te > 0) { te *= hurt.PowerShare; dTe *= hurt.PowerShare; }
         d.EngineTorque = te;
 
         if (pathOpen) s.ClutchStuck = false;
@@ -598,7 +606,7 @@ public sealed class Vehicle
         {
             var vB = Rt * s.VelocityE;
             var rD = new Vec3(0, 0, sp.Aero.DragHeightAboveCgM);
-            var fD = new Vec3(DragForceN(sp.Aero.DragAreaM2, Settings.AirDensityKgM3, vB.X) * AirShare, 0, 0);
+            var fD = new Vec3(DragForceN(sp.Aero.DragAreaM2, Settings.AirDensityKgM3, vB.X) * AirShare * (hurt?.AirDrag ?? 1), 0, 0);
             fE += R * fD;
             mB += rD.Cross(fD);
             pNc += fD.Dot(vB + wB.Cross(rD));
@@ -608,7 +616,7 @@ public sealed class Vehicle
         if (sp.Aero.LiftAreaFrontM2 != 0 || sp.Aero.LiftAreaRearM2 != 0)
         {
             double vx = (Rt * s.VelocityE).X, q = 0.5 * Settings.AirDensityKgM3 * vx * vx;
-            double zf = -q * sp.Aero.LiftAreaFrontM2, zr = -q * sp.Aero.LiftAreaRearM2;
+            double zf = -q * sp.Aero.LiftAreaFrontM2 * (hurt?.FrontLift ?? 1), zr = -q * sp.Aero.LiftAreaRearM2 * (hurt?.RearLift ?? 1);
             var fZ = new Vec3(0, 0, zf + zr);
             var mZ = new Vec3(0, sp.CgToRearAxleM * zr - sp.CgToFrontAxleM * zf, 0);
             fE += R * fZ;

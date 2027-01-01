@@ -9,14 +9,44 @@ func build() -> void:
 	area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	area.offset_left = SideNav.WIDTH
 	area.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side: String in ["left", "right", "bottom"]:
+	for side: String in ["left", "top", "right", "bottom"]:
 		area.add_theme_constant_override("margin_" + side, Ui.SPACE_XXL)
 	add_child(area)
+	_update(area)
 	var row := Ui.hbox(area, Ui.SPACE_L)
 	row.size_flags_vertical = Control.SIZE_SHRINK_END
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_go_on(row)
 	_car(row)
+
+
+func _ready() -> void:
+	super()
+	Game.updates.changed.connect(_on_update)
+
+
+## Only the top menu is drawn again: a screen on top of it does that when it closes.
+func _on_update() -> void:
+	if is_visible_in_tree():
+		on_return()
+		focus_first()
+
+
+## A newer version on GitHub, with the button that gets it.
+func _update(area: Node) -> void:
+	var u := Game.updates
+	if u.found.is_empty():
+		return
+	var card := Ui.card(area)
+	card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	card.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var h := Ui.hbox(card, Ui.SPACE_L)
+	var v := Ui.vbox(h, Ui.SPACE_XS)
+	Ui.label(v, "Version %s is ready" % u.found.version, Ui.SIZE_HEADING)
+	Ui.label(v, u.problem if u.problem != "" else "The game closes and the launcher updates it. Then press Play.", Ui.SIZE_SMALL, Ui.WARN if u.problem != "" else Ui.DIM)
+	var b := Ui.button(h, "Starting..." if u.busy else "Update", u.start, 150)
+	b.disabled = u.busy
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 ## Last session: what, where, in which weather, and the button that starts it.

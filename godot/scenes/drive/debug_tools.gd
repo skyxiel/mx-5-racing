@@ -219,7 +219,7 @@ func worn_tyres() -> void:
 	drive.sim.WearTyres(0.9)
 
 
-## Time of day at once, without loading again. Looks only.
+## Time of day at once, without loading again. The road is as warm as it then would be.
 func set_time(id: String) -> void:
 	var d := drive.day
 	if d._env == null:                  # it was the plain daytime picture until now
@@ -227,6 +227,13 @@ func set_time(id: String) -> void:
 		d.start(drive.get_node("WorldEnvironment") as WorldEnvironment, drive.get_node("Sun") as DirectionalLight3D)
 	d.hour = float(Conditions.TIMES[id].hour)
 	d.show_hour()
+	drive.weather.settle_heat()
+
+
+## The road this much warmer or colder at once; the sun and the air stay. Until the next restart.
+func shift_road(by: float) -> void:
+	off_the_record()
+	drive.weather.heat.Shift(by)
 
 
 ## Changing weather only: the next change comes soon, to watch it happen.
@@ -248,3 +255,24 @@ func run_weather(to_rain: bool) -> bool:
 	drive.weather._told = "rain" if to_rain else ""
 	drive.weather.apply()
 	return there
+
+
+## "front", "side", "rear", "wheel", "roll" or "repair".
+func crash(what: String) -> void:
+	off_the_record()
+	match what:
+		"front":
+			for k in 3:
+				drive.sim.Dent(k, 0.45)
+		"side":
+			for k in 3:
+				drive.sim.Dent(3 + k, [0.08, 0.22, 0.12][k])
+		"rear":
+			for k in 3:
+				drive.sim.Dent(6 + k, 0.35)
+		"wheel":
+			drive.sim.Dent(9, 0.24)
+		"roll":
+			drive.sim.Throw(3.2, 4.5)
+		"repair":
+			drive.sim.RepairDamage()

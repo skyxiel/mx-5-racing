@@ -14,6 +14,7 @@ var wetness := 0.0
 var start_wet := 0.0                 ## wetness when the drive begins
 var line_wet := 0.0                  ## the racing line, which dries first
 var changes := false
+var heat: TrackHeatScript = null      ## warmth of the road (ADR-230); null without a time of day, and in the self-test
 var _rain: MultiMeshInstance3D
 var _sky: RefCounted
 var _due := 0.0
@@ -24,6 +25,7 @@ var _advice := ""                     ## title of the tyres worth a stop now
 var _asked := 0.0
 
 const SkyScript := preload("res://godot/scripts/WeatherSky.cs")
+const TrackHeatScript := preload("res://godot/scripts/TrackHeat.cs")
 const STEP := 0.25
 const ASK_S := 4.0                   ## [s] between two looks at whether a tyre stop pays
 const FORECAST_S := 240.0            ## [s] a change is announced this long before
@@ -66,6 +68,55 @@ func _exit_tree() -> void:
 func to_sim() -> void:
 	var w := Conditions.row(id)
 	drive.sim.SetWeather(start_wet, w.air_c, String(Game.settings.get_value("conditions", "tyre_temp")))
+	if drive.day != null:
+		heat = TrackHeatScript.new()
+		settle_heat()
+		drive.sim.SetHeat(heat)
+
+
+## The road as the sun and this weather have left it by now.
+func settle_heat() -> void:
+	if heat != null:
+		heat.Settle(drive.day.hour, Conditions.air_c(id), _cloud(), wetness, rain)
+
+
+func _cloud() -> float:
+	return _sky.Cloud if _sky != null else float(Conditions.CLOUD.get(id, 0.2))
+
+
+func _warm_road(dt: float) -> void:
+	if heat == null:
+		return
+	var clock: bool = drive.day.passing > 0.0
+	heat.Step(dt * drive.day.passing * 3600.0 if clock else dt, drive.day.hour, clock, _cloud(), line_wet, rain)
+
+
+## Trees, houses and tunnels keep the sun off the road. Once the map stands.
+func find_shade() -> void:
+	if heat == null:
+		return
+	var t0 := Time.get_ticks_msec()
+	var sc := drive.get_node_or_null("Scenery") as ValeScenery
+	if sc != null:
+		heat.AddTrees(sc.crowns)
+	if drive.vale != null:
+		heat.AddWalls(drive.vale.Obstacles, drive.sim)
+	elif drive.get_node_or_null("Terrain") != null and drive._circuit.has("scene"):
+		var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(drive._circuit.scene)))
+		heat.AddBuildings(scene.get("buildings", []), drive.get_node("Terrain"))
+	for s: Dictionary in drive.track.meta.get("sections", []):
+		if s.kind in ["tunnel", "gallery"]:
+			for i in range(int(s.from_i), int(s.to_i), 4):
+				var k := mini(i + 4, int(s.to_i))
+				var up := Vector3.UP * 5.0
+				heat.AddRoof(_edge(i, 1.0) + up, _edge(k, 1.0) + up, _edge(k, -1.0) + up, _edge(i, -1.0) + up)
+	print("SHADE %d trees, buildings and roofs, %d ms" % [heat.ShadeCount, Time.get_ticks_msec() - t0])
+
+
+func _edge(i: int, side: float) -> Vector3:
+	var n := drive.track.size()
+	var j := posmod(i, n)
+	return drive.track.at(j, side * ((drive.track.half_width_left[j] if side > 0.0 else drive.track.half_width_right[j]) + 1.0))
 
 
 func show_it(we: WorldEnvironment, sun: DirectionalLight3D) -> void:
@@ -166,17 +217,20 @@ func restart() -> void:
 		_advice = ""
 		_asked = 0.0
 		apply()
+	settle_heat()
 
 
 ## Every physics tick.
 func step(delta: float) -> void:
-	if _sky == null:
-		return
-	_sky.Step(delta)
+	if _sky != null:
+		_sky.Step(delta)
 	_due += delta
 	if _due < STEP:
 		return
 	_due = 0.0
+	_warm_road(STEP)
+	if _sky == null:
+		return
 	apply()
 	var now := "rain" if _sky.Rain > 0.1 else ("cloud" if _sky.Cloud > 0.45 and not _sky.Showering and _sky.LeftS < 60.0 else "")
 	if now != _told:

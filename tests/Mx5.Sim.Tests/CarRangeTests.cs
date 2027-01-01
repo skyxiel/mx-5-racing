@@ -129,7 +129,7 @@ public class CarRangeTests(ITestOutputHelper output)
         Assert.InRange(st.DistanceM, 18, id.StartsWith("kart") ? 70 : 48);        // karts brake with the rear wheels only
     }
 
-    /// <summary>The karts of Daytona Milton Keynes (ADR-190): published top speeds 50 and 70 mph (RR-320, RR-321).</summary>
+    /// <summary>The karts of Daytona Milton Keynes (ADR-260): published top speeds 50 and 70 mph (RR-330, RR-331).</summary>
     [Theory]
     [InlineData("kart_sr5", 46, 54)]
     [InlineData("kart_dmax", 65, 75)]

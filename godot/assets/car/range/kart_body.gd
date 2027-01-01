@@ -2,8 +2,8 @@ class_name KartBody
 extends RangeBody
 ## A go-kart: a frame of tubes with a seat in it, plastic fairings round it and the engine beside the driver. Two of them, by
 ## RangeShapes' "kart": "hire" (wide guards all round, lamps, a boxy four-stroke) and "race" (slim fairings, radiator and a
-## two-stroke with its expansion chamber). Stands where the other cars have a RangeBody. Our own shapes (ADR-190): overall
-## size, wheelbase, tracks, frame tubes, axle and disc are the published ones (RR-320, RR-321) where there are any; every
+## two-stroke with its expansion chamber). Stands where the other cars have a RangeBody. Our own shapes (ADR-260): overall
+## size, wheelbase, tracks, frame tubes, axle and disc are the published ones (RR-330, RR-331) where there are any; every
 ## other size is ASSUMED, judged by eye. No maker's badges or names.
 
 const KartCockpit := preload("res://godot/assets/car/range/kart_cockpit.gd")

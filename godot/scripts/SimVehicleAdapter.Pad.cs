@@ -10,7 +10,7 @@ public partial class SimVehicleAdapter
     /// Comfort value (ASSUMPTION), not car data.</summary>
     private const double PadOverPeak = 1.25;
     /// <summary>A kart has no understeer to steer through: front and rear slip alike, so the corner's own angle is nearly all it
-    /// needs, and more spins it. Shares found by trying speeds from 8 to 22 m/s in both karts (ADR-190, test Kart_TakesFullStick).</summary>
+    /// needs, and more spins it. Shares found by trying speeds from 8 to 22 m/s in both karts (ADR-260, test Kart_TakesFullStick).</summary>
     private const double KartCorner = 0.7, KartOverPeak = 0.2;
 
     /// <summary>Share of full lock that full stick should give now, x = to the left, y = to the right (0 to 1).
