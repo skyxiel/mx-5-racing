@@ -29,7 +29,8 @@ func _initialize() -> void:
 	await _test_wheel_screen()
 	await _test_track_editor()
 	await _test_garage()
-	_true("all 10 test functions ran to the end (no script errors)", _done == 10)
+	await _test_update()
+	_true("all 11 test functions ran to the end (no script errors)", _done == 11)
 	print("pad menu tests: %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -621,3 +622,34 @@ func _walk(ui: Control, room: Node3D) -> void:
 	_true("walk: and then on foot again", ui.state == "walk" and w.active)
 	_press(JOY_BUTTON_B)
 	_true("walk: B stops walking", ui.state == "look" and room.cam.current and not w.active)
+
+
+## A newer version on GitHub: which one is offered, and that its button can be reached in the main menu.
+func _test_update() -> void:
+	var up := load("res://godot/game/updates.gd") as GDScript
+	var order := ["rubbish", "0.2.0-alpha", "0.2.0-alpha.2", "0.2.0-alpha.10", "0.2.0", "0.3.1-alpha", "0.10.0-alpha"]
+	for i in order.size() - 1:
+		_true("update: %s is older than %s" % [order[i], order[i + 1]], up.compare(order[i], order[i + 1]) == -1 and up.compare(order[i + 1], order[i]) == 1)
+	_true("update: the same version is no update", up.compare("0.3.1-alpha", "0.3.1-alpha") == 0)
+	var sha := "a".repeat(64)
+	var release := func(version: String, draft: bool, zip: bool) -> Dictionary:
+		var files := [{"name": "MX-5-Racing-Launcher.exe", "digest": "sha256:" + sha, "browser_download_url": "https://example.invalid/" + version}]
+		if zip:
+			files.append({"name": "MX-5-Racing-%s-windows.zip" % version})
+		return {"tag_name": "v" + version, "draft": draft, "assets": files}
+	var json := JSON.stringify([release.call("0.3.2-alpha", false, true), release.call("0.9.0-alpha", true, true), release.call("0.8.0-alpha", false, false),
+			release.call("0.3.3-alpha", false, true), {"tag_name": "v0.0.1-alpha", "assets": []}])
+	var found: Dictionary = up.newest(json, "0.3.1-alpha")
+	_true("update: the newest published version with a download is offered", found == {"version": "0.3.3-alpha", "launcher_url": "https://example.invalid/0.3.3-alpha", "sha256": sha})
+	for x: String in [json.replace("0.3.3", "0.3.1").replace("0.3.2", "0.3.0"), "", "{}", "[]", "<html>"]:
+		_true("update: nothing is offered for '%s'" % x.left(6), up.newest(x, "0.3.1-alpha").is_empty())
+	var menu := _new("main_menu")
+	game.push_screen(menu)
+	await process_frame
+	game.updates.found = found
+	game.updates.changed.emit()
+	await _check_screen("main_menu with an update", menu)
+	_true("update: the main menu shows it", _wanted(menu).any(func(c: Control) -> bool: return c is Button and c.text == "Update"))
+	game.updates.found = {}
+	game.clear_screens()
+	_done += 1

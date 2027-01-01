@@ -846,3 +846,9 @@ New tests (all pass, all print what they measure):
 - `--selftest --part=touge`: 33 checks pass, with a whole battle of two runs. Parts `drive`, `race`, `drift`, `debug` and `stages1` to `stages3` pass.
 - `--budget`: `tg_rokko_up` OK, 0.51 M triangles, 720 draws, 213 MB; `tg_rokko_down` OK, 0.50 M triangles, 751 draws, 211 MB (320x180 window).
 - Not checked: a person driving it, a controller, a real graphics card.
+
+## Force feedback (ADR-180), 2027-01-01
+Cloud container, no wheel. `dotnet test`: 1195 passed, 2 failed (TNum9_SlowFullLock and TNum11, the known KL-020 and KL-022). `--selftest`: 0 failures. Settings page looked at in a picture.
+- Steps in the force, slalom at 25 m/s: 10.4 times smaller at 30 fps, 4.4 at 60, 4.6 at 90.
+- Peak estimate against a steering ramp, all 37 ready-made builds: ratio 0.54 (single-seater, downforce) to 1.29 (Mini), most about 0.9.
+- Simulated wheel let go at 20 degrees: centres at 12, 25 and 40 m/s (strength 0.8 and 1.5) and 50 m/s (0.8). With the wrong sign, or the right sign without drag, it runs to the stop.
