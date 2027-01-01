@@ -509,7 +509,7 @@ func _test_garage() -> void:
 ## Upgrades: every step of every car fits, also all together, and they end up on the garage car.
 func _upgrades(ui: Control, room: Node3D) -> void:
 	var file := load("res://godot/ui/menus/upgrade_screen.gd") as GDScript
-	for base: String in ["road_nd2_club", "caterham_420r", "cup_2026"]:
+	for base: String in ["road_nd2_club", "caterham_420r", "cup_2026", "mini", "gti", "escort", "evo", "s15", "mustang"]:
 		var plain: Dictionary = game.garage.DefaultSelection(base, "open")
 		var bad: Array = []
 		for a: Dictionary in file.call("areas", plain):

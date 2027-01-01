@@ -8,7 +8,7 @@
 - **Track builder (2026-12-29, ADR-140):** draw, save, drive and race your own circuits. To put one into the game, add its file as `track/player/<name>.mx5track`. Self-test part `builder`. Not tried on a real controller or the owner's PC (KL-140).
 - **Race starts and pack driving (2026-12-28, ADR-086):** computer drivers go straight ahead off the grid until the first corner, and touch each other far less. Not raced against by the owner yet.
 - **Xbox controller (2026-12-28, ADR-073):** every menu works with a pad alone, new button layout, speed-sensitive steering and vibration. Not tried on a real pad yet (KL-090).
-- **Garage (2026-12-28, ADR-095, 096, 099):** the player's cars in a hall, to place, look at, sit in, upgrade in steps and paint with own designs. Not tried on a real controller or graphics card yet (KL-105). Pictures: `-- --garage-shots=DIR`.
+- **Garage (2026-12-28, ADR-095, 096, 099, 121):** the player's cars in a hall, to place, look at, walk round, sit in, upgrade in steps and paint with own designs. Not tried on a real controller or graphics card yet (KL-105). Pictures: `-- --garage-shots=DIR`.
 - **FPV drone and photo mode (2026-12-28, ADR-098):** in the pause menu, over a recording of the last five minutes. Not flown with a real pad yet (KL-107).
 - **The driver, and walking (2026-12-29, ADR-120):** a driver sits in every car and can get out and walk in first or third person. Code in `godot/character/` and `godot/scenes/drive/on_foot.gd`. Test: `--selftest --part=foot`; pictures: `--foot-shots=FOLDER`. Not tried on a real controller (KL-120).
 - **Look:** an Art of Rally type look with more realistic cars (`STYLE_GUIDE.md`, ADR-092).

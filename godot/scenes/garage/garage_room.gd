@@ -212,8 +212,8 @@ func walk(e: Dictionary) -> void:
 		walker.field = GarageFloor.new(self)
 		add_child(walker)
 		var shade := _floor_mark(0.0)    # the lamps' shadows are drawn again whenever something in them moves, so the driver has a soft spot instead
-		(shade.mesh as PlaneMesh).size = Vector2(1.0, 1.0)
-		(shade.material_override as ShaderMaterial).set_shader_parameter(&"half_size", Vector2(0.12, 0.10))
+		(shade.mesh as PlaneMesh).size = Vector2(1.7, 1.7)
+		(shade.material_override as ShaderMaterial).set_shader_parameter(&"half_size", Vector2(0.48, 0.42))
 		shade.position.y = 0.010
 		walker.add_child(shade)
 		walker.figure.shadows = false
