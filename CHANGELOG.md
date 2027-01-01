@@ -2,29 +2,18 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
-## Next version (not published yet)
-
-### New
-- **Hill climb single-seater:** 650 hp in about 450 kg, with open wheels, big wings and a screen on the steering wheel. Find it under GT and hill climb when you choose a car, or under Rally and hill climb
-- **Engine sounds of their own** for the Mustang (V8), the 911 (flat six) and the single-seater (racing V8), for rivals too
-
-## Next version
-
-### New
-- **Walk round your garage:** click the left stick (F on the keyboard), or choose it in a car's menu. First or third person, and you can run. Beside a car, A sits inside and X opens its menu
-- **Upgrades for the new cars:** engine, gearbox, tyres, springs, body and more in big steps, as the MX-5 and the Seven already had
-
-## Next version
-
-### New
-- **Street racing in the new cars:** Peugeot 205 GTIs in London, Silvias in the Two cities cup, and the Lancer Evo against Evos and Mustangs on the World street tour
-
-## Next version (not published yet): weather that changes the race
+## 0.2.5-alpha (not published yet): changing weather and walking in the garage
 
 ### New
 - **The weather changes in every race** when you choose one of the "Changing" weathers, however few laps you drive. The first change always comes before half distance
 - **Surprise weather:** wet or dry at the start and no forecast, so watch the clouds
 - **Weather on the driving display:** how wet the racing line is and when the rain is due or stops. In a race it also tells you when a stop for other tyres would pay off. Settings > HUD & units turns it off
+- **Hill climb single-seater:** 650 hp in about 450 kg, with open wheels, big wings and a screen on the steering wheel. Find it under GT and hill climb when you choose a car, or under Rally and hill climb
+- **Engine sounds of their own** for the Mustang (V8), the 911 (flat six) and the single-seater (racing V8), for rivals too
+- **Walk round your garage:** click the left stick (F on the keyboard), or choose it in a car's menu. First or third person, and you can run. Beside a car, A sits inside and X opens its menu
+- **Upgrades for the new cars:** engine, gearbox, tyres, springs, body and more in big steps, as the MX-5 and the Seven already had
+- **Street racing in the new cars:** Peugeot 205 GTIs in London, Silvias in the Two cities cup, and the Lancer Evo against Evos and Mustangs on the World street tour
+- **Special intro shots** for ten standout maps
 - **Debug menu:** "Change in 15 seconds" brings the next change of weather at once
 
 ## 0.2.4-alpha (not published yet): seven new cars
