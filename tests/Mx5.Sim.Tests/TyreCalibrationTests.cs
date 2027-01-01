@@ -98,6 +98,7 @@ public class TyreCalibrationTests(ITestOutputHelper output)
     /// (road-base R-compound/200TW, reference_base cup_2026). Before F1 they combined the Cup mu0 (defined at 2752 N)
     /// with the road load law (about 2790 N), a reference-load mismatch F1 removes; they may move by at most 0.5 %
     /// and are listed. P-7 (stage 4) replaces that mechanism.
+    /// 2027-01-01 (ADR-230): the road base's own tyres were recorded again after their peak slip angle moved to 0.12 rad.
     /// Regenerate the golden only with MX5_WRITE_TYRE_GOLDEN=1 and only before a deliberate behaviour change.
     /// </summary>
     [Fact]

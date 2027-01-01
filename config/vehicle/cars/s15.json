@@ -791,13 +791,13 @@
         "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
       },
       "slip_angle_at_peak": {
-        "value": 0.1,
+        "value": 0.12,
         "unit": "rad",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+        "notes": "Production tyres peak at 6 to 10 deg (RR-180, RR-183): tall old sidewalls late, low-profile ones early (ADR-230)."
       },
       "sliding_ratio_x": {
         "value": 0.8,

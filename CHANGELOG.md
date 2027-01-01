@@ -2,6 +2,15 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## 0.3.2-alpha (in the making)
+
+### Better to drive
+- **MX-5 Cup over kerbs:** the car now soaks them up instead of being thrown into the air, with the real car's published dampers
+- **MX-5 Cup turn-in:** it answers the wheel a little sooner, with the Cup guide's own wheel alignment
+- **Porsche 911, Escort and hill climb single-seater:** much calmer over kerbs
+- **Road cars:** the tyres let go more gradually, so you can feel the limit coming. Older cars with tall tyres slide at a bigger angle than modern ones
+- **Classic Mini:** it no longer spins or falls over by itself in a fast corner; it runs wide, as the real one does
+
 ## 0.3.1-alpha (not published yet): force feedback and updates
 
 ### Fixed

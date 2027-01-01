@@ -105,6 +105,20 @@
       "ref": "RR-237",
       "confidence": "low",
       "notes": "No damper data for a gravel kit was found. ASSUMED share of critical damping: soft in bump so a stone does not kick the body, firmer in rebound."
+    },
+    {
+      "key": "suspension.damper_curve_on",
+      "op": "set",
+      "value": 0,
+      "range": [
+        0,
+        0
+      ],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-097",
+      "confidence": "low",
+      "notes": "Its own dampers, not the Cup car's Penske curve (ADR-230)."
     }
   ],
   "mass_items": [],

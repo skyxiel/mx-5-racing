@@ -57,16 +57,16 @@
     {
       "key": "tyre.slip_angle_at_peak",
       "op": "scale",
-      "value": 0.9,
+      "value": 0.75,
       "range": [
-        0.79,
-        0.96
+        0.6583,
+        0.8
       ],
       "unit": "none",
       "status": "ASSUMED",
       "ref": "RR-003",
       "confidence": "low",
-      "notes": "Follows the grip (brush theory), as for the other tyres."
+      "notes": "Follows the grip (brush theory), as for the other tyres. [ADR-230: the road reference moved from 0.1 to 0.12 rad; ratio rescaled, absolute value unchanged.]"
     },
     {
       "key": "tyre.slip_ratio_at_peak",

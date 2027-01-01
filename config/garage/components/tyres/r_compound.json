@@ -63,16 +63,16 @@
     {
       "key": "tyre.slip_angle_at_peak",
       "op": "scale",
-      "value": 0.96,
+      "value": 0.8,
       "range": [
-        0.835,
-        1.018
+        0.6958,
+        0.8483
       ],
       "unit": "none",
       "status": "ESTIMATED",
       "ref": "RR-027",
       "confidence": "low",
-      "notes": "Brush theory: alpha_sl = atan(3 mu F_N / K_y), so peak slip scales with f_mu / f_K; f_K = 1 (stiffness not scaled, ASSUMED). garage_tyres_and_mods.md §1.4. [ADR-037 P-7: reference base is now road_nd2_club; value unchanged because both bases have the same peak slip (0.1). Defined as the ratio to the Cup tyre's shape; revisit if F3 gives the Cup tyre its own.]"
+      "notes": "Brush theory: alpha_sl = atan(3 mu F_N / K_y), so peak slip scales with f_mu / f_K; f_K = 1 (stiffness not scaled, ASSUMED). garage_tyres_and_mods.md §1.4. [ADR-037 P-7: reference base is now road_nd2_club; value unchanged because both bases have the same peak slip (0.1). Defined as the ratio to the Cup tyre's shape; revisit if F3 gives the Cup tyre its own.] [ADR-230: the road reference moved from 0.1 to 0.12 rad; ratio rescaled, absolute value unchanged.]"
     },
     {
       "key": "tyre.slip_ratio_at_peak",

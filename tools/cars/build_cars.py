@@ -95,6 +95,9 @@ def database(b, c):
     for i, ax in enumerate(("front", "rear")):
         put(f"suspension.spring_rate_{ax}", round(kw[i], -1), "N/m", A, sp.format(c["hz"][i])); put(f"suspension.motion_ratio_{ax}", 1, "none", A, "The spring rate is given at the wheel.")
         put(f"suspension.damping_ratio_bump_{ax}", c["zeta"][0], "none", A); put(f"suspension.damping_ratio_rebound_{ax}", c["zeta"][1], "none", A)
+        if "knee" in c:
+            put(f"suspension.damper_knee_speed_{ax}", c["knee"][0], "m/s", A, "At the wheel. Racing dampers are firm for slow body movement and give way over kerbs; proportions after the Cup car's published Penske curve (RR-097, ADR-230).")
+            put(f"suspension.damper_high_speed_ratio_{ax}", c["knee"][1], "none", A, "Slope beyond the knee as a share of the slope below it (ADR-230).")
         if "camber" in c: put(f"suspension.static_camber_{ax}", c["camber"][0], "deg", c["camber"][1], c["camber"][2])
     total = m * G0 * h / math.radians(c["roll"]); ks = [kw[0] * tf ** 2 / 2, kw[1] * tr ** 2 / 2]
     # The model's bar: K = k t^2, and the wheel pair adds half of it to roll per side pair (CarSpecAssembler).
@@ -118,6 +121,8 @@ def database(b, c):
     put("tyre.contact_pressure", 180000 if not c.get("race") else (180000 if b == "gt3" else 120000), "Pa", A)
     put("tyre.mu_y_peak_nominal", mu, "none", E, "Grip class only, not this tyre's data."); put("tyre.mu_x_peak_nominal", round(mu * 1.0727, 4), "none", E, "As sideways grip x 1.07, the project's proportion.")
     put("tyre.wheel_spin_inertia", c["spin"], "kg*m^2", A)
+    if not c.get("race") and b != "escort":   # road tyres slide more gradually than racing tyres (ADR-230)
+        put("tyre.slip_angle_at_peak", c.get("peak", 0.12), "rad", A, "Production tyres peak at 6 to 10 deg (RR-180, RR-183): tall old sidewalls late, low-profile ones early (ADR-230).")
     if "rear" in c:
         n, r, w, mx, ln, js = c["rear"]
         put("tyres_wheels.tyre_dry_rear", n, "text", I if b != "single" else E)

@@ -16,8 +16,8 @@ CARS = {
         gears=([3.20, 1.916, 1.357, 1.0], I, "RR-301. Four gears."), final=(3.77, I, "3.44 and 3.65 were also fitted (RR-301)."), reverse=3.2, shift=0.40,
         lsd=(5, 0.05, "Open differential; a little friction."), kerb=(650, V, "1410 lb."), front=(0.61, E, "Transverse engine over the front wheels; no figure found."), driver_x=0.45,
         L=(2.036, V, ""), tf=(1.205, E, "One list gives 1.308 m, which does not fit a body 1.41 m wide. From the usual 3 ft 11 in."), tr=(1.164, E, "As the front: from the usual 3 ft 9 in."),
-        size=(3.054, 1.41, 1.346), h=(0.49, A, "Between 0.46 and 0.52 m is plausible."), kI=0.92, hz=(1.75, 1.95), roll=4.0, share=0.52, zeta=(0.30, 0.45), gap=0.055, unsprung=(24, 20),
-        lock=(32, E, "From a turning circle of about 9.5 m."), ratio=15.6, tyre=("165/70 R10", 0.249, 0.165, 3350), spin=0.30, mu=ROAD, abs=0,
+        size=(3.054, 1.41, 1.346), h=(0.47, A, "Between 0.46 and 0.52 m is plausible. At 0.49 m the car could roll over on dry tarmac, which the real one is not known for (ADR-230)."), kI=0.92, hz=(1.75, 1.95), roll=4.0, share=0.60, zeta=(0.30, 0.45), gap=0.055, unsprung=(24, 20),
+        lock=(32, E, "From a turning circle of about 9.5 m."), ratio=15.6, tyre=("165/70 R10", 0.249, 0.165, 3350), spin=0.30, mu=ROAD, peak=0.14, abs=0,
         CdA=(0.80, E, "Drag coefficient about 0.53 over about 1.5 m2 of front; gives the published 97 mph within a few mph.")),
     "gti": dict(
         title="Peugeot 205 GTI 1.9", name="Peugeot 205 GTI 1.9, front-wheel drive", ref="RR-308",
@@ -29,7 +29,7 @@ CARS = {
         lsd=(5, 0.05, "Open differential; a little friction."), kerb=(875, V, ""), front=(0.62, E, "Usual for a small front-drive car; no figure read."), driver_x=0.48,
         L=(2.420, I, ""), tf=(1.393, E, ""), tr=(1.333, E, ""),
         size=(3.706, 1.572, 1.354), h=(0.50, A, "Between 0.48 and 0.54 m is plausible."), kI=0.98, hz=(1.45, 1.65), roll=4.2, share=0.50, zeta=(0.30, 0.42), gap=0.055, unsprung=(34, 28),
-        lock=(33, E, ""), ratio=18.0, tyre=("185/55 R15", 0.292, 0.185, 4415), spin=0.70, mu=ROAD, abs=0,
+        lock=(33, E, ""), ratio=18.0, tyre=("185/55 R15", 0.292, 0.185, 4415), spin=0.70, mu=ROAD, peak=0.14, abs=0,
         CdA=(0.66, E, "Published drag coefficient 0.34 over about 1.8 m2 is 0.61; the published 206 km/h asks for about 0.72. Between the two.")),
     "escort": dict(
         title="Ford Escort RS1800", name="Ford Escort RS1800 Mk2, works rally specification", ref="RR-302",
@@ -40,7 +40,7 @@ CARS = {
         gears=([2.30, 1.80, 1.36, 1.14, 1.00], E, "ZF five-speed: that it was fitted is published, the ratios were not found."), final=(5.3, V, ""), reverse=2.6, shift=0.18,
         lsd=(90, 0.5, "Plate differential; ramps not published."), kerb=(1000, I, "965 to 1040 kg depending on the source."), front=(0.53, E, "No figure found."), driver_x=0.42,
         L=(2.405, V, ""), tf=(1.36, E, "Road car 1.260 m; the wide arches of the rally car add about 0.1 m."), tr=(1.38, E, "Road car 1.280 m, as the front."),
-        size=(3.978, 1.74, 1.33), h=(0.50, A, ""), kI=1.0, hz=(1.9, 2.0), roll=2.6, share=0.60, zeta=(0.40, 0.55), gap=0.075, unsprung=(34, 48),
+        size=(3.978, 1.74, 1.33), h=(0.50, A, ""), kI=1.0, hz=(1.9, 2.0), roll=2.6, share=0.60, zeta=(0.40, 0.55), knee=(0.06, 0.25), gap=0.075, unsprung=(34, 48),
         lock=(36, A, ""), ratio=13.0, tyre=("205/50 R13 class", 0.292, 0.205, 4660), spin=0.65, mu=SPORT, abs=0,
         CdA=(0.88, E, "Upright saloon with wide arches; no figure read."), camber=(-2.0, V, "Works setting."), caster=4.5, handbrake=1100),
     "evo": dict(
@@ -77,7 +77,7 @@ CARS = {
         lsd=(80, 0.35, "Limited-slip differential fitted; its locking is not published."), kerb=(1700, I, "1690 kg to 1818 kg depending on equipment."), front=(0.54, E, ""), driver_x=0.48,
         L=(2.720, V, "107.1 in."), tf=(1.582, I, ""), tr=(1.647, I, ""),
         size=(4.788, 1.915, 1.382), h=(0.52, A, ""), kI=1.02, hz=(1.45, 1.6), roll=3.4, share=0.58, zeta=(0.32, 0.45), gap=0.055, unsprung=(48, 50),
-        lock=(35, E, ""), ratio=16.0, tyre=("255/40 R19", 0.343, 0.255, 6900), rear=("275/40 R19", 0.351, 0.275, 7700, 3000, 1.6), spin=1.45, mu=1.14, abs=1,
+        lock=(35, E, ""), ratio=16.0, tyre=("255/40 R19", 0.343, 0.255, 6900), peak=0.11, rear=("275/40 R19", 0.351, 0.275, 7700, 3000, 1.6), spin=1.45, mu=1.14, abs=1,
         CdA=(0.80, E, "Large coupe; no figure read.")),
     "gt3": dict(
         title="Porsche 911 GT3 Cup", name="Porsche 911 GT3 Cup, type 992", ref="RR-305",
@@ -88,7 +88,7 @@ CARS = {
         gears=([3.154, 2.353, 1.850, 1.500, 1.250, 1.071], V, ""), final=(3.7376, E, "Two published steps, 2.438 and 1.533, read as one after the other."), reverse=3.154, shift=0.06,
         lsd=(120, 0.45, "Plate differential fitted; its locking is not published."), kerb=(1260, V, ""), front=(0.385, E, "Rear engine; no figure published."), driver_x=0.42,
         L=(2.459, V, ""), tf=(1.660, E, "From the 1.920 m width and the wheel sizes."), tr=(1.590, E, "From the 1.902 m width and the wheel sizes."),
-        size=(4.585, 1.920, 1.25), h=(0.44, A, ""), kI=1.0, hz=(2.7, 2.9), roll=1.2, share=0.50, zeta=(0.55, 0.75), gap=0.035, unsprung=(42, 50),
+        size=(4.585, 1.920, 1.25), h=(0.44, A, ""), kI=1.0, hz=(2.7, 2.9), roll=1.2, share=0.50, zeta=(0.55, 0.75), knee=(0.06, 0.25), gap=0.035, unsprung=(42, 50),
         lock=(27, A, ""), ratio=13.0, tyre=("30/65-18", 0.325, 0.300, 8000), rear=("31/71-18", 0.355, 0.310, 9500, 3500, 2.0), spin=1.35, mu=1.30, abs=0,
         CdA=(1.00, E, "With the rear wing; not published."), ClA=(0.60, 1.35, "Not published. A one-make wing car: about a third of its weight at 65 m/s."), race=True, camber=(-3.5, A, "Usual for this kind of car.")),
     "single": dict(
@@ -100,7 +100,7 @@ CARS = {
         gears=([2.90, 2.24, 1.80, 1.49, 1.26, 1.09], A, "Six gears are reported, their ratios are not."), final=(3.35, E, "Set by the reported 195 mph at the limiter."), reverse=2.9, shift=0.05,
         lsd=(80, 0.45, ""), kerb=(450, I, "420 to 475 kg reported."), front=(0.40, E, ""), driver_x=0.62,
         L=(2.60, E, "Dimensions are not published; from pictures."), tf=(1.56, E, ""), tr=(1.50, E, ""),
-        size=(4.35, 1.88, 0.98), h=(0.28, A, ""), kI=0.75, hz=(4.2, 4.4), roll=0.35, share=0.54, zeta=(0.60, 0.80), gap=0.035, unsprung=(18, 23),
+        size=(4.35, 1.88, 0.98), h=(0.28, A, ""), kI=0.75, hz=(4.2, 4.4), roll=0.35, share=0.54, zeta=(0.60, 0.80), knee=(0.06, 0.25), gap=0.035, unsprung=(18, 23),
         lock=(24, A, ""), ratio=9.5, tyre=("Slick 9.0/20-13", 0.262, 0.230, 6000), rear=("Slick 13.0/22-13", 0.284, 0.330, 7500, 3900, 1.0), spin=0.55, mu=1.45, abs=0,
         CdA=(1.15, E, ""), ClA=(1.75, 3.0, "Not published. A third of it at the front, as reported. About 2.2 g at 60 m/s; the 6 g reported once was in a dip."), race=True, camber=(-2.5, A, "")),
 }

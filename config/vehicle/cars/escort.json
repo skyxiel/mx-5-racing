@@ -597,6 +597,24 @@
         "confidence": "low",
         "notes": ""
       },
+      "damper_knee_speed_front": {
+        "value": 0.06,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "At the wheel. Racing dampers are firm for slow body movement and give way over kerbs; proportions after the Cup car's published Penske curve (RR-097, ADR-230)."
+      },
+      "damper_high_speed_ratio_front": {
+        "value": 0.25,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Slope beyond the knee as a share of the slope below it (ADR-230)."
+      },
       "static_camber_front": {
         "value": -2.0,
         "unit": "deg",
@@ -641,6 +659,24 @@
         "url": null,
         "confidence": "low",
         "notes": ""
+      },
+      "damper_knee_speed_rear": {
+        "value": 0.06,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "At the wheel. Racing dampers are firm for slow body movement and give way over kerbs; proportions after the Cup car's published Penske curve (RR-097, ADR-230)."
+      },
+      "damper_high_speed_ratio_rear": {
+        "value": 0.25,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Slope beyond the knee as a share of the slope below it (ADR-230)."
       },
       "static_camber_rear": {
         "value": -2.0,

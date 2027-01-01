@@ -49,6 +49,10 @@ public static class CarSpecAssembler
         double zetaBumpR = p.Scalar("suspension.damping_ratio_bump_rear");
         double zetaRebR = p.Scalar("suspension.damping_ratio_rebound_rear");
 
+        // Digressive dampers (PM §7.8, ADR-230): knee speed at the wheel and the slope beyond it. Absent = straight line.
+        double kneeF = Optional(p, "suspension.damper_knee_speed_front", double.PositiveInfinity), kneeR = Optional(p, "suspension.damper_knee_speed_rear", double.PositiveInfinity);
+        double highF = Optional(p, "suspension.damper_high_speed_ratio_front", 1), highR = Optional(p, "suspension.damper_high_speed_ratio_rear", 1);
+
         var tyre = ReadTyre(p, settings);
         // A car whose rear tyres are another size has a tyre_rear group (size only; the compound is the front's, ADR-150).
         var tyreRear = rearTyre is null && !p.Contains("tyre_rear.radius_unloaded") ? null : ReadTyre(rearTyre ?? p, settings, true);
@@ -134,6 +138,10 @@ public static class CarSpecAssembler
         double claF = Optional(p, "aero.lift_area_ClA_front", 0);
         double claR = Optional(p, "aero.lift_area_ClA_rear", 0);
 
+        // Static toe per tyre in mm across the measuring diameter (PM §7.4, KL-049). Absent = straight wheels.
+        double toeF = Optional(p, "suspension.toe_front", 0), toeR = Optional(p, "suspension.toe_rear", 0);
+        double toeD = toeF != 0 || toeR != 0 ? p.Scalar("suspension.toe_measurement_diameter") : 1;
+
         p.ThrowIfMissing();
 
         if (driveline != 0)
@@ -175,6 +183,9 @@ public static class CarSpecAssembler
                 BumpStopRateNPerM = bsFactor * kw,
                 DampingBumpNsPerM = (front ? zetaBumpF : zetaBumpR) * cCrit,
                 DampingReboundNsPerM = (front ? zetaRebF : zetaRebR) * cCrit,
+                DamperKneeBumpMs = front ? kneeF : kneeR, DamperKneeReboundMs = front ? kneeF : kneeR,
+                DampingBumpHighNsPerM = (front ? zetaBumpF * highF : zetaBumpR * highR) * cCrit,
+                DampingReboundHighNsPerM = (front ? zetaRebF * highF : zetaRebR * highR) * cCrit,
                 DesignCompressionM = d0,
                 StaticLoadN = staticLoad[i],
             };
@@ -213,6 +224,7 @@ public static class CarSpecAssembler
             InnerWheelLockRad = innerLock,
             CasterRad = caster,
             KingpinInclinationRad = kpi,
+            ToeRad = [Math.Asin(toeF / toeD), Math.Asin(toeF / toeD), Math.Asin(toeR / toeD), Math.Asin(toeR / toeD)],
             StaticCamberRad = [camberF, camberF, camberR, camberR],
             CamberRollFactorFront = epsF,
             CamberRollFactorRear = epsR,
@@ -229,6 +241,8 @@ public static class CarSpecAssembler
             TestValuesUsed = p.TestValuesUsed.OrderBy(s => s, StringComparer.Ordinal).ToArray(),
             Source = $"{Path.GetFileName(p.SourcePath)} schema {p.SchemaVersion}" + (p.TestValuePath != null ? $" + {Path.GetFileName(p.TestValuePath)}" : ""),
         };
+        if (Optional(p, "suspension.damper_curve_on", 0) != 0)
+            spec = Garage.SuspensionSetup.WithPublishedCurve(spec, p, new System.Collections.Generic.Dictionary<string, double>());
         spec.Validate();
         return spec;
     }

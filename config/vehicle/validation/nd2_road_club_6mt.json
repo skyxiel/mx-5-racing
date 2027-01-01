@@ -840,6 +840,15 @@
         "url": null,
         "confidence": "low",
         "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder rule (suspension.md §10). Part: bump_stop_part (VERIFIED); gap and rate: bump_stop_gap_from_static, bump_stop_rate_factor (ASSUMED)."
+      },
+      "damper_curve_on": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "No damper curve for the road car: straight-line damper from damping_ratio_* (ADR-230)."
       }
     },
     "steering": {
@@ -1303,13 +1312,13 @@
         "range_ref": "RR-180 p.39 (car tyres 5-15 %)"
       },
       "slip_angle_at_peak": {
-        "value": 0.1,
+        "value": 0.12,
         "unit": "rad",
         "status": "ASSUMED",
-        "ref": null,
+        "ref": "RR-180, RR-183",
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "notes": "Low-profile production tyre: lower half of the published 6-10 deg (RR-183), ADR-230. Was 0.1, the racing tyre's placeholder.",
         "range": [
           0.07,
           0.17
