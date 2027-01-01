@@ -129,7 +129,7 @@ public class TyreCalibrationTests(ITestOutputHelper output)
         Assert.True(worst < 1e-12, $"worst {worst:E3}");
         Assert.True(worstX < 5e-3, $"cross-referenced worst {worstX:E3}");
         foreach (var (label, spec) in tyres)
-            Assert.Equal(label.StartsWith("sr5") || label.StartsWith("dmax") ? 600 : TyreReference.ProjectReferenceLoadN, spec.NominalLoadN);   // a kart's wheel carries about 600 N (ADR-260)
+            Assert.Equal((label.StartsWith("sr5") || label.StartsWith("dmax")) && label.EndsWith("/front") ? 600 : TyreReference.ProjectReferenceLoadN, spec.NominalLoadN);   // a kart's front tyre is stated at 600 N; its rear one is re-expressed on loading (ADR-260)
     }
 
     /// <summary>T-TC-01b: the re-expression algebra itself, both directions, every tyre.</summary>

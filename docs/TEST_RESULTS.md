@@ -3,7 +3,7 @@
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
 ## 2027-01-01: go-karts and Daytona Milton Keynes (ADR-260)
-- Physics suite: 1235 of 1240 passed. Two failures are the known ones (KL-020, KL-022). The other three were tests that assumed a car's tyre (reference load, relaxation length, rain grip); they now allow for the karts and pass when run again.
+- Physics suite: 1238 of 1240 passed; the two known failures (KL-020, KL-022) are unchanged. Three tests that assumed a car's tyre (reference load, relaxation length, rain grip) now allow for the karts.
 - SR5: 51.5 mph, 0-30 mph 9.2 s, 1.12 g on the skid pad, best computer lap 78.4 s (real record 71.6 s). DMAX: 70.5 mph, 0-30 mph 6.8 s, 1.79 g, 65.8 s. Full stick on a gamepad does not spin either of them from 8 to 22 m/s.
 - Self-test parts drive, race, debug, crash and karts (new), after merging crash physics and track heat: 0 failures. Parts cinema and foot and the pad menus (190 checks) passed before that merge.
 - Races of 12 karts over 5 laps ran to their result with both karts, all driven by the computer.
