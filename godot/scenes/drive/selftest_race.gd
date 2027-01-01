@@ -56,6 +56,7 @@ func _selftest_race() -> void:
 	r.grid.CallIn(1)                       # two stops, past the real pit wall and buildings
 	r.grid.CallIn(3)
 	var pitted := {}
+	r.grid.MeasurePlayer()
 	var t0 := Time.get_ticks_msec()
 	var n := 0
 	while not r.grid.Over and n < 240 * 400:
@@ -86,6 +87,7 @@ func _selftest_race() -> void:
 	for x: Dictionary in r.rows:
 		hard += int(x.contacts)
 	_check(hard < 25, "race: %d touches between six cars" % hard)
+	_drivers(r)
 	for id: String in ["cup_spec", "road_stock", "seven_track"]:
 		var sets: Array = Game.garage.TyreSets(Game.garage.Preset(id))
 		_check(sets.size() == 2 and sets[0].id == "dry" and sets[1].id == "wet" and float(sets[1].dry_front) < 1.0 and float(sets[1].dry_front) > 0.8,
@@ -104,6 +106,25 @@ func _selftest_race() -> void:
 	_check(scr.find_children("*", "Button", true, false).size() >= 3, "race: the result screen builds")
 	scr.queue_free()
 	_series_rules()
+
+
+## Skill numbers, the sliders, and the player's own number (AiChoice).
+func _drivers(r: RaceSession) -> void:
+	var rated := r.rows.filter(func(x: Dictionary) -> bool: return float(x.skill) > 20.0 and float(x.skill) < 110.0)
+	_check(rated.size() == 6, "drivers: everyone in the race has a skill number (%s)" % [r.rows.map(func(x: Dictionary) -> int: return roundi(x.skill))])
+	var me: Dictionary = r.rows.filter(func(x: Dictionary) -> bool: return x.player)[0]
+	_check(int(r.grid.PlayerStretches) >= 5 and absf(float(r.grid.PlayerSkill) - float(me.skill)) < 15.0, "drivers: the player's car measures as %d on %d stretches, its driver is %d" % [roundi(r.grid.PlayerSkill), r.grid.PlayerStretches, roundi(me.skill)])
+	AiChoice.path = "user://driver_skill_selftest.json"
+	SaveStore.remove(AiChoice.path)
+	_check(not AiChoice.measured() and AiChoice.skill() == AiChoice.START, "drivers: no number before the first race")
+	AiChoice.add_race(60.0)
+	_check(AiChoice.skill() == 60.0, "drivers: the first race sets it")
+	AiChoice.add_race(80.0)
+	_check(AiChoice.skill() == 70.0 and AiChoice.measured(), "drivers: the next one moves it")
+	SaveStore.remove(AiChoice.path)
+	AiChoice.path = AiChoice.PATH
+	for x: Array in [[10.0, "easy"], [55.0, "medium"], [75.0, "hard"], [100.0, "expert"]]:
+		_check(RaceSession.RaceGridScript.NearestLevel(x[0]) == x[1], "drivers: skill %d counts as %s in the events" % [x[0], x[1]])
 
 
 func _flags_before(r: RaceSession) -> void:

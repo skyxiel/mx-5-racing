@@ -1368,6 +1368,23 @@ Owner: "allow updates ... it should update directly from GitHub. The newest vers
 3. **Nothing by itself:** nothing is downloaded until the player presses Update. Settings > Gameplay turns the look-up off. It sends nothing about the player.
 4. Same rules for "newest" as the launcher's `ReleaseFeed.cs` and `GameVersion.cs`; `updates.gd` repeats them because the game cannot load the launcher's code. Tested in `test_pad_menus.gd`.
 
+## ADR-260 Sliders for the computer drivers, skill numbers and adaptive AI (2027-01-01)
+Owner: "AI sliders for more aggression, patience, clean racing, adaptive and adaptive AI. So you know how good they are, like iRacing has."
+1. **Three sliders, 0 to 100** (`DriverStyle`), for every race including the career. Aggression: passes on a smaller advantage and under braking, follows closer, covers the inside once per straight. Patience: 3 to 75 s behind a car before it pushes. Clean racing: room beside and behind, giving way, letting a leader by under a blue flag. Each name adds up to 15 points of its own either way, the same every time. No slider changes the car or its grip.
+2. **One skill number for everybody** (`Skill`): a driver's pace (share of the tyres' grip it uses), stretched to 0..100. Easy is 27, Medium 54, Hard 76, Expert 92. Shown in the race order and the result.
+3. **The player is measured** (`PaceMeter`) against what computer drivers of ten paces plan for the same car, stretch by stretch. Stretches with a mistake, contact or yellow flag do not count; one behind another car counts only when it was quicker than expected. A race needs 8 stretches to change the player's own number (`user://driver_skill.json`).
+4. **"Match my pace":** rivals start at the player's number and move to the measured pace, at most 0.015 at a time, one driver each half second. The challenge (low, medium, high, as iRacing offers) shifts them by -0.035, 0 or +0.02. The field keeps its order of talent. Not in the career (a season has its level) or touge (the rival has one).
+5. **Measured** (`tools/race_bench`, 12 Cup cars, 8 circuits, 90 s each; aggression/patience/clean):
+
+| Sliders | Passes | Contacts | Harder than 2.5 m/s |
+|---|---|---|---|
+| 50/50/50 | 51 | 15 | 4 |
+| 20/80/90 Gentle | 28 | 9 | 7 |
+| 85/30/75 Hard but fair | 75 | 16.5 | 14 |
+| 100/0/10 No mercy | 86 | 35 | 10 |
+
+One race per circuit, so small differences mean nothing. A computer driver's own pace was measured to within 0.03. All sizes in the code are ASSUMED.
+
 ## ADR-230 Heat in the ground (2027-01-01)
 Owner: "add heat to the ground and how that affects tires". Until now the road was as warm as the air, all day.
 1. **Energy balance, not a table** (`RoadHeat`, PHYSICS_MODEL §11): sun, cloud, sky, wind, drying, rain and a lower layer, for level asphalt in the sun and in the shade. Nothing was tuned to fit: checked against the one measured race day found (RR-323) it gave 43 to 46 °C in the sun, measured 38 to 44 °C, with the cloud of that day unknown.

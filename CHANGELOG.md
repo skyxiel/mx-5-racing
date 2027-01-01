@@ -2,7 +2,7 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
-## 0.3.3-alpha (not published yet): better driving feel and a 3D track builder
+## 0.3.3-alpha (not published yet): better driving feel, a 3D track builder and smarter rivals
 
 ### Better to drive
 - **MX-5 Cup over kerbs:** the car now soaks them up instead of being thrown into the air, with the real car's published dampers
@@ -15,6 +15,9 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **The track builder is in 3D.** You see your track as a model with its land, trees, barriers and buildings while you draw it, before loading in. Right stick turns it, LT / RT zoom, a click on the right stick shows it from above. With a mouse: middle button turns, wheel zooms, V changes the view
 - **Bridges:** a road may now cross over itself. Draw it across, then press "Make a bridge"; press again to swap which road is on top. Three looks: concrete, steel, stone arch
 - **Bridge circuit**, a fifth track to start from: a figure of eight
+- **Sliders for the computer drivers:** aggression, patience and clean racing, on the race page and in the pause menu, where they work at once
+- **Match my pace:** the others get quicker or slower during the race to stay level with you, with a low, medium or high challenge
+- **Skill numbers:** every driver has one in the race order and the results, and races give you your own
 
 ## 0.3.2-alpha (not published yet): crash physics and road heat
 

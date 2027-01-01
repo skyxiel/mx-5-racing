@@ -58,7 +58,7 @@ const DEFAULTS := {
 	"player": {"name": "", "first_name": ""},
 	"session": {"mode": "drive", "drive": "vale", "time_trial": "vale", "race": "uk_brands_hatch", "rally": "vale_rally_v1", "drift": "vale", "touge": "tg_rokko_down"},
 	"touge": {"rival": "hayase", "first": "chase", "cars": "same"},
-	"race": {"laps": 5, "rivals": 11, "level": "medium", "start": "back", "cars": "same"},
+	"race": {"laps": 5, "rivals": 11, "level": "medium", "start": "back", "cars": "same", "skill": 55, "challenge": "even", "aggression": 50, "patience": 50, "clean": 50},
 	"ui": {"reduce_motion": false},
 	"controls": {"profile": "auto", "pad_help": 1.0, "pad_smooth": 0.5, "vibration": 0.8},
 	"keys": {},

@@ -774,7 +774,7 @@ func run_flow_selftest() -> void:
 			"flow: soft front ARB is a modified setup ('%s', %s)" % [ev3.get("hud_flag"), ev3.get("setup_id")])
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
-	for c: Control in [MainMenu.new(), SessionScreen.new("drive"), SessionScreen.new("time_trial"), SessionScreen.new("rally"), SessionScreen.new("race"), PlacePicker.new("drive"), PlacePicker.new("rally"), CarPicker.new(), WeatherPicker.new(), SetupScreen.new("menu"), CareerScreen.new(), SeriesScreen.new(), SessionScreen.new("drift"), TougeScreen.new(), TougeResults.new({"road": "tg_rokko_down", "rival": "hayase", "gaps": [1.2, -0.4], "verdict": 1, "lead_first": false}), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
+	for c: Control in [MainMenu.new(), SessionScreen.new("drive"), SessionScreen.new("time_trial"), SessionScreen.new("rally"), SessionScreen.new("race"), AiScreen.new(), PlacePicker.new("drive"), PlacePicker.new("rally"), CarPicker.new(), WeatherPicker.new(), SetupScreen.new("menu"), CareerScreen.new(), SeriesScreen.new(), SessionScreen.new("drift"), TougeScreen.new(), TougeResults.new({"road": "tg_rokko_down", "rival": "hayase", "gaps": [1.2, -0.4], "verdict": 1, "lead_first": false}), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
 			ResultsScreen.new("user://time_trials_selftest_flow.json"), LeaderboardScreen.new("", "user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
 		push_screen(c)
 		await get_tree().process_frame
@@ -980,10 +980,16 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 	push_screen(SessionScreen.new("race"))
 	await shot.call("01b_race_setup")
 	pop_screen()
+	var level_was: Variant = settings.get_value("race", "level")
+	settings.set_value("race", "level", "adaptive")
+	push_screen(AiScreen.new())
+	await shot.call("01h_computer_drivers")
+	pop_screen()
+	settings.set_value("race", "level", level_was)
 	var demo_rows: Array = []
 	for k in 12:
-		demo_rows.append({"name": "You" if k == 3 else RaceSession.RaceGridScript.Names()[k], "car": "DEMO DATA", "player": k == 3, "laps": 5, "best": 61.2 + 0.31 * ((k * 5) % 7), "finish": 318.4 + 2.7 * k, "gap": 2.7 * k, "laps_down": 0})
-	push_screen(RaceResults.new({"place": 4, "cars": 12, "circuit": "uk_knockhill", "laps": 5, "rows": demo_rows}))
+		demo_rows.append({"name": "You" if k == 3 else RaceSession.RaceGridScript.Names()[k], "car": "DEMO DATA", "player": k == 3, "laps": 5, "skill": 71 - 2 * k, "best": 61.2 + 0.31 * ((k * 5) % 7), "finish": 318.4 + 2.7 * k, "gap": 2.7 * k, "laps_down": 0})
+	push_screen(RaceResults.new({"place": 4, "cars": 12, "circuit": "uk_knockhill", "laps": 5, "rows": demo_rows, "skill": 65.0, "skill_overall": 61.0}))
 	await shot.call("01c_race_results_demo")
 	pop_screen()
 	push_screen(CareerScreen.new())

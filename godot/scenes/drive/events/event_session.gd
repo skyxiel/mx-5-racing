@@ -131,7 +131,7 @@ func _try_result() -> void:
 			drive.hud.show_message("Waiting for the other times", 30.0)
 		return
 	drive.hud.show_message("", 0.0)
-	var level := String(Game.settings.get_value("race", "level"))
+	var level := AiChoice.named()
 	finish(MotorEvents.times(ev, r, level, extra) if r > 0.0 else [], level)   # drag racing has its own table
 
 
