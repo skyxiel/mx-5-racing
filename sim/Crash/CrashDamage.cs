@@ -13,7 +13,8 @@ public sealed class CrashDamage(CrashData data, double effect)
 
     public CrashData Data { get; } = data;
     /// <summary>How much the damage changes the driving: 0 = only looks, 1 = full.</summary>
-    public double Effect { get; set; } = effect;
+    public double Effect { get => _effect; set { if (value != _effect) { _effect = value; Changed(); } } }
+    private double _effect = effect;
 
     /// <summary>Depth [m] per piece: 3 · face + part. Front and rear from left to right, the sides from front to rear.</summary>
     public double[] Crush { get; } = new double[Cells];
@@ -81,6 +82,9 @@ public sealed class CrashDamage(CrashData data, double effect)
     {
         if (closing > HitMs) { HitMs = closing; HitPointB = pointB; }
     }
+
+    /// <summary>A side or the roof met the ground.</summary>
+    public void HitGround(double closing, Vec3 pointB) => Struck(closing, pointB);
 
     /// <summary>Pushes one piece in by hand (debug menu, tests).</summary>
     public void Dent(int face, int part, double depth) => Press(face, part, depth);

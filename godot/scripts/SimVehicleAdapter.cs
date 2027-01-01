@@ -79,6 +79,7 @@ public partial class SimVehicleAdapter : Node
             _vehicle.AutoClutch = AutoClutch;
             _table = null; // re-check the surface table against the new tyre
             MakeConditions();
+            FitDamage();
             return _groundKind switch
             {
                 "field" => UseHeightfield(_groundPath),
@@ -559,6 +560,7 @@ public partial class SimVehicleAdapter : Node
         ObstacleContactTicks = 0;
         ObstacleMaxImpactMs = 0;
         BodyGroundTicks = 0;
+        ShellTicks = 0;
         Ffb?.NotifyReset();
     }
 
@@ -592,7 +594,9 @@ public partial class SimVehicleAdapter : Node
         };
         v.Tick(u);
         ResolveGround();
+        ResolveShell();
         if (Obstacles != null) ResolveObstacles();
+        NoteHits();
         // FFB straight from the tick (tyre forces just computed), not from the render frame.
         long tickEnd = Stopwatch.GetTimestamp();
         Ffb?.OnSimTick(v.SteeringWheelTorqueTickMeanNm, rimRight, WheelMapping ? lockRad : 0, tickEnd);
@@ -656,6 +660,13 @@ public partial class SimVehicleAdapter : Node
         double cx = gx + off * hx, cy = gy + off * hy;
         Obstacles!.Query(cx, cy, body.Hl + 25.0, _near);
         if (_near.Count == 0) return;
+        bool crash = v.Damage != null;
+        if (crash)
+        {
+            CrashWalls();
+            if (_mirrors == null || v.Damage!.Any || st.VelocityE.Length > MirrorMs) return;
+            gx = st.PositionE.X; gy = st.PositionE.Y; cx = gx + off * hx; cy = gy + off * hy;
+        }
         double m = v.MassKg, izz = sp.InertiaB.M22;
         bool hit = false;
         void Touch(in ObstacleField.Shape s, (double Hl, double Hw, double Ahead) c)
@@ -689,7 +700,7 @@ public partial class SimVehicleAdapter : Node
         foreach (int id in _near)
         {
             var s = Obstacles.Shapes[id];
-            Touch(s, body);
+            if (!crash) Touch(s, body);
             if (s.Tall && _mirrors is { } m2) Touch(s, m2);
         }
         if (hit)
@@ -762,7 +773,7 @@ public partial class SimVehicleAdapter : Node
         state.Set(Names.Gear, s.Gear);
         state.Set(Names.WheelSpinAngle, _spinAngle);
         state.Set(Names.SuspensionTravel, _travel);
-        state.Set(Names.SteeringAngle, (float)v.Diag.SteerAngle[0]);
+        state.Set(Names.SteeringAngle, DrawnSteer);
         state.Set(Names.SimTime, (float)v.SimTimeS);
     }
 

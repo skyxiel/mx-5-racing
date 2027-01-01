@@ -17,6 +17,7 @@ var service_left := 0.0       ## [s] of work still to do; the car is held
 var fuel_target := 0.0
 var stops := 0
 var new_tyres := false        ## ordered for this stop
+var repair := false           ## the bodywork as well
 var tyre_set := -1            ## which of race.sets; -1 = the same kind again
 var fitted := 0               ## which of race.sets is on the car
 var per_lap := 0.0            ## [L] burned on the last whole lap
@@ -72,6 +73,8 @@ func placed(whole: bool) -> void:
 	_moved = false
 	in_lane = false
 	_lap = -1
+	drive.crash.placed(whole)
+	repair = false
 	if whole and drive.sim != null:
 		drive.sim.FitNewTyres()
 	if drive.sim == null or not drive.sim.HasFuel:
@@ -127,18 +130,19 @@ func in_box() -> bool:
 
 
 ## The driver's order from the pit menu. Fuel can only go in, never out.
-func serve(litres: float, tyres := false, set_ := -1) -> void:
+func serve(litres: float, tyres := false, set_ := -1, mend := false) -> void:
 	tyre_set = set_
 	fuel_target = clampf(litres, drive.sim.FuelL, drive.sim.FuelTankL) if drive.sim.HasFuel else 0.0
 	new_tyres = tyres
-	service_left = work_s(litres, tyres)
+	repair = mend
+	service_left = work_s(litres, tyres, mend)
 	stops += 1
 
 
 ## How long that takes. [s]
-func work_s(litres: float, tyres: bool) -> float:
+func work_s(litres: float, tyres: bool, mend := false) -> float:
 	var fuel: float = (litres - drive.sim.FuelL) / drive.sim.RefuelLPerS if drive.sim.HasFuel else 0.0
-	return maxf(maxf(fuel, TYRES_S if tyres else 0.0), SERVICE_MIN_S)
+	return maxf(maxf(fuel, TYRES_S if tyres else 0.0), SERVICE_MIN_S) + (float(drive.sim.RepairS) if mend else 0.0)
 
 
 func _service(delta: float) -> void:
@@ -157,6 +161,9 @@ func _service(delta: float) -> void:
 		else:
 			drive.sim.FitNewTyres()
 		new_tyres = false
+	if repair:
+		drive.sim.RepairDamage()
+		repair = false
 	drive.hud.show_message("Go", 1.5)
 
 

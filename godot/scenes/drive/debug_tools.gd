@@ -248,3 +248,24 @@ func run_weather(to_rain: bool) -> bool:
 	drive.weather._told = "rain" if to_rain else ""
 	drive.weather.apply()
 	return there
+
+
+## "front", "side", "rear", "wheel", "roll" or "repair".
+func crash(what: String) -> void:
+	off_the_record()
+	match what:
+		"front":
+			for k in 3:
+				drive.sim.Dent(k, 0.45)
+		"side":
+			for k in 3:
+				drive.sim.Dent(3 + k, [0.08, 0.22, 0.12][k])
+		"rear":
+			for k in 3:
+				drive.sim.Dent(6 + k, 0.35)
+		"wheel":
+			drive.sim.Dent(9, 0.24)
+		"roll":
+			drive.sim.Throw(3.2, 4.5)
+		"repair":
+			drive.sim.RepairDamage()

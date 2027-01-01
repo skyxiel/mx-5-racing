@@ -51,6 +51,8 @@ func apply_args() -> void:
 			_drift_shot.call_deferred(a.trim_prefix("--drift-shot="))
 		elif a.begins_with("--foot-shots="):
 			_foot_shots.call_deferred(a.trim_prefix("--foot-shots="))
+		elif a.begins_with("--crash-shots="):
+			_crash_shots.call_deferred(a.trim_prefix("--crash-shots="))
 		elif a == "--ffb-panel":
 			drive.ffb_panel.toggle.call_deferred()
 		elif a.begins_with("--shot="):
@@ -387,4 +389,48 @@ func _print_perf() -> void:
 		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
 		ours, prims, draws, DisplayServer.window_get_vsync_mode(),
 		(", world triangles %d (terrain near LOD %d), roads %d" % [drive.vale.TriangleCount, drive.vale.TerrainTriangleCount, drive.vale.RoadCount]) if drive.vale != null else ""])
+	get_tree().quit()
+
+
+## Dev: `-- --circuit=mini --crash-shots=DIR`: the car hits a wall, a tree and the road with its roof; a picture after each.
+func _crash_shots(dir: String) -> void:
+	var cam := Camera3D.new()
+	cam.fov = 45.0
+	drive.add_child(cam)
+	await get_tree().create_timer(1.5).timeout
+	var was: RefCounted = drive.sim.Obstacles
+	var at := drive.current.position
+	var yaw := Basis(drive.current.orientation).get_euler().y
+	var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
+	for shot: Array in [["wall", 15.0, 0.0], ["tree", 17.0, 0.5], ["side", 11.0, 0.0], ["roof", 0.0, 0.0]]:
+		var field := drive.ObstacleFieldScript.new()
+		if shot[0] == "wall":
+			field.AddBox(at + fwd * 8.0, yaw + PI / 2.0, 6.0, 0.5)
+		elif shot[0] == "roof":
+			pass
+		else:
+			field.AddTree(at + fwd * 8.0 + fwd.cross(Vector3.UP) * shot[2], 1.0)
+		drive.sim.Obstacles = field
+		drive.spawner._move(at, yaw)
+		drive.pit.placed(true)
+		drive.sim.ResetRolling(at, yaw + (PI / 2.0 if shot[0] == "side" else 0.0), shot[1] if shot[0] != "side" else 0.0)
+		if shot[0] == "side":
+			drive.sim.Push(fwd * shot[1])
+		if shot[0] == "roof":
+			drive.sim.Throw(3.2, 4.5)
+		for name_: String in ["a", "b"] if shot[0] == "roof" else ["a"]:
+			RenderingServer.render_loop_enabled = false     # nobody sees the frames in between
+			for k in 220 if name_ == "a" else 600:
+				await get_tree().physics_frame
+			RenderingServer.render_loop_enabled = true
+			var c: Transform3D = (drive.car_visual as Mx5Car).global_transform
+			var eye := c.origin + Basis(Vector3.UP, yaw) * Vector3(-3.6, 1.7, -4.2)
+			cam.look_at_from_position(eye, c.origin + Vector3.UP * 0.45)
+			cam.make_current()
+			for k in 3:
+				await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("%s/crash_%s_%s.png" % [dir, shot[0], name_])
+	var d: RefCounted = drive.crash.cars[0].near
+	print("CRASH points %d, beside the game %.1f ms, handed over in %.2f ms" % [d.Moved, d.WorkMs, d.HandOverMs])
+	drive.sim.Obstacles = was
 	get_tree().quit()
