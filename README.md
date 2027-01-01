@@ -44,7 +44,7 @@ All taken from the current version of the game.
 | Physics | Working. Tyres, suspension, drivetrain, brakes, air drag, dirt and gravel |
 | Road-car tyres | Fitted to published test figures |
 | Cup-car tyres and drag | **Estimates.** No measured data found yet |
-| Force feedback | Working on the wheel. It sometimes cut out; a fix is in, not yet tried on the wheel |
+| Force feedback | Reworked to feel like iRacing's; not yet tried on the wheel |
 | Vale map, menus, Parts and paint page, setup page, time trial, rally stage | Working |
 | Sound, weather, tyre temperature and pressure | Working; most tyre and weather figures are estimates |
 | Handbrake, control presets, speed test | Working. Not yet tried on real hardware |

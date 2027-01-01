@@ -15,7 +15,7 @@ func build() -> void:
 	if Game.ffb == null:
 		Ui.para(body, "Force feedback is not available.")
 		return
-	Ui.para(body, "The wheel force comes from the front tyres through the steering. These are comfort settings. Test pushes work here with the wheel connected; nothing else is sent while a menu is open.", Ui.SIZE_SMALL)
+	Ui.para(body, "The force comes only from the front tyres, as in iRacing: it builds up in a corner, goes light when the front tyres let go, and kicks on kerbs. If the graph says CLIPPING often, lower the strength: at the limit you feel nothing more. After a few hard laps, Auto strength sets the most this car can use without clipping.", Ui.SIZE_SMALL)
 	var row := Ui.hbox(body, Ui.SPACE_L)
 	_panel = FfbPanel.new()
 	_panel.ffb = Game.ffb
