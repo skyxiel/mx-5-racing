@@ -2,6 +2,11 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version
+
+### New
+- **Street racing in the new cars:** Peugeot 205 GTIs in London, Silvias in the Two cities cup, and the Lancer Evo against Evos and Mustangs on the World street tour
+
 ## 0.2.4-alpha (not published yet): seven new cars
 
 ### New
@@ -9,8 +14,10 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Eighteen ready-made versions**, from standard to street, club racing, rally, rallycross, drift and drag. Find them under Hatchbacks, Coupes, Rally cars and GT cars when you choose a car. Every one can be tuned, painted and kept in your garage
 - **Front- and four-wheel drive**, and wings that press the car down harder the faster it goes
 - **Three championships** in the circuit racing career: Minis, hot hatches and the GT cup
-- **Street racing in the new cars:** Peugeot 205 GTIs in London, Silvias in the Two cities cup, and the Lancer Evo against Evos and Mustangs on the World street tour
 - **Rivals** in small hatchbacks, street coupes, rally cars or 911s
+
+### Fixed
+- The page of a rally season stopped half way and had no start button. Every season can be started again
 
 ### Known limits
 - The new cars share the old engine sound for now, so the Mustang and the 911 do not sound like themselves yet
