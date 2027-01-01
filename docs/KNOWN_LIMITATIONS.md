@@ -584,3 +584,8 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - The force runs about one drawn frame behind the tyres, more when the frame rate is uneven.
 - Only the Thrustmaster TMX is driven (vendor and product number in `ForceFeedback.cs`).
 - The model still has no power steering and no weight jacking (KL-030).
+
+### KL-190 Updates from the main menu (ADR-190): OPEN
+- Tried against a pretend server on Linux: finding the version, fetching the launcher, a wrong checksum, no connection. Starting the launcher from the game on Windows has not been tried.
+- Versions before 0.3.1 do not have the button. They need the launcher.
+- Only versions the owner has published are found, not drafts.

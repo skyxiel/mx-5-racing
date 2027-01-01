@@ -54,7 +54,7 @@ const DEFAULTS := {
 	"conditions": {"weather": "dry", "tyre_temp": "warm", "time": "day", "time_pass": "off", "headlights": "auto"},
 	"sound": {"master": 0.8, "engine": 1.0, "tyres": 1.0, "wind": 1.0, "music": 0.7},
 	"cutscenes": {"opening": true, "maps": true},
-	"gameplay": {"auto_pause": true, "ghost": true, "brake_line": true, "fuel_rate": 1.0, "wear_rate": 1.0, "pit_limiter": true, "debug_menu": true, "show_driver": true, "walk_first_person": false, "against": "best"},
+	"gameplay": {"auto_pause": true, "ghost": true, "brake_line": true, "fuel_rate": 1.0, "wear_rate": 1.0, "pit_limiter": true, "debug_menu": true, "show_driver": true, "walk_first_person": false, "against": "best", "look_for_updates": true},
 	"player": {"name": "", "first_name": ""},
 	"session": {"mode": "drive", "drive": "vale", "time_trial": "vale", "race": "uk_brands_hatch", "rally": "vale_rally_v1", "drift": "vale", "touge": "tg_rokko_down"},
 	"touge": {"rival": "hayase", "first": "chase", "cars": "same"},

@@ -13,7 +13,8 @@ Oldest first. A higher update number is always newer. What each one added in det
 | 6 | 0.2.3-alpha | Street Racing, Garage and Drone | Do not publish: rally seasons cannot be started | `old-versions`, commit `fc99dd3` |
 | 7 | 0.2.4-alpha | Seven New Cars | Kept as an old version | `old-versions`, commit `d21aa82` |
 | 8 | 0.2.5-alpha | Changing Weather | Kept as an old version | branch `old-versions` |
-| 9 | 0.2.6-alpha | Force Feedback | Newest | `main` |
+| – | 0.2.6-alpha | Force feedback test build | Never released, part of 0.3.1 | none |
+| 9 | 0.3.1-alpha | Force Feedback and Updates | Newest | `main` |
 
 Each update contains everything in the updates before it.
 
