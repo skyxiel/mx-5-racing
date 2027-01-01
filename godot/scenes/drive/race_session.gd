@@ -10,7 +10,7 @@ const KEEP := 200                     ## results kept
 const CAR_SETS := {"cup": ["cup_spec"], "road": ["road_stock", "road_fast", "road_track_day"], "seven": ["seven_stock", "seven_track", "seven_cup"],
 	"mini": ["mini_club"], "gti": ["gti_club"], "hatch": ["gti_club", "mini_club", "gti_street"], "coupe": ["s15_street", "mustang_street", "s15_road", "mustang_road"], "rally": ["escort_tarmac", "evo_street"], "gt3": ["gt3_cup"],
 	"seven_road": ["seven_stock"], "seven_cup": ["seven_cup"],
-	"street": ["road_fast", "road_track_day"], "street_turbo": ["street_turbo"]}
+	"street_fast": ["evo_street", "mustang_street"]}
 const PAINTS := ["#b3202a", "#1f4fa3", "#e2b714", "#2c7a46", "#e6e7e8", "#d9691e", "#5b2c83", "#1c1d20", "#3fa7c4", "#8b9096", "#7a1f35", "#c9d64a"]
 
 var drive: DriveScene
@@ -116,7 +116,7 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 		return false
 	add_child(sim)
 	var w := Conditions.row(drive.weather.id if drive.weather != null else "dry")
-	sim.SetWeather(w.wetness, w.air_c, "off")
+	sim.SetWeather(drive.weather.start_wet if drive.weather != null else 0.0, w.air_c, "off")
 	sim.SetWearRate(PitStop.wear_rate() if drive.weather != null else 0.0)
 	if drive.weather != null and drive.weather.changes and drive._circuit.has("sketch"):
 		sim.SetDryLine(drive._circuit.csv)
@@ -145,6 +145,7 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 	var far := CarFar.new(car, [Game.car_key_of(sel), look, car.wheel_radius])
 	var sound := RivalSound.new()
 	sound.open_exhaust = drive.open_exhaust(look)
+	sound.engine = drive.engine_kind(look)
 	car.add_child(sound)
 	grid.Add(sim, who, Game.car_title(sel), String(_setup.level), talent + rng.randf_range(-0.02, 0.02), Game.garage.TyreSets(sel) if drive.weather != null else ([] as Array[Dictionary]))
 	_rivals.append({"sim": sim, "car": car, "state": VehicleState.new(), "sound": sound, "far": far})

@@ -1,6 +1,6 @@
 class_name Soak
 extends Node
-## Dev: `-- --soak=vale,uk_brands_hatch:race,menu,vale,...`: loads one place after the other as a player would, stays
+## Dev: `-- --soak=vale,uk_brands_hatch:race,menu,garage,vale,...`: loads one place after the other as a player would, stays
 ## `--soak-stay=S` seconds in each (default 2), prints the memory in use and quits. `test` = a short speed test there.
 ## Growth from one visit to the next of the same place is a leak.
 
@@ -15,6 +15,10 @@ func run(list: String) -> void:
 		if p[0] == "menu":
 			Game.goto_main_menu()
 			for k in 5:
+				await get_tree().process_frame
+		elif p[0] == "garage":
+			Game.open_my_garage()
+			for k in 30:
 				await get_tree().process_frame
 		else:
 			Game.start_drive(p[0], p[1] if p.size() > 1 else "drive")

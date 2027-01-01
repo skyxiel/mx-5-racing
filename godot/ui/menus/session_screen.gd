@@ -4,7 +4,7 @@ extends MenuScreen
 ## Opens on Start, so the choices of last time are one press away. Pressing a card opens its choices.
 
 const TITLES := {"drive": ["Free drive", "No clock and no rivals on Vale. The British circuits time every lap."],
-	"time_trial": ["Time trial", "Every lap is saved with its splits. Your best one drives along as a ghost."],
+	"time_trial": ["Time trial", "Every lap is saved with its splits. Race the ghost of your best one, or of any lap on the leaderboard."],
 	"race": ["Race", "From a standing start, against cars with the same physics as yours."],
 	"rally": ["Rally and hill climb", "One car at a time against the clock, from the start line to the finish arch."],
 	"drift": ["Drift", "Slide for points. More angle, more speed and longer drifts give more; a spin loses the drift."],
@@ -16,7 +16,7 @@ const RIVALS := [[1, "1"], [3, "3"], [5, "5"], [7, "7"], [9, "9"], [11, "11"], [
 const STARTS := [["back", "From the back"], ["middle", "From the middle"], ["front", "From the front"]]
 const CARS := [["same", "The same as mine"], ["cup", "Cup race cars"], ["road", "Road MX-5s"], ["seven", "Caterham Sevens"], ["hatch", "Small hatchbacks"], ["coupe", "Street coupes"], ["rally", "Rally cars"], ["gt3", "GT3 Cup cars"], ["mixed", "Cup and Caterham"]]
 ## Cars built for a mode: [preset, name].
-const SUITED := {"rally": [["rally_road", "Clubman rally car"], ["rally_car", "Rally car"], ["rally_car_turbo", "Turbo rally car"], ["rally_tarmac", "Tarmac rally car"], ["escort_gravel", "Escort, gravel"], ["escort_tarmac", "Escort, tarmac"], ["evo_gravel", "Evo VI, gravel"]],
+const SUITED := {"rally": [["rally_road", "Clubman rally car"], ["rally_car", "Rally car"], ["rally_car_turbo", "Turbo rally car"], ["rally_tarmac", "Tarmac rally car"], ["escort_gravel", "Escort, gravel"], ["escort_tarmac", "Escort, tarmac"], ["evo_gravel", "Evo VI, gravel"], ["hill_single", "Hill climb single-seater"]],
 	"drift": [["drift_standard", "Standard-engine drift car"], ["drift_starter", "Turbo drift car"], ["s15_drift", "Silvia S15 drift car"]]}
 
 var mode := "drive"
@@ -43,6 +43,10 @@ func build() -> void:
 		_drift_best(col, String(p.id))
 	Ui.spring(col)
 	var foot := Ui.hbox(col, Ui.SPACE_M)
+	if mode in ["time_trial", "rally"]:
+		var course := Conditions.course_key(String(p.best_key), Conditions.weather())
+		LeaderboardScreen.against_row(foot, course, func() -> void: pass)
+		Ui.icon_button(foot, "podium", "Leaderboard", func() -> void: _pick("", LeaderboardScreen.new(course)))
 	Ui.spring(foot)
 	var go := Ui.icon_button(foot, Session.ICONS[mode], Session.START_TEXT[mode], func() -> void: Session.start(mode))
 	go.custom_minimum_size.y = 64

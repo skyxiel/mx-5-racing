@@ -165,7 +165,7 @@ public partial class GarageBridge
     public GArray Builds()
     {
         var a = new GArray();
-        foreach (var p in Svc.Presets.Where(p => !NotDrawnYet.Contains(p.Selection.BaseId)))
+        foreach (var p in Svc.Presets)
             a.Add(new GDict { ["name"] = p.Title, ["preset"] = true, ["notes"] = p.Notes ?? "", ["selection"] = FromSelection(p.Selection), ["setup_id"] = SetupId(FromSelection(p.Selection)), ["changed"] = false, ["ok"] = true, ["error"] = "" });
         foreach (GDict s in SavedSetups())
         {

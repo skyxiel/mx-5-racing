@@ -2,6 +2,10 @@ using System;
 
 namespace Mx5Racing.Audio;
 
+/// <summary>Kinds of engine by the order their cylinders are heard in. V8Cross: road V8 with its crank throws at right angles;
+/// V8Flat: racing V8, throws in one plane.</summary>
+public enum EngineKind { Four, V8Cross, FlatSix, V8Flat }
+
 /// <summary>What the car is doing now, as far as it can be heard. Filled once per drawn frame.</summary>
 public struct CarSoundState
 {
@@ -19,6 +23,7 @@ public struct CarSoundState
     public float Shelter;                     // 0..1: air taken away by a car close in front
     public float Wet, Rain;                   // 0..1
     public bool Turbo, StraightCut, OpenExhaust, InCar;
+    public EngineKind Engine;
     public bool OpenCar;                      // no roof, doors or sound deadening; side exhaust beside the driver
     public bool Audible;                      // false = fade out (paused, menus)
 }
@@ -26,7 +31,7 @@ public struct CarSoundState
 /// <summary>
 /// Makes the car's sound from its state, sample by sample. No recordings: every part is generated here. No Godot types, so
 /// the tests can render and measure it (CarSoundTests). The shapes and levels are chosen by judgement, not
-/// measured from a real MX-5; what is exact is the pitch: a four-cylinder four-stroke fires twice per crank turn.
+/// measured from a real car; what is exact is the pitch: a four-stroke fires half its cylinders per crank turn.
 /// </summary>
 public sealed class CarSoundSynth
 {
@@ -43,8 +48,21 @@ public sealed class CarSoundSynth
     private int _gear;
     private float _cylGain = 1;
     private int _cyl;
-    private static readonly float[] CylBalance = [1.00f, 0.90f, 1.06f, 0.95f];   // small differences give a four its texture
-    private static readonly float[] CylLate = [0f, 0.050f, 0.012f, 0.062f];      // manifold pipes of unequal length, as a share of a firing
+    /// <summary>How an engine is told from another. Balance: loudness of each firing in turn, Late: unequal manifold pipes as a
+    /// share of a firing, Body: pitch of the three broad resonances against the four's, Rasp: tearing edge, Echo: the exhaust's
+    /// first reflection [samples].</summary>
+    private readonly record struct Voice(float[] Balance, float[] Late, float Body, float Rasp, int Echo);
+    // The banks of a V8 with a cross-plane crank fire left, right, left, right, right, left, right, left (order 1-5-4-8-6-3-7-2,
+    // cylinders 1 to 4 on one side): each pipe gets its pulses unevenly, which is the burble. One bank is heard louder than the other.
+    // A flat six and a flat-plane V8 change sides at every firing, so they stay smooth. Loudness and resonances: ASSUMED, by ear only.
+    private static readonly Voice[] Voices =
+    [
+        new([1.00f, 0.90f, 1.06f, 0.95f], [0f, 0.050f, 0.012f, 0.062f], 1f, 1f, 190),
+        new([1.34f, 0.50f, 1.26f, 0.54f, 0.46f, 1.32f, 0.52f, 1.24f], [0f, 0.10f, 0.03f, 0.13f, 0.09f, 0.02f, 0.12f, 0.04f], 0.80f, 0.75f, 236),
+        new([1.03f, 0.94f, 1.00f, 0.96f, 1.04f, 0.93f], [0f, 0.02f, 0.01f, 0.03f, 0.01f, 0.02f], 1.22f, 1.35f, 128),
+        new([1.03f, 0.93f, 1.00f, 0.95f, 1.04f, 0.92f, 1.01f, 0.94f], [0f, 0.02f, 0.01f, 0.03f, 0f, 0.02f, 0.01f, 0.02f], 1.30f, 1.40f, 96),
+    ];
+    private Voice _voice = Voices[0];
     private uint _seed = 0x9E3779B9;
     private readonly float[] _pipe = new float[512];
     private int _pipeAt;
@@ -112,6 +130,7 @@ public sealed class CarSoundSynth
         if (s.Impact > _thump) { _thump = s.Impact; _thumpPhase = 0; }
         if (s.Hit > _hit) { _hit = _hitTail = s.Hit; _hitPhase = 0; _hitPan = Math.Clamp(s.HitPan, -1, 1); }
         _gear = s.Gear;
+        _voice = Voices[Math.Clamp((int)s.Engine, 0, Voices.Length - 1)];
         _to = s;
     }
 
@@ -124,7 +143,8 @@ public sealed class CarSoundSynth
     private void Tune()
     {
         float roll = Clamp01(_speed / 45f), revs = Clamp01(_rpm / 7000f);
-        _b1.Tune(118f); _b2.Tune(300f + 40f * revs); _b3.Tune(980f + 260f * revs); _rasp.Tune(1900f + 900f * revs);
+        float body = _voice.Body;
+        _b1.Tune(118f * body); _b2.Tune((300f + 40f * revs) * body); _b3.Tune((980f + 260f * revs) * body); _rasp.Tune((1900f + 900f * revs) * body);
         _intakeLo.Tune(235f + 0.012f * _rpm); _intakeHi.Tune(520f + 0.06f * _rpm); _valves.Tune(3300f); _popLo.Tune(190f); _popHi.Tune(1150f);
         _road.Tune(160f + 240f * roll); _gravel.Tune(900f + 700f * _scrub); _workBand.Tune(430f + 260f * _work);
         _rainL.Tune(4200f); _rainR.Tune(3900f); _blowBand.Tune(1300f + 2200f * _blowOff);
@@ -276,20 +296,21 @@ public sealed class CarSoundSynth
 
     private float Engine(float white, float other)
     {
-        // One four-stroke cycle is two crank turns with four firings, so firing frequency = rpm / 30.
+        // One four-stroke cycle is two crank turns in which every cylinder fires once: a four gives rpm / 30 firings a second.
+        int cylinders = _voice.Balance.Length;
         _cycle = Frac(_cycle + _rpm / 120f * Dt);
-        float x4 = _cycle * 4f;
-        int cyl = Math.Min((int)x4, 3);
+        float at = _cycle * cylinders;
+        int cyl = Math.Min((int)at, cylinders - 1);
         float coast = Clamp01(1f - _load * 5f) * Clamp01((_rpm - 1800f) / 1800f);        // engine braking
         if (cyl != _cyl)
         {
             _cyl = cyl;
             // On the overrun the mixture burns unevenly: each pulse differs, and with an open exhaust some fire in the pipe.
-            _cylGain = CylBalance[cyl] * (1f + (0.05f + 0.22f * coast) * Noise()) * (_to.Cut ? 0.12f : 1f);
+            _cylGain = _voice.Balance[cyl] * (1f + (0.05f + 0.22f * coast) * Noise()) * (_to.Cut ? 0.12f : 1f);
             if ((_pop > 0 || _to.Cut && _to.OpenExhaust) && Noise() > 0.62f) _crackle = 0.7f + 0.3f * Noise();
         }
         if (_pop > 0) _pop -= Dt;
-        float t = MathF.Max(0, x4 - cyl - CylLate[cyl]);
+        float t = MathF.Max(0, at - cyl - _voice.Late[cyl]);
         float load = 0.22f + 0.78f * _load;
         // Exhaust pulse: sharp rise, slower fall, then the suction behind it; more load makes it sharper and louder.
         float back1 = (t - 0.52f) * 7f;
@@ -299,7 +320,7 @@ public sealed class CarSoundSynth
         _lpPulse += (pulse - _lpPulse) * bright;
         // Exhaust pipe: a reflection that comes back after about 6 ms, duller each time. The Seven's side exhaust is one short
         // pipe: its echo is quicker and sharper than the MX-5's full-length system.
-        int delay = _to.OpenCar ? 118 : 190;
+        int delay = _to.OpenCar ? Math.Min(118, _voice.Echo) : _voice.Echo;
         float back = _pipe[(_pipeAt - delay + _pipe.Length) % _pipe.Length];
         _lpPipe += (back - _lpPipe) * 0.45f;
         float inPipe = _lpPulse - (0.48f + 0.10f * coast) * _lpPipe;
@@ -309,12 +330,12 @@ public sealed class CarSoundSynth
         _dcY = inPipe - _dcX + 0.995f * _dcY; _dcX = inPipe;
         float hot = load * Clamp01((_rpm - 2500f) / 4000f);
         float y = _dcY * 0.75f + _b1.Step(_dcY, 0.50f) * 0.60f + _b2.Step(_dcY, 0.55f) * 0.42f + _b3.Step(_dcY, 0.7f) * 0.30f * load
-            + _rasp.Step(_dcY * (1f + 0.8f * other), 0.6f) * (_to.OpenExhaust ? 0.34f : 0.20f) * hot;
+            + _rasp.Step(_dcY * (1f + 0.8f * other), 0.6f) * (_to.OpenExhaust ? 0.34f : 0.20f) * _voice.Rasp * hot;
         // Intake: the same pulses drawn the other way through the airbox. It roars with the throttle open, most of all from the seat.
         float draw = pulse * (0.75f + 0.55f * white);
         float intake = (_intakeLo.Step(draw, 0.45f) * 0.42f + _intakeHi.Step(draw, 0.5f) * 0.50f) * _load * (0.50f + 0.30f * _open + 0.28f * _in);
         // Valve gear and injectors: a light tick, twice per firing, that only idle leaves room for.
-        float tick = Frac(x4 * 2f);
+        float tick = Frac(at * 2f);
         float mech = _valves.Step(white * MathF.Exp(-tick * 9f), 0.5f) * (0.020f + 0.012f * Clamp01(_rpm / 7000f));
         float level = (0.30f + 0.70f * load) * (0.55f + 0.45f * Clamp01(_rpm / 6000f)) * (_to.OpenExhaust ? 1.15f + 0.20f * _open : 0.75f + 0.45f * _open);
         float outv = MathF.Tanh((y - intake) * (1.1f + 1.0f * load)) * level * 0.42f + mech;
@@ -344,11 +365,11 @@ public sealed class CarSoundSynth
     /// A loop of the engine alone as heard from outside at steady revs, for the other cars: whole engine cycles, so pulling and
     /// coasting loops made at the same revs stay in step and can be faded into each other.
     /// </summary>
-    public static float[] EngineLoop(float rpm, float throttle, bool openExhaust, int cycles)
+    public static float[] EngineLoop(float rpm, float throttle, bool openExhaust, int cycles, EngineKind engine = EngineKind.Four)
     {
         var s = new CarSoundSynth();
         int n = (int)MathF.Round(cycles * 120f / rpm * Rate), lead = Rate, fade = Rate / 25;
-        s.Set(new() { Rpm = rpm, Throttle = throttle, Running = true, OpenExhaust = openExhaust, Audible = true });
+        s.Set(new() { Rpm = rpm, Throttle = throttle, Running = true, OpenExhaust = openExhaust, Engine = engine, Audible = true });
         s._rpm = rpm;
         var all = new float[lead + n]; var r = new float[lead + n];
         s.Render(all, r);

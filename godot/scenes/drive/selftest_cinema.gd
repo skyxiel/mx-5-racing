@@ -18,6 +18,19 @@ func run() -> PackedStringArray:
 		if not t.is_valid() or s < 60.0 or s > t.length - 60.0:
 			bad.append(id)
 	_check(bad.is_empty(), "map intro: every British map has a corner to show %s" % ", ".join(bad))
+	bad.clear()
+	var placed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(MapIntro.PLACED)))
+	_check(placed is Dictionary, "map intro: the hand-placed shots can be read")
+	for id: String in (placed as Dictionary):
+		if id == "_note":
+			continue
+		if not FileAccess.file_exists(DataPath.at("res://track/geometry/%s.csv" % id)):
+			bad.append(id)
+		for row: Dictionary in placed[id]:
+			for p: Array in row.at + row.look:
+				if p.size() != 3 or float(row.seconds) <= 0.0:
+					bad.append(id)
+	_check(bad.is_empty(), "map intro: every hand-placed shot is for a map and complete %s" % ", ".join(bad))
 
 	var view := drive.rig.active_camera()
 	MapIntro.play(drive)

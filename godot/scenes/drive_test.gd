@@ -40,7 +40,6 @@ const CIRCUITS := {
 		"json": Courses.TIME_TRIAL.json, "terrain": "", "grid_before": 3.0, "pad": false},
 }
 const CIRCUIT_ORDER := ["vale", "mini", "custom"]   ## F2 cycles in this order
-const TT_REFERENCE := "user://tt_reference.json"    ## best lap's time-at-distance trace + ghost path
 const ValeWorldScript := preload("res://godot/scripts/track/ValeWorld.cs")
 const ObstacleFieldScript := preload("res://godot/scripts/track/ObstacleField.cs")
 const PAD_KEY := KEY_T                               ## self-test: the default test-pad key
@@ -166,7 +165,7 @@ func _setup() -> void:
 		elif a == "--race":
 			_mode = "race"
 	var sketch := UkCircuits.has(circuit)
-	if (_selftest and _mode not in Game.OWN_MODES and _mode != "touge") or not (CIRCUITS.has(circuit) or sketch or UkStages.has(circuit)):
+	if (_selftest and _mode not in Game.OWN_MODES and _mode != "touge" and DriveSelftest.part() != "ghosts") or not (CIRCUITS.has(circuit) or sketch or UkStages.has(circuit)):
 		circuit = "mini"
 	if UkStages.has(circuit):
 		_mode = UkStages.mode_for(circuit, _mode)     # a hill climb or a stage is always run against the clock
@@ -406,11 +405,12 @@ func apply_sound() -> void:
 	var l: Dictionary = Game.car_look()
 	var parts: Dictionary = l.get("parts", {})
 	sound.Turbo = String(parts.get("engine", "")).contains("turbo") or Mx5Car.car_key(l) in ["evo", "s15"]
-	sound.StraightCut = String(parts.get("gearbox", "")).contains("sadev") or ["sequential", "dog"].any(func(w: String) -> bool: return String(parts.get("gearbox", "")).contains(w)) or Mx5Car.car_key(l) in ["gt3", "escort"]
+	sound.StraightCut = String(parts.get("gearbox", "")).contains("sadev") or ["sequential", "dog"].any(func(w: String) -> bool: return String(parts.get("gearbox", "")).contains(w)) or Mx5Car.car_key(l) in ["gt3", "escort", "single"]
 	sound.Rain = weather.rain if weather != null else 0.0
 	sound.Wet = weather.wetness if weather != null else 0.0
-	sound.OpenCar = Mx5Car.car_key(l) == "seven"
+	sound.OpenCar = Mx5Car.car_key(l) in ["seven", "single"]
 	sound.OpenExhaust = open_exhaust(l)
+	sound.Engine = engine_kind(l)
 	sound.KerbLeft = track_builder.kerb_left
 	sound.KerbRight = track_builder.kerb_right
 	sound.KerbSpan = track_builder.kerb_span
@@ -419,7 +419,12 @@ func apply_sound() -> void:
 ## Racing silencer or a sports exhaust: louder, sharper, and it pops when the throttle closes.
 static func open_exhaust(look: Dictionary) -> bool:
 	var exhaust := String((look.get("parts", {}) as Dictionary).get("intake_exhaust", ""))
-	return Mx5Car.car_key(look) in ["cup", "gt3", "escort"] or (Mx5Car.car_key(look) in Mx5Car.RANGE_KEYS and look.parts.has("roof")) or exhaust.contains("roadstersport") or exhaust.contains("catback") or exhaust.contains("track_exhaust")
+	return Mx5Car.car_key(look) in ["cup", "gt3", "escort", "single"] or (Mx5Car.car_key(look) in Mx5Car.RANGE_KEYS and look.parts.has("roof")) or exhaust.contains("roadstersport") or exhaust.contains("catback") or exhaust.contains("track_exhaust")
+
+
+## Which engine is heard (CarSoundSynth.EngineKind): 0 four in line, 1 road V8, 2 flat six, 3 racing V8.
+static func engine_kind(look: Dictionary) -> int:
+	return int({"mustang": 1, "gt3": 2, "single": 3}.get(Mx5Car.car_key(look), 0))
 
 
 func _process(delta: float) -> void:
@@ -613,8 +618,6 @@ func _on_settings_changed() -> void:
 	display._apply_profile()
 	if laps.computer != null:
 		laps.computer.settings_changed()
-	if laps.ghost != null and not bool(Game.settings.get_value("gameplay", "ghost")):
-		laps.ghost.visible = false
 
 
 # ------------------------------------------- called by Game and the menus --

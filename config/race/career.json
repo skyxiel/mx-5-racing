@@ -28,9 +28,9 @@
       ] },
     { "id": "street", "title": "Street racing",
       "tiers": [
-        { "title": "Club", "series": ["street_london"], "plan": "Fast road MX-5s on closed London streets" },
-        { "title": "City", "series": ["street_cities"], "plan": "Fast road MX-5s in London and Monaco" },
-        { "title": "World", "series": ["street_world"], "plan": "Turbo road MX-5s in London, Monaco and Tokyo" }
+        { "title": "Club", "series": ["street_london"], "plan": "Hot hatches on closed London streets" },
+        { "title": "City", "series": ["street_cities"], "plan": "Turbo coupes in London and Monaco" },
+        { "title": "World", "series": ["street_world"], "plan": "Fast four-wheel-drive saloons and V8s in London, Monaco and Tokyo" }
       ] }
   ]
 }

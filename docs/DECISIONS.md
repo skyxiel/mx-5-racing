@@ -1103,7 +1103,7 @@ Owner: "a street racing series as well", on Tokyo, Monaco and London street trac
 2. **Each round has its own time of day** (`times` in `series.json`), mostly night. It replaces the player's choice for that race and time stands still. Weather stays the player's choice.
 3. **Races are set by distance** (`race_km`), so the laps follow from the length of each track.
 4. **A season is hidden until all its circuits are in the game** (`RaceSeries.all`); the career card then shows its plan. The ids are `st_london`, `st_monaco` and `st_tokyo`.
-5. **Cars:** the fast road MX-5s, and a new build "Street racer, turbo" for the top season, from parts the garage already has. Other makes can replace them through `car`, `cars` and `preset`.
+5. **Cars** (changed 2026-12-29, when the new cars arrived): street Peugeot 205 GTI in London, street Silvia S15 in the Two cities cup, Lancer Evo VI against Evos and Mustangs on the World street tour. Before that all three used road MX-5s. The build "Street racer, turbo" stays in the garage.
 
 ## ADR-092 The Art of Rally look (2026-12-28)
 Owner: "if we could go for an Art of Rally type look, that would be good", with cars more realistic than in that game and no full black windows. The rules are in `docs/STYLE_GUIDE.md`. This replaces "something like base game Assetto Corsa, but low poly" as the target look.
@@ -1214,6 +1214,12 @@ Owner: "they always take the driving line [at the start] as that's incorrect, as
 7. **Measured** (Cup cars, pace 0.88, 12 cars, 8 circuits, 3 seeds, first 60 s): contacts 117 before, 34 after; harder than 2.5 m/s 74 and 16; time off the road 23 s and 4.5 s. No extra grip or power for anybody. The numbers in the code are ASSUMED, chosen with these races.
 8. **A pass begins** on a straight or under braking, not in a bend, where leaving the line only loses time. Passing on a clear lap is still weak: KL-103.
 
+## ADR-121 On foot in the garage (2026-12-29)
+Owner: look around the garage; leaving the car to walk (ADR-120).
+1. **The same `Walker` as in the drive scene**, started with the left stick's click or from a car's menu. `GarageScreen` reads the buttons (A sits inside, X opens the car's menu, Y changes the view, B stops), and comes back to walking after the menu, a move or sitting inside.
+2. **`GarageFloor` stops the walker** at walls, furniture and cars, with the footprints `GaragePlan` already has. Through a gap narrower than a person there is no way.
+3. **Cost:** the lamps' shadows are drawn again whenever something in their light moves, which would be every frame here. So the driver throws none (`DriverFigure.shadows`) and gets a soft spot on the floor.
+
 ## ADR-099 The player's own designs on the car (2026-12-29)
 Owner: a livery editor with colours, decals and numbers, opened from the garage.
 1. **A design is a list of up to 16 pieces** (`CarDesign`): a shape, stripe, text or number with place, size, turn and colour, in metres in the car's own frame. It is saved with the car's colours as `design`, so older saves simply have none.
@@ -1223,7 +1229,7 @@ Owner: a livery editor with colours, decals and numbers, opened from the garage.
 Not measured: the cost on the owner's graphics card (KL-105).
 
 ## ADR-096 Upgrades in steps (2026-12-28)
-Owner: "a garage where you tune and upgrade your cars"; everything is free for now. `UpgradeScreen` sets one area of the car at a time to a step from `config/garage/upgrades.json`, or every area to Street (first step) or Track (last step). A step only names existing parts, so no figure is new and all checks stay with `GarageBridge`. "Parts and paint" still offers every single part, "Setup" the fine adjustment. A race car leaves the Cup rules while an upgrade is on it and returns to them without. A new kind of car gets the page once it has lines in that file. Not included: brakes and wings change the calculated figures only as far as the parts' data do.
+Owner: "a garage where you tune and upgrade your cars"; everything is free for now. `UpgradeScreen` sets one area of the car at a time to a step from `config/garage/upgrades.json`, or every area to Street (first step) or Track (last step). A step only names existing parts, so no figure is new and all checks stay with `GarageBridge`. "Parts and paint" still offers every single part, "Setup" the fine adjustment. A race car leaves the Cup rules while an upgrade is on it and returns to them without. A new kind of car gets the page once it has lines in that file (since 2027-01-01 also the cars of ADR-150, except the 911 GT3 Cup, which has nothing to upgrade). Not included: brakes and wings change the calculated figures only as far as the parts' data do.
 
 ## ADR-095 The player's garage (2026-12-28)
 Owner: "could we get a garage editor so we can place cars that we make in there? And look around."
@@ -1288,7 +1294,8 @@ Owner: optimise the game further, and "remember to do this before while making a
 3. **Rivals further than 22 m** (at 65 degrees of view) are drawn as one mesh with at most four surfaces, made from the car's own parts when the race loads (`CarFar`). Paint and brake lights stay the car's own; clear glass, interior details and turning wheels are left out. The same mesh throws every rival's shadow, near and far. New car models get this without any work.
 4. **Equal parts share one mesh** (`CarMeshKit.node`), with coarser versions that Godot picks by size on screen. Before, every wheel and every built part had a mesh of its own at full detail.
 5. Result at the same place: 1.3 M triangles and 1,040 draw calls. Counted on a server; not yet timed on the owner's PC.
-6. Next, not done: the barriers, fences and verges of the British circuits still run round the lap in one piece.
+6. Barriers, fences and verges of the British circuits are cut into 240 m pieces, and from 200 m the barriers are a plain board without a shadow (added for the version after 0.2.4). Heaviest view at Brands Hatch with a race: 1.64 to 1.32 M triangles.
+7. **The game watches for KL-101 itself** (`SlowWatch`): 20 s below 40 fps while driving writes an entry to `user://slowdowns.json`, with the whole graphics card's memory, clocks, temperature and throttle reasons from `nvidia-smi`, plus one good moment per run to compare with. The speed test's report has the same reading. Nothing leaves the PC. If the card's memory is full, the player is told.
 
 ## ADR-140 Track builder (2026-12-29)
 Owner: "Can we also add a track builder?", with tracks that can be saved and put into the game, and "the track builder should mainly focus on just the actual track. And then you should do all the scenery."
@@ -1309,7 +1316,7 @@ Owner: "Could we do a entry cutscene?" and "Can we do a cutscene for each map?".
 
 ## ADR-150 Cars for the other series (2026-12-29)
 Owner: "adding cars for each spec series and adding everything for each series. Have a bit of range"; "make them realistic".
-1. **Eight cars, nineteen ready-made builds:** Mini Cooper S, Peugeot 205 GTI, Ford Escort RS1800, Lancer Evolution VI, Nissan Silvia S15, Ford Mustang GT, Porsche 911 GT3 Cup, and a hill climb single-seater (data only, KL-150). Chosen so that front-, rear- and four-wheel drive, and front, mid and rear engines, are all there.
+1. **Eight cars, nineteen ready-made builds:** Mini Cooper S, Peugeot 205 GTI, Ford Escort RS1800, Lancer Evolution VI, Nissan Silvia S15, Ford Mustang GT, Porsche 911 GT3 Cup, and a hill climb single-seater (body added 2027-01-01: `SingleBody`, a RangeBody with its own open-wheeled shape; its suspension tubes lean with each wheel's travel). Engine sounds: `EngineKind` in `CarSoundSynth` gives the Mustang a V8 that fires unevenly per bank, the 911 a flat six and the single-seater a racing V8; pitch is exact, loudness per cylinder and resonances are ASSUMED. Chosen so that front-, rear- and four-wheel drive, and front, mid and rear engines, are all there.
 2. **One table makes the data.** `tools/cars/car_data.py` holds the figures with their sources; `python3 tools/cars/build_cars.py` writes `config/vehicle/cars/`, the garage parts and the builds. Change the table, not the output. The MX-5's own database is untouched.
 3. **Physics added:** front- and four-wheel drive with a centre coupling, a second LSD at the front, downforce that grows with speed, and rear tyres of another size (`tyre_rear.*`, size only: the compound is the front's). The MX-5 and the Caterham give the same results as before, except where the tests are named in TEST_RESULTS.
 4. **Published figures go in; behaviour is checked against others that did not.** 0 to 60 mph and top speed were compared with road tests, in wide bands (`CarRangeTests`). Grip is one estimated class per kind of tyre, not a fit per car.
@@ -1318,3 +1325,19 @@ Owner: "adding cars for each spec series and adding everything for each series. 
 7. **One body builder** (`godot/assets/car/range/`): a table of sizes per car (`RangeShapes`) and shared code for panels, glass, lamps, cockpit and cage. Published length, width, height, wheelbase and track; the rest by eye. No makers' badges, logos or files; numbers and sponsors are made up. A new closed car needs a table entry only.
 8. **Within the speed rules** (ADR-100): about 50,000 triangles and 60 surfaces close up, shared meshes, `CarFar` beyond 22 m, no new textures.
 9. **Three championships** in the circuit division: Small saloon trophy (Minis), Hot hatch cup (205s), GT cup (911s). Game rules and venues, not a real series.
+
+## ADR-160 Weather that changes within the race (2027-01-01)
+Owner said yes to weather that changes mid-race. ADR-065 and ADR-067 already had the rain, grip, drying line and rivals' stops, but the first shower came after 70 to 240 s whatever the race, so a short one could stay dry, and the driver was told nothing in advance.
+1. **Planned for the race.** `WeatherCycle.PlanFor` gets the expected race time (laps times the planned lap, or the time of a timed race). The first change falls at 20 to 45 % of it from dry, 6 to 18 % from wet. Above 20 minutes the later spells grow with the race. Rain in a race has at least 0.65 of full strength. All ASSUMED game rules. Outside races nothing changes.
+2. **"Changing: surprise":** the seed picks a wet or dry start, and there is no forecast, only the clouds.
+3. **Weather box** under the minimap, only with changing weather: sky, wetness of the racing line, the next change up to 4 minutes ahead, and "Pit for rain tyres" when `RaceField.WorthAStop` finds that a stop now would pay. That is the sum the computer drivers do (`PitStrategy.Decide`), every 4 s and not per frame.
+4. No new drawing cost: the same rain, sky and road shader as before, plus one small panel.
+
+## ADR-170 Ghost cars and leaderboards (2027-01-01)
+Owner: yes to ghost cars with time trial leaderboards. Read as on this PC: no online service was asked for.
+1. **One row per driver and car** on each course and weather (`Leaderboard`), from the lap log, plus the computer's laps (ADR-069). A lap now carries the driver's name; laps from before there were names belong to the first name given.
+2. **One small file per ghost lap** (`GhostStore`, `user://time_trials_ghosts/<course>/`), so saving at the finish line costs the same however many there are. Each driver's best three laps per car are kept. The one best lap per car of earlier versions is brought in; its old file is left alone.
+3. **Not the replay recorder** (ADR-098): that keeps the last five minutes of everything in memory, a ghost needs one lap's path on disk, 10 times a second.
+4. **Cheap to draw** (ADR-100): a ghost is the car's simple shape (`CarFar`) as one mesh without a shadow, drawn twice (depth first, so that only its outside shows). Before, it was the full car, see-through. Shapes are made while the map loads.
+5. **Race against** (setting `gameplay/against`): best in this car, fastest, three fastest, computer; or one lap picked on the leaderboard, until another choice or the game closes. The live time gap is to the first of them. Events keep the best lap in the car.
+6. **Setup ids** are `<base>-<hash>`: `TimeTrial.car_of` now cuts the hash off, because the new cars' laps (ADR-150) were filed under the Cup car.

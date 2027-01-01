@@ -8,14 +8,15 @@ const LOOP_RPM := 5000.0
 const NEAR := 180.0                    ## [m] silent beyond this
 
 var open_exhaust := false
+var engine := 0                        ## CarSoundSynth.EngineKind (DriveScene.engine_kind)
 var _mix := AudioStreamSynchronized.new()
 var _pull := 0.0
 
 
 func _ready() -> void:
 	_mix.stream_count = 2
-	_mix.set_sync_stream(0, CarAudioScript.EngineLoop(LOOP_RPM, 1.0, open_exhaust))
-	_mix.set_sync_stream(1, CarAudioScript.EngineLoop(LOOP_RPM, 0.0, open_exhaust))
+	_mix.set_sync_stream(0, CarAudioScript.EngineLoop(LOOP_RPM, 1.0, open_exhaust, engine))
+	_mix.set_sync_stream(1, CarAudioScript.EngineLoop(LOOP_RPM, 0.0, open_exhaust, engine))
 	stream = _mix
 	unit_size = 9.0
 	max_distance = NEAR

@@ -11,7 +11,7 @@ extends RefCounted
 ## Lap log (every completed lap, not just the best), file `user://time_trials.json`:
 ##   {"version": 1, "courses": {"<course id>": {"laps": [
 ##       {"lap_time_s", "sector_times_s": [..], "date" (ISO local), "unix_time",
-##        "setup_id" ("base" until the garage exists), "valid", "invalid_reason"}]}}}
+##        "setup_id" ("base" until the garage exists), "valid", "invalid_reason", "driver" ("" = no name given)}]}}}
 ## A lap is invalid if the car centre went more than LapTimer.OFF_TRACK_MARGIN beyond
 ## an edge ("off_track"), a sector was skipped ("missed_sector"), or the car was reset
 ## during the lap ("reset" - the lap is then aborted and logged as invalid, lap time
@@ -67,7 +67,7 @@ func set_setup(id: String, name: String) -> void:
 
 ## Which car a setup id belongs to; ids start with the garage's name for the car, "base" is the race car.
 static func car_of(id: String) -> String:
-	return Game.car_key_of({"base": id})
+	return Game.car_key_of({"base": id if id.rfind("-") < 0 else id.left(id.rfind("-"))})   # "<base>-<hash>", or just "base"
 
 
 static func _is_car(lap: Dictionary, car: String) -> bool:
@@ -142,6 +142,7 @@ func _record(lap_time: float, sectors: PackedFloat64Array, valid: bool, reason: 
 		"unix_time": int(Time.get_unix_time_from_system()),
 		"setup_id": setup_id,
 		"setup_name": setup_name,
+		"driver": Leaderboard.name_now(),
 		"valid": valid,
 		"invalid_reason": reason,
 	})
@@ -225,7 +226,10 @@ static func delete_lap(course: String, index: int, file_path: String = DEFAULT_P
 	if not c.has(course) or index < 0 or index >= (c[course]["laps"] as Array).size():
 		return false
 	(c[course]["laps"] as Array).remove_at(index)
-	return SaveStore.write(file_path, data, " ")
+	if not SaveStore.write(file_path, data, " "):
+		return false
+	GhostStore.tidy(file_path, course)
+	return true
 
 
 static func best_sectors_in(data: Dictionary, course: String, car := "") -> PackedFloat64Array:
