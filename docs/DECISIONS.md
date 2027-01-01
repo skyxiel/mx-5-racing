@@ -1353,3 +1353,14 @@ Owner: the force feels clunky, "it like snaps to one side", take iRacing as the 
 7. **No invented effects.** As in iRacing, everything else felt comes from the front tyres.
 8. **Old settings are dropped** except on/off and the wheel's rotation: they were chosen against a force of the wrong sign.
 All comfort values are ASSUMED. Sources: iRacing support article 31000133335, irFFB's wiki (60 and 360 Hz), driver61's guide.
+
+## ADR-190 Crash physics (2027-01-01)
+Owner: "Start making crash physics." Until now a car was a rigid box that stopped at a wall unharmed.
+1. **Own small model, not soft bodies.** Twelve pieces of the outline (three per side of the car) each have a depth. The force per metre of width is A + B · depth, the usual model of accident reconstruction; A and B are the class average for cars of about 1.1 t (RR-310). A crash from 15 m/s takes about 0.1 s and 0.5 m, so its deceleration is of a real size instead of one blow. Parting speed is 2.2 m/s (RR-311).
+2. **In `sim/`, without Godot** (`Crash/`): `CrashContact` finds the contact on the crumpled outline, pushes in three dimensions at 0.42 m above the ground, and works for walls, trees and cars. `Vehicle.Damage` null = every result bit-identical to before. The garage, rivals, self-tests and physics tests that do not ask for it run without.
+3. **What it does to the car:** a bent wheel points elsewhere, grips less and drags; a broken radiator runs dry in a minute or more and the engine loses power; a crushed nose costs air drag and front downforce. "Normal" gives half of that, "full" all of it with an engine that can break, "only looks" none. Setting `gameplay/damage`, standard "normal".
+4. **Rolling over:** twenty points on sides, bonnet, boot and roof meet the ground, tested only beyond 40 degrees of lean.
+5. **Dents** (`CarDents`) move the points of the car's own meshes to the depths of the physics. The meshes are read once while loading; after a crash the new points are worked out on another thread and handed to the graphics card, as a copy that belongs to that car. An undamaged car costs nothing and shares its meshes as before. The simple far-away car (ADR-100) and its shadow are bent too.
+6. **Repairs:** a pit stop (4 s and 10 s per metre of dents, at most 30), every fresh start, and a reset in free drive. A reset in a race, event or stage only bends it back by 40 %. Rivals stop when a wheel or the engine needs it.
+7. **Bits** are one MultiMesh of at most 120, taken away after 20 s. Steam uses the puffs of `WheelEffects`.
+The side and tail strength, depth limits and all effects on driving are ASSUMED (`config/sim/crash.json`).

@@ -527,7 +527,7 @@ public partial class SimVehicleAdapter : Node
         for (int i = 0; i < 4; i++)
         {
             var c = v.Spec.Corners[i];
-            double travel = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - c.DesignCompressionM;
+            double travel = s.StepCount == 0 ? 0 : Math.Max(v.Diag.Compression[i], 0) - c.DesignCompressionM;
             o[i] = IsoToGodot(s.PositionE + r * (c.PositionB + new Vec3(0, 0, travel + v.Spec.TyreAt(i).UnloadedRadiusM)));
         }
         return o;
@@ -744,7 +744,7 @@ public partial class SimVehicleAdapter : Node
         Fill(state);
     }
 
-    /// <summary>Brings the drawn wheels' angle and travel up to the sim's present step.</summary>
+    /// <summary>Brings the drawn wheels' angle and travel up to the sim's present step. In the air a wheel hangs no lower than its free spring lets it.</summary>
     private void TrackWheels()
     {
         var v = Vehicle; var s = v.State;
@@ -753,7 +753,7 @@ public partial class SimVehicleAdapter : Node
             // WheelAngle is wrapped in the sim; accumulate the increment so the display angle stays unwrapped.
             double d = Math.IEEERemainder(s.WheelAngle[i] - _spinAngle[i] % (2 * Math.PI), 2 * Math.PI);
             _spinAngle[i] += d;
-            _travel[i] = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - v.Spec.Corners[i].DesignCompressionM;
+            _travel[i] = s.StepCount == 0 ? 0 : Math.Max(v.Diag.Compression[i], 0) - v.Spec.Corners[i].DesignCompressionM;
         }
     }
 

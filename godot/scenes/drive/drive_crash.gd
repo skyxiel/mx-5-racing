@@ -133,7 +133,11 @@ func _burst(c: Dictionary) -> void:
 	if ms < 3.0 or at.distance_to(drive.current.position) > NEAR:
 		return
 	var away := (at - xf * Vector3(0, 0.3, 0)).normalized()
-	var v: Vector3 = (c.sim.Pose_V() as Vector3)
+	var v: Vector3 = c.sim.Pose_V()
+	v -= away * maxf(v.dot(away), 0.0) * 0.85          # what was struck stops the bits as well
+	bits.Lift = drive.seat.lift_at(at)           # the point can be beside the road and the bits land on it
+	for l in car.road_lift:
+		bits.Lift = maxf(bits.Lift, l)
 	bits.Burst(at, away, v, car.paint_colour(), clampi(int(ms * 1.8), 3, 34), ms)
 	if drive.effects != null:
 		drive.effects.Burst(0, at, v, Color(0.62, 0.60, 0.56), clampf(ms / 12.0, 0.3, 1.0), clampi(int(ms * 0.7), 2, 12))

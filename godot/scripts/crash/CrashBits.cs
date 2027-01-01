@@ -12,6 +12,8 @@ public partial class CrashBits : Node3D
 
     /// <summary>Ground height comes from this car's physics.</summary>
     public SimVehicleAdapter? Sim;
+    /// <summary>How far the road is drawn above that ground where the last bits fell. [m]</summary>
+    public float Lift;
     public int Alive { get; private set; }
     public int Made { get; private set; }
 
@@ -45,7 +47,7 @@ public partial class CrashBits : Node3D
                 At = at + new Vector3(R(-0.35f, 0.35f), R(-0.1f, 0.3f), R(-0.35f, 0.35f)),
                 V = v * R(0.3f, 0.8f) + (away * R(-0.6f, 0.2f) + new Vector3(R(-0.7f, 0.7f), R(0.2f, 0.8f), R(-0.7f, 0.7f))) * Math.Min(closing * 0.5f + 1, 7),
                 Axis = new Vector3(R(-1, 1), R(-1, 1), R(-1, 1) + 0.01f).Normalized(), Spin = R(-22, 22), Angle = R(0, 6),
-                Size = kind >= 8 ? new Vector3(0.03f, 0.008f, 0.025f) : new Vector3(big * R(1, 2.2f), 0.012f, big), C = c,
+                Size = kind >= 8 ? new Vector3(0.03f, 0.008f, 0.025f) : new Vector3(big * R(1, 2.2f), 0.02f, big), C = c,
             };
             _next = (_next + 1) % Most;
             Alive = Math.Min(Alive + 1, Most);
@@ -71,7 +73,7 @@ public partial class CrashBits : Node3D
                 b.V.Y -= 9.81f * dt;
                 b.At += b.V * dt;
                 b.Angle += b.Spin * dt;
-                float floor = Sim.GroundHeightAt(b.At) + 0.012f;
+                float floor = Sim.GroundHeightAt(b.At) + Lift + 0.01f;
                 if (b.At.Y < floor)
                 {
                     b.At.Y = floor;

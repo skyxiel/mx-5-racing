@@ -2,6 +2,20 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version: crash physics
+
+### New
+- **Cars crumple.** Hit a wall, a tree or another car and the bodywork folds where it was struck, as deep as the speed deserves. Bits fly off and stay on the road for a while
+- **Damage changes the driving:** bent wheels pull to one side and grip less, and a broken radiator steams until the engine loses power
+- **Cars can roll over** and lie on their roof. Reset puts you back on your wheels
+- **Crash damage** (Settings > Gameplay): off, only looks, normal or full
+- **Repairs:** tick "Repair the damage" at a pit stop. Restarting repairs everything; a reset during a race only bends the car back far enough to drive
+- **Damage display:** a small car from above shows what is bent, only while something is. Rivals get damaged too and come in for repairs
+- **Debug menu:** crush, dent, bend, roll and repair the car from "Car and weather"
+
+### Fixed
+- Wheels in the air no longer hang far below the car
+
 ## Next version: force feedback
 
 ### Fixed

@@ -836,3 +836,11 @@ Code in `sim/Weather/WeatherCycle.cs`. Dry spells and showers follow each other 
 **Drying line (ADR-067).** The racing line has its own wetness w_L <= w, which rises alike and falls 2.5 times as fast (ASSUMED). A tyre d metres from the line feels w + s(d)(w_L - w), with s = 1 up to 1.3 m, 0 from 2.8 m, smooth between. The distance is taken at each wheel, once a tick.
 
 **Other tyres on the same car.** `TyreConditions.Fit` swaps the compound and multiplies the grip by the new tyre's dry peak over the old one's.
+
+## 11. Crashes (ADR-190)
+Once per tick, after the tyres, for cars with `Vehicle.Damage` set. In plan, the crumpled outlines are tested with separating directions (the car's two axes, the other thing's two axes, or the line to a round trunk). The overlap left is depth x.
+- Crush force over contact width w: F = (A + B·C)·w, times the strength of the side struck and the square of the share of the push that goes into it. While the closing energy is more than the body springs back from (A²·w/2B), the impulse per tick is F·Δt and the crush C grows by x.
+- After that the impulse brings the cars to a parting speed of 2.2 m/s, spread over ticks by at most 2F. Blows that crush nothing bounce by the old coefficient of restitution.
+- Coulomb friction across. The impulse acts 0.42 m above the ground, with the full inertia tensor.
+- Sides and roof on the ground: `BodyGroundContact` with twenty points, only when the car leans more than 40 degrees.
+- Effects: per wheel bend 0..1 from the crush beside it gives toe (5° at most), grip loss (40 %) and rolling resistance (0.10); a leak from the middle front piece beyond 0.12 m; all times the chosen amount of damage. Numbers: `config/sim/crash.json`.

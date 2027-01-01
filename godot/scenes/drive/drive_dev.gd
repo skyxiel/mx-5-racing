@@ -431,6 +431,7 @@ func _crash_shots(dir: String) -> void:
 				await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s/crash_%s_%s.png" % [dir, shot[0], name_])
 	var d: RefCounted = drive.crash.cars[0].near
+	print("CRASH bits lying on the road %d, lift %.3f m" % [drive.crash.bits.Alive, drive.crash.bits.Lift])
 	print("CRASH points %d, beside the game %.1f ms, handed over in %.2f ms" % [d.Moved, d.WorkMs, d.HandOverMs])
 	drive.sim.Obstacles = was
 	get_tree().quit()
