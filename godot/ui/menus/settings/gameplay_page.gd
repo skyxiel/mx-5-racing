@@ -13,6 +13,15 @@ func build() -> void:
 	Ui.check_row(body, "Ghost cars of the laps you race against", bool(s.get_value("gameplay", "ghost")), func(on: bool) -> void:
 		s.set_value("gameplay", "ghost", on)
 		Game.settings_changed.emit())
+	Ui.option_row(body, "Driving line on the road", CoachSession.LINES, String(s.get_value("gameplay", "driving_line")), func(v: Variant) -> void:
+		s.set_value("gameplay", "driving_line", v)
+		Game.settings_changed.emit())
+	Ui.option_row(body, "Driving line colours", CoachSession.COLOURS.map(func(c: Array) -> Array: return [c[0], c[1]]), String(s.get_value("gameplay", "line_colours")), func(v: Variant) -> void:
+		s.set_value("gameplay", "line_colours", v)
+		Game.settings_changed.emit())
+	Ui.check_row(body, "Driving tip after each corner (not in races)", bool(s.get_value("gameplay", "tips")), func(on: bool) -> void:
+		s.set_value("gameplay", "tips", on)
+		Game.settings_changed.emit())
 	Ui.check_row(body, "Braking line on the road with the computer's lap", bool(s.get_value("gameplay", "brake_line")), func(on: bool) -> void:
 		s.set_value("gameplay", "brake_line", on)
 		Game.settings_changed.emit())

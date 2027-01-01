@@ -771,7 +771,7 @@ func run_flow_selftest() -> void:
 		flow_check(garage.SetupId(soft) == ev3.setup_id, "flow: setup id is stable")
 	# Every screen builds.
 	for c: Control in [MainMenu.new(), SessionScreen.new("drive"), SessionScreen.new("time_trial"), SessionScreen.new("rally"), SessionScreen.new("race"), PlacePicker.new("drive"), PlacePicker.new("rally"), CarPicker.new(), WeatherPicker.new(), SetupScreen.new("menu"), CareerScreen.new(), SeriesScreen.new(), SessionScreen.new("drift"), TougeScreen.new(), TougeResults.new({"road": "tg_rokko_down", "rival": "hayase", "gaps": [1.2, -0.4], "verdict": 1, "lead_first": false}), EventsScreen.new(), SettingsScreen.new(), ModsScreen.new("menu"),
-			ResultsScreen.new("user://time_trials_selftest_flow.json"), LeaderboardScreen.new("", "user://time_trials_selftest_flow.json"), CreditsScreen.new()]:
+			ResultsScreen.new("user://time_trials_selftest_flow.json"), LeaderboardScreen.new("", "user://time_trials_selftest_flow.json"), CreditsScreen.new(), DrivingTips.new()]:
 		push_screen(c)
 		await get_tree().process_frame
 		flow_check(c.is_inside_tree() and c.get_child_count() > 0, "flow: %s screen builds" % c.get_script().get_global_name())

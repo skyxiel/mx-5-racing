@@ -49,7 +49,7 @@ func _ready() -> void:
 	_step = Ui.label(row, "", 16, Ui.DIM)
 	_step.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_pct = Ui.label(row, "", 16, Ui.DIM)
-	var tip := Ui.para(col, "Tip: Esc or the wheel's pause button opens the pause menu (teleport, garage, settings). R puts the car back on the nearest road.", 15, Ui.DIM)
+	var tip := Ui.para(col, "Tip: " + DrivingTips.one(), 15, Ui.DIM)
 	tip.custom_minimum_size.y = 60
 	if _card.get("id", "") == "vale":
 		Ui.para(col, "Map data: road layout © OpenStreetMap contributors (ODbL 1.0). Heights: contains Environment Agency information © Environment Agency copyright and/or database right 2026 (OGL v3.0).", 13, Ui.DIM)

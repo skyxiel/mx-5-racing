@@ -75,6 +75,10 @@ public sealed class RaceDriver
 
     public CarLimits Limits => _limits;
     public double PlannedSpeed(int i) => _plan[Line.Mod(i)];
+    /// <summary>The highest speed at sample i from which the corners ahead can still be made, whatever the engine can do. [m/s]</summary>
+    public double MostSpeed(int i) => _most[Line.Mod(i)];
+    /// <summary>Grip of the ground under the racing line against tarmac.</summary>
+    public double GroundAt(int i) => Ground(i);
 
     public void SetPace(double pace) { Pace = pace; Replan(); }
 

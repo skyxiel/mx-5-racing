@@ -163,7 +163,7 @@ func car_changed() -> void:
 
 func settings_changed() -> void:
 	if _line != null:
-		_line.visible = bool(Game.settings.get_value("gameplay", "brake_line"))
+		_line.visible = bool(Game.settings.get_value("gameplay", "brake_line")) and not drive.coach.line_shown()   # one line on the road is enough
 
 
 func _drop() -> void:

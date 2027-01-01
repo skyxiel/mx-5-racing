@@ -149,6 +149,7 @@ func _on_lap_recorded() -> void:
 		lines.append(["%+.3f to best" % (lap_time - drive.tt.best_lap_time), 18, Ui.BAD])
 	if valid and drive.race == null and drive.event == null:
 		lines.append_array(_board_lines(lap_time))
+		lines.append_array(drive.coach.lap_lines(lap_time))
 	lines.append(["Setup: " + drive.tt.setup_name, 15, Ui.DIM])
 	if drive.weather != null and drive.weather.id != "dry":
 		lines.append(["Weather: %s (times are kept apart from dry ones)" % Conditions.row(drive.weather.id).title, 15, Ui.DIM])

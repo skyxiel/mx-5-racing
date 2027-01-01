@@ -50,7 +50,9 @@ func reset_to_road() -> void:
 
 ## Restart: time trial -> the start box (re-arms); free drive -> the start (Vale car park / circuit grid).
 func restart_lap() -> void:
-	if drive.race != null:
+	if drive.coach.practising >= 0:
+		drive.coach.practise(drive.coach.practising)
+	elif drive.race != null:
 		Game.restart_session()
 	elif drive.vale != null and drive._mode == "time_trial":
 		_spawn_vale("tt")
@@ -105,6 +107,7 @@ func _place_yaw(at: Vector3, yaw: float, whole := true) -> void:
 ## Puts the car down without touching the timing.
 func _move(at: Vector3, yaw: float) -> void:
 	drive.on_foot.placed()
+	drive.coach.moved()
 	if drive.effects != null:
 		drive.effects.Clear()
 	if drive.use_sim_physics:
@@ -144,6 +147,7 @@ func teleport_targets() -> Array:
 
 
 func teleport(id: String) -> void:
+	drive.coach.practising = -1
 	if id == "grid":
 		reset_to_grid()
 	elif id == "pit":

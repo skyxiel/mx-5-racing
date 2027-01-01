@@ -125,7 +125,8 @@ public sealed class FastLap
         return found;
     }
 
-    private static void Place(Vehicle v, RaceLine line, int i, double speed)
+    /// <summary>Puts a car on the racing line at sample i, rolling at this speed in a gear that suits it.</summary>
+    public static void Place(Vehicle v, RaceLine line, int i, double speed)
     {
         var (x, y) = line.At(i, line.Offset[i]);
         var (x1, y1) = line.At(line.Mod(i + 2), line.Offset[line.Mod(i + 2)]);

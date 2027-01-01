@@ -120,6 +120,7 @@ var builder: DriveWorld
 var standin: DriveStandIn
 var seat: DriveSeat                   ## stands the drawn cars on the drawn road
 var on_foot: OnFoot                   ## out of the car and walking about
+var coach: CoachSession               ## the driving line, the next corner and the tips (ADR-180)
 var pit: PitStop                      ## fuel and the pit lane
 var pad_steering := PadSteering.new()
 var intro: MapIntro = null            ## while the map is being shown before the driving starts
@@ -137,7 +138,8 @@ func _ready() -> void:
 	pit = PitStop.new(self)
 	seat = DriveSeat.new(self)
 	on_foot = OnFoot.new(self)
-	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit, on_foot, PadRumble.new(self)]:
+	coach = CoachSession.new(self)
+	for part: Node in [spawner, garage, laps, display, dev, builder, standin, pit, on_foot, coach, PadRumble.new(self)]:
 		add_child(part)
 	_setup()
 
@@ -290,6 +292,7 @@ func _setup() -> void:
 	display._setup_minimap()
 	Game.settings.apply_scene(get_tree())
 	Game.settings_changed.connect(_on_settings_changed)
+	coach.begin()
 	if event != null:
 		event.ready_to_drive()
 	spawner.reset_to_grid()
@@ -346,6 +349,7 @@ func _physics_process(delta: float) -> void:
 		event.step(delta)
 	timer.write_into(current)
 	pit.step(delta)
+	coach.step(delta)
 	if drift != null:
 		drift.step(delta)
 	if not speed_test_running():
@@ -479,6 +483,7 @@ func _process(delta: float) -> void:
 		if hud.debug_box.visible:
 			hud.set_status(display._status_text())
 		laps._update_timing_hud()
+		coach.draw(delta)
 		if rally != null:
 			rally.update_hud()
 		display._update_minimap()
@@ -559,6 +564,8 @@ func run_command(cmd: StringName) -> void:
 			spawner.reset_to_road()
 		&"restart_lap":
 			spawner.restart_lap()
+		&"driving_line":
+			coach.cycle_line()
 		&"test_pad":
 			if _circuit.pad:
 				spawner.reset_to_pad()
@@ -616,6 +623,7 @@ func _on_settings_changed() -> void:
 	display._setup_minimap()
 	start_profile = String(Game.settings.get_value("controls", "profile"))
 	display._apply_profile()
+	coach.settings_changed()
 	if laps.computer != null:
 		laps.computer.settings_changed()
 

@@ -27,26 +27,27 @@ const DEFAULT_KEYS := {
 	"look_minimap_zoom": KEY_M,
 	"headlights": KEY_L,
 	"get_out": KEY_F,
+	"driving_line": KEY_N,
 }
 const KEY_TITLES := {
 	"pause": "Pause menu", "pause_alt": "Pause (second key)", "camera_next": "Next camera",
 	"reset_car": "Reset car to the road", "restart_lap": "Restart lap", "garage": "Garage",
 	"ffb_settings": "Force-feedback panel", "test_pad": "Test pad / time-trial start",
 	"screenshot": "Screenshot", "debug_overlay": "Debug overlay", "fps_counter": "Frame-rate counter", "look_minimap_zoom": "Minimap zoom",
-	"headlights": "Headlights", "get_out": "Get out of the car, get in",
+	"headlights": "Headlights", "get_out": "Get out of the car, get in", "driving_line": "Driving line: whole, braking only, off",
 }
 
 const HUD_ITEMS := [
 	["speed", "Speed and gear"], ["rpm", "Rev bar and shift lights"], ["timing", "Lap timing"],
 	["tt", "Time-trial delta and sectors"], ["minimap", "Minimap"], ["inputs", "Input bars"], ["tyres", "Tyre temperatures and pressures"], ["fuel", "Fuel"], ["weather", "Changing weather: road and forecast"],
-	["hint", "Controls hint"], ["setup", "Setup badge (MODIFIED / estimates)"], ["ffb_graph", "Force-feedback graph"],
+	["coach", "Next corner and driving tips"], ["hint", "Controls hint"], ["setup", "Setup badge (MODIFIED / estimates)"], ["ffb_graph", "Force-feedback graph"],
 	["debug", "Debug overlay (F12)"],
 ]
 
 const DEFAULTS := {
 	"version": VERSION,
 	"units": "kmh",
-	"hud": {"speed": true, "rpm": true, "timing": true, "tt": true, "minimap": true, "inputs": true, "tyres": true, "fuel": true, "weather": true,
+	"hud": {"speed": true, "rpm": true, "timing": true, "tt": true, "minimap": true, "inputs": true, "tyres": true, "fuel": true, "weather": true, "coach": true,
 		"hint": true, "setup": true, "ffb_graph": false, "debug": false},
 	"minimap_rotate": true,
 	"graphics": {"window_mode": "windowed", "resolution": "1600x900", "vsync": "on", "aa": "fxaa",
@@ -54,7 +55,7 @@ const DEFAULTS := {
 	"conditions": {"weather": "dry", "tyre_temp": "warm", "time": "day", "time_pass": "off", "headlights": "auto"},
 	"sound": {"master": 0.8, "engine": 1.0, "tyres": 1.0, "wind": 1.0, "music": 0.7},
 	"cutscenes": {"opening": true, "maps": true},
-	"gameplay": {"auto_pause": true, "ghost": true, "brake_line": true, "fuel_rate": 1.0, "wear_rate": 1.0, "pit_limiter": true, "debug_menu": true, "show_driver": true, "walk_first_person": false, "against": "best"},
+	"gameplay": {"auto_pause": true, "ghost": true, "brake_line": true, "fuel_rate": 1.0, "wear_rate": 1.0, "pit_limiter": true, "debug_menu": true, "show_driver": true, "walk_first_person": false, "against": "best", "driving_line": "full", "line_colours": "lights", "tips": true},
 	"player": {"name": "", "first_name": ""},
 	"session": {"mode": "drive", "drive": "vale", "time_trial": "vale", "race": "uk_brands_hatch", "rally": "vale_rally_v1", "drift": "vale", "touge": "tg_rokko_down"},
 	"touge": {"rival": "hayase", "first": "chase", "cars": "same"},

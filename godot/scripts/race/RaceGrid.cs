@@ -110,6 +110,11 @@ public partial class RaceGrid : Node
         return Lines.TryGetValue(path, out var l) ? l : Lines[path] = LoadLine(path);
     }
 
+    /// <summary>For working a line out on another thread: whether it is known, making it, and keeping it (main thread).</summary>
+    public static bool HasLine(string csv) => Lines.ContainsKey(DataPaths.At(csv));
+    public static RaceLine MakeLine(string csv) => LoadLine(DataPaths.At(csv));
+    public static void KeepLine(string csv, RaceLine line) => Lines.TryAdd(DataPaths.At(csv), line);
+
     private void Read(int seed)
     {
         using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(DataPaths.Root, "config/race/ai.json")));

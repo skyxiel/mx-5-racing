@@ -38,6 +38,7 @@ static func entries() -> Array:
 		["garage", "wrench", "Parts and paint", func() -> Control: return ModsScreen.new("menu")],
 		["setup", "sliders", "Setup", func() -> Control: return SetupScreen.new("menu")],
 		["More"],
+		["school", "info", "How to get quicker", func() -> Control: return DrivingTips.new()],
 		["records", "podium", "Leaderboards", func() -> Control: return LeaderboardScreen.new()],
 		["settings", "gear", "Settings", func() -> Control: return SettingsScreen.new()],
 		["credits", "info", "Credits", func() -> Control: return CreditsScreen.new()],
