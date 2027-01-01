@@ -497,7 +497,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 
 ### KL-103 Computer drivers seldom pass each other on a clear lap (ADR-086): OPEN
 - Two Cup cars, the faster one behind, 200 s, six circuits: with 0.18 more pace it got past on 3 of 6 (1 of 6 before ADR-086); with 0.10 more on none (1 of 6 before). It closes up in the corners and then follows, as both have the same engine. Places change mostly in the first corners.
-- They do not defend a place, do not make mistakes on purpose, and do not know blue flags.
+- Since ADR-260 they let a leader by under a blue flag, push harder when stuck behind a car, and pass and defend more with the aggression slider up. They still make no mistakes on purpose.
 
 ### KL-104 Rally seasons (ADR-094)
 - The rivals are times only; nobody is seen on the stage, and no rival ever retires or crashes.
@@ -589,3 +589,10 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Tried against a pretend server on Linux: finding the version, fetching the launcher, a wrong checksum, no connection. Starting the launcher from the game on Windows has not been tried.
 - Versions before 0.3.1 do not have the button. They need the launcher.
 - Only versions the owner has published are found, not drafts.
+
+### KL-260 Sliders and adaptive AI (ADR-260): OPEN
+- Not raced against by a person yet. The player's measurement was only tested with a computer driver in the car; it read up to 0.03 of pace (8 skill points) off.
+- It rewards pace on clean stretches only. Somebody who is quick but crashes often gets rivals who are too quick; the low challenge helps.
+- The quickest computer driver is skill 100. A quicker player outruns them, whatever the challenge.
+- "Gentle" drivers touch each other less often, but not more softly.
+- The sliders do nothing in drag races, autotests and other events against a table of times; there an own skill number counts as the nearest of the four levels.

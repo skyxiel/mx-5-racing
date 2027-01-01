@@ -50,6 +50,8 @@ public sealed class RaceEntry
     public double ReactS;
     internal DriverInputs Input;
     public double Braking => Input.Brake;
+    /// <summary>Pace of this driver against the middle of the field, for a field that follows the player.</summary>
+    public double PaceOff;
 }
 
 /// <summary>
@@ -152,7 +154,7 @@ public sealed partial class RaceField
     }
 
     /// <summary>After the player's car was reset or carried somewhere: no distance is gained or lost beyond half a lap.</summary>
-    public void Moved(RaceEntry e) { e.Driver.Placed(); e.OffS = e.OffPlanS = 0; }
+    public void Moved(RaceEntry e) { if (e == _measured) _meter?.Spoil(true); e.Driver.Placed(); e.OffS = e.OffPlanS = 0; }
 
     public void Step()
     {
@@ -192,6 +194,7 @@ public sealed partial class RaceField
             if (!e.Human && e.Driver.StuckS > 5) Rescue(k);
         }
         Flags(n);
+        Adapt();
         if (State == Phase.Racing && Entries.All(e => e.Finished)) State = Phase.Finished;
     }
 

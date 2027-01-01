@@ -27,7 +27,7 @@ public sealed class RaceDriver
     public double SlipUse { get; set; } = 0.95;
     /// <summary>Time left to a car in front that is not being passed [s].</summary>
     public double GapS { get; set; } = 0.35;
-    /// <summary>Manners among other cars (ADR-180).</summary>
+    /// <summary>Manners among other cars (ADR-260).</summary>
     public DriverStyle Style { get; set; } = DriverStyle.Middle;
     /// <summary>A leader a lap ahead wants to come past: blue flag. Set by the race.</summary>
     public bool LetBy { get; set; }
@@ -154,6 +154,15 @@ public sealed class RaceDriver
     {
         double way = Line.Clamp(i, _start ? _column : Line.Offset[i] + Lane);
         return _beside ? Math.Clamp(way, _lo, _hi) : way;
+    }
+
+    /// <summary>Seconds a driver of this pace plans for each of so many equal stretches of the lap, in this car on the road as it is now.</summary>
+    public double[] TimesAt(double pace, int parts)
+    {
+        var t = new double[parts];
+        var plan = Line.Plan(_limits, pace, _ground);
+        for (int i = 0; i < plan.Length; i++) t[Math.Min(i * parts / plan.Length, parts - 1)] += Line.StepM / Math.Max(plan[i], 3);
+        return t;
     }
 
     /// <summary>What a lap would take on this share of the dry grip. [s]</summary>

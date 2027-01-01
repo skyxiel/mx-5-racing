@@ -3,7 +3,7 @@ using System;
 namespace Mx5.Sim.Race;
 
 /// <summary>
-/// How a computer driver behaves among other cars, each 0..1 with 0.5 in the middle (ADR-180). None of it changes the car or how fast
+/// How a computer driver behaves among other cars, each 0..1 with 0.5 in the middle (ADR-260). None of it changes the car or how fast
 /// the driver laps alone. The sizes of the effects in <see cref="RaceDriver"/> are ASSUMED, chosen with test races.
 /// </summary>
 /// <param name="Aggression">Tries more passes, on less of an advantage and under braking, follows closer, and covers the inside.</param>

@@ -47,6 +47,8 @@ func build() -> void:
 		var course := Conditions.course_key(String(p.best_key), Conditions.weather())
 		LeaderboardScreen.against_row(foot, course, func() -> void: pass)
 		Ui.icon_button(foot, "podium", "Leaderboard", func() -> void: _pick("", LeaderboardScreen.new(course)))
+	if mode == "race":
+		cards["drivers"] = Ui.icon_button(foot, "people", "Computer drivers", func() -> void: _pick("drivers", AiScreen.new()))
 	Ui.spring(foot)
 	var go := Ui.icon_button(foot, Session.ICONS[mode], Session.START_TEXT[mode], func() -> void: Session.start(mode))
 	go.custom_minimum_size.y = 64
@@ -129,7 +131,7 @@ func _pick(card: String, screen: Control) -> void:
 
 func _race_rows(col: Node) -> void:
 	var row := Ui.hbox(Ui.card(col), Ui.SPACE_L)
-	for r: Array in [["Laps", LAPS, "laps"], ["Other cars", RIVALS, "rivals"], ["How good they are", Array(RaceSession.RaceGridScript.Levels()), "level"], ["Their cars", CARS, "cars"], ["Your place on the grid", STARTS, "start"]]:
+	for r: Array in [["Laps", LAPS, "laps"], ["Other cars", RIVALS, "rivals"], ["How good they are", AiChoice.levels(), "level"], ["Their cars", CARS, "cars"], ["Your place on the grid", STARTS, "start"]]:
 		var v := Ui.vbox(row, Ui.SPACE_XS)
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		Ui.label(v, r[0], Ui.SIZE_SMALL, Ui.DIM)

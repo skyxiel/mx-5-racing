@@ -2,6 +2,13 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next
+
+### New
+- **Sliders for the computer drivers:** aggression, patience and clean racing, on the race page and in the pause menu, where they work at once
+- **Match my pace:** the others get quicker or slower during the race to stay level with you, with a low, medium or high challenge
+- **Skill numbers:** every driver has one in the race order and the results, and races give you your own
+
 ## 0.3.1-alpha (not published yet): force feedback and updates
 
 ### Fixed
