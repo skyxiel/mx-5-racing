@@ -2,7 +2,7 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
-## Next version: force feedback
+## 0.2.6-alpha (not published yet): force feedback
 
 ### Fixed
 - **The steering wheel no longer snaps to one side.** The force most likely pushed away from the centre instead of back to it, and it was often stuck at its limit
