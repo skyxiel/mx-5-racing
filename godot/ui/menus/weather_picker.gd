@@ -3,7 +3,8 @@ extends MenuScreen
 ## Weather and time of day as pictures, and the finer choices under them.
 
 const ABOUT := {"dry": "Grip as the tyres were made for.", "damp": "Less grip, no standing water.", "rain": "Wet road, puddles and spray.",
-	"showers": "Starts dry. Rain comes and goes.", "drying": "Starts wet and dries as you drive."}
+	"showers": "Starts dry. Rain comes and goes.", "drying": "Starts wet and dries as you drive.",
+	"surprise": "Wet or dry at the start. No forecast."}
 
 var _focus := ""
 var _here := "drive"                 ## entry of the side menu
@@ -22,7 +23,7 @@ func build() -> void:
 	var time := Conditions.pick("time", Conditions.TIMES)
 	var row := Ui.hbox(col, 14)
 	for id: String in Conditions.ORDER:
-		_tile(row, "weather", id, id == now, Vector2(288, 270), SkyPicture.new(id, time), Conditions.WEATHER[id].title, ABOUT[id])
+		_tile(row, "weather", id, id == now, Vector2(238, 270), SkyPicture.new(id, time), Conditions.WEATHER[id].title, ABOUT[id])
 	Ui.section(col, "Time of day")
 	row = Ui.hbox(col, 14)
 	for id: String in Conditions.TIMES:

@@ -20,7 +20,7 @@ func _init(weather_id: String, time_id: String) -> void:
 func _draw() -> void:
 	var w := size.x
 	var h := size.y
-	var wet := {"dry": 0.0, "damp": 0.45, "rain": 1.0, "showers": 0.6, "drying": 0.5}.get(weather, 0.0) as float
+	var wet := {"dry": 0.0, "damp": 0.45, "rain": 1.0, "showers": 0.6, "drying": 0.5, "surprise": 0.7}.get(weather, 0.0) as float
 	var dark := {"night": 0.35, "sunset": 0.8, "sunrise": 0.9}.get(time, 1.0) as float
 	var grey := Color(0.42, 0.47, 0.53) * dark
 	grey.a = 1.0
@@ -50,12 +50,17 @@ func _draw() -> void:
 			_cloud(Vector2(w * 0.05, h * 0.36), h * 0.15, cloud.darkened(0.05))
 	else:
 		_cloud(Vector2(w * 0.27, h * 0.33), h * 0.09, cloud)
-	if weather in ["rain", "showers"]:
+	if weather in ["rain", "showers", "surprise"]:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 9
 		for k in (70 if weather == "rain" else 26):
 			var p := Vector2(rng.randf_range(0.0, w) if weather == "rain" else rng.randf_range(w * 0.52, w * 0.82), rng.randf_range(h * 0.48, h * 0.86))
 			draw_line(p, p + Vector2(-0.18, 1.0) * h * 0.07, Color(0.85, 0.92, 1.0, 0.55), 1.6, true)
+	if weather == "surprise":
+		var px := roundi(h * 0.42)
+		var at := Vector2(w * 0.30, h * 0.52)
+		draw_string_outline(Ui.head_font(), at, "?", HORIZONTAL_ALIGNMENT_LEFT, -1, px, roundi(h * 0.05), Color(Ui.BG_SOLID, 0.55))
+		draw_string(Ui.head_font(), at, "?", HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color.WHITE)
 	# The road, shiny when wet.
 	var tar := Color(0.17, 0.18, 0.20).lerp(low, wet * 0.35) * (0.55 + 0.45 * dark)
 	tar.a = 1.0

@@ -38,7 +38,7 @@ const KEY_TITLES := {
 
 const HUD_ITEMS := [
 	["speed", "Speed and gear"], ["rpm", "Rev bar and shift lights"], ["timing", "Lap timing"],
-	["tt", "Time-trial delta and sectors"], ["minimap", "Minimap"], ["inputs", "Input bars"], ["tyres", "Tyre temperatures and pressures"], ["fuel", "Fuel"],
+	["tt", "Time-trial delta and sectors"], ["minimap", "Minimap"], ["inputs", "Input bars"], ["tyres", "Tyre temperatures and pressures"], ["fuel", "Fuel"], ["weather", "Changing weather: road and forecast"],
 	["hint", "Controls hint"], ["setup", "Setup badge (MODIFIED / estimates)"], ["ffb_graph", "Force-feedback graph"],
 	["debug", "Debug overlay (F12)"],
 ]
@@ -46,7 +46,7 @@ const HUD_ITEMS := [
 const DEFAULTS := {
 	"version": VERSION,
 	"units": "kmh",
-	"hud": {"speed": true, "rpm": true, "timing": true, "tt": true, "minimap": true, "inputs": true, "tyres": true, "fuel": true,
+	"hud": {"speed": true, "rpm": true, "timing": true, "tt": true, "minimap": true, "inputs": true, "tyres": true, "fuel": true, "weather": true,
 		"hint": true, "setup": true, "ffb_graph": false, "debug": false},
 	"minimap_rotate": true,
 	"graphics": {"window_mode": "windowed", "resolution": "1600x900", "vsync": "on", "aa": "fxaa",

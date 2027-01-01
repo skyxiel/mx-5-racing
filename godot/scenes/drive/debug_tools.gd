@@ -8,6 +8,7 @@ const SLICE_MS := 40                    ## [ms] of race worked out per picture w
 const FLAG_S := 10.0
 const STOPPED_S := 15.0
 const HAND_OVER_S := 3.0                ## [s] the computer keeps the wheel after skipping ahead
+const HURRY_S := 15.0
 const TIMES := "user://debug_times.json"
 const SCORES := "user://debug_drift.json"
 
@@ -226,6 +227,12 @@ func set_time(id: String) -> void:
 		d.start(drive.get_node("WorldEnvironment") as WorldEnvironment, drive.get_node("Sun") as DirectionalLight3D)
 	d.hour = float(Conditions.TIMES[id].hour)
 	d.show_hour()
+
+
+## Changing weather only: the next change comes soon, to watch it happen.
+func hurry_weather() -> void:
+	off_the_record()
+	drive.weather._sky.Hurry(HURRY_S)
 
 
 ## Changing weather only: runs its clock on until it rains on a wet road, or until the road is dry. False: it never got there.

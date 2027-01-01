@@ -281,7 +281,8 @@ func _now(body: Node) -> void:
 		g = _group(body, "Weather now")
 		_act(g, "Make it rain", func() -> void: _weather(t, true))
 		_act(g, "Dry the road", func() -> void: _weather(t, false))
-	g = _group(body, "Load again with other weather", "The two changing ones can then be switched between rain and dry from here.")
+		_act(g, "Change in 15 seconds", t.hurry_weather)
+	g = _group(body, "Load again with other weather", "The changing ones can then be switched between rain and dry from here.")
 	for id: String in Conditions.ORDER:
 		Ui.button(g, Conditions.WEATHER[id].title, func() -> void:
 			Game.settings.set_value("conditions", "weather", id)

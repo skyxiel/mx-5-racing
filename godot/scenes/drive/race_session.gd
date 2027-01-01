@@ -116,7 +116,7 @@ func _add_rival(who: String, talent: float, n: int, rng: RandomNumberGenerator) 
 		return false
 	add_child(sim)
 	var w := Conditions.row(drive.weather.id if drive.weather != null else "dry")
-	sim.SetWeather(w.wetness, w.air_c, "off")
+	sim.SetWeather(drive.weather.start_wet if drive.weather != null else 0.0, w.air_c, "off")
 	sim.SetWearRate(PitStop.wear_rate() if drive.weather != null else 0.0)
 	if drive.weather != null and drive.weather.changes and drive._circuit.has("sketch"):
 		sim.SetDryLine(drive._circuit.csv)
