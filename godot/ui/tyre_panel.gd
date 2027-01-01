@@ -1,11 +1,12 @@
 class_name TyrePanel
 extends PanelContainer
 ## Four tyres: temperature of the tread, pressure, and a colour for how well the temperature suits them. Three bars per tyre
-## show the tread left on its left, middle and right part.
+## show the tread left on its left, middle and right part. Under them the temperature of the road beneath the car, and of the air.
 
 const COLD := Color(0.35, 0.62, 1.0)
 
 var _cells: Array = []
+var _ground: Label
 
 
 func _init() -> void:
@@ -15,7 +16,14 @@ func _init() -> void:
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 10)
 	g.add_theme_constant_override("v_separation", 8)
-	add_child(g)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	add_child(v)
+	v.add_child(g)
+	_ground = Label.new()
+	_ground.add_theme_font_size_override("font_size", 17)
+	_ground.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_ground)
 	for i in 4:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 7)
@@ -40,6 +48,10 @@ func show_tyres(rows: Array) -> void:
 		if float(r[3]) >= 0.0:
 			_cells[i][1].text += "\n%d %% left" % roundi(100.0 * float(r[3]))
 			_cells[i][1].add_theme_color_override("font_color", Ui.BAD if float(r[3]) < 0.2 else Ui.TEXT)
+
+
+func show_ground(road_c: float, air_c: float) -> void:
+	_ground.text = "Road %.0f °C   Air %.0f °C" % [road_c, air_c]
 
 
 class Tread extends Control:

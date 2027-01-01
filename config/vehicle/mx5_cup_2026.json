@@ -1469,7 +1469,7 @@
         "ref": "RR-097",
         "url": null,
         "confidence": "medium",
-        "notes": "1 = the dampers follow the published Penske curves (damper_fv_*_typical) as two straight lines each way (PM 7.8); 0 = straight-line damper from damping_ratio_*. Standard since ADR-230: the straight line is 3-6 x too stiff over kerbs."
+        "notes": "1 = the dampers follow the published Penske curves (damper_fv_*_typical) as two straight lines each way (PM 7.8); 0 = straight-line damper from damping_ratio_*. Standard since ADR-250: the straight line is 3-6 x too stiff over kerbs."
       },
       "toe_front": {
         "value": -1.5,
@@ -1478,7 +1478,7 @@
         "ref": "RR-116, RR-073",
         "url": null,
         "confidence": "medium",
-        "notes": "The Cup guide's baseline (toe_baseline_cup_front), per tyre, + = toe-in, across toe_measurement_diameter. Standard since ADR-230; was zero."
+        "notes": "The Cup guide's baseline (toe_baseline_cup_front), per tyre, + = toe-in, across toe_measurement_diameter. Standard since ADR-250; was zero."
       },
       "toe_rear": {
         "value": 1.0,
@@ -1487,7 +1487,7 @@
         "ref": "RR-116, RR-073",
         "url": null,
         "confidence": "medium",
-        "notes": "The Cup guide's baseline (toe_baseline_cup_rear), as toe_front. Standard since ADR-230; was zero."
+        "notes": "The Cup guide's baseline (toe_baseline_cup_rear), as toe_front. Standard since ADR-250; was zero."
       }
     },
     "steering": {

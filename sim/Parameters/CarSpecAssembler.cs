@@ -49,7 +49,7 @@ public static class CarSpecAssembler
         double zetaBumpR = p.Scalar("suspension.damping_ratio_bump_rear");
         double zetaRebR = p.Scalar("suspension.damping_ratio_rebound_rear");
 
-        // Digressive dampers (PM §7.8, ADR-230): knee speed at the wheel and the slope beyond it. Absent = straight line.
+        // Digressive dampers (PM §7.8, ADR-250): knee speed at the wheel and the slope beyond it. Absent = straight line.
         double kneeF = Optional(p, "suspension.damper_knee_speed_front", double.PositiveInfinity), kneeR = Optional(p, "suspension.damper_knee_speed_rear", double.PositiveInfinity);
         double highF = Optional(p, "suspension.damper_high_speed_ratio_front", 1), highR = Optional(p, "suspension.damper_high_speed_ratio_rear", 1);
 

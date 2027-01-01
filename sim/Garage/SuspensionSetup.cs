@@ -107,7 +107,7 @@ public static class SuspensionSetup
         return WithPublishedCurve(spec, db, ratio);
     }
 
-    /// <summary>The published curve on all four corners: the Cup car's standard dampers (suspension.damper_curve_on, ADR-230).</summary>
+    /// <summary>The published curve on all four corners: the Cup car's standard dampers (suspension.damper_curve_on, ADR-250).</summary>
     public static CarSpec WithPublishedCurve(CarSpec spec, ParameterDatabase db, IReadOnlyDictionary<string, double> ratio)
     {
         var corners = new CornerSpec[4];

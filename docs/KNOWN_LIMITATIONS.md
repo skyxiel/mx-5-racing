@@ -395,7 +395,7 @@ Only peak engine figures, ratios, sizes and prices are published (ADR-058). Tyre
 Burn rate, refuelling speed and the Cup car's tank size are assumed (ADR-061); no measured consumption was found. Fuel sits at the centre of gravity, so a full tank changes the weight but not the balance. There is no fuel surge. Pit lane widths, box places and the speed limit are not the real ones. There are no pit crew, tyre change or speeding penalties. A strip of grass can show between the pit lane and the garages.
 
 ### KL-075 Racing: what is simple or missing: OPEN
-Rivals (ADR-062) burn no fuel and have tyres that are always at their best temperature. No flags or damage. Slipstream and track limits are built (ADR-068): the front car gains nothing from a car behind, and there is no loss of grip in dirty air. The cars still touch: about one to four touches per car in a two-lap race with twelve cars, most of them light, the hardest seen 13 m/s (Castle Combe). At Cadwell Park the "expert" level runs up to 4.5 m wide at two blind downhill corners. Their engine sound is two loops, pulling and coasting. How good the levels feel to a person is not known.
+Rivals (ADR-062) burn no fuel and have tyres that are always at their best temperature. No flags (since built: ADR-071) or damage (since built: ADR-190). Slipstream and track limits are built (ADR-068): the front car gains nothing from a car behind, and there is no loss of grip in dirty air. The cars still touch: about one to four touches per car in a two-lap race with twelve cars, most of them light, the hardest seen 13 m/s (Castle Combe). At Cadwell Park the "expert" level runs up to 4.5 m wide at two blind downhill corners. Their engine sound is two loops, pulling and coasting. How good the levels feel to a person is not known.
 
 ### KL-076 Drift mode, changing weather and tyre wear are partly game rules (ADR-064, ADR-065)
 - The drift score is this game's own; no judged competition works like it, and nobody has compared the car's drift with a real one.
@@ -420,7 +420,7 @@ Its line on the road does not change, only its speeds, so a person can be faster
 
 ### KL-080 Flags and penalties (ADR-071): OPEN
 - Flags inform only: overtaking under yellow or ignoring blue is not punished, and computer drivers do not slow down for yellow.
-- No black flag (disqualification), and no orange-disc flag because there is no damage.
+- No black flag (disqualification), and no orange-disc flag for damage.
 - Blame is worked out from speeds at the moment of contact, not from who was entitled to the corner.
 - Hitting a wall is not judged. Penalties are added to the race time; there are no drive-throughs.
 
@@ -590,7 +590,26 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Versions before 0.3.1 do not have the button. They need the launcher.
 - Only versions the owner has published are found, not drafts.
 
-### KL-230 The feel changes of ADR-230: OPEN
+### KL-230 Heat in the ground (ADR-230): OPEN
+- The computer drivers' tyres are always at their best temperature, as before: a hot or cold road changes the player's tyres, not theirs.
+- One measured day is the only check. How much a real tyre's grip changes with the road's temperature was not validated: the tyres' working ranges and the heat flow from the road are ASSUMED (§7.17).
+- A place that has just come out of the shade is at once as warm as if it had always been in the sun. Only matters with passing time.
+- Hills, bridges and barriers cast no shade on the road, and trees are fewer with the foliage setting low, so there is less shade too.
+- One wetness for the warmth of the whole road, that of the racing line.
+- The sun stands as at Vale in April on every map, also in Tokyo and Monaco: the same as in the picture.
+- Burnouts do not heat the spot they are made on.
+- Not driven by a person yet.
+
+### KL-240 Crash physics (ADR-240): OPEN
+- One class-average body strength for every car, and no roll cage in it. Nothing was compared with a crash test of an MX-5: no free data was found.
+- Hedges and barriers are as rigid as walls. Real hedges, tyre stacks and steel barriers give way.
+- The contact is flat: a car cannot be thrown over a barrier by the blow, and a low wall counts as a high one.
+- Wheels do not come off, glass does not break, doors do not open. Bits are decoration: cars drive through them.
+- A replay shows the damage of its last moment from the start. The ghost is never damaged.
+- Stripes and numbers painted by the shader slide a little over a dent.
+- Nobody has judged by driving whether "normal" is too much or too little.
+
+### KL-250 The feel changes of ADR-250: OPEN
 - Measured in scripted runs, not yet driven by a person.
 - There is still no tyre bounce stiffness or separate wheel mass (KL-057), so a sharp kerb edge goes straight into the spring and damper. Cars without a damper knee (Mini, 205, Evo, Silvia, Mustang, road MX-5, Caterham and the sport suspension) still hit kerbs harder than they should.
 - The damper knee of the Escort, 911 and single-seater and every peak slip angle are ASSUMED.

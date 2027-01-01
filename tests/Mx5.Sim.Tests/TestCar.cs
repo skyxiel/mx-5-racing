@@ -13,7 +13,7 @@ public static class TestCar
     public static CarSpec Spec => _spec ??= CarSpec.LoadDefault();
     private static CarSpec? _plain;
     /// <summary>The Cup car with straight-line dampers and straight wheels, for hand calculations that assume both
-    /// (the standard car has the published damper curve and toe since ADR-230).</summary>
+    /// (the standard car has the published damper curve and toe since ADR-250).</summary>
     public static CarSpec Plain => _plain ??= CarSpecAssembler.Assemble(ParameterDatabase.Load(
         ParameterDatabase.FindRepoFile("config/vehicle/mx5_cup_2026.json"), ParameterDatabase.FindRepoFile("config/vehicle/stage1_test_values.json"))
         .WithOverrides(new[] { ("damper_curve_on", "none"), ("toe_front", "mm"), ("toe_rear", "mm") }.Select(k => new ParameterEntry("suspension." + k.Item1,

@@ -107,7 +107,7 @@ public class HandlingTests(ITestOutputHelper output)
         // Garage: Cup guide toe (-1.5 mm F = toe-out, +1.0 mm R per tyre) at the 17 in rim (ASSUMED, KL-049).
         var stock = G.Apply(G.DefaultSelection(Cup, GarageMode.Cup));
         var r = G.Apply(G.ToBuild(G.DefaultSelection(Cup, GarageMode.Cup)).WithSetup("alignment_toe", "zero"));
-        (stock, r) = (r, stock);   // the guide's toe is the standard since ADR-230
+        (stock, r) = (r, stock);   // the guide's toe is the standard since ADR-250
         double d = 17 * Units.InToM;
         output.WriteLine($"Cup default: toe [{string.Join(", ", stock.Spec.ToeRad)}]; Cup guide baseline: tau F {r.Spec.ToeRad[0] / Deg:F4} deg, R {r.Spec.ToeRad[2] / Deg:F4} deg (asin(mm / D), D = {d} m; at the 0.61 m tyre OD it would be {Math.Asin(-0.0015 / 0.61) / Deg:F4} / {Math.Asin(0.001 / 0.61) / Deg:F4} deg); id {r.SetupId}; badge {r.Badge}; flag '{r.HudFlag}'");
         Assert.Equal([0.0, 0.0, 0.0, 0.0], stock.Spec.ToeRad);

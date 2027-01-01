@@ -16,7 +16,7 @@ CARS = {
         gears=([3.20, 1.916, 1.357, 1.0], I, "RR-301. Four gears."), final=(3.77, I, "3.44 and 3.65 were also fitted (RR-301)."), reverse=3.2, shift=0.40,
         lsd=(5, 0.05, "Open differential; a little friction."), kerb=(650, V, "1410 lb."), front=(0.61, E, "Transverse engine over the front wheels; no figure found."), driver_x=0.45,
         L=(2.036, V, ""), tf=(1.205, E, "One list gives 1.308 m, which does not fit a body 1.41 m wide. From the usual 3 ft 11 in."), tr=(1.164, E, "As the front: from the usual 3 ft 9 in."),
-        size=(3.054, 1.41, 1.346), h=(0.47, A, "Between 0.46 and 0.52 m is plausible. At 0.49 m the car could roll over on dry tarmac, which the real one is not known for (ADR-230)."), kI=0.92, hz=(1.75, 1.95), roll=4.0, share=0.60, zeta=(0.30, 0.45), gap=0.055, unsprung=(24, 20),
+        size=(3.054, 1.41, 1.346), h=(0.47, A, "Between 0.46 and 0.52 m is plausible. At 0.49 m the car could roll over on dry tarmac, which the real one is not known for (ADR-250)."), kI=0.92, hz=(1.75, 1.95), roll=4.0, share=0.60, zeta=(0.30, 0.45), gap=0.055, unsprung=(24, 20),
         lock=(32, E, "From a turning circle of about 9.5 m."), ratio=15.6, tyre=("165/70 R10", 0.249, 0.165, 3350), spin=0.30, mu=ROAD, peak=0.14, abs=0,
         CdA=(0.80, E, "Drag coefficient about 0.53 over about 1.5 m2 of front; gives the published 97 mph within a few mph.")),
     "gti": dict(

@@ -66,7 +66,7 @@
       "status": "ASSUMED",
       "ref": "RR-003",
       "confidence": "low",
-      "notes": "Follows the grip (brush theory), as for the other tyres. [ADR-230: the road reference moved from 0.1 to 0.12 rad; ratio rescaled, absolute value unchanged.]"
+      "notes": "Follows the grip (brush theory), as for the other tyres. [ADR-250: the road reference moved from 0.1 to 0.12 rad; ratio rescaled, absolute value unchanged.]"
     },
     {
       "key": "tyre.slip_ratio_at_peak",
