@@ -43,6 +43,7 @@ const SEAT_X := -0.36                        ## ASSUMED: left-hand drive, seat c
 ## point for a ~50th-percentile male, torso reclined ~10 deg (common SAE J826 /
 ## anthropometric figure, not measured in this car). Check against the owner's
 ## photos when the blueprint arrives; adjustable per driver later (PB stage 2).
+const KART_PITCH := deg_to_rad(13.0)   ## chosen by eye
 const EYE_ESTIMATED := Vector3(SEAT_X, 1.02, 0.84)
 ## Bonnet camera mount: on the bonnet centreline just ahead of the windscreen.
 const BONNET_MOUNT := Vector3(0.0, 0.93, -0.45)
@@ -68,6 +69,8 @@ var road_lift := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 ## The person in the seat (seat_driver); null in the menus and on the ghost.
 var driver: DriverFigure
 var driver_eye := EYE_ESTIMATED
+## Extra downward tilt of the driver's view [rad] (CockpitCamera).
+var driver_pitch := 0.0
 ## SimVehicleAdapter.BentWheels() after a crash, else empty.
 var bent := PackedFloat32Array()
 var bonnet_eye := BONNET_MOUNT
@@ -156,6 +159,7 @@ func set_look(to: Dictionary) -> void:
 	_cockpit.set_trim(road, is_mx5())
 	_cockpit.seat.visible = road and is_mx5() and not parts.has("driver_seat")
 	_drop = Vector2(float(look.get("drop_front", 0.0)), float(look.get("drop_rear", 0.0)))
+	driver_pitch = KART_PITCH if _range is KartBody else 0.0
 	driver_eye = (_range.eye() if _range != null else SevenBody.EYE if is_seven() else EYE_ESTIMATED) + Vector3(0, lerpf(_drop.x, _drop.y, 0.85), 0)
 	bonnet_eye = (_range.bonnet_eye() if _range != null else SevenBody.BONNET_EYE if is_seven() else BONNET_MOUNT) + Vector3(0, _drop.x, 0)
 	var swapped := was.is_empty() or car_key(was) != car_key(look)
