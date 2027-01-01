@@ -57,6 +57,8 @@ func _show_controls_hint() -> void:
 	if not parts.is_empty():
 		text += "   " + " · ".join(parts)
 	drive.hud.show_hint(text + "\nKeys: " + keys, 12.0)
+	if drive.ffb != null and drive.ffb.NeedsCheck and drive.mapper.config.active_profile == "wheel":
+		Game.toast("Wheel force is at half strength until you check its direction: Settings, Force feedback", 8.0)
 
 
 static func _button_name(i: int) -> String:

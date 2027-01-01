@@ -48,6 +48,7 @@ public partial class SimVehicleAdapter : Node
 
     /// <summary>Force feedback to drive after each tick (null = none, e.g. the self-test's extra cars).</summary>
     public Ffb.ForceFeedback? Ffb { get; set; }
+    private readonly Mx5.Sim.Ffb.SteerSmoother _steerSmoother = new();
     /// <summary>
     /// True when the steering comes from a real wheel (profile "wheel"): VehicleControls.steering is then the rim
     /// position as a fraction of the wheel's half rotation, and is mapped 1:1 in angle to the car's steering wheel:
@@ -576,6 +577,8 @@ public partial class SimVehicleAdapter : Node
         double sIn = (double)controls.Get(Names.Steering);
         double lockRad = v.Spec.SteeringWheelLockRad;
         double rotation = Ffb?.WheelRotationDeg ?? WheelRotationDeg;
+        if (WheelMapping) sIn = _steerSmoother.Step(sIn, Engine.GetProcessFrames());    // read once per frame, shared out over its ticks
+        else _steerSmoother.Reset();
         double rimRight = WheelMapping ? sIn * rotation / 2 * Math.PI / 180 : sIn * lockRad;
         double steerCmd = WheelMapping ? -Math.Clamp(rimRight / lockRad, -1, 1) : -sIn;
         LastSteerCmd = steerCmd;
@@ -594,8 +597,8 @@ public partial class SimVehicleAdapter : Node
         ResolveGround();
         if (Obstacles != null) ResolveObstacles();
         // FFB straight from the tick (tyre forces just computed), not from the render frame.
-        long tickEnd = Stopwatch.GetTimestamp();
-        Ffb?.OnSimTick(v.SteeringWheelTorqueTickMeanNm, rimRight, WheelMapping ? lockRad : 0, tickEnd);
+        Ffb?.UseCar(v.Spec, _bodyDb);
+        Ffb?.OnSimTick(v.SteeringWheelTorqueTickMeanNm, rimRight, WheelMapping ? lockRad : 0, v.State.VelocityE.Length);
     }
 
     // >>> obstacle contact (godot-developer, map pass 2026-12-21; KL-044)
