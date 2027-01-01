@@ -87,6 +87,8 @@ static func _tune(room: GarageRoom, dir: String) -> void:
 			["d_gearing", "cup_spec", "drive", "tune_final_drive"], ["e_wing", "evo", "aero", "rear_wing"], ["f_toe", "mini", "steering", "tune_toe_front"], ["g_wing", "single", "aero", "tune_wing_rear"]]:
 		Game.garage_selection = Game.garage.Preset(v[1]) if Game.garage.PresetId(v[1]) != "" or v[1] in ["road_stock", "cup_spec"] else Game.garage.DefaultSelection(v[1], "open")
 		var t := Game.push_screen(TuneScreen.new()) as TuneScreen
+		await room.get_tree().process_frame
+		await room.get_tree().process_frame
 		if v[2] == "":
 			t._change(UpgradeSteps.at_level(t._sel, 1))
 			(t._lines["tyres"] as Control).grab_focus()

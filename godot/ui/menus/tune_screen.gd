@@ -79,6 +79,14 @@ func build() -> void:
 	_centre()
 	_read()
 	_open("")
+	# The car covers the whole screen, so the room or the road behind it need not be drawn.
+	get_tree().create_timer(0.3, true).timeout.connect(func() -> void:
+		if is_inside_tree() and not is_queued_for_deletion():
+			get_tree().root.disable_3d = true)
+
+
+func _exit_tree() -> void:
+	get_tree().root.disable_3d = false
 
 
 func _build_left() -> void:
@@ -145,8 +153,8 @@ static func area_of(id: String, is_part: bool) -> String:
 	return "body"
 
 
-static func view_of(id: String) -> String:
-	if CarView.VIEWS.has(id) or CarView.VIEWS_SEVEN.has(id):
+static func view_of(id: String, seven := false) -> String:
+	if CarView.has_view(id, seven):
 		return id
 	for l: Array in LOOK:
 		if id.contains(l[0]):
@@ -371,7 +379,7 @@ func _look(id: String) -> void:
 	for a: Array in AREAS:
 		if _area == "" and a[0] == id:
 			v = a[3]
-	_view.look_at_part(view_of(id) if _area != "" else v)
+	_view.look_at_part(view_of(id, _view.car.is_seven()) if _area != "" else v)
 	_explain(id)
 
 
@@ -432,7 +440,7 @@ func pad_look(stick: Vector2, zoom: float, delta: float) -> void:
 
 
 func pad_hints() -> Array:
-	return [["LB / RB", "Next area"], ["Right stick", "Turn the car"], ["LT / RT", "Zoom"]] + ([["Left / right", "Change"]] if _area != "" else [])
+	return [["Right stick", "Turn the car"], ["LT / RT", "Zoom"]] + ([["Left / right", "Change"]] if _area != "" else [])
 
 
 # ----------------------------------------------------------- keeping changes --

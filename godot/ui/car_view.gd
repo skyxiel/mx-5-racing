@@ -74,7 +74,7 @@ const VIEWS_SEVEN := {
 const REAR_ENGINE := ["single"]
 const FOV := 30.0
 const NEAR := 0.08
-const MOVE_S := 0.34                 ## how long a move to another part takes to settle, about a third of it [s]
+const MOVE_S := 0.27                 ## how long a move to another part takes to settle, about a third of it [s]
 const HAND_S := 0.07                 ## the same while the player turns the car
 const WHEELS := Vector3(0.75, 0, 1.15)   ## where the wheels are on the car the views were made for [m]
 const WHEELS_SEVEN := Vector3(0.70, 0, 1.13)
@@ -173,7 +173,7 @@ func advance(delta: float) -> void:
 	var to := _want.duplicate()
 	if not _by_hand:
 		var way := absf(float(_want[0]) - float(_now[0])) / 110.0 + (_want[3] as Vector3).distance_to(_now[3]) / 2.6
-		to[2] = lerpf(float(to[2]), maxf(float(to[2]), 7.0), clampf(way - 0.15, 0.0, 1.0))
+		to[2] = lerpf(float(to[2]), maxf(float(to[2]), 7.0), clampf(way - 0.35, 0.0, 1.0))
 	if not Ui.motion_ok():
 		_now = _want.duplicate()
 	else:
