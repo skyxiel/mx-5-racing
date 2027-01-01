@@ -1,0 +1,171 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "tune_wing_front",
+  "label": "Front wing angle",
+  "category": "setup",
+  "layer": 90,
+  "exposed_by": [
+    "suspension.std",
+    "suspension.sport",
+    "suspension.gravel"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "range_basis": "Assumed sensible limits (ADR-180).",
+  "options": [
+    {
+      "id": "m2",
+      "title": "Flattest",
+      "bases": [
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "aero.lift_area_ClA_front",
+          "op": "scale",
+          "value": 0.5,
+          "range": [0.4, 0.6],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        },
+        {
+          "key": "aero.drag_area_CdA",
+          "op": "scale",
+          "value": 0.97,
+          "range": [0.776, 1.164],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "title": "Flatter",
+      "bases": [
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "aero.lift_area_ClA_front",
+          "op": "scale",
+          "value": 0.75,
+          "range": [0.6, 0.9],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        },
+        {
+          "key": "aero.drag_area_CdA",
+          "op": "scale",
+          "value": 0.985,
+          "range": [0.788, 1.182],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "std",
+      "title": "Standard",
+      "bases": [
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "single"
+      ],
+      "entries": []
+    },
+    {
+      "id": "p1",
+      "title": "Steeper",
+      "bases": [
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "aero.lift_area_ClA_front",
+          "op": "scale",
+          "value": 1.2,
+          "range": [0.96, 1.44],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        },
+        {
+          "key": "aero.drag_area_CdA",
+          "op": "scale",
+          "value": 1.015,
+          "range": [0.812, 1.218],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Steepest",
+      "bases": [
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "aero.lift_area_ClA_front",
+          "op": "scale",
+          "value": 1.4,
+          "range": [1.12, 1.68],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        },
+        {
+          "key": "aero.drag_area_CdA",
+          "op": "scale",
+          "value": 1.03,
+          "range": [0.824, 1.236],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    }
+  ]
+}

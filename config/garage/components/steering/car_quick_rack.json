@@ -1,0 +1,79 @@
+{
+  "schema": "mx5-component/2",
+  "id": "steering.quick_rack",
+  "name": "Quick steering rack",
+  "description": "Fewer turns of the wheel from lock to lock.",
+  "category": "steering",
+  "slot": "steering",
+  "compatible": {
+    "bases": [
+      "mini",
+      "gti",
+      "escort",
+      "evo",
+      "s15",
+      "mustang"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "steering.steering_ratio",
+      "op": "scale",
+      "value": 0.8,
+      "range": [0.64, 1.0],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    },
+    {
+      "key": "steering.steering_wheel_lock_each_side",
+      "op": "scale",
+      "value": 0.8,
+      "range": [0.64, 1.0],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "The car answers the wheel a quarter faster.",
+    "affects": [
+      "SteeringRatio",
+      "SteeringWheelLockRad"
+    ],
+    "direction": {
+      "*": {
+        "steering_ratio": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {}
+}

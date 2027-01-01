@@ -591,6 +591,15 @@ public sealed partial class GarageService
                         spec = spec with { ToeRad = toe };
                         break;
                     }
+                    case "toe_front":
+                    case "toe_rear":        // an angle per wheel, + = in: needs no measurement diameter (ADR-180)
+                    {
+                        double tau = Units.ToSi(mi.Value, mi.Unit, mi.Name);
+                        var toe = (double[])spec.ToeRad.Clone();
+                        if (mi.Name == "toe_front") toe[0] = toe[1] = tau; else toe[2] = toe[3] = tau;
+                        spec = spec with { ToeRad = toe };
+                        break;
+                    }
                     case "tyre_pressure_delta_front":
                         spec = spec with { TyrePressureDeltaFrontPa = Units.ToSi(mi.Value, mi.Unit, mi.Name) };
                         break;

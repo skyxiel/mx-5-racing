@@ -1,0 +1,270 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "tune_final_drive",
+  "label": "Final drive",
+  "category": "setup",
+  "layer": 80,
+  "exposed_by": [
+    "suspension.bilstein_b14",
+    "suspension.gravel",
+    "suspension.sport",
+    "suspension.std",
+    "suspension.cup_penske_eibach",
+    "suspension.fm_300_175",
+    "suspension.fm_fox",
+    "suspension.koni_gts",
+    "suspension.meisterr_zetarace",
+    "suspension.meisterr_zetasport",
+    "suspension.ohlins_70_40",
+    "suspension.rally_long_travel",
+    "suspension.seven_race",
+    "suspension.seven_road",
+    "suspension.seven_track",
+    "suspension.springs_oem",
+    "suspension.tein_mono_sport"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "range_basis": "Assumed sensible limits (ADR-180).",
+  "options": [
+    {
+      "id": "m3",
+      "title": "Longest",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r",
+        "cup_2026"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "transmission.ring_and_pinion",
+          "op": "scale",
+          "value": 0.8,
+          "range": [0.64, 0.96],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "title": "Longer",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r",
+        "cup_2026"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "transmission.ring_and_pinion",
+          "op": "scale",
+          "value": 0.86,
+          "range": [0.688, 1.032],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "title": "A little longer",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r",
+        "cup_2026"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "transmission.ring_and_pinion",
+          "op": "scale",
+          "value": 0.93,
+          "range": [0.744, 1.116],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "std",
+      "title": "Standard",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r",
+        "cup_2026"
+      ],
+      "modes": [
+        "open",
+        "cup"
+      ],
+      "default_on": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r",
+        "cup_2026"
+      ],
+      "entries": []
+    },
+    {
+      "id": "p1",
+      "title": "A little shorter",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r",
+        "cup_2026"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "transmission.ring_and_pinion",
+          "op": "scale",
+          "value": 1.07,
+          "range": [0.856, 1.284],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Shorter",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r",
+        "cup_2026"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "transmission.ring_and_pinion",
+          "op": "scale",
+          "value": 1.14,
+          "range": [0.912, 1.368],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "title": "Shortest",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r",
+        "cup_2026"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "transmission.ring_and_pinion",
+          "op": "scale",
+          "value": 1.22,
+          "range": [0.976, 1.464],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    }
+  ]
+}
