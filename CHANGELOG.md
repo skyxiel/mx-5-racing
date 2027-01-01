@@ -2,6 +2,21 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## 0.2.4-alpha (not published yet): seven new cars
+
+### New
+- **Seven new cars**, each with its own body, cockpit, driver, weight, engine, gearbox and tyres from published figures: Mini Cooper S, Peugeot 205 GTI, Ford Escort RS1800, Lancer Evolution VI, Nissan Silvia S15, Ford Mustang GT and Porsche 911 GT3 Cup
+- **Eighteen ready-made versions**, from standard to street, club racing, rally, rallycross, drift and drag. Find them under Hatchbacks, Coupes, Rally cars and GT cars when you choose a car. Every one can be tuned, painted and kept in your garage
+- **Front- and four-wheel drive**, and wings that press the car down harder the faster it goes
+- **Three championships** in the circuit racing career: Minis, hot hatches and the GT cup
+- **Rivals** in small hatchbacks, street coupes, rally cars or 911s
+
+### Fixed
+- The page of a rally season stopped half way and had no start button. Every season can be started again
+
+### Known limits
+- The new cars share the old engine sound for now, so the Mustang and the 911 do not sound like themselves yet
+
 ## 0.2.3-alpha (not published yet): street racing, a garage, a drone and walking about
 
 ### New

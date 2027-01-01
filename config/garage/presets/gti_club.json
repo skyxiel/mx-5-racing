@@ -1,0 +1,19 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "gti_club",
+  "name": "Peugeot 205 GTI, club racer",
+  "base": "gti",
+  "class": "open",
+  "components": {
+    "engine": "engine.gti_club",
+    "clutch": "clutch.race",
+    "gearbox": "gearbox.dog",
+    "differential": "differential.plate",
+    "springs": "suspension.sport",
+    "tyre": "tyres.r_compound",
+    "roof": "chassis.race_shell"
+  },
+  "setup": {},
+  "notes": "About 150 hp with a cage and track tyres."
+}

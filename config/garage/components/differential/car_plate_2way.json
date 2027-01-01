@@ -1,0 +1,88 @@
+{
+  "schema": "mx5-component/2",
+  "id": "differential.plate_2way",
+  "name": "Plate differential, 2-way",
+  "description": "Locks hard both on and off the throttle: the usual drift differential.",
+  "category": "differential",
+  "slot": "differential",
+  "compatible": {
+    "bases": [
+      "s15",
+      "mustang",
+      "escort"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [
+    {
+      "key": "transmission.lsd_preload",
+      "op": "set",
+      "value": 90,
+      "range": [72.0, 112.5],
+      "unit": "N*m",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    },
+    {
+      "key": "transmission.lsd_locking_coefficient_accel",
+      "op": "set",
+      "value": 0.7,
+      "range": [0.56, 0.805],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    },
+    {
+      "key": "transmission.lsd_locking_coefficient_decel",
+      "op": "set",
+      "value": 0.7,
+      "range": [0.56, 0.805],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Locks hard both on and off the throttle: the usual drift differential.",
+    "affects": [
+      "Drivetrain.LsdLockingAccel",
+      "Drivetrain.LsdLockingDecel",
+      "Drivetrain.LsdPreloadNm"
+    ],
+    "direction": {
+      "*": {
+        "lsd_lock_accel": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {}
+}

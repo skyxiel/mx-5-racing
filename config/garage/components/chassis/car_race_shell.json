@@ -1,0 +1,79 @@
+{
+  "schema": "mx5-component/2",
+  "id": "chassis.race_shell",
+  "name": "Stripped cabin and roll cage",
+  "description": "Out with the trim and the rear seats, in with a cage, a race seat and a harness.",
+  "category": "chassis",
+  "slot": "roof",
+  "compatible": {
+    "bases": [
+      "mini",
+      "gti",
+      "evo",
+      "s15",
+      "mustang"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "mass_composition_v1"
+  ],
+  "effects": [],
+  "mass_items": [
+    {
+      "name": "stripped cabin and roll cage",
+      "mass": -55,
+      "mass_unit": "kg",
+      "mass_class": "sprung",
+      "corner": null,
+      "position": null,
+      "position_unit": "m",
+      "own_inertia": null,
+      "status": "ASSUMED",
+      "position_status": "UNKNOWN",
+      "range": [-77.0, -33.0],
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "By the kind of part; no weight was found for this car."
+    }
+  ],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "About 55 kg lighter.",
+    "affects": [
+      "CgHeightM",
+      "CgToFrontAxleM",
+      "CgToRearAxleM",
+      "Corners",
+      "InertiaB",
+      "MassKg",
+      "UnsprungMassKg"
+    ],
+    "direction": {
+      "*": {
+        "mass": "-"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {}
+}

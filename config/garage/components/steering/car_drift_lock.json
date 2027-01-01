@@ -1,0 +1,77 @@
+{
+  "schema": "mx5-component/2",
+  "id": "steering.drift_lock",
+  "name": "Drift steering kit",
+  "description": "New front arms for 55 degrees of steering lock.",
+  "category": "steering",
+  "slot": "steering",
+  "compatible": {
+    "bases": [
+      "s15",
+      "mustang"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "steer_geometry_v1"
+  ],
+  "effects": [
+    {
+      "key": "steering.mean_road_wheel_lock",
+      "op": "set",
+      "value": 55,
+      "range": [44.0, 63.25],
+      "unit": "deg",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    },
+    {
+      "key": "steering.steering_wheel_lock_each_side",
+      "op": "set",
+      "value": 700,
+      "range": [560.0, 840.0],
+      "unit": "deg",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "At about the standard ratio."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "New front arms for 55 degrees of steering lock.",
+    "affects": [
+      "RoadWheelLockRad",
+      "SteeringWheelLockRad"
+    ],
+    "direction": {
+      "*": {
+        "steer_lock": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {}
+}

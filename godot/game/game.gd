@@ -42,8 +42,7 @@ var ffb: Node = null            ## ForceFeedback (C#), lives for the whole run
 var garage: Node = null         ## GarageBridge (C#)
 var garage_ok := false
 var garage_selection: Dictionary = {}   ## applied selection {base, mode, options}
-var colours := {"road": {"paint": "", "rims": "", "livery": "", "design": []}, "cup": {"paint": "", "rims": "", "livery": "", "design": []},
-	"seven": {"paint": "", "rims": "", "livery": "", "design": []}}   ## "#rrggbb", a Mx5Car.LIVERIES name, or "" = standard; per car, looks only
+var colours := {}   ## car key (Mx5Car.CAR_KEYS) -> {paint, rims: "#rrggbb", livery: a Mx5Car.LIVERIES name, design}, "" = standard; per car, looks only
 var garage_info: Dictionary = {}        ## GarageBridge.Evaluate(garage_selection)
 var map_id := "vale"
 var mode := "drive"             ## "drive" | "time_trial" | "rally"
@@ -63,6 +62,11 @@ var _toast_box: VBoxContainer
 var _stack: Array[Control] = []
 var loading: Control = null
 var _shot_seq := 0
+
+
+func _init() -> void:
+	for k: String in Mx5Car.CAR_KEYS:
+		colours[k] = {"paint": "", "rims": "", "livery": "", "design": []}
 
 
 func _ready() -> void:
@@ -591,17 +595,23 @@ func keep_unsaved_car() -> String:
 	return ""
 
 
-## Which car a selection is: "road", "cup" or "seven" (the colour sets).
+## Names of the cars for menus, by car key.
+const CAR_TITLES := {"seven": "Caterham Seven 420R", "road": "Road car", "cup": "Cup race car", "mini": "Mini Cooper S", "gti": "Peugeot 205 GTI", "escort": "Ford Escort RS1800", "evo": "Lancer Evolution VI",
+	"s15": "Nissan Silvia S15", "mustang": "Ford Mustang GT", "gt3": "Porsche 911 GT3 Cup"}
+
+
+## Which car a selection is: a Mx5Car.CAR_KEYS name (the colour sets).
 static func car_key_of(sel: Dictionary) -> String:
 	var b := String(sel.get("base", ""))
+	if b in Mx5Car.RANGE_KEYS:
+		return b
 	return "seven" if b.begins_with("caterham") else ("road" if b.begins_with("road") else "cup")
 
 
 ## The car's name for menus; with_rules adds the race car's rule set.
 static func car_title(sel: Dictionary, with_rules := false) -> String:
-	match car_key_of(sel):
-		"seven": return "Caterham Seven 420R"
-		"road": return "Road car"
+	if car_key_of(sel) != "cup":
+		return CAR_TITLES[car_key_of(sel)]
 	return "Cup race car" if not with_rules else ("Cup race car, race rules" if String(sel.get("mode", "")) == "cup" else "Cup race car, open class")
 
 
@@ -613,7 +623,7 @@ func setup_name() -> String:
 	if n != id:
 		return n
 	# Not saved under a name: say what it is. The end of the id keeps two such builds apart in the records.
-	return "Unsaved %s build %s" % [{"road": "road car", "cup": "race car", "seven": "Seven"}[car_key_of(garage_selection)], id.right(4)]
+	return "Unsaved %s build %s" % [{"road": "road car", "cup": "race car", "seven": "Seven"}.get(car_key_of(garage_selection), car_title(garage_selection)), id.right(4)]
 
 
 # ------------------------------------------------------------- QoL helpers --

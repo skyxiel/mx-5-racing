@@ -11,7 +11,15 @@
       "default": {
         "cup_2026": "tyres.cup_slick_h",
         "road_nd2_club": "tyres.oe_road_summer",
-        "caterham_420r": "tyres.seven_zzs"
+        "caterham_420r": "tyres.seven_zzs",
+        "mini": "tyres.road_std",
+        "gti": "tyres.road_std",
+        "escort": "tyres.tarmac_rally",
+        "evo": "tyres.road_std",
+        "s15": "tyres.road_std",
+        "mustang": "tyres.road_std",
+        "gt3": "tyres.race_slick",
+        "single": "tyres.race_slick"
       }
     },
     "tyre_rear": {
@@ -97,7 +105,15 @@
       "default": {
         "cup_2026": "suspension.cup_penske_eibach",
         "road_nd2_club": "suspension.springs_oem",
-        "caterham_420r": "suspension.seven_road"
+        "caterham_420r": "suspension.seven_road",
+        "mini": "suspension.std",
+        "gti": "suspension.std",
+        "escort": "suspension.std",
+        "evo": "suspension.std",
+        "s15": "suspension.std",
+        "mustang": "suspension.std",
+        "gt3": "suspension.std",
+        "single": "suspension.std"
       }
     },
     "sway_bars": {

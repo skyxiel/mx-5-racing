@@ -1,0 +1,22 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "evo_gravel",
+  "name": "Lancer Evolution VI, gravel rally",
+  "base": "evo",
+  "class": "open",
+  "components": {
+    "engine": "engine.evo_tuned",
+    "clutch": "clutch.race",
+    "gearbox": "gearbox.dog",
+    "differential": "differential.plate",
+    "springs": "suspension.gravel",
+    "tyre": "tyres.gravel_rally",
+    "handbrake": "brakes.hydraulic_handbrake",
+    "roof": "chassis.race_shell",
+    "light_pod": "chassis.lamp_pod",
+    "mud_flaps": "chassis.flaps"
+  },
+  "setup": {},
+  "notes": "Four-wheel drive for the forest, with a cage, lamps and a handbrake."
+}

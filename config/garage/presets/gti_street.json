@@ -1,0 +1,16 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "gti_street",
+  "name": "Peugeot 205 GTI, street build",
+  "base": "gti",
+  "class": "open",
+  "components": {
+    "springs": "suspension.sport",
+    "tyre": "tyres.tw200",
+    "front_splitter": "aerodynamics.street_kit",
+    "wheels": "wheels.mesh"
+  },
+  "setup": {},
+  "notes": "The standard engine with lower springs, better tyres and a mild body kit."
+}
