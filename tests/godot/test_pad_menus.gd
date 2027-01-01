@@ -377,6 +377,29 @@ func _test_track_editor() -> void:
 	_press(JOY_BUTTON_X)
 	_true("X removes a point", e.track.points.size() == n - 1)
 	_press(JOY_BUTTON_LEFT_SHOULDER)
+	for view in 2:                            # the same spot and the same button in the model and from above
+		var spot := Vector2(700, 500)
+		_true("%s: picture to land and back" % ["model", "above"][view], c.to_px(c.to_m(spot, 4.0), 4.0).distance_to(spot) < 0.5 and c.flat == (view == 1))
+		c.stick(Vector2(0.5, 0.0), 1.0 / 60.0)
+		_press(JOY_BUTTON_RIGHT_STICK)
+	_true("clicking the right stick changes the view and back", not c.flat)
+	var before: Array = e.track.points
+	e.track.points = store.STARTERS.bridge[1].duplicate(true)
+	for p: Array in e.track.points:
+		p[2] = 0.0
+	c.refresh()
+	c.chosen = 5
+	_true("a road across itself asks for a bridge", not c.ok() and c.shape.crossings.size() == 1)
+	c.bridge()
+	_true("the chosen road goes over", c.ok() and c.shape.crossings[0].over < c.shape.crossings[0].under and c.chosen > 0)
+	c.bridge()
+	_true("and under, asked again", c.ok() and c.shape.crossings[0].over > c.shape.crossings[0].under)
+	c.undo()
+	c.undo()
+	_true("undo takes the bridge away", not c.ok())
+	e.track.points = before
+	c.refresh()
+	_true("no crossing, no bridge", not c.bridge())
 	_press(JOY_BUTTON_Y)
 	_true("Y goes to the panel", _focus() != c and _focus() != null and e.is_ancestor_of(_focus()))
 	c.focus_mode = Control.FOCUS_NONE         # the walk must stay in the panel

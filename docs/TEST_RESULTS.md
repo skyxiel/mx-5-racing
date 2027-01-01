@@ -2,6 +2,14 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2027-01-01: track builder in 3D, with bridges (ADR-185)
+- Full physics tests: 1197 of 1199 passed; the two failures are the known ones (KL-020, KL-022). New since: 8 computer cars race 3 laps over and under a bridge, all finish, each on its own level.
+- Self-test part builder: 0 failures, with an autopilot lap of the Bridge circuit (79.8 s, no barrier touched). Parts race and uk1: 0 failures. Pad menus: 214 checks, 0 failed, in a fresh user folder; two garage design checks fail when the test runs again on the files of an earlier run, also without this change.
+- After combining with crash physics and road heat: TrackPlan and crash tests 20 of 20, self-test parts builder, race and crash 0 failures, pad menus 214 checks, 0 failed. The full suite then runs in the pull request.
+- Cost to draw the Bridge circuit: 0.99 M triangles and 712 draws, with a race 0.99 M and 716 (limits 1.5 M / 800 and 2.5 M / 1500).
+- Pictures looked at: the builder in both views, all three bridge looks from above and below.
+- **Not tested:** a person using it, a real controller, a real graphics card. A full race with pictures was stopped after 9 minutes because the cloud draws too slowly.
+
 ## 2027-01-01: hill climb single-seater's body and new engine sounds (ADR-150)
 Self-test main and race parts: 0 failures; the single-seater stands still, drives off and has its wheels on the simulated ones. Sound, car and garage physics tests: 698 of 698. Firing notes: V8 233 Hz at 3500 rpm, flat six 300 Hz at 6000 rpm, racing V8 533 Hz at 8000 rpm, each within 3 dB of the four's loudness. Only the V8 has a strong note below its firing note (0.45 of it; flat six 0.26, racing V8 0.02). About 20,000 triangles for the car without driver. Not judged by ear, not driven by a person.
 

@@ -2,8 +2,8 @@ class_name TracksScreen
 extends MenuScreen
 ## The track builder's first page: start a new track, or go on with one that was saved.
 
-const FACTS := {"club": "About 1.6 km. A bit of everything.", "fast": "About 3 km. Long straights, wide bends.", "hills": "About 1.8 km, up and over a hill.", "dirt": "About 900 m, part tarmac, part dirt."}
-const ICONS := {"club": "flag", "fast": "bolt", "hills": "hill", "dirt": "rally"}
+const FACTS := {"club": "About 1.6 km. A bit of everything.", "fast": "About 3 km. Long straights, wide bends.", "hills": "About 1.8 km, up and over a hill.", "bridge": "About 2.1 km. The road crosses over itself.", "dirt": "About 900 m, part tarmac, part dirt."}
+const ICONS := {"club": "flag", "fast": "bolt", "hills": "hill", "bridge": "length", "dirt": "rally"}
 
 
 func build() -> void:
@@ -14,7 +14,7 @@ func build() -> void:
 	var row := Ui.hbox(col, 14)
 	for kind: String in MyTracks.STARTERS:
 		var card := Ui.vbox(row, Ui.SPACE_XS)
-		var b := Ui.icon_button(card, ICONS[kind], MyTracks.STARTERS[kind][0], func() -> void: _open(MyTracks.starter(kind)), 362)
+		var b := Ui.icon_button(card, ICONS[kind], MyTracks.STARTERS[kind][0], func() -> void: _open(MyTracks.starter(kind)), 287)
 		b.custom_minimum_size.y = 56
 		Ui.label(card, FACTS[kind], Ui.SIZE_SMALL, Ui.DIM)
 		if _first == null:

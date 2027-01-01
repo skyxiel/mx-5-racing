@@ -1354,6 +1354,13 @@ Owner: the force feels clunky, "it like snaps to one side", take iRacing as the 
 8. **Old settings are dropped** except on/off and the wheel's rotation: they were chosen against a force of the wrong sign.
 All comfort values are ASSUMED. Sources: iRacing support article 31000133335, irFFB's wiki (60 and 360 Hz), driver61's guide.
 
+## ADR-185 Track builder in 3D, with bridges (2027-01-01)
+Owner: "So for the 3D track builder, we need to work on that. Seeing as it's only 2D. So we need to be able to see the map before loading in as a 3D model. We also need to be able to add bridge options for overhead racing."
+1. **The model is the drawing.** `track_canvas.gd` works out where a point falls in the picture itself (`to_px`, `to_m`), for both views, so picking, moving and the pad work the same in 3D. `TrackModel` draws the picture with a matching camera, without textures, only when something changes. The road follows at once; the land comes from `TrackPlan.Preview` on a thread a quarter of a second after the last change.
+2. **Bridges are found, not stored.** Where the road crosses itself with at least 5.5 m between the levels there is a bridge; otherwise the builder asks for one. "Make a bridge" only changes the heights of points (6.5 m, sloping over up to 140 m). Old track files still load. Limits, all ASSUMED: crossing at 30 degrees or more, 200 m of lap between the two levels, not near the start, 75 m between bridges.
+3. **Two levels in the game:** the road under a car is searched near its last place along the lap, so cars keep to their level. On tracks with bridges, searches from nothing also weigh the height, barriers only work on their own level (`ObstacleField.AddBarrier`), a reset never lands on or under a bridge, and the bodywork touches the ground its wheels are on. Tracks without bridges use the old code.
+4. **The look of the bridge is only a look.** It does not change lap records.
+
 ## ADR-190 The game offers its own updates (2027-01-01)
 Owner: "allow updates ... it should update directly from GitHub. The newest version."
 1. **The launcher still does the updating** (ADR-072): a running program cannot replace itself, and the safe download is already there. The game looks once per start for a newer published version and shows it in the main menu. "Update" starts the launcher and closes the game.

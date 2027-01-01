@@ -209,6 +209,11 @@ public sealed class RaceDriver
     {
         var p = Car.State.PositionE;
         int from = all ? 0 : Index - 6, to = all ? Line.Count : Index + 25, best = Index;
+        if (all && Car.Ground is Road.RoadSurface { Layered: true } road && Car.State.GroundHint[0] >= 0)       // over or under the bridge
+        {
+            int near = (int)(road.StationOf(Car.State.GroundHint[0]) / Line.StepM), reach = (int)(40 / Line.StepM);
+            (from, to, best) = (near - reach, near + reach, Line.Mod(near));
+        }
         double b = double.MaxValue;
         for (int c = from; c < to; c++)
         {

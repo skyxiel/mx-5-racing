@@ -111,7 +111,7 @@ public sealed partial class RaceField
         int i = line.Mod(index);
         var (x, y) = line.At(i, off);
         double yaw = Math.Atan2(-line.Nx[i], line.Ny[i]), back = (v.Spec.CgToFrontAxleM - v.Spec.CgToRearAxleM) / 2;
-        v.Reset(x - back * Math.Cos(yaw), y - back * Math.Sin(yaw), yaw, 0, 1);
+        v.Reset(x - back * Math.Cos(yaw), y - back * Math.Sin(yaw), yaw, 0, 1, 0, v.Ground is Road.RoadSurface { Layered: true } road ? road.SampleAt(i * line.StepM) : -1);
     }
 
     public int SlotOf(int k) => Entries[k].Slot >= 0 ? Entries[k].Slot : k;

@@ -2,9 +2,12 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
-## 0.3.2-alpha (not published yet): crash physics and road heat
+## 0.3.2-alpha (not published yet): crash physics, road heat and a 3D track builder
 
 ### New
+- **The track builder is in 3D.** You see your track as a model with its land, trees, barriers and buildings while you draw it, before loading in. Right stick turns it, LT / RT zoom, a click on the right stick shows it from above. With a mouse: middle button turns, wheel zooms, V changes the view
+- **Bridges:** a road may now cross over itself. Draw it across, then press "Make a bridge"; press again to swap which road is on top. Three looks: concrete, steel, stone arch
+- **Bridge circuit**, a fifth track to start from: a figure of eight
 - **Cars crumple.** Hit a wall, a tree or another car and the bodywork folds where it was struck, as deep as the speed deserves. Bits fly off and stay on the road for a while
 - **Damage changes the driving:** bent wheels pull to one side and grip less, and a broken radiator steams until the engine loses power
 - **Cars can roll over** and lie on their roof. Reset puts you back on your wheels
