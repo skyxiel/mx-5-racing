@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using Mx5.Sim.Model;
+using Mx5.Sim.Race;
 using Mx5.Sim.Road;
 using Xunit;
 using P = Mx5.Sim.Road.TrackPlan.Point;
@@ -174,6 +176,44 @@ public class TrackPlanTests
                 foreach (int k in new[] { iy * nx + ix, iy * nx + ix + 1, (iy + 1) * nx + ix, (iy + 1) * nx + ix + 1 })
                     Assert.True(BitConverter.ToSingle(bytes, 4 * k) < g.Height - 0.2);
             }
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void AFieldRacesOverAndUnderABridge()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "mx5_trackplan_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var flat = new TrackPlan(Eight(), 11);
+            var t = new TrackPlan(flat.MakeBridge(flat.Crossings[0].Over, flat.Crossings[0].Under), 11);
+            t.WriteRoad(dir, "b", "Bridge");
+            var line = RaceTests.LineIn(Path.Combine(dir, "b.csv"));
+            var road = RoadSurface.Load(Path.Combine(dir, "b.csv"));
+            var f = new RaceField(line, 3, 1.0 / SimInfo.TickRateHz, 5);
+            for (int k = 0; k < 8; k++)
+            {
+                var v = TestCar.Make();
+                v.AutoClutch = true; v.Ground = road;
+                f.Entries.Add(new RaceEntry { Name = $"{k}", Driver = new RaceDriver(v, line, 0.90 - 0.01 * k) });
+            }
+            f.ToGrid();
+            double wrong = 0, past = 0;
+            for (int k = 0; f.State != RaceField.Phase.Finished && f.TimeS < 300; k++)
+            {
+                f.Step();
+                if (k % 12 != 0) continue;
+                foreach (var e in f.Entries)                                    // where the driver thinks the car is, and where it is
+                {
+                    int i = (int)((long)e.Driver.Index * t.Count / line.Count) % t.Count;
+                    wrong = Math.Max(wrong, Math.Abs(e.Car.State.PositionE.Z - (t.Z[i] - t.Z[0]) - 0.45));
+                    past = Math.Max(past, Math.Max(e.Driver.Off - line.HalfL[e.Driver.Index], -e.Driver.Off - line.HalfR[e.Driver.Index]));
+                }
+            }
+            Assert.Equal(RaceField.Phase.Finished, f.State);
+            Assert.All(f.Entries, e => Assert.True(e.Finished));
+            Assert.True(wrong < 1.5 && past < 3.0, $"{wrong:0.00} m from the height of its own road, {past:0.00} m past the edge");
         }
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }

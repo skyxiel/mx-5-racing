@@ -541,7 +541,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Frame rate was not measured on a real graphics card; only triangles, draw calls and memory were counted.
 
 ### KL-140 Track builder (ADR-140)
-- Loops only: no stages from A to B, no bridges or crossings, no banking, no pit lane, no second layout on one track.
+- Loops only: no stages from A to B, no banking, no pit lane, no second layout on one track.
 - The land is made up round the road. Kerbs and barriers are placed by rule and cannot be moved by hand.
 - The computer's test lap was checked on the three tarmac starters, not on the rallycross one or on drawings by people.
 - With a full grid, the start is over the draw call limit, as on the British circuits: that is the rivals' cars, not the track.
@@ -584,6 +584,12 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - The force runs about one drawn frame behind the tyres, more when the frame rate is uneven.
 - Only the Thrustmaster TMX is driven (vendor and product number in `ForceFeedback.cs`).
 - The model still has no power steering and no weight jacking (KL-030).
+
+### KL-185 Bridges and the 3D view in the track builder (ADR-185): OPEN
+- Not used by a person yet, nor with a real controller or on a real graphics card.
+- Only roads over roads: no tunnels, no junctions on one level, no bridges over water or over nothing.
+- Camera cars, the drone and walking were not tried under or on a bridge. Rain falls under bridges too.
+- The model shows simpler trees and buildings than the game.
 
 ### KL-190 Updates from the main menu (ADR-190): OPEN
 - Tried against a pretend server on Linux: finding the version, fetching the launcher, a wrong checksum, no connection. Starting the launcher from the game on Windows has not been tried.

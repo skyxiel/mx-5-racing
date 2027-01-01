@@ -2,6 +2,13 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version
+
+### New
+- **The track builder is in 3D.** You see your track as a model with its land, trees, barriers and buildings while you draw it, before loading in. Right stick turns it, LT / RT zoom, a click on the right stick shows it from above. With a mouse: middle button turns, wheel zooms, V changes the view
+- **Bridges:** a road may now cross over itself. Draw it across, then press "Make a bridge"; press again to swap which road is on top. Three looks: concrete, steel, stone arch
+- **Bridge circuit**, a fifth track to start from: a figure of eight
+
 ## 0.3.1-alpha (not published yet): force feedback and updates
 
 ### Fixed
