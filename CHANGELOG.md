@@ -12,6 +12,10 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Classic Mini:** it no longer spins or falls over by itself in a fast corner; it runs wide, as the real one does
 
 ### New
+- **Upgrade and tune:** one full-screen menu for parts and settings. The car fills the screen and the camera glides to the part you are changing. In the garage, the side menu and the pause menu. LB / RB goes to the next area
+- **More to change on every car:** final drive, differential lock, brake strength, steering speed, toe, extra weight and, where the car has them, spring balance, rake, compression, rebound and wing angle
+- **New parts for the road cars:** big brakes, quick steering rack, race clutch, light panels, track day slicks and a first engine tune for four of them
+- **Tall rear wings press the car down** and add a little drag. They were only for looks before
 - **Go-karts**, under their own heading in the menu: the Sodi SR5 hire kart (9 hp, 50 mph) and the DMAX race kart (23 hp two-stroke, 70 mph), each with its own physics, body, driver and sound
 - **Daytona Milton Keynes**, built from the real map, with its tyre walls and the railway beside it. Race up to 15 other karts or drive against the clock. Every other circuit works with the karts too
 - **The track builder is in 3D.** You see your track as a model with its land, trees, barriers and buildings while you draw it, before loading in. Right stick turns it, LT / RT zoom, a click on the right stick shows it from above. With a mouse: middle button turns, wheel zooms, V changes the view

@@ -635,3 +635,9 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - No tyre, drag or clutch data of either kart was found; no real DMAX lap time either.
 - Track: 1158 m against 1360 m published (perhaps with a loop that is not in this layout). Width 7.5 m and the start line are estimates. The heights come from a coarse terrain model, and the banking and raised edges of some corners are missing.
 - Buildings, railway and tyre walls are our own simple shapes.
+
+### KL-280 Upgrade and tune (ADR-280): OPEN
+- The size of every step is assumed: directions hold, amounts are a guess (RR-309).
+- Inner parts such as the engine, gearbox and springs are not modelled; the camera goes to where they sit.
+- Camber cannot be changed yet, because the tyre model has no camber. Gears cannot be set one by one; the final drive moves them all.
+- Not tried with a real controller, and the frame rate on the owner's PC is not measured.

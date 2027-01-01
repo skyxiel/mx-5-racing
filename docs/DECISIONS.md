@@ -1423,3 +1423,11 @@ Owner: a go-kart based on the Sodis and DMAXes at Daytona Milton Keynes, each re
 5. **Track from OpenStreetMap** (way 160481719, RR-332) by `tools/track/build_kart_tracks.py`, direction from a corner guide. The mapped line cuts the corners, so they are widened by up to 1.9 m. 1158 m; the venue says 1360 m (KL-270).
 6. **Names, no badges:** the karts and the track carry their names in text only, with made-up sponsors, as for the other cars and circuits.
 7. **Menu:** own heading "Go-karts" with one page (`kart_screen.gd`). The car used before comes back when another way of driving is opened.
+
+## ADR-280 Upgrade and tune (2027-01-01)
+Owner: "expand the mod menu with more options to change stuff", with the camera zooming to the part it affects, "and then that should feel seamless".
+1. **One screen** (`TuneScreen`) for parts and settings, by area of the car. Areas open in place; only the camera moves. It replaces the Upgrades page (its steps live on in `UpgradeSteps` as the "Whole car" line). Parts list, paint, builds and compare stay in `ModsScreen`; `SetupScreen` stays in the pause and pit menus.
+2. **Camera** (`CarView`): a critically damped spring. On a long way it pulls back, goes round the car and comes in again. It starts where the garage camera was. A test samples the way between views on all cars: it never enters the car. What is behind the full-screen car is not drawn.
+3. **More settings:** `config/garage/setup/tune_*.json`, written by `tools/cars/build_cars.py`. All steps are round ASSUMED figures (RR-309) on values the cars already have, and only without race rules. Standard is always "no change", so standard cars and saved builds give the same results.
+4. **Toe as an angle:** model inputs `toe_front` and `toe_rear` (degrees per wheel, + = in), because the new cars have no toe measuring diameter.
+5. **Tall wing and street kit** now have assumed downforce and drag instead of "looks only". Builds with those parts drive differently from before.

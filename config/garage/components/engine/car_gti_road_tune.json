@@ -1,0 +1,74 @@
+{
+  "schema": "mx5-component/2",
+  "id": "engine.gti_road_tune",
+  "name": "Exhaust and engine map",
+  "description": "Breathes more freely, above all in the middle.",
+  "category": "engine",
+  "slot": "engine",
+  "compatible": {
+    "bases": [
+      "gti"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "engine_curve_mods_v1"
+  ],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "About 140 hp.",
+    "affects": [
+      "Engine.WotSpeedRadS",
+      "Engine.WotTorqueNm"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {},
+  "engine_curve": {
+    "kind": "table",
+    "points": [
+      [900, 120.8],
+      [1500, 139.4],
+      [2000, 150.6],
+      [2500, 160.0],
+      [3000, 167.4],
+      [3500, 171.2],
+      [4000, 174.4],
+      [4750, 177.1],
+      [5300, 173.3],
+      [6000, 164.4],
+      [6500, 150.1],
+      [7000, 131.8]
+    ],
+    "unit": "rpm, N*m",
+    "status": "ASSUMED",
+    "ref": "RR-309",
+    "notes": "Shape and size assumed from what tuners of this engine commonly quote; no single source."
+  }
+}

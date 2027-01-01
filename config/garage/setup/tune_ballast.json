@@ -1,0 +1,258 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "tune_ballast",
+  "label": "Extra weight",
+  "category": "setup",
+  "layer": 91,
+  "exposed_by": [
+    "suspension.bilstein_b14",
+    "suspension.gravel",
+    "suspension.sport",
+    "suspension.std",
+    "suspension.cup_penske_eibach",
+    "suspension.fm_300_175",
+    "suspension.fm_fox",
+    "suspension.koni_gts",
+    "suspension.meisterr_zetarace",
+    "suspension.meisterr_zetasport",
+    "suspension.ohlins_70_40",
+    "suspension.rally_long_travel",
+    "suspension.seven_race",
+    "suspension.seven_road",
+    "suspension.seven_track",
+    "suspension.springs_oem",
+    "suspension.tein_mono_sport"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "range_basis": "Assumed sensible limits (ADR-280).",
+  "options": [
+    {
+      "id": "std",
+      "title": "None",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r"
+      ],
+      "entries": []
+    },
+    {
+      "id": "kg10",
+      "title": "10 kg",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "extra weight",
+          "mass": 10,
+          "mass_unit": "kg",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "ASSUMED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-309",
+          "range": [10, 10],
+          "confidence": "low",
+          "notes": "Chosen by the player; taken to sit at the centre of gravity."
+        }
+      ]
+    },
+    {
+      "id": "kg20",
+      "title": "20 kg",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "extra weight",
+          "mass": 20,
+          "mass_unit": "kg",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "ASSUMED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-309",
+          "range": [20, 20],
+          "confidence": "low",
+          "notes": "Chosen by the player; taken to sit at the centre of gravity."
+        }
+      ]
+    },
+    {
+      "id": "kg30",
+      "title": "30 kg",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "extra weight",
+          "mass": 30,
+          "mass_unit": "kg",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "ASSUMED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-309",
+          "range": [30, 30],
+          "confidence": "low",
+          "notes": "Chosen by the player; taken to sit at the centre of gravity."
+        }
+      ]
+    },
+    {
+      "id": "kg40",
+      "title": "40 kg",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "extra weight",
+          "mass": 40,
+          "mass_unit": "kg",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "ASSUMED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-309",
+          "range": [40, 40],
+          "confidence": "low",
+          "notes": "Chosen by the player; taken to sit at the centre of gravity."
+        }
+      ]
+    },
+    {
+      "id": "kg50",
+      "title": "50 kg",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single",
+        "road_nd2_club",
+        "caterham_420r"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "extra weight",
+          "mass": 50,
+          "mass_unit": "kg",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "ASSUMED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-309",
+          "range": [50, 50],
+          "confidence": "low",
+          "notes": "Chosen by the player; taken to sit at the centre of gravity."
+        }
+      ]
+    }
+  ]
+}

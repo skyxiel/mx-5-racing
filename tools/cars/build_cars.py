@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Writes the databases, garage parts and builds of the cars in car_data.py (ADR-150).
+"""Writes the databases, garage parts and builds of the cars in car_data.py (ADR-150),
+and the further settings of every car (config/garage/setup/tune_*.json, ADR-280).
 
 Run from the repository root:  python3 tools/cars/build_cars.py
 Writes config/vehicle/cars/*.json, config/garage/components/*/car_*.json, config/garage/presets/car_*.json,
 config/garage/setup/car_*.json, and adds the cars to the shared lists. Running it twice changes nothing."""
-import json, math, os, re, sys
+import glob, json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from car_data import CARS, ENGINES, V, I, E, A, ROAD
 
@@ -169,7 +170,7 @@ def database(b, c):
 AFFECTS = {"suspension.spring": "Corners", "suspension.damping": "Corners", "suspension.arb_front": "ArbFrontNPerM", "suspension.arb_rear": "ArbRearNPerM", "engine.rev_limit": "Engine.RevLimitRadS",
     "transmission.lsd_locking_coefficient_accel": "Drivetrain.LsdLockingAccel", "transmission.lsd_locking_coefficient_decel": "Drivetrain.LsdLockingDecel", "transmission.lsd_preload": "Drivetrain.LsdPreloadNm",
     "transmission.clutch": "Drivetrain.ClutchCapacityNm", "transmission.shift_time_up": "Drivetrain.ShiftTimeUpS", "transmission.shift_time_down": "Drivetrain.ShiftTimeDownS",
-    "steering.mean": "RoadWheelLockRad", "steering.steering_wheel": "SteeringWheelLockRad", "tyre.mu_x": "Tyre.MuX0", "tyre.mu_y": "Tyre.MuY0"}
+    "aero.lift_area_ClA_front": "Aero.LiftAreaFrontM2", "aero.lift_area_ClA_rear": "Aero.LiftAreaRearM2", "aero.drag": "Aero.DragAreaM2", "engine.rotating": "Engine.InertiaKgM2", "brakes.brake_torque_max_front": "BrakeTorqueMaxNm", "steering.steering_ratio": "SteeringRatio", "steering.mean": "RoadWheelLockRad", "steering.steering_wheel": "SteeringWheelLockRad", "tyre.mu_x": "Tyre.MuX0", "tyre.mu_y": "Tyre.MuY0", "tyre.slip_angle_at": "Tyre.SlipAngleAtPeakRad", "tyre.slip_ratio_at": "Tyre.SlipRatioAtPeak"}
 
 
 def part(cat, id, name, text, bases, slot, effects=(), says="", direction=None, caveat="", mass=None, drop=None, curve=None, setup=(), needs=(), looks=False, requires=()):
@@ -231,7 +232,25 @@ def parts():
     part("chassis", "race_shell", "Stripped cabin and roll cage", "Out with the trim and the rear seats, in with a cage, a race seat and a harness.", [b for b in ROADCARS if b != "escort"], "roof", mass=-55, direction={"mass": "-"}, needs=["mass_composition_v1"], says="About 55 kg lighter.")
     for id, name, text, bases, slot in (("street_kit", "Street body kit", "A deeper front lip, side skirts and a rear lip. Mild, in the car's own colour.", ["gti", "evo", "s15", "mustang"], "front_splitter"),
             ("wide_arches", "Bolt-on wide arches", "Riveted arch covers over the wheels.", ["mini", "s15", "evo", "gti"], "side_skirts"), ("big_wing", "Tall rear wing", "A flat wing on two stands.", ["evo", "s15", "mustang", "gti"], "rear_wing")):
-        part("aerodynamics", id, name, text, bases, slot, looks=True)
+        air = {"big_wing": [("aero.lift_area_ClA_rear", "add", 0.35, "m^2", "Assumed: a flat wing of about 0.3 m^2."), ("aero.drag_area_CdA", "add", 0.05, "m^2", n)],
+               "street_kit": [("aero.lift_area_ClA_front", "add", 0.06, "m^2", n), ("aero.drag_area_CdA", "add", 0.01, "m^2", n)]}.get(id, [])
+        part("aerodynamics", id, name, text, bases, slot, air, looks=not air, direction={"big_wing": {"downforce_rear": "+", "drag": "+"}, "street_kit": {"downforce_front": "+"}}.get(id), says={"big_wing": "Presses the rear down at speed, with a little more drag.", "street_kit": "Presses the nose down a little at speed."}.get(id, ""))
+    # A wider choice for the road cars (ADR-280).
+    some = [b for b in ROADCARS if b != "escort"]
+    part("brakes", "big_kit", "Big brake kit", "Larger discs and four-piston calipers at the front.", ROADCARS, "brake_front", [("brakes.brake_torque_max_front_per_wheel", "scale", 1.25, "none", n)], direction={"front_brake": "+"}, says="A quarter more brake at the front for the same pedal.")
+    part("steering", "quick_rack", "Quick steering rack", "Fewer turns of the wheel from lock to lock.", ROADCARS, "steering",
+        [("steering.steering_ratio", "scale", 0.8, "none", n), ("steering.steering_wheel_lock_each_side", "scale", 0.8, "none", n)], direction={"steering_ratio": "-"}, says="The car answers the wheel a quarter faster.")
+    part("clutch", "light_flywheel", "Race clutch and light flywheel", "The engine spins up and down faster, and the clutch holds tuned engines.", some, "clutch",
+        [("transmission.clutch_torque_capacity", "set", 1100, "N*m", n), ("engine.rotating_inertia", "scale", 0.75, "none", n)], direction={"clutch_capacity": "+"}, needs=["clutch_v1"])
+    part("weight_reduction", "light_panels", "Light panels and windows", "Thin doors, bonnet and boot lid, with plastic side windows.", ROADCARS, "weight_reduction", mass=-30, direction={"mass": "-"}, needs=["mass_composition_v1"], says="About 30 kg lighter.")
+    part("tyres", "track_slick", "Track day slick", "Soft and smooth: the most grip on a dry track once warm, and very little in the rain.", ROADCARS, "tyre",
+        [(f"tyre.mu_{x}_peak_nominal", "scale", 1.16, "none", n) for x in "xy"] + [(f"tyre.slip_{x}_at_peak", "scale", 0.94, "none", n) for x in ("angle", "ratio")], direction={"lateral_grip": "+", "longitudinal_grip": "+"})
+    for b, k, limit, name, text in (("mini", 1.08, None, "Twin carburettors and exhaust", "The classic first step for a small engine."), ("gti", 1.08, None, "Exhaust and engine map", "Breathes more freely, above all in the middle."),
+            ("evo", 1.10, None, "Exhaust and engine map", "A little more boost and a freer exhaust."), ("mustang", 1.06, None, "Air filter, exhaust and map", "More air in and out of the big V8.")):
+        e = json.load(open(path(f"config/vehicle/cars/{b}.json")))["parameters"]["engine"]
+        curve = [(r, round(t * (1 + (k - 1) * min(1, r / 3000)), 1)) for r, t in e["wot_torque_curve_below_4000"]["value"] + e["wot_torque_curve_4000_7500"]["value"]]
+        hp = max(r * t * math.pi / 30 / 745.7 for r, t in curve if r <= e["rev_limit"]["value"])
+        part("engine", f"{b}_road_tune", name, text, [b], "engine", [], says=f"About {round(hp, -1):.0f} hp.", direction={"peak_engine_torque": "+"}, curve=curve, needs=["engine_curve_mods_v1"])
     part("chassis", "lamp_pod", "Rally lamps", "Four round lamps ahead of the grille.", ["mini", "escort", "evo", "gti"], "light_pod", looks=True)
     part("chassis", "flaps", "Mud flaps", "Rubber flaps behind each wheel.", ["mini", "escort", "evo", "gti"], "mud_flaps", looks=True)
     for id, (b, name, text, limit, curve) in ENGINES.items():
@@ -271,6 +290,68 @@ def setup():
 
 
 KART_TYRES = {"sr5": "tyres.kart_hard", "dmax": "tyres.kart_slick"}
+
+
+def slot_ids(slot, skip=()):
+    """Every part of a slot, for a setting that is always there."""
+    out = []
+    for f in sorted(glob.glob(path("config/garage/components/*/*.json"))):
+        d = json.load(open(f))
+        if d["slot"] == slot and d["id"] not in skip: out.append(d["id"])
+    return out
+
+
+def tuning():
+    """Further settings (ADR-280): round assumed steps on figures the cars already have. Only without race rules."""
+    MX5, SEVEN, CUP = "road_nd2_club", "caterham_420r", "cup_2026"
+    every = slot_ids("springs", ("suspension.kart_frame",)); susp = [f"suspension.{s}" for s in SUSP]; n = "Assumed step."
+    lsd = [b for b in ALL if b not in ("mini", "gti")]
+    def write(id, label, layer, bases, by, opts, cap=None):
+        save(f"config/garage/setup/tune_{id}.json", {"schema": "mx5-setup-parameter/1", "id": f"tune_{id}", "label": label, "category": "setup", "layer": layer, "exposed_by": by, "requires_capability": cap,
+            "kind": "discrete", "range_basis": "Assumed sensible limits (ADR-280).", "options": [{"id": i, "title": t, "bases": bases, "modes": ["open"] + (["cup"] if CUP in bases and i == "std" else []),
+            "default_on": bases if i == "std" else [], "entries": e, **x} for i, t, e, x in opts]})
+    def one(key, v, op="scale", unit="none"):
+        return {"key": key, "op": op, "value": v, "range": sorted([round(0.8 * v, 4), round(1.2 * v, 4)]), "unit": unit, "status": A, "ref": "RR-309", "confidence": "low", "notes": n}
+    def scaled(id, label, layer, bases, by, sets, words):
+        """sets: [({key: factor}, ...)] with None for standard."""
+        k = next(i for i, s in enumerate(sets) if s is None)
+        write(id, label, layer, bases, by, [("std" if s is None else f"{'m' if i < k else 'p'}{abs(i - k)}", words[i], [] if s is None else [one(x, v) for x, v in s.items()], {}) for i, s in enumerate(sets)])
+    def mass(id, label, layer, bases, by, rows):
+        write(id, label, layer, bases, by, [(i, t, [], {} if not kg else {"mass_items": [{"name": label.lower(), "mass": kg, "mass_unit": "kg", "mass_class": "sprung", "corner": None, "position": None, "position_unit": None,
+            "own_inertia": None, "status": A, "position_status": "UNKNOWN", "ref": "RR-309", "range": [kg, kg], "confidence": "low", "notes": "Chosen by the player; taken to sit at the centre of gravity."}]}) for i, t, kg in rows])
+    def inputs(id, label, layer, bases, by, rows, cap):
+        write(id, label, layer, bases, by, [(i, t, [], {} if not m else {"model_inputs": {k: {"value": v, "unit": u, "status": A, "ref": "RR-309", "range": [v, v]} for k, v, u in m}}) for i, t, m in rows], cap)
+    fd = "transmission.ring_and_pinion"
+    scaled("final_drive", "Final drive", 80, ALL + [MX5, SEVEN, CUP], every, [{fd: v} if v else None for v in (0.80, 0.86, 0.93, None, 1.07, 1.14, 1.22)],
+        ["Longest", "Longer", "A little longer", "Standard", "A little shorter", "Shorter", "Shortest"])
+    for way, key in (("power", "accel"), ("coast", "decel")):
+        sets = [{f"transmission.lsd_locking_coefficient_{key}": v} if v else None for v in (0.4, 0.7, None, 1.15, 1.3)]; w = ["Most open", "More open", "Standard", "Tighter", "Tightest"]
+        scaled(f"diff_{way}", f"Differential lock, {way}", 81, lsd, susp, sets, w)
+        scaled(f"diff_{way}_plate", f"Differential lock, {way}", 81, ["mini", "gti", SEVEN, CUP], ["differential.plate", "differential.seven_plate", "differential.seven_lsd", "differential.plate_lsd_2way", "differential.plate_lsd_1way"], sets, w)
+    b1, b2 = "brakes.brake_torque_max_front_per_wheel", "brakes.brake_torque_hardware_rear_per_wheel"
+    scaled("brake_force", "Brake strength", 82, ALL + [MX5, SEVEN, CUP], every, [{b1: v, b2: v} if v else None for v in (0.7, 0.85, None, 1.15, 1.3)], ["Lightest", "Lighter", "Standard", "Stronger", "Strongest"])
+    scaled("brakes", "Brake balance", 83, [MX5, CUP], every, [{b2: v} if v else None for v in (0.7, 0.85, None, 1.08, 1.16)], ["Most to the front", "More to the front", "Standard", "More to the rear", "Most to the rear"])
+    s1, s2 = "steering.steering_ratio", "steering.steering_wheel_lock_each_side"
+    scaled("steering", "Steering speed", 84, ALL + [MX5, SEVEN, CUP], every, [{s1: v, s2: v} if v else None for v in (1.3, 1.15, None, 0.88, 0.76)], ["Slowest", "Slower", "Standard", "Quicker", "Quickest"])
+    toe = lambda ax, rows: [(i, t, None if not v else [(f"toe_{ax}", v, "deg")]) for i, t, v in rows]
+    inputs("toe_front", "Toe, front", 85, ALL + [MX5, SEVEN], every, toe("front", [("out2", "0.20 deg out", -0.2), ("out1", "0.10 deg out", -0.1), ("std", "Straight", 0), ("in1", "0.10 deg in", 0.1), ("in2", "0.20 deg in", 0.2)]), "toe_v1")
+    inputs("toe_rear", "Toe, rear", 85, ALL + [MX5, SEVEN], every, toe("rear", [("out1", "0.10 deg out", -0.1), ("std", "Straight", 0), ("in1", "0.10 deg in", 0.1), ("in2", "0.20 deg in", 0.2), ("in3", "0.30 deg in", 0.3)]), "toe_v1")
+    ks = ["suspension.spring_rate_front", "suspension.spring_rate_rear"]
+    scaled("spring_balance", "Spring balance", 86, ALL, susp, [{ks[0]: v, ks[1]: 2 - v} if v else None for v in (1.2, 1.1, None, 0.9, 0.8)], ["Much stiffer front", "Stiffer front", "Standard", "Stiffer rear", "Much stiffer rear"])
+    for w, t in (("bump", "Compression"), ("rebound", "Rebound")):
+        scaled(f"{w}_all", t, 87, ALL, susp, [{f"suspension.damping_ratio_{w}_{ax}": v for ax in ("front", "rear")} if v else None for v in (0.7, 0.85, None, 1.15, 1.3)], ["Softest", "Softer", "Standard", "Harder", "Hardest"])
+    rake = lambda f, r: [("ride_height_delta_front", f, "mm"), ("ride_height_delta_rear", r, "mm")]
+    inputs("rake", "Nose up or down", 88, ALL, susp, [("down2", "20 mm nose down", rake(-10, 10)), ("down1", "10 mm nose down", rake(-5, 5)), ("std", "Level", None), ("up1", "10 mm nose up", rake(5, -5)), ("up2", "20 mm nose up", rake(10, -10))], "ride_height_v1")
+    for ax in ("front", "rear"):
+        scaled(f"{ax}_bar", f"{ax.title()} anti-roll bar", 89, [MX5], slot_ids("sway_bars", ("suspension.cup_arbs", "suspension.sway_bars_oem")), [{f"suspension.arb_{ax}_stiffness": v} if v else None for v in (0.8, 0.9, None, 1.1, 1.2)], ["Softest", "Softer", "Standard", "Stiffer", "Stiffest"])
+    wing = [{"aero.lift_area_ClA_rear": v, "aero.drag_area_CdA": d} if v else None for v, d in ((0.5, 0.95), (0.75, 0.975), (None, 1), (1.2, 1.03), (1.4, 1.07))]; w = ["Flattest", "Flatter", "Standard", "Steeper", "Steepest"]
+    scaled("wing_rear", "Rear wing angle", 90, ["gt3", "single"], susp, wing, w)
+    scaled("wing_rear_tall", "Rear wing angle", 90, ["evo", "s15", "mustang", "gti"], ["aerodynamics.big_wing"], wing, w)
+    scaled("wing_front", "Front wing angle", 90, ["single"], susp, [{"aero.lift_area_ClA_front": v, "aero.drag_area_CdA": d} if v else None for v, d in ((0.5, 0.97), (0.75, 0.985), (None, 1), (1.2, 1.015), (1.4, 1.03))], w)
+    mass("ballast", "Extra weight", 91, ALL + [MX5, SEVEN], every, [("std", "None", 0)] + [(f"kg{k}", f"{k} kg", k) for k in (10, 20, 30, 40, 50)])
+    mass("fuel", "Fuel against the standard load", 92, [MX5], every, [("minus15l", "15 L less", -11.18), ("std", "Standard", 0), ("plus15l", "15 L more", 11.18)])
+
+
 PRESETS = [
     ("mini_road", "mini", "Mini Cooper S, standard", {}, "76 hp and 650 kg, driven by the front wheels."),
     ("mini_club", "mini", "Mini Cooper S, club racer", {"engine": "engine.mini_club", "clutch": "clutch.race", "gearbox": "gearbox.dog", "differential": "differential.plate", "springs": "suspension.sport", "tyre": "tyres.r_compound", "roof": "chassis.race_shell", "side_skirts": "aerodynamics.wide_arches"}, "About 100 hp and hardly any weight: for autotests, sprints and club races."),
@@ -316,6 +397,14 @@ def shared():
             d["compatible"]["bases"] = had + new
             pi = d["performance_implications"]
             open(f, "w", encoding="utf-8").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
+    for ax in ("front", "rear"):
+        f = path(f"config/garage/setup/tyre_pressure_{ax}.json"); d = json.load(open(f))
+        d["exposed_by"] += [x for x in ("tyres.road_std", "tyres.tarmac_rally", "tyres.race_slick", "tyres.race_wet", "tyres.track_slick") if x not in d["exposed_by"]]
+        for o in d["options"]:
+            o["bases"] += [b for b in ALL if b not in o["bases"]]
+            if o["default_on"]: o["default_on"] += [b for b in ALL if b not in o["default_on"]]
+            if o["id"] not in ("std",) and not o["modes"]: o["modes"] = ["open"]
+        open(f, "w", encoding="utf-8").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
     f = path("config/race/ai.json"); t = open(f).read()
     for b in CARS:
         if f'"{b}":' not in t:
@@ -334,6 +423,9 @@ def shared():
         add = "".join(f'    "tyres.{k}": {{"low": {v[0]}, "high": {v[1]}, "loss_at_30": {v[2]}, "wet": {v[3]}, "life": {v[4]}, "status": "ASSUMED", "basis": "By class, as the project\'s other tyres (ADR-270)."}},\n' for k, v in rows.items())
         t = t.replace('    "tyres.gravel_rally":', add + '    "tyres.gravel_rally":', 1)
         open(f, "w").write(t)
+    if "tyres.track_slick" not in t:
+        t = t.replace('    "tyres.gravel_rally":', '    "tyres.track_slick": {"low": 50, "high": 110, "loss_at_30": 0.11, "wet": 0.62, "life": 0.9, "status": "ASSUMED", "basis": "By class, as the race slick (ADR-280)."},\n    "tyres.gravel_rally":', 1)
+        open(f, "w").write(t)
     f = path("config/sim/fuel.json"); t = open(f).read()
     for b, c in CARS.items():
         if f'"{b}":' not in t:
@@ -345,5 +437,5 @@ def shared():
 
 for b, c in CARS.items():
     database(b, c)
-parts(); kart_parts(); setup(); shared()
+parts(); kart_parts(); setup(); shared(); tuning()
 print(f"{len(CARS)} cars, {len(PRESETS)} builds")

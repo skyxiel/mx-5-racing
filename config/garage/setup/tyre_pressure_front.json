@@ -13,7 +13,12 @@
     "tyres.r_compound",
     "tyres.touring_all_season",
     "tyres.tw200",
-    "tyres.winter_dry"
+    "tyres.winter_dry",
+    "tyres.road_std",
+    "tyres.tarmac_rally",
+    "tyres.race_slick",
+    "tyres.race_wet",
+    "tyres.track_slick"
   ],
   "requires_capability": null,
   "kind": "discrete",
@@ -30,7 +35,15 @@
       "title": "22 psi",
       "bases": [
         "cup_2026",
-        "road_nd2_club"
+        "road_nd2_club",
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
       ],
       "modes": [
         "open"
@@ -56,7 +69,15 @@
       "title": "24 psi",
       "bases": [
         "cup_2026",
-        "road_nd2_club"
+        "road_nd2_club",
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
       ],
       "modes": [
         "open"
@@ -82,7 +103,15 @@
       "title": "26 psi",
       "bases": [
         "cup_2026",
-        "road_nd2_club"
+        "road_nd2_club",
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
       ],
       "modes": [
         "open"
@@ -108,7 +137,15 @@
       "title": "28 psi",
       "bases": [
         "cup_2026",
-        "road_nd2_club"
+        "road_nd2_club",
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
       ],
       "modes": [
         "open"
@@ -134,7 +171,15 @@
       "title": "30 psi",
       "bases": [
         "cup_2026",
-        "road_nd2_club"
+        "road_nd2_club",
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
       ],
       "modes": [
         "cup",
@@ -142,7 +187,15 @@
       ],
       "default_on": [
         "cup_2026",
-        "road_nd2_club"
+        "road_nd2_club",
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
       ],
       "entries": []
     },
@@ -151,7 +204,15 @@
       "title": "32 psi",
       "bases": [
         "cup_2026",
-        "road_nd2_club"
+        "road_nd2_club",
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
       ],
       "modes": [
         "open"
@@ -177,7 +238,15 @@
       "title": "34 psi",
       "bases": [
         "cup_2026",
-        "road_nd2_club"
+        "road_nd2_club",
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
       ],
       "modes": [
         "open"
@@ -203,7 +272,15 @@
       "title": "36 psi",
       "bases": [
         "cup_2026",
-        "road_nd2_club"
+        "road_nd2_club",
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
       ],
       "modes": [
         "open"

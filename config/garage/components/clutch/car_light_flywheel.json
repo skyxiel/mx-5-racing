@@ -1,0 +1,80 @@
+{
+  "schema": "mx5-component/2",
+  "id": "clutch.light_flywheel",
+  "name": "Race clutch and light flywheel",
+  "description": "The engine spins up and down faster, and the clutch holds tuned engines.",
+  "category": "clutch",
+  "slot": "clutch",
+  "compatible": {
+    "bases": [
+      "mini",
+      "gti",
+      "evo",
+      "s15",
+      "mustang"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "clutch_v1"
+  ],
+  "effects": [
+    {
+      "key": "transmission.clutch_torque_capacity",
+      "op": "set",
+      "value": 1100,
+      "range": [880.0, 1375.0],
+      "unit": "N*m",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    },
+    {
+      "key": "engine.rotating_inertia",
+      "op": "scale",
+      "value": 0.75,
+      "range": [0.6, 0.9375],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "The engine spins up and down faster, and the clutch holds tuned engines.",
+    "affects": [
+      "Drivetrain.ClutchCapacityNm",
+      "Engine.InertiaKgM2"
+    ],
+    "direction": {
+      "*": {
+        "clutch_capacity": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {}
+}

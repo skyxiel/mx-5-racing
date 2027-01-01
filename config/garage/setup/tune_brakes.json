@@ -1,0 +1,148 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "tune_brakes",
+  "label": "Brake balance",
+  "category": "setup",
+  "layer": 83,
+  "exposed_by": [
+    "suspension.bilstein_b14",
+    "suspension.gravel",
+    "suspension.sport",
+    "suspension.std",
+    "suspension.cup_penske_eibach",
+    "suspension.fm_300_175",
+    "suspension.fm_fox",
+    "suspension.koni_gts",
+    "suspension.meisterr_zetarace",
+    "suspension.meisterr_zetasport",
+    "suspension.ohlins_70_40",
+    "suspension.rally_long_travel",
+    "suspension.seven_race",
+    "suspension.seven_road",
+    "suspension.seven_track",
+    "suspension.springs_oem",
+    "suspension.tein_mono_sport"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "range_basis": "Assumed sensible limits (ADR-280).",
+  "options": [
+    {
+      "id": "m2",
+      "title": "Most to the front",
+      "bases": [
+        "road_nd2_club",
+        "cup_2026"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "brakes.brake_torque_hardware_rear_per_wheel",
+          "op": "scale",
+          "value": 0.7,
+          "range": [0.56, 0.84],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "title": "More to the front",
+      "bases": [
+        "road_nd2_club",
+        "cup_2026"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "brakes.brake_torque_hardware_rear_per_wheel",
+          "op": "scale",
+          "value": 0.85,
+          "range": [0.68, 1.02],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "std",
+      "title": "Standard",
+      "bases": [
+        "road_nd2_club",
+        "cup_2026"
+      ],
+      "modes": [
+        "open",
+        "cup"
+      ],
+      "default_on": [
+        "road_nd2_club",
+        "cup_2026"
+      ],
+      "entries": []
+    },
+    {
+      "id": "p1",
+      "title": "More to the rear",
+      "bases": [
+        "road_nd2_club",
+        "cup_2026"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "brakes.brake_torque_hardware_rear_per_wheel",
+          "op": "scale",
+          "value": 1.08,
+          "range": [0.864, 1.296],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Most to the rear",
+      "bases": [
+        "road_nd2_club",
+        "cup_2026"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "brakes.brake_torque_hardware_rear_per_wheel",
+          "op": "scale",
+          "value": 1.16,
+          "range": [0.928, 1.392],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    }
+  ]
+}

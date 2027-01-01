@@ -1,0 +1,75 @@
+{
+  "schema": "mx5-component/2",
+  "id": "engine.mini_road_tune",
+  "name": "Twin carburettors and exhaust",
+  "description": "The classic first step for a small engine.",
+  "category": "engine",
+  "slot": "engine",
+  "compatible": {
+    "bases": [
+      "mini"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "engine_curve_mods_v1"
+  ],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "About 80 hp.",
+    "affects": [
+      "Engine.WotSpeedRadS",
+      "Engine.WotTorqueNm"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {},
+  "engine_curve": {
+    "kind": "table",
+    "points": [
+      [900, 84.0],
+      [1500, 98.8],
+      [2000, 106.4],
+      [2500, 112.5],
+      [3000, 115.7],
+      [3500, 114.8],
+      [4000, 113.0],
+      [4500, 110.5],
+      [5000, 107.1],
+      [5400, 104.1],
+      [5800, 100.8],
+      [6200, 94.5],
+      [6700, 85.3]
+    ],
+    "unit": "rpm, N*m",
+    "status": "ASSUMED",
+    "ref": "RR-309",
+    "notes": "Shape and size assumed from what tuners of this engine commonly quote; no single source."
+  }
+}

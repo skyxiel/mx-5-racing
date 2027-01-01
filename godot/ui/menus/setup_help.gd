@@ -3,11 +3,47 @@ extends RefCounted
 ## What each setting on the Setup screen is for, in plain words. These are the general rules of car setup, not
 ## measurements of this car; what the simulation does and leaves out comes from the setting's own data file.
 
-const TABS := [["tyres", "Tyres and brakes"], ["chassis", "Chassis"], ["dampers", "Dampers"], ["weight", "Fuel and weight"]]
+const TABS := [["drive", "Gears and drive"], ["tyres", "Tyres and brakes"], ["chassis", "Chassis"], ["dampers", "Dampers"], ["air", "Wings"], ["weight", "Fuel and weight"]]
 
 ## Part of the setting's id -> [tab, short name, what it is, towards the left, towards the right]. The first match counts.
 ## The arrows go from the first text to the second.
 const ABOUT := [
+	["final_drive", "drive", "Final drive", "The last pair of gears before the wheels. It changes all gears at once.",
+		"Longer: a higher top speed and calmer gears, but it pulls less.", "Shorter: pulls harder in every gear, but the engine runs out of revs sooner."],
+	["diff_power", "drive", "Differential lock, on the power", "How firmly the two driven wheels are held together while you accelerate.",
+		"More open: turns in easily, but the inner wheel can spin.", "Tighter: both wheels push, so more drive out of bends, but it slides more easily."],
+	["diff_coast", "drive", "Differential lock, off the power", "How firmly the two driven wheels are held together when you lift off or brake.",
+		"More open: turns into the bend more willingly.", "Tighter: steadier when you lift off, but it wants to go straight on."],
+	["brake_force", "tyres", "Brake strength", "How hard the brakes bite with the pedal right down.",
+		"Lighter: the wheels lock less easily, so it is easier without ABS.", "Stronger: less pedal needed, but the wheels lock sooner."],
+	["_brakes", "tyres", "Brake balance", "How the braking is shared between the front and rear wheels.",
+		"To the front: steadier, but the front wheels lock first and the car runs straight on.", "To the rear: helps the car turn while braking, but the tail can come round."],
+	["tune_steering", "chassis", "Steering speed", "How much the front wheels turn for each turn of the steering wheel.",
+		"Slower: calmer and more exact at speed.", "Quicker: less arm work in hairpins and slides, but nervous at speed."],
+	["toe_front", "chassis", "Toe", "Whether the front wheels point slightly in or out, seen from above.",
+		"Out: the car turns in more quickly, but wanders a little on the straight.", "In: calmer on the straight, slower to turn in."],
+	["toe_rear", "chassis", "Toe", "Whether the rear wheels point slightly in or out, seen from above.",
+		"Out: the tail helps the car turn, and lets go sooner.", "In: the tail stays put, above all on the power."],
+	["spring_balance", "chassis", "Spring balance", "Moves stiffness between the front and rear springs.",
+		"Stiffer front: runs wide sooner, but is steadier.", "Stiffer rear: turns more, and the tail moves sooner."],
+	["rake", "chassis", "Nose up or down", "Tilts the car by setting one end higher than the other.",
+		"Nose down: a little more weight towards the front wheels.", "Nose up: a little more weight towards the rear wheels."],
+	["springs", "chassis", "Springs", "How much the car gives when weight moves onto a wheel.",
+		"Softer: more grip on bumps, but it leans and dives more.", "Stiffer: answers sooner and leans less, but it skips on bumps."],
+	["front_bar", "chassis", "Front anti-roll bar", "A spring between the two front wheels that holds the car flat in bends.",
+		"Softer: more grip at the front, so the car turns in more.", "Stiffer: less grip at the front, so the car runs wide sooner but feels steadier."],
+	["rear_bar", "chassis", "Rear anti-roll bar", "A spring between the two rear wheels that holds the car flat in bends.",
+		"Softer: more grip at the rear, so the tail stays put.", "Stiffer: less grip at the rear, so the tail moves sooner and the car turns more."],
+	["wing_front", "air", "Front wing angle", "How steeply the front wing stands in the wind. It only works at speed.",
+		"Flatter: less drag, and less grip at the front in fast bends.", "Steeper: more grip at the front in fast bends, and a little more drag."],
+	["wing_rear", "air", "Rear wing angle", "How steeply the rear wing stands in the wind. It only works at speed.",
+		"Flatter: a higher top speed, and a looser tail in fast bends.", "Steeper: a steadier tail in fast bends, but slower on the straight."],
+	["bump_all", "dampers", "Compression", "Slows the wheels as they move up into the body, over a bump or when weight arrives.",
+		"Softer: follows bumps better, but the body moves more.", "Harder: the car answers sooner, but it can skip over bumps."],
+	["rebound_all", "dampers", "Rebound", "Slows the wheels as they move back down, when weight leaves.",
+		"Softer: the wheels get back to the road sooner, but the body can float.", "Harder: holds the body down, but over a row of bumps the wheels may not come back in time."],
+	["tune_ballast", "weight", "Extra weight", "Weight carried in the middle of the car, to even out a race between friends.",
+		"Less: lighter and quicker.", "More: slower to speed up, stop and turn."],
 	["tyre_pressure", "tyres", "Tyre pressure", "How hard the tyre is pumped up once it is warm.",
 		"Lower: softer and slower to answer, drags more. Too low wears the edges.", "Higher: sharper to answer. Too high wears the middle of the tread."],
 	["brake_bias", "tyres", "Rear brake share", "How much of the braking the rear wheels do.",
