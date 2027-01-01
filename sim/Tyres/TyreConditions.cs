@@ -81,6 +81,14 @@ public interface IStandingWater
     double DepthM(double x, double y, ref int hint);
 }
 
+/// <summary>Warmth of the ground and the air (ADR-230).</summary>
+public interface IRoadHeat
+{
+    double AirC { get; }
+    /// <summary>Temperature of the ground at a place of the ISO earth frame; normal = its upward unit normal. [deg C]</summary>
+    double GroundC(double x, double y, double z, in Vec3 normal, string surface);
+}
+
 /// <summary>
 /// Tyre temperature, pressure and wet road (PHYSICS_MODEL §7.17). It only changes the ground factors each tyre is given
 /// (<see cref="TyreSurface"/>), so the tyre model itself is untouched, and a Vehicle without it is bit-identical to before.
@@ -100,7 +108,15 @@ public sealed class TyreConditions
     public double[] PressurePa { get; } = new double[4];
     /// <summary>0 dry .. 1 wet road.</summary>
     public double Wetness { get; private set; }
-    public double AirC { get; }
+    /// <summary>Null: the ground is as warm as the air, which then never changes.</summary>
+    public IRoadHeat? Heat { get; set; }
+    private readonly double _airC;
+    public double AirC => Heat?.AirC ?? _airC;
+    /// <summary>Temperature of the ground under each tyre. [deg C]</summary>
+    public double[] RoadC { get; } = new double[4];
+    private const int LookEvery = 12;                       // ticks between two looks at the ground per wheel: 20 times a second, one wheel at a time
+    private int _tick;
+    private bool _looked;
     /// <summary>False: temperatures stay where they start, so only pressure settings and the wet road act.</summary>
     public bool Thermal { get; }
     public bool StartCold { get; }
@@ -127,7 +143,7 @@ public sealed class TyreConditions
     public TyreConditions(TyreConditionData data, string? frontTyre, string? rearTyre, double pressureDeltaFrontPa = 0, double pressureDeltaRearPa = 0,
         double wetness = 0, double airC = 20, bool thermal = true, bool startCold = false)
     {
-        _d = data; _deltaF = pressureDeltaFrontPa; _deltaR = pressureDeltaRearPa; SetWetness(wetness); AirC = airC; Thermal = thermal; StartCold = startCold;
+        _d = data; _deltaF = pressureDeltaFrontPa; _deltaR = pressureDeltaRearPa; SetWetness(wetness); _airC = airC; Thermal = thermal; StartCold = startCold;
         for (int i = 0; i < 4; i++)
         {
             _c[i] = data.For(i < 2 ? frontTyre : rearTyre ?? frontTyre);
@@ -238,6 +254,7 @@ public sealed class TyreConditions
     public void Reset()
     {
         Array.Fill(_hint, -1); Array.Fill(_wetHint, -1); Array.Clear(WaterM);
+        _looked = false; _tick = 0;
         for (int i = 0; i < 4; i++) { SurfaceC[i] = CoreC[i] = Thermal && StartCold ? AirC : _c[i].WarmC; Update(i); }
     }
 
@@ -296,7 +313,19 @@ public sealed class TyreConditions
         Under(v);
         if (!Thermal && WearRate == 0) return;
         var s = v.State; var d = v.Diag;
-        double road = AirC;
+        double airC = AirC;
+        if (Heat == null) Array.Fill(RoadC, airC);
+        else if (Thermal)
+        {
+            for (int i = 0; i < 4; i++)
+                if (!_looked || _tick % LookEvery == i * LookEvery / 4)
+                {
+                    var p = s.PositionE + s.OrientationEB.ToMatrix() * v.Spec.Corners[i].PositionB;
+                    RoadC[i] = Heat.GroundC(p.X, p.Y, d.GroundHeight[i], d.GroundNormal[i], v.Surfaces == null ? "asphalt" : v.Surfaces.Table[d.SurfaceMain[i]].Name);
+                }
+            _looked = true;
+            _tick = (_tick + 1) % LookEvery;
+        }
         for (int i = 0; i < 4; i++)
         {
             var ty = v.TyreAt(i).Spec;
@@ -315,8 +344,8 @@ public sealed class TyreConditions
             double roll = ty.RollingResistanceCoeff * d.NormalLoad[i] * rolling * _d.RollShare;
             double ground = d.Contact[i] ? _d.RoadWK + WheelWetness[i] * (_d.WetRoadWK - _d.RoadWK) : 0;
             double air = _d.AirWK + _d.AirWKPerMs * Math.Abs(vx), across = _d.SurfaceCoreWK * (SurfaceC[i] - CoreC[i]);
-            SurfaceC[i] += dt / _d.SurfaceJK * (heat - ground * (SurfaceC[i] - road) - air * (SurfaceC[i] - AirC) - across);
-            CoreC[i] += dt / _d.CoreJK * (roll + across - 0.15 * air * (CoreC[i] - AirC));
+            SurfaceC[i] += dt / _d.SurfaceJK * (heat - ground * (SurfaceC[i] - RoadC[i]) - air * (SurfaceC[i] - airC) - across);
+            CoreC[i] += dt / _d.CoreJK * (roll + across - 0.15 * air * (CoreC[i] - airC));
             SurfaceC[i] = Math.Clamp(SurfaceC[i], -30, 300);
             Update(i);
         }

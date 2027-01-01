@@ -172,6 +172,12 @@ public partial class WheelEffects : Node3D
         }
     }
 
+    /// <summary>Puffs that no wheel made: a crash, steam from a broken radiator.</summary>
+    public void Burst(int kind, Vector3 at, Vector3 car, Color col, float power, int n)
+    {
+        for (int i = 0; i < n; i++) Add((Puff)kind, at, car, col, power);
+    }
+
     private void Add(Puff kind, Vector3 at, Vector3 car, Color col, float power)
     {
         int slot = Alive < MaxPuffs ? Alive++ : _rng.Next(MaxPuffs);

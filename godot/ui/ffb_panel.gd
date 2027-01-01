@@ -7,19 +7,28 @@ extends PanelContainer
 ## key, label, min, max, step, unit text
 const SLIDERS := [
 	["strength", "Strength", 0.0, 2.0, 0.05, "x"],
-	["max_output", "Torque cap (hard limit)", 0.0, 1.0, 0.05, "of wheel max"],
-	["full_scale_nm", "Full scale (car wheel torque at 100 %)", 1.0, 30.0, 0.5, "N m"],
+	["min_force", "Minimum force (feel small bumps)", 0.0, 0.3, 0.01, ""],
 	["damping", "Damping", 0.0, 1.0, 0.05, ""],
+	["steadiness", "Steadiness at speed", 0.0, 2.0, 0.05, "x"],
 	["road_detail", "Road detail", 0.0, 1.0, 0.05, ""],
-	["min_force", "Minimum force", 0.0, 0.3, 0.01, ""],
+	["max_output", "Limit: never more than", 0.0, 1.0, 0.05, "of wheel max"],
+	["full_scale_nm", "Full force at (when not scaled to the car)", 1.0, 60.0, 0.5, "N m"],
 	["wheel_rotation_deg", "Wheel rotation, lock to lock", 180.0, 1080.0, 10.0, "deg"],
 ]
 
 var ffb: Node = null   ## ForceFeedback (C#)
 var _car_lock_text := "unknown"
 var _values: Dictionary = {}
-var _invert: CheckBox
-var _enabled: CheckBox
+## key, text
+const CHECKS := [
+	["enabled", "Force feedback on"],
+	["auto_scale", "Scale the force to each car"],
+	["linear", "Linear (for direct drive wheels; off is better for gears and belts)"],
+	["soften_parked", "Lighter wheel when parked"],
+	["invert", "Push the other way (the direction check sets this)"],
+]
+var _checks: Dictionary = {}
+var _result: Label
 var _info: Label
 
 
@@ -32,10 +41,21 @@ func _ready() -> void:
 	title.text = "Force feedback  (F3 closes)"
 	title.add_theme_font_size_override("font_size", 18)
 	box.add_child(title)
-	_enabled = CheckBox.new()
-	_enabled.text = "Force feedback on"
-	_enabled.toggled.connect(func(v: bool) -> void: _apply_setting(&"enabled", v))
-	box.add_child(_enabled)
+	var first := HBoxContainer.new()
+	box.add_child(first)
+	_button(first, "Check direction (hands off the wheel)", func() -> void: ffb.CheckDirection())
+	_button(first, "Auto strength for this car", func() -> void:
+		_result.text = ffb.AutoFromDriving()
+		refresh())
+	_result = Label.new()
+	_result.add_theme_font_size_override("font_size", 14)
+	box.add_child(_result)
+	for c: Array in CHECKS:
+		var cb := CheckBox.new()
+		cb.text = c[1]
+		cb.toggled.connect(func(v: bool) -> void: _apply_setting(StringName(c[0]), v))
+		box.add_child(cb)
+		_checks[c[0]] = cb
 	for s: Array in SLIDERS:
 		var row := HBoxContainer.new()
 		box.add_child(row)
@@ -56,38 +76,41 @@ func _ready() -> void:
 		sl.value_changed.connect(func(x: float) -> void:
 			v.text = "%.2f %s" % [x, s[5]]
 			_apply_setting(StringName(s[0]), x))
-	_invert = CheckBox.new()
-	_invert.text = "Invert direction (only if the test push goes the wrong way)"
-	_invert.toggled.connect(func(v: bool) -> void: _apply_setting(&"invert", v))
-	box.add_child(_invert)
 	var buttons := HBoxContainer.new()
 	box.add_child(buttons)
 	for b: Array in [["Test push RIGHT", 1], ["Test push LEFT", -1]]:
-		var tb := Button.new()
-		tb.text = b[0]
 		var dir: int = b[1]
-		tb.pressed.connect(func() -> void:
-			if ffb != null:
-				ffb.TestPush(dir))
-		buttons.add_child(tb)
-	var save := Button.new()
-	save.text = "Save"
-	save.pressed.connect(func() -> void:
-		if ffb != null:
-			ffb.SaveSettings()
-			_info.text = "Saved to " + ProjectSettings.globalize_path("user://ffb_settings.json"))
-	buttons.add_child(save)
-	var defaults := Button.new()
-	defaults.text = "Defaults"
-	defaults.pressed.connect(func() -> void:
-		if ffb != null:
-			ffb.RestoreDefaults()
-			refresh())
-	buttons.add_child(defaults)
+		_button(buttons, b[0], func() -> void: ffb.TestPush(dir))
+	_button(buttons, "Save", func() -> void:
+		ffb.SaveSettings()
+		_info.text = "Saved to " + ProjectSettings.globalize_path("user://ffb_settings.json"))
+	_button(buttons, "Defaults", func() -> void:
+		ffb.RestoreDefaults()
+		refresh())
 	_info = Label.new()
 	_info.add_theme_font_size_override("font_size", 12)
 	box.add_child(_info)
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+
+
+func _button(row: Node, text: String, cb: Callable) -> void:
+	var b := Button.new()
+	b.text = text
+	b.pressed.connect(func() -> void:
+		if ffb != null:
+			cb.call())
+	row.add_child(b)
+
+
+## The direction check runs for up to two seconds; show what it found.
+func _process(_delta: float) -> void:
+	if ffb == null or not is_visible_in_tree():
+		return
+	var found := String(ffb.CheckResult)
+	if found != _found:
+		_found = found
+		_result.text = found
+		refresh()
 
 
 ## Shown in the panel: the car's steering-wheel lock each side [deg].
@@ -111,14 +134,17 @@ func refresh() -> void:
 		var sl: HSlider = _values[k][0]
 		sl.value = float(d.get(k, sl.value))
 		(_values[k][1] as Label).text = "%.2f %s" % [sl.value, _values[k][2]]
-	_invert.button_pressed = bool(d.get("invert", false))
-	_enabled.button_pressed = bool(d.get("enabled", true))
+	for k: String in _checks:
+		(_checks[k] as CheckBox).button_pressed = bool(d.get(k, false))
 	_loading = false
-	_info.text = "Device: %s\nSettings: %s\nWheel rotation must match the Thrustmaster Control Panel. Car lock %s." % [
-		ffb.DeviceStatus, ffb.SettingsSource, _car_lock_text]
+	if _result.text == "" and bool(ffb.NeedsCheck):
+		_result.text = "Do the direction check first: until then the force stays at half strength."
+	_info.text = "Device: %s\nFull force at %.0f N m on the car's own wheel. Auto: %.0f %% of the driving it needs is done.\nWheel rotation must match the Thrustmaster Control Panel. Car lock %s." % [
+		ffb.DeviceStatus, ffb.ScaleNm, 100.0 * ffb.AutoProgress, _car_lock_text]
 
 
 var _loading := false
+var _found := ""
 
 
 func _apply_setting(key: StringName, value: Variant) -> void:

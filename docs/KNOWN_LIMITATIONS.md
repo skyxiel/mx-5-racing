@@ -163,10 +163,11 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 - **Impact:** if Godot stops getting wheel input while forces run, the wheel would be undrivable with FFB on.
 - **Plan:** owner hands-on step 0. Fallback (director decision): read the wheel's axes and buttons through our SDL as well.
 
-### KL-028 FFB commands leave in bursts at the render rate: OPEN
+### KL-028 FFB commands leave in bursts at the render rate: CLOSED
 - **What:** the command is sent in the same call as the sim tick (no render-frame delay), but Godot runs the 240 Hz physics ticks back-to-back at the start of each rendered frame (4 per frame at 60 fps). So the wheel sees ~4 updates within ~1 ms, then a gap of one frame. Latency stats (tick end → command issued, interval between commands) are measured and logged every 10 s and at exit, but have not yet been measured with the wheel connected.
 - **Impact:** effective FFB update ≈ the frame rate; at 60 fps up to ~17 ms between fresh values.
-- **Plan:** read the logged numbers from the owner; if the interval matters, run the sim on its own 240 Hz thread (architect review) so commands are evenly spaced.
+- **Update 2027-01-01 (ADR-180):** CLOSED. A steady thread plays the queued ticks back every 4 ms. The owner's log had shown gaps of 13 to 15 ms (99th percentile) between bunches.
+- **Plan (old):** read the logged numbers from the owner; if the interval matters, run the sim on its own 240 Hz thread (architect review) so commands are evenly spaced.
 
 ### KL-029 Wheel button numbers are guesses: OPEN
 - **What:** the TMX's buttons 2–14 were recorded without names. Defaults: D-pad (Godot 11–14) for garage/reset/test pad/camera, buttons 9 (pause) and 8 (FFB panel) unverified. Garage is a placeholder message (no garage yet).
@@ -394,7 +395,7 @@ Only peak engine figures, ratios, sizes and prices are published (ADR-058). Tyre
 Burn rate, refuelling speed and the Cup car's tank size are assumed (ADR-061); no measured consumption was found. Fuel sits at the centre of gravity, so a full tank changes the weight but not the balance. There is no fuel surge. Pit lane widths, box places and the speed limit are not the real ones. There are no pit crew, tyre change or speeding penalties. A strip of grass can show between the pit lane and the garages.
 
 ### KL-075 Racing: what is simple or missing: OPEN
-Rivals (ADR-062) burn no fuel and have tyres that are always at their best temperature. No flags or damage. Slipstream and track limits are built (ADR-068): the front car gains nothing from a car behind, and there is no loss of grip in dirty air. The cars still touch: about one to four touches per car in a two-lap race with twelve cars, most of them light, the hardest seen 13 m/s (Castle Combe). At Cadwell Park the "expert" level runs up to 4.5 m wide at two blind downhill corners. Their engine sound is two loops, pulling and coasting. How good the levels feel to a person is not known.
+Rivals (ADR-062) burn no fuel and have tyres that are always at their best temperature. No flags (since built: ADR-071) or damage (since built: ADR-190). Slipstream and track limits are built (ADR-068): the front car gains nothing from a car behind, and there is no loss of grip in dirty air. The cars still touch: about one to four touches per car in a two-lap race with twelve cars, most of them light, the hardest seen 13 m/s (Castle Combe). At Cadwell Park the "expert" level runs up to 4.5 m wide at two blind downhill corners. Their engine sound is two loops, pulling and coasting. How good the levels feel to a person is not known.
 
 ### KL-076 Drift mode, changing weather and tyre wear are partly game rules (ADR-064, ADR-065)
 - The drift score is this game's own; no judged competition works like it, and nobody has compared the car's drift with a real one.
@@ -419,7 +420,7 @@ Its line on the road does not change, only its speeds, so a person can be faster
 
 ### KL-080 Flags and penalties (ADR-071): OPEN
 - Flags inform only: overtaking under yellow or ignoring blue is not punished, and computer drivers do not slow down for yellow.
-- No black flag (disqualification), and no orange-disc flag because there is no damage.
+- No black flag (disqualification), and no orange-disc flag for damage.
 - Blame is worked out from speeds at the moment of contact, not from who was entitled to the corner.
 - Hitting a wall is not judged. Penalties are added to the race time; there are no drive-throughs.
 
@@ -576,3 +577,34 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - A ghost's wheels do not turn or steer.
 - Best times and sector colours while driving are per car, not per driver.
 - Not driven by a person yet, and not timed on the owner's graphics card.
+
+### KL-180 Force feedback (ADR-180): OPEN
+- Not felt on a real wheel yet. The direction comes from the documentation and other programs; the direction check in the settings settles it.
+- Hands off, the simulated wheel centres up to 40 m/s at strength 1.5 and up to 50 m/s at 0.8. Faster or stronger than that it can still swing by itself unless it is held. The TMX's inertia and friction in that test are ASSUMED.
+- The force runs about one drawn frame behind the tyres, more when the frame rate is uneven.
+- Only the Thrustmaster TMX is driven (vendor and product number in `ForceFeedback.cs`).
+- The model still has no power steering and no weight jacking (KL-030).
+
+### KL-190 Updates from the main menu (ADR-190): OPEN
+- Tried against a pretend server on Linux: finding the version, fetching the launcher, a wrong checksum, no connection. Starting the launcher from the game on Windows has not been tried.
+- Versions before 0.3.1 do not have the button. They need the launcher.
+- Only versions the owner has published are found, not drafts.
+
+### KL-230 Heat in the ground (ADR-230): OPEN
+- The computer drivers' tyres are always at their best temperature, as before: a hot or cold road changes the player's tyres, not theirs.
+- One measured day is the only check. How much a real tyre's grip changes with the road's temperature was not validated: the tyres' working ranges and the heat flow from the road are ASSUMED (§7.17).
+- A place that has just come out of the shade is at once as warm as if it had always been in the sun. Only matters with passing time.
+- Hills, bridges and barriers cast no shade on the road, and trees are fewer with the foliage setting low, so there is less shade too.
+- One wetness for the warmth of the whole road, that of the racing line.
+- The sun stands as at Vale in April on every map, also in Tokyo and Monaco: the same as in the picture.
+- Burnouts do not heat the spot they are made on.
+- Not driven by a person yet.
+
+### KL-240 Crash physics (ADR-240): OPEN
+- One class-average body strength for every car, and no roll cage in it. Nothing was compared with a crash test of an MX-5: no free data was found.
+- Hedges and barriers are as rigid as walls. Real hedges, tyre stacks and steel barriers give way.
+- The contact is flat: a car cannot be thrown over a barrier by the blow, and a low wall counts as a high one.
+- Wheels do not come off, glass does not break, doors do not open. Bits are decoration: cars drive through them.
+- A replay shows the damage of its last moment from the start. The ghost is never damaged.
+- Stripes and numbers painted by the shader slide a little over a dent.
+- Nobody has judged by driving whether "normal" is too much or too little.

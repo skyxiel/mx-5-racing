@@ -67,6 +67,8 @@ var road_lift := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 ## The person in the seat (seat_driver); null in the menus and on the ghost.
 var driver: DriverFigure
 var driver_eye := EYE_ESTIMATED
+## SimVehicleAdapter.BentWheels() after a crash, else empty.
+var bent := PackedFloat32Array()
 var bonnet_eye := BONNET_MOUNT
 var wheel_radius := WHEEL_RADIUS
 var rear_wheel_radius := WHEEL_RADIUS         ## differs only with wide rear tyres
@@ -306,6 +308,13 @@ func apply_state(s: VehicleState) -> void:
 		# Compression (positive travel) raises the wheel relative to the body.
 		c.position = up * (_corner_base[i] + Vector3(0.0, (wheel_radius if i < 2 else rear_wheel_radius) + s.suspension_travel[i] + road_lift[i] - lift, 0.0))
 		c.rotation.y = s.steering_angle if i < 2 else 0.0
+		if bent.size() == 8:                     # after a crash: knocked back, turned and leaning
+			var hurt := bent[2 * i + 1]
+			c.rotation.y += bent[2 * i]
+			c.rotation.z = (-0.22 if i % 2 == 0 else 0.22) * hurt
+			c.position.z += (0.10 if i < 2 else -0.10) * hurt
+		elif c.rotation.z != 0.0:
+			c.rotation.z = 0.0
 		# Forward rolling (-Z) is a negative rotation about +X.
 		_spin[i].rotation.x = -fmod(s.wheel_spin_angle[i], TAU)
 	# Steering wheel turns anticlockwise (seen by the driver) for a left turn.
@@ -426,14 +435,14 @@ func body_shape() -> Dictionary:
 	for p: Vector3 in _range.underside() if _range != null else SevenBody.UNDERSIDE if is_seven() else UNDERSIDE:
 		under.append(low * p)
 		under.append(low * Vector3(-p.x, p.y, p.z))
-	return {"front": -box.position.z, "rear": box.end.z, "half_width": _range.half_width() if _range != null else SevenBody.HALF_WIDTH_ALL if is_seven() else BODY_HALF_WIDTH, "under": under,
+	return {"front": -box.position.z, "rear": box.end.z, "half_width": _range.half_width() if _range != null else SevenBody.HALF_WIDTH_ALL if is_seven() else BODY_HALF_WIDTH, "under": under, "height": box.end.y,
 		"mirrors": _range.mirrors() if _range != null else Vector2.ZERO if is_seven() else MIRRORS}
 
 
 ## Tells the sim's adapter what to test against walls and the ground. After every UseSpec or change of parts.
 func give_shape(sim: Node) -> void:
 	var b := body_shape()
-	sim.SetBodyShape(b.front, b.rear, b.half_width, b.mirrors, b.under)
+	sim.SetBodyShape(b.front, b.rear, b.half_width, b.mirrors, b.under, b.height)
 
 
 ## For CarFar: a material by its key, wheel i's frame without its spin, and what belongs to the wheels.
@@ -443,6 +452,21 @@ func material(key: StringName) -> Material:
 
 func wheel_frame(i: int) -> Transform3D:
 	return _corner[i].global_transform
+
+
+## Meshes that a crash can bend: the body with what is bolted to it, not wheels, driver, or what a hand turns.
+func dent_parts() -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.is_visible_in_tree() or mi.name == &"Far" or CarFar._under_deletion(mi, self) or CarFar._in_driver(mi, self) or _corner.any(func(c: Node3D) -> bool: return c.is_ancestor_of(mi)):
+			continue
+		if mi.get_parent() == self or _extras.is_ancestor_of(mi) or mi.get_parent() == _range or mi.get_parent() == _seven:
+			out.append(mi)
+	return out
+
+
+func paint_colour() -> Color:
+	return (_mats[&"body"] as ShaderMaterial).get_shader_parameter(&"base_color")
 
 
 func is_wheel_part(n: Node) -> bool:

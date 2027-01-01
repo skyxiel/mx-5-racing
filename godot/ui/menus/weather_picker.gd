@@ -7,6 +7,7 @@ const ABOUT := {"dry": "Grip as the tyres were made for.", "damp": "Less grip, n
 	"surprise": "Wet or dry at the start. No forecast."}
 
 var _focus := ""
+var _road: Label
 var _here := "drive"                 ## entry of the side menu
 
 
@@ -36,8 +37,21 @@ func build() -> void:
 		Game.settings.set_value("conditions", "headlights", v), 100)
 	Ui.option_row(row, "Tyres", Conditions.TYRES, Game.settings.get_value("conditions", "tyre_temp"), func(v: Variant) -> void:
 		Game.settings.set_value("conditions", "tyre_temp", v), 60)
+	Ui.option_row(row, "Warmth", Conditions._titles(Conditions.DAYS), Conditions.pick("day", Conditions.DAYS), func(v: Variant) -> void:
+		Game.settings.set_value("conditions", "day", v)
+		_road.text = road_words(), 90)
+	_road = Ui.para(col, road_words(), 20, Ui.DIM)
 	Ui.spring(col)
 	Ui.primary(back_button(col, "Done"))
+
+
+## What the sun makes of the road with these choices.
+static func road_words() -> String:
+	var id := Conditions.weather()
+	var heat: RefCounted = DriveWeather.TrackHeatScript.new()
+	var wet: float = Conditions.row(id).wetness
+	heat.Settle(Conditions.TIMES[Conditions.pick("time", Conditions.TIMES)].hour, Conditions.air_c(id), Conditions.CLOUD.get(id, 1.0 if wet > 0.0 else 0.2), wet, Conditions.row(id).rain)
+	return "Air %.0f °C. Road %.0f °C in the sun, %.0f °C in the shade. Slicks like a warm road, rain and winter tyres a cool one." % [heat.AirC, heat.SunC, heat.ShadeC]
 
 
 func _tile(row: Node, key: String, id: String, on: bool, px: Vector2, pic: Control, title: String, about: String) -> void:

@@ -48,6 +48,7 @@ public partial class SimVehicleAdapter : Node
 
     /// <summary>Force feedback to drive after each tick (null = none, e.g. the self-test's extra cars).</summary>
     public Ffb.ForceFeedback? Ffb { get; set; }
+    private readonly Mx5.Sim.Ffb.SteerSmoother _steerSmoother = new();
     /// <summary>
     /// True when the steering comes from a real wheel (profile "wheel"): VehicleControls.steering is then the rim
     /// position as a fraction of the wheel's half rotation, and is mapped 1:1 in angle to the car's steering wheel:
@@ -79,6 +80,7 @@ public partial class SimVehicleAdapter : Node
             _vehicle.AutoClutch = AutoClutch;
             _table = null; // re-check the surface table against the new tyre
             MakeConditions();
+            FitDamage();
             return _groundKind switch
             {
                 "field" => UseHeightfield(_groundPath),
@@ -295,6 +297,17 @@ public partial class SimVehicleAdapter : Node
         if (_vehicle?.Conditions is { } c) c.DryLine = _dryLine;
     }
 
+    TrackHeat? _heat;
+    /// <summary>Warmth of the ground on this map (ADR-230); null = as warm as the air. Acts only with tyre temperatures on.</summary>
+    public void SetHeat(TrackHeat? heat)
+    {
+        _heat = heat;
+        if (_vehicle?.Conditions is { } c) c.Heat = heat?.Model;
+    }
+    /// <summary>Temperature of the ground under the tyres, mean of the four. [deg C]</summary>
+    public double RoadHere() => _vehicle?.Conditions is { } c ? (c.RoadC[0] + c.RoadC[1] + c.RoadC[2] + c.RoadC[3]) / 4 : 0;
+    public double AirHere() => _vehicle?.Conditions?.AirC ?? 0;
+
     Mx5.Sim.Race.Puddles? _water;
     /// <summary>The circuit whose puddles this car meets when the road is wet enough (its csv).</summary>
     public void SetPuddles(string csv)
@@ -361,7 +374,7 @@ public partial class SimVehicleAdapter : Node
         if (_vehicle == null || !_conditions) return;
         var s = _vehicle.Spec;
         _vehicle.Conditions = new Mx5.Sim.Tyres.TyreConditions(ConditionData, _tyreFront, _tyreRear == "" ? null : _tyreRear,
-            s.TyrePressureDeltaFrontPa, s.TyrePressureDeltaRearPa, _wetness, _airC, _tyreTemp != "off", _tyreTemp == "cold") { WearRate = _wearRate, DryLine = _dryLine, Water = _water };
+            s.TyrePressureDeltaFrontPa, s.TyrePressureDeltaRearPa, _wetness, _airC, _tyreTemp != "off", _tyreTemp == "cold") { WearRate = _wearRate, DryLine = _dryLine, Water = _water, Heat = _heat?.Model };
     }
 
     /// <summary>Which entry of tyre_conditions.json the front tyres use ("" = none).</summary>
@@ -525,7 +538,7 @@ public partial class SimVehicleAdapter : Node
         for (int i = 0; i < 4; i++)
         {
             var c = v.Spec.Corners[i];
-            double travel = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - c.DesignCompressionM;
+            double travel = s.StepCount == 0 ? 0 : Math.Max(v.Diag.Compression[i], 0) - c.DesignCompressionM;
             o[i] = IsoToGodot(s.PositionE + r * (c.PositionB + new Vec3(0, 0, travel + v.Spec.TyreAt(i).UnloadedRadiusM)));
         }
         return o;
@@ -559,6 +572,7 @@ public partial class SimVehicleAdapter : Node
         ObstacleContactTicks = 0;
         ObstacleMaxImpactMs = 0;
         BodyGroundTicks = 0;
+        ShellTicks = 0;
         Ffb?.NotifyReset();
     }
 
@@ -576,6 +590,8 @@ public partial class SimVehicleAdapter : Node
         double sIn = (double)controls.Get(Names.Steering);
         double lockRad = v.Spec.SteeringWheelLockRad;
         double rotation = Ffb?.WheelRotationDeg ?? WheelRotationDeg;
+        if (WheelMapping) sIn = _steerSmoother.Step(sIn, Engine.GetProcessFrames());    // read once per frame, shared out over its ticks
+        else _steerSmoother.Reset();
         double rimRight = WheelMapping ? sIn * rotation / 2 * Math.PI / 180 : sIn * lockRad;
         double steerCmd = WheelMapping ? -Math.Clamp(rimRight / lockRad, -1, 1) : -sIn;
         LastSteerCmd = steerCmd;
@@ -592,10 +608,12 @@ public partial class SimVehicleAdapter : Node
         };
         v.Tick(u);
         ResolveGround();
+        ResolveShell();
         if (Obstacles != null) ResolveObstacles();
+        NoteHits();
         // FFB straight from the tick (tyre forces just computed), not from the render frame.
-        long tickEnd = Stopwatch.GetTimestamp();
-        Ffb?.OnSimTick(v.SteeringWheelTorqueTickMeanNm, rimRight, WheelMapping ? lockRad : 0, tickEnd);
+        Ffb?.UseCar(v.Spec, _bodyDb);
+        Ffb?.OnSimTick(v.SteeringWheelTorqueTickMeanNm, rimRight, WheelMapping ? lockRad : 0, v.State.VelocityE.Length);
     }
 
     // >>> obstacle contact (godot-developer, map pass 2026-12-21; KL-044)
@@ -656,6 +674,13 @@ public partial class SimVehicleAdapter : Node
         double cx = gx + off * hx, cy = gy + off * hy;
         Obstacles!.Query(cx, cy, body.Hl + 25.0, _near);
         if (_near.Count == 0) return;
+        bool crash = v.Damage != null;
+        if (crash)
+        {
+            CrashWalls();
+            if (_mirrors == null || v.Damage!.Any || st.VelocityE.Length > MirrorMs) return;
+            gx = st.PositionE.X; gy = st.PositionE.Y; cx = gx + off * hx; cy = gy + off * hy;
+        }
         double m = v.MassKg, izz = sp.InertiaB.M22;
         bool hit = false;
         void Touch(in ObstacleField.Shape s, (double Hl, double Hw, double Ahead) c)
@@ -689,7 +714,7 @@ public partial class SimVehicleAdapter : Node
         foreach (int id in _near)
         {
             var s = Obstacles.Shapes[id];
-            Touch(s, body);
+            if (!crash) Touch(s, body);
             if (s.Tall && _mirrors is { } m2) Touch(s, m2);
         }
         if (hit)
@@ -730,7 +755,7 @@ public partial class SimVehicleAdapter : Node
         Fill(state);
     }
 
-    /// <summary>Brings the drawn wheels' angle and travel up to the sim's present step.</summary>
+    /// <summary>Brings the drawn wheels' angle and travel up to the sim's present step. In the air a wheel hangs no lower than its free spring lets it.</summary>
     private void TrackWheels()
     {
         var v = Vehicle; var s = v.State;
@@ -739,7 +764,7 @@ public partial class SimVehicleAdapter : Node
             // WheelAngle is wrapped in the sim; accumulate the increment so the display angle stays unwrapped.
             double d = Math.IEEERemainder(s.WheelAngle[i] - _spinAngle[i] % (2 * Math.PI), 2 * Math.PI);
             _spinAngle[i] += d;
-            _travel[i] = s.StepCount == 0 ? 0 : v.Diag.Compression[i] - v.Spec.Corners[i].DesignCompressionM;
+            _travel[i] = s.StepCount == 0 ? 0 : Math.Max(v.Diag.Compression[i], 0) - v.Spec.Corners[i].DesignCompressionM;
         }
     }
 
@@ -762,7 +787,7 @@ public partial class SimVehicleAdapter : Node
         state.Set(Names.Gear, s.Gear);
         state.Set(Names.WheelSpinAngle, _spinAngle);
         state.Set(Names.SuspensionTravel, _travel);
-        state.Set(Names.SteeringAngle, (float)v.Diag.SteerAngle[0]);
+        state.Set(Names.SteeringAngle, DrawnSteer);
         state.Set(Names.SimTime, (float)v.SimTimeS);
     }
 

@@ -1,0 +1,34 @@
+{
+  "purpose": "Temperature of the ground under the tyres (PHYSICS_MODEL §11, ADR-230). Simulation data, not vehicle data. Every number is tagged.",
+  "schema": "1.0.0",
+  "sun": {
+    "latitude_deg": { "value": 52.07, "unit": "deg", "status": "ASSUMED", "basis": "Vale's, for every map: the sun in the picture (DayCycle) stands there too." },
+    "declination_deg": { "value": 10.0, "unit": "deg", "status": "ASSUMED", "basis": "Mid April or late August, as in the picture." },
+    "clear_w_m2": { "value": 1098, "unit": "W/m2", "status": "PUBLISHED-INCOMPLETE", "ref": "RR-320", "basis": "Haurwitz: 1098 sin(e) exp(-0.059 / sin(e)) on level ground." },
+    "clear_exponent": { "value": 0.059, "unit": "none", "status": "PUBLISHED-INCOMPLETE", "ref": "RR-320" },
+    "diffuse_share": { "value": 0.15, "unit": "none", "status": "ASSUMED", "basis": "What still reaches the ground in shade under a clear sky." },
+    "cloud_loss": { "value": 0.75, "unit": "none", "status": "PUBLISHED-INCOMPLETE", "ref": "RR-321", "basis": "Kasten and Czeplak: 1 - 0.75 N^3.4. Quoted from memory of the literature; the paper was not read." },
+    "cloud_exponent": { "value": 3.4, "unit": "none", "status": "PUBLISHED-INCOMPLETE", "ref": "RR-321" },
+    "tree_lets_through": { "value": 0.25, "unit": "none", "status": "ASSUMED" }
+  },
+  "ground": {
+    "absorbed": { "value": 0.87, "unit": "none", "status": "PUBLISHED-INCOMPLETE", "ref": "RR-322", "basis": "1 - albedo 0.13; the report gives 0.09 to 0.18 for old asphalt." },
+    "emissivity": { "value": 0.9, "unit": "none", "status": "PUBLISHED-INCOMPLETE", "ref": "RR-322", "basis": "0.85 to 0.90 dry, 0.90 to 0.96 wet." },
+    "heat_capacity": { "value": 2800000, "unit": "J/(m3 K)", "status": "PUBLISHED-INCOMPLETE", "ref": "RR-322" },
+    "conductivity": { "value": 1.5, "unit": "W/(m K)", "status": "PUBLISHED-INCOMPLETE", "ref": "RR-322" },
+    "top_layer": { "value": 0.02, "unit": "m", "status": "ASSUMED", "basis": "Two layers stand for the whole depth." },
+    "lower_layer": { "value": 0.15, "unit": "m", "status": "ASSUMED" },
+    "air_still": { "value": 5.7, "unit": "W/(m2 K)", "status": "ASSUMED", "basis": "Common textbook form 5.7 + 3.8 v; source not read." },
+    "air_per_wind": { "value": 3.8, "unit": "W/(m2 K) per m/s", "status": "ASSUMED" },
+    "wind": { "value": 2.5, "unit": "m/s", "status": "ASSUMED" },
+    "humidity": { "value": 0.7, "unit": "none", "status": "ASSUMED", "basis": "How fast a wet road loses heat by drying." },
+    "heavy_rain_mm_h": { "value": 12, "unit": "mm/h", "status": "ASSUMED" }
+  },
+  "air": {
+    "day_swing": { "value": 5, "unit": "K", "status": "ASSUMED", "basis": "Half the difference between the warmest hour (15:00) and the coldest. The weather's own figure is the one at 13:00." }
+  },
+  "warmth_against_asphalt": {
+    "note": "How far each surface stands above the air, against asphalt in the same light. All ASSUMED, direction only: lighter, damper or green ground stays cooler.",
+    "asphalt": 1.0, "concrete": 0.8, "gravel": 0.8, "dirt": 0.75, "mud": 0.5, "grass": 0.35, "grass_wet": 0.25
+  }
+}

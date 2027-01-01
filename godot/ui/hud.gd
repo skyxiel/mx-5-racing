@@ -68,6 +68,7 @@ var _hint_time := 0.0
 const MESSAGE_SIZE := 38
 var tyre_panel: TyrePanel
 var weather_panel: WeatherPanel = null
+var damage_panel: DamagePanel = null
 var own_clock := false:              ## an event keeps its own time: no timing panel
 	set(v):
 		own_clock = v
@@ -359,10 +360,13 @@ func apply_controls(c: VehicleControls) -> void:
 
 
 ## Empty when the tyre model is off: nothing to show then.
-func apply_tyres(rows: Array) -> void:
+func apply_tyres(rows: Array, road_c := 0.0, air_c := 0.0) -> void:
 	tyre_panel.visible = _hud("tyres") and not rows.is_empty()
+	if damage_panel != null:
+		damage_panel.visible = _hud("damage") and damage_panel.damaged
 	if tyre_panel.visible:
 		tyre_panel.show_tyres(rows)
+		tyre_panel.show_ground(road_c, air_c)
 
 
 ## Empty: nothing to show.
@@ -419,6 +423,12 @@ func add_weather(w: WeatherPanel) -> void:
 
 
 ## A widget centred at the top, under the short messages' line.
+func add_damage(w: DamagePanel) -> void:
+	damage_panel = w
+	_root.add_child(w)
+	w.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 16)
+
+
 func add_top_widget(w: Control) -> void:
 	_root.add_child(w)
 	_top = w

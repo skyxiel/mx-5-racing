@@ -497,7 +497,7 @@ Code: `sim/Model/SteeringTorque.cs`, `Vehicle.Tick`; device side `sim/Ffb/`, `go
 - **Per tick:** `Vehicle.SteeringWheelTorqueTickMeanNm` = mean of the N substep values (anti-alias, steering.md §4.3). Zeroed on reset.
 - **Parameters:** i_s = `steering.steering_ratio` 15.5 (ASSUMED, road ND2, RR-005); δ_H,lock = `steering.steering_wheel_lock_each_side` 486° (ASSUMED); t_m = `steering.mechanical_trail` and r_s = `steering.scrub_radius`: UNKNOWN in the DB, **0 TEST-VALUE** (= not modelled; their code path is tested with the tests' own values). With t_m = 0 all of the steering torque comes from the tyre's pneumatic trail.
 - **Not in the physics** (device side, labelled as approximations, steering.md §4.2): EPS assist (folded into the driver's strength setting), column friction/damping (device damper effect, comfort setting), rack end stop (beyond the car's lock, only reachable when the wheel rotates further than 972°), the road-detail split (a gain on the physics torque above f_split, no added signal). There are no canned effects.
-- **Device mapping** (`FfbProcessor`): x = −T'/T_full·strength (+ = push the rim clockwise), T' = LP + road_detail·(T − LP); end stop; minimum force; hard cap (clip flag); safety gain ramp. Output → SDL constant force on the steering axis (sign checked by the owner, `invert` setting).
+- **Device mapping** (`FfbProcessor`, ADR-180): x = −T'/T_car·strength (+ = push the rim clockwise), T' = LP + road_detail·(T − LP), T_car = the car's estimated or measured peak; lighter when parked; response curve; drag −c·v²·(rim speed), capped; end stop; minimum force; hard cap (clip flag); safety gain ramp. Output → `FfbPlayout` → SDL constant force every 4 ms. SDL's positive level pushes LEFT, so `WheelHaptics` turns the sign.
 - **Steering-wheel angle mapping** (wheel profile only, KL-013): rim angle θ = s·rotation/2, steer_cmd = −clamp(θ/δ_H,lock, −1, 1): 1:1 in angle. A 900° wheel reaches 450/486 = 92.6 % of the car's lock. Keyboard and pad keep s = full lock.
 - **Tests:** `SteeringTorqueTests` (T-STR-4, 5, 7 tyre and car level, 8, straight line = 0), `FfbProcessorTests`, drive-test self-test T-STR-9 (headless sign and magnitude).
 
@@ -836,3 +836,21 @@ Code in `sim/Weather/WeatherCycle.cs`. Dry spells and showers follow each other 
 **Drying line (ADR-067).** The racing line has its own wetness w_L <= w, which rises alike and falls 2.5 times as fast (ASSUMED). A tyre d metres from the line feels w + s(d)(w_L - w), with s = 1 up to 1.3 m, 0 from 2.8 m, smooth between. The distance is taken at each wheel, once a tick.
 
 **Other tyres on the same car.** `TyreConditions.Fit` swaps the compound and multiplies the grip by the new tyre's dry peak over the old one's.
+
+## 11. Heat in the ground (ADR-230)
+Code in `sim/Weather/RoadHeat.cs` and `ShadeMap.cs`, numbers in `config/sim/road_heat.json`. Two states (sun, shade) of two layers each, 2 cm and 15 cm:
+- Top: C d1 dT/dt = a G + e s (T_sky^4 - T^4) - (h + h_rain)(T - T_air) - E - k (T - T_low) / ((d1 + d2)/2). Lower: gains that flow, loses k (T_low - T_deep) / (2 d2).
+- Sun (RR-320, RR-321): G = 1098 sin(el) exp(-0.059 / sin(el)) (1 - 0.75 N^3.4), N the cloud. Shade gets 15 % of it.
+- Sky: T_sky = 0.0552 T_air^1.5 (clear, textbook form, source not read), towards T_air with cloud. Wind: h = 5.7 + 3.8 v, v = 2.5 m/s. Drying: E = w h / 66 (p(T) - 0.7 p(T_air)). Rain: 12 mm/h of water at air temperature.
+- Air over the day: +-5 K about a peak at 15:00 (less under cloud), fixed to the weather's figure at 13:00.
+- Start: two days of this weather run in advance. Clock standing still: the rates of the start are taken off, so the road holds its temperature until cloud, rain or wetness change.
+- At a wheel: T = T_shade + lit (n.s / s_z)(T_sun - T_shade); other ground T_air + share (T - T_air). lit = 0 behind a building or under a roof, x 0.25 per tree. Looked up 20 times a second, one wheel at a time.
+- In §7.17 T_road replaces T_air in the road term, and T_air follows the hour.
+
+## 12. Crashes (ADR-240)
+Once per tick, after the tyres, for cars with `Vehicle.Damage` set. In plan, the crumpled outlines are tested with separating directions (the car's two axes, the other thing's two axes, or the line to a round trunk). The overlap left is depth x.
+- Crush force over contact width w: F = (A + B·C)·w, times the strength of the side struck and the square of the share of the push that goes into it. While the closing energy is more than the body springs back from (A²·w/2B), the impulse per tick is F·Δt and the crush C grows by x.
+- After that the impulse brings the cars to a parting speed of 2.2 m/s, spread over ticks by at most 2F. Blows that crush nothing bounce by the old coefficient of restitution.
+- Coulomb friction across. The impulse acts 0.42 m above the ground, with the full inertia tensor.
+- Sides and roof on the ground: `BodyGroundContact` with twenty points, only when the car leans more than 40 degrees.
+- Effects: per wheel bend 0..1 from the crush beside it gives toe (5° at most), grip loss (40 %) and rolling resistance (0.10); a leak from the middle front piece beyond 0.12 m; all times the chosen amount of damage. Numbers: `config/sim/crash.json`.

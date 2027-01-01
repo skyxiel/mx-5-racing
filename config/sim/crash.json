@@ -1,0 +1,18 @@
+{
+  "_note": "Crash model (ADR-240). Read by sim/Crash/CrashData.cs. Crush force per metre of contact width F/w = A + B C over the crush depth C, the usual model of accident reconstruction. Body strength is a class average, not a measurement of any car in the game.",
+  "crush_a_n_per_m": { "value": 52957, "status": "ESTIMATED", "ref": "RR-310", "notes": "class 1 (about 1120 kg) passenger cars, front" },
+  "crush_b_n_per_m2": { "value": 324475, "status": "ESTIMATED", "ref": "RR-310", "notes": "class 1, front; together 3.45 m/s without lasting damage, then 1 m of crush per 21 m/s" },
+  "side_strength": { "value": 0.6, "status": "ASSUMED", "notes": "doors and sills against the front, A and B alike" },
+  "rear_strength": { "value": 0.8, "status": "ASSUMED", "notes": "tail against the front" },
+  "max_crush_front_m": { "value": 0.70, "status": "ASSUMED", "notes": "engine and bulkhead: rigid from there on" },
+  "max_crush_rear_m": { "value": 0.55, "status": "ASSUMED", "notes": "" },
+  "max_crush_side_m": { "value": 0.32, "status": "ASSUMED", "notes": "" },
+  "rebound_ms": { "value": 2.2, "status": "ESTIMATED", "ref": "RR-311", "notes": "speed of parting after a crash that crushed something: restitution 0.45 at 18 km/h and 0.12 at 65 km/h are both about 2.2 m/s" },
+  "contact_height_m": { "value": 0.42, "status": "ASSUMED", "notes": "middle of the crash forces above the ground: bumper beam and sills" },
+  "bend_toe_deg": { "value": 5.0, "status": "ASSUMED", "notes": "toe of a wheel with fully bent suspension" },
+  "bend_grip_loss": { "value": 0.4, "status": "ASSUMED", "notes": "grip such a wheel loses (camber, twisted tyre)" },
+  "bend_drag": { "value": 0.10, "status": "ASSUMED", "notes": "extra rolling resistance coefficient of such a wheel" },
+  "leak_s": { "value": 60, "status": "ASSUMED", "notes": "time in which a fully broken radiator runs dry" },
+  "overheat_loss": { "value": 0.75, "status": "ASSUMED", "notes": "share of the torque an overheated engine loses" },
+  "crushed_drag": { "value": 0.5, "status": "ASSUMED", "notes": "extra air drag with the whole front crushed to the limit" }
+}

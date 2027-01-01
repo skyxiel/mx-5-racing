@@ -7,6 +7,7 @@ var _time: Label
 var _litres := 0.0
 var _tyres := false
 var _set := -1
+var _mend := false
 
 
 func build() -> void:
@@ -57,11 +58,17 @@ func build() -> void:
 		var note := Ui.label(col, advice, 18, Ui.DIM)
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.custom_minimum_size.x = 320
-	if fuel or sets.size() > 1 or (sim != null and sim.TyresWear):
+	var damaged: bool = sim != null and sim.Damaged
+	if damaged:
+		_mend = true
+		Ui.check_row(col, "Repair the damage (%.0f s)" % sim.RepairS, _mend, func(on: bool) -> void:
+			_mend = on
+			_show())
+	if fuel or damaged or sets.size() > 1 or (sim != null and sim.TyresWear):
 		_time = Ui.label(col, "", 20, Ui.DIM)
 		_show()
 		_first = Ui.primary(Ui.menu_button(col, "Do the work and go", func() -> void:
-			pit.serve(_litres, _tyres, _set)
+			pit.serve(_litres, _tyres, _set, _mend)
 			Game.close_pause()))
 	else:
 		_first = Ui.primary(Ui.menu_button(col, "Drive on", Game.close_pause))
@@ -77,7 +84,7 @@ func _show() -> void:
 	if _amount != null:
 		_amount.text = "%.0f L   (+%.0f L)" % [_litres, _litres - float(Game.drive.sim.FuelL)]
 	if _time != null:
-		_time.text = "Takes %.0f s" % Game.drive.pit.work_s(_litres, _tyres)
+		_time.text = "Takes %.0f s" % Game.drive.pit.work_s(_litres, _tyres, _mend)
 
 
 func back() -> void:

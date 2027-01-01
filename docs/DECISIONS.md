@@ -1341,3 +1341,42 @@ Owner: yes to ghost cars with time trial leaderboards. Read as on this PC: no on
 4. **Cheap to draw** (ADR-100): a ghost is the car's simple shape (`CarFar`) as one mesh without a shadow, drawn twice (depth first, so that only its outside shows). Before, it was the full car, see-through. Shapes are made while the map loads.
 5. **Race against** (setting `gameplay/against`): best in this car, fastest, three fastest, computer; or one lap picked on the leaderboard, until another choice or the game closes. The live time gap is to the first of them. Events keep the best lap in the car.
 6. **Setup ids** are `<base>-<hash>`: `TimeTrial.car_of` now cuts the hash off, because the new cars' laps (ADR-150) were filed under the Cup car.
+
+## ADR-180 Force feedback made like iRacing's (2027-01-01)
+Owner: the force feels clunky, "it like snaps to one side", take iRacing as the example. Found on the owner's PC (log and settings of 2026-12-30, TMX): strength 1.2 of 20 N m with a 0.4 cap, and the command often at exactly +0.40 or -0.40.
+1. **The sign was wrong.** SDL and DirectInput name the side a force comes FROM, so a positive level pushes the rim left; our code took it as right. The hands-on direction check planned in December was never recorded. `WheelHaptics` now turns the sign. Evidence: SDL's `SDL_haptic.h` and its Linux code (steering axis = 0x4000, "left"), and the soft lock in ikt32/GTAVManualTransmission. Not seen on the wheel itself yet, so:
+2. **Direction check** in the settings: hands off, a growing push until the rim moves 6 degrees, then "invert" is set to match. Until it is done the force is halved.
+3. **Even output.** The 240 ticks a second come in one bunch per drawn frame (KL-028). `FfbPlayout` queues them and a thread sends the force every 4 ms, about one frame late. That is the idea of iRacing's 360 Hz mode. The wheel angle, read once per frame, is shared out over the frame's ticks (`SteerSmoother`).
+4. **Scale per car**, as iRacing's strength is: `SteeringTorque.PeakEstimate` says what the car's hardest cornering gives (Cup car 30 N m), strength 1 fills the wheel there. The Auto button replaces the estimate by what was driven (99.8 % of the time at speed, at least 60 s).
+5. **Non-linear by default**, minimum force 4 %, lighter when parked: iRacing offers the same for belt and gear wheels. The shape of iRacing's own curve is not published; ours is by feel.
+6. **Steadiness:** drag on the rim that grows with the square of road speed. With the right sign and no drag, a wheel let go at 25 m/s swings wider and wider (simulated wheel). A real column and servo have drag, the model has none (steering.md 3.4). It is added on the device side only; the car's physics is unchanged.
+7. **No invented effects.** As in iRacing, everything else felt comes from the front tyres.
+8. **Old settings are dropped** except on/off and the wheel's rotation: they were chosen against a force of the wrong sign.
+All comfort values are ASSUMED. Sources: iRacing support article 31000133335, irFFB's wiki (60 and 360 Hz), driver61's guide.
+
+## ADR-190 The game offers its own updates (2027-01-01)
+Owner: "allow updates ... it should update directly from GitHub. The newest version."
+1. **The launcher still does the updating** (ADR-072): a running program cannot replace itself, and the safe download is already there. The game looks once per start for a newer published version and shows it in the main menu. "Update" starts the launcher and closes the game.
+2. **No launcher on the PC:** the game fetches it (0.2 MB) to the folder where the launcher keeps itself, and only keeps it if it matches the checksum GitHub gives.
+3. **Nothing by itself:** nothing is downloaded until the player presses Update. Settings > Gameplay turns the look-up off. It sends nothing about the player.
+4. Same rules for "newest" as the launcher's `ReleaseFeed.cs` and `GameVersion.cs`; `updates.gd` repeats them because the game cannot load the launcher's code. Tested in `test_pad_menus.gd`.
+
+## ADR-230 Heat in the ground (2027-01-01)
+Owner: "add heat to the ground and how that affects tires". Until now the road was as warm as the air, all day.
+1. **Energy balance, not a table** (`RoadHeat`, PHYSICS_MODEL §11): sun, cloud, sky, wind, drying, rain and a lower layer, for level asphalt in the sun and in the shade. Nothing was tuned to fit: checked against the one measured race day found (RR-323) it gave 43 to 46 °C in the sun, measured 38 to 44 °C, with the cloud of that day unknown.
+2. **A place lies between sun and shade** by what stands between it and the sun (`ShadeMap`: trees, buildings, tunnel roofs) and by its slope. Other surfaces are a share of asphalt's warmth above the air, ASSUMED.
+3. **It acts through the existing tyre model only** (§7.17): the road term of the tread's heat balance uses the ground's temperature, the air terms the hour's. No extra grip factor for a hot road. Without `Heat` the old results are bit-identical.
+4. **With the clock standing still the road keeps its temperature** until the weather changes, so that laps can be compared. With passing time it follows the sun.
+5. **"Warmth"** moves the day's air by -10, 0 or +12 K. ASSUMED game choice. Lap records are not kept apart by it, nor by the time of day, as with the tyre temperature setting.
+6. **Left out because it is small:** heat the cars put into the road, worked out at well under 1 K per pass of a rolling tyre.
+
+## ADR-240 Crash physics (2027-01-01)
+Owner: "Start making crash physics." Until now a car was a rigid box that stopped at a wall unharmed.
+1. **Own small model, not soft bodies.** Twelve pieces of the outline (three per side of the car) each have a depth. The force per metre of width is A + B · depth, the usual model of accident reconstruction; A and B are the class average for cars of about 1.1 t (RR-310). A crash from 15 m/s takes about 0.1 s and 0.5 m, so its deceleration is of a real size instead of one blow. Parting speed is 2.2 m/s (RR-311).
+2. **In `sim/`, without Godot** (`Crash/`): `CrashContact` finds the contact on the crumpled outline, pushes in three dimensions at 0.42 m above the ground, and works for walls, trees and cars. `Vehicle.Damage` null = every result bit-identical to before. The garage, rivals, self-tests and physics tests that do not ask for it run without.
+3. **What it does to the car:** a bent wheel points elsewhere, grips less and drags; a broken radiator runs dry in a minute or more and the engine loses power; a crushed nose costs air drag and front downforce. "Normal" gives half of that, "full" all of it with an engine that can break, "only looks" none. Setting `gameplay/damage`, standard "normal".
+4. **Rolling over:** twenty points on sides, bonnet, boot and roof meet the ground, tested only beyond 40 degrees of lean.
+5. **Dents** (`CarDents`) move the points of the car's own meshes to the depths of the physics. The meshes are read once while loading; after a crash the new points are worked out on another thread and handed to the graphics card, as a copy that belongs to that car. An undamaged car costs nothing and shares its meshes as before. The simple far-away car (ADR-100) and its shadow are bent too.
+6. **Repairs:** a pit stop (4 s and 10 s per metre of dents, at most 30), every fresh start, and a reset in free drive. A reset in a race, event or stage only bends it back by 40 %. Rivals stop when a wheel or the engine needs it.
+7. **Bits** are one MultiMesh of at most 120, taken away after 20 s. Steam uses the puffs of `WheelEffects`.
+The side and tail strength, depth limits and all effects on driving are ASSUMED (`config/sim/crash.json`).
