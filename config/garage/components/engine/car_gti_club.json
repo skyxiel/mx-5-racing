@@ -1,0 +1,87 @@
+{
+  "schema": "mx5-component/2",
+  "id": "engine.gti_club",
+  "name": "Tuned 1.9, cams and throttle bodies",
+  "description": "About 160 hp: a sharper engine that wants to be kept above 4000 rpm.",
+  "category": "engine",
+  "slot": "engine",
+  "compatible": {
+    "bases": [
+      "gti"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "engine_curve_mods_v1"
+  ],
+  "effects": [
+    {
+      "key": "engine.rev_limit",
+      "op": "set",
+      "value": 7400,
+      "range": [7030.0, 7770.0],
+      "unit": "rpm",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "About 160 hp.",
+    "affects": [
+      "Engine.RevLimitRadS",
+      "Engine.WotSpeedRadS",
+      "Engine.WotTorqueNm"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {},
+  "engine_curve": {
+    "kind": "table",
+    "points": [
+      [900, 104],
+      [1500, 122],
+      [2000, 138],
+      [2500, 150],
+      [3000, 160],
+      [3500, 168],
+      [4000, 174],
+      [4750, 179],
+      [5500, 178.5],
+      [6300, 174],
+      [6900, 165],
+      [7600, 145]
+    ],
+    "unit": "rpm, N*m",
+    "status": "ASSUMED",
+    "ref": "RR-309",
+    "notes": "Shape and size assumed from what tuners of this engine commonly quote; no single source."
+  }
+}

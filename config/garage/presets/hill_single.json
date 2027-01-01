@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "hill_single",
+  "name": "Hill climb single-seater",
+  "base": "single",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "650 hp in 450 kg with big wings. The fastest thing here up a hill."
+}

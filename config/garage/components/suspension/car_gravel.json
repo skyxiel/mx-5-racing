@@ -1,0 +1,171 @@
+{
+  "schema": "mx5-component/2",
+  "id": "suspension.gravel",
+  "name": "Long-travel gravel suspension",
+  "description": "Tall springs and dampers for unsealed roads. The car sits 45 mm higher.",
+  "category": "suspension",
+  "slot": "springs",
+  "compatible": {
+    "bases": [
+      "mini",
+      "gti",
+      "escort",
+      "evo"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "ride_height_v1"
+  ],
+  "effects": [
+    {
+      "key": "suspension.spring_rate_front",
+      "op": "scale",
+      "value": 1.1,
+      "range": [0.88, 1.375],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    },
+    {
+      "key": "suspension.spring_rate_rear",
+      "op": "scale",
+      "value": 1.1,
+      "range": [0.88, 1.375],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    },
+    {
+      "key": "suspension.damping_ratio_bump_front",
+      "op": "set",
+      "value": 0.42,
+      "range": [0.336, 0.525],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    },
+    {
+      "key": "suspension.damping_ratio_rebound_front",
+      "op": "set",
+      "value": 0.62,
+      "range": [0.496, 0.775],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    },
+    {
+      "key": "suspension.damping_ratio_bump_rear",
+      "op": "set",
+      "value": 0.42,
+      "range": [0.336, 0.525],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    },
+    {
+      "key": "suspension.damping_ratio_rebound_rear",
+      "op": "set",
+      "value": 0.62,
+      "range": [0.496, 0.775],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    },
+    {
+      "key": "suspension.arb_front_stiffness",
+      "op": "scale",
+      "value": 0.6,
+      "range": [0.48, 0.75],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    },
+    {
+      "key": "suspension.arb_rear_stiffness",
+      "op": "scale",
+      "value": 0.6,
+      "range": [0.48, 0.75],
+      "unit": "none",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [
+    "car_ride_height",
+    "car_springs",
+    "car_front_bar",
+    "car_rear_bar",
+    "car_dampers",
+    "car_brakes",
+    "car_fuel"
+  ],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": true,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Keeps the wheels on rough ground, with a higher centre of gravity.",
+    "affects": [
+      "ArbFrontNPerM",
+      "ArbRearNPerM",
+      "CgHeightM",
+      "Corners"
+    ],
+    "direction": {
+      "*": {
+        "cg_height": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {},
+  "model_inputs": {
+    "ride_height_delta_front": {
+      "value": 45,
+      "unit": "mm",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "range": [27.0, 62.99999999999999]
+    },
+    "ride_height_delta_rear": {
+      "value": 45,
+      "unit": "mm",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "range": [27.0, 62.99999999999999]
+    }
+  }
+}

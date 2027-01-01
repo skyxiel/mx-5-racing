@@ -6,7 +6,8 @@ extends MenuScreen
 
 const REASONS := {"reset": "reset", "missed_sector": "missed sector", "off_track": "off track", "cut": "cut part of the stage", "pits": "went through the pits"}
 
-const CARS := [["", "All cars"], ["cup", "Cup race car"], ["road", "Road car"], ["seven", "Caterham Seven"]]
+const CARS := [["", "All cars"], ["cup", "Cup race car"], ["road", "Road car"], ["seven", "Caterham Seven"], ["mini", "Mini Cooper S"], ["gti", "Peugeot 205 GTI"], ["escort", "Ford Escort RS1800"], ["evo", "Lancer Evolution VI"], ["s15", "Nissan Silvia S15"],
+	["mustang", "Ford Mustang GT"], ["gt3", "Porsche 911 GT3 Cup"]]
 
 var _path := TimeTrial.DEFAULT_PATH
 var _course := ""

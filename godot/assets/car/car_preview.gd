@@ -112,6 +112,14 @@ func _looks(out: String) -> void:
 		"cup_white": {"road": false, "paint": "#e4e6ea", "parts": {"wheels": "rays_17x75_cup"}},
 		"cup": {"road": false, "paint": "#1f4fa3", "parts": {"wheels": "wheels.kogeki_17x8"}},
 		"cup_standard": {"road": false, "parts": {"wheels": "rays_17x75_cup", "brake_front": "brakes.brembo_cup_front"}}}
+	for key: String in Mx5Car.RANGE_KEYS:
+		sets[key] = {"car": key, "road": true, "parts": {}}
+	sets.merge({"mini_club": {"car": "mini", "road": true, "livery": "race", "parts": {"roof": "x", "side_skirts": "x"}},
+		"gti_street": {"car": "gti", "road": true, "paint": "#e8e8e6", "parts": {"front_splitter": "x", "wheels": "wheels.mesh"}},
+		"escort_gravel": {"car": "escort", "road": true, "livery": "rally", "parts": {"light_pod": "x", "mud_flaps": "x", "tyre": "tyres.gravel_rally"}},
+		"evo_gravel": {"car": "evo", "road": true, "livery": "rally", "paint": "#e6e8ea", "parts": {"roof": "x", "light_pod": "x", "mud_flaps": "x", "tyre": "tyres.gravel_rally"}},
+		"s15_drift": {"car": "s15", "road": true, "paint": "#c8c81e", "parts": {"roof": "x", "front_splitter": "x", "side_skirts": "x", "rear_wing": "x", "wheels": "wheels.deep_dish"}},
+		"mustang_drag": {"car": "mustang", "road": true, "livery": "race", "parts": {"roof": "x", "wheels": "wheels.deep_dish"}}})
 	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--mods"):
@@ -120,7 +128,7 @@ func _looks(out: String) -> void:
 		if a.begins_with("--only="):
 			only = a.trim_prefix("--only=")
 	for n: String in sets:
-		if only != "" and n != only:
+		if only != "" and not only.split(",").has(n):
 			continue
 		var t0 := Time.get_ticks_msec()
 		car.set_look(sets[n])
@@ -134,7 +142,7 @@ func _looks(out: String) -> void:
 		if "--count" in OS.get_cmdline_user_args():
 			for m: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
 				if m.is_visible_in_tree():
-					print("  %s/%s: %d" % [m.get_parent().name, m.name, m.mesh.get_faces().size() / 3])
+					print("  %s/%s: %d, %d surfaces" % [m.get_parent().name, m.name, m.mesh.get_faces().size() / 3, m.mesh.get_surface_count()])
 		cam.fov = 32.0
 		for v: Array in [["front", Vector3(-4.2, 1.5, -5.4), Vector3(0, 0.5, -0.1)], ["rear", Vector3(4.0, 1.9, 5.4), Vector3(0, 0.55, 0.2)], ["side", Vector3(-7.4, 0.9, 0.0), Vector3(0, 0.55, 0)], ["wheel", Vector3(-2.6, 0.55, -2.1), Vector3(-0.75, 0.32, -1.155)]]:
 			cam.position = v[1]
@@ -145,7 +153,7 @@ func _looks(out: String) -> void:
 		cam.transform = car.transform * Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(4.0)), car.driver_eye)
 		await _shot("%s/%s_driver.png" % [out, n])
 		if not n.begins_with("seven"):           # cockpit from above, the lamps and the tail, close up
-			for v: Array in [["cabin", Vector3(0.30, 1.42, 0.95), Vector3(-0.22, 0.62, 0.02), 62.0], ["dash", Vector3(SEAT.x, 0.98, 0.66), Vector3(SEAT.x + 0.10, 0.76, 0.05), 48.0], ["seats", Vector3(-0.1, 1.45, -0.15), Vector3(-0.15, 0.55, 0.85), 55.0],
+			for v: Array in [["cabin", Vector3(0.30, 1.42, 0.95), Vector3(-0.22, 0.62, 0.02), 62.0], ["dash", car.driver_eye + Vector3(-0.05 * signf(car.driver_eye.x), 0.02, 0.05), car.driver_eye + Vector3(-0.22 * signf(car.driver_eye.x), -0.30, -0.70), 62.0], ["wide", Vector3(-3.0, 1.35, -3.6), Vector3(0, 0.55, -0.1), 40.0], ["wide_back", Vector3(2.9, 1.5, 3.8), Vector3(0, 0.6, 0.1), 40.0], ["seats", Vector3(-0.1, 1.45, -0.15), Vector3(-0.15, 0.55, 0.85), 55.0],
 					["nose", Vector3(-1.5, 0.85, -3.3), Vector3(-0.25, 0.42, -1.85), 32.0], ["tail", Vector3(1.3, 0.95, 3.5), Vector3(0.2, 0.52, 1.8), 32.0],
 					["bonnet", Vector3(-0.5, 2.0, -3.2), Vector3(0.0, 0.70, -1.0), 38.0], ["door", Vector3(-3.6, 0.9, -1.0), Vector3(-0.8, 0.48, 0.0), 32.0]]:
 				cam.fov = v[3]

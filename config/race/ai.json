@@ -11,7 +11,15 @@
     "_note": "What a car can change to in a race stop. The Cup car has a real rain tyre (RR-003); for the others no rain tyre was found, so the best road tyre for a wet road that fits the same wheels is used. A Seven on its road tyre has nothing better.",
     "cup_2026":       { "dry": "cup_slick_h",    "wet": "cup_wet_p2h" },
     "road_nd2_club":  { "dry": "oe_road_summer", "wet": "touring_all_season" },
-    "caterham_420r":  { "dry": "tyres.seven_zzs",      "wet": "tyres.seven_zzs" }
+    "caterham_420r":  { "dry": "tyres.seven_zzs",      "wet": "tyres.seven_zzs" },
+    "single": { "dry": "tyres.race_slick", "wet": "tyres.race_wet" },
+    "gt3": { "dry": "tyres.race_slick", "wet": "tyres.race_wet" },
+    "mustang": { "dry": "tyres.road_std", "wet": "touring_all_season" },
+    "s15": { "dry": "tyres.road_std", "wet": "touring_all_season" },
+    "evo": { "dry": "tyres.road_std", "wet": "touring_all_season" },
+    "escort": { "dry": "tyres.tarmac_rally", "wet": "touring_all_season" },
+    "gti": { "dry": "tyres.road_std", "wet": "touring_all_season" },
+    "mini": { "dry": "tyres.road_std", "wet": "touring_all_season" }
   },
   "names": ["R. Ashdown", "J. Birkett", "T. Calloway", "M. Dunmore", "S. Elstree", "K. Fenwick", "P. Garside", "L. Hartnell", "D. Inglewood", "C. Jessop", "N. Kirkby", "A. Lomax", "W. Mossley", "E. Norbury", "G. Oakham", "B. Penrose", "H. Quarmby", "F. Rushton", "V. Selwood", "O. Thirsk"]
 }

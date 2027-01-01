@@ -8,7 +8,12 @@
   "compatible": {
     "bases": [
       "cup_2026",
-      "road_nd2_club"
+      "road_nd2_club",
+      "mini",
+      "gti",
+      "evo",
+      "s15",
+      "mustang"
     ],
     "classes": [
       "open"

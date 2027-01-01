@@ -1306,3 +1306,15 @@ Owner: "Could we do a entry cutscene?" and "Can we do a cutscene for each map?".
 3. **Map intro** (`MapIntro`): shots worked out from the road data, so a new map needs nothing. Hand-placed shots can be added in `track/geometry/intro_shots.json`. The physics, clocks and start lights stand still meanwhile. Not after a restart.
 4. The car on the opening's road is moved along it for looks (`CarPuppet`); no physics is behind it.
 5. The music is our own, made by `tools/audio/make_cutscene_music.py`.
+
+## ADR-150 Cars for the other series (2026-12-29)
+Owner: "adding cars for each spec series and adding everything for each series. Have a bit of range"; "make them realistic".
+1. **Eight cars, nineteen ready-made builds:** Mini Cooper S, Peugeot 205 GTI, Ford Escort RS1800, Lancer Evolution VI, Nissan Silvia S15, Ford Mustang GT, Porsche 911 GT3 Cup, and a hill climb single-seater (data only, KL-150). Chosen so that front-, rear- and four-wheel drive, and front, mid and rear engines, are all there.
+2. **One table makes the data.** `tools/cars/car_data.py` holds the figures with their sources; `python3 tools/cars/build_cars.py` writes `config/vehicle/cars/`, the garage parts and the builds. Change the table, not the output. The MX-5's own database is untouched.
+3. **Physics added:** front- and four-wheel drive with a centre coupling, a second LSD at the front, downforce that grows with speed, and rear tyres of another size (`tyre_rear.*`, size only: the compound is the front's). The MX-5 and the Caterham give the same results as before, except where the tests are named in TEST_RESULTS.
+4. **Published figures go in; behaviour is checked against others that did not.** 0 to 60 mph and top speed were compared with road tests, in wide bands (`CarRangeTests`). Grip is one estimated class per kind of tyre, not a fit per car.
+5. **Smallest anti-roll bar:** 15 % of the springs' roll stiffness where no source gives one, so that the bar settings do something. ASSUMED.
+6. **Idle control** may open the throttle to 35 % on these cars (15 % on the MX-5): with less the Mini's engine died away.
+7. **One body builder** (`godot/assets/car/range/`): a table of sizes per car (`RangeShapes`) and shared code for panels, glass, lamps, cockpit and cage. Published length, width, height, wheelbase and track; the rest by eye. No makers' badges, logos or files; numbers and sponsors are made up. A new closed car needs a table entry only.
+8. **Within the speed rules** (ADR-100): about 50,000 triangles and 60 surfaces close up, shared meshes, `CarFar` beyond 22 m, no new textures.
+9. **Three championships** in the circuit division: Small saloon trophy (Minis), Hot hatch cup (205s), GT cup (911s). Game rules and venues, not a real series.

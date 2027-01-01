@@ -434,13 +434,13 @@ A car that leaves the road into a pond drives on the bottom as if on grass: no d
 ### KL-086 The MX-5's look (ADR-076): OPEN
 Compared by eye with photographs of the 2016 Cup car, not with drawings or measurements: curves, lamps and cockpit sizes are by eye. The photographed car's window net and door bars are not modelled. Mirrors show only sky. The frame rate was not measured on a graphics card, only triangles and a software renderer. There is no driver in the car.
 
+### KL-106 Street racing (ADR-097): OPEN
+Race distances, number of rivals and difficulty are guesses. On London, computer-driven races of two laps with 10 cars (easy and medium) and 12 (hard, turbo) all finished: no car had to be put back, and there were 2, 0 and 4 recorded touches between cars. Touches of the walls were not counted. The computer has not raced on Monaco or Tokyo in this test. Nine rivals at most, because of the drawing cost of a full grid in a city. All cars are MX-5s for now.
+
 ### KL-102 New menus and driving displays (ADR-093): OPEN
 - Tried with sent button events and still pictures, not with a real controller in the hand. The frame rate with the new displays was not measured on a graphics card.
 - The steering marker shows how far the steering is turned as a part of full lock, not degrees.
 - The setup explanations are general vehicle dynamics. Not each one was checked against this game's physics.
-
-### KL-106 Street racing (ADR-097): OPEN
-Race distances, number of rivals and difficulty are guesses. Tried only with other circuits standing in for the three street tracks, driven by the computer. Rivals have not been tried between close walls. All cars are MX-5s for now.
 
 ### KL-101 The game can get slow after it has been open for a while (ADR-091): OPEN
 - One report: 23 fps after 17 minutes on a GTX 1060 3GB, against 88 fps freshly started with the same settings, triangles and draw calls. Every scene was about four times slower.
@@ -546,3 +546,12 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Checked in software rendering and by self-test; not yet timed on the owner's graphics card, and nobody has listened to the music yet.
 - No map has hand-placed shots so far; all use the ones worked out from the road.
 - On Vale in free drive the shots show the time trial circuit, then the car where it stands.
+
+### KL-150 Cars for the other series (ADR-150)
+- The hill climb single-seater has physics data but no body, so the menus do not offer it.
+- Not driven by a person yet. Only acceleration, top speed, which wheels lock first and steady cornering were compared with reports; damping, bars, centre of gravity, inertia and most suspension data are estimates or assumptions.
+- One tyre grip per tyre class. A real Mini on 1960s tyres and a 205 on its own differ more than here.
+- The Evo's centre and rear differentials are plain couplings: no active yaw control. The Mustang's rear axle and the Mini's cones are described by wheel rates only.
+- Engine sound is the four-cylinder one for every car, so the Mustang's V8 and the 911's flat six do not sound right yet.
+- No reference time for the new cars in the autotests, and no rally or drift season for them yet; they can be driven there.
+- Drawn without a graphics card only: frame rate is not measured on the owner's PC.
