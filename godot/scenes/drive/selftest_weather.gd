@@ -47,6 +47,18 @@ func _selftest_weather() -> void:
 	var clear: Dictionary = w._clear
 	var wet := DriveWeather.looks_at(clear, 1.0)
 	_check(wet.sun_e < clear.sun_e and (DriveWeather.looks_at(clear, 0.0).top as Color).is_equal_approx(clear.top), "weather: the sky goes from clear to grey")
+	w._sky.Begin(0, false)             # from a dry, sunny start
+	w.restart()
+	var h := w.heat
+	_check(h != null and h.SunC > h.ShadeC + 5.0 and h.SunC > h.AirC, "heat: road %.0f °C in the sun, %.0f °C in the shade, air %.0f °C" % [h.SunC, h.ShadeC, h.AirC])
+	var noon: float = h.SunC
+	drive.day.hour = 23.0
+	w.settle_heat()
+	_check(h.SunC < noon - 10.0, "heat: %.0f °C at night" % h.SunC)
+	drive.day.hour = 13.0
+	w.settle_heat()
+	_check(absf(h.SunC - noon) < 0.01, "heat: the same noon gives the same road")
+	w.find_shade()
 	sim.FitNewTyres()
 	var c := VehicleControls.new()
 	drive.spawner._place_yaw(drive.drift._centre, 0.0)
@@ -56,6 +68,7 @@ func _selftest_weather() -> void:
 		sim.StepTick(c, 1 if k == 480 else 0)
 	var worn: float = sim.WorstWear()
 	_check(worn > 0.001 and float(sim.TyreRows()[2][3]) < 1.0, "tyres: hard driving wears them (%.2f %% in 8 s at 6 times)" % (100.0 * worn))
+	_check(sim.RoadHere() > sim.AirHere() + 2.0, "heat: %.0f °C under the tyres, air %.0f °C" % [sim.RoadHere(), sim.AirHere()])
 	var across: Array = sim.TyreRows()[0]
 	_check(across.size() == 7 and absf((across[4] + across[5] + across[6]) / 3.0 - across[3]) < 0.02 and across[4] != across[6], "tyres: worn unevenly across the tread (%.2f %.2f %.2f)" % [across[4], across[5], across[6]])
 	drive.pit.serve(0.0, true)

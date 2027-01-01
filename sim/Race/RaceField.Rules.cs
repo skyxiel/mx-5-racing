@@ -261,7 +261,7 @@ public sealed partial class RaceField
         {
             var e = Entries[k];
             var (i, off) = RestartPlace(k);
-            if (!e.Human) Put(e.Car, Line, i, off);
+            if (!e.Human) { Put(e.Car, Line, i, off); e.Car.Damage?.PatchUp(); }
             e.Driver.Rescued();
             e.Driver.OnGrid();
             e.Driver.Cap = double.PositiveInfinity;

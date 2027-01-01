@@ -1,4 +1,5 @@
 using System;
+using Mx5.Sim.Crash;
 using Mx5.Sim.Model;
 
 namespace Mx5.Sim.Race;
@@ -18,6 +19,7 @@ public static class CarContact
         closing = nx = ny = 0;
         double dx = rb.X - ra.X, dy = rb.Y - ra.Y, reach = ra.HalfLen + rb.HalfLen + ra.HalfWid;
         if (dx * dx + dy * dy > reach * reach || Math.Abs(a.State.PositionE.Z - b.State.PositionE.Z) > 2) return false;
+        if (a.Damage != null && b.Damage != null) return CrashContact.Cars(a, b, e, mu, out closing, out nx, out ny);
         // Separating axis test on the four face directions; n points from a to b.
         double best = double.MaxValue;
         for (int k = 0; k < 4; k++)

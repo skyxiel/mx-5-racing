@@ -43,7 +43,7 @@ public partial class RaceGrid : Node
             _field = new RaceField(_line, laps, 1.0 / SimInfo.TickRateHz, seed)
             {
                 Restitution = c.GetProperty("restitution").GetDouble(), Friction = c.GetProperty("friction").GetDouble(),
-                Walls = k => { if (_cars[k].Obstacles != null) _cars[k].ResolveObstacles(); },
+                Walls = k => _cars[k].AfterRaceTick(),
                 TimedS = timedS, Pits = PitPath.Load(_line, Path.ChangeExtension(DataPaths.At(csv), ".json")),
             };
             return true;
@@ -70,7 +70,7 @@ public partial class RaceGrid : Node
     private RaceField NewRun() => new(_line!, 1, 1.0 / SimInfo.TickRateHz, _road.Seed++)
     {
         Restitution = _cfg.GetProperty("car_contact").GetProperty("restitution").GetDouble(), Friction = _cfg.GetProperty("car_contact").GetProperty("friction").GetDouble(),
-        Walls = k => { if (_cars[k].Obstacles != null) _cars[k].ResolveObstacles(); }, FinishM = _road.FinishM, StopM = _road.StopM,
+        Walls = k => _cars[k].AfterRaceTick(), FinishM = _road.FinishM, StopM = _road.StopM,
     };
 
     /// <summary>The same cars and drivers for another run on the road, with the player in front or behind.</summary>

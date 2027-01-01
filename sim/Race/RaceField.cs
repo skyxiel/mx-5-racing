@@ -33,7 +33,7 @@ public sealed class RaceEntry
     /// <summary>Litres ordered for the stop, stops with fuel, and where the car stood on the grid.</summary>
     internal double AddL, StartM;
     public int FuelStops;
-    internal bool Decided;
+    internal bool Decided, Fix;
     /// <summary>Trips off the road that gained time (or lost none), and the seconds added to the race time for them and for speeding in the pits.</summary>
     public int Cuts;
     public double PenaltyS;
@@ -125,7 +125,7 @@ public sealed partial class RaceField
         {
             var e = Entries[k];
             var (i, off) = GridPlace(SlotOf(k));
-            if (!e.Human) Put(e.Car, Line, i, off);
+            if (!e.Human) { Put(e.Car, Line, i, off); e.Car.Damage?.Repair(); }
             e.Driver.Placed();
             e.Driver.OnGrid();
             e.ReactS = 0.18 + 0.17 * _rnd.NextDouble();          // ASSUMED
@@ -290,7 +290,8 @@ public sealed partial class RaceField
         if (d.Serviced)
         {
             d.Serviced = false;
-            if (e.AddL > 0 || e.Next != null) e.Stops++;
+            if (e.AddL > 0 || e.Next != null || e.Fix) e.Stops++;
+            if (e.Fix) e.Car.Damage?.Repair();
             if (e.AddL > 0 && e.Car.Fuel is { } tank) { tank.Set(tank.LevelL + e.AddL); e.FuelStops++; }
             if (e.Next is { } t && e.Car.Conditions is { } c)
             {
@@ -299,7 +300,7 @@ public sealed partial class RaceField
                 var (grip, off) = GripNow(e);
                 d.SetGrip(grip, off);
             }
-            e.Next = null; e.AddL = 0;
+            e.Next = null; e.AddL = 0; e.Fix = false;
         }
         double before = -Pits!.At(d.Index) * Line.StepM;
         if (before is < 260 or > 320) { e.Decided = false; return; }
@@ -317,6 +318,9 @@ public sealed partial class RaceField
             must = f.LevelL < perLap * (1 + 600 / Line.LengthM);
             once = add >= missing;                               // one stop is enough, whenever it is
         }
+        // Crash damage that costs more than the repair does, unless this is the last lap.
+        bool fix = e.Car.Damage is { NeedsPit: true } && LapCount - e.Laps - 1 >= 1;
+        double fixS = fix ? e.Car.Damage!.RepairS : 0;
         bool startInLane = Pits.At(0) >= 0;                      // the lap ends on the way through the pits
         int left = LapCount - e.Laps - 1;
         TyreSet? pick = null;
@@ -324,12 +328,12 @@ public sealed partial class RaceField
         {
             double wear = now.WorstWorn / Math.Max(e.Laps + (startInLane ? 1 : 0.5) - e.SetSinceLap, 0.5);
             // A stop that has to come anyway costs the tyres only the time they take longer than the fuel.
-            double loss = must || once ? Math.Max(TyreWorkS - fuelS, 0) + 1 : Pits.LossS(d.PlannedSpeed, TyreWorkS);
+            double loss = must || once || fix ? Math.Max(TyreWorkS - Math.Max(fuelS, fixS), 0) + 1 : Pits.LossS(d.PlannedSpeed, TyreWorkS);
             pick = PitStrategy.Decide(d, e.Sets, e.On ?? e.Sets[0], wear, left, loss + e.Patience);
         }
-        if (pick == null && !must) return;
-        e.Next = pick; e.AddL = add;
-        d.CallIn(k * Pits.Boxes / Entries.Count, Math.Max(fuelS, pick != null ? TyreWorkS : 0));
+        if (pick == null && !must && !fix) return;
+        e.Next = pick; e.AddL = add; e.Fix = fix;
+        d.CallIn(k * Pits.Boxes / Entries.Count, Math.Max(Math.Max(fuelS, fixS), pick != null ? TyreWorkS : 0));
     }
 
     /// <summary>The tyres a stop now would pay for, as a computer driver works it out, or null: for advice to the player.</summary>
@@ -367,6 +371,7 @@ public sealed partial class RaceField
         }
         Put(e.Car, Line, i, Line.Offset[i]);
         e.Driver.Rescued();
+        e.Car.Damage?.PatchUp();
         if (e.Car.Fuel is { Empty: true } dry) dry.Set(SplashL);
         Restarts++;
     }
