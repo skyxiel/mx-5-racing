@@ -9,7 +9,7 @@ namespace Mx5.Sim;
 /// </summary>
 public sealed class Scratch
 {
-    private const int MaxDim = 8; // the wheel blocks are at most 5x5
+    private const int MaxDim = 9; // four driven wheels, their slips and the engine
 
     private sealed class Pool<T>(Func<T> make)
     {

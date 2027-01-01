@@ -8,6 +8,7 @@ const RESULTS := "user://race_results.json"
 const DRIVER_MOVES := 18.0              ## [m] the arms of a rival nearer than this follow the steering
 const KEEP := 200                     ## results kept
 const CAR_SETS := {"cup": ["cup_spec"], "road": ["road_stock", "road_fast", "road_track_day"], "seven": ["seven_stock", "seven_track", "seven_cup"],
+	"mini": ["mini_club"], "gti": ["gti_club"], "hatch": ["gti_club", "mini_club", "gti_street"], "coupe": ["s15_street", "mustang_street", "s15_road", "mustang_road"], "rally": ["escort_tarmac", "evo_street"], "gt3": ["gt3_cup"],
 	"seven_road": ["seven_stock"], "seven_cup": ["seven_cup"],
 	"street": ["road_fast", "road_track_day"], "street_turbo": ["street_turbo"]}
 const PAINTS := ["#b3202a", "#1f4fa3", "#e2b714", "#2c7a46", "#e6e7e8", "#d9691e", "#5b2c83", "#1c1d20", "#3fa7c4", "#8b9096", "#7a1f35", "#c9d64a"]

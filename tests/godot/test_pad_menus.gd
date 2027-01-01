@@ -111,6 +111,16 @@ func _reach_all() -> void:
 		game.push_screen(c)
 		await _check_screen(" ".join(PackedStringArray([s[0]] + (s[1] if s.size() > 1 else []))), c)
 		game.clear_screens()
+	var seasons := load("res://godot/ui/menus/series_screen.gd") as GDScript
+	var first := String(seasons.chosen)
+	for x: Dictionary in load("res://godot/scripts/data/race_series.gd").all():   # every season's page is built to the end, where the start button is
+		seasons.chosen = String(x.id)
+		var page := _new("series_screen")
+		game.push_screen(page)
+		await process_frame
+		_true("season page: %s has its buttons" % x.title, page._first != null)
+		game.clear_screens()
+	seasons.chosen = first
 	var debug := _new("debug_menu")
 	game.push_screen(debug)
 	await process_frame
@@ -224,7 +234,7 @@ func _test_typing() -> void:
 	m._tab = m.TABS.find("Builds")
 	m.refresh()
 	await _frames(2)
-	var edit: LineEdit = m.find_children("*", "LineEdit", true, false)[0]
+	var edit: LineEdit = m._body.find_children("*", "LineEdit", true, false)[0]
 	edit.text = "Old"
 	edit.grab_focus()
 	_press(JOY_BUTTON_A)

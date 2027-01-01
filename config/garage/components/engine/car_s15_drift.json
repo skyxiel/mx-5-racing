@@ -1,0 +1,88 @@
+{
+  "schema": "mx5-component/2",
+  "id": "engine.s15_drift",
+  "name": "Drift engine",
+  "description": "About 400 hp with a flat, wide pull so that the wheels keep spinning in third gear.",
+  "category": "engine",
+  "slot": "engine",
+  "compatible": {
+    "bases": [
+      "s15"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "engine_curve_mods_v1"
+  ],
+  "effects": [
+    {
+      "key": "engine.rev_limit",
+      "op": "set",
+      "value": 8000,
+      "range": [7600.0, 8400.0],
+      "unit": "rpm",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    }
+  ],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "About 400 hp.",
+    "affects": [
+      "Engine.RevLimitRadS",
+      "Engine.WotSpeedRadS",
+      "Engine.WotTorqueNm"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {},
+  "engine_curve": {
+    "kind": "table",
+    "points": [
+      [850, 120],
+      [1500, 155],
+      [2000, 195],
+      [2500, 260],
+      [3000, 350],
+      [3500, 430],
+      [4000, 460],
+      [4800, 468],
+      [5600, 460],
+      [6400, 440],
+      [7000, 408],
+      [7600, 370],
+      [8100, 325]
+    ],
+    "unit": "rpm, N*m",
+    "status": "ASSUMED",
+    "ref": "RR-309",
+    "notes": "Shape and size assumed from what tuners of this engine commonly quote; no single source."
+  }
+}

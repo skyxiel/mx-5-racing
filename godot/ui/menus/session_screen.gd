@@ -14,10 +14,10 @@ const PICTURE_H := 360.0
 const LAPS := [[2, "2"], [3, "3"], [5, "5"], [8, "8"], [10, "10"], [15, "15"], [20, "20"]]
 const RIVALS := [[1, "1"], [3, "3"], [5, "5"], [7, "7"], [9, "9"], [11, "11"], [15, "15"], [19, "19"]]
 const STARTS := [["back", "From the back"], ["middle", "From the middle"], ["front", "From the front"]]
-const CARS := [["same", "The same as mine"], ["cup", "Cup race cars"], ["road", "Road MX-5s"], ["seven", "Caterham Sevens"], ["mixed", "Cup and Caterham"]]
+const CARS := [["same", "The same as mine"], ["cup", "Cup race cars"], ["road", "Road MX-5s"], ["seven", "Caterham Sevens"], ["hatch", "Small hatchbacks"], ["coupe", "Street coupes"], ["rally", "Rally cars"], ["gt3", "GT3 Cup cars"], ["mixed", "Cup and Caterham"]]
 ## Cars built for a mode: [preset, name].
-const SUITED := {"rally": [["rally_road", "Clubman rally car"], ["rally_car", "Rally car"], ["rally_car_turbo", "Turbo rally car"], ["rally_tarmac", "Tarmac rally car"]],
-	"drift": [["drift_standard", "Standard-engine drift car"], ["drift_starter", "Turbo drift car"]]}
+const SUITED := {"rally": [["rally_road", "Clubman rally car"], ["rally_car", "Rally car"], ["rally_car_turbo", "Turbo rally car"], ["rally_tarmac", "Tarmac rally car"], ["escort_gravel", "Escort, gravel"], ["escort_tarmac", "Escort, tarmac"], ["evo_gravel", "Evo VI, gravel"]],
+	"drift": [["drift_standard", "Standard-engine drift car"], ["drift_starter", "Turbo drift car"], ["s15_drift", "Silvia S15 drift car"]]}
 
 var mode := "drive"
 var _focus := ""                     ## the card to go back to
@@ -140,7 +140,11 @@ func _suited(col: Node, text: String) -> void:
 		return
 	var v := Ui.vbox(Ui.card(col), Ui.SPACE_S)
 	Ui.para(v, text, Ui.SIZE_BODY)
-	var cars := Ui.hbox(v, Ui.SPACE_M)
+	var cars := GridContainer.new()
+	cars.columns = 4
+	cars.add_theme_constant_override("h_separation", Ui.SPACE_M)
+	cars.add_theme_constant_override("v_separation", Ui.SPACE_S)
+	v.add_child(cars)
 	for c: Array in SUITED[mode]:
 		var b := Ui.icon_button(cars, "car", c[1], func() -> void: _take(c[0]))
 		b.disabled = Game.garage.SetupId(Game.garage.Preset(c[0])) == String(Game.garage_info.get("setup_id", ""))

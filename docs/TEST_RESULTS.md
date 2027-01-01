@@ -2,6 +2,13 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2026-12-29: cars for the other series (ADR-150)
+- Physics suite: 1172 of 1174 passed; the two known failures (KL-020, KL-022) are unchanged. 40 new tests for the cars (`CarRangeTests`) and the drive layouts.
+- 0 to 60 mph and top speed in the simulation: Mini 9.7 s, 98 mph; 205 GTI 7.5 s, 130 mph; Escort 5.9 s, 115 mph; Evo VI 5.2 s, 151 mph; S15 5.8 s, 160 mph; Mustang 5.0 s, 179 mph; 911 GT3 Cup 3.5 s, 176 mph. Front wheels lock first on all of them.
+- Self-test: main part (all 18 builds shown, standing and driving off), race, drift, foot, endurance event: 0 failures. Pad menus: 158 checks, 0 failed.
+- Drawing: 911 about 50,000 triangles and 60 surfaces close up. Twelve 911s at the start at Brands Hatch: 1.95 M triangles and 1,160 draw calls (limits 2.5 M and 1,500), drawn at 1280x720.
+- **Not tested:** a person driving them, a controller in the hand, a real graphics card, full championship seasons.
+
 ## 2026-12-29: track builder (ADR-140)
 - Physics suite: 775 of 777 passed; the two known failures (KL-020, KL-022) are unchanged. Four new tests for the track maker.
 - Self-test parts builder, race, uk1, drift and debug: 0 failures. The computer drives a valid lap on the three tarmac starters. Pad menus: 118 checks, 0 failed.

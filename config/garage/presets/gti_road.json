@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "gti_road",
+  "name": "Peugeot 205 GTI, standard",
+  "base": "gti",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "130 hp hot hatch. Lift off in a corner and the back comes round."
+}

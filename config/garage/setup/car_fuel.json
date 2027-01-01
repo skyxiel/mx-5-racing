@@ -1,0 +1,119 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "car_fuel",
+  "label": "Fuel against half a tank",
+  "category": "setup",
+  "layer": 72,
+  "exposed_by": [
+    "suspension.std",
+    "suspension.sport",
+    "suspension.gravel"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "range_basis": "Assumed sensible limits (ADR-150).",
+  "options": [
+    {
+      "id": "minus10l",
+      "title": "10 L less",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "fuel",
+          "mass": -7.45,
+          "mass_unit": "kg",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "ASSUMED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-309",
+          "range": [-7.7, -7.2],
+          "confidence": "low",
+          "notes": "-10 L x 0.745 kg/L."
+        }
+      ]
+    },
+    {
+      "id": "std",
+      "title": "Half a tank",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "entries": []
+    },
+    {
+      "id": "plus10l",
+      "title": "10 L more",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "fuel",
+          "mass": 7.45,
+          "mass_unit": "kg",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "ASSUMED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-309",
+          "range": [7.2, 7.7],
+          "confidence": "low",
+          "notes": "+10 L x 0.745 kg/L."
+        }
+      ]
+    }
+  ]
+}

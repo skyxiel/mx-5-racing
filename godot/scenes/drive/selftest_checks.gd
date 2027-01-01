@@ -69,6 +69,7 @@ func _check_menus_flow() -> void:
 			_check_wheels_follow_sim()
 			await _check_handbrake(base)
 			await _check_seven()
+			await _check_range()
 			Game.set_garage_selection(base)
 			drive.garage.apply_garage()
 			_check(not bool(Game.garage_info.modified) and drive.hud.setup_label.text == "", "garage: back to Cup-spec, HUD flag cleared")
@@ -132,6 +133,35 @@ func _check_seven() -> void:
 	_check(e3 == "" and e4 == "" and drive.sim.StateFinite() and drive.current.speed > 3.0, "Seven: the 420 Cup build drives off (%.1f m/s) %s%s" % [drive.current.speed, e3, e4])
 	_check(car.rear_wheel_radius - car.wheel_radius > 0.015 and car.rear_wheel_radius - car.wheel_radius < 0.018, "Seven: wide rear tyres stand %.1f mm taller than the fronts" % ((car.rear_wheel_radius - car.wheel_radius) * 1000.0))
 	_check_wheels_follow_sim()
+	drive.spawner.reset_to_grid()
+
+
+## The closed cars of RangeBody: every ready-made build shows its own body on the simulated wheels and drives off.
+func _check_range() -> void:
+	var seen := {}
+	await _wait(0.5)                             # the pedal of the check before comes up first
+	for b: Dictionary in Game.garage.Builds():
+		var key := Game.car_key_of(b.selection)
+		if not bool(b.preset) or key not in Mx5Car.RANGE_KEYS:
+			continue
+		seen[key] = true
+		var err := Game.set_garage_selection(b.selection) + drive.garage.apply_garage()
+		drive.spawner.reset_to_grid()
+		var car := drive.car_visual as Mx5Car
+		var body := car.range_body()
+		await _wait(0.8)
+		var still := drive.current.speed
+		Input.action_press(&"throttle")
+		await _wait(1.2)
+		Input.action_release(&"throttle")
+		var shape := car.body_shape()
+		var off := 0.0
+		for i in 4:
+			off = maxf(off, absf(absf(car.corner_point(i).x) - body.half_track(i < 2)) + absf(absf(car.corner_point(i).z) - body.half_base()))
+		_check(err == "" and body.key == key and still < 0.05 and drive.sim.StateFinite() and drive.current.speed > 2.5 and off < 0.012 and absf(float(shape.half_width) - body.half_width()) < 0.001 and car.driver_fit().has("wheel"),
+			"%s: own body, wheels within %.0f mm of the simulated ones, stands still (%.2f m/s) and drives off (%.1f m/s) %s" % [b.name, off * 1000.0, still, drive.current.speed, err])
+		await _wait(0.5)                         # the pedal comes up before the next car takes over
+	_check(seen.size() == Mx5Car.RANGE_KEYS.size(), "new cars: all %d have a ready-made build" % Mx5Car.RANGE_KEYS.size())
 	drive.spawner.reset_to_grid()
 
 

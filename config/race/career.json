@@ -4,9 +4,9 @@
   "divisions": [
     { "id": "circuit", "title": "Circuit racing",
       "tiers": [
-        { "title": "Club", "series": ["road_club", "seven_newcomers"] },
-        { "title": "National", "series": ["mx5_cup"] },
-        { "title": "British", "series": ["seven_cup"] }
+        { "title": "Club", "series": ["road_club", "seven_newcomers", "mini_trophy"] },
+        { "title": "National", "series": ["mx5_cup", "hatch_cup"] },
+        { "title": "British", "series": ["seven_cup", "gt3_cup"] }
       ] },
     { "id": "rally", "title": "Rally", "practice": "Rally stages",
       "tiers": [

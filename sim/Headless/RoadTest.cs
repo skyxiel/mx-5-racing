@@ -213,7 +213,7 @@ public static class RoadTestRunner
                 if (launching)
                 {
                     double ratio = sp.Drivetrain.OverallRatio(Math.Max(s.Gear, 1));
-                    double inputSpeed = ratio * 0.5 * (s.WheelSpin[2] + s.WheelSpin[3]);
+                    double inputSpeed = ratio * v.DrivenSpeed;
                     if (s.ClutchStuck || inputSpeed >= holdRad - 1.0) launching = false;
                     else
                     {
@@ -230,12 +230,12 @@ public static class RoadTestRunner
             perTick?.Invoke(v, v.SimTimeS - tStart);
             s = v.State;
             var d = v.Diag;
-            double slip = 0.5 * (Nz(d.SlipRatio[2]) + Nz(d.SlipRatio[3]));
+            double slip = DrivenSum(v, d.SlipRatio) / v.DrivenWheels.Count;
             bool slipping = !s.ClutchStuck && s.Gear > 0 && s.ShiftTimer == 0 && !s.Stalled;
             if (slipping)
-                run.ClutchEnergyJ += Math.Abs(d.ClutchTorque * (s.EngineSpeed - sp.Drivetrain.OverallRatio(s.Gear) * 0.5 * (s.WheelSpin[2] + s.WheelSpin[3]))) * v.TickDtS;
+                run.ClutchEnergyJ += Math.Abs(d.ClutchTorque * (s.EngineSpeed - sp.Drivetrain.OverallRatio(s.Gear) * v.DrivenSpeed)) * v.TickDtS;
             run.Samples.Add(new RoadTestSample(v.SimTimeS - tStart, s.PositionE.X - x0, s.VelocityE.X, s.EngineSpeed * Units.RadSToRpm,
-                s.Gear, s.ShiftTimer > 0, slipping, d.Fx[2] + d.Fx[3], d.NormalLoad[2] + d.NormalLoad[3], slip, s.LimiterCut));
+                s.Gear, s.ShiftTimer > 0, slipping, DrivenSum(v, d.Fx), DrivenSum(v, d.NormalLoad), slip, s.LimiterCut));
             if (s.Stalled) run.Stalled = true;
             double vx = s.VelocityE.X;
             if (brakeRun && vx < 0.1) break;
@@ -251,6 +251,13 @@ public static class RoadTestRunner
         }
         run.PivotGuards = v.State.PivotGuardCount;
         return run;
+    }
+
+    private static double DrivenSum(Vehicle v, double[] each)
+    {
+        double sum = 0;
+        foreach (int i in v.DrivenWheels) sum += Nz(each[i]);
+        return sum;
     }
 
     private static double Nz(double x) => double.IsFinite(x) ? x : 0;

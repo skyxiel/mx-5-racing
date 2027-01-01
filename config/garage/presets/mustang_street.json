@@ -1,0 +1,16 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "mustang_street",
+  "name": "Ford Mustang GT, street build",
+  "base": "mustang",
+  "class": "open",
+  "components": {
+    "springs": "suspension.sport",
+    "tyre": "tyres.tw200",
+    "front_splitter": "aerodynamics.street_kit",
+    "wheels": "wheels.six_spoke"
+  },
+  "setup": {},
+  "notes": "The standard V8 with lower springs and better tyres."
+}
