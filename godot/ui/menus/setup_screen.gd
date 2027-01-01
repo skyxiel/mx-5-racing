@@ -222,6 +222,8 @@ func on_return() -> void:
 func _use_text() -> String:
 	if _context == "menu":
 		return "Use this setup"
+	if Game.drive != null and Game.drive.event != null:
+		return "Use this setup and go again"
 	return "Rebuild the car here" if Game.drive != null and Game.drive.can_apply_garage() else "Go to the garage and rebuild"
 
 

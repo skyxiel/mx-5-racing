@@ -18,6 +18,7 @@ var s_values: PackedFloat64Array = []      ## distance along track [m]
 var half_width_left: PackedFloat32Array = []
 var half_width_right: PackedFloat32Array = []
 var bowl: PackedFloat32Array = []          ## [m] curved banking: how far the high edge rises, + = left; empty = none (RoadSurface.cs)
+var tilt: PackedFloat32Array = []          ## slope across the road, tan(bank_rad), + = left edge up; empty = level all round
 var surface := PackedStringArray()         ## ground of the road per sample; empty = asphalt all round
 var sector_starts: PackedFloat64Array = [] ## [m], first is 0 = start/finish
 var problems := PackedStringArray()
@@ -64,8 +65,12 @@ static func load_files(csv_path: String, json_path: String) -> TrackGeometry:
 		t.half_width_right.append(float(row[col["width_right_m"]]))
 		if col.has("bowl_m"):
 			t.bowl.append(float(row[col["bowl_m"]]))
+		if col.has("bank_rad"):
+			t.tilt.append(tan(float(row[col["bank_rad"]])))
 		if col.has("surface"):
 			t.surface.append(row[col["surface"]])
+	if t.tilt.count(0.0) == t.tilt.size():
+		t.tilt.clear()
 	var n := t.points.size()
 	if n < 3:
 		t.problems.append("too few samples")
@@ -99,13 +104,14 @@ func left_normal(i: int) -> Vector3:
 
 ## Height of the road's surface against the centre line, `lateral` metres left of it. The same curve as RoadSurface.BowlAt.
 func rise(i: int, lateral: float) -> float:
+	var slope := lateral * tilt[i] if not tilt.is_empty() else 0.0
 	if bowl.is_empty() or bowl[i] == 0.0:
-		return 0.0
+		return slope
 	var high := signf(bowl[i])
 	var low := half_width_right[i] if high > 0.0 else half_width_left[i]
 	var w := half_width_left[i] + half_width_right[i]
 	var u := (low + high * lateral) / w
-	return absf(bowl[i]) * ((0.0 if u <= 0.0 else (u * u if u <= 1.0 else 2.0 * u - 1.0)) - low * low / (w * w))
+	return slope + absf(bowl[i]) * ((0.0 if u <= 0.0 else (u * u if u <= 1.0 else 2.0 * u - 1.0)) - low * low / (w * w))
 
 
 ## Strips across the road that a curved banking is drawn with (TrackBuilder).

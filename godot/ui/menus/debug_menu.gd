@@ -171,6 +171,11 @@ func _go(body: Node) -> void:
 		_pick_row(body, "How good they are", Array(RaceSession.RaceGridScript.Levels()), pick, "level")
 		_pick_row(body, "Start", SessionScreen.STARTS, pick, "start")
 	Ui.para(body, "The car is only for now: your own saved car and builds stay as they are.", 18)
+	var off := _group(body, "Off-road challenges")
+	for e: Dictionary in MotorEvents.all("offroad"):
+		Ui.button(off, String(e.title), func() -> void:
+			use_car(pick.car)
+			MotorEvents.start(String(e.id)), 190)
 	var g := _group(body, "Cutscenes")
 	Ui.button(g, "Opening scene", Game.replay_opening, 230)
 	if Game.drive != null and Game.drive.speed == null:

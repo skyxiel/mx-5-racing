@@ -39,7 +39,7 @@ func build() -> void:
 		Ui.menu_button(col, "Pit stop", func() -> void: Game.push_screen(PitScreen.new()))
 	if Game.mode not in ["race", "touge", "event"] and d.has_method("teleport_targets") and not d.teleport_targets().is_empty():
 		Ui.menu_button(col, "Teleport", func() -> void: Game.push_screen(TeleportMenu.new()))
-	if Game.mode not in ["race", "touge", "event"]:
+	if Game.mode not in ["race", "touge", "event"] or (d.event != null and d.event.car_may_change()):
 		Ui.menu_button(col, "Setup", func() -> void: Game.push_screen(SetupScreen.new("drive")))
 		Ui.menu_button(col, "Parts and paint", func() -> void: Game.push_screen(ModsScreen.new("drive")))
 	Ui.menu_button(col, "Settings", func() -> void: Game.push_screen(SettingsScreen.new()))

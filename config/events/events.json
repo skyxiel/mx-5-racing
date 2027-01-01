@@ -78,6 +78,18 @@
     "Stop in any box in the pit lane, and mind the speed limit.",
     "Your average speed is saved, stops included."
    ]
+  },
+  {
+   "id": "offroad",
+   "title": "Off-road",
+   "text": "Short runs over ground made to test the suspension. Afterwards you see what each wheel did, next to your run before.",
+   "rules": [
+    "The clock starts when the car crosses the line. You drive alone.",
+    "A hard knock, when the suspension hits its stops or the floor hits the ground, costs 2 seconds. So the fastest way is not always flat out.",
+    "With the tub of water on board, every litre spilled costs 1 second.",
+    "After each run, change the setup or the parts and go again. The report compares the two runs.",
+    "Gold, silver and bronze are set for the standard car. Soft, tall gravel suspension makes them easier."
+   ]
   }
  ],
  "events": [
@@ -687,6 +699,70 @@
    "rivals": 5,
    "text": "Twice as long, so there is time to fight back.",
    "fuel_rate": 1
+  },
+  {
+   "id": "offroad_washboard",
+   "type": "offroad",
+   "title": "Washboard",
+   "venue": "or_marl_pit",
+   "stretch": "washboard",
+   "text": "Ripples that grow longer, so somewhere they meet your springs. Tests damping.",
+   "par_s": {}
+  },
+  {
+   "id": "offroad_twister",
+   "type": "offroad",
+   "title": "Twister",
+   "venue": "or_marl_pit",
+   "stretch": "twister",
+   "text": "Humps on the left and right by turns, closer and closer. Tests how freely the wheels move.",
+   "par_s": {}
+  },
+  {
+   "id": "offroad_jumps",
+   "type": "offroad",
+   "title": "Three jumps",
+   "venue": "or_marl_pit",
+   "stretch": "jumps",
+   "text": "A low one, a table top and a big one. Tests travel and landings.",
+   "par_s": {}
+  },
+  {
+   "id": "offroad_broken",
+   "type": "offroad",
+   "title": "Broken bends",
+   "venue": "or_marl_pit",
+   "stretch": "broken",
+   "text": "Three tight bends where no two bumps are the same. Tests grip on rough ground.",
+   "par_s": {}
+  },
+  {
+   "id": "offroad_steps",
+   "type": "offroad",
+   "title": "Hill steps",
+   "venue": "or_marl_pit",
+   "stretch": "steps",
+   "text": "Four ledges up a hill, each higher than the last. Tests ride height and pull.",
+   "par_s": {}
+  },
+  {
+   "id": "offroad_lap",
+   "type": "offroad",
+   "title": "The whole lap",
+   "venue": "or_marl_pit",
+   "stretch": "lap",
+   "text": "Everything in one go, 1.6 km.",
+   "par_s": {}
+  },
+  {
+   "id": "offroad_tub",
+   "type": "offroad",
+   "title": "Full tub",
+   "venue": "or_marl_pit",
+   "stretch": "lap",
+   "text": "The whole lap with 20 litres of water in an open tub. Smooth wins.",
+   "tub": true,
+   "par_s": {}
   }
  ],
  "autotest": {
@@ -733,5 +809,20 @@
   "react_spread_s": 0.1,
   "react_luck_s": 0.05,
   "skill_spread": 0.2
+ },
+ "offroad": {
+  "_note": "Penalties, medal factors and wet factors are ASSUMED game rules. par_s in each event: the best score of a scripted driver (time and penalties) in each kind of car with its standard parts, measured with --offroad-times. Stretches: track/geometry/or_marl_pit.json.",
+  "knock_s": 2,
+  "litre_s": 1,
+  "medals": {
+   "Gold": 1.04,
+   "Silver": 1.15,
+   "Bronze": 1.35
+  },
+  "wet": {
+   "dry": 1.0,
+   "damp": 1.03,
+   "rain": 1.08
+  }
  }
 }

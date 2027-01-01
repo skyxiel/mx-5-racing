@@ -591,7 +591,9 @@ public partial class SimVehicleAdapter : Node
             GearDown = shift < 0,
         };
         v.Tick(u);
+        int floorTicks = BodyGroundTicks;
         ResolveGround();
+        LogSuspension(BodyGroundTicks != floorTicks);
         if (Obstacles != null) ResolveObstacles();
         // FFB straight from the tick (tyre forces just computed), not from the render frame.
         long tickEnd = Stopwatch.GetTimestamp();

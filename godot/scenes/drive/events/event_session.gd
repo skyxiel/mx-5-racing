@@ -24,6 +24,8 @@ static func create(scene: DriveScene) -> EventSession:
 			s = SprintSession.new()
 		"autotest":
 			s = AutotestSession.new()
+		"offroad":
+			s = OffroadSession.new()
 		"drag":
 			s = DragSession.new()
 		_:
@@ -78,6 +80,11 @@ func step(dt: float) -> void:
 
 ## "Reset car" was pressed. True: the event has dealt with it.
 func recover() -> bool:
+	return false
+
+
+## The car may be changed from the pause menu; the event then starts again.
+func car_may_change() -> bool:
 	return false
 
 
@@ -145,8 +152,14 @@ func finish_rows(rows: Array, level: String, lower := true) -> void:
 	var s := score()
 	result = MotorEvents._result(ev, s >= 0.0, s, lower, MotorEvents.place_in(rows), rows, level, drive, result_lines())
 	result["extra"] = extra
+	add_to(result)
 	MotorEvents.save(result, results_path)
 	Game.finish_event(result)
+
+
+## More for the result screen than every event has.
+func add_to(_result: Dictionary) -> void:
+	pass
 
 
 ## Details for the result screen: one text per line.

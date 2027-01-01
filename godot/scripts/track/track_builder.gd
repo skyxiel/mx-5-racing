@@ -24,6 +24,9 @@ func build(t: TrackGeometry) -> void:
 	if stage:
 		_build_stage()
 		return
+	if t.meta.has("offroad"):
+		_build_offroad()
+		return
 	if racing:
 		_build_racing()
 		return
@@ -207,6 +210,56 @@ func _build_stage() -> void:
 		line.material_override = _mat(Color(0.92, 0.92, 0.91))
 		line.transform = Transform3D(Basis.looking_at(track.tangents[i], Vector3.UP), track.points[i] + track.tangents[i] * (s - track.s_values[i]) + Vector3.UP * (ROAD_Y + 0.006))
 		add_child(line)
+
+
+## The off-road test ground: bare earth whose ripples and humps are lit by their own slope, paler on the crests, damp and dark in the
+## hollows. In pieces of about 200 m.
+func _build_offroad() -> void:
+	const COLS := 8
+	const PIECE := 400
+	var n := track.size()
+	var smooth := PackedFloat32Array()               # height of the road without its bumps, over 12 m each way
+	smooth.resize(n)
+	var sum := 0.0
+	for k in range(-24, 25):
+		sum += track.points[posmod(k, n)].y
+	for i in n:
+		smooth[i] = sum / 49.0
+		sum += track.points[(i + 25) % n].y - track.points[posmod(i - 24, n)].y
+	var tone := FastNoiseLite.new()
+	tone.seed = 5
+	tone.frequency = 0.06
+	for first in range(0, n, PIECE):
+		var last := mini(first + PIECE, n)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for row in range(first, last + 1):
+			var i := row % n
+			for k in COLS + 1:
+				var off := (2.0 * k / COLS - 1.0) * track.half_width_left[i]
+				var p := _edge(i, off, ROAD_Y)
+				var along := track.at((i + 1) % n, off) - track.at(posmod(i - 1, n), off)
+				var across := track.at(i, off + 0.5) - track.at(i, off - 0.5)
+				var up := along.cross(across)
+				var high := clampf((p.y - ROAD_Y - smooth[i]) / 0.35, -1.0, 1.0)
+				var worn := exp(-pow((absf(off) - 0.75) / 0.4, 2.0))
+				var col := Color(0.57, 0.44, 0.30).darkened(clampf(0.10 - 0.05 * tone.get_noise_2d(p.x, p.z), 0.0, 0.3))
+				col = col.lightened(0.20 * high) if high > 0.0 else col.darkened(-0.34 * high)
+				st.set_color(col.lightened(0.08 * worn))
+				st.set_normal((up if up.y > 0.0 else -up).normalized())
+				st.set_uv(Vector2(off, (row + 0.5) / n))
+				st.add_vertex(p)
+		for i in last - first:
+			var a := i * (COLS + 1)
+			var b := a + COLS + 1
+			for k in COLS:
+				for v: int in [a + k, a + k + 1, b + k + 1, a + k, b + k + 1, b + k]:
+					st.add_index(v)
+		var name_ := "Road" if first == 0 else "Road%d" % first
+		_surface(name_, st.commit())
+		((get_node(name_) as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("kind", 3)
+	kerb_left.resize(n)
+	kerb_right.resize(n)
 
 
 ## Brooklands: bare concrete laid in bays, darker where cars run, with tar in the joints, and the dotted line down the middle that

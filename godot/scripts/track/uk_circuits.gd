@@ -3,8 +3,8 @@ class_name UkCircuits
 ## circuit needs no code. The street circuits (build_street_circuits.py, ids "st_...") follow the British ones in ids(). A circuit's id is "uk_" and its name in the list. Tracks from the track builder (MyTracks) are circuits too.
 
 const LIST := "res://track/geometry/uk_circuits.json"
-## Our own circuits by the start of their id: rallycross events and the night drift map. Not in the menus' list of British circuits.
-const OWN := {"rx_": "res://track/geometry/rx_circuits.json", "dr_": "res://track/geometry/dr_circuits.json"}
+## Our own circuits by the start of their id: rallycross events, the night drift map and the off-road test ground. Not in the menus' list of British circuits.
+const OWN := {"rx_": "res://track/geometry/rx_circuits.json", "dr_": "res://track/geometry/dr_circuits.json", "or_": "res://track/geometry/or_circuits.json"}
 
 const STREET := "res://track/geometry/st_circuits.json"        ## London, Monaco, Tokyo: made by tools/track/build_street_circuits.py
 
