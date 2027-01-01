@@ -576,3 +576,13 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - A ghost's wheels do not turn or steer.
 - Best times and sector colours while driving are per car, not per driver.
 - Not driven by a person yet, and not timed on the owner's graphics card.
+
+### KL-190 Heat in the ground (ADR-190): OPEN
+- The computer drivers' tyres are always at their best temperature, as before: a hot or cold road changes the player's tyres, not theirs.
+- One measured day is the only check. How much a real tyre's grip changes with the road's temperature was not validated: the tyres' working ranges and the heat flow from the road are ASSUMED (§7.17).
+- A place that has just come out of the shade is at once as warm as if it had always been in the sun. Only matters with passing time.
+- Hills, bridges and barriers cast no shade on the road, and trees are fewer with the foliage setting low, so there is less shade too.
+- One wetness for the warmth of the whole road, that of the racing line.
+- The sun stands as at Vale in April on every map, also in Tokyo and Monaco: the same as in the picture.
+- Burnouts do not heat the spot they are made on.
+- Not driven by a person yet.

@@ -2,6 +2,15 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version
+
+### New
+- **The road has a temperature, and your tyres feel it.** Sun heats the tarmac; shade, cloud, rain and night cool it. A hot road warms the tyres, raises their pressure and wears overheated ones faster. On a cold one slicks take longer to grip
+- **Shade counts:** the road is cooler behind trees and buildings and in tunnels
+- **Warmth of the day:** cool, normal or hot, under Weather and time of day, which also shows how hot the road will be
+- **Road and air temperature** on the tyre display
+- **Debug menu:** make the road 20 degrees hotter or colder at once
+
 ## 0.2.5-alpha (not published yet): changing weather, ghost cars and leaderboards
 
 ### New

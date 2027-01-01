@@ -846,3 +846,10 @@ New tests (all pass, all print what they measure):
 - `--selftest --part=touge`: 33 checks pass, with a whole battle of two runs. Parts `drive`, `race`, `drift`, `debug` and `stages1` to `stages3` pass.
 - `--budget`: `tg_rokko_up` OK, 0.51 M triangles, 720 draws, 213 MB; `tg_rokko_down` OK, 0.50 M triangles, 751 draws, 211 MB (320x180 window).
 - Not checked: a person driving it, a controller, a real graphics card.
+
+## Heat in the ground (2027-01-01, ADR-190)
+- `RoadHeatTests`: 7 of 7. British Grand Prix day 2026: 43 to 46 °C worked out, 37.5 to 43.8 °C measured (RR-323). Mild noon 37 °C in the sun, 19 °C in the shade; hot noon 49 °C; night 16 °C; ten minutes of rain 37 to 27 °C.
+- Two minutes of bends on slicks: tread 48 °C on a cool night, 63 °C at a mild noon, 70 °C at a hot noon; pressure 27.9, 29.1 and 29.7 psi; grip by temperature 0.98, 1.00 and 1.00. Rain tyres at a hot noon wear 15 % faster than at a mild one.
+- All xUnit tests: 1187 of 1189; the two that fail are the known ones (KL-020, KL-022).
+- `--selftest` parts `drift` (with the new checks), `race` and `debug` pass. Brands Hatch: 5,619 trees and buildings for shade, found in 35 ms.
+- Not checked: a person driving it, a real graphics card, the cost per frame on the owner's PC.
