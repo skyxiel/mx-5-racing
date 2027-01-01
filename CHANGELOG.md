@@ -14,7 +14,11 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Upgrades for the new cars:** engine, gearbox, tyres, springs, body and more in big steps, as the MX-5 and the Seven already had
 - **Street racing in the new cars:** Peugeot 205 GTIs in London, Silvias in the Two cities cup, and the Lancer Evo against Evos and Mustangs on the World street tour
 - **Special intro shots** for ten standout maps
+- **Slowdown record:** if the game stays below 40 fps for 20 seconds, it saves how the graphics card was doing (memory, clock speed, temperature) in a file on your PC, and tells you if the card's memory is full. NVIDIA cards only for the card's own figures. The speed test shows them too
 - **Debug menu:** "Change in 15 seconds" brings the next change of weather at once
+
+### Improved
+- Barriers, fences and grass edges of the British circuits cost less to draw
 
 ## 0.2.4-alpha (not published yet): seven new cars
 

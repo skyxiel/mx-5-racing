@@ -1294,7 +1294,8 @@ Owner: optimise the game further, and "remember to do this before while making a
 3. **Rivals further than 22 m** (at 65 degrees of view) are drawn as one mesh with at most four surfaces, made from the car's own parts when the race loads (`CarFar`). Paint and brake lights stay the car's own; clear glass, interior details and turning wheels are left out. The same mesh throws every rival's shadow, near and far. New car models get this without any work.
 4. **Equal parts share one mesh** (`CarMeshKit.node`), with coarser versions that Godot picks by size on screen. Before, every wheel and every built part had a mesh of its own at full detail.
 5. Result at the same place: 1.3 M triangles and 1,040 draw calls. Counted on a server; not yet timed on the owner's PC.
-6. Next, not done: the barriers, fences and verges of the British circuits still run round the lap in one piece.
+6. Barriers, fences and verges of the British circuits are cut into 240 m pieces, and from 200 m the barriers are a plain board without a shadow (added for the version after 0.2.4). Heaviest view at Brands Hatch with a race: 1.64 to 1.32 M triangles.
+7. **The game watches for KL-101 itself** (`SlowWatch`): 20 s below 40 fps while driving writes an entry to `user://slowdowns.json`, with the whole graphics card's memory, clocks, temperature and throttle reasons from `nvidia-smi`, plus one good moment per run to compare with. The speed test's report has the same reading. Nothing leaves the PC. If the card's memory is full, the player is told.
 
 ## ADR-140 Track builder (2026-12-29)
 Owner: "Can we also add a track builder?", with tracks that can be saved and put into the game, and "the track builder should mainly focus on just the actual track. And then you should do all the scenery."

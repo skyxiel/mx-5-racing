@@ -7,6 +7,8 @@ extends Node3D
 
 const HEIGHT := 0.75          ## [m] ASSUMED, like a road-side steel barrier
 const THICK := 0.5            ## [m] half-width of the solid part: thick, so a fast car cannot step over it in one tick
+const PIECE_M := 240.0        ## what runs all round the lap is cut into meshes of about this length, so only the near ones are drawn
+const PLAIN_FROM := 200.0     ## [m] further away a barrier is one plain board without a shadow
 const GRASS := Color(0.17, 0.27, 0.10)   ## the same as TerrainBuilder.cs
 const GREY := Color(0.62, 0.64, 0.66)
 const DARK := Color(0.12, 0.12, 0.13)
@@ -111,10 +113,10 @@ func _verge(sign_: float, look: Material, ground: Node3D = null) -> void:
 		rows[0].append(_point(i, sign_, -0.3))
 		rows[1].append(p)
 		rows[2].append(p + out * 1.2 + Vector3.DOWN * 0.9 if ground == null or not _banked(i, sign_) else _foot(p, out, ground))
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pieces := {}
 	for i in n:
 		var j := (i + 1) % n
+		var st := _piece(pieces, i)
 		for r in 2:
 			var quad: Array = [rows[r][i], rows[r + 1][i], rows[r + 1][j], rows[r][i], rows[r + 1][j], rows[r][j]]
 			if sign_ < 0.0:                                   # the front of the sheet must face up, or the sun lights it from below
@@ -122,11 +124,16 @@ func _verge(sign_: float, look: Material, ground: Node3D = null) -> void:
 			for v: Vector3 in quad:
 				st.set_normal(Vector3.UP)
 				st.add_vertex(v)
-	var mi := MeshInstance3D.new()
-	mi.name = "Verge" + ("Left" if sign_ > 0.0 else "Right")
-	mi.mesh = st.commit()
-	mi.material_override = look if look != null else _paint(GRASS, 1.0)
-	add_child(mi)
+	for at: int in pieces:
+		_finish(pieces[at], "Verge" + ("Left" if sign_ > 0.0 else "Right"), look if look != null else _paint(GRASS, 1.0), 0.0, false)
+
+
+## The mesh for the stretch of the lap that sample i is in.
+func _piece(pieces: Dictionary, i: int) -> SurfaceTool:
+	var at := int(i * _track.length / _track.size() / PIECE_M)
+	if not pieces.has(at):
+		pieces[at] = _start()
+	return pieces[at]
 
 
 ## The high side of a curved banking.
@@ -144,9 +151,9 @@ static func _foot(p: Vector3, out: Vector3, ground: Node3D) -> Vector3:
 
 ## Steel barrier: two ribs on posts, solid for the car.
 func _barrier(sign_: float, obstacles: RefCounted) -> void:
-	var st := _start()
+	var near := {}
+	var far := {}
 	var n := _track.size()
-	var any := false
 	for i in range(0, n, _every):
 		var j := (i + _every) % n if i + _every < n else 0
 		var o1 := _offset(i, sign_, "barrier")
@@ -163,14 +170,17 @@ func _barrier(sign_: float, obstacles: RefCounted) -> void:
 		if pit != null and (pit.is_front(i, sign_) or pit.is_front(j, sign_)):       # garages stand here
 			_solid(obstacles, a, b, out)
 			continue
+		var st := _piece(near, i)
 		_beam(st, a, b, out, 0.22, 0.44, 0.07, GREY)
 		_beam(st, a, b, out, 0.53, HEIGHT, 0.07, GREY)
 		_beam(st, a + out * 0.05, b + out * 0.05, out, 0.44, 0.53, 0.02, GREY.darkened(0.45))
 		_beam(st, a + out * 0.08, a + out * 0.08 + along.normalized() * 0.12, out, -0.4, HEIGHT - 0.04, 0.12, GREY.darkened(0.25))
-		any = true
+		_beam(_piece(far, i), a, b, out, 0.22, HEIGHT, 0.07, GREY.darkened(0.06))
 		_solid(obstacles, a, b, out)
-	if any:
-		_finish(st, "Barrier", _paint(Color.WHITE, 0.55, 0.3))
+	var steel := _paint(Color.WHITE, 0.55, 0.3)
+	for at: int in near:
+		_finish(near[at], "Barrier", steel, PLAIN_FROM)
+		_finish(far[at], "BarrierFar", steel, 0.0, false, PLAIN_FROM)
 
 
 func _solid(obstacles: RefCounted, a: Vector3, b: Vector3, out: Vector3) -> void:
@@ -195,10 +205,9 @@ func _risky(i: int, sign_: float) -> bool:
 
 ## Mesh fence on tall posts behind the barrier, on the outside of bends and in front of stands.
 func _catch_fence(sign_: float) -> void:
-	var st := _start()
-	var net := _start()
+	var posts_ := {}
+	var nets := {}
 	var n := _track.size()
-	var any := false
 	for i in range(0, n - _every, _every):
 		var o1 := _offset(i, sign_, "barrier")
 		var o2 := _offset(i + _every, sign_, "barrier")
@@ -212,7 +221,8 @@ func _catch_fence(sign_: float) -> void:
 				near = near or Vector2(s.x - a.x, s.z - a.z).length_squared() < 90.0 * 90.0
 		if not near:
 			continue
-		any = true
+		var st := _piece(posts_, i)
+		var net := _piece(nets, i)
 		var up := Vector3.UP * 3.4
 		var out := _away(i, sign_, b - a)
 		for v: Vector3 in [a, b, b + up, a, b + up, a + up]:
@@ -223,12 +233,12 @@ func _catch_fence(sign_: float) -> void:
 		_beam(st, a, b, out, 3.36, 3.42, 0.05, GREY.darkened(0.2))
 		if (i / _every) % 2 == 0:
 			_beam(st, a, a + (b - a).normalized() * 0.09, out, -0.4, 3.5, 0.09, GREY.darkened(0.2))
-	if not any:
-		return
-	_finish(st, "FencePosts", _paint(Color.WHITE, 0.6, 0.3))
+	var steel := _paint(Color.WHITE, 0.6, 0.3)
 	var m := _paint(Color(0.55, 0.58, 0.60, 0.20), 0.7)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_finish(net, "CatchNet", m, 0.0, false)
+	for at: int in nets:
+		_finish(posts_[at], "FencePosts", steel, 900.0)
+		_finish(nets[at], "CatchNet", m, 600.0, false)
 
 
 ## Tyre stacks in front of the barrier on the outside of the tight bends, red and white at the ends.
@@ -475,11 +485,12 @@ static func _start() -> SurfaceTool:
 	return st
 
 
-func _finish(st: SurfaceTool, name_: String, mat: Material, seen := 0.0, shadow := true) -> void:
+func _finish(st: SurfaceTool, name_: String, mat: Material, seen := 0.0, shadow := true, from := 0.0) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = name_
 	mi.mesh = st.commit()
 	mi.material_override = mat
+	mi.visibility_range_begin = from
 	mi.visibility_range_end = seen          # counted from the middle of the mesh: only for pieces, not for what runs all round the lap
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi, true)

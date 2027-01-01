@@ -64,6 +64,8 @@ static func text(r: Dictionary) -> String:
 	var lines := PackedStringArray(["MX-5 Racing speed test%s" % (" (short run)" if bool(r.short) else ""),
 		"Version %s, %s" % [SpeedStats.show(r.version, "%s"), String(r.date).replace("T", " ")], verdict(r), ""])
 	lines.append_array(machine_lines(r))
+	if r.has("card"):
+		lines.append(SlowWatch.card_line(r.card))
 	var rows: Array = (r.scenes as Array).duplicate()
 	rows.append(r.overall)
 	for row: Dictionary in rows:

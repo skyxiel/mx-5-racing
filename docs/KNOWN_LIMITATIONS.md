@@ -446,7 +446,10 @@ Race distances, number of rivals and difficulty are guesses, and no person has d
 - One report: 23 fps after 17 minutes on a GTX 1060 3GB, against 88 fps freshly started with the same settings, triangles and draw calls. Every scene was about four times slower.
 - Suspected, not proven: the card's memory was full. The game used about 1.55 GB and other programs about 1.5 GB of 3 GB. ADR-091 lowers the game's share.
 - Not the cause as far as checked: the engine's memory figures stay level over three races and menus in a row, and a 12-car race takes about 0.3 ms per physics tick on the processor (measured on a server, not on that PC).
-- Not reproduced on that PC on 2026-12-28: a 12-minute session of the new build ended at 85 fps. Next: a speed test after normal play, with the card's memory read while it is slow.
+- Not reproduced on that PC on 2026-12-28: a 12-minute session of the new build ended at 85 fps.
+- 2027-01-01: no growth either over two rounds of 11 places (races, drift, rally, touge, garage and menu): 402 MB on the second and third visit to Vale.
+- The report itself had about 42 of 43 ms on the graphics card, with the same work to draw, so the card was slower, not the game's processor side. Two causes fit: its memory was full because of other programs, or it ran at a low clock speed. Nothing measured tells them apart yet.
+- Next: `user://slowdowns.json` records both by itself when it happens again (ADR-100, point 7).
 
 ### KL-096 Road MX-5: outside size taken from the Cup car (ADR-081): OPEN
 `nd2_road_club_6mt.json` has no length or width, so contact uses the Cup car's 3.915 x 1.735 m. ASSUMED. The road car's own figures need a source.

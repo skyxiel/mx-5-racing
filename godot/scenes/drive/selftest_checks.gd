@@ -277,6 +277,15 @@ func _check_commands() -> void:
 	fc._trim()
 	_check(fc._ms.size() == 100, "frame-rate counter keeps the last 10 s: %d frames of 100 ms" % fc._ms.size())
 	fc.free()
+	var sw := SlowWatch.new()
+	var said := []
+	for fps: float in [85.0, 85.0, 23.0, 23.0, 23.0, 85.0, 23.0, 23.0]:
+		said.append(sw.judge(fps, 200.0 if said.size() < 5 else 400.0))
+	_check(said == ["good", "", "", "slow", "", "", "", "slow"], "slow watch: one good moment, then only lasting slowness %s" % [said])
+	sw.free()
+	var card := SlowWatch.parse_card("3072, 2990, 1708, 1999, 3802, 4004, 71, 99, [N/A], P0, 0x0000000000000004\n")
+	_check(card.get("clocks.gr") == 1708.0 and card.get("pstate") == "P0" and not card.has("power.draw") and SlowWatch.memory_full(card) and SlowWatch.parse_card("no devices").is_empty()
+		and SlowWatch.card_line(card).contains("memory 2990 of 3072 MB"), "slow watch: reads the graphics card's figures")
 	var saved := drive.mapper.config.active_profile
 	var fired := func(profile: String, pad_name: String, buttons: Array) -> Array[StringName]:
 		drive.mapper.set_profile(profile)
