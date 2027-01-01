@@ -144,7 +144,7 @@ public sealed partial class RaceField
         double wet = Entries.Count > 0 ? Entries[0].Car.Conditions?.Wetness ?? 0 : 0;
         if (wet >= 0.15 && _wetWas < 0.15) _slipUntilS = TimeS + 15;
         _wetWas = wet;
-        for (int k = 0; k < n; k++) Entries[k].Flag = FlagFor(k, n);
+        for (int k = 0; k < n; k++) { var e = Entries[k]; e.Flag = FlagFor(k, n); e.Driver.LetBy = e.Flag == RaceFlag.Blue; }
     }
 
     /// <summary>How long each car has been standing or crawling.</summary>
