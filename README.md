@@ -4,7 +4,7 @@ A Mazda MX-5 driving simulator for Windows, built in Godot 4.8 with its own phys
 
 ![The Parts and paint page, trying a rear wing on the road car](docs/screenshots/readme/mods.png)
 
-**Status:** alpha, updated weekly. Newest version: 0.2.5-alpha, with a launcher and a normal Windows download, on the [Releases page](https://github.com/skyxiel/mx-5-racing/releases). What is new: [CHANGELOG.md](CHANGELOG.md). Which version is which: [VERSIONS.md](docs/VERSIONS.md).
+**Status:** alpha, updated weekly. Newest version: 0.3.1-alpha, with a launcher and a normal Windows download, on the [Releases page](https://github.com/skyxiel/mx-5-racing/releases). What is new: [CHANGELOG.md](CHANGELOG.md). Which version is which: [VERSIONS.md](docs/VERSIONS.md).
 
 > Picking this project up, person or AI? Read this page, then [docs/CURRENT_STATUS.md](docs/CURRENT_STATUS.md) for the live state and [docs/NEXT_TASKS.md](docs/NEXT_TASKS.md) for what comes next. This page is the overview; those two change more often.
 

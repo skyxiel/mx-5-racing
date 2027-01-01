@@ -1353,3 +1353,10 @@ Owner: the force feels clunky, "it like snaps to one side", take iRacing as the 
 7. **No invented effects.** As in iRacing, everything else felt comes from the front tyres.
 8. **Old settings are dropped** except on/off and the wheel's rotation: they were chosen against a force of the wrong sign.
 All comfort values are ASSUMED. Sources: iRacing support article 31000133335, irFFB's wiki (60 and 360 Hz), driver61's guide.
+
+## ADR-190 The game offers its own updates (2027-01-01)
+Owner: "allow updates ... it should update directly from GitHub. The newest version."
+1. **The launcher still does the updating** (ADR-072): a running program cannot replace itself, and the safe download is already there. The game looks once per start for a newer published version and shows it in the main menu. "Update" starts the launcher and closes the game.
+2. **No launcher on the PC:** the game fetches it (0.2 MB) to the folder where the launcher keeps itself, and only keeps it if it matches the checksum GitHub gives.
+3. **Nothing by itself:** nothing is downloaded until the player presses Update. Settings > Gameplay turns the look-up off. It sends nothing about the player.
+4. Same rules for "newest" as the launcher's `ReleaseFeed.cs` and `GameVersion.cs`; `updates.gd` repeats them because the game cannot load the launcher's code. Tested in `test_pad_menus.gd`.
