@@ -608,3 +608,9 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - A replay shows the damage of its last moment from the start. The ghost is never damaged.
 - Stripes and numbers painted by the shader slide a little over a dent.
 - Nobody has judged by driving whether "normal" is too much or too little.
+
+### KL-270 Upgrade and tune (ADR-270): OPEN
+- The size of every step is assumed: directions hold, amounts are a guess (RR-309).
+- Inner parts such as the engine, gearbox and springs are not modelled; the camera goes to where they sit.
+- Camber cannot be changed yet, because the tyre model has no camber. Gears cannot be set one by one; the final drive moves them all.
+- Not tried with a real controller, and the frame rate on the owner's PC is not measured.

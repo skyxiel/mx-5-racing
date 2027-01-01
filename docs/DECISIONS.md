@@ -1380,3 +1380,11 @@ Owner: "Start making crash physics." Until now a car was a rigid box that stoppe
 6. **Repairs:** a pit stop (4 s and 10 s per metre of dents, at most 30), every fresh start, and a reset in free drive. A reset in a race, event or stage only bends it back by 40 %. Rivals stop when a wheel or the engine needs it.
 7. **Bits** are one MultiMesh of at most 120, taken away after 20 s. Steam uses the puffs of `WheelEffects`.
 The side and tail strength, depth limits and all effects on driving are ASSUMED (`config/sim/crash.json`).
+
+## ADR-270 Upgrade and tune (2027-01-01)
+Owner: "expand the mod menu with more options to change stuff", with the camera zooming to the part it affects, "and then that should feel seamless".
+1. **One screen** (`TuneScreen`) for parts and settings, by area of the car. Areas open in place; only the camera moves. It replaces the Upgrades page (its steps live on in `UpgradeSteps` as the "Whole car" line). Parts list, paint, builds and compare stay in `ModsScreen`; `SetupScreen` stays in the pause and pit menus.
+2. **Camera** (`CarView`): a critically damped spring. On a long way it pulls back, goes round the car and comes in again. It starts where the garage camera was. A test samples the way between views on all cars: it never enters the car. What is behind the full-screen car is not drawn.
+3. **More settings:** `config/garage/setup/tune_*.json`, written by `tools/cars/build_cars.py`. All steps are round ASSUMED figures (RR-309) on values the cars already have, and only without race rules. Standard is always "no change", so standard cars and saved builds give the same results.
+4. **Toe as an angle:** model inputs `toe_front` and `toe_rear` (degrees per wheel, + = in), because the new cars have no toe measuring diameter.
+5. **Tall wing and street kit** now have assumed downforce and drag instead of "looks only". Builds with those parts drive differently from before.

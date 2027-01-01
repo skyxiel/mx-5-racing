@@ -2,6 +2,14 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version
+
+### New
+- **Upgrade and tune:** one full-screen menu for parts and settings. The car fills the screen and the camera glides to the part you are changing. In the garage, the side menu and the pause menu. LB / RB goes to the next area
+- **More to change on every car:** final drive, differential lock, brake strength, steering speed, toe, extra weight and, where the car has them, spring balance, rake, compression, rebound and wing angle
+- **New parts for the road cars:** big brakes, quick steering rack, race clutch, light panels, track day slicks and a first engine tune for four of them
+- **Tall rear wings press the car down** and add a little drag. They were only for looks before
+
 ## 0.3.2-alpha (not published yet): crash physics and road heat
 
 ### New

@@ -17,7 +17,7 @@ const AREAS := [
 	["body", "Body and weight", "weight", "above", [], []],
 ]
 ## Where the camera goes for a slot or setting whose own id is not a view. The first word found in the id counts.
-const LOOK := [["_front_bar", "springs_front"], ["_rear_bar", "springs_rear"], ["tyre_pressure_rear", "tyre_rear"], ["pressure_13_rear", "tyre_rear"], ["tyre", "tyres"],
+const LOOK := [["wing_front", "front_splitter"], ["wing_rear", "rear_wing"], ["_front_bar", "springs_front"], ["_rear_bar", "springs_rear"], ["tyre_pressure_rear", "tyre_rear"], ["pressure_13_rear", "tyre_rear"], ["tyre", "tyres"],
 	["brake_bias", "brakes_rear"], ["handbrake", "brakes_rear"], ["brake", "brakes"], ["ride_height_front", "springs_front"], ["ride_height_rear", "springs_rear"],
 	["ride_height", "side"], ["coilover", "side"], ["rake", "side"], ["toe_front", "toe_front"], ["toe_rear", "toe_rear"], ["toe", "toe_front"], ["front_arb", "springs_front"],
 	["rear_arb", "springs_rear"], ["_front", "springs_front"], ["_rear", "springs_rear"], ["spring", "springs_front"], ["damp", "springs_front"], ["bump_all", "springs_front"],
