@@ -491,6 +491,7 @@ func _test_garage() -> void:
 	_press(JOY_BUTTON_A)
 	await _frames(2)
 	_true("garage: a car can be taken out", cars.size() == n and not mine in cars and ui.state == "look")
+	await _walk(ui, room)
 	while cars.size() < 12:
 		var e: Dictionary = room.garage.add("Filler", cars[0].sel)
 		room.show_car(e)
@@ -508,7 +509,7 @@ func _test_garage() -> void:
 ## Upgrades: every step of every car fits, also all together, and they end up on the garage car.
 func _upgrades(ui: Control, room: Node3D) -> void:
 	var file := load("res://godot/ui/menus/upgrade_screen.gd") as GDScript
-	for base: String in ["road_nd2_club", "caterham_420r", "cup_2026"]:
+	for base: String in ["road_nd2_club", "caterham_420r", "cup_2026", "mini", "gti", "escort", "evo", "s15", "mustang"]:
 		var plain: Dictionary = game.garage.DefaultSelection(base, "open")
 		var bad: Array = []
 		for a: Dictionary in file.call("areas", plain):
@@ -577,3 +578,46 @@ func _design(ui: Control, room: Node3D) -> void:
 		and room.garage.cars.filter(func(c: Dictionary) -> bool: return not c.colours.design.is_empty()).size() == 1)
 	var again: Array = (load("res://godot/scripts/data/my_garage.gd") as GDScript).call("open").cars
 	_true("design: it is saved", again.any(func(c: Dictionary) -> bool: return c.colours.design == e.colours.design))
+
+
+## On foot in the garage: begin, walk against a car, reach it, its menu, sit in it, move it, and stop.
+func _walk(ui: Control, room: Node3D) -> void:
+	ui.choose(room.garage.cars[0])
+	var car: Dictionary = ui.car
+	_press(JOY_BUTTON_LEFT_STICK)
+	var w: Node3D = room.walker
+	await _frames(2)
+	_true("walk: L3 puts the player beside the car", ui.state == "walk" and w.active and w.camera.current and ui.car == car)
+	var plan: Object = room.hall.plan
+	var free := func() -> bool: return room.garage.cars.map(room.print_of).all(func(p: Dictionary) -> bool: return plan.get_script().call("gap", p, Vector2(w.position.x, w.position.z)) > 0.28)
+	_true("walk: in a free place", free.call())
+	var bad := 0
+	for yaw: float in [0.0, 1.1, 2.0, 2.9, 4.0, 5.2]:
+		w.look_yaw = yaw
+		for i in 120:
+			w.step(0.05, Vector2(0.3, 1.0), true)
+			bad += 0 if free.call() and absf(w.position.x) < 12.8 and absf(w.position.z) < 8.8 else 1
+	_true("walk: never through a car or a wall (%d)" % bad, bad == 0)
+	var view: bool = w.first_person
+	_press(JOY_BUTTON_Y)
+	_true("walk: Y changes the view", w.first_person != view and ui.state == "walk")
+	_press(JOY_BUTTON_Y)
+	room.walk(car)
+	await _frames(2)
+	_press(JOY_BUTTON_X)
+	_true("walk: X opens the car's menu and the player waits", ui.state == "menu" and w.frozen and w.camera.current)
+	await _frames(2)
+	_press(JOY_BUTTON_B)
+	_true("walk: B closes it, on foot again", ui.state == "walk" and not w.frozen)
+	await _frames(2)
+	_press(JOY_BUTTON_A)
+	_true("walk: A sits inside", ui.state == "sit" and room.inside == car and not w.active and room.cam.current)
+	_press(JOY_BUTTON_B)
+	_true("walk: B gets out again", ui.state == "walk" and w.active and room.inside.is_empty() and free.call())
+	ui.car = car
+	ui.start_move()
+	_true("walk: a car is moved with the camera over the room", ui.state == "move" and room.cam.current)
+	_press(JOY_BUTTON_B)
+	_true("walk: and then on foot again", ui.state == "walk" and w.active)
+	_press(JOY_BUTTON_B)
+	_true("walk: B stops walking", ui.state == "look" and room.cam.current and not w.active)

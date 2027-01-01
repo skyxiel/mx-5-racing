@@ -1214,6 +1214,12 @@ Owner: "they always take the driving line [at the start] as that's incorrect, as
 7. **Measured** (Cup cars, pace 0.88, 12 cars, 8 circuits, 3 seeds, first 60 s): contacts 117 before, 34 after; harder than 2.5 m/s 74 and 16; time off the road 23 s and 4.5 s. No extra grip or power for anybody. The numbers in the code are ASSUMED, chosen with these races.
 8. **A pass begins** on a straight or under braking, not in a bend, where leaving the line only loses time. Passing on a clear lap is still weak: KL-103.
 
+## ADR-121 On foot in the garage (2026-12-29)
+Owner: look around the garage; leaving the car to walk (ADR-120).
+1. **The same `Walker` as in the drive scene**, started with the left stick's click or from a car's menu. `GarageScreen` reads the buttons (A sits inside, X opens the car's menu, Y changes the view, B stops), and comes back to walking after the menu, a move or sitting inside.
+2. **`GarageFloor` stops the walker** at walls, furniture and cars, with the footprints `GaragePlan` already has. Through a gap narrower than a person there is no way.
+3. **Cost:** the lamps' shadows are drawn again whenever something in their light moves, which would be every frame here. So the driver throws none (`DriverFigure.shadows`) and gets a soft spot on the floor.
+
 ## ADR-099 The player's own designs on the car (2026-12-29)
 Owner: a livery editor with colours, decals and numbers, opened from the garage.
 1. **A design is a list of up to 16 pieces** (`CarDesign`): a shape, stripe, text or number with place, size, turn and colour, in metres in the car's own frame. It is saved with the car's colours as `design`, so older saves simply have none.
@@ -1223,7 +1229,7 @@ Owner: a livery editor with colours, decals and numbers, opened from the garage.
 Not measured: the cost on the owner's graphics card (KL-105).
 
 ## ADR-096 Upgrades in steps (2026-12-28)
-Owner: "a garage where you tune and upgrade your cars"; everything is free for now. `UpgradeScreen` sets one area of the car at a time to a step from `config/garage/upgrades.json`, or every area to Street (first step) or Track (last step). A step only names existing parts, so no figure is new and all checks stay with `GarageBridge`. "Parts and paint" still offers every single part, "Setup" the fine adjustment. A race car leaves the Cup rules while an upgrade is on it and returns to them without. A new kind of car gets the page once it has lines in that file. Not included: brakes and wings change the calculated figures only as far as the parts' data do.
+Owner: "a garage where you tune and upgrade your cars"; everything is free for now. `UpgradeScreen` sets one area of the car at a time to a step from `config/garage/upgrades.json`, or every area to Street (first step) or Track (last step). A step only names existing parts, so no figure is new and all checks stay with `GarageBridge`. "Parts and paint" still offers every single part, "Setup" the fine adjustment. A race car leaves the Cup rules while an upgrade is on it and returns to them without. A new kind of car gets the page once it has lines in that file (since 2027-01-01 also the cars of ADR-150, except the 911 GT3 Cup, which has nothing to upgrade). Not included: brakes and wings change the calculated figures only as far as the parts' data do.
 
 ## ADR-095 The player's garage (2026-12-28)
 Owner: "could we get a garage editor so we can place cars that we make in there? And look around."

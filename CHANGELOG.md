@@ -8,6 +8,12 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Hill climb single-seater:** 650 hp in about 450 kg, with open wheels, big wings and a screen on the steering wheel. Find it under GT and hill climb when you choose a car, or under Rally and hill climb
 - **Engine sounds of their own** for the Mustang (V8), the 911 (flat six) and the single-seater (racing V8), for rivals too
 
+## Next version
+
+### New
+- **Walk round your garage:** click the left stick (F on the keyboard), or choose it in a car's menu. First or third person, and you can run. Beside a car, A sits inside and X opens its menu
+- **Upgrades for the new cars:** engine, gearbox, tyres, springs, body and more in big steps, as the MX-5 and the Seven already had
+
 ## 0.2.4-alpha (not published yet): seven new cars
 
 ### New
