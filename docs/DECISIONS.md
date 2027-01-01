@@ -1103,7 +1103,7 @@ Owner: "a street racing series as well", on Tokyo, Monaco and London street trac
 2. **Each round has its own time of day** (`times` in `series.json`), mostly night. It replaces the player's choice for that race and time stands still. Weather stays the player's choice.
 3. **Races are set by distance** (`race_km`), so the laps follow from the length of each track.
 4. **A season is hidden until all its circuits are in the game** (`RaceSeries.all`); the career card then shows its plan. The ids are `st_london`, `st_monaco` and `st_tokyo`.
-5. **Cars:** the fast road MX-5s, and a new build "Street racer, turbo" for the top season, from parts the garage already has. Other makes can replace them through `car`, `cars` and `preset`.
+5. **Cars** (changed 2026-12-29, when the new cars arrived): street Peugeot 205 GTI in London, street Silvia S15 in the Two cities cup, Lancer Evo VI against Evos and Mustangs on the World street tour. Before that all three used road MX-5s. The build "Street racer, turbo" stays in the garage.
 
 ## ADR-092 The Art of Rally look (2026-12-28)
 Owner: "if we could go for an Art of Rally type look, that would be good", with cars more realistic than in that game and no full black windows. The rules are in `docs/STYLE_GUIDE.md`. This replaces "something like base game Assetto Corsa, but low poly" as the target look.

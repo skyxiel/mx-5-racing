@@ -14,6 +14,11 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Walk round your garage:** click the left stick (F on the keyboard), or choose it in a car's menu. First or third person, and you can run. Beside a car, A sits inside and X opens its menu
 - **Upgrades for the new cars:** engine, gearbox, tyres, springs, body and more in big steps, as the MX-5 and the Seven already had
 
+## Next version
+
+### New
+- **Street racing in the new cars:** Peugeot 205 GTIs in London, Silvias in the Two cities cup, and the Lancer Evo against Evos and Mustangs on the World street tour
+
 ## 0.2.4-alpha (not published yet): seven new cars
 
 ### New
