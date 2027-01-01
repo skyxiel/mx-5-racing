@@ -722,6 +722,12 @@ public sealed class Vehicle
             // Negated so that a NaN speed also refuses.
             if (!(Math.Abs(forwardSpeedMs) < Spec.Drivetrain.ReverseSelectMaxSpeedMs)) return;
         }
+        if (dir < 0 && target > 0 && Spec.Drivetrain.DownshiftProtection)
+        {
+            // The road speed counts too, or a locked wheel would let any gear through.
+            double forward = (s.OrientationEB.ToMatrix() * Vec3.UnitX).Dot(s.VelocityE) / Spec.TyreAt(_driven[0]).RollingRadiusM;
+            if (Spec.Drivetrain.OverallRatio(target) * Math.Max(DrivenSpeed, forward) > Spec.Engine.RevLimitRadS) return;
+        }
         s.Gear = target;
         s.ShiftDirection = dir;
         s.ClutchStuck = false;

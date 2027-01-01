@@ -241,7 +241,7 @@ func _setup() -> void:
 	hud.add_child(ffb_panel)
 	if sim != null:
 		ffb_panel.set_car_lock(sim.SteeringWheelLockDeg)
-		hud.set_rev_limit(sim.RevLimitRpm)
+		hud.set_rev_limit(sim.RevLimitRpm, sim.ShiftLightRpm)
 	hud.set_banner(SIM_BANNER % sim.TestValueCount if use_sim_physics else STANDIN_BANNER)
 	# >>> car model + cameras (godot-developer, 2026-12-18)
 	if sim != null:

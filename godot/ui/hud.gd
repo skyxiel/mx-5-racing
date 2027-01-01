@@ -23,6 +23,7 @@ const DELTA_FULL := 1.0             ## [s] the delta bar is full at this differe
 
 var settings: GameSettings = null    ## null: defaults (test scenes)
 var rev_limit_rpm := 0.0
+var shift_flash_rpm := 0.0           ## all shift lights flash from here on
 var _warn: Label
 
 var speed_label: Label
@@ -292,11 +293,13 @@ func toggle_debug() -> void:
 	_apply_visibility()
 
 
-func set_rev_limit(rpm: float) -> void:
+## flash: where the car's own shift lights flash, 0 if not known.
+func set_rev_limit(rpm: float, flash := 0.0) -> void:
 	rev_limit_rpm = rpm
+	shift_flash_rpm = flash if flash > 0.0 else rpm * GameSettings.SHIFT_LIGHT_TOP
 	rpm_display_max = rpm * 1.05
 	rpm_bar.max_value = rpm_display_max
-	rpm_bar.red_from = rpm * GameSettings.SHIFT_LIGHT_TOP
+	rpm_bar.red_from = shift_flash_rpm
 
 
 ## The strip keeps to the bottom middle whatever it shows.
@@ -325,12 +328,12 @@ func apply_state(s: VehicleState) -> void:
 	last_lap_label.text = "Last  " + (format_time(s.last_lap_time) if s.last_lap_time >= 0.0 else "--:--.---")
 
 
-## Shift lights from SHIFT_LIGHT_FROM to SHIFT_LIGHT_TOP of the car's rev limit; all flash at the top.
+## Shift lights from SHIFT_LIGHT_FROM of the car's rev limit up to shift_flash_rpm; there all flash.
 func _shift_lights(rpm: float) -> void:
 	if rev_limit_rpm <= 0.0:
 		return
 	var lo := GameSettings.SHIFT_LIGHT_FROM * rev_limit_rpm
-	var hi := GameSettings.SHIFT_LIGHT_TOP * rev_limit_rpm
+	var hi := shift_flash_rpm
 	var n := int(clampf((rpm - lo) / (hi - lo), 0.0, 1.0) * LIGHTS + 0.001) if rpm >= lo else 0
 	var flash := rpm >= hi and fmod(Time.get_ticks_msec() / 1000.0, 0.16) < 0.08
 	for k in LIGHTS:

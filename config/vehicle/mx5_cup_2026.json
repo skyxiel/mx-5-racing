@@ -58,6 +58,13 @@
         "date": "2026-12-24",
         "decision": "ADR-038 item 1",
         "summary": "Cup mu follows the refitted road root through the F2 chain (x 1.13595); ESTIMATED low."
+      },
+      {
+        "schema_version": "1.3.0",
+        "definition": "v1.2",
+        "date": "2027-01-01",
+        "decision": "ADR-210",
+        "summary": "New keys engine.shift_light_below_limit (100 rpm) and transmission.downshift_protection (1), RR-290."
       }
     ]
   },
@@ -357,6 +364,16 @@
         "notes": "Dev placeholder, no source (engine.md §9: 5.24 rad/s).",
         "gap": "G-06"
       },
+      "shift_light_below_limit": {
+        "value": 100,
+        "unit": "rpm",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-290",
+        "url": "https://s100.iracing.com/wp-content/uploads/2025/02/Global-Mazda-MX5_Manual_V2.pdf",
+        "confidence": "medium",
+        "notes": "iRacing's manual of this car: the lights flash at 7400 rpm, the limiter cuts at 7500. Display only.",
+        "gap": null
+      },
       "rotating_inertia": {
         "value": 0.15,
         "unit": "kg*m^2",
@@ -654,6 +671,16 @@
         "confidence": "low",
         "notes": "Sim value; ECU auto-blip downshift.",
         "gap": "G-09"
+      },
+      "downshift_protection": {
+        "value": 1,
+        "unit": "none",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-290",
+        "url": "https://s100.iracing.com/wp-content/uploads/2025/02/Global-Mazda-MX5_Manual_V2.pdf",
+        "confidence": "medium",
+        "notes": "1 = a downshift that would take the engine past its limit is ignored (iRacing's manual of this car). The exact threshold is not published: the rev limit is ASSUMED.",
+        "gap": null
       },
       "blip_band": {
         "value": 10,

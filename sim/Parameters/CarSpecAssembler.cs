@@ -71,6 +71,7 @@ public static class CarSpecAssembler
             RevLimitRadS = p.Scalar("engine.rev_limit"),
             LimiterHysteresisRadS = p.Scalar("engine.limiter_hysteresis"),
             IdleControllerBandRadS = settings.IdleControllerBandRadS,
+            ShiftLightRadS = p.Scalar("engine.rev_limit") - Optional(p, "engine.shift_light_below_limit", double.NaN),
             IdleThrottleMax = Optional(p, "engine.idle_throttle_max", settings.IdleThrottleMax),
         };
 
@@ -87,6 +88,7 @@ public static class CarSpecAssembler
             ClutchCapacityNm = p.Scalar("transmission.clutch_torque_capacity"),
             ShiftTimeUpS = p.Scalar("transmission.shift_time_up"),
             ShiftTimeDownS = p.Scalar("transmission.shift_time_down"),
+            DownshiftProtection = Optional(p, "transmission.downshift_protection", 0) != 0,
             BlipBandRadS = p.Scalar("transmission.blip_band"),
             LsdPreloadNm = p.Scalar("transmission.lsd_preload"),
             LsdLockingAccel = p.Scalar("transmission.lsd_locking_coefficient_accel"),

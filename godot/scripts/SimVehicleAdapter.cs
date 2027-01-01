@@ -67,6 +67,8 @@ public partial class SimVehicleAdapter : Node
 
     /// <summary>The car's rev limit (DB engine.rev_limit) for the HUD's rpm scale and shift lights. [rev/min]</summary>
     public double RevLimitRpm => Vehicle.Spec.Engine.RevLimitRadS * Units.RadSToRpm;
+    /// <summary>Where the shift lights flash, or 0 when that is not known for this car. [rev/min]</summary>
+    public double ShiftLightRpm => double.IsFinite(Vehicle.Spec.Engine.ShiftLightRadS) ? Vehicle.Spec.Engine.ShiftLightRadS * Units.RadSToRpm : 0;
 
     /// <summary>Garage: replaces the Vehicle with one built from <paramref name="spec"/> (the sim has no live part swap,
     /// docs/GARAGE.md) and re-attaches the same ground and surfaces. The car must be reset afterwards (ResetCar).</summary>

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Mx5.Sim;
+using Mx5.Sim.Compare;
 using Mx5.Sim.Headless;
 using Mx5.Sim.Model;
 using Mx5.Sim.Parameters;
@@ -13,9 +14,12 @@ using Mx5.Sim.Parameters;
 // Loads config/vehicle/mx5_cup_2026.json + stage1_test_values.json and config/sim/sim_settings.json from the repo.
 // A scenario with a "road_test" block (road_test_reference.md §5) runs the launch sweep instead and writes the best run's
 // trace plus the M2 hand-calc traces to the CSV (columns: series,t_s,x_m,v_ms,rpm,gear).
+// --compare <recording.ibt> [more.ibt]: our Cup car next to the car in iRacing recordings (ADR-180).
+if (args.Length > 1 && args[0] == "--compare") return Compare(args[1..]);
 if (args.Length < 1 || args[0] is "-h" or "--help")
 {
     Console.WriteLine("Usage: Mx5.Sim.Runner <scenario.json> [-o telemetry.csv]");
+    Console.WriteLine("       Mx5.Sim.Runner --compare <recording.ibt> [more.ibt]");
     return 2;
 }
 string scenarioPath = Path.GetFullPath(args[0]);
@@ -45,6 +49,24 @@ catch (MissingParametersException e)
 {
     Console.Error.WriteLine(e.Message);
     return 3;
+}
+
+static int Compare(string[] paths)
+{
+    try
+    {
+        string start = Directory.GetCurrentDirectory();
+        var r = CarComparison.Run(paths, CarSpec.LoadDefault(start), SimSettings.LoadDefault(start), (_, what) => Console.Error.WriteLine(what + " ..."));
+        Console.WriteLine($"{r.Car} (version {r.Version}) at {string.Join(", ", r.Tracks)}, {r.DrivenS / 60:F1} minutes driven, against our Cup car");
+        foreach (var x in r.Rows)
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  {x.Group,-40} {x.Label,-36} {x.Theirs,10:F3} {x.Ours,10:F3} {x.Unit,-6} {x.OffPercent,7:F1} %  {x.Verdict}"));
+        return 0;
+    }
+    catch (Exception e) when (e is FormatException or IOException)
+    {
+        Console.Error.WriteLine(e.Message);
+        return 4;
+    }
 }
 
 static int RunRoadTest(Scenario sc, string start, string outPath)

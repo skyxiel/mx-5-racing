@@ -37,7 +37,7 @@ func apply_garage() -> String:
 	(drive.car_visual as Mx5Car).configure_from_sim(drive.sim)
 	fit_body()
 	drive.show_driver()
-	drive.hud.set_rev_limit(drive.sim.RevLimitRpm)
+	drive.hud.set_rev_limit(drive.sim.RevLimitRpm, drive.sim.ShiftLightRpm)
 	_update_tt_setup()
 	_update_setup_badge()
 	drive.pit.fit_tank()

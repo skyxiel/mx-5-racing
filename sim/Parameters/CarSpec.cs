@@ -119,6 +119,8 @@ public sealed record EngineSpec
     public double StallSpeedRadS { get; init; }
     public double RevLimitRadS { get; init; }
     public double LimiterHysteresisRadS { get; init; }
+    /// <summary>Engine speed at which the shift lights flash; NaN = not known for this car. Display only. [rad/s]</summary>
+    public double ShiftLightRadS { get; init; } = double.NaN;
     /// <summary>Idle controller band, from sim settings (controller tuning, not car data, ADR-032). [rad/s]</summary>
     public double IdleControllerBandRadS { get; init; }
     /// <summary>Idle controller throttle clamp, from sim settings (ADR-032). [-]</summary>
@@ -144,6 +146,8 @@ public sealed record DrivetrainSpec
     public double ClutchCapacityNm { get; init; }
     public double ShiftTimeUpS { get; init; }
     public double ShiftTimeDownS { get; init; }
+    /// <summary>The gearbox ignores a downshift that would take the engine past its limit (ADR-210).</summary>
+    public bool DownshiftProtection { get; init; }
     public double BlipBandRadS { get; init; }
     public double LsdPreloadNm { get; init; }
     public double LsdLockingAccel { get; init; }
