@@ -1,0 +1,77 @@
+{
+  "schema": "mx5-component/2",
+  "id": "engine.evo_road_tune",
+  "name": "Exhaust and engine map",
+  "description": "A little more boost and a freer exhaust.",
+  "category": "engine",
+  "slot": "engine",
+  "compatible": {
+    "bases": [
+      "evo"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [
+    "engine_curve_mods_v1"
+  ],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "About 300 hp.",
+    "affects": [
+      "Engine.WotSpeedRadS",
+      "Engine.WotTorqueNm"
+    ],
+    "direction": {
+      "*": {
+        "peak_engine_torque": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
+  },
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
+  "metadata": {},
+  "engine_curve": {
+    "kind": "table",
+    "points": [
+      [850, 133.7],
+      [1500, 186.9],
+      [2000, 261.3],
+      [2500, 366.2],
+      [2750, 405.0],
+      [3000, 410.3],
+      [3500, 408.1],
+      [4000, 402.6],
+      [4500, 393.8],
+      [5000, 381.7],
+      [5500, 367.4],
+      [6000, 350.9],
+      [6500, 332.9],
+      [7000, 294.8],
+      [7400, 258.5]
+    ],
+    "unit": "rpm, N*m",
+    "status": "ASSUMED",
+    "ref": "RR-309",
+    "notes": "Shape and size assumed from what tuners of this engine commonly quote; no single source."
+  }
+}

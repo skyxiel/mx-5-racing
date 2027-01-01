@@ -36,6 +36,7 @@ public sealed class BodyGroundContact
         double im = 1 / car.MassKg, deepest = 0;
         Mat3 inv = car.Spec.InertiaB.Inverse();
         HardestMs = 0;
+        if (car.Ground is RoadSurface { Layered: true } && s.GroundHint[0] >= 0) Array.Fill(_hint, s.GroundHint[0]);      // over or under a bridge: the level the wheels are on
         for (int i = 0; i < _points.Length; i++)
         {
             Mat3 R = s.OrientationEB.ToMatrix();

@@ -1,0 +1,42 @@
+{
+  "schema": "mx5-component/2",
+  "id": "tyres.kart_hard",
+  "name": "Hire kart tyre",
+  "description": "Hard rubber that lasts for months and slides early.",
+  "category": "tyres",
+  "slot": "tyre",
+  "compatible": {
+    "bases": [
+      "sr5"
+    ],
+    "classes": [
+      "open"
+    ]
+  },
+  "requires": [],
+  "requires_any": [],
+  "excludes": [],
+  "provides": [],
+  "model_requirements": [],
+  "effects": [],
+  "mass_items": [],
+  "setup_parameters": [],
+  "constraints": [],
+  "cost": {
+    "value": null,
+    "currency": null,
+    "status": "UNKNOWN",
+    "ref": null
+  },
+  "installation": {
+    "requires_alignment": false,
+    "labour_hours": null,
+    "notes": ""
+  },
+  "performance_implications": {
+    "text": "Changes nothing (as delivered).",
+    "affects": []
+  },
+  "caveat": "Grip is an estimated tyre class.",
+  "metadata": {}
+}

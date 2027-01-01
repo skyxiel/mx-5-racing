@@ -118,7 +118,7 @@ public class SuspensionSetupTests(ITestOutputHelper output)
     [Fact]
     public void Damper_InfiniteKnee_IsTheLinearDamper_Bitwise()
     {
-        foreach (var c in Stock.Corners)
+        foreach (var c in TestCar.Plain.Corners)
             foreach (double v in new[] { -2.0, -0.3, -1e-9, 0, 1e-9, 0.07, 1.9 })
                 Assert.Equal(BitConverter.DoubleToInt64Bits((v > 0 ? c.DampingBumpNsPerM : c.DampingReboundNsPerM) * v), BitConverter.DoubleToInt64Bits(c.DamperForce(v)));
     }
@@ -138,7 +138,7 @@ public class SuspensionSetupTests(ITestOutputHelper output)
             output.WriteLine($"{name}: 30 mm x 0.6 m bump at 20 m/s, peak load front {f:F0} N, rear {r:F0} N");
             return Math.Max(f, r);
         }
-        double linear = Peak(Stock, "linear"), curve = Peak(Fit(("damper_curve", "typical")).Spec, "Penske curve");
+        double linear = Peak(Fit(("damper_curve", "linear")).Spec, "linear"), curve = Peak(Stock, "Penske curve");
         Assert.True(curve < linear);
     }
 

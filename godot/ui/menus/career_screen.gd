@@ -6,6 +6,7 @@ const WIDTH := 1530.0                 ## of all columns together
 
 
 func build() -> void:
+	KartScreen.give_back()
 	_first = null
 	var col := page("career", 1530)
 	Ui.title(col, "Career", "Finish a season in the top %d to open the next championship. Win the highest championship in all %d divisions to become the all-rounder." % [Career.top(), Career.divisions().size()])

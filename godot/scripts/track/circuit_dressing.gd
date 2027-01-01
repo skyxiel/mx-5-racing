@@ -31,6 +31,7 @@ var pits: PitDressing
 var _track: TrackGeometry
 var _every := 2
 var _stands: Array[Vector3] = []
+var _deck := PackedByteArray()             ## 1 where the road lies on a bridge over itself; empty = none
 var _curv := PackedFloat32Array()          ## 1/m, + = left
 
 
@@ -43,6 +44,13 @@ func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, b
 	for b: Dictionary in scene.get("buildings", []):
 		if b.k == "stand":
 			_stands.append(Vector3(-float(b.r[1]), 0, -float(b.r[0])))
+	if not (track.meta.get("bridges", []) as Array).is_empty():
+		_deck.resize(track.size())
+		for b: Dictionary in track.meta.bridges:
+			for i in range(int(b.from), int(b.to)):
+				_deck[i % track.size()] = 1
+			bridges += 1
+		TrackBridge.build(self, track, track.meta.bridges, String(track.meta.get("bridge_look", "")))
 	var look: Material = ground.TerrainMaterial if ground != null else null
 	_verge(1.0, look, ground)
 	_verge(-1.0, look, ground)
@@ -115,6 +123,8 @@ func _verge(sign_: float, look: Material, ground: Node3D = null) -> void:
 		rows[2].append(p + out * 1.2 + Vector3.DOWN * 0.9 if ground == null or not _banked(i, sign_) else _foot(p, out, ground))
 	var pieces := {}
 	for i in n:
+		if on_bridge(i):
+			continue
 		var j := (i + 1) % n
 		var st := _piece(pieces, i)
 		for r in 2:
@@ -126,6 +136,10 @@ func _verge(sign_: float, look: Material, ground: Node3D = null) -> void:
 				st.add_vertex(v)
 	for at: int in pieces:
 		_finish(pieces[at], "Verge" + ("Left" if sign_ > 0.0 else "Right"), look if look != null else _paint(GRASS, 1.0), 0.0, false)
+
+
+func on_bridge(i: int) -> bool:
+	return not _deck.is_empty() and _deck[posmod(i, _deck.size())] == 1
 
 
 ## The mesh for the stretch of the lap that sample i is in.
@@ -187,7 +201,11 @@ func _solid(obstacles: RefCounted, a: Vector3, b: Vector3, out: Vector3) -> void
 	solids += 1
 	if obstacles != null:
 		var along := b - a
-		obstacles.AddBox((a + b) * 0.5 + out * THICK, atan2(along.x, along.z), Vector2(along.x, along.z).length() * 0.5 + 0.1, THICK)
+		var at := (a + b) * 0.5 + out * THICK
+		if _deck.is_empty():
+			obstacles.AddBox(at, atan2(along.x, along.z), Vector2(along.x, along.z).length() * 0.5 + 0.1, THICK)
+		else:
+			obstacles.AddBarrier(at, atan2(along.x, along.z), Vector2(along.x, along.z).length() * 0.5 + 0.1, THICK)
 
 
 func _away(i: int, sign_: float, along: Vector3) -> Vector3:
@@ -347,6 +365,8 @@ func _tight_soon(i: int, n: int) -> bool:
 
 
 func _sign(i: int, sign_: float, off: float, words: String, size: Vector2, low: float, back: Color, ink: Color, font: int, obstacles: RefCounted) -> bool:
+	if on_bridge(i):
+		return false
 	var t := _track.tangents[i]
 	var at := _point(i, sign_, off)
 	var near := _track.nearest_index(at)

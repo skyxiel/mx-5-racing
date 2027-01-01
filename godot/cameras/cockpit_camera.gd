@@ -50,6 +50,12 @@ func mount_point() -> Vector3:
 	return eye_offset
 
 
+## Karts look further down, so that the low wheel and the hands are in view; not while looking back.
+func _pitch() -> float:
+	var extra: Variant = target.get(&"driver_pitch") if is_driver_view and absf(look_yaw) < 2.0 else null
+	return pitch_down + (extra if extra is float else 0.0)
+
+
 func _process(delta: float) -> void:
 	if target == null:
 		return
@@ -58,7 +64,7 @@ func _process(delta: float) -> void:
 		_update_head(t, delta)
 	else:
 		head_offset = Vector3.ZERO
-	global_transform = Transform3D(t.basis * Basis(Vector3.UP, look_yaw) * Basis(Vector3.RIGHT, -pitch_down), t * (mount_point() + head_offset + (LOOK_BACK_SHIFT if absf(look_yaw) > 2.0 else Vector3.ZERO)))
+	global_transform = Transform3D(t.basis * Basis(Vector3.UP, look_yaw) * Basis(Vector3.RIGHT, -_pitch()), t * (mount_point() + head_offset + (LOOK_BACK_SHIFT if absf(look_yaw) > 2.0 else Vector3.ZERO)))
 
 
 func _update_head(t: Transform3D, dt: float) -> void:

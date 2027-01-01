@@ -154,6 +154,10 @@ public sealed record DrivetrainSpec
     /// <summary>Which axles are driven (ADR-150). The Lsd values belong to the driven axle, with four-wheel drive to the rear one.</summary>
     public DriveLayout Layout { get; init; } = DriveLayout.Rear;
     /// <summary>Four-wheel drive only: front differential and centre coupling, friction torque = preload + locking x torque through it.</summary>
+    /// <summary>A centrifugal clutch (karts, ADR-270): starts to take hold at the first speed, holds fully from the second. 0 = none. [rad/s]</summary>
+    public double CentrifugalStartRadS { get; init; }
+    public double CentrifugalFullRadS { get; init; }
+    public bool CentrifugalClutch => CentrifugalFullRadS > CentrifugalStartRadS;
     public double FrontLsdPreloadNm { get; init; }
     public double FrontLsdLocking { get; init; }
     public double CentrePreloadNm { get; init; }
@@ -228,6 +232,8 @@ public sealed record CarSpec
     public double MechanicalTrailM { get; init; }
     /// <summary>Scrub radius r_s, + when the contact point is outboard of the steering-axis ground point (steering.md §3.2). [m]</summary>
     public double ScrubRadiusM { get; init; }
+    /// <summary>Kingpin offset x sin(caster): a front wheel moves this x sin(steer) up or down in the frame (karts, §7.19). 0 = not modelled. [m]</summary>
+    public double SteerJackingArmM { get; init; }
     /// <summary>Ackermann fraction A (PHYSICS_MODEL §7.5): 0 parallel, 1 full Ackermann, &lt; 0 anti. [-]</summary>
     public double AckermannFraction { get; init; }
     /// <summary>Kingpin track t_k used by the Ackermann geometry. [m]</summary>

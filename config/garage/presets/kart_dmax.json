@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "kart_dmax",
+  "name": "Daytona DMAX race kart",
+  "base": "dmax",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "23 hp two-stroke, 140 kg and slicks: 70 mph, a few centimetres above the road."
+}

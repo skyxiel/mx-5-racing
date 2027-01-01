@@ -22,6 +22,8 @@ const STARTERS := {
 		[740, 220, 1, 13, 0], [610, 90, 0, 13, 0], [560, -90, 0, 13, 0], [520, -290, 0, 13, 0], [340, -370, 0, 13, 0], [140, -330, 0, 13, 0], [20, -200, 0, 13, 0]]],
 	"hills": ["Hill circuit", [[0, 0, 0, 10, 0], [0, 120, 4, 10, 0], [-10, 240, 12, 10, 0], [50, 340, 19, 10, 0], [150, 350, 24, 10, 0], [220, 280, 26, 10, 0], [310, 300, 22, 10, 0], [400, 260, 14, 10, 0],
 		[410, 160, 6, 10, 0], [320, 110, 3, 10, 0], [230, 130, 6, 10, 0], [150, 80, 7, 10, 0], [170, -20, 3, 10, 0], [260, -80, -2, 10, 0], [220, -180, -5, 10, 0], [110, -190, -4, 10, 0], [20, -120, -2, 10, 0]]],
+	"bridge": ["Bridge circuit", [[0, 0, 0, 12, 0], [0, 130, 0, 12, 0], [20, 250, 0, 12, 0], [110, 310, 0, 12, 0], [210, 260, 1, 12, 0], [290, 170, 6, 12, 0], [308.7, 149.7, 6.5, 12, 0], [380, 80, 2, 12, 0], [490, 20, 2, 12, 0],
+		[590, 60, 3, 12, 0], [620, 170, 3, 12, 0], [550, 270, 1, 12, 0], [440, 260, 0, 12, 0], [340, 180, 0, 12, 0], [250, 80, 0, 12, 0], [190, -30, 0, 12, 0], [140, -130, -1, 12, 0], [60, -150, -1, 12, 0], [10, -90, 0, 12, 0]]],
 	"dirt": ["Rallycross circuit", [[0, 0, 0, 12, 0], [0, 80, 0, 12, 0], [-20, 135, 1, 12, 0], [-75, 145, 2, 12, 1], [-120, 105, 2, 12, 1], [-110, 45, 1, 12, 1], [-150, 0, 0, 12, 0], [-210, 0, 0, 12, 0],
 		[-245, -50, 1, 12, 1], [-215, -110, 2, 12, 1], [-150, -125, 2, 12, 0], [-80, -115, 1, 12, 0], [-20, -80, 0, 12, 0]]],
 }
@@ -107,7 +109,7 @@ static func clean(d: Dictionary) -> Dictionary:
 		return {}
 	var changed: Variant = d.get("changed", 0)
 	return {"format": FORMAT, "version": 1, "name": tidy_name(str(d.get("name", ""))), "run_off": str(d.get("run_off", "")) if RUN_OFF.has(str(d.get("run_off", ""))) else "normal",
-		"points": points, "changed": float(changed) if changed is float or changed is int else 0.0}
+		"points": points, "bridge": str(d.get("bridge", "")) if TrackBridge.LOOKS.has(str(d.get("bridge", ""))) else "concrete", "changed": float(changed) if changed is float or changed is int else 0.0}
 
 
 static func tidy_name(n: String) -> String:
@@ -218,6 +220,11 @@ static func shape(t: Dictionary) -> Dictionary:
 	return maker().Shape(t.points, RUN_OFF[t.run_off])
 
 
+## The track with a bridge at a crossing (one of shape().crossings): its points, `over` being the lap sample that goes on top.
+static func with_bridge(t: Dictionary, over: int, under: int) -> Array:
+	return maker().MakeBridge(t.points, RUN_OFF[t.run_off], over, under)
+
+
 static var _checked := {}             ## shape key -> [first problem or "", facts]
 
 
@@ -239,7 +246,7 @@ static func facts(t: Dictionary) -> Dictionary:
 
 
 static func _folder(t: Dictionary) -> String:
-	return cache.path_join(t.id).path_join((shape_key(t) + t.name).sha256_text().left(12))
+	return cache.path_join(t.id).path_join((shape_key(t) + t.name + t.bridge).sha256_text().left(12))
 
 
 ## The road file, made when it is not there.
@@ -250,7 +257,7 @@ static func csv(id: String) -> String:
 	var path := _folder(t).path_join(id + ".csv")
 	if not FileAccess.file_exists(path):
 		_clear(id)
-		maker().WriteRoad(t.points, RUN_OFF[t.run_off], _folder(t), id, t.name)
+		maker().WriteRoad(t.points, RUN_OFF[t.run_off], _folder(t), id, t.name, t.bridge)
 	return path
 
 

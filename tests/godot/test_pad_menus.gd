@@ -377,6 +377,29 @@ func _test_track_editor() -> void:
 	_press(JOY_BUTTON_X)
 	_true("X removes a point", e.track.points.size() == n - 1)
 	_press(JOY_BUTTON_LEFT_SHOULDER)
+	for view in 2:                            # the same spot and the same button in the model and from above
+		var spot := Vector2(700, 500)
+		_true("%s: picture to land and back" % ["model", "above"][view], c.to_px(c.to_m(spot, 4.0), 4.0).distance_to(spot) < 0.5 and c.flat == (view == 1))
+		c.stick(Vector2(0.5, 0.0), 1.0 / 60.0)
+		_press(JOY_BUTTON_RIGHT_STICK)
+	_true("clicking the right stick changes the view and back", not c.flat)
+	var before: Array = e.track.points
+	e.track.points = store.STARTERS.bridge[1].duplicate(true)
+	for p: Array in e.track.points:
+		p[2] = 0.0
+	c.refresh()
+	c.chosen = 5
+	_true("a road across itself asks for a bridge", not c.ok() and c.shape.crossings.size() == 1)
+	c.bridge()
+	_true("the chosen road goes over", c.ok() and c.shape.crossings[0].over < c.shape.crossings[0].under and c.chosen > 0)
+	c.bridge()
+	_true("and under, asked again", c.ok() and c.shape.crossings[0].over > c.shape.crossings[0].under)
+	c.undo()
+	c.undo()
+	_true("undo takes the bridge away", not c.ok())
+	e.track.points = before
+	c.refresh()
+	_true("no crossing, no bridge", not c.bridge())
 	_press(JOY_BUTTON_Y)
 	_true("Y goes to the panel", _focus() != c and _focus() != null and e.is_ancestor_of(_focus()))
 	c.focus_mode = Control.FOCUS_NONE         # the walk must stay in the panel
@@ -507,9 +530,68 @@ func _test_garage() -> void:
 	_done += 1
 
 
+## Upgrade and tune: on every car each choice fits, has help and a camera view, and the camera never goes through the car.
+func _tune_rows() -> void:
+	var tune := load("res://godot/ui/menus/tune_screen.gd") as GDScript
+	var view := load("res://godot/ui/car_view.gd") as GDScript
+	var help := load("res://godot/ui/menus/setup_help.gd") as GDScript
+	var was: Dictionary = game.garage_selection
+	for base: String in ["road_nd2_club", "caterham_420r", "cup_2026", "mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single"]:
+		var bad: Array = []
+		var areas := {}
+		game.garage_selection = game.garage.DefaultSelection(base, "open")
+		var t0 := Time.get_ticks_msec()
+		var rows: Array = tune.call("rows_of", game.garage_selection)
+		t0 = Time.get_ticks_msec() - t0
+		for r: Dictionary in rows:
+			areas[r.area] = true
+			if r.index < 0 or not view.call("has_view", tune.call("view_of", r.id, base == "caterham_420r"), base == "caterham_420r"):
+				bad.append("%s: no value or view" % r.id)
+			if not r.part and String(help.call("of", r.id).what) == "":
+				bad.append("%s: no help" % r.id)
+			for i in r.options.size():
+				if bool(r.options[i].ok) and not bool(game.garage.Status(tune.call("with_choice", game.garage_selection, r, i)).ok):
+					bad.append("%s %s is refused" % [r.id, r.options[i].id])
+		var screen: Control = game.push_screen(tune.new())
+		await _frames(2)
+		var v: Control = screen._view
+		v.set_process(false)
+		var inside := {}
+		var from := ""
+		for key: String in ["brakes", "brakes_rear", "engine", "differential", "springs_front", "rear_wing", "toe_front", "toe_rear", "steering", "tyre_rear", "brakes"]:
+			v.look_at_part(key)
+			for k in 90:
+				v.advance(1.0 / 60.0)
+				var p: Vector3 = v._cam.position
+				if absf(p.x) < 1.0 and absf(p.z) < 2.1 and p.y < 1.4:
+					inside["%s > %s" % [from, key]] = true
+			if absf(float(v._now[2]) - float(v._want[2])) > 0.1:
+				bad.append("camera not at %s" % key)
+			from = key
+		game.pop_screen()
+		await _frames(1)
+		print("DBG tune %s: %d lines in %d areas, read in %d ms" % [base, rows.size(), areas.size(), t0])
+		_true("tune %s: %s" % [base, bad], bad.is_empty() and areas.size() >= 6)
+		_true("tune %s: the camera stays outside the car %s" % [base, inside.keys()], inside.is_empty())
+	for base: String in ["sr5", "dmax"]:        # karts have few parts, but the page opens from the pause menu
+		game.garage_selection = game.garage.DefaultSelection(base, "open")
+		var rows: Array = tune.call("rows_of", game.garage_selection)
+		print("DBG tune %s: %s" % [base, rows.map(func(r: Dictionary) -> String: return "%s/%s" % [r.area, r.id])])
+		for r: Dictionary in rows:
+			_true("tune %s: %s has a value and a view" % [base, r.id], r.index >= 0 and view.call("has_view", tune.call("view_of", r.id, false), false))
+		var kart: Control = game.push_screen(tune.new())
+		for r: Dictionary in rows:
+			kart._open(r.area)
+		await _frames(2)
+		_true("tune %s: opens" % base, game.top_screen() == kart)
+		game.pop_screen()
+		await _frames(1)
+	game.garage_selection = was
+
+
 ## Upgrades: every step of every car fits, also all together, and they end up on the garage car.
 func _upgrades(ui: Control, room: Node3D) -> void:
-	var file := load("res://godot/ui/menus/upgrade_screen.gd") as GDScript
+	var file := load("res://godot/ui/menus/upgrade_steps.gd") as GDScript
 	for base: String in ["road_nd2_club", "caterham_420r", "cup_2026", "mini", "gti", "escort", "evo", "s15", "mustang"]:
 		var plain: Dictionary = game.garage.DefaultSelection(base, "open")
 		var bad: Array = []
@@ -528,21 +610,27 @@ func _upgrades(ui: Control, room: Node3D) -> void:
 	room.find_place(e)
 	room.place(e)
 	ui.choose(e)
-	ui._edit(file.new())
+	ui.open_menu()
+	ui._edit((load("res://godot/ui/menus/tune_screen.gd") as GDScript).new("menu", ui._camera_from_car()))
 	var up: Control = game.top_screen()
-	await _check_screen("upgrades", up)
+	await _check_screen("tune", up)
+	up.on_return()
 	up._change(game.garage_selection.duplicate(true))   # reaching everything has changed some lines
-	up.focus_first()
+	up._open("engine")
+	await _frames(1)
 	_press(JOY_BUTTON_DPAD_RIGHT)
-	_true("upgrades: a race car leaves the race rules", up._sel.mode == "open" and up.changed())
+	_true("tune: a race car leaves the race rules", up._sel.mode == "open" and up.changed())
 	_press(JOY_BUTTON_DPAD_LEFT)
-	_true("upgrades: and comes back without them", up._sel.mode == "cup" and not up.changed())
+	_true("tune: and comes back without the part", up._sel.mode == "cup" and not up.changed())
 	_press(JOY_BUTTON_DPAD_RIGHT)
 	_press(JOY_BUTTON_B)
-	_true("upgrades: B asks before changes are lost", game.top_screen() == up and up._asking)
+	_true("tune: B goes back to the areas", game.top_screen() == up and up._area == "" and not up._asking)
+	_press(JOY_BUTTON_B)
+	_true("tune: and asks before changes are lost", game.top_screen() == up and up._asking)
 	_press(JOY_BUTTON_A)
 	await _frames(2)
-	_true("upgrades: the garage car has them", game.top_screen() == ui and e.sel.options.has("intake_exhaust"))
+	_true("tune: the garage car has them", game.top_screen() == ui and not (e.sel.options as Dictionary).is_empty())
+	await _tune_rows()
 	room.garage.remove(e)
 	room.hide_car(e)
 	ui.choose(room.garage.cars.back())

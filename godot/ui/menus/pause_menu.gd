@@ -41,7 +41,9 @@ func build() -> void:
 		Ui.menu_button(col, "Teleport", func() -> void: Game.push_screen(TeleportMenu.new()))
 	if Game.mode not in ["race", "touge", "event"]:
 		Ui.menu_button(col, "Setup", func() -> void: Game.push_screen(SetupScreen.new("drive")))
-		Ui.menu_button(col, "Parts and paint", func() -> void: Game.push_screen(ModsScreen.new("drive")))
+		Ui.menu_button(col, "Upgrade and tune", func() -> void: Game.push_screen(TuneScreen.new("drive")))
+	if d.race != null:
+		Ui.menu_button(col, "Computer drivers", func() -> void: Game.push_screen(AiScreen.new()))
 	Ui.menu_button(col, "Settings", func() -> void: Game.push_screen(SettingsScreen.new()))
 	DebugMenu.add_button(col)
 	if Game.map_id.begins_with("my_") and MyTracks.has(Game.map_id):

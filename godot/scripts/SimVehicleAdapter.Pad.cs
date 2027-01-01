@@ -9,6 +9,9 @@ public partial class SimVehicleAdapter
     /// <summary>Full stick asks for this much more front slip than the tyre's peak: past the limit can be felt, but not by far.
     /// Comfort value (ASSUMPTION), not car data.</summary>
     private const double PadOverPeak = 1.25;
+    /// <summary>A kart has no understeer to steer through: front and rear slip alike, so the corner's own angle is nearly all it
+    /// needs, and more spins it. Shares found by trying speeds from 8 to 22 m/s in both karts (ADR-270, test Kart_TakesFullStick).</summary>
+    private const double KartCorner = 0.7, KartOverPeak = 0.2;
 
     /// <summary>Share of full lock that full stick should give now, x = to the left, y = to the right (0 to 1).
     /// Road-wheel angle = the angle the corner needs at the tyres' grip (wheelbase · g · μ / v²) + the slip angle of peak grip.
@@ -32,9 +35,10 @@ public partial class SimVehicleAdapter
             slip += 0.5 * Math.Atan(Math.Tan(ty.SlipAngleAtPeakRad) * scale);
             mu += 0.5 * ty.MuY0 * grip;
         }
-        double corner = Math.Atan(sp.WheelbaseM * 9.81 * mu / (r.X * r.X));
+        bool kart = sp.SteerJackingArmM > 0;
+        double corner = (kart ? KartCorner : 1) * Math.Atan(sp.WheelbaseM * 9.81 * mu / (r.X * r.X));
         double front = Math.Atan2(r.Y + s.AngularVelocityB.Z * sp.CgToFrontAxleM, r.X);                 // where the front axle goes, + left
-        double Share(double side) => Math.Clamp((PadOverPeak * slip + Math.Max(corner, side * front)) / sp.RoadWheelLockRad, 0.02, 1);
+        double Share(double side) => Math.Clamp(((kart ? KartOverPeak : PadOverPeak) * slip + Math.Max(corner, side * front)) / sp.RoadWheelLockRad, 0.02, 1);
         return new Vector2((float)Share(1), (float)Share(-1));
     }
 

@@ -21,7 +21,30 @@
   "excludes": [],
   "provides": [],
   "model_requirements": [],
-  "effects": [],
+  "effects": [
+    {
+      "key": "aero.lift_area_ClA_front",
+      "op": "add",
+      "value": 0.06,
+      "range": [0.048, 0.075],
+      "unit": "m^2",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    },
+    {
+      "key": "aero.drag_area_CdA",
+      "op": "add",
+      "value": 0.01,
+      "range": [0.008, 0.0125],
+      "unit": "m^2",
+      "status": "ASSUMED",
+      "ref": "RR-309",
+      "confidence": "low",
+      "notes": "Assumed step."
+    }
+  ],
   "mass_items": [],
   "setup_parameters": [],
   "constraints": [],
@@ -37,9 +60,18 @@
     "notes": ""
   },
   "performance_implications": {
-    "text": "A deeper front lip, side skirts and a rear lip. Mild, in the car's own colour.",
-    "affects": []
+    "text": "Presses the nose down a little at speed.",
+    "affects": [
+      "Aero.DragAreaM2",
+      "Aero.LiftAreaFrontM2"
+    ],
+    "direction": {
+      "*": {
+        "downforce_front": "+"
+      }
+    },
+    "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2)."
   },
-  "caveat": "Looks only: its weight and drag are not known.",
+  "caveat": "All sizes are assumed: directions hold, amounts are a guess.",
   "metadata": {}
 }

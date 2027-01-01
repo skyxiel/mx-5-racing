@@ -12,6 +12,7 @@ var _starts: Array[Button] = []
 
 
 func build() -> void:
+	KartScreen.give_back()
 	var t := MotorEvents.type_of(type)
 	var col := page("events")
 	Ui.title(col, "Events", String(t.text))
@@ -42,7 +43,7 @@ func build() -> void:
 	for line: String in t.rules:
 		Ui.para(side, line, 18, Ui.TEXT)
 	Ui.gap(side, 8)
-	Ui.option_row(side, "The others", Array(RaceSession.RaceGridScript.Levels()), Game.settings.get_value("race", "level"), func(v: Variant) -> void:
+	Ui.option_row(side, "The others", AiChoice.levels(), Game.settings.get_value("race", "level"), func(v: Variant) -> void:
 		Game.settings.set_value("race", "level", v), 170)
 	_weather = Conditions.rows(side, _on_weather)
 	Conditions.time_rows(side)

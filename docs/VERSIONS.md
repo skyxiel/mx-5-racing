@@ -14,8 +14,9 @@ Oldest first. A higher update number is always newer. What each one added in det
 | 7 | 0.2.4-alpha | Seven New Cars | Kept as an old version | `old-versions`, commit `d21aa82` |
 | 8 | 0.2.5-alpha | Changing Weather | Kept as an old version | `old-versions`, commit `8ca67af` |
 | – | 0.2.6-alpha | Force feedback test build | Never released, part of 0.3.1 | none |
-| 9 | 0.3.1-alpha | Force Feedback and Updates | Kept as an old version | branch `old-versions` |
-| 10 | 0.3.2-alpha | Crash Physics and Road Heat | Newest | `main` |
+| 9 | 0.3.1-alpha | Force Feedback and Updates | Kept as an old version | `old-versions`, commit `8a22283` |
+| 10 | 0.3.2-alpha | Crash Physics and Road Heat | Kept as an old version | branch `old-versions` |
+| 11 | 0.3.3-alpha | Go-Karts, Better Driving Feel and 3D Track Builder | Newest | `main` |
 
 Each update contains everything in the updates before it.
 

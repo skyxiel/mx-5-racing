@@ -1,0 +1,105 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "tune_fuel",
+  "label": "Fuel against the standard load",
+  "category": "setup",
+  "layer": 92,
+  "exposed_by": [
+    "suspension.bilstein_b14",
+    "suspension.gravel",
+    "suspension.sport",
+    "suspension.std",
+    "suspension.cup_penske_eibach",
+    "suspension.fm_300_175",
+    "suspension.fm_fox",
+    "suspension.koni_gts",
+    "suspension.meisterr_zetarace",
+    "suspension.meisterr_zetasport",
+    "suspension.ohlins_70_40",
+    "suspension.rally_long_travel",
+    "suspension.seven_race",
+    "suspension.seven_road",
+    "suspension.seven_track",
+    "suspension.springs_oem",
+    "suspension.tein_mono_sport"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "range_basis": "Assumed sensible limits (ADR-280).",
+  "options": [
+    {
+      "id": "minus15l",
+      "title": "15 L less",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "fuel against the standard load",
+          "mass": -11.18,
+          "mass_unit": "kg",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "ASSUMED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-309",
+          "range": [-11.18, -11.18],
+          "confidence": "low",
+          "notes": "Chosen by the player; taken to sit at the centre of gravity."
+        }
+      ]
+    },
+    {
+      "id": "std",
+      "title": "Standard",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "road_nd2_club"
+      ],
+      "entries": []
+    },
+    {
+      "id": "plus15l",
+      "title": "15 L more",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [],
+      "mass_items": [
+        {
+          "name": "fuel against the standard load",
+          "mass": 11.18,
+          "mass_unit": "kg",
+          "mass_class": "sprung",
+          "corner": null,
+          "position": null,
+          "position_unit": null,
+          "own_inertia": null,
+          "status": "ASSUMED",
+          "position_status": "UNKNOWN",
+          "ref": "RR-309",
+          "range": [11.18, 11.18],
+          "confidence": "low",
+          "notes": "Chosen by the player; taken to sit at the centre of gravity."
+        }
+      ]
+    }
+  ]
+}

@@ -107,6 +107,10 @@ public class GarageTests(ITestOutputHelper output)
         ["steering.mean_road_wheel_lock"] = @"^RoadWheelLockRad$",
         ["steering.max_wheel_angle_inner"] = @"^InnerWheelLockRad$",
         ["steering.ackermann_fraction"] = @"^AckermannFraction$",
+        // Toe as an angle and the air settings (ADR-280).
+        ["model:toe_front"] = @"^ToeRad\[[01]\]$", ["model:toe_rear"] = @"^ToeRad\[[23]\]$",
+        ["aero.lift_area_ClA_front"] = @"^Aero\.LiftAreaFrontM2$", ["aero.lift_area_ClA_rear"] = @"^Aero\.LiftAreaRearM2$",
+        ["aero.drag_area_CdA"] = @"^Aero\.DragAreaM2$",
         ["steering.steering_wheel_lock_each_side"] = @"^SteeringWheelLockRad$",
         ["steering.steering_ratio"] = @"^SteeringRatio$",
         // Diff types and handbrake (PHYSICS_MODEL §7.9, §7.13).
@@ -119,6 +123,9 @@ public class GarageTests(ITestOutputHelper output)
         ["brakes.handbrake_torque_max_per_wheel"] = @"^HandbrakeTorqueMaxNm$",
         ["model:diff_type"] = @"^Drivetrain\.DiffType$",
         // Model inputs (PHYSICS_MODEL §7.4): toe per axle.
+        ["suspension.toe_front"] = @"^ToeRad\[[01]\]$",
+        ["suspension.toe_rear"] = @"^ToeRad\[[23]\]$",
+        ["suspension.damper_curve_on"] = DamperFields,
         ["model:toe_front_mm"] = @"^ToeRad\[[01]\]$",
         ["model:toe_rear_mm"] = @"^ToeRad\[[23]\]$",
         ["mass_composition"] = @"^(MassKg|CgToFrontAxleM|CgToRearAxleM|CgHeightM|CgLateralOffsetM)$|^Inertia|^UnsprungMassKg\[\d\]$|^Corners\[\d\]\.(PositionB|StaticLoadN|DesignCompressionM|BumpStopStartM)$",

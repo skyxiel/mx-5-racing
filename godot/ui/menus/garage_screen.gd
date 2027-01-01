@@ -468,11 +468,9 @@ func open_menu() -> void:
 	_entry(v, "length", "Move it", func() -> void:
 		close_menu()
 		start_move())
-	if not UpgradeScreen.areas(car.sel).is_empty():
-		_entry(v, "bolt", "Upgrades", func() -> void: _edit(UpgradeScreen.new()))
+	_entry(v, "bolt", "Upgrade and tune", func() -> void: _edit(TuneScreen.new("menu", _camera_from_car())))
 	_entry(v, "wrench", "Parts and paint", func() -> void: _edit(ModsScreen.new("menu")))
 	_entry(v, "corner", "Design", func() -> void: _edit(DesignScreen.new()))
-	_entry(v, "sliders", "Setup", func() -> void: _edit(SetupScreen.new("menu")))
 	_entry(v, "car", "Sit inside", func() -> void:
 		close_menu()
 		sit())
@@ -491,6 +489,15 @@ func _entry(v: Node, icon: String, text: String, cb: Callable) -> void:
 	b.custom_minimum_size.y = 48
 	if _first == null:
 		_first = b
+
+
+## Where the camera is as the car sees it, for the next page to begin there.
+func _camera_from_car() -> Array:
+	var node := room.node_of(car)
+	if node == null:
+		return []
+	var cam: Transform3D = node.global_transform.affine_inverse() * room.cam.global_transform
+	return [cam.origin, Vector3(0, 0.55, 0), room.cam.fov]
 
 
 func close_menu() -> void:

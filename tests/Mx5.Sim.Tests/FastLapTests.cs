@@ -33,6 +33,17 @@ public class FastLapTests(ITestOutputHelper log)
         Assert.True(f.LapS < f.Laps[0] - 0.5);
         Assert.InRange(f.Points[^1].T, f.LapS - 0.05, f.LapS);
     }
+
+    /// <summary>The hire karts at Daytona Milton Keynes (RR-333): the SR5's real lap record there is 71.6 s, by a light driver; the computer must come near it, not beat it.</summary>
+    [Theory]
+    [InlineData("kart_sr5", 71.6, 80)]
+    [InlineData("kart_dmax", 55, 68)]
+    public void TheKartsLapTheirTrackInARealisticTime(string preset, double min, double max)
+    {
+        var f = Find("kt_daytona_mk", 14, preset);
+        log.WriteLine($"kt_daytona_mk {preset}: best {f.LapS:F2} s; laps {string.Join(" ", f.Laps.Select(l => l.ToString("F1")))}");
+        Assert.InRange(f.LapS, min, max);
+    }
 }
 
 /// <summary>Every circuit gives a clean lap within five tries. Own class: it runs beside the others.</summary>

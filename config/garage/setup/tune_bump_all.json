@@ -1,0 +1,213 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "tune_bump_all",
+  "label": "Compression",
+  "category": "setup",
+  "layer": 87,
+  "exposed_by": [
+    "suspension.std",
+    "suspension.sport",
+    "suspension.gravel"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "range_basis": "Assumed sensible limits (ADR-280).",
+  "options": [
+    {
+      "id": "m2",
+      "title": "Softest",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damping_ratio_bump_front",
+          "op": "scale",
+          "value": 0.7,
+          "range": [0.56, 0.84],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        },
+        {
+          "key": "suspension.damping_ratio_bump_rear",
+          "op": "scale",
+          "value": 0.7,
+          "range": [0.56, 0.84],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "title": "Softer",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damping_ratio_bump_front",
+          "op": "scale",
+          "value": 0.85,
+          "range": [0.68, 1.02],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        },
+        {
+          "key": "suspension.damping_ratio_bump_rear",
+          "op": "scale",
+          "value": 0.85,
+          "range": [0.68, 1.02],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "std",
+      "title": "Standard",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "entries": []
+    },
+    {
+      "id": "p1",
+      "title": "Harder",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damping_ratio_bump_front",
+          "op": "scale",
+          "value": 1.15,
+          "range": [0.92, 1.38],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        },
+        {
+          "key": "suspension.damping_ratio_bump_rear",
+          "op": "scale",
+          "value": 1.15,
+          "range": [0.92, 1.38],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Hardest",
+      "bases": [
+        "mini",
+        "gti",
+        "escort",
+        "evo",
+        "s15",
+        "mustang",
+        "gt3",
+        "single"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.damping_ratio_bump_front",
+          "op": "scale",
+          "value": 1.3,
+          "range": [1.04, 1.56],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        },
+        {
+          "key": "suspension.damping_ratio_bump_rear",
+          "op": "scale",
+          "value": 1.3,
+          "range": [1.04, 1.56],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    }
+  ]
+}

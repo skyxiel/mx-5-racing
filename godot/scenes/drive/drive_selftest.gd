@@ -44,6 +44,8 @@ func _run_selftest() -> void:
 			_selftest_circuits()
 		var p when String(p).begins_with("street"):
 			_selftest_street()
+		"karts":
+			_selftest_karts()
 		"stages", "stages1", "stages2", "stages3":
 			_selftest_stages()
 		"builder":

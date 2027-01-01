@@ -149,7 +149,7 @@ func _menu() -> void:
 	for c: Array in DebugMenu.cars().slice(2):
 		DebugMenu.use_car(c[0])
 		var err: String = Game.garage.ApplyTo(car, Game.garage_selection)
-		_check(bool(Game.garage_info.get("ok", false)) and err == "" and car.BodyLengthM() > 3.0, "debug: %s can be used, and hits things (%.2f m long) %s" % [c[1], car.BodyLengthM(), err])
+		_check(bool(Game.garage_info.get("ok", false)) and err == "" and car.BodyLengthM() > (1.8 if KartScreen.is_kart(Game.garage_selection) else 3.0), "debug: %s can be used, and hits things (%.2f m long) %s" % [c[1], car.BodyLengthM(), err])
 	car.queue_free()
 	Game.garage_selection = before
 	Game.garage_info = Game.garage.Evaluate(before)

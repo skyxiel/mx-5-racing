@@ -1,0 +1,126 @@
+{
+  "schema": "mx5-setup-parameter/1",
+  "id": "tune_rear_bar",
+  "label": "Rear anti-roll bar",
+  "category": "setup",
+  "layer": 89,
+  "exposed_by": [
+    "suspension.fm_sway_bars",
+    "suspension.tube_racing_beat_class"
+  ],
+  "requires_capability": null,
+  "kind": "discrete",
+  "range_basis": "Assumed sensible limits (ADR-280).",
+  "options": [
+    {
+      "id": "m2",
+      "title": "Softest",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.arb_rear_stiffness",
+          "op": "scale",
+          "value": 0.8,
+          "range": [0.64, 0.96],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "title": "Softer",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.arb_rear_stiffness",
+          "op": "scale",
+          "value": 0.9,
+          "range": [0.72, 1.08],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "std",
+      "title": "Standard",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [
+        "road_nd2_club"
+      ],
+      "entries": []
+    },
+    {
+      "id": "p1",
+      "title": "Stiffer",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.arb_rear_stiffness",
+          "op": "scale",
+          "value": 1.1,
+          "range": [0.88, 1.32],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "title": "Stiffest",
+      "bases": [
+        "road_nd2_club"
+      ],
+      "modes": [
+        "open"
+      ],
+      "default_on": [],
+      "entries": [
+        {
+          "key": "suspension.arb_rear_stiffness",
+          "op": "scale",
+          "value": 1.2,
+          "range": [0.96, 1.44],
+          "unit": "none",
+          "status": "ASSUMED",
+          "ref": "RR-309",
+          "confidence": "low",
+          "notes": "Assumed step."
+        }
+      ]
+    }
+  ]
+}

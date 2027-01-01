@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using Mx5.Sim.Model;
+using Mx5.Sim.Race;
 using Mx5.Sim.Road;
 using Xunit;
 using P = Mx5.Sim.Road.TrackPlan.Point;
@@ -39,7 +41,7 @@ public class TrackPlanTests
         Assert.Contains("at least 4", First(Loop()[..3]));
         Assert.Contains("at least 400", First(Loop(40, 40)));
         Assert.Contains("longest", First(Loop(2000, 1500)));
-        Assert.Contains("into itself", First([new(0, 0, 0, 10, false), new(300, 300, 0, 10, false), new(300, 0, 0, 10, false), new(0, 300, 0, 10, false)]));
+        Assert.Contains("crosses itself", First([new(0, 0, 0, 10, false), new(300, 300, 0, 10, false), new(300, 0, 0, 10, false), new(0, 300, 0, 10, false)]));
         var steep = Loop(); steep[3] = steep[3] with { Z = 60 };
         Assert.Contains("steep", First(steep));
         var bad = Loop(); bad[2] = bad[2] with { X = double.NaN, Width = 1e9 };        // a damaged file must not crash the game
@@ -67,6 +69,79 @@ public class TrackPlanTests
                 Assert.True(Math.Abs(off[i] - off[b]) <= 0.51);
             }
         }
+    }
+
+    /// <summary>A figure of eight that crosses itself in the middle at a right angle, all level.</summary>
+    private static P[] Eight() =>
+        [.. Enumerable.Range(0, 14).Select(k => (k + 1.5) * Math.PI / 7).Select(a => new P(330 * Math.Sin(a), 190 * Math.Sin(2 * a), 0, 11, false))];
+
+    [Fact]
+    public void ABridgeMakesRoomWhereTheRoadCrossesItself()
+    {
+        var flat = new TrackPlan(Eight(), 11);
+        var c = Assert.Single(flat.Crossings);
+        Assert.False(c.Ok);
+        Assert.Contains("Make a bridge", Assert.Single(flat.Problems).Text);
+        foreach (var (over, under) in new[] { (c.Over, c.Under), (c.Under, c.Over) })
+        {
+            var t = new TrackPlan(flat.MakeBridge(over, under), 11);
+            Assert.Empty(t.Problems);
+            var b = Assert.Single(t.Bridges);
+            var x = Assert.Single(t.Crossings);
+            Assert.InRange(t.Z[x.Over] - t.Z[x.Under], 6.0, 7.5);
+            Assert.InRange(Math.Abs(x.Over - over), 0, 12);                     // the stretch asked for is the one on top
+            Assert.InRange((b.To - b.From) * t.StepM, 30, 80);
+            Assert.InRange(t.SteepestPct, 3, 13);
+            var back = new TrackPlan(t.MakeBridge(x.Under, x.Over), 11);         // and the other way round
+            Assert.Empty(back.Problems);
+            Assert.InRange(back.HeightRange, 5, 9);
+            Assert.InRange(Math.Abs(back.Crossings[0].Over - x.Under), 0, 12);
+        }
+    }
+
+    [Fact]
+    public void CarsOnBothLevelsOfABridgeStayOnTheirOwnRoad()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "mx5_trackplan_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var flat = new TrackPlan(Eight(), 11);
+            var t = new TrackPlan(flat.MakeBridge(flat.Crossings[0].Over, flat.Crossings[0].Under), 11);
+            t.WriteRoad(dir, "b", "Bridge");
+            t.WriteGround(dir, "b", (_, _, _, _) => { });
+            var road = RoadSurface.Load(Path.Combine(dir, "b.csv"));
+            var b = t.Bridges[0];
+            int hint = -1;
+            for (int i = 0; i < t.Count; i++)                                   // once round, both edges: never a jump to the other level
+                foreach (int side in new[] { -1, 1 })
+                {
+                    int a = (i + t.Count - 1) % t.Count, n = (i + 1) % t.Count;
+                    double tx = t.X[n] - t.X[a], ty = t.Y[n] - t.Y[a], l = Math.Sqrt(tx * tx + ty * ty), o = side * (t.Half[i] + 0.9);
+                    var g = road.Sample(t.X[i] - ty / l * o - t.X[0], t.Y[i] + tx / l * o - t.Y[0], ref hint);
+                    Assert.InRange(g.Height - (t.Z[i] - t.Z[0]), -0.4, 0.4);
+                }
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "b_ground.json")));
+            var r = doc.RootElement;
+            double x0 = r.GetProperty("x0_m").GetDouble(), y0 = r.GetProperty("y0_m").GetDouble();
+            int nx = r.GetProperty("nx").GetInt32();
+            var bytes = File.ReadAllBytes(Path.Combine(dir, "b_ground.f32"));
+            for (int i = 0; i < t.Count; i++)                                   // the land is under the lower road, and carries the upper one up to the bridge
+            {
+                double x = t.X[i] - t.X[0], y = t.Y[i] - t.Y[0];
+                int ix = (int)((x - x0) / 6), iy = (int)((y - y0) / 6);
+                bool deck = ((i - b.From) % t.Count + t.Count) % t.Count <= b.To - b.From;
+                foreach (int k in new[] { iy * nx + ix, iy * nx + ix + 1, (iy + 1) * nx + ix, (iy + 1) * nx + ix + 1 })
+                {
+                    double under = t.Z[i] - t.Z[0] - BitConverter.ToSingle(bytes, 4 * k);
+                    Assert.True(under > 0.2, $"land on the road at {i}");
+                    if (!deck) Assert.True(under < 3.5, $"road in the air at {i}: {under:0.0} m, bridge {b.From} to {b.To}");
+                }
+            }
+            var m = t.Preview();
+            Assert.Equal(m.Nx * m.Ny, m.Heights.Length);
+            Assert.True(m.Trees.Count > 100 && m.Houses.Count > 3);
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }
 
     [Fact]
@@ -101,6 +176,52 @@ public class TrackPlanTests
                 foreach (int k in new[] { iy * nx + ix, iy * nx + ix + 1, (iy + 1) * nx + ix, (iy + 1) * nx + ix + 1 })
                     Assert.True(BitConverter.ToSingle(bytes, 4 * k) < g.Height - 0.2);
             }
+        }
+        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+    }
+
+    [Fact]
+    public void AFieldRacesOverAndUnderABridge()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "mx5_trackplan_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var flat = new TrackPlan(Eight(), 11);
+            var t = new TrackPlan(flat.MakeBridge(flat.Crossings[0].Over, flat.Crossings[0].Under), 11);
+            t.WriteRoad(dir, "b", "Bridge");
+            var line = RaceTests.LineIn(Path.Combine(dir, "b.csv"));
+            var road = RoadSurface.Load(Path.Combine(dir, "b.csv"));
+            var f = new RaceField(line, 3, 1.0 / SimInfo.TickRateHz, 5);
+            for (int k = 0; k < 8; k++)
+            {
+                var v = TestCar.Make();
+                v.AutoClutch = true; v.Ground = road;
+                f.Entries.Add(new RaceEntry { Name = $"{k}", Driver = new RaceDriver(v, line, 0.90 - 0.01 * k) });
+            }
+            var low = t.Crossings[0].Under;                                     // the floor of a car that stops under the bridge, having been elsewhere
+            var car = f.Entries[0].Car;
+            var floor = new BodyGroundContact([new Vec3(1, 0, -0.1), new Vec3(-1, 0, -0.1)]);
+            foreach (int at in new[] { 0, low })
+            {
+                RaceField.Put(car, line, (int)((long)at * line.Count / t.Count), 0);
+                Assert.Equal(0, floor.Resolve(car, 0.5));
+            }
+            f.ToGrid();
+            double wrong = 0, past = 0;
+            for (int k = 0; f.State != RaceField.Phase.Finished && f.TimeS < 300; k++)
+            {
+                f.Step();
+                if (k % 12 != 0) continue;
+                foreach (var e in f.Entries)                                    // where the driver thinks the car is, and where it is
+                {
+                    int i = (int)((long)e.Driver.Index * t.Count / line.Count) % t.Count;
+                    wrong = Math.Max(wrong, Math.Abs(e.Car.State.PositionE.Z - (t.Z[i] - t.Z[0]) - 0.45));
+                    past = Math.Max(past, Math.Max(e.Driver.Off - line.HalfL[e.Driver.Index], -e.Driver.Off - line.HalfR[e.Driver.Index]));
+                }
+            }
+            Assert.Equal(RaceField.Phase.Finished, f.State);
+            Assert.All(f.Entries, e => Assert.True(e.Finished));
+            Assert.True(wrong < 1.5 && past < 3.0, $"{wrong:0.00} m from the height of its own road, {past:0.00} m past the edge");
         }
         finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }

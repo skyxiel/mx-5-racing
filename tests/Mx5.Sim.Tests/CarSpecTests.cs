@@ -82,6 +82,7 @@ public class CarSpecTests(ITestOutputHelper output)
         Assert.Equal(0.98 * 0.98 * 0.96, spec.Drivetrain.Efficiency, 12);
         Assert.Equal(ReverseOnly, spec.TestValuesUsed); // the rest were replaced (ADR-032)
         // Per-axle damping (ADR-032): rebound/bump ratio differs front and rear.
+        spec = TestCar.Plain;
         Assert.Equal(0.85 / 0.80, spec.Corners[0].DampingReboundNsPerM / spec.Corners[0].DampingBumpNsPerM, 9);
         Assert.Equal(1.00 / 1.10, spec.Corners[2].DampingReboundNsPerM / spec.Corners[2].DampingBumpNsPerM, 9);
         Assert.Equal(100.0, spec.Engine.IdleControllerBandRadS, 12); // from sim_settings.json
