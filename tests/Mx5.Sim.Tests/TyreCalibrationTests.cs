@@ -307,12 +307,13 @@ public class TyreCalibrationTests(ITestOutputHelper output)
         output.WriteLine("T-TC-07: camber not modelled (c_gamma = p_gamma = 0 on every tyre): forces identical at 0, -2.8, -3.8 deg");
     }
 
-    /// <summary>T-TC-08/09: the tyre has no pressure or temperature input; this test documents it and fails when one appears.</summary>
+    /// <summary>T-TC-08/09: the tyre's grip has no pressure or temperature input; this test documents it and fails when one appears. (Its spring up and
+    /// down does follow the pressure: PHYSICS_MODEL §7.16.)</summary>
     [Fact]
     public void TTC08_09_NoPressureOrTemperatureInput()
     {
         var props = typeof(TyreSpec).GetProperties().Select(p => p.Name).ToList();
-        var press = props.Where(n => n.Contains("Pressure") && n != nameof(TyreSpec.ContactPressurePa)).ToList();
+        var press = props.Where(n => n.Contains("Pressure") && n is not (nameof(TyreSpec.ContactPressurePa) or nameof(TyreSpec.VerticalStiffnessPressureGain))).ToList();
         var temp = props.Where(n => n.Contains("Temp") || n.Contains("Thermal")).ToList();
         var evalParams = typeof(Mx5T1).GetMethods().Where(m => m.Name == "Evaluate").SelectMany(m => m.GetParameters()).Select(p => p.Name!).ToList();
         Assert.Empty(press);
@@ -322,7 +323,7 @@ public class TyreCalibrationTests(ITestOutputHelper output)
                          "When P2 §5.6/§5.7 land these become the monotonic-K / no-step tests of the report §6.");
     }
 
-    /// <summary>T-TC-10: lateral lag reaches 63 % of a slip step after sigma travelled (1 point; asserted V &lt;= 20 m/s); first-order convergence in dt.</summary>
+    /// <summary>T-TC-10: lateral lag reaches 63 % of a slip step after sigma travelled, within 1 point at every speed, and the error falls with the square of dt.</summary>
     [Fact]
     public void TTC10_TransientRelaxation()
     {
@@ -330,23 +331,20 @@ public class TyreCalibrationTests(ITestOutputHelper output)
         foreach (double sigma in AllTyres().Select(t => t.Spec.RelaxationLengthLatM).Distinct())
             foreach (double vx in new[] { 10.0, 20, 40 })
             {
-                double ErrAt(double dt)
+                double ErrAt(double dt, double theta = 0.5)
                 {
                     double q = 0, x = 0, qss = 0.05;
-                    while (x + vx * dt <= sigma + 1e-12) { q = TyreLag.StepQ(q, dt, vx, -qss * vx, sigma); x += vx * dt; }
+                    while (x + vx * dt <= sigma + 1e-12) { q = TyreLag.StepQ(q, dt, vx, -qss * vx, sigma, theta); x += vx * dt; }
                     double fx = (sigma - x) / (vx * dt);                    // fractional last step, linear interpolation
-                    double qn = TyreLag.StepQ(q, dt, vx, -qss * vx, sigma);
+                    double qn = TyreLag.StepQ(q, dt, vx, -qss * vx, sigma, theta);
                     return (q + fx * (qn - q)) / qss - (1 - Math.Exp(-1));
                 }
                 double e1 = ErrAt(dtSim), e2 = ErrAt(dtSim / 2), e4 = ErrAt(dtSim / 4);
-                output.WriteLine($"T-TC-10 sigma {sigma} m, V {vx} m/s: q'/q_ss after sigma = {1 - Math.Exp(-1) + e1:F4} (exact 0.6321); err dt {e1:E2}, dt/2 {e2:E2}, dt/4 {e4:E2}");
-                // Criterion: 63 % point within 1 percentage point at the sim dt. The implicit update has a first-order error
-                // proportional to V dt / sigma; at 40 m/s with sigma 0.3 m it is 1.3 points (finding, TEST_RESULTS 2026-12-24).
-                // The short relaxation length of a kart's small tyre (0.15 m) meets it up to 10 m/s only: same V dt / sigma (KL-270).
-                // Asserted for V <= 20 m/s with a car's tyre; at 40 m/s reported, and first-order convergence asserted at every V.
-                if (vx / sigma <= 20 / 0.29) Assert.True(Math.Abs(e1) < 0.01, $"63 % point off by {e1:E2} at V {vx}");
-                else if (Math.Abs(e1) >= 0.01) output.WriteLine($"  FINDING: 63 % point off by {e1 * 100:F2} points at V {vx} m/s (dt {dtSim:E3} s, V dt/sigma {vx * dtSim / sigma:F3})");
-                Assert.True(Math.Abs(e2) < Math.Abs(e1) * 0.6 && Math.Abs(e4) < Math.Abs(e2) * 0.6, "not converging with dt");
+                output.WriteLine($"T-TC-10 sigma {sigma} m, V {vx} m/s: q'/q_ss after sigma = {1 - Math.Exp(-1) + e1:F4} (exact 0.6321); err dt {e1:E2}, dt/2 {e2:E2}, dt/4 {e4:E2}; implicit Euler, as until physics version 2, {ErrAt(dtSim, 1):E2}");
+                // Criterion: 63 % point within 1 percentage point at the sim dt. Implicit Euler had a first-order error proportional to
+                // V dt / sigma: 1.3 points at 40 m/s with a car's tyre, 2.5 with a kart's (0.15 m). Taken at the middle of the step it is second order (ADR-323).
+                Assert.True(Math.Abs(e1) < 0.001, $"63 % point off by {e1:E2} at V {vx}");
+                Assert.True(Math.Abs(e4) < Math.Max(0.15 * Math.Abs(e1), 1e-6), "not converging with the square of dt");
             }
     }
 

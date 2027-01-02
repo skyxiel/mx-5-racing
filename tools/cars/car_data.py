@@ -89,7 +89,7 @@ CARS = {
         lsd=(120, 0.45, "Plate differential fitted; its locking is not published."), kerb=(1260, V, ""), front=(0.385, E, "Rear engine; no figure published."), driver_x=0.42,
         L=(2.459, V, ""), tf=(1.660, E, "From the 1.920 m width and the wheel sizes."), tr=(1.590, E, "From the 1.902 m width and the wheel sizes."),
         size=(4.585, 1.920, 1.25), h=(0.44, A, ""), kI=1.0, hz=(2.7, 2.9), roll=1.2, share=0.50, zeta=(0.55, 0.75), knee=(0.06, 0.25), gap=0.035, unsprung=(42, 50),
-        lock=(27, A, ""), ratio=13.0, tyre=("30/65-18", 0.325, 0.300, 8000), rear=("31/71-18", 0.355, 0.310, 9500, 3500, 2.0), spin=1.35, mu=1.30, abs=0,
+        lock=(27, A, ""), ratio=13.0, tyre=("30/65-18", 0.325, 0.300, 8000), rear=("31/71-18", 0.355, 0.310, 9500, 3500, 2.0), spin=1.35, mu=1.30, kpa=200, abs=0,
         CdA=(1.00, E, "With the rear wing; not published."), ClA=(0.60, 1.35, "Not published. A one-make wing car: about a third of its weight at 65 m/s."), race=True, camber=(-3.5, A, "Usual for this kind of car.")),
     "single": dict(
         title="Hill climb single-seater", name="Hill climb single-seater, V8, our own design", ref="RR-307",
@@ -101,7 +101,7 @@ CARS = {
         lsd=(80, 0.45, ""), kerb=(450, I, "420 to 475 kg reported."), front=(0.40, E, ""), driver_x=0.62,
         L=(2.60, E, "Dimensions are not published; from pictures."), tf=(1.56, E, ""), tr=(1.50, E, ""),
         size=(4.35, 1.88, 0.98), h=(0.28, A, ""), kI=0.75, hz=(4.2, 4.4), roll=0.35, share=0.54, zeta=(0.60, 0.80), knee=(0.06, 0.25), gap=0.035, unsprung=(18, 23),
-        lock=(24, A, ""), ratio=9.5, tyre=("Slick 9.0/20-13", 0.262, 0.230, 6000), rear=("Slick 13.0/22-13", 0.284, 0.330, 7500, 3900, 1.0), spin=0.55, mu=1.45, abs=0,
+        lock=(24, A, ""), ratio=9.5, tyre=("Slick 9.0/20-13", 0.262, 0.230, 6000), rear=("Slick 13.0/22-13", 0.284, 0.330, 7500, 3900, 1.0), spin=0.55, mu=1.45, kpa=120, abs=0,
         CdA=(1.15, E, ""), ClA=(1.75, 3.0, "Not published. A third of it at the front, as reported. About 2.2 g at 60 m/s; the 6 g reported once was in a dip."), race=True, camber=(-2.5, A, "")),
     # Karts (ADR-270). No springs: the "ride frequency" is the give of the tyres and the frame, and the frame is stiffest in roll at the rear,
     # which is what lifts the inner rear wheel of a real kart off the road and lets it turn on a solid axle.

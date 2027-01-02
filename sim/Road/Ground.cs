@@ -21,6 +21,12 @@ public interface IGround
 {
     /// <param name="hint">Per-caller search hint (e.g. one per wheel); −1 = none. Updated in place.</param>
     GroundSample Sample(double x, double y, ref int hint);
+
+    /// <summary>
+    /// True when the ground within <paramref name="reachM"/> of (x, y) has shapes too short for a tyre to follow at one point, such as a
+    /// kerb. The tyre then reads it over its length (<see cref="Tyres.ContactPatch"/>). Default: smooth everywhere.
+    /// </summary>
+    bool HasDetail(double x, double y, double reachM, int hint) => false;
 }
 
 /// <summary>Horizontal plane z = height (the stage-1 ground; reproduces the previous <c>GroundHeightM</c> behaviour exactly).</summary>

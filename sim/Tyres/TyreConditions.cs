@@ -136,6 +136,8 @@ public sealed class TyreConditions
     /// <summary>Of the most worn tyre.</summary>
     public double WorstWorn => Math.Max(Math.Max(Worn(0), Worn(1)), Math.Max(Worn(2), Worn(3)));
     public TyreCompound Compound(int wheel) => _c[wheel];
+    /// <summary>The tyre's vertical stiffness against that at its standard pressure: a fuller tyre is stiffer (PHYSICS_MODEL §7.16). <paramref name="gain"/>: relative change per relative change of pressure.</summary>
+    public double VerticalStiffnessScale(int i, double gain) => 1 + gain * (PressurePa[i] / StandardPa(i) - 1);
     private double StandardPa(int i) => _c[i].StandardPa > 0 ? _c[i].StandardPa : _d.StandardPa;
     /// <summary>Grip left by temperature alone, 0.6..1.</summary>
     public double TemperatureGrip(int i) => Thermal ? _c[i].GripAt(SurfaceC[i]) : 1;

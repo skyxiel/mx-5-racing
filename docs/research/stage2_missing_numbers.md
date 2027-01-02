@@ -26,7 +26,7 @@ How to read the tables: **use** is the proposed value, **range** the low and hig
 | **Unsprung mass per corner, front** | 35 | 32–38 | kg | ESTIMATED, mostly from weighed parts | Parts table below: 34.9 |
 | **Unsprung mass per corner, rear** | 35 | 30–40 | kg | ESTIMATED, partly from weighed parts | Parts table below: 25.5 weighed, about 9.5 estimated |
 
-- **Formula (RR-341):** K = 9.80665 x [0.00028 P sqrt((1.03 - 0.004 AR) S D) + 3.45] N/mm, with P in kPa, S section width and D diameter in mm, AR the aspect ratio. The paper's abstract was read, **its formula was not**: the coefficients are from memory. They were checked against the values in RR-342 for 215/45 R16, which that paper took from an empirical relation: 216 and 261 here, 215.5 and 260.9 there. Those are formula results too, **not a second measurement**.
+- **Formula (RR-341):** K = 9.80665 x [0.00028 P sqrt((1.03 - 0.004 AR) S D) + 3.45] N/mm, with P in kPa, S section width and D diameter in mm, AR the aspect ratio. The paper's abstract was read, **its formula was not**: the coefficients are from memory. They were checked against the values in RR-342 for 215/45 R16, which that paper took from an empirical relation: 216 and 261 here, 215.5 and 260.9 there. Those are formula results too, **not a second measurement**. Package 2.3 then found the formula quoted with all its coefficients (RR-367): the same as here.
 - **Result:** the 35 kg that was only a placeholder holds up, and its range is now narrower. The Cup car has other wheels, tyres, discs and front calipers, which were not weighed; use the same 35 kg with 30 to 40.
 - **Expect:** with the Cup values (230 kN/m, wheel rates in section 3) wheel hop is about 14 Hz at both ends, the body about 1.9 Hz front and 2.0 Hz rear, and the tyre squashes about 12 mm at rest.
 
@@ -134,7 +134,7 @@ These are 2016 cars; the same weights on the ND2 are ASSUMED. The two discs were
 ESTIMATED, shape only. **It is the blade, not the pedal.** The car is drive-by-wire and Mazda's pedal map is unknown, so a blade map used directly would feel far too sudden at low rpm. Options for 2.9: today's straight pedal-to-torque line (the computer evens it out), or a cable-throttle feel from this table. This is a choice, not a fact. EPA also notes that below about 75 N m the engine throttles conventionally and above that it uses valve timing (RR-361), which the table leaves out.
 
 ## 6. Proposed register entries
-Ids from RR-340 as reserved for stage 2. Not added to `RESEARCH_REGISTER.md` yet.
+Ids from RR-340 as reserved for stage 2. Each package adds the rows it uses to `RESEARCH_REGISTER.md`; 2.3 added RR-341 to 346 and 362.
 
 | Id | Source | Read | Reliability |
 |---|---|---|---|

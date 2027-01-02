@@ -283,6 +283,8 @@ public static class Bench
             var n = new Vec3(-slope, 0, 1);
             return new GroundSample(z, n * (1 / n.Length), SurfaceId.Road, double.NaN, double.NaN);
         }
+
+        public bool HasDetail(double x, double y, double reachM, int hint) => y > 0 && x > atM - reachM && x < atM + 2 * ramp + top + reachM;
     }
 
     private static void Kerb(BenchCar car, CarSpec spec, SimSettings settings, BenchConfig cfg)

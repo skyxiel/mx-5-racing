@@ -8,4 +8,8 @@
     <RootNamespace>Mx5.Sim</RootNamespace>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- For tests of a part on its own, such as the solve for the wheels' spin. -->
+    <InternalsVisibleTo Include="Mx5.Sim.Tests" />
+  </ItemGroup>
 </Project>

@@ -109,10 +109,11 @@ Status values: OPEN (real, not yet addressed) · ACCEPTED (deliberate, impact ju
 
 ## Contact
 
-### KL-019 Single-point road contact under-samples short road features: OPEN
+### KL-019 Single-point road contact under-samples short road features: CLOSED for cars with wheel mass (ADR-323), OPEN for karts
 - **What:** one road query per corner per substep (§4.2). At 57 m/s the car travels ≈ 6 cm per substep, so features shorter than ≈ 12 cm are under-sampled, and a point contact does not envelop edges the way a ≈ 0.1–0.15 m contact patch does.
 - **Impact:** kerbs and sharp bumps give spikier, more step-size-dependent loads than a real tyre.
 - **Plan:** filter the road profile over the contact length or add an enveloping model with the track work (DB §11 step 6); T-NUM-2 checks kerb strikes for dt dependence.
+- **2027-01-02 (ADR-323):** cars with wheel mass read such a road every 10 mm over the tyre's length (PHYSICS_MODEL §7.16.3). Peak load on a 50 mm kerb is within 0.3 % with 4, 8 and 16 substeps against 64 for the cars tested at 30 m/s, and within 2.4 % (4 substeps) and 1.1 % (8) for all eleven cars from 20 to 65 m/s (review 2). Karts still use one point (package 5.2).
 
 ---
 
@@ -120,11 +121,12 @@ Status values: OPEN (real, not yet addressed) · ACCEPTED (deliberate, impact ju
 
 Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL-020); T-NUM-12 and the slope hold of T-NUM-9 pass (KL-003 progress); T-NUM-2 shows first order (p = 1.00) with the lateral-position error at 1/960 s just over its proposed bound (2.29 cm vs 2 cm, KL-002). Results: TEST_RESULTS.md 2026-12-18.
 
-### KL-020 Implicit wheel/slip update adds numerical damping at 1/960 s: OPEN
+### KL-020 Implicit wheel/slip update adds numerical damping at 1/960 s: CLOSED (ADR-323)
 - **What:** the linearly implicit block update damps the wheel-spin/lagged-slip mode more than the continuous model: T-NUM-11 measures ζ +21.8 % (0.254 → 0.310) and ω_d −1.5 % at 1/960 s; +10.4 % at 1/1920 s, +4.5 % at 1/3840 s (first order, as implicit Euler predicts).
 - **Impact:** wheel-speed oscillations after brake/throttle steps die out faster than they should; tyre/drivetrain feel slightly over-damped.
 - **Plan:** director/simulation-engineer decide: accept with a looser T-NUM-11 bound, or dt = 1/1920 s (fallback, §2.1; ≈ 2× cost, still ≈ 6 % of one core).
 - **2026-12-21 (ADR-036.1):** T-NUM-11's oracle was re-derived (ζ = ζ_c + V/(2σω_n) = 0.747 at 20 m/s) and the measurement changed to an AR(2) fit over 4 envelope time constants (zero-crossing/peak counting cannot measure ζ ≈ 0.75). The sim matches the linearly-implicit-Euler prediction (ζ −0.07 %, ω_d +1.6 %); against the continuous oracle it is ω_d −3.5 %, ζ +1.9 % at 1/1920 s, −1.1 %/+1.1 % at 1/3840 s (first order). Still FAIL against the 1 % bound: numerical, not a model error.
+- **2027-01-02 (ADR-323), fixed:** the block is solved at the middle of the step. T-NUM-11 measures ω_d +0.10 %, ζ −0.04 % at 1/1920 s and +0.25 %/−0.15 % at 1/960 s; the error falls with dt². The test now holds the car still, because its reference value holds only then: in a free car the body's own mass shifts the frequency by 0.9 %.
 
 ### KL-021 Low-speed tread-deflection limit (numerical treatment, not in the spec): PENDING-APPROVAL
 - **What:** after every substep |κ′| ≤ μx F_N/(K_x w) and |q′| ≤ μy F_N/(K_y w) (setting `tyre_low_speed_deflection_limit` in `config/sim/sim_settings.json`). Without it a locked wheel stopped with κ′ = −1 stored, and the stored force then pushed the car backwards at up to 1.1 m/s.
@@ -319,7 +321,8 @@ The rear limit is R_e |F_x0,rear(κ̄′_front)|: rear slip never above front sl
 ### KL-056 ABS is an idealised slip regulator: OPEN (ADR-036.2 stage D)
 Road car only. The brake torque is capped at R_e |F_x0(κ_t)| at the wheel's load and surface, κ_t = 0.8 × peak slip (ASSUMED). There is no valve cycling, wheel-speed filtering or pressure dynamics, so it is close to the ideal stop (+2.3 %): an upper bound on real ABS. Pure-slip force: cornering is not deducted. Real Mazda calibration UNKNOWN. Cup ABS off (race-trim status UNKNOWN). Same 2 m/s cut-out as EBD.
 
-### KL-057 No unsprung mass DOF; Stage E BLOCKED on tyre vertical data: OPEN (ADR-036, director 2026-12-21)
+### KL-057 No unsprung mass DOF; Stage E BLOCKED on tyre vertical data: CLOSED (ADR-323, 2027-01-02)
+**Built in package 2.3 with estimated numbers, as ADR-290 allows; all tests listed below exist (`WheelMassTests`). What is left open is in KL-323.** The text below is the state before.
 - **What:** each corner is one massless spring–damper. The wheel has no vertical mass, so wheel hop, kerb response and tyre-load variation from unsprung mass are absent (PHYSICS_MODEL §7.16, P2 §5.8, task T-16).
 - **Why blocked:** the DOF's behaviour (the wheel-hop mode) is set by the tyre's vertical stiffness and damping. Both are UNKNOWN. The only number (k_t 230 kN/m, range 180–300, numerical_simulation.md §2.1) has no source. Implementing on it would validate nothing, so the director has held Stage E.
 - **Data needed** (tyre-engineer / technical-researcher; register ids, page references):
@@ -589,6 +592,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - The force runs about one drawn frame behind the tyres, more when the frame rate is uneven.
 - Only the Thrustmaster TMX is driven (vendor and product number in `ForceFeedback.cs`).
 - The model still has no power steering and no weight jacking (KL-030).
+- **Checked with wheel mass (ADR-323):** nothing shakes by itself when parked, straight or in a bend, with the wheel held still; a 50 mm kerb kicks 1.7 to 1.9 N·m at the rim (2.1 to 2.2 before) and is gone after 0.7 s. Hands off and let go from an angle, the road car's steering keeps swinging above about 42 m/s (150 km/h), as before, now from 1 to 2 m/s less. For package 2.6.
 
 ### KL-185 Bridges and the 3D view in the track builder (ADR-185): OPEN
 - Not used by a person yet, nor with a real controller or on a real graphics card.
@@ -629,14 +633,13 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 
 ### KL-250 The feel changes of ADR-250: OPEN
 - Measured in scripted runs, not yet driven by a person.
-- There is still no tyre bounce stiffness or separate wheel mass (KL-057), so a sharp kerb edge goes straight into the spring and damper. Cars without a damper knee (Mini, 205, Evo, Silvia, Mustang, road MX-5, Caterham and the sport suspension) still hit kerbs harder than they should.
+- Tyre springiness and wheel mass came with ADR-323: the same 50 mm kerb now gives 3.6 to 6.4 times the standing load instead of 4.3 to 17, also on cars without a damper knee.
 - The damper knee of the Escort, 911 and single-seater and every peak slip angle are ASSUMED.
 
 ### KL-270 Go-karts and Daytona Milton Keynes (ADR-270): OPEN
 - Not driven by a person yet, neither with a controller nor a wheel. The gamepad's steering range for karts is tested in the physics only.
 - The frame does not flex: a real kart's frame twists and lifts the inner rear wheel. Here the steering jacking and stiff springs do that.
 - The SR5's best computer lap is 77.8 s on the rebuilt track (78.4 s before), the real record 71.6 s. Likely causes, none proven: tyre grip, driver weight (75 kg here), width and use of the kerbs, the slow pull below 2700 rpm.
-- The tyre's build-up of side force is 1.3 percentage points off at 20 m/s (limit 1, T-TC-10), because a kart tyre's short relaxation length meets the same time step.
 - No tyre, drag or clutch data of either kart was found; no real DMAX lap time either.
 - Track (rebuilt, ADR-342): 1129 m and 6.5 m wide everywhere (no paved widenings). The mouth of the pit lane, the white line into it, the lane from past the pit building back to the track, the places of the things beside it and the start line are estimates from pictures. Kerbs are only recorded in the track data, not shaped. No banking or camber; heights come from a coarse terrain model.
 - The pit lane has no pit logic: no speed limiter, no stops, rivals never use it, and a lap through it does not count.
@@ -650,12 +653,29 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 
 ### KL-321 The measuring bench (ADR-321): OPEN
 - Flat dry reference surface only: no roughness, surfaces, tyre heat, wear or fuel.
-- The kerb test's loads mean nothing until wheels have mass and tyres a spring (KL-057).
+- The kerb test's loads rest on estimated tyre stiffness (KL-323). For the karts they still mean nothing: their wheels have no mass.
 - The test drivers are simple. A changed figure can come from the driver as well as the car.
+- **Acceleration with spinning wheels:** the test driver floors the throttle and changes up as soon as the engine is at its limit, also when only the wheels spin. In its best start the Mustang changes into second at 6 m/s, so its 0 to 60 mph of 6.1 s says little about the car. The Caterham's best figure (4.12 s) is one start of seven; the next best is 4.45 s. The MX-5s' best starts do not spin. Give this driver the rule that the computer drivers have (ADR-323 item 11), and measure the older physics again with it, before these figures are compared with published ones.
 - The physics version is raised by hand. A change made on the owner's PC without raising it ranks old and new laps together.
 - Drift scores and saved career results carry no physics version.
+
+### KL-323 Wheels with mass and springy tyres (ADR-323): OPEN
+- Not driven by a person yet, and not felt on a wheel.
+- **No circuit has kerb shapes yet** (package 2.5). Until then kerbs are flat paint, and the contact patch works only on the bench and in tests.
+- **Kerb loads rest on estimates:** the peak on a 50 mm kerb is uncertain by −11 % to +17 %, mostly from the tyre's stiffness. The tyre's damping is ASSUMED. No measured kerb load of any of these cars was found.
+- **Loose ground shakes the wheels more, and nothing has been compared with that.** Front left load at 25 m/s on gravel, rms of the resting load, before and after: road MX-5 8 and 24 %, Escort 15 and 21 %, Cup 22 % both times; the same with 4, 8 and 16 substeps. A stiff tyre with a hopping wheel does that, so grip on rally stages and trails differs from before.
+- Not in the model: the tyre's width (the road is read under its middle only), the rim hitting a kerb or the ground (in a 1.5 m drop the tyres are squashed by 85 to 205 mm, more than their sidewalls are high; review 2), steps higher than 0.4 of the tyre's radius, a rolling radius that changes with the squash, the wheel's gyroscopic moment, and brake and drive torque that react through the suspension links.
+- The wheel hangs on an ASSUMED droop stop where its spring would be free. On the road MX-5 that is 242 mm (front) and 245 mm (rear) below rest, much too far; on the Cup 64 and 54 mm, on the others 11 to 106 mm. The real limits are unknown (2.4).
+- **A pitched car on a road read at one point** (all roads today) stands a little too low on its tyres, 0.18 mm at 2° and 1.1 mm at 5°, and the road pushes 5 mm per degree from below the wheel's centre. On the whole bench that is worth 0.03 s a lap at most (PHYSICS_MODEL §7.16.3). For 2.4.
+- A crash pushes the car as one rigid body, so its wheels jump with it.
+- Steering jacking (§7.19) works in this model too, but no car with wheel mass has such an arm yet.
+- The roll centre stays on the road under the middle of the car (ASSUMED, 2.4).
+- Another tyre size in the garage keeps the stiffness of the car's own tyre. By the formula of RR-341 that is up to about 10 % wrong, inside the stated range.
+- **Two standard pressures:** the stiffnesses come from that formula at 220 kPa (GT3 200, Caterham 165, single-seater 120), but the game takes them as those at its own standard warm pressure, 206.8 kPa unless a tyre has its own (`config/sim/tyre_conditions.json`). At 206.8 kPa the formula gives about 5 % less for the MX-5s, and at the 200 kPa of the Caterham's ZZR and slick tyres 202 kN/m instead of 172. Inside the stated ranges.
+- The best 0 to 60 time comes from a short list of launch revs. It moves by up to 0.1 s when a car starts to spin its wheels at slightly lower revs (Escort 4.36 to 4.46 s). Launches without wheelspin agree with the old model within 0.007 s.
+- The energy check counts the tyres at their standard pressure.
 
 ### KL-271 Daytona's surroundings (ADR-343): OPEN
 - Places and sizes are read from a few pictures. They are not surveyed, and only the final turn has been matched against a video still (kerbs off, black tyre wall); turns 1, 2, 4, 6 and the railway straight have not.
 - The kerbs are flat paint: nothing is felt when a kart runs over one (package 2.5).
-- Trees look very dark against the light, and the ground textures are still the general ones.
+- Ground colours are read by eye from a few pictures. Trees look near black in pictures taken in the cloud renderer, on other tracks too; not checked on a real graphics card.

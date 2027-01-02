@@ -492,8 +492,7 @@ public sealed partial class GarageService
             spec = CarSpecAssembler.Assemble(effectiveDb, _settings, mass, rearDb);
             spec = SuspensionSetup.ShiftBumpStops(spec, rideHeight);
             spec = ApplyModelInputs(spec, nonDefault, effectiveDb, changes);
-            if (positioned.Count > 0 && spec.UnsprungMassKg.Length == 4)
-                spec = spec with { UnsprungMassKg = AddUnsprung(spec.UnsprungMassKg, positioned.Concat(nonDefault.SelectMany(o => o.MassItems.Where(m => !m.PositionV.HasValue)))) };
+            if (spec.UnsprungMassKg.Length == 4) spec = spec with { UnsprungMassKg = AddUnsprung(spec.UnsprungMassKg, nonDefault.SelectMany(o => o.MassItems)) };
             spec.Validate();
         }
         catch (Exception ex) when (ex is FormatException or MissingParametersException or NotSupportedException)
@@ -557,6 +556,7 @@ public sealed partial class GarageService
     private static OverlayEntry MassOnlyEntry(MassItem m) =>
         new("dimensions_mass.sim_total_mass", "add", m.MassValue, null, m.Range, m.MassUnit, m.Status, m.Ref, null, m.Notes);
 
+    /// <summary>Lighter or heavier wheels, tyres and brakes: what moves with each wheel (PHYSICS_MODEL §7.16).</summary>
     private static double[] AddUnsprung(double[] baseKg, IEnumerable<MassItem> items)
     {
         var u = (double[])baseKg.Clone();

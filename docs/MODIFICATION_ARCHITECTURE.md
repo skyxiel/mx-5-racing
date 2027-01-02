@@ -105,9 +105,9 @@ The Godot side (`godot/scripts/garage/GarageBridge.cs` and the garage screen) ca
 | CG lateral offset | 0 | ASSUMED | — | the real car has the driver at left. The DB value is 0. |
 | I_xx, I_yy, I_zz | 410 / 1500 / 1600 kg·m² (bands 360–462, 1360–1645, 1500–1765) | ESTIMATED | RR-019 (Izz cross-check RR-028) | about the CG, whole car |
 | I_xz | 0 | ASSUMED | — | |
-| unsprung mass F / R | 35 / 35 kg per corner | ASSUMED | — | currently used for nothing but reporting (see §4.4) |
+| unsprung mass F / R | 35 / 35 kg per corner | ESTIMATED | RR-362 | moves with the wheels since ADR-323 (see §4.4) |
 | wheel spin inertia | 0.96 kg·m² | ESTIMATED | RR-003/048/099 | one value for all four wheels |
-| wheel mass | null | UNKNOWN | — | |
+| wheel mass | 16.5 kg | ESTIMATED | — | recorded only; part of the unsprung mass |
 
 **Consequence.** The composed values are only as good as this base: they inherit the **weakest** tag of the base value and of the component items (ADR-018 order). A composed CG height can never be better than ESTIMATED. The *differences* between two builds are better known than either absolute value when both the component masses and their positions are sourced. §11 therefore reports builds relative to stock.
 
@@ -156,7 +156,7 @@ Every mass item has a `mass_class`:
 | `unsprung` + corner (FL/FR/RL/RR) or axle (F/R, split equally) | wheel, tyre, hub, upright, brake caliper, part of the links | M, CG, I; per-corner unsprung mass m_u,i; does **not** move with ride height (its z follows the tyre radius) |
 | `rotating` + axle | adds to the wheel spin inertia of that axle; it is also `unsprung` | per-axle I_w (CarSpec today has one value; PM §7.2 splits it per axle) |
 
-What changes the sim **today** and what only after the unsprung DOF exists:
+**Since ADR-323 (2027-01-02)** the unsprung mass of every car except the karts has its own movement (PHYSICS_MODEL §7.16), so lighter wheels and brakes ride bumps and kerbs better. The composer takes a part's unsprung items off or onto the wheels they belong to, also for parts that only change mass. The first point below is the state before:
 - Stages 1–3 (PHYSICS_MODEL §4.3) use a **massless corner element**. The body carries all the mass, so unsprung mass changes M, CG and I like any other mass. Its *separate* dynamic effect (wheel hop, the tyre's vertical response) does **not** exist until the unsprung DOF (PHYSICS_MODEL §4 stage 4, PM §7.16). The composer still records m_u,i per corner. That data is ready then, and the UI says "unsprung effect not modelled yet" (a new KL entry is proposed).
 - Spin inertia (`rotating`) does act today (wheel dynamics, gearing).
 - `Vehicle._cornerMassKg` (the static mass share used by the tyre's low-speed damping) is computed from the new static loads automatically.
@@ -561,6 +561,6 @@ Before a component is accepted:
 2. **`SETUP` tag** for user setup values (§7.3): accept it as a non-data tag like SIM-SETTING?
 3. **Clutch under-capacity** (engine torque > clutch capacity): refuse the build, or allow it in open class with a warning (the clutch slips, which is the physics)?
 4. **Roof RF migration** changes its setup id (inertia now composed). Accept, or keep the old DB-key behaviour until the roof's mass position is researched?
-5. **Unsprung mass** has no separate dynamic effect until the unsprung DOF (PM §7.16). Offer light wheels now (spin inertia and mass act) with the caveat, or hold them?
+5. ~~**Unsprung mass** has no separate dynamic effect until the unsprung DOF (PM §7.16). Offer light wheels now (spin inertia and mass act) with the caveat, or hold them?~~ Settled by ADR-323: it has.
 6. **Engine swaps (PB 4b)** need published full-load curves, masses and positions. If the parts research finds none for a V6/V8 that fits, may a swap be offered with ASSUMED data, flagged as ADR-033 item 2 allows, or not at all?
 7. **Cost/currency:** is there an in-game economy, or is cost display-only (USD as published, UNKNOWN allowed)?

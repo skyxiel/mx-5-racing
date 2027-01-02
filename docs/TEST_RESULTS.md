@@ -2,6 +2,30 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2027-01-02: wheels with mass on springy tyres (package 2.3, ADR-323)
+- **Full physics tests: 1993 of 1994 passed**, after the two reviews. The one failure is known (T-NUM-9 slow full lock, KL-022). T-NUM-11 (KL-020) passes now and is off the list of known failures.
+- **Done-when list of the roadmap:**
+
+| Asked | Measured |
+|---|---|
+| Hop and body frequencies within 2 % of hand calculation | 0.2 % (both MX-5s, front and rear) |
+| Ride height and loads at rest within 0.1 % | 0.000 % |
+| Energy balanced | 0.037 % unaccounted at 1/1920 s, half of it with half the step (limit 0.1 %) |
+| Results converge | Order 1.000; step steer 1.4 cm sideways at 1/1920 s (limit 2); 50 mm kerb at 30 m/s: peak within 0.3 % and time in the air within 1 ms of 64 substeps, at 4, 8 and 16; all eleven cars at 20 to 65 m/s: peak within 2.4 % with 4 and 1.1 % with 8 (review 2) |
+| Player's car under twice the time | Cup 5.5 to 5.7 µs per substep before, 5.8 to 6.1 after, with everything on; on a flat road 7 to 12 % more |
+
+- **Against hand calculations** (`WheelLoadTests`): load transfer in a steady turn 0.05 to 0.28 % off (0.15 to 2.2 % before), wheel loads while braking in a turn 1.8 % at worst (3.0), the cornering force that lifts the inside front wheel 1.8 % (3.7). The hand sums now count the wheels' own mass and the tyres in series with the springs.
+- **Could the tests pass with a wrong model?** 14 mistakes were put into the equations one at a time (signs, missing terms, wrong lever arms); every one was caught. The two reviews then found 12 that were not, in car data, fuel, patch, outputs and wheel solve, such as front and rear tyre stiffness swapped. New tests catch those 12 too, each put in again.
+- **Ranges:** both MX-5s through the whole bench at both ends of every estimate: cornering, braking, acceleration and laps within 0.1 %, understeer ±2 %, lean ±4 %, 50 mm kerb peak −11 to +17 %.
+- **Stability** (T-NUM-8): 12 speeds, 4 manoeuvres, 3 step sizes, 144 runs without a failure. Kerbs at 1 to 65 m/s on every car, with its own figures and with the quickest and slowest wheels its estimates allow: all settle, and the peaks with 4 and 8 substeps lie within 2.0 % of each other.
+- **Switched off** (`wheel_mass_model` 0, `wheel_solve_theta` 1): 109 of 117 runs of `tools/physics_compare` bit-identical to the version before, checked again after the reviews. The other 8 are the Cup car, whose tyre radius changed on purpose. Computer drivers keep their new rule for gears.
+- **Force feedback:** wheel held still, the torque changes by 0.00013 N·m per tick at most in a bend; hands off and straight, no shaking from 0 to 55 m/s.
+- **Changed tests:** 15. Thirteen had hand sums or limits for weightless wheels. W-3 (when the inside front wheel lifts) had passed while the car lay on its roof, and the garage's skid pad had read a spinning car; both now check that the car is still cornering. T-NUM-11 holds the car still, because its reference is only right then.
+- **Loose ground**, 25 m/s on gravel, front left load rms of its resting load, before and after: road MX-5 8.4 and 24.4 %, Escort 14.7 and 20.9 %, Cup 21.6 and 21.5 %; dirt 6.7 and 18.8, 14.0 and 15.5, 19.4 and 21.0 %. The same with 4, 8 and 16 substeps.
+- **Computer drivers** (ADR-323 item 11), standing start over 60 m: Mini 6.79 to 6.07 s, Caterham 5.61 to 5.15 s, Mustang 5.92 to 5.42 s. Twelve two-lap races at Knockhill with a mixed grid, old and new physics: 14 and 33 contacts before the rule, 20 and 16 with it; mean finish 134.8 and 134.4 s.
+- **The game's self-test without a screen:** all 23 parts that GitHub runs, 0 failures (main, uk, street, stages, race, touge, drift, docks, replay, ghosts, foot, debug, crash, cinema, builder, karts, seven events); input layer 159 checks and pad menus 243 checks, 0 failed. The first try on GitHub had failed in part race; that was the gear change above. The part now measures the player's car on an empty road, with the same limits as before.
+- **Not tested:** nobody has driven it, the force feedback has not been felt on a wheel, and no circuit has shaped kerbs yet.
+
 ## 2027-01-02: Daytona Milton Keynes rebuilt (ADR-342)
 - Self-test part karts: 0 failures. Autopilot lap 98.1 s, no wheel off the road; the pit lane is clear, tarmac and within 0.07 m of the height the physics uses.
 - Physics tests FastLap, CarRange and Race: 95 of 95. Best computer laps: SR5 77.8 s (record 71.6), DMAX 66.2 s (best seen 64.2). Karts not retuned.
@@ -910,3 +934,8 @@ Cloud container without a graphics card.
 - `--selftest --part=karts`: 0 failures.
 - `--budget`, `kt_daytona_mk`: 0.67 M triangles, 678 draws, 60 MB at 320x180. Before this change: 0.87 M, 760 draws, 60 MB.
 - Not checked: a person driving it, a real graphics card, the frame rate on the owner's PC.
+
+## Daytona ground and bushes (ADR-344), 2027-01-02
+- `--selftest --part=karts`: 0 failures.
+- `--budget`, `kt_daytona_mk`: 0.67 M triangles, 680 draws, 60 MB; with `--race`: 0.72 M, 631 draws, 67 MB (320x180).
+- Not checked: a real graphics card, the frame rate on the owner's PC.

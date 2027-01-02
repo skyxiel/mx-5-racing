@@ -34,6 +34,12 @@ public sealed record TyreSpec
     public double RollingResistanceCoeff { get; init; }
     public double RollingResistanceSmoothingSpeedMs { get; init; }
     public double WheelSpinInertiaKgM2 { get; init; }
+    /// <summary>Vertical stiffness k_t at the tyre's standard warm pressure (PHYSICS_MODEL §7.16). 0 = not known: the corner then has no wheel mass. [N/m]</summary>
+    public double VerticalStiffnessNPerM { get; init; }
+    /// <summary>Vertical damping c_t of the rolling tyre. [N s/m]</summary>
+    public double VerticalDampingNsPerM { get; init; }
+    /// <summary>Relative change of k_t per relative change of gauge pressure. [-]</summary>
+    public double VerticalStiffnessPressureGain { get; init; }
     /// <summary>Loose ground only: factor on the whole force curve (tread that digs in &gt; 1, slick &lt; 1). 1 = no tyre effect. [-]</summary>
     public double LooseGripScale { get; init; } = 1.0;
     /// <summary>Loose ground only: factor on the slip at the peak. 1 = no tyre effect. [-]</summary>
@@ -68,7 +74,8 @@ public static partial class CarSpecAssembler
 
     private static TyreSpec ReadTyre(ParameterDatabase p, SimSettings settings, bool rear = false)
     {
-        double Size(string key) => p.Scalar(rear && p.Contains("tyre_rear." + key) ? "tyre_rear." + key : "tyre." + key);
+        string SizeKey(string key) => rear && p.Contains("tyre_rear." + key) ? "tyre_rear." + key : "tyre." + key;
+        double Size(string key) => p.Scalar(SizeKey(key));
         return new()
         {
             NominalLoadN = Size("load_nominal"),
@@ -100,6 +107,9 @@ public static partial class CarSpecAssembler
             RollingResistanceCoeff = p.Scalar("tyre.rolling_resistance_coeff"),
             RollingResistanceSmoothingSpeedMs = p.Scalar("tyre.rolling_resistance_smoothing_speed"),
             WheelSpinInertiaKgM2 = Size("wheel_spin_inertia"),
+            VerticalStiffnessNPerM = Optional(p, SizeKey("vertical_stiffness"), 0),
+            VerticalDampingNsPerM = Optional(p, SizeKey("vertical_damping"), 0),
+            VerticalStiffnessPressureGain = Optional(p, "tyre.vertical_stiffness_pressure_gain", 0),
             LooseGripScale = p.Scalar(Tyres.TyreReference.LooseGripKey),
             LoosePeakSlipScale = p.Scalar(Tyres.TyreReference.LoosePeakSlipKey),
         };

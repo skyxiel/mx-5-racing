@@ -6,9 +6,9 @@
     "decision": "DECISIONS.md ADR-010, ADR-022 (reference build), ADR-023, ADR-024, ADR-027, ADR-029 (definition v1), ADR-032 (definition v1.1)",
     "human_readable_view": "docs/VEHICLE_SPECIFICATION.md",
     "register": "docs/RESEARCH_REGISTER.md",
-    "updated": "2026-12-24",
+    "updated": "2027-01-02",
     "owner": "technical-researcher (edits only with director approval, ADR-019)",
-    "definition_version": "v1.2",
+    "definition_version": "v1.3",
     "change_log": [
       {
         "schema_version": "1.1.0",
@@ -58,6 +58,13 @@
         "date": "2026-12-24",
         "decision": "ADR-038 item 1",
         "summary": "Cup mu follows the refitted road root through the F2 chain (x 1.13595); ESTIMATED low."
+      },
+      {
+        "schema_version": "1.3.0",
+        "definition": "v1.3",
+        "date": "2027-01-02",
+        "decision": "ADR-323",
+        "summary": "Wheel mass and springy tyres (PHYSICS_MODEL §7.16): tyre.vertical_stiffness 235 kN/m (was UNKNOWN), new keys tyre.vertical_stiffness_pressure_gain and tyre.vertical_damping, tyre.wheel_mass 16.5 kg (recorded only), all ESTIMATED or ASSUMED with a range. Unsprung masses stay 35 kg, now ESTIMATED from weighed parts, and the model uses them. tyre.radius_unloaded 0.3035 m (PUBLISHED-INCOMPLETE, RR-344; was 0.305). Static loads and ride height unchanged."
       }
     ]
   },
@@ -933,22 +940,30 @@
       "unsprung_mass_front": {
         "value": 35,
         "unit": "kg",
-        "status": "ASSUMED",
-        "ref": null,
+        "status": "ESTIMATED",
+        "ref": "RR-362, RR-346",
         "url": null,
-        "confidence": "low",
-        "notes": "Dev placeholder per corner; sensitivity 25-45 kg (suspension.md §12).",
-        "gap": "G-02"
+        "confidence": "medium",
+        "notes": "Mass that moves with each front wheel (PHYSICS_MODEL §7.16, and the ride height §7.6). Weighed parts of a 2016 ND road car: 34.9 kg, mostly weighed (stage2_missing_numbers.md §2). The Cup car's own wheel, tyre, disc and Brembo caliper were not weighed, hence the wider range.",
+        "gap": "G-02",
+        "range": [
+          30,
+          40
+        ]
       },
       "unsprung_mass_rear": {
         "value": 35,
         "unit": "kg",
-        "status": "ASSUMED",
-        "ref": null,
+        "status": "ESTIMATED",
+        "ref": "RR-362, RR-346",
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder per corner; sensitivity 25-45 kg.",
-        "gap": "G-02"
+        "notes": "Mass that moves with each rear wheel (PHYSICS_MODEL §7.16, and the ride height §7.6). Weighed parts of a 2016 ND road car: 25.5 kg weighed and about 9.5 kg estimated (stage2_missing_numbers.md §2). The Cup car's own wheel, tyre, disc and Brembo caliper were not weighed, hence the wider range.",
+        "gap": "G-02",
+        "range": [
+          30,
+          40
+        ]
       },
       "fuel_capacity_cup": {
         "value": null,
@@ -1877,13 +1892,17 @@
         "notes": "1.5 x rated load; numerical clamp."
       },
       "radius_unloaded": {
-        "value": 0.305,
+        "value": 0.3035,
         "unit": "m",
-        "status": "ESTIMATED",
-        "ref": "RR-003",
-        "url": "https://flisperformance.com/wp-content/uploads/2024/10/ND2-TSB-2024-01-15-Michelin-Pilot-Sport-Competition-Tire-Required.pdf",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-344, RR-003",
+        "url": "https://apr-europe.com/en/tires/20-61-17-tl-pilot-sport-cup-hard-rfid-competition-mi/",
         "confidence": "medium",
-        "notes": "Half of 61 cm from the size designation 20/61-17 (ADR-027)."
+        "notes": "Half of the published inflated diameter of 607 mm for this size (circumference 1907 mm); rim and pressure are not stated. Was 0.305 from the size name 20/61-17 (ADR-027) until ADR-323.",
+        "range": [
+          0.3015,
+          0.3055
+        ]
       },
       "radius_effective_rolling": {
         "value": 0.3,
@@ -2186,24 +2205,58 @@
         "range_ref": "RR-100, RR-180 p.43"
       },
       "vertical_stiffness": {
-        "value": null,
+        "value": 235000,
         "unit": "N/m",
-        "status": "UNKNOWN",
-        "ref": null,
-        "url": null,
+        "status": "ESTIMATED",
+        "ref": "RR-341, RR-367, RR-344",
+        "url": "https://tst.kglmeridian.com/view/journals/tist/33/3/article-p136.xml",
         "confidence": "low",
-        "notes": "Blocks the sim: needs a value before Phase 3.",
-        "gap": "G-10"
+        "notes": "At the tyre's standard warm pressure. A published formula for radial tyres gives 234 kN/m for 207 x 607 mm at 220 kPa (abstract read; its coefficients as quoted in RR-367). It is for road radials; a race carcass may be stiffer, so the range leans upwards.",
+        "gap": "G-10",
+        "range": [
+          200000,
+          290000
+        ]
+      },
+      "vertical_stiffness_pressure_gain": {
+        "value": 0.75,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-343, RR-341",
+        "url": "https://saemobilus.sae.org/papers/experimental-evaluation-tyre-vertical-dynamic-stiffness-damping-ride-model-applications-using-flat-trac-2026-26-0607",
+        "confidence": "medium",
+        "notes": "Relative change of the vertical stiffness per relative change of gauge pressure, about the tyre's standard warm pressure. Measured: +12 to 14 % from 216 to 264 kPa, so about 0.6; the formula of RR-341 gives about 0.85.",
+        "range": [
+          0.6,
+          0.9
+        ]
+      },
+      "vertical_damping": {
+        "value": 200,
+        "unit": "N*s/m",
+        "status": "ASSUMED",
+        "ref": "RR-342, RR-345",
+        "url": "https://isy.gitlab-pages.liu.se/fs/en/courses/TSFS02/Lectures/WongChapter1.pdf",
+        "confidence": "low",
+        "notes": "Vertical damping of the rolling tyre: 3 to 4 % of critical at wheel hop. Wong's 360 to 800 N s/m are for tyres dropped without rolling, an upper guide; RR-342 found it small enough to leave out.",
+        "range": [
+          50,
+          500
+        ]
       },
       "wheel_mass": {
-        "value": null,
+        "value": 16.5,
         "unit": "kg",
-        "status": "UNKNOWN",
+        "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Tyre + wheel. Blocks the sim: needs a value before Phase 3.",
-        "gap": "G-10"
+        "notes": "Tyre and wheel: tyre 9 kg and forged wheel 7.5 kg, both ASSUMED. Recorded only; part of the unsprung mass.",
+        "gap": "G-10",
+        "range": [
+          15,
+          18
+        ]
       },
       "wheel_spin_inertia": {
         "value": 0.96,

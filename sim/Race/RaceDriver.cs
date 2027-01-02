@@ -630,6 +630,10 @@ public sealed class RaceDriver
         return Math.Sqrt(best);
     }
 
+    /// <summary>No change up while the wheels only spin, as at the start: the road has to turn the engine at this share of its limit in
+    /// this gear. Well below what the best slip on the loose leaves. ASSUMED.</summary>
+    private const double MovingShare = 0.6;
+
     private void Pedals(ref DriverInputs u, double v, double cap, double dt)
     {
         var s = Car.State;
@@ -673,9 +677,9 @@ public sealed class RaceDriver
         _shiftWait -= dt;
         if (s.ShiftTimer > 0 || _shiftWait > 0) return;
         var d = sp.Drivetrain;
-        double w = s.EngineSpeed, top = sp.Engine.RevLimitRadS;
+        double w = s.EngineSpeed, top = sp.Engine.RevLimitRadS, road = v / sp.TyreAt(2).RollingRadiusM;     // road: what the wheels turn when they roll
         if (s.Gear < 1) { u.GearUp = true; _shiftWait = 0.3; }
-        else if (w > 0.965 * top && s.Gear < d.GearCount && u.Throttle > 0.2) { u.GearUp = true; _shiftWait = 0.25; }
-        else if (s.Gear > 1 && v / sp.TyreAt(2).RollingRadiusM * d.OverallRatio(s.Gear - 1) < 0.86 * top && w < 0.72 * top) { u.GearDown = true; _shiftWait = 0.18; }
+        else if (w > 0.965 * top && s.Gear < d.GearCount && u.Throttle > 0.2 && road * d.OverallRatio(s.Gear) > MovingShare * top) { u.GearUp = true; _shiftWait = 0.25; }
+        else if (s.Gear > 1 && road * d.OverallRatio(s.Gear - 1) < 0.86 * top && w < 0.72 * top) { u.GearDown = true; _shiftWait = 0.18; }
     }
 }
