@@ -1,0 +1,4 @@
+{
+  "_note": "Version of the driving physics. Lap times and ghosts carry it; only laps of this version are ranked. Raise it when a change alters lap times. 1 = everything up to 0.3.3 (laps saved without a number). 2 = roadmap stage 2.",
+  "physics_version": 2
+}

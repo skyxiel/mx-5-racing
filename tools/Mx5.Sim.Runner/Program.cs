@@ -13,9 +13,11 @@ using Mx5.Sim.Parameters;
 // Loads config/vehicle/mx5_cup_2026.json + stage1_test_values.json and config/sim/sim_settings.json from the repo.
 // A scenario with a "road_test" block (road_test_reference.md §5) runs the launch sweep instead and writes the best run's
 // trace plus the M2 hand-calc traces to the CSV (columns: series,t_s,x_m,v_ms,rpm,gear).
+if (args.Length > 0 && args[0] == "bench") return RunBench(args[1..]);
 if (args.Length < 1 || args[0] is "-h" or "--help")
 {
     Console.WriteLine("Usage: Mx5.Sim.Runner <scenario.json> [-o telemetry.csv]");
+    Console.WriteLine("       Mx5.Sim.Runner bench [car ids] [--write]   (--write: into docs/VALIDATION_RESULTS.md)");
     return 2;
 }
 string scenarioPath = Path.GetFullPath(args[0]);
@@ -45,6 +47,27 @@ catch (MissingParametersException e)
 {
     Console.Error.WriteLine(e.Message);
     return 3;
+}
+
+static int RunBench(string[] a)
+{
+    string start = Environment.CurrentDirectory;
+    bool write = a.Contains("--write");
+    var only = a.Where(x => !x.StartsWith('-')).ToArray();
+    if (write && only.Length > 0) { Console.Error.WriteLine("--write needs every car: leave out the car ids."); return 2; }
+    var sw = Stopwatch.StartNew();
+    var cars = Bench.Run(start, only);
+    var cfgPath = Mx5.Sim.Parameters.ParameterDatabase.FindRepoFile("config/sim/bench.json", start);
+    var tables = BenchReport.Markdown(cars, BenchConfig.Load(cfgPath), Bench.PhysicsVersion(start));
+    if (write)
+    {
+        var doc = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(cfgPath)))!, "docs", "VALIDATION_RESULTS.md");
+        BenchReport.Write(doc, tables);
+        Console.WriteLine($"Written: {doc}");
+    }
+    else Console.WriteLine(tables);
+    Console.Error.WriteLine($"{cars.Count} cars in {sw.Elapsed.TotalSeconds:F0} s.");
+    return 0;
 }
 
 static int RunRoadTest(Scenario sc, string start, string outPath)
