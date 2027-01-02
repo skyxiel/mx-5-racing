@@ -650,3 +650,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - The physics version is raised by hand. A change made on the owner's PC without raising it ranks old and new laps together.
 - Drift scores and saved career results carry no physics version.
 
+### KL-271 Daytona's surroundings (ADR-343): OPEN
+- Places and sizes are read from a few pictures. They are not surveyed, and only the final turn has been matched against a video still (kerbs off, black tyre wall); turns 1, 2, 4, 6 and the railway straight have not.
+- The kerbs are flat paint: nothing is felt when a kart runs over one (package 2.5).
+- Trees look very dark against the light, and the ground textures are still the general ones.

@@ -1442,6 +1442,13 @@ Owner: the game becomes a serious simulator, in nine stages, starting with an au
 6. **One release per finished stage** (owner, 2027-01-02). Small feel changes are made on the owner's PC while they drive.
 7. **Documents:** the directive's names map to existing files (`docs/README.md`), so nothing is kept twice.
 
+## ADR-300 Car, model, configuration (2027-01-02)
+Owner: "make it so you have a set car like the mx-5 and you then select which model and then which configuration of the model".
+1. `CarPicker` has three steps. Cars and models are listed in `config/garage/cars.json` (menus only); a configuration is a ready-made or saved build on the model's base, so nothing in the saves changed and old ones appear under their model. Cars with one model skip step 2.
+2. The same page serves the garage, "Change car" and the race pages. The go-kart page still shows all karts at once.
+3. A car in the garage can switch model or configuration in its place (`GarageScreen._swap`). Parts without a name are saved first. Paint stays with the same model.
+4. **More generations:** the owner wants the MX-5 NA, NB and NC later. Each needs its own base, then a line with its `generation`; headings per generation appear by themselves.
+
 ## ADR-321 Measuring bench and physics version (package 2.1, 2027-01-02)
 1. **One command** (`Mx5.Sim.Runner bench --write`) measures every garage car as it comes on a flat dry reference surface and writes its tables into `VALIDATION_RESULTS.md` between two marker lines. Procedure numbers and published targets are in `config/sim/bench.json`.
 2. **Fingerprints:** each run's result is hashed, so package 2.2 can show that a refactor is bit-identical (on the same machine and .NET version).
@@ -1468,9 +1475,10 @@ Aerial pictures give 1129 m along the middle of the tarmac, OpenStreetMap 1121 m
 5. Kerbs and coloured concrete are kept as data (`kerbs`); their shape waits for the kerb physics (2.5). So 4.2 went ahead of 2.5.
 6. The aerial pictures and the traces of them stay out of the repository.
 
-## ADR-300 Car, model, configuration (2027-01-02)
-Owner: "make it so you have a set car like the mx-5 and you then select which model and then which configuration of the model".
-1. `CarPicker` has three steps. Cars and models are listed in `config/garage/cars.json` (menus only); a configuration is a ready-made or saved build on the model's base, so nothing in the saves changed and old ones appear under their model. Cars with one model skip step 2.
-2. The same page serves the garage, "Change car" and the race pages. The go-kart page still shows all karts at once.
-3. A car in the garage can switch model or configuration in its place (`GarageScreen._swap`). Parts without a name are saved first. Paint stays with the same model.
-4. **More generations:** the owner wants the MX-5 NA, NB and NC later. Each needs its own base, then a line with its `generation`; headings per generation appear by themselves.
+## ADR-343 Daytona: kart-sized grid, kerbs and surroundings (2027-01-02)
+- The owner asked for realism first, looks second.
+- A kart track carries its own grid in its json (`grid`): first box 2.5 m behind the line, 2.5 m per place, two staggered columns. Cars keep 8.1 m and 8.0 m. `RaceField.FirstM` and `GapM` are now settable.
+- Painted kerbs are 0.5 m wide. Their real slope and height (`kerb_profile`, ASSUMED from pictures) are stored but not built: a raised kerb that is drawn and not driven would be wrong. The felt kerb belongs to package 2.5.
+- Added where the pictures show them: outer steel barrier, tyres on the walls and in stacks, banners with made-up names, floodlights, parked karts, containers, hedge and tree lines.
+- The far terrain reaches 720 m instead of 2560 m.
+- On a kart track every tree and bush uses the simple mesh: all stand 10 m or more from the road, and the detailed ones cost 1.4 M triangles.

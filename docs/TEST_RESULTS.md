@@ -897,3 +897,10 @@ Cloud container without a graphics card.
 - Bending a car's 23,000 points: 4 to 7 ms on another thread, 2 to 3 ms on the game's own, once or twice per crash (software drawing).
 - `--budget=3 --race`, `uk_brands_hatch`: OK, 1.27 M triangles, 1099 draws, 260 MB (320x180 window), with undamaged cars.
 - Not checked: a person driving it, a real graphics card, many damaged cars at once.
+
+## Daytona grid, kerbs and surroundings (ADR-343), 2027-01-02
+Cloud container without a graphics card.
+- xUnit, filter `FastLap|CarRange|Race`: 134 of 134 passed, among them the new `TheKartGridIsTightAndNobodyTouches` (14 karts).
+- `--selftest --part=karts`: 0 failures.
+- `--budget`, `kt_daytona_mk`: 0.67 M triangles, 678 draws, 60 MB at 320x180. Before this change: 0.87 M, 760 draws, 60 MB.
+- Not checked: a person driving it, a real graphics card, the frame rate on the owner's PC.

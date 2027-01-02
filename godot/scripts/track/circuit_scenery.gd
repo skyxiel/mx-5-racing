@@ -28,8 +28,21 @@ func build_circuit(ground: Node3D, scene: Dictionary, obstacles: RefCounted) -> 
 			_plant(ground, p, _broadleaf(_rng.randf()), _rng.randf_range(0.9, 1.4), _rng, obstacles)
 	for line: Array in scene.get("hedge", []):
 		_hedge_line(ground, line, obstacles)
-	_far_woods(ground)
+	var kart: Dictionary = scene.get("kart", {})              # the kart track's own hedge, trees and bushes (build_kart_tracks.py)
+	simple_plants = not kart.is_empty()
+	for q: Array in kart.get("bushes", []):
+		_plant(ground, Vector3(-float(q[1]), 0, -float(q[0])), "bush", float(q[2]), _rng, null)
+	for q: Array in kart.get("trees", []):
+		_plant(ground, Vector3(-float(q[1]), 0, -float(q[0])), _broadleaf(_rng.randf()), float(q[2]), _rng, obstacles)
+	_far_woods(ground, 1100.0 if kart.is_empty() else 320.0)
 	_grass_field(ground)
+	var tufts := get_node_or_null("Grass") as MultiMeshInstance3D
+	var look: Dictionary = scene.get("look", {})
+	if tufts != null and not look.is_empty():                  # straw-coloured tufts where the ground is straw
+		var m := tufts.multimesh.mesh.surface_get_material(0) as ShaderMaterial
+		for pair: Array in [["base_col", "grass_a"], ["tip_col", "grass_b"], ["dry_col", "grass_dry"]]:
+			if look.has(pair[1]):
+				m.set_shader_parameter(pair[0], TrackBuilder._colour(look, pair[1], Color.BLACK))
 	_commit()
 	print("SCENERY %d trees, %d bushes, %d hedge segments, %d multimeshes" % [tree_count, bush_count, hedge_count, draw_items])
 
@@ -89,13 +102,12 @@ func _hedge_line(ground: Node3D, line: Array, obstacles: RefCounted) -> void:
 
 
 ## Copses on the land beyond the map, so that the horizon is not bare. Only looks; nobody drives there.
-func _far_woods(ground: Node3D) -> void:
+func _far_woods(ground: Node3D, out: float) -> void:
 	var copse := _wood_noise()
 	copse.seed = 77
 	copse.frequency = 0.0035
 	var r: Vector4 = ground.GroundRect()
 	var dens: float = DENSITY.get(foliage, 1.0)
-	var out := 1100.0
 	var cell := 19.0
 	for i in int((r.z + 2.0 * out) / cell):
 		for k in int((r.w + 2.0 * out) / cell):
