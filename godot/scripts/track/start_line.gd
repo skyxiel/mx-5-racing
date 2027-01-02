@@ -20,7 +20,9 @@ var _lamps: Array[StandardMaterial3D] = []
 
 ## Where grid place `n` (0 = pole) is: [middle of the car, direction]. Pole is on the left, places alternate.
 static func grid_place(track: TrackGeometry, n: int) -> Array:
-	var i := posmod(-roundi((FIRST + GAP * n + 2.1) / (track.length / track.size())), track.size())
+	var g: Dictionary = track.meta.get("grid", {})            # a track's own grid (karts); the car's middle is half a car behind its box
+	var back := float(g.get("first_m", FIRST)) + float(g.get("gap_m", GAP)) * n + float(g.get("car_half_len_m", 2.1))
+	var i := posmod(-roundi(back / (track.length / track.size())), track.size())
 	return [track.points[i] + track.left_normal(i) * _grid_side(track, i, n), track.tangents[i]]
 
 
@@ -58,13 +60,17 @@ func _paint_grid() -> void:
 	var st := CircuitDressing._start()
 	var ds := _track.length / _track.size()
 	for n in GRID:
-		var i := posmod(-roundi((FIRST + GAP * n) / ds), _track.size())
+		var g: Dictionary = _track.meta.get("grid", {})
+		var i := posmod(-roundi((float(g.get("first_m", FIRST)) + float(g.get("gap_m", GAP)) * n) / ds), _track.size())
+		var wide := float(g.get("box_half_width_m", 1.25))
+		var size := wide / 1.25                                    # a kart's box is the same shape, smaller
 		var f := _track.tangents[i]
 		var l := _track.left_normal(i)
 		var c := _at(i, _grid_side(_track, i, n), Y)
-		for bar: Array in [[c - l * 1.25, c + l * 1.25, f * 0.14], [c - l * 1.25, c - l * 1.11, -f * 1.3], [c + l * 1.11, c + l * 1.25, -f * 1.3]]:
+		var thick := maxf(0.14 * size, 0.08)
+		for bar: Array in [[c - l * wide, c + l * wide, f * thick], [c - l * wide, c - l * (wide - thick), -f * 1.3 * size], [c + l * (wide - thick), c + l * wide, -f * 1.3 * size]]:
 			CircuitDressing._quad(st, [bar[0], bar[1], bar[1] + bar[2], bar[0] + bar[2]], Vector3.UP, WHITE)
-		TrackMesh.text(self, str(n + 1), Transform3D(Basis(-l, f, Vector3.UP), c + f * 0.75 + Vector3.UP * 0.004), 0.75, WHITE, 90.0)
+		TrackMesh.text(self, str(n + 1), Transform3D(Basis(-l, f, Vector3.UP), c + f * 0.75 * size + Vector3.UP * 0.004), 0.75 * size, WHITE, 90.0)
 	_road(st, "Grid")
 
 

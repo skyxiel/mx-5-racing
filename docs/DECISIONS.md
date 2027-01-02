@@ -1460,6 +1460,22 @@ Aerial pictures give 1129 m along the middle of the tarmac, OpenStreetMap 1121 m
 1. Package 4.2 builds about **1130 m**, about **6.5 m** wide. The venue's 1360 m is recorded, not used.
 2. Measurements and what stays unknown: `MK_DAYTONA_RESEARCH.md`.
 
+## ADR-342 Daytona Milton Keynes rebuilt (package 4.2, 2027-01-02)
+1. Built by `tools/track/build_kart_tracks.py` from the OpenStreetMap line: 1129 m, 6.5 m wide. The drawn line is pushed out 0.65 m at most in corners.
+2. 13 corners, numbered as in `MK_DAYTONA_RESEARCH.md` (a bend now needs 35 degrees, so a kink in the drawing is not a corner).
+3. Pit lane (203 m): it leaves the outside of the final turn, led by a white line on the road (owner, with a picture, 2027-01-02), goes round the north loop (OSM way 333967037), past the pit building (our estimate) and rejoins after turn 1 (confirmed by the owner). It is a lane of its own in the track data (`lane`), not the circuits' `PitLane`. No speed limiter or stops: the real limit (2 mph) is shown by lines and signs. This replaces the reading in `MK_DAYTONA_RESEARCH.md` section 6 that it starts at the end of the railway straight.
+4. A "PIT LANE" board and loose tyre stacks stand by the mouth, without any real branding.
+5. Kerbs and coloured concrete are kept as data (`kerbs`); their shape waits for the kerb physics (2.5). So 4.2 went ahead of 2.5.
+6. The aerial pictures and the traces of them stay out of the repository.
+
+## ADR-343 Daytona: kart-sized grid, kerbs and surroundings (2027-01-02)
+- The owner asked for realism first, looks second.
+- A kart track carries its own grid in its json (`grid`): first box 2.5 m behind the line, 2.5 m per place, two staggered columns. Cars keep 8.1 m and 8.0 m. `RaceField.FirstM` and `GapM` are now settable.
+- Painted kerbs are 0.5 m wide. Their real slope and height (`kerb_profile`, ASSUMED from pictures) are stored but not built: a raised kerb that is drawn and not driven would be wrong. The felt kerb belongs to package 2.5.
+- Added where the pictures show them: outer steel barrier, tyres on the walls and in stacks, banners with made-up names, floodlights, parked karts, containers, hedge and tree lines.
+- The far terrain reaches 720 m instead of 2560 m.
+- On a kart track every tree and bush uses the simple mesh: all stand 10 m or more from the road, and the detailed ones cost 1.4 M triangles.
+
 ## ADR-360 Smoke has a limit per screen, not per puff (2027-01-02)
 Owner: "when you crash my pc goes to about 25 fps". Measured on that PC (GTX 1060 3GB, 2560x1440) with the new `--crash-perf`: one wall hit took the bonnet view from 95 to 59 fps for as long as the radiator steamed, and a race from 75 to 40. Without the smoke it was 96 again. Dents, bits, damage panel and physics cost next to nothing.
 1. **Cause:** smoke costs by the pixels it covers. The steam rises right in front of the eye, where `puff.gdshader` fades it out completely, but the graphics card still worked through every pixel of some twenty invisible, screen-filling puffs.

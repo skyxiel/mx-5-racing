@@ -97,6 +97,9 @@ func _build_racing() -> void:
 		_build_concrete()
 		return
 	const COLS := 10
+	var own: Dictionary = track.meta.get("look", {})            # a track's own surface (the kart track): colour, grain, kerb width
+	var tarmac := _colour(own, "road", Color(0.36, 0.36, 0.38))
+	var kerb_w := float(own.get("kerb_width_m", 1.1))
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for row in n + 1:
@@ -105,7 +108,7 @@ func _build_racing() -> void:
 			var f := 2.0 * k / COLS - 1.0
 			var half := track.half_width_left[i] if f > 0.0 else track.half_width_right[i]
 			var rubber := exp(-pow((f - line[i]) / 0.34, 2.0))
-			var look := Color(0.36, 0.36, 0.38).darkened(clampf(0.24 * rubber + shade[i], 0.0, 0.5))
+			var look := tarmac.darkened(clampf(0.24 * rubber + shade[i], 0.0, 0.5))
 			if track.is_loose(i):                                  # packed where they drive, pale and loose beside it
 				look = Color(0.60, 0.45, 0.31).darkened(clampf(0.26 * rubber + shade[i], 0.0, 0.5))
 			st.set_color(look)
@@ -122,7 +125,7 @@ func _build_racing() -> void:
 	_surface("Road", st.commit())
 	var laid := (get_node("Road") as MeshInstance3D).material_override as ShaderMaterial
 	laid.set_shader_parameter("kind", 1)
-	laid.set_shader_parameter("grain_strength", 0.10)
+	laid.set_shader_parameter("grain_strength", float(own.get("grain", 0.10)))
 	laid.set_shader_parameter("lap_length", track.length)
 	for side: float in [1.0, -1.0]:
 		var name_ := "Left" if side > 0.0 else "Right"
@@ -132,12 +135,15 @@ func _build_racing() -> void:
 		for i in n:
 			var w := (track.half_width_left[i] if side > 0.0 else track.half_width_right[i]) * side
 			ln.append(Vector2(minf(w - side * 0.18, w - side * 0.34), maxf(w - side * 0.18, w - side * 0.34)))
-			kb.append(Vector2(minf(w, w - side * 1.1), maxf(w, w - side * 1.1)))
+			kb.append(Vector2(minf(w, w - side * kerb_w), maxf(w, w - side * kerb_w)))
 			var on := false
 			for k in range(-3, 4):
 				on = on or curv[posmod(i + k, n)] * side > 1.0 / 170.0               # inside of the bend
 			for back in range(6, 20, 3):                                            # outside, where the bend opens
 				on = on or (-curv[posmod(i - back, n)] * side > 1.0 / 120.0 and absf(curv[i]) < 1.0 / 200.0)
+			for k: Dictionary in track.meta.get("kerbs", []):           # places known to have none (kart track)
+				if String(k.kind) == "none" and (1.0 if String(k.side) == "left" else -1.0) == side:
+					on = on and (track.s_values[i] < float(k.from_s_m) or track.s_values[i] > float(k.to_s_m))
 			mask.append(on and not track.is_loose(i) and not track.is_loose(i + 1))
 		var sealed: Array = range(n).map(func(i: int) -> bool: return not track.is_loose(i) and not track.is_loose(i + 1)) if not track.surface.is_empty() else []
 		_add_strip(name_ + "Line", ln, ROAD_Y + 0.006, func(_i: int) -> Color: return Color(0.90, 0.90, 0.90), sealed)
@@ -146,7 +152,7 @@ func _build_racing() -> void:
 			kerb_left = _flags(mask)
 		else:
 			kerb_right = _flags(mask)
-	kerb_span = Vector2(-1.1, 0.0)
+	kerb_span = Vector2(-kerb_w, 0.0)
 	for name_: String in ["LeftLine", "RightLine"]:
 		(get_node(name_) as MeshInstance3D).material_override = _road_material()
 
@@ -272,6 +278,11 @@ func _build_concrete() -> void:
 func _up(i: int, lateral: float) -> Vector3:
 	var across := track.at(i, lateral + 0.5) - track.at(i, lateral - 0.5)
 	return track.tangents[i].cross(-across).normalized() if track.tangents[i].cross(-across).y > 0.0 else track.tangents[i].cross(across).normalized()
+
+
+static func _colour(from: Dictionary, key: String, other: Color) -> Color:
+	var c: Array = from.get(key, [])
+	return Color(float(c[0]), float(c[1]), float(c[2])) if c.size() == 3 else other
 
 
 static func _flags(mask: Array[bool]) -> PackedByteArray:

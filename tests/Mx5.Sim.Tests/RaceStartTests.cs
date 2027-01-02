@@ -48,7 +48,7 @@ public class RaceStartTests(ITestOutputHelper log)
                 lineAway = Math.Max(lineAway, Math.Abs(f.Line.Offset[d.Index] - grid[k]));
             }
         }
-        double left = f.Line.Mod(f.Entries[0].Driver.StartEnd - f.Line.Mod(-(int)(RaceField.FirstM / f.Line.StepM))) * f.Line.StepM;
+        double left = f.Line.Mod(f.Entries[0].Driver.StartEnd - f.Line.Mod(-(int)(f.FirstM / f.Line.StepM))) * f.Line.StepM;
         log.WriteLine($"{id}: at most {worst:0.00} m sideways, racing line up to {lineAway:0.0} m away; first corner {left:0} m after pole");
         Assert.InRange(worst, 0, 0.5);
         Assert.True(lineAway > 1.5, "the racing line is somewhere else");

@@ -631,10 +631,11 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 ### KL-270 Go-karts and Daytona Milton Keynes (ADR-270): OPEN
 - Not driven by a person yet, neither with a controller nor a wheel. The gamepad's steering range for karts is tested in the physics only.
 - The frame does not flex: a real kart's frame twists and lifts the inner rear wheel. Here the steering jacking and stiff springs do that.
-- The SR5's best computer lap is 78.4 s, the real record 71.6 s. Likely causes, none proven: tyre grip, driver weight (75 kg here), width and use of the kerbs, the slow pull below 2700 rpm.
+- The SR5's best computer lap is 77.8 s on the rebuilt track (78.4 s before), the real record 71.6 s. Likely causes, none proven: tyre grip, driver weight (75 kg here), width and use of the kerbs, the slow pull below 2700 rpm.
 - The tyre's build-up of side force is 1.3 percentage points off at 20 m/s (limit 1, T-TC-10), because a kart tyre's short relaxation length meets the same time step.
 - No tyre, drag or clutch data of either kart was found; no real DMAX lap time either.
-- Track: built 1158 m and 7.5 m wide. Measured on 2027-01-02 (`MK_DAYTONA_RESEARCH.md`, ADR-341): about 1130 m and 6.5 m, not the 1360 m published; package 4.2 rebuilds it. The start line is an estimate. The heights come from a coarse terrain model, and the banking and raised edges of some corners are missing.
+- Track (rebuilt, ADR-342): 1129 m and 6.5 m wide everywhere (no paved widenings). The mouth of the pit lane, the white line into it, the lane from past the pit building back to the track, the places of the things beside it and the start line are estimates from pictures. Kerbs are only recorded in the track data, not shaped. No banking or camber; heights come from a coarse terrain model.
+- The pit lane has no pit logic: no speed limiter, no stops, rivals never use it, and a lap through it does not count.
 - Buildings, railway and tyre walls are our own simple shapes.
 
 ### KL-280 Upgrade and tune (ADR-280): OPEN
@@ -650,3 +651,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - The physics version is raised by hand. A change made on the owner's PC without raising it ranks old and new laps together.
 - Drift scores and saved career results carry no physics version.
 
+### KL-271 Daytona's surroundings (ADR-343): OPEN
+- Places and sizes are read from a few pictures. They are not surveyed, and only the final turn has been matched against a video still (kerbs off, black tyre wall); turns 1, 2, 4, 6 and the railway straight have not.
+- The kerbs are flat paint: nothing is felt when a kart runs over one (package 2.5).
+- Trees look very dark against the light, and the ground textures are still the general ones.

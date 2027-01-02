@@ -62,7 +62,9 @@ public sealed partial class RaceField
 {
     public enum Phase { Lights, Racing, Finished, Red }
 
-    public const double FirstM = 8.1, GapM = 8.0;                // as painted by start_line.gd
+    /// <summary>Metres behind the line of the first car's middle, and from one place to the next, as painted by start_line.gd. A track's "grid" overrides them (karts).</summary>
+    public double FirstM { get; init; } = 8.1;
+    public double GapM { get; init; } = 8.0;
     public RaceLine Line { get; }
     public List<RaceEntry> Entries { get; } = [];
     /// <summary>Laps of the race. In a timed race (<see cref="TimedS"/>) this is the best guess so far, exact once somebody has finished.</summary>
