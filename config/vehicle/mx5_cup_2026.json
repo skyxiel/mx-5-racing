@@ -2208,10 +2208,10 @@
         "value": 235000,
         "unit": "N/m",
         "status": "ESTIMATED",
-        "ref": "RR-341, RR-344",
+        "ref": "RR-341, RR-367, RR-344",
         "url": "https://tst.kglmeridian.com/view/journals/tist/33/3/article-p136.xml",
         "confidence": "low",
-        "notes": "At the tyre's standard warm pressure. A published formula for radial tyres gives 234 kN/m for 207 x 607 mm at 220 kPa (its coefficients from memory, only the abstract was read). It is for road radials; a race carcass may be stiffer, so the range leans upwards.",
+        "notes": "At the tyre's standard warm pressure. A published formula for radial tyres gives 234 kN/m for 207 x 607 mm at 220 kPa (abstract read; its coefficients as quoted in RR-367). It is for road radials; a race carcass may be stiffer, so the range leans upwards.",
         "gap": "G-10",
         "range": [
           200000,

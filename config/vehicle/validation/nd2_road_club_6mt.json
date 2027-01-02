@@ -1465,10 +1465,10 @@
         "value": 230000,
         "unit": "N/m",
         "status": "ESTIMATED",
-        "ref": "RR-341, RR-343",
+        "ref": "RR-341, RR-367, RR-343",
         "url": "https://tst.kglmeridian.com/view/journals/tist/33/3/article-p136.xml",
         "confidence": "medium",
-        "notes": "At the tyre's standard warm pressure. A published formula for radial tyres gives 232 kN/m for 205/45 R17 at 220 kPa (its coefficients from memory, only the abstract was read).",
+        "notes": "At the tyre's standard warm pressure. A published formula for radial tyres gives 232 kN/m for 205/45 R17 at 220 kPa (abstract read; its coefficients as quoted in RR-367).",
         "range": [
           195000,
           260000

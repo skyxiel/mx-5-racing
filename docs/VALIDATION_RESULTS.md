@@ -6,7 +6,18 @@ The game's cars against real figures (directive section 14). The tables at the e
 dotnet run -c Release --project tools/Mx5.Sim.Runner -- bench --write
 ```
 
-It takes about a minute and a half on a four-core cloud machine, and the same build gives the same tables every time. The figures for physics version 2 are still the physics of 0.3.3: stage 2 has not changed it yet. Run it before and after every physics package. Test history is in [TEST_RESULTS](TEST_RESULTS.md); sources are in [RESEARCH_REGISTER](RESEARCH_REGISTER.md).
+It takes about a minute and a half on a four-core cloud machine, and the same build gives the same tables every time. Run it before and after every physics package.
+
+**Physics version 3 (package 2.3, 2027-01-02): wheels with mass on springy tyres.** Nothing was refitted. Against version 2, which was still the physics of 0.3.3:
+- **Both MX-5s on a flat road:** cornering and braking within 1 %, lap times within 0.02 s, acceleration within 0.02 s.
+- **Other cars:** mostly within 1 to 2 %. More for the Mini in the slow circle (+4 %: its inside front wheel spins a little later) and the single-seater's stop (+3 %). Best 0 to 60 up to 0.1 s slower where the launch spins the tyres (KL-323).
+- **Lean:** cars now also lean by the give of their tyres, the Cup car 1.04° at 0.4 g (0.80 before).
+- **Kerbs:** the peak load on a 50 mm kerb is 3.6 to 6.3 times the standing load (4.3 to 17 before). The wheel then leaves the ground for 35 to 82 ms, as a wheel with mass must (5 ms before, the single-seater 138).
+- **Karts:** same model as before; their laps are shorter because Daytona was rebuilt (ADR-342).
+
+The old tables are in Git at f186199.
+
+Test history is in [TEST_RESULTS](TEST_RESULTS.md); sources are in [RESEARCH_REGISTER](RESEARCH_REGISTER.md).
 
 **How to read it.** *Fitted* means the game was adjusted to that figure, so agreement proves nothing. Confidence is in the published value. Published road-test figures are measured by instruments, maker and rule-book figures are sourced.
 
@@ -20,7 +31,7 @@ It takes about a minute and a half on a four-core cloud machine, and the same bu
 | A Cup car without ABS stops about as short as the road car with it | Not known whether this is right |
 | Road car ride frequency 0.95/0.94 Hz | May be too soft |
 | SR5 power | Venue page says 10 hp, the game has 9 hp (package 5.1) |
-| Kart lap times against the SR5 record of 71.6 s (RR-333) | Not a valid comparison while the circuit is 1158 m against the venue's 1360 m |
+| Kart lap times against the SR5 record of 71.6 s (RR-333) | The circuit has its measured length since ADR-342 (1129 m). The comparison belongs to package 5.3, and the karts are not fitted to it |
 | Loads on slopes, banking, crests and dips | Agree with hand calculations within 0.15 % (TEST_RESULTS) |
 | Cup 0 to 60 mph against a separate point-mass calculation | Within 5 % |
 

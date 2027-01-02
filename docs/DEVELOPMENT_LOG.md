@@ -1,5 +1,13 @@
 # Development log
 
+## 2027-01-02: wheels with mass on springy tyres (package 2.3, ADR-323)
+- Each wheel moves with its own mass between suspension and tyre; tyres can read the road over their length; wheel speeds and lagged slips are taken at the middle of the step. Nothing refitted.
+- T-NUM-11 passes for the first time since 2026-12-18.
+- Learned: a wheel that slides straight up and down in the body lets side grip lift a leaning car (33 mm on the road MX-5), so the path needs its roll centre from the start.
+- Learned: 15 tests changed. Most had hand sums for weightless wheels. Two had measured the wrong thing: the test of when the inside front wheel lifts, which passed while the car lay on its roof, and the garage's skid pad, which read a spinning car. Both now check that the car is still cornering.
+- Learned: `State.Hash()` changes as soon as the state gets a new field, so `tools/physics_compare` now compares the old values one by one.
+- The kerb load depends on a stiffness nobody has measured for these tyres; the range is stated instead of a single figure.
+
 ## 2027-01-02: the vehicle model in parts (package 2.2, ADR-322)
 - `Vehicle.cs` went from 1126 to 333 lines; eight parts and a shared work object took the rest. `CarSpec` and its reader are split the same way.
 - Results bit-identical for every car; a substep takes 10 to 17 % less time.

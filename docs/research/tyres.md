@@ -197,7 +197,7 @@ Replace the steady-state slips by two states per wheel, the lagged slips κ′ a
   F_y += −c_y · V_cy · w ,     c_y = 2·ζ_ls · ω_ny · m_c ,  ω_ny = sqrt( K_y / (σ_α · m_c) )
   ```
   with ζ_ls the target damping ratio and m_c the mass share of that corner. c_x follows from linearising the wheel–deflection oscillator (derivation: σ_κ κ̈′ = −V̇_sx = −R_e²F_x/I_w with F_x = K_xκ′ + c_x σ_κ κ̇′). This is a **numerical** low-speed treatment, not tyre physics; it is recorded as a calibration in DECISIONS.md (ADR to be written by simulation-engineer) and the total force vector (MF + damping) is scaled back, if needed, to magnitude ≤ max(μ_x, μ_y)·F_N.
-- **Update order** (fits PHYSICS_MODEL §4/§2.2): tyre forces at step k use (κ′_k, q′_k); in step 7 velocities (including Ω) are integrated first, then κ′, q′ using the new Ω and contact velocities (semi-implicit). The states belong to the "tyre transients" row of the state table (§3.1, stage 3).
+- **Update order** (fits PHYSICS_MODEL §4/§2.2): tyre forces at step k use (κ′_k, q′_k); in step 7 velocities (including Ω) are integrated first, then κ′, q′ using the new Ω and contact velocities (semi-implicit; since ADR-323 both at the middle of the step, PHYSICS_MODEL §2.2.1). The states belong to the "tyre transients" row of the state table (§3.1, stage 3).
 - Relaxation length vs load: σ ∝ K/(lateral carcass stiffness) in theory, so σ grows with load. v1 keeps σ_κ, σ_α constant (ESTIMATED); load dependence is deferred until any data exists.
 
 ### 4.8 Rolling resistance
@@ -207,7 +207,7 @@ M_y = −f_r · F_N · R_l · tanh(Ω·R_e / v_rr)        (opposes rolling; tanh
 Applied to the wheel spin equation, not as a body force. v_rr is a small smoothing speed (numerical, ASSUMED).
 
 ### 4.9 Radii
-- Loaded radius R_l = R₀ − F_N / k_z (k_z vertical stiffness, UNKNOWN; owned jointly with `suspension-engineer`, who needs it for wheel-hop).
+- Loaded radius R_l = R₀ − F_N / k_z (k_z vertical stiffness: ESTIMATED since ADR-323, `stage2_missing_numbers.md` §2; used for the wheel's own movement, PHYSICS_MODEL §7.16).
 - Effective rolling radius: R_e = R₀ − (R₀ − R_l)/3, the common radial-tyre approximation (Pacejka 2012, ch. 7/9). ESTIMATED.
 
 ### 4.10 Limits and guards

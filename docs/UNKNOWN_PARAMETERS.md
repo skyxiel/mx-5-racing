@@ -27,7 +27,6 @@ Symbols: $m$ mass [kg], $g$ gravitational acceleration [m/s²], $a_y$ lateral ac
 ## Blocks the simulation now (UNKNOWN, needed before the stage that uses them)
 | Key | Needed by | Gap |
 |---|---|---|
-| `tyre.vertical_stiffness`, `tyre.wheel_mass` | a tyre vertical model / unsprung mass from parts (not read by stage 1) | G-10 |
 | `suspension.helper_spring_rate`, `suspension.wheel_travel_and_bump_stop_gap`, `suspension.hard_points` | helper spring, droop travel, roll centres (not read by stage 1) | G-04 |
 
 Since ADR-032 the stage-1 model reads no UNKNOWN value and no TEST-VALUE. Brake bias and line pressure stay UNKNOWN as values; stage 1 uses approved per-wheel torques instead.
@@ -72,7 +71,7 @@ UNKNOWN: `brakes.brake_bias_front_fraction`, `max_line_pressure`, `pad_friction_
 - **Ways.** Confirm the unit with Flis. Mazda service data for the ramp/preload. Breakaway torque with one wheel up (preload). Onboard wheel-speed data on corner exit.
 
 ## Rank 6 — Tyre structure · G-10
-UNKNOWN: `tyre.vertical_stiffness`, `wheel_mass`. ESTIMATED (ADR-032): `wheel_spin_inertia` 0.96 kg·m² (0.85–1.10, tyre mass ASSUMED), `rolling_resistance_coeff` 0.012 (0.010–0.020). ESTIMATED: `relaxation_length_long/_lat` 0.30 m (passenger-tyre rule; race tyres likely shorter), `radius_unloaded` 0.305 m and `radius_effective_rolling` 0.300 m (from the size designation). ASSUMED: `width` 0.20 m, `contact_pressure`, `load_nominal` (definition), `load_clamp_model`, numerical terms `low_speed_blend_speed`, `low_speed_damping_ratio`, `rolling_resistance_smoothing_speed`; `tyre.model` (MX5-T1 choice, ADR-027).
+ESTIMATED with ranges since 2027-01-02 (ADR-323): `tyre.vertical_stiffness` 235 kN/m (200–290), `vertical_stiffness_pressure_gain` 0.75, `wheel_mass` 16.5 kg; ASSUMED `vertical_damping` 200 N·s/m (50–500). They only decide loads over kerbs (KL-323). A load-deflection curve of the tyre would replace them. ESTIMATED (ADR-032): `wheel_spin_inertia` 0.96 kg·m² (0.85–1.10, tyre mass ASSUMED), `rolling_resistance_coeff` 0.012 (0.010–0.020). ESTIMATED: `relaxation_length_long/_lat` 0.30 m (passenger-tyre rule; race tyres likely shorter), `radius_effective_rolling` 0.300 m (from the size designation). PUBLISHED-INCOMPLETE: `radius_unloaded` 0.3035 m (RR-344). ASSUMED: `width` 0.20 m, `contact_pressure`, `load_nominal` (definition), `load_clamp_model`, numerical terms `low_speed_blend_speed`, `low_speed_damping_ratio`, `rolling_resistance_smoothing_speed`; `tyre.model` (MX5-T1 choice, ADR-027).
 
 - **Why.** Rolling radius converts rpm to speed. Vertical stiffness sets contact-load variation and wheel hop. Relaxation length sets the lag between steering and lateral force. Spin inertia governs lock-up and wheelspin.
 - **Sensitivity.** A 2 % radius error is a 2 % speed-per-rpm error. Relaxation length matters in fast transients, not in steady state. Rolling resistance is small next to drag at speed.
@@ -128,7 +127,7 @@ PUBLISHED-INCOMPLETE (ADR-032): `steering.steering_ratio` 15.5 (road 2016/2019; 
 ## Rank 15 — Remaining low-impact items
 | Key | Status | Why low |
 |---|---|---|
-| `dimensions_mass.unsprung_mass_front/_rear` 35 kg | ASSUMED | Kerbs and wheel hop; sweep 25–45 kg |
+| `dimensions_mass.unsprung_mass_front/_rear` 35 kg | ESTIMATED | Kerbs and wheel hop; range 30–40 kg, from weighed parts of the road car (RR-362) |
 | `dimensions_mass.fuel_capacity_cup` | UNKNOWN | Time trial can fix the fuel load |
 | `transmission.neutral_position` | ASSUMED | Interface only |
 | `brakes.rear_brake`, `rear_disc_diameter` | ASSUMED | Covered under rank 4; strong supporting evidence (RR-002 p.3, RR-016) |

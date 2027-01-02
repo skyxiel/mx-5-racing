@@ -28,7 +28,7 @@ def save(rel, data):
 
 
 def tyre_stiffness(width, radius, name, kpa):
-    """Vertical stiffness of a radial tyre from its size and pressure (RR-341, coefficients from memory). [N/m]"""
+    """Vertical stiffness of a radial tyre from its size and pressure (RR-341, coefficients as quoted in RR-367). [N/m]"""
     rim = float(re.search(r"[R-](\d+)( class)?$", name).group(1)) * 0.0254
     aspect = 100 * (radius - rim / 2) / width
     return 9806.65 * (0.00028 * kpa * math.sqrt((1.03 - 0.004 * aspect) * width * 2 * radius * 1e6) + 3.45)

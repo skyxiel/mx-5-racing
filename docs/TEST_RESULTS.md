@@ -2,6 +2,27 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2027-01-02: wheels with mass on springy tyres (package 2.3, ADR-323)
+- **Full physics tests: 1962 of 1963 passed.** The one failure is known (T-NUM-9 slow full lock, KL-022). T-NUM-11 (KL-020) passes now and is off the list of known failures.
+- **Done-when list of the roadmap:**
+
+| Asked | Measured |
+|---|---|
+| Hop and body frequencies within 2 % of hand calculation | 0.2 % (both MX-5s, front and rear) |
+| Ride height and loads at rest within 0.1 % | 0.000 % |
+| Energy balanced | 0.037 % unaccounted at 1/1920 s, half of it with half the step (limit 0.1 %) |
+| Results converge | Order 1.000; step steer 1.4 cm sideways at 1/1920 s (limit 2); kerb peak within 0.3 % and time in the air within 1 ms of 64 substeps, at 4, 8 and 16 |
+| Player's car under twice the time | Cup 5.5 to 5.7 µs before, 6.0 to 6.1 after, with everything on; about +12 % on a flat road |
+
+- **Against hand calculations** (`WheelLoadTests`): load transfer in a steady turn 0.05 to 0.28 % off (0.15 to 2.2 % before), wheel loads while braking in a turn 1.8 % at worst (3.0), the cornering force that lifts the inside front wheel 1.8 % (3.7). The hand sums now count the wheels' own mass and the tyres in series with the springs.
+- **Could the tests pass with a wrong model?** 14 mistakes were put into the equations one at a time (signs, missing terms, wrong lever arms); every one was caught.
+- **Ranges:** both MX-5s through the whole bench at both ends of every estimate: cornering, braking, acceleration and laps within 0.1 %, understeer ±2 %, lean ±4 %, 50 mm kerb peak −11 to +17 %.
+- **Stability** (T-NUM-8): 12 speeds, 4 manoeuvres, 3 step sizes, 144 runs without a failure. Kerbs at 1 to 65 m/s with 4 and 8 substeps: stable on every car.
+- **Switched off** (`wheel_mass_model` 0, `wheel_solve_theta` 1): 109 of 117 runs of `tools/physics_compare` bit-identical to the version before. The other 8 are the Cup car, whose tyre radius changed on purpose.
+- **Force feedback:** wheel held still, the torque changes by 0.00013 N·m per tick at most in a bend; hands off and straight, no shaking from 0 to 55 m/s.
+- **Changed tests:** 15. Thirteen had hand sums or limits for weightless wheels. W-3 (when the inside front wheel lifts) had passed while the car lay on its roof, and the garage's skid pad had read a spinning car; both now check that the car is still cornering. T-NUM-11 holds the car still, because its reference is only right then.
+- The game project builds. **Not tested:** the game itself was not started here (GitHub runs its self-test), nobody has driven it, and no circuit has shaped kerbs yet.
+
 ## 2027-01-02: Daytona Milton Keynes rebuilt (ADR-342)
 - Self-test part karts: 0 failures. Autopilot lap 98.1 s, no wheel off the road; the pit lane is clear, tarmac and within 0.07 m of the height the physics uses.
 - Physics tests FastLap, CarRange and Race: 95 of 95. Best computer laps: SR5 77.8 s (record 71.6), DMAX 66.2 s (best seen 64.2). Karts not retuned.

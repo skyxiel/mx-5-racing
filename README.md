@@ -54,7 +54,7 @@ All taken from the current version of the game.
 | British hill climbs and rally stages | Real roads and hills from open map data; widths and start points are estimates |
 | Opponents | Later |
 
-**Last recorded test run** (28 December): 622 of 624 physics tests pass, and the game's own self-test has no failures. The two failures are known and written up: T-NUM-11 and T-NUM-9 at slow full lock (KL-020, KL-022).
+**Last recorded test run** (2 January 2027): 1962 of 1963 physics tests pass. The failure is known and written up: T-NUM-9 at slow full lock (KL-022).
 
 ### Simulated car against the real one
 
