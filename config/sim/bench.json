@@ -1,0 +1,23 @@
+{
+  "_note": "Settings of the measuring bench (sim/Headless/Bench.cs) and the published figures it compares with. Test procedure numbers, not car data.",
+  "circuit_car": "track/geometry/uk_brands_hatch.csv",
+  "circuit_kart": "track/geometry/kt_daytona_mk.csv",
+  "laps": 3,
+  "driver_pace": 0.9,
+  "step_speed_ms": { "car": 27.0, "kart": 13.0 },
+  "kerb_speed_ms": { "car": 30.0, "kart": 13.0 },
+  "kerb": { "height_m": 0.05, "ramp_m": 0.15, "top_m": 0.3 },
+  "response_lateral_g": 0.4,
+  "sine_hz": 0.2,
+  "camber_deg": [0, -2, -4, -6],
+  "targets": [
+    { "car": "road_nd2_club", "metric": "skidpad_g", "low": 0.95, "high": 0.95, "unit": "g", "source": "RR-059", "fitted": true },
+    { "car": "road_nd2_club", "metric": "brake_60_m", "low": 34.1, "high": 34.1, "unit": "m", "source": "RR-059", "fitted": true },
+    { "car": "road_nd2_club", "metric": "to_60_rollout_s", "low": 5.4, "high": 5.9, "unit": "s", "source": "RR-059, RR-060", "fitted": false },
+    { "car": "road_nd2_club", "metric": "quarter_rollout_s", "low": 14.2, "high": 14.5, "unit": "s", "source": "RR-059, RR-060", "fitted": false },
+    { "car": "road_nd2_club", "metric": "quarter_trap_mph", "low": 94.1, "high": 97.0, "unit": "mph", "source": "RR-059, RR-060", "fitted": false },
+    { "car": "cup_2026", "metric": "top_speed_mph", "low": null, "high": 146, "unit": "mph", "source": "RR-064 (in a draft)", "fitted": false },
+    { "car": "sr5", "metric": "top_speed_mph", "low": 50, "high": 50, "unit": "mph", "source": "RR-330", "fitted": true },
+    { "car": "dmax", "metric": "top_speed_mph", "low": 70, "high": 70, "unit": "mph", "source": "RR-331", "fitted": true }
+  ]
+}

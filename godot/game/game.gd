@@ -862,9 +862,9 @@ func _selftest_mods() -> void:
 func _selftest_results_file() -> void:
 	var p := "user://time_trials_selftest_flow.json"
 	var data := {"version": 1, "courses": {"c": {"laps": [
-		{"lap_time_s": 100.0, "sector_times_s": [30.0, 40.0, 30.0], "date": "2026-12-19T10:00:00", "unix_time": 1, "setup_id": "base", "valid": true, "invalid_reason": ""},
-		{"lap_time_s": 99.0, "sector_times_s": [31.0, 38.0, 30.0], "date": "2026-12-19T10:02:00", "unix_time": 2, "setup_id": "base", "valid": true, "invalid_reason": ""},
-		{"lap_time_s": 95.0, "sector_times_s": [29.0], "date": "2026-12-19T10:04:00", "unix_time": 3, "setup_id": "base", "valid": false, "invalid_reason": "reset"}]}}}
+		{"lap_time_s": 100.0, "sector_times_s": [30.0, 40.0, 30.0], "date": "2026-12-19T10:00:00", "unix_time": 1, "setup_id": "base", "physics": TimeTrial.physics_version(), "valid": true, "invalid_reason": ""},
+		{"lap_time_s": 99.0, "sector_times_s": [31.0, 38.0, 30.0], "date": "2026-12-19T10:02:00", "unix_time": 2, "setup_id": "base", "physics": TimeTrial.physics_version(), "valid": true, "invalid_reason": ""},
+		{"lap_time_s": 95.0, "sector_times_s": [29.0], "date": "2026-12-19T10:04:00", "unix_time": 3, "setup_id": "base", "physics": TimeTrial.physics_version(), "valid": false, "invalid_reason": "reset"}]}}}
 	var f := FileAccess.open(p, FileAccess.WRITE)
 	f.store_string(JSON.stringify(data))
 	f.close()
@@ -872,13 +872,18 @@ func _selftest_results_file() -> void:
 	flow_check(TimeTrial.delete_lap("c", 1, p) and TimeTrial.laps("c", p).size() == 2 and float(TimeTrial.best_lap("c", p).lap_time_s) == 100.0,
 		"flow: delete lap removes it from the log")
 	data.courses.c.laps[1].setup_id = garage.SetupId(garage.DefaultSelection("caterham_420r", "open"))
-	data.courses.c.laps.append({"lap_time_s": 120.0, "sector_times_s": [40.0, 40.0, 40.0], "setup_id": garage.SetupId(garage.DefaultSelection("road_nd2_club", "open")), "valid": true, "invalid_reason": ""})
+	data.courses.c.laps.append({"lap_time_s": 120.0, "sector_times_s": [40.0, 40.0, 40.0], "setup_id": garage.SetupId(garage.DefaultSelection("road_nd2_club", "open")), "physics": TimeTrial.physics_version(), "valid": true, "invalid_reason": ""})
 	SaveStore.write(p, data, "")
 	var by_car := ["cup", "seven", "road", ""].map(func(k: String) -> float: return float(TimeTrial.best_times(p, k).get("c", 0.0)))
 	flow_check(by_car == [100.0, 99.0, 120.0, 99.0] and is_equal_approx(TimeTrial.theoretical_best("c", p, "seven"), 99.0), "flow: each car has its own best lap and sectors %s" % [by_car])
 	var trial := TimeTrial.new(LapTimer.new(TrackGeometry.new()), "c", p)
 	trial.set_setup(data.courses.c.laps[1].setup_id, "x")
 	flow_check(trial.best_lap_time == 99.0, "flow: changing the car changes the best lap to beat")
+	data.courses.c.laps.append({"lap_time_s": 50.0, "sector_times_s": [10.0, 20.0, 20.0], "unix_time": 9, "setup_id": "base", "valid": true, "invalid_reason": ""})   # as 0.3.3 saved it
+	SaveStore.write(p, data, "")
+	var rows := Leaderboard.rows("c", p, "cup")
+	flow_check(float(TimeTrial.best_lap("c", p, "cup").lap_time_s) == 100.0 and rows.size() == 2 and not rows[0].older and rows[0].place == 1 and rows[1].older and rows[1].place == 0
+		and TimeTrial.laps("c", p).size() == 5, "flow: a lap from older physics is kept and listed, but not ranked")
 	SaveStore.remove(p)
 
 
@@ -1042,7 +1047,7 @@ func run_ui_shots(dir: String, menus_only := false) -> void:
 		var valid := k != 2 and k != 5
 		laps.append({"lap_time_s": snappedf(secs[0] + secs[1] + secs[2], 0.001), "sector_times_s": secs.map(func(x: float) -> float: return snappedf(x, 0.001)),
 			"date": "2026-12-19T15:%02d:00" % (10 + k * 4), "unix_time": 1766156000 + k, "setup_id": "base",
-			"setup_name": "DEMO DATA (screenshot only)", "valid": valid, "invalid_reason": "" if valid else ("off_track" if k == 2 else "reset")})
+			"setup_name": "DEMO DATA (screenshot only)", "physics": TimeTrial.physics_version(), "valid": valid, "invalid_reason": "" if valid else ("off_track" if k == 2 else "reset")})
 	var f := FileAccess.open(demo, FileAccess.WRITE)
 	f.store_string(JSON.stringify({"version": 1, "courses": {"vale_custom_circuit_v1": {"laps": laps}}}))
 	f.close()

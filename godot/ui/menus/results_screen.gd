@@ -162,6 +162,8 @@ func _refresh() -> void:
 			var lb: Dictionary = laps[b]
 			if bool(la.valid) != bool(lb.valid):
 				return bool(la.valid)
+			if TimeTrial.is_current(la) != TimeTrial.is_current(lb):
+				return TimeTrial.is_current(la)
 			return float(la.lap_time_s) < float(lb.lap_time_s))
 	else:
 		order.reverse()
@@ -178,13 +180,17 @@ func _refresh() -> void:
 		for k in 3:
 			if k < secs.size():
 				it.set_text(3 + k, Ui.time(float(secs[k])))
-				if bool(l.valid) and k < bs.size() and is_equal_approx(float(secs[k]), bs[k]):
+				if bool(l.valid) and TimeTrial.is_current(l) and k < bs.size() and is_equal_approx(float(secs[k]), bs[k]):
 					it.set_custom_color(3 + k, Ui.BEST)
 			else:
 				it.set_text(3 + k, "-")
 		it.set_text(6, _setup_name(l))
 		it.set_text(8, _car_name(l))
-		if bool(l.valid):
+		if bool(l.valid) and not TimeTrial.is_current(l):
+			it.set_text(7, "older physics")
+			it.set_custom_color(7, Ui.DIM)
+			it.set_custom_color(2, Ui.DIM)
+		elif bool(l.valid):
 			it.set_text(7, "valid")
 			it.set_custom_color(7, Ui.GOOD)
 		else:

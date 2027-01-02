@@ -32,7 +32,8 @@ static func take_name(text: String) -> void:
 		Game.settings.save()
 
 
-## [{place, driver, car, title, setup, time, behind, date, id, computer, ghost}], fastest first. car = "" for all cars.
+## [{place, driver, car, title, setup, time, behind, date, id, computer, ghost, older}], fastest first. car = "" for all cars.
+## Laps from older physics come after the others, with older = true and place 0: kept, not ranked.
 static func rows(course: String, path := TimeTrial.DEFAULT_PATH, car := "") -> Array[Dictionary]:
 	GhostStore.bring_in_old(path)
 	var best := {}
@@ -40,19 +41,21 @@ static func rows(course: String, path := TimeTrial.DEFAULT_PATH, car := "") -> A
 		if not l.valid or not TimeTrial._is_car(l, car):
 			continue
 		var setup := String(l.get("setup_id", "base"))
-		var who := driver_of(l) + "|" + TimeTrial.car_of(setup)
+		var older := not TimeTrial.is_current(l)
+		var who := driver_of(l) + "|" + TimeTrial.car_of(setup) + ("|older" if older else "")
 		if not best.has(who) or float(l.lap_time_s) < float(best[who].time):
 			best[who] = {"driver": driver_of(l), "car": TimeTrial.car_of(setup), "setup": String(l.get("setup_name", "")), "time": float(l.lap_time_s),
-				"date": String(l.get("date", "")).get_slice("T", 0).get_slice(" ", 0), "id": GhostStore.id_of(l), "computer": false, "lap": l, "path": path}
+				"date": String(l.get("date", "")).get_slice("T", 0).get_slice(" ", 0), "id": GhostStore.id_of(l), "computer": false, "older": older, "lap": l, "path": path}
 	var out: Array[Dictionary] = []
 	out.assign(best.values())
 	if path == TimeTrial.DEFAULT_PATH:
 		out.append_array(computer(course).filter(func(r: Dictionary) -> bool: return car == "" or r.car == car))
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.time) < float(b.time))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a.time) < float(b.time) if a.older == b.older else b.older)
 	for k in out.size():
 		var r := out[k]
-		r["place"] = k + 1
-		r["behind"] = float(r.time) - float(out[0].time)
+		r["place"] = 0 if r.older else k + 1
+		r["behind"] = 0.0 if r.older else float(r.time) - float(out[0].time)
 		r["title"] = Game.car_title({"base": r.car if r.car != "seven" else "caterham"})
 		r["ghost"] = r.computer or GhostStore.has(path, course, r.lap)
 	return out
@@ -67,11 +70,13 @@ static func computer(course: String, path := ComputerLap.PATH) -> Array[Dictiona
 		var laps: Dictionary = SaveStore.read(path).get("laps", {}) if at > 0 else {}
 		for key: String in laps:
 			var p := key.split("|")
+			if TimeTrial.physics_of(laps[key]) != TimeTrial.physics_version():
+				continue                                        # worked out again when it is next asked for
 			var car := TimeTrial.car_of(p[1])
 			var t := float(laps[key].get("lap_time", 0.0))
 			var here: Dictionary = _computer.get_or_add(p[0], {})
 			if t > 0.0 and (not here.has(car) or t < float(here[car].time)):
-				here[car] = {"driver": COMPUTER, "car": car, "setup": "", "time": t, "date": "", "id": key, "computer": true, "lap": {}, "path": path}
+				here[car] = {"driver": COMPUTER, "car": car, "setup": "", "time": t, "date": "", "id": key, "computer": true, "older": false, "lap": {}, "path": path}
 	var out: Array[Dictionary] = []
 	for r: Dictionary in (_computer.get(course, {}) as Dictionary).values():
 		out.append(r.duplicate())
@@ -97,4 +102,5 @@ static func ghost(course: String, row: Dictionary) -> Dictionary:
 ## Where a time stands on a course: [place, how many].
 static func place_of(course: String, path: String, time: float) -> Array:
 	var all := rows(course, path)
-	return [all.filter(func(r: Dictionary) -> bool: return float(r.time) < time - 0.0005).size() + 1, all.size()]
+	return [all.filter(func(r: Dictionary) -> bool: return not r.older and float(r.time) < time - 0.0005).size() + 1,
+		all.filter(func(r: Dictionary) -> bool: return not r.older).size()]

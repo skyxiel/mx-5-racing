@@ -11,7 +11,9 @@ extends RefCounted
 ## Lap log (every completed lap, not just the best), file `user://time_trials.json`:
 ##   {"version": 1, "courses": {"<course id>": {"laps": [
 ##       {"lap_time_s", "sector_times_s": [..], "date" (ISO local), "unix_time",
-##        "setup_id" ("base" until the garage exists), "valid", "invalid_reason", "driver" ("" = no name given)}]}}}
+##        "setup_id" ("base" until the garage exists), "valid", "invalid_reason", "driver" ("" = no name given),
+##        "physics" (version of the driving physics; missing = 1, up to 0.3.3)}]}}}
+## A lap from older physics is kept and listed, but is no best time and is not ranked against newer laps.
 ## A lap is invalid if the car centre went more than LapTimer.OFF_TRACK_MARGIN beyond
 ## an edge ("off_track"), a sector was skipped ("missed_sector"), or the car was reset
 ## during the lap ("reset" - the lap is then aborted and logged as invalid, lap time
@@ -23,6 +25,9 @@ extends RefCounted
 const FILE_VERSION := 1
 const DEFAULT_PATH := "user://time_trials.json"
 const OFF_COURSE_DISARM_S := 5.0
+const PHYSICS_FILE := "res://config/sim/physics_version.json"
+
+static var _physics := 0
 
 var course_id: String
 var timer: LapTimer
@@ -142,6 +147,7 @@ func _record(lap_time: float, sectors: PackedFloat64Array, valid: bool, reason: 
 		"unix_time": int(Time.get_unix_time_from_system()),
 		"setup_id": setup_id,
 		"setup_name": setup_name,
+		"physics": TimeTrial.physics_version(),
 		"driver": Leaderboard.name_now(),
 		"valid": valid,
 		"invalid_reason": reason,
@@ -159,6 +165,22 @@ func _record(lap_time: float, sectors: PackedFloat64Array, valid: bool, reason: 
 
 
 # ------------------------------------------------------------------ read API --
+
+## The version of the driving physics now (config/sim/physics_version.json, also read by the measuring bench).
+static func physics_version() -> int:
+	if _physics == 0:
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(PHYSICS_FILE)))
+		_physics = int(d.physics_version) if d is Dictionary else 1
+	return _physics
+
+
+static func physics_of(lap: Dictionary) -> int:
+	return int(lap.get("physics", 1))
+
+
+## Driven with the physics of today, so it counts for best times and places.
+static func is_current(lap: Dictionary) -> bool:
+	return physics_of(lap) == physics_version()
 
 static func load_file(file_path: String = DEFAULT_PATH) -> Dictionary:
 	var empty := {"version": FILE_VERSION, "courses": {}}
@@ -185,7 +207,7 @@ static func laps(course: String, file_path: String = DEFAULT_PATH) -> Array:
 static func best_lap(course: String, file_path: String = DEFAULT_PATH, car := "") -> Dictionary:
 	var best := {}
 	for l: Dictionary in laps(course, file_path):
-		if l.valid and _is_car(l, car) and (best.is_empty() or float(l.lap_time_s) < float(best.lap_time_s)):
+		if l.valid and is_current(l) and _is_car(l, car) and (best.is_empty() or float(l.lap_time_s) < float(best.lap_time_s)):
 			best = l
 	return best
 
@@ -214,7 +236,7 @@ static func best_times(file_path: String = DEFAULT_PATH, car := "") -> Dictionar
 	var c: Dictionary = load_file(file_path)["courses"]
 	for id: String in c:
 		for l: Dictionary in c[id]["laps"]:
-			if l.valid and _is_car(l, car) and float(l.lap_time_s) < float(out.get(id, INF)):
+			if l.valid and is_current(l) and _is_car(l, car) and float(l.lap_time_s) < float(out.get(id, INF)):
 				out[id] = float(l.lap_time_s)
 	return out
 
@@ -238,7 +260,7 @@ static func best_sectors_in(data: Dictionary, course: String, car := "") -> Pack
 	if not c.has(course):
 		return out
 	for l: Dictionary in c[course]["laps"]:
-		if not l.valid or not _is_car(l, car):
+		if not l.valid or not is_current(l) or not _is_car(l, car):
 			continue
 		var s: Array = l.sector_times_s
 		if out.is_empty():

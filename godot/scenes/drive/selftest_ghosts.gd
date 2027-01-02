@@ -99,7 +99,9 @@ func _old_file(course: String) -> void:
 
 
 func _computer(course: String) -> void:
-	SaveStore.write(PC, {"laps": {course + "|caterham_x-1|0.1|2": {"lap_time": 70.0, "ghost": []}, course + "|base|0.1|2": {"lap_time": 80.0}, course + "|base|0.2|2": {"lap_time": 79.0}, "other|base|0.2|2": {"lap_time": 10.0}}})
+	var now := TimeTrial.physics_version()
+	SaveStore.write(PC, {"laps": {course + "|caterham_x-1|0.1|2": {"lap_time": 70.0, "ghost": [], "physics": now}, course + "|base|0.1|2": {"lap_time": 80.0, "physics": now},
+		course + "|base|0.2|2": {"lap_time": 79.0, "physics": now}, "other|base|0.2|2": {"lap_time": 10.0, "physics": now}, course + "|base|0.0|2": {"lap_time": 60.0}}})
 	var r := Leaderboard.computer(course, PC)
 	_check(r.size() == 2 and r.any(func(x: Dictionary) -> bool: return x.car == "cup" and x.time == 79.0), "leaderboard: the computer's best per car (%d)" % r.size())
 	_check(float(Leaderboard.ghost(course, r[0].merged({"place": 1})).lap_time) == float(r[0].time), "leaderboard: and its ghost")
