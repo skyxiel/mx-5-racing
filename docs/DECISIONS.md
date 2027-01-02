@@ -1454,3 +1454,8 @@ Owner: the game becomes a serious simulator, in nine stages, starting with an au
 2. **Parts talk through `StepWork`**, one object with the values of the current substep. Each part writes its own fields and reads the others'. State that lasts stays in `VehicleState`.
 3. **The car specification is one record in several files:** `CarSpec.Suspension/Steering/Tyres/Brakes/Powertrain/Aero.cs`. Each holds the values of its part and the code that reads them from the database. Names did not change, so the garage, the game and the tests did not either. Nested records for suspension, steering and brakes were not made: about 180 places would change for no gain in separation.
 4. **Proof:** all 117 bench fingerprints are unchanged, and `tools/physics_compare/compare.sh` finds 117 runs of random driving and every car value identical to the version before. A substep takes 10 to 17 % less time. Use that script for later packages that must not change something, and for their cost.
+
+## ADR-341 Daytona Milton Keynes is built to the measured length (2027-01-02)
+Aerial pictures give 1129 m along the middle of the tarmac, OpenStreetMap 1121 m and two GPS logs about 1080 to 1090 m driven; the venue says 1360 m. Owner: "build whatever the daytona map data tells you", and after hearing how sure we are, "build whatever you believe is correct then".
+1. Package 4.2 builds about **1130 m**, about **6.5 m** wide. The venue's 1360 m is recorded, not used.
+2. Measurements and what stays unknown: `MK_DAYTONA_RESEARCH.md`.
