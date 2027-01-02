@@ -8,10 +8,15 @@ using Xunit.Abstractions;
 
 namespace Mx5.Sim.Tests;
 
-/// <summary>Stage-1 rigid-body tests of PHYSICS_MODEL §4.3 and vehicle_dynamics.md (T-NUM-1/3/5/7/10, T-VD-1/2/7, T-SIGN-3).</summary>
+/// <summary>
+/// Stage-1 rigid-body tests of PHYSICS_MODEL §4.3 and vehicle_dynamics.md (T-NUM-1/3/5/7/10, T-VD-1/2/7, T-SIGN-3). Their hand calculations
+/// are those of one rigid body on massless corners, so they run that model (the karts still do). For wheels with their own mass
+/// <see cref="WheelMassTests"/> asks the same: free flight, frequencies, energy, loads at rest.
+/// </summary>
 public class RigidBodyTests(ITestOutputHelper output)
 {
     private static readonly double G = Units.StandardGravity;
+    private static SimSettings OneBody => TestCar.Settings with { WheelMassModel = false };
 
     private static CarSpec Undamped() => TestCar.Plain with
     {
@@ -21,9 +26,7 @@ public class RigidBodyTests(ITestOutputHelper output)
     /// <summary>S1 configuration of §4.3: no tyre horizontal forces.</summary>
     private static Vehicle S1(CarSpec? spec = null)
     {
-        var v = TestCar.Make(spec);
-        v.HorizontalTyreForces = false;
-        return v;
+        return new Vehicle(spec ?? TestCar.Spec, OneBody) { HorizontalTyreForces = false };
     }
 
     internal static double MeasureFrequencyHz(IReadOnlyList<double> y, double dt)
@@ -107,7 +110,7 @@ public class RigidBodyTests(ITestOutputHelper output)
         var errs = new List<double>();
         foreach (int n in new[] { 4, 8, 16 })
         {
-            var v = new Vehicle(TestCar.Spec, TestCar.Settings, 240, n) { HorizontalTyreForces = false };
+            var v = new Vehicle(TestCar.Spec, OneBody, 240, n) { HorizontalTyreForces = false };
             v.Reset(0, 0, 0);
             v.GroundHeightM = -1000;
             v.State.AngularVelocityB = w0;

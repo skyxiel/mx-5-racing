@@ -39,7 +39,7 @@ internal sealed class BlockInputs
     public readonly double[] Vcx = new double[4];
     public readonly double[] Kappa = new double[4];
     public readonly double[] Re = new double[4], SigmaK = new double[4];
-    public double Dt, PivotEps;
+    public double Dt, PivotEps, Theta;
 }
 
 /// <summary>The clutch of the driven block, with what the solve needs to know about the engine and the gear.</summary>
@@ -88,7 +88,7 @@ internal sealed class WheelSolver
             b.SigmaK[i] = car.Spec.TyreAt(i).RelaxationLengthLongM;
         }
         b.Inertia[EngineId] = car.Spec.Engine.InertiaKgM2;
-        b.Dt = w.Dt; b.PivotEps = car.Settings.ImplicitPivotEpsilon;
+        b.Dt = w.Dt; b.PivotEps = car.Settings.ImplicitPivotEpsilon; b.Theta = car.Settings.WheelSolveTheta;
     }
 
     /// <summary>Takes over the wheels for a new substep. The engine's values come from <see cref="DrivetrainModel"/>.</summary>
@@ -246,7 +246,7 @@ internal sealed class WheelSolver
     }
 
     /// <summary>
-    /// One linearly implicit solve of the block (§2.2.1 item 1) with the currently STUCK pairs as velocity
+    /// One linearly implicit solve of the block (§2.2.1 item 1, (I - theta dt J) dz = dt f) with the currently STUCK pairs as velocity
     /// constraints C x = 0, eliminated by a null-space basis N (x = N u). Unknowns z = (u, kappa'); q' is
     /// pre-solved (its equation does not involve the block) and enters through dFx/dq'.
     /// </summary>
@@ -255,7 +255,7 @@ internal sealed class WheelSolver
         bool engineIn = cc != null && cc.Clutch.Stuck;
         var coords = Coords(wheels, engineIn);
         int n = coords.Length, w = wheels.Length;
-        double dt = b.Dt;
+        double dt = b.Dt, theta = b.Theta;
         var ext = ExternalTorques(all, cc);
         var stuck = _stuck;
         stuck.Clear();
@@ -308,7 +308,7 @@ internal sealed class WheelSolver
             var juqdq = Dense.Mul(_scratch, Juq, dq);
             for (int i = 0; i < r; i++)
             {
-                f[i] = fu[i] + juqdq[i];
+                f[i] = fu[i] + theta * juqdq[i];
                 for (int k = 0; k < r; k++) J[i, k] = Juu[i, k];
                 for (int j = 0; j < w; j++) J[i, r + j] = Juk[i, j];
             }
@@ -326,7 +326,7 @@ internal sealed class WheelSolver
             for (int i = 0; i < dim; i++)
             {
                 rhs[i] = dt * f[i];
-                for (int k = 0; k < dim; k++) mat[i, k] = (i == k ? 1.0 : 0.0) - dt * J[i, k];
+                for (int k = 0; k < dim; k++) mat[i, k] = (i == k ? 1.0 : 0.0) - theta * dt * J[i, k];
             }
             z = Dense.SolveFixedOrder(_scratch, mat, rhs, out double minPivot);
             if (minPivot >= b.PivotEps || attempt == 1) break;
@@ -352,8 +352,8 @@ internal sealed class WheelSolver
             for (int a = 0; a < n; a++)
             {
                 double dx = xNew[a] - xk[a];
-                double tl = tau0[a] + slopeX[a] * dx;
-                if (a < w) tl += slopeK[a] * dk[a] + b.DTauDq[wheels[a]] * b.DQ[wheels[a]];
+                double tl = tau0[a] + theta * slopeX[a] * dx;
+                if (a < w) tl += theta * (slopeK[a] * dk[a] + b.DTauDq[wheels[a]] * b.DQ[wheels[a]]);
                 resid[a] = M[a, a] * dx / dt - tl;
             }
             int m = kept.Count;

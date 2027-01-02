@@ -204,7 +204,7 @@ public sealed class Mx5T1(TyreSpec spec)
         }
 
         // Aligning moment, brush trail (tyres.md §4.6).
-        double a = fn / (2.0 * s.ContactPressurePa * s.WidthM);
+        double a = ContactPatch.HalfLengthM(fn, s.ContactPressurePa, s.WidthM);
         double t0 = a / 3.0;
         double tanAlphaSl = 3.0 * muY * fn / ky;
         double trail = t0 * Math.Max(0.0, 1.0 - Math.Abs(q) / tanAlphaSl);

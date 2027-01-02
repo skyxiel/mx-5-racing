@@ -59,6 +59,7 @@ Order: 2.1 and 2.8 side by side, then 2.2, then the core lane 2.3, 2.4, 2.6 in t
 - **Done when:** wheel hop and body frequencies match the hand calculation within 2 %, static ride height and loads are unchanged within 0.1 %, energy stays balanced, results converge at a finer timestep, and the player's car costs less than twice today's time. Rivals may keep the simple model.
 - **Also:** KL-020 (test TNum11) is fixed or explained here.
 - **Level 4, size 6 (L). Core lane. Needs:** 2.2, 2.8 for stiffness values.
+- **Done 2027-01-02 (ADR-323, KL-323).** Rivals use it too. Kerbs are felt only once 2.5 gives the circuits kerb shapes: declare them with `IGround.HasDetail`, edges at least 10 mm wide (PHYSICS_MODEL §7.16.3). For 2.4: real wheel paths go where the constants κ stand now (§7.16.1); the road MX-5's wheels can hang 242 mm down, which is much too far; and a road read at one point should see a round wheel in a pitched car as well (§7.16.3, with a rule for it). For 2.5: read over the tyre's length, kerbs are felt by round wheels already. For 2.6: the new values are listed in §7.16.7; `AccelerationE` is not what a driver feels (§7.16.2).
 
 ### 2.4 Suspension movement and camber
 - **Goal:** camber, toe, track and roll-centre height change with wheel travel per axle; anti-dive and anti-squat; camber changes tyre force and best grip; caster gives camber with steering; real droop limits.

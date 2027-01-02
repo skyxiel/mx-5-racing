@@ -59,5 +59,6 @@ public sealed partial record CarSpec
             throw new FormatException("Gear ratios must fall strictly from 1st to top gear.");
         if (!(Drivetrain.ReverseGearRatio > 0) || !double.IsFinite(Drivetrain.ReverseGearRatio))
             throw new FormatException($"transmission.reverse_gear_ratio = {Drivetrain.ReverseGearRatio} must be a positive magnitude.");
+        if (HasWheelMass) Model.WheelMassModel.Check(this);
     }
 }

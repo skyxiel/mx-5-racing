@@ -56,7 +56,6 @@ func _selftest_race() -> void:
 	r.grid.CallIn(1)                       # two stops, past the real pit wall and buildings
 	r.grid.CallIn(3)
 	var pitted := {}
-	r.grid.MeasurePlayer()
 	var t0 := Time.get_ticks_msec()
 	var n := 0
 	while not r.grid.Over and n < 240 * 400:
@@ -112,8 +111,7 @@ func _selftest_race() -> void:
 func _drivers(r: RaceSession) -> void:
 	var rated := r.rows.filter(func(x: Dictionary) -> bool: return float(x.skill) > 20.0 and float(x.skill) < 110.0)
 	_check(rated.size() == 6, "drivers: everyone in the race has a skill number (%s)" % [r.rows.map(func(x: Dictionary) -> int: return roundi(x.skill))])
-	var me: Dictionary = r.rows.filter(func(x: Dictionary) -> bool: return x.player)[0]
-	_check(int(r.grid.PlayerStretches) >= 5 and absf(float(r.grid.PlayerSkill) - float(me.skill)) < 15.0, "drivers: the player's car measures as %d on %d stretches, its driver is %d" % [roundi(r.grid.PlayerSkill), r.grid.PlayerStretches, roundi(me.skill)])
+	_measure_alone()
 	AiChoice.path = "user://driver_skill_selftest.json"
 	SaveStore.remove(AiChoice.path)
 	_check(not AiChoice.measured() and AiChoice.skill() == AiChoice.START, "drivers: no number before the first race")
@@ -125,6 +123,27 @@ func _drivers(r: RaceSession) -> void:
 	AiChoice.path = AiChoice.PATH
 	for x: Array in [[10.0, "easy"], [55.0, "medium"], [75.0, "hard"], [100.0, "expert"]]:
 		_check(RaceSession.RaceGridScript.NearestLevel(x[0]) == x[1], "drivers: skill %d counts as %s in the events" % [x[0], x[1]])
+
+
+## The player's own number, with the computer driving. On an empty road: in the race the car can be held up from start to finish, and then
+## nothing counts, which is right but says nothing about the meter.
+func _measure_alone() -> void:
+	var g: Node = RaceSession.RaceGridScript.new()
+	drive.add_child(g)
+	g.Prepare(drive._circuit.csv, 2, int(SETUP.seed), 0.0)
+	g.Add(drive.sim, "You", "", "", 0.0, [] as Array[Dictionary])
+	var at: Array = g.PlayerPlace()
+	drive.sim.ResetCar(at[0], at[1])
+	g.ToGrid()
+	g.DrivePlayer(String(SETUP.level))
+	g.MeasurePlayer()
+	var n := 0
+	while not g.Over and n < 240 * 200:
+		g.Step()
+		n += 1
+	var me: Dictionary = g.Table()[0]
+	_check(int(g.PlayerStretches) >= 5 and absf(float(g.PlayerSkill) - float(me.skill)) < 15.0, "drivers: the player's car measures as %d on %d stretches, its driver is %d" % [roundi(g.PlayerSkill), g.PlayerStretches, roundi(me.skill)])
+	g.queue_free()
 
 
 func _flags_before(r: RaceSession) -> void:

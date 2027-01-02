@@ -2,7 +2,8 @@
 
 Human-readable view of the parameter database **`config/vehicle/mx5_cup_2026.json`** (ADR-019). The tables in §2–§9 are generated from the same data as the JSON, so the two match row for row. Only `technical-researcher` edits either file, and only with director approval. This page covers the Cup car only. The Caterham Seven 420R (ADR-056) is in `config/vehicle/caterham/seven_420r.json`, with a source and status for every value.
 
-- Last updated: 2026-12-18 (schema_version 1.2.0 = vehicle definition v1.1; director decisions ADR-022 to ADR-027 and ADR-032 applied). Change log in the JSON `vehicle.change_log`.
+- **2027-01-02 (definition v1.3, ADR-323):** rows for unsprung mass, unloaded radius, vertical stiffness and damping, mass of wheel and tyre.
+- Last full update: 2026-12-18 (schema_version 1.2.0 = vehicle definition v1.1; director decisions ADR-022 to ADR-027 and ADR-032 applied). Change log in the JSON `vehicle.change_log`.
 - **Reference configuration:** **one 2025-model-year ND2** MX-5 Cup car (ADR-022) built by Flis Performance, to the IMSA 2026 MX-5 Cup Technical Regulations (rev. 2026-01-14, RR-001), the 2026 ND.2 Homologation Document **Version #20** (2026-01-15, RR-011) and the TSBs published up to 2026-12-15. It uses the Mazda 2023 OEM ABS unit, sensors, steering rack and ECU (RR-012), so 2019–2023 road-car steering values apply.
 - **Status tags (ADR-018):** VERIFIED · PUBLISHED-INCOMPLETE · ESTIMATED · ASSUMED · UNKNOWN. UNKNOWN = no value yet (`null`); the sim must not run on it (see `docs/UNKNOWN_PARAMETERS.md`). ESTIMATED values were approved in ADR-023 and ADR-027.
 - **Dev placeholder:** an ASSUMED value whose note says "dev placeholder" exists only so code and tests can run; no handling conclusion may rest on it.
@@ -129,8 +130,8 @@ Do **not** use the road 6MT ratios (5.087 … 1.000, FD 2.866, RR-005): that gea
 | `inertia_yaw_Izz` | 1600 | kg*m^2 | ESTIMATED | RR-019, RR-028 | low | Regression; band 1500-1765; dynamic-index cross-check uses RR-028 (not read). **G-02** |
 | `inertia_product_Ixz` | 0 | kg*m^2 | ASSUMED | — | low | Dev placeholder. **G-02** |
 | `anti_dive_anti_squat` | 0 | none | ASSUMED | — | low | Dev placeholder; geometry UNKNOWN (fraction, 0 = none). **G-04** |
-| `unsprung_mass_front` | 35 | kg | ASSUMED | — | low | Dev placeholder per corner; sensitivity 25-45 kg (suspension.md §12). **G-02** |
-| `unsprung_mass_rear` | 35 | kg | ASSUMED | — | low | Dev placeholder per corner; sensitivity 25-45 kg. **G-02** |
+| `unsprung_mass_front` | 35 | kg | ESTIMATED | RR-362, RR-346 | medium | Range 30–40. Moves with each front wheel (PHYSICS_MODEL §7.16). Weighed parts of a 2016 ND road car: 34.9 kg; the Cup car's own wheel, tyre, disc and caliper were not weighed. **G-02** |
+| `unsprung_mass_rear` | 35 | kg | ESTIMATED | RR-362, RR-346 | low | Range 30–40. 25.5 kg weighed and about 9.5 kg estimated on a 2016 ND road car. **G-02** |
 | `fuel_capacity_cup` | — | m^3 | UNKNOWN | — | low | IMSA TR 3.13.5: fuel system as supplied; capacity not printed. **G-02** |
 
 ## 5. Suspension
@@ -224,7 +225,7 @@ Do **not** use the road 6MT ratios (5.087 … 1.000, FD 2.866, RR-005): that gea
 | `wheel_offset` | 0.04 | m | PUBLISHED-INCOMPLETE | RR-011 | medium | Printed '40'; mm assumed. |
 
 ### 7a. Tyre model block (`tyre`, MX5-T1, ADR-027; one set for all four corners)
-Every force target is a dev placeholder until calibration C1 (`docs/research/tyres.md` §6). Four values stay UNKNOWN and block Phase 3 (ADR-018).
+Every force target is a dev placeholder until calibration C1 (`docs/research/tyres.md` §6).
 
 | Parameter (JSON key) | Value | Unit | Status | Ref | Conf. | Notes |
 |---|---|---|---|---|---|---|
@@ -232,7 +233,7 @@ Every force target is a dev placeholder until calibration C1 (`docs/research/tyr
 | `load_nominal` | 2752 | N | ASSUMED | RR-001 | high | Definition: 1122.6 kg x 9.80665 / 4, static corner load at minimum weight. |
 | `load_max` | 3900 | N | VERIFIED | RR-004 | high | Michelin rated load (390 daN). Same value as tyres_wheels.tyre_max_load. |
 | `load_clamp_model` | 5850 | N | ASSUMED | RR-004 | medium | 1.5 x rated load; numerical clamp. |
-| `radius_unloaded` | 0.305 | m | ESTIMATED | RR-003 | medium | Half of 61 cm from the size designation 20/61-17 (ADR-027). |
+| `radius_unloaded` | 0.3035 | m | PUBLISHED-INCOMPLETE | RR-344, RR-003 | medium | Range 0.3015–0.3055. Half of the published inflated diameter of 607 mm; rim and pressure not stated. Was 0.305 from the size name (ADR-027). |
 | `radius_effective_rolling` | 0.3 | m | ESTIMATED | RR-003 | medium | From the size designation (ADR-027). Check against onboard rpm/speed data (ADR-023). |
 | `width` | 0.2 | m | ASSUMED | RR-003 | low | Size reading '20' as ~20 cm tread width. |
 | `contact_pressure` | 206800 | Pa | ASSUMED | RR-001 | low | Taken equal to the 30 psi scrutineering pressure. |
@@ -257,8 +258,10 @@ Every force target is a dev placeholder until calibration C1 (`docs/research/tyr
 | `carcass_damping_ratio_long` | 0.5 | none | ASSUMED | RR-027 (not read) | low | Longitudinal carcass/tread damper on σκ̇′, non-fading, zero in steady state (ADR-036.1, KL-047 fix F-1). 0.5 reuses the old low-speed ratio; source needed. KL-054. **G-10** |
 | `rolling_resistance_smoothing_speed` | 0.1 | m/s | ASSUMED | — | medium | Numerical treatment. |
 | `rolling_resistance_coeff` | 0.012 | none | ESTIMATED | RR-100, RR-029 | low | Car tyres 0.0062-0.015, ordinary car tyres on concrete 0.010-0.015 (RR-100); race compound and low pressure push up: range 0.010-0.020. Constant with speed (ASSUMED) until RR-029 is read. Was a stage-1 TEST-VALUE (0). docs/research/stage1_test_values_research.md §6; ADR-032. **G-10** |
-| `vertical_stiffness` | — | N/m | UNKNOWN | — | low | Blocks the sim: needs a value before Phase 3. **G-10** |
-| `wheel_mass` | — | kg | UNKNOWN | — | low | Tyre + wheel. Blocks the sim: needs a value before Phase 3. **G-10** |
+| `vertical_stiffness` | 235 000 | N/m | ESTIMATED | RR-341, RR-367, RR-344 | low | Range 200 000–290 000. At the standard warm pressure, by a published formula for radial road tyres. **G-10** |
+| `vertical_stiffness_pressure_gain` | 0.75 | none | ESTIMATED | RR-343, RR-341 | medium | Range 0.6–0.9. Relative change of the stiffness per relative change of gauge pressure. |
+| `vertical_damping` | 200 | N*s/m | ASSUMED | RR-342, RR-345 | low | Range 50–500. Rolling tyre, 3 to 4 % of critical at wheel hop. |
+| `wheel_mass` | 16.5 | kg | ASSUMED | — | low | Range 15–18. Tyre 9 kg and forged wheel 7.5 kg, both ASSUMED. Recorded only; part of the unsprung mass. **G-10** |
 | `wheel_spin_inertia` | 0.96 | kg*m^2 | ESTIMATED | RR-003, RR-048, RR-099 | low | Sum of parts: tyre 9 kg (ASSUMED, 8-10) annulus 0.216-0.305 m = 0.63; forged 17x7.5 wheel 7.5 kg (ASSUMED) = 0.26; disc+hat 0.077 F / 0.054 R; hub 0.003; rear half-shaft ~0.006 -> 0.97 F / 0.95 R; one value for all wheels. Range 0.85-1.10. Was a stage-1 TEST-VALUE (1.0). docs/research/stage1_test_values_research.md §5; ADR-032. **G-10** |
 
 ## 8. Brakes
@@ -325,7 +328,7 @@ Ranked detail, sensitivity and ways to obtain each one: `docs/UNKNOWN_PARAMETERS
 | G-07 | Brake disc/piston sizes, master cylinder, bias, pad μ, ABS active state and calibration | Read the Brembo kit page (RR-048) before using any size; fixed bias and p_max as calibration values with a DECISIONS entry; ABS modelled active (ADR-024) behind a test switch **2026-12-18 (ADR-032):** front 2 000 N·m ESTIMATED; rear 670 N·m ASSUMED calibration standing in for EBD (hardware ≈ 1 200 N·m); piston sizes from RR-048/RR-099 excerpts only. |
 | G-08 | CdA, frontal area, lift F/R | CdA 0.70 m² placeholder (sweep 0.60–0.85); lift 0; calibrate CdA against a documented top speed or coast-down |
 | G-09 | Clutch capacity, shift time | Shift 0.060 s inside the published < 0.100 s bound; clutch capacity placeholder; clutch for launch only |
-| G-10 | Tyre vertical stiffness, loaded/rolling radius, relaxation length, rolling resistance, mass and spin inertia | Radii ESTIMATED from size; relaxation 0.30 m rule of thumb; k_z, f_r, wheel mass and inertia still UNKNOWN (block Phase 3); weigh a tyre/wheel **2026-12-18 (ADR-032):** wheel spin inertia 0.96 kg·m² and rolling resistance 0.012 ESTIMATED; wheel and tyre masses still UNKNOWN. |
+| G-10 | Tyre vertical stiffness, loaded/rolling radius, relaxation length, rolling resistance, mass and spin inertia | Radii ESTIMATED from size; relaxation 0.30 m rule of thumb; weigh a tyre/wheel **2026-12-18 (ADR-032):** wheel spin inertia 0.96 kg·m² and rolling resistance 0.012 ESTIMATED. **2027-01-02 (ADR-323):** vertical stiffness by formula and wheel mass ESTIMATED with ranges; a measured load-deflection curve of this tyre is still missing. |
 | G-11 | Default team setup (alignment, ride heights, clicks) | Values inside legal limits, exposed as setup |
 | G-12 | Driveline efficiency and inertias | Placeholders 0.98 per mesh, 0.96 hypoid, inertias lumped; RR-035 when read |
 | G-13 | Steering assist (EPAS) map and friction | Needed for force feedback only; literature EPAS model, flagged |

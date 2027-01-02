@@ -18,6 +18,8 @@ namespace Mx5.Sim.Tests;
 /// K_θ = 2 k_F a² + 2 k_R b², θ = m a_x h / (K_θ − m g h), longitudinal transfer per wheel (m a_x h + m g h θ)/(2 L).
 /// The accelerations are the body-frame ones measured in the run, so the test checks the load distribution, not the
 /// tyre grip.
+/// With wheels on springy tyres (PHYSICS_MODEL §7.16) every spring has its tyre in a row behind it: K = K_s K_t / (K_s + K_t) in roll
+/// (K_t = k_t t²/2) and likewise in pitch. Each test runs with and without them.
 /// </summary>
 public class WheelLoadTests(ITestOutputHelper output)
 {
@@ -25,12 +27,13 @@ public class WheelLoadTests(ITestOutputHelper output)
 
     private sealed record Oracle(double KF, double KR, double KTheta, double M, double H, double TF, double TR, double L, double[] Static)
     {
-        public static Oracle Of(CarSpec sp)
+        public static Oracle Of(CarSpec sp, bool springyTyres)
         {
             double tf = sp.TrackFrontM, tr = sp.TrackRearM, kf = sp.Corners[0].WheelRateNPerM, kr = sp.Corners[2].WheelRateNPerM;
-            double a = sp.CgToFrontAxleM, b = sp.CgToRearAxleM;
-            return new Oracle(kf * tf * tf / 2 + sp.ArbFrontNPerM * tf * tf, kr * tr * tr / 2 + sp.ArbRearNPerM * tr * tr,
-                2 * kf * a * a + 2 * kr * b * b, sp.MassKg, sp.CgHeightM, tf, tr, a + b, sp.Corners.Select(c => c.StaticLoadN).ToArray());
+            double a = sp.CgToFrontAxleM, b = sp.CgToRearAxleM, tyreF = sp.TyreAt(0).VerticalStiffnessNPerM, tyreR = sp.TyreAt(2).VerticalStiffnessNPerM;
+            double InARow(double spring, double tyre) => springyTyres ? spring * tyre / (spring + tyre) : spring;
+            return new Oracle(InARow(kf * tf * tf / 2 + sp.ArbFrontNPerM * tf * tf, tyreF * tf * tf / 2), InARow(kr * tr * tr / 2 + sp.ArbRearNPerM * tr * tr, tyreR * tr * tr / 2),
+                2 * InARow(kf, tyreF) * a * a + 2 * InARow(kr, tyreR) * b * b, sp.MassKg, sp.CgHeightM, tf, tr, a + b, sp.Corners.Select(c => c.StaticLoadN).ToArray());
         }
         public (double DF, double DR) Lateral(double ay)
         {
@@ -53,6 +56,8 @@ public class WheelLoadTests(ITestOutputHelper output)
         public double FrontLiftAy() => Static[0] * TF * (KF + KR - M * G * H) / (KF * M * H);
     }
 
+    private static SimSettings With(bool springyTyres) => TestCar.Settings with { WheelMassModel = springyTyres };
+
     private static Vec3 AccelB(Vehicle v) => v.State.OrientationEB.ToMatrix().Transposed() * v.Diag.AccelerationE;
 
     /// <summary>
@@ -63,9 +68,9 @@ public class WheelLoadTests(ITestOutputHelper output)
 
     private sealed record Steady(double Ay, double Ax, double[] Fn, double SumFn, bool AllContact);
 
-    private static Steady SteadyTurn(CarSpec spec, double ayTarget, int substeps = SimInfo.SubstepsPerTick, double v0 = 20)
+    private static Steady SteadyTurn(CarSpec spec, double ayTarget, bool springyTyres, int substeps = SimInfo.SubstepsPerTick, double v0 = 20)
     {
-        var v = new Vehicle(spec, TestCar.Settings, SimInfo.TickRateHz, substeps);
+        var v = new Vehicle(spec, With(springyTyres), SimInfo.TickRateHz, substeps);
         v.Reset(0, 0, 0, v0, 3);
         double steer = 0;
         int n = 9 * 240, avg = 240;
@@ -87,21 +92,24 @@ public class WheelLoadTests(ITestOutputHelper output)
     }
 
     /// <summary>W-1 steady turn: per-axle lateral transfer within ±8 % of the oracle, ΣF_N = m g within 0.5 %, all in contact.</summary>
-    [Fact]
-    public void W1_SteadyTurn_LateralTransferMatchesOracle()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void W1_SteadyTurn_LateralTransferMatchesOracle(bool springyTyres)
     {
         var sp = TestCar.Spec;
-        var o = Oracle.Of(sp);
+        var o = Oracle.Of(sp, springyTyres);
         output.WriteLine($"Cup: K_phi F/R {o.KF:F0}/{o.KR:F0} N m/rad, m g h {o.M * G * o.H:F0} N m/rad, front-lift a_y {o.FrontLiftAy():F2} m/s2");
         foreach (double ayT in new[] { 3.0, 6.0, 8.0 })
         {
-            var r = SteadyTurn(sp, ayT);
+            var r = SteadyTurn(sp, ayT, springyTyres);
             var (dF, dR) = o.Lateral(r.Ay);
             double sF = (r.Fn[1] - r.Fn[0]) / 2, sR = (r.Fn[3] - r.Fn[2]) / 2;
             double eF = (sF - dF) / dF, eR = (sR - dR) / dR, eSum = (r.SumFn - o.M * G) / (o.M * G);
             output.WriteLine($"W-1 a_y {r.Ay:F2} m/s2 (target {ayT}), a_x {r.Ax:F3}: F_N FL/FR/RL/RR {r.Fn[0]:F0}/{r.Fn[1]:F0}/{r.Fn[2]:F0}/{r.Fn[3]:F0} N; transfer F {sF:F0} vs {dF:F0} N ({eF:P2}), R {sR:F0} vs {dR:F0} N ({eR:P2}); sum F_N {eSum:P3} of m g; all contact {r.AllContact}");
             Assert.True(Math.Abs(r.Ay - ayT) < 0.3, "a_y reached");
             Assert.True(Math.Abs(eF) < 0.08 && Math.Abs(eR) < 0.08, "per-axle transfer within 8 %");
+            if (springyTyres) Assert.True(Math.Abs(eF) < 0.01 && Math.Abs(eR) < 0.01, "within 1 %: the side forces act on the road, not at a point that leans into it");
             Assert.True(Math.Abs(eSum) < 0.005, "sum of loads = m g within 0.5 %");
             Assert.True(r.AllContact, "contact kept on all four");
         }
@@ -112,12 +120,14 @@ public class WheelLoadTests(ITestOutputHelper output)
     /// 0 → −6 m/s² over 2 s. Corner loads within ±10 % of the oracle at the measured accelerations; inside rear lightest
     /// at the end of the ramp.
     /// </summary>
-    [Fact]
-    public void W2_TrailBraking_CornerLoadsMatchOracle()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void W2_TrailBraking_CornerLoadsMatchOracle(bool springyTyres)
     {
         var sp = TestCar.Spec;
-        var o = Oracle.Of(sp);
-        var v = new Vehicle(sp, TestCar.Settings);
+        var o = Oracle.Of(sp, springyTyres);
+        var v = new Vehicle(sp, With(springyTyres));
         v.Reset(0, 0, 0, 26, 3);
         double steer = 0, brake = 0, worst = 0;
         int settle = 6 * 240, ramp = 2 * 240;
@@ -168,30 +178,33 @@ public class WheelLoadTests(ITestOutputHelper output)
     /// <summary>
     /// W-3 unloading allowed: a test copy with a raised CG whose oracle lifts the inside front at a_y = 5 m/s². The wheel
     /// may unload fully; F_N ≥ 0 always, contact false ⇔ F_N = 0, lift a_y within ±5 % of the oracle, no NaN, recovery.
+    /// A quarter of a second after the wheel lifts the steering is turned back over a second and a half: so tall a car falls over not far beyond.
     /// </summary>
-    [Fact]
-    public void W3_InsideFrontMayUnload_AtTheOracleAy()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void W3_InsideFrontMayUnload_AtTheOracleAy(bool springyTyres)
     {
         var sp0 = TestCar.Plain;
-        var o0 = Oracle.Of(sp0);
+        var o0 = Oracle.Of(sp0, springyTyres);
         // h from the lift condition a_lift K_F m h = F_s t_F (K − m g h):  h = F_s t_F K / (m (a_lift K_F + F_s t_F g)).
         double aLift = 5.0, k = o0.KF + o0.KR;
         double h = o0.Static[0] * o0.TF * k / (o0.M * (aLift * o0.KF + o0.Static[0] * o0.TF * G));
         var sp = WithCgHeight(sp0, h);
-        var o = Oracle.Of(sp);
+        var o = Oracle.Of(sp, springyTyres);
         output.WriteLine($"W-3 test copy: CG height {sp0.CgHeightM:F3} -> {h:F3} m; oracle inside-front lift at a_y {o.FrontLiftAy():F3} m/s2 (K - m g h = {k - o.M * G * h:F0} N m/rad)");
-        var v = new Vehicle(sp, TestCar.Settings);
+        var v = new Vehicle(sp, With(springyTyres));
         v.Reset(0, 0, 0, 20, 3);
-        double steer = 0, ayLift = double.NaN;
+        double steer = 0, held = 0, ayLift = double.NaN, lean = 0;
         bool nan = false, badFlag = false, negative = false;
-        int up = 10 * 240, down = 5 * 240;
-        for (int t = 0; t < up + down; t++)
+        int up = 10 * 240, back = int.MaxValue;
+        for (int t = 0; t < 2 * up; t++)
         {
-            double ayT = t < up ? 1.3 * aLift * t / up : 1.3 * aLift * (1.0 - (double)(t - up) / down);
-            var aB = AccelB(v);
-            steer = SteerStep(steer, ayT, aB.Y);
+            if (t < back) held = steer = SteerStep(steer, 1.3 * aLift * t / up, AccelB(v).Y);
+            else steer = held * Math.Max(1 - (t - back) / 360.0, 0);
             double speed = v.State.VelocityE.Length;
             v.Tick(new DriverInputs { SteerCmd = steer, Throttle = Math.Clamp(0.3 + (20 - speed) * 0.5, 0, 1) });
+            lean = Math.Max(lean, Math.Abs(v.State.OrientationEB.ToEuler().Roll) * 180 / Math.PI);
             nan |= !double.IsFinite(v.State.VelocityE.Length + v.State.AngularVelocityB.Length + v.State.PositionE.Length);
             for (int i = 0; i < 4; i++)
             {
@@ -199,24 +212,27 @@ public class WheelLoadTests(ITestOutputHelper output)
                 negative |= fn < 0;
                 badFlag |= v.Diag.Contact[i] != (fn > 0);
             }
-            if (double.IsNaN(ayLift) && !v.Diag.Contact[0]) ayLift = AccelB(v).Y;
+            if (double.IsNaN(ayLift) && !v.Diag.Contact[0]) { ayLift = AccelB(v).Y; back = t + 60; }
         }
         bool recovered = Enumerable.Range(0, 4).All(i => v.Diag.Contact[i]);
         double err = (ayLift - o.FrontLiftAy()) / o.FrontLiftAy();
-        output.WriteLine($"W-3 inside front (FL) first lost contact at a_y {ayLift:F3} m/s2 vs oracle {o.FrontLiftAy():F3} ({err:P2}); F_N < 0 seen {negative}; contact flag mismatch {badFlag}; NaN {nan}; all four in contact after the ramp down {recovered}");
+        output.WriteLine($"W-3 inside front (FL) first lost contact at a_y {ayLift:F3} m/s2 vs oracle {o.FrontLiftAy():F3} ({err:P2}); F_N < 0 seen {negative}; contact flag mismatch {badFlag}; NaN {nan}; all four in contact at the end {recovered}; most lean {lean:F1} deg");
         Assert.False(nan);
         Assert.False(negative, "F_N >= 0 always");
         Assert.False(badFlag, "contact false <=> F_N = 0");
         Assert.True(Math.Abs(err) < 0.05, "lift a_y within 5 % of the oracle");
         Assert.True(recovered, "contact recovers");
+        Assert.True(lean < 6, "the car stays on its wheels");
     }
 
     /// <summary>W-4: parked loads = DB static loads within 0.1 %; W-1 transfer per unit a_y changes &lt; 0.5 % from 8 to 32 substeps.</summary>
-    [Fact]
-    public void W4_StaticLoads_And_SubstepIndependence()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void W4_StaticLoads_And_SubstepIndependence(bool springyTyres)
     {
         var sp = TestCar.Spec;
-        var v = TestCar.Make();
+        var v = new Vehicle(sp, With(springyTyres));
         v.Reset(0, 0, 0);
         for (int k = 0; k < 3 * 240; k++) v.Tick(new DriverInputs { Brake = 1 });
         for (int i = 0; i < 4; i++)
@@ -225,8 +241,8 @@ public class WheelLoadTests(ITestOutputHelper output)
             output.WriteLine($"W-4 static corner {i}: sim {v.Diag.NormalLoad[i]:F2} N vs DB {sp.Corners[i].StaticLoadN:F2} N ({e:P3})");
             Assert.True(Math.Abs(e) < 0.001, "static load within 0.1 %");
         }
-        var r8 = SteadyTurn(sp, 6.0, 8);
-        var r32 = SteadyTurn(sp, 6.0, 32);
+        var r8 = SteadyTurn(sp, 6.0, springyTyres, 8);
+        var r32 = SteadyTurn(sp, 6.0, springyTyres, 32);
         double t8F = (r8.Fn[1] - r8.Fn[0]) / 2 / r8.Ay, t32F = (r32.Fn[1] - r32.Fn[0]) / 2 / r32.Ay;
         double t8R = (r8.Fn[3] - r8.Fn[2]) / 2 / r8.Ay, t32R = (r32.Fn[3] - r32.Fn[2]) / 2 / r32.Ay;
         output.WriteLine($"W-4 transfer per a_y [N per m/s2]: front {t8F:F2} (8 sub) vs {t32F:F2} (32 sub), rear {t8R:F2} vs {t32R:F2}");

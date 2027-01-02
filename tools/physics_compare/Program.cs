@@ -93,9 +93,13 @@ string Case(string id, int c)
         V(d.SteerAngle); V(d.KingpinMoment); A(d.SteeringWheelTorqueNm); V(d.BrakeTorque); B(d.TyreLoadClamped); B(d.EbdLimited); B(d.AbsLimited);
         V3(d.AccelerationE); V3(d.MomentB); A(d.AeroDragN); A(d.EngineTorque); A(d.ClutchTorque); A(d.LsdTorque); A(d.ShiftShockEnergy); A(d.NonConservativePowerW);
         A(d.TestLoadsActive ? 1 : 0); A(d.TestAnchorActive ? 1 : 0); V(v.ContactVx); V(v.ContactVy); A(v.SteeringWheelTorqueTickMeanNm); A(v.DrivenSpeed);
-        A(v.State.Hash()); if (k % 24 == 0) { A(v.MechanicalEnergyJ()); A(v.MechanicalEnergyJ(false)); }
+        // The state's own hash changes whenever a version adds a state, so the values that all versions have are hashed one by one.
+        var s = v.State;
+        V3(s.PositionE); V3(s.VelocityE); V3(s.AngularVelocityB); A(s.OrientationEB.W); A(s.OrientationEB.X); A(s.OrientationEB.Y); A(s.OrientationEB.Z);
+        V(s.WheelSpin); V(s.SlipKappa); V(s.SlipQ); A(s.EngineSpeed); A(s.Gear); B(s.BrakeStuck); A(s.PivotGuardCount);
+        if (k % 24 == 0) { A(v.MechanicalEnergyJ()); A(v.MechanicalEnergyJ(false)); }
     }
-    return $"{id} case {c}: {h:x16} state {v.State.Hash():x16} x {v.State.PositionE.X:F2} v {v.State.VelocityE.Length:F2} reverse ticks {gears} stalled {v.State.Stalled} guard {v.State.PivotGuardCount}";
+    return $"{id} case {c}: {h:x16} x {v.State.PositionE.X:F2} v {v.State.VelocityE.Length:F2} reverse ticks {gears} stalled {v.State.Stalled} guard {v.State.PivotGuardCount}";
 }
 static class Dump
 {

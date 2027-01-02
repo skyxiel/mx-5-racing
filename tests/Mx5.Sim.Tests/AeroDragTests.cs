@@ -10,6 +10,7 @@ namespace Mx5.Sim.Tests;
 /// Aero drag (PHYSICS_MODEL §7.7, ADR-034 item 3, KL-046): F_D = -1/2 rho CdA |v_x| v_x along x_B, no lift, no wind.
 /// Analytic checks use the body hovering clear of the ground (a test load cancels gravity) so only drag acts on x.
 /// The full-car energy bookkeeping with drag on is T-NUM-6 (the Cup car has CdA 0.7); the on-ground terminal speed is CT-2.
+/// The hovering car is one rigid body: wheels with their own mass would hang down, so that a push at the old centre of gravity turns the car.
 /// </summary>
 public class AeroDragTests(ITestOutputHelper output)
 {
@@ -17,7 +18,7 @@ public class AeroDragTests(ITestOutputHelper output)
 
     private static Vehicle Hover(double v0, SimSettings? settings = null)
     {
-        var v = new Vehicle(TestCar.Spec, settings ?? TestCar.Settings);
+        var v = new Vehicle(TestCar.Spec, (settings ?? TestCar.Settings) with { WheelMassModel = false });
         v.HorizontalTyreForces = false;
         v.Reset(0, 0, 0, v0);
         v.GroundHeightM = -1000;
