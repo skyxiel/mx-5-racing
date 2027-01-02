@@ -83,6 +83,8 @@ From the owner's red line and the pictures. The route is VERIFIED, high. The in 
 - The other short `highway=raceway` ways there (333967032, 034, 038, 043) are inner link roads for other layouts. The International lap does not use them.
 - The full traced route is kept outside the public repository, in the project's files (`daytona/pit_lane.csv`).
 
+**Correction (owner, 2027-01-02, with a picture from a video):** the entry is at the **final turn**, not at the end of the railway straight. A white line on the road leads into it. The exit after T1 is confirmed. The game is built that way (ADR-342).
+
 ## 7. Kerbs and surfaces
 
 Seen in pictures and videos (RR-402, RR-404). Where they are is ESTIMATED, medium. **Heights and profiles are UNKNOWN.**
@@ -227,7 +229,7 @@ From one 24-minute Sodi race video (RR-404), judged from sampled frames. ESTIMAT
 
 ## 13a. As built (package 4.2, 2027-01-02)
 
-Items 1 to 3, 5 and 6 are built (ADR-342): 1129 m, 13 corners, a 222 m pit lane. Item 4: the kerb places are in `kt_daytona_mk.json` under `kerbs`, without a shape. The game still paints its general red and white kerbs by curvature.
+Items 1 to 3, 5 and 6 are built (ADR-342): 1129 m, 13 corners, a 203 m pit lane from the final turn. Item 4: the kerb places are in `kt_daytona_mk.json` under `kerbs`, without a shape. The game still paints its general red and white kerbs by curvature.
 
 ## 14. Still unknown
 

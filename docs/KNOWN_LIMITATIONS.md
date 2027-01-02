@@ -633,7 +633,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - The SR5's best computer lap is 77.8 s on the rebuilt track (78.4 s before), the real record 71.6 s. Likely causes, none proven: tyre grip, driver weight (75 kg here), width and use of the kerbs, the slow pull below 2700 rpm.
 - The tyre's build-up of side force is 1.3 percentage points off at 20 m/s (limit 1, T-TC-10), because a kart tyre's short relaxation length meets the same time step.
 - No tyre, drag or clutch data of either kart was found; no real DMAX lap time either.
-- Track (rebuilt, ADR-342): 1129 m and 6.5 m wide everywhere (no paved widenings). The lane from past the pit building back to the track, the places of the things beside it and the start line are estimates from pictures. Kerbs are only recorded in the track data, not shaped. No banking or camber; heights come from a coarse terrain model.
+- Track (rebuilt, ADR-342): 1129 m and 6.5 m wide everywhere (no paved widenings). The mouth of the pit lane, the white line into it, the lane from past the pit building back to the track, the places of the things beside it and the start line are estimates from pictures. Kerbs are only recorded in the track data, not shaped. No banking or camber; heights come from a coarse terrain model.
 - The pit lane has no pit logic: no speed limiter, no stops, rivals never use it, and a lap through it does not count.
 - Buildings, railway and tyre walls are our own simple shapes.
 

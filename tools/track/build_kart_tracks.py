@@ -34,10 +34,14 @@ WIDER = 0.65         # [m] most the drawn line is moved outwards, in a hairpin
 SITES = {
     "daytona_mk": {"title": "Daytona Milton Keynes", "layout": "Kart track", "way": "160481719", "width": 6.5, "published": 1360, "start": (-0.784688, 52.040215), "car_park": (-0.7853, 52.0413), "tent": (-0.7849, 52.04097),
                    "about": "The full-size track of the real kart centre, 1.1 km between the railway and the dual carriageway: hairpins, a chicane, a pit lane and an uphill run beside the line.",
-                   # The pit lane, in driving order. OSM ways 333967033 and 333967037 (lon, lat), then our estimate of the paddock part
-                   # as (metres from the start line, metres right of the middle of the road).
-                   "lane_osm": [(-0.783456, 52.0402123), (-0.7838815, 52.0405341), (-0.7839455, 52.0405872), (-0.7842081, 52.0408475), (-0.7842779, 52.0408673), (-0.784412, 52.0408079),
-                                (-0.7845139, 52.0407452), (-0.7845675, 52.0407023), (-0.7845962, 52.0406477), (-0.7846123, 52.0405784), (-0.7846802, 52.0404946)],
+                   # The pit lane, in driving order. It leaves the outside of the final turn (owner, 2027-01-02): first our estimate of the mouth
+                   # as (metres from the start line, metres right of the middle of the road), then OSM way 333967037 (lon, lat) round the
+                   # north loop, then our estimate of the paddock part.
+                   "lane_in": [(1032.0, 1.6), (1040.0, 3.4)],
+                   "lane_osm": [(-0.7842081, 52.0408475), (-0.7842779, 52.0408673), (-0.784412, 52.0408079), (-0.7845139, 52.0407452), (-0.7845675, 52.0407023),
+                                (-0.7845962, 52.0406477), (-0.7846123, 52.0405784), (-0.7846802, 52.0404946)],
+                   # The white line on the road that leads into the pits (owner's picture), same form as lane_in. ESTIMATED.
+                   "entry_line": [(1004.0, 0.2), (1016.0, 0.5), (1026.0, 1.0), (1034.0, 1.9), (1042.0, 3.8)],
                    "lane_own": [(-18.0, 15.0), (-5.0, 11.0), (9.0, 10.0), (21.0, 8.0), (30.0, 4.5), (38.0, 1.2)],
                    "lane_half": 2.0,            # ASSUMED: 4 m wide
                    "lane_limit_mph": 2,         # RR-401
@@ -153,15 +157,16 @@ def build(name, src, heights, far_heights):
     # A point beside the track: at_s metres round the lap, off metres left of the middle.
     place = lambda at_s, off: p[int(round(at_s / ds)) % n] + left[int(round(at_s / ds)) % n] * off
     lane_half = s["lane_half"]
-    lane = open_spline(np.vstack([xy(s["lane_osm"]), [place(a, -b) for a, b in s["lane_own"]]]), 1.5)
+    lane = open_spline(np.vstack([[place(a, -b) for a, b in s["lane_in"]], xy(s["lane_osm"]), [place(a, -b) for a, b in s["lane_own"]]]), 1.5)
+    entry = open_spline(np.array([place(a, -b) for a, b in s["entry_line"]]), 1.0)
     centre = cKDTree(p)
-    # Where the entry passes the outside of the last hairpin the traced routes all but touch: the lane is eased away
-    # (towards the railway) so that there is a strip and a wall between the two (ESTIMATED).
+    # Past the mouth the lane is eased away from the final turn where needed, so that there is a strip and a wall
+    # between the two (ESTIMATED).
     run = np.r_[0, np.cumsum(np.hypot(*np.diff(lane, axis=0).T))]
     t = np.gradient(lane, axis=0)
     away = np.c_[t[:, 1], -t[:, 0]] / np.linalg.norm(t, axis=1)[:, None]
     need = np.zeros(len(lane))
-    for i in np.flatnonzero((run > 22) & (run < 95)):
+    for i in np.flatnonzero((run > 20) & (run < 60)):
         need[i] = next(o for o in np.arange(0.0, 20.0, 0.25) if centre.query(lane[i] + away[i] * o)[0] >= width / 2 + lane_half + 1.6)
     from scipy.ndimage import maximum_filter1d
     lane = lane + away * gaussian_filter1d(maximum_filter1d(need, 9), 4)[:, None]
@@ -227,7 +232,8 @@ def build(name, src, heights, far_heights):
         "start_basis": "ESTIMATED: at the front of the painted grid", "min_radius_m": round(rmin, 2), "width_m": width, "width_status": "ESTIMATED", "bank_status": "ASSUMED (flat, 0 rad)",
         "height_range_m": round(float(np.ptp(z)), 1), "max_grade_pct": round(grade, 1), "corners": corners, "barrier_every": 2,
         "barrier_left_m": barrier["left"], "barrier_right_m": barrier["right"], "verge_left_m": verge["left"], "verge_right_m": verge["right"],
-        "lane": {"half_m": lane_half, "limit_mph": s["lane_limit_mph"], "points": [[round(float(a), 2), round(float(b), 2)] for a, b in lane]},
+        "lane": {"half_m": lane_half, "limit_mph": s["lane_limit_mph"], "points": [[round(float(a), 2), round(float(b), 2)] for a, b in lane],
+                 "entry_line": [[round(float(a), 2), round(float(b), 2)] for a, b in entry]},
         "kerbs": [{"kind": k_, "from_s_m": a, "to_s_m": b, "side": side, "note": what, "status": "ESTIMATED place; height and shape UNKNOWN"} for k_, a, b, side, what in s["kerbs"]]})
     # Ground: the land, brought to under the road and the grass beside it.
     gx, gy = np.meshgrid(x0 + CELL * np.arange(nx), y0 + CELL * np.arange(ny))
@@ -308,6 +314,18 @@ def build(name, src, heights, far_heights):
         q = place(at_s, off)
         f = d1[int(round(at_s / ds)) % n]
         props.append({"k": kind, "x": round(float(q[0]), 1), "y": round(float(q[1]), 1), "yaw": round(float(np.arctan2(f[1], f[0])), 3)})
+    # By the mouth: a "PIT LANE" board beyond the far wall, facing the karts, and loose tyre stacks between lane and road.
+    run = np.r_[0, np.cumsum(np.hypot(*np.diff(lane, axis=0).T))]
+    t = np.gradient(lane, axis=0)
+    right = np.c_[t[:, 1], -t[:, 0]] / np.linalg.norm(t, axis=1)[:, None]
+    i = int(np.searchsorted(run, 14.0))
+    q = lane[i] + right[i] * (lane_half + 1.2)
+    props.append({"k": "pit_sign", "x": round(float(q[0]), 1), "y": round(float(q[1]), 1), "yaw": round(float(np.arctan2(t[i, 1], t[i, 0])), 3)})
+    gap = centre.query(lane - right * (lane_half + 0.35))[0] - width / 2          # grass between the road and the lane's inner side
+    i = int(np.flatnonzero((run > 10) & (gap > 2.2))[0])
+    for k in (0, 1, 2):
+        q = lane[i + k] - right[i + k] * (lane_half + 1.1)
+        props.append({"k": "tyre_stack", "x": round(float(q[0]), 1), "y": round(float(q[1]), 1), "yaw": 0.0})
     kart = {"walls": walls, "white_fence": fence, "gazebos": gazebos, "props": props, "pit_building": [b["r"] for b in pits]}
     write_json(geo / f"{out}_scene.json", {"_note": note, "attribution": OSM_BY, **things, "kart": kart, "rails": rails, "tents": [b["r"][:2] + [round(b["r"][3] / 2, 1)] for b in tents]})
     write_json(ter / f"{out}_ground.json", {

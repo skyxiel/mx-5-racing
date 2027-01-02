@@ -32,6 +32,7 @@ func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, b
 	var kart: Dictionary = scene.get("kart", {})
 	_lane_walls(kart.get("walls", []), ground, obstacles)
 	_limit_lines(track.meta.get("lane", {}), ground)
+	_entry_line((track.meta.get("lane", {}) as Dictionary).get("entry_line", []), ground)
 	_white_fence(kart.get("white_fence", []), ground, obstacles)
 	_gazebos(kart.get("gazebos", []), ground, obstacles)
 	for q: Dictionary in kart.get("props", []):
@@ -177,6 +178,22 @@ func _limit_lines(lane: Dictionary, ground: Node3D) -> void:
 	_finish(st, "PitLimit", _paint(Color.WHITE, 0.9), 200.0, false)
 
 
+## The white line on the road that leads into the pits.
+func _entry_line(pts: Array, ground: Node3D) -> void:
+	if pts.size() < 2:
+		return
+	var st := _start()
+	for k in pts.size() - 1:
+		var a := _stand(ground, pts[k][0], pts[k][1])
+		var b := _stand(ground, pts[k + 1][0], pts[k + 1][1])
+		var f := b - a
+		f.y = 0.0
+		var side := Vector3.UP.cross(f.normalized()) * 0.09
+		var y := Vector3.UP * 0.045
+		_quad(st, [a - side + y, a + side + y, b + side + y, b - side + y], Vector3.UP, WHITE)
+	_finish(st, "PitEntryLine", _paint(Color.WHITE, 0.9), 200.0, false)
+
+
 ## Open tents in the paddock. [x, y, heading].
 func _gazebos(list: Array, ground: Node3D, obstacles: RefCounted) -> void:
 	if list.is_empty():
@@ -217,6 +234,27 @@ func _prop(kind: String, at: Vector3, yaw: float, obstacles: RefCounted) -> void
 		"lamp":
 			post.call(0.07, -0.2, 4.5, GREY)
 			_box(st, at - side * 0.3, at + side * 0.3, f, 4.5, 4.75, 0.35, DARK)
+		"pit_sign":
+			for s: float in [-0.7, 0.7]:
+				_box(st, at + side * s - f * 0.04, at + side * s + f * 0.04, side, -0.2, 1.0, 0.08, GREY)
+			_box(st, at - side * 0.95 - f * 0.03, at + side * 0.95 - f * 0.03, f, 1.0, 1.55, 0.06, WHITE)
+			var text := Label3D.new()
+			text.text = "PIT LANE  →"
+			text.font_size = 72
+			text.pixel_size = 0.0036
+			text.outline_size = 0
+			text.modulate = DARK
+			text.position = at - f * 0.05 + Vector3.UP * 1.28
+			text.basis = Basis.looking_at(f)
+			text.visibility_range_end = 120.0
+			add_child(text)
+			solid = 0.1
+			seen = 250.0
+		"tyre_stack":
+			for layer in 3:
+				post.call(0.28, -0.2 if layer == 0 else 0.17 * layer + 0.01, 0.17 * (layer + 1), DARK.lightened(0.03 * layer))
+			solid = 0.28
+			seen = 150.0
 		"hut":
 			post.call(1.3, -0.3, 2.2, Color(0.55, 0.50, 0.42))
 			post.call(1.5, 2.2, 2.45, DARK)
