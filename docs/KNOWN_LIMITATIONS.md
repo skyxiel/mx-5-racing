@@ -633,7 +633,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - The SR5's best computer lap is 78.4 s, the real record 71.6 s. Likely causes, none proven: tyre grip, driver weight (75 kg here), width and use of the kerbs, the slow pull below 2700 rpm.
 - The tyre's build-up of side force is 1.3 percentage points off at 20 m/s (limit 1, T-TC-10), because a kart tyre's short relaxation length meets the same time step.
 - No tyre, drag or clutch data of either kart was found; no real DMAX lap time either.
-- Track: 1158 m against 1360 m published (perhaps with a loop that is not in this layout). Width 7.5 m and the start line are estimates. The heights come from a coarse terrain model, and the banking and raised edges of some corners are missing.
+- Track: built 1158 m and 7.5 m wide. Measured on 2027-01-02 (`MK_DAYTONA_RESEARCH.md`, ADR-341): about 1130 m and 6.5 m, not the 1360 m published; package 4.2 rebuilds it. The start line is an estimate. The heights come from a coarse terrain model, and the banking and raised edges of some corners are missing.
 - Buildings, railway and tyre walls are our own simple shapes.
 
 ### KL-280 Upgrade and tune (ADR-280): OPEN
