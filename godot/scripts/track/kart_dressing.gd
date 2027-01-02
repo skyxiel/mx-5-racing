@@ -104,6 +104,10 @@ func _barrier(sign_: float, obstacles: RefCounted) -> void:
 			col = (RED if (k / 2) % 2 == 0 else WHITE).darkened(0.08)
 		elif k % 12 < 2:
 			col = WHITE.darkened(0.15)
+		for q: Dictionary in _track.meta.get("kerbs", []):
+			var at_m := i * _track.length / n
+			if String(q.kind) == "black_wall" and (1.0 if String(q.side) == "left" else -1.0) == sign_ and at_m >= float(q.from_s_m) and at_m <= float(q.to_s_m):
+				col = DARK
 		var st := _piece(near, i)
 		for r in 3:
 			var lo := WALL * r / 3.0

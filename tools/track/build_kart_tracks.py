@@ -65,7 +65,10 @@ SITES = {
                    "kerbs": [("kerb", 96, 112, "left", "heavy, at the apex of turn 2"), ("none", 137, 160, "left", "turn 3 has no kerb on the way out"),
                              ("kerb", 180, 196, "left", "turn 4, driven over on the way in"), ("coloured_concrete", 180, 198, "left", "beyond that kerb, to be avoided"),
                              ("kerb", 203, 220, "right", "turn 4, on the way out"), ("concrete", 170, 200, "left", "rough concrete inside turn 4"),
-                             ("kerb", 878, 895, "left", "turn 10, clipped at the apex"), ("concrete", 1045, 1076, "left", "turn 13, driven over")]},
+                             ("kerb", 878, 895, "left", "turn 10, clipped at the apex"), ("concrete", 1045, 1076, "left", "turn 13, driven over"),
+                             # Turn 13 as in the owner's video still: no painted kerb either side, a low black tyre wall inside.
+                             ("none", 1030, 1080, "left", "no painted kerb at turn 13"), ("none", 1030, 1080, "right", "no painted kerb at turn 13"),
+                             ("black_wall", 1030, 1080, "left", "black tyre wall at turn 13")]},
 }
 
 
@@ -404,7 +407,7 @@ def build(name, src, heights, far_heights):
     for c_ in corners:
         i = int(round(c_["s_m"] / ds)) % n
         inner = 1.0 if c_["dir"] == "left" else -1.0
-        if 1 / max(abs(curv[i]), 1e-6) < 16:
+        if 1 / max(abs(curv[i]), 1e-6) < 16 and not any(k_ == "concrete" and a <= c_["s_m"] <= b_ for k_, a, b_, *_ in s["kerbs"]):   # driven over: nothing on it
             for k in (-1, 0, 1):
                 j = (i + 2 * k) % n
                 v = p[j] + left[j] * inner * (width / 2 + 1.25)
