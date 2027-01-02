@@ -9,8 +9,9 @@ namespace Mx5.Sim.Tyres;
 /// the road (the tandem-cam model, RR-364/365): circles as large as the unloaded tyre, a share of the contact patch length
 /// apart. The mean of their heights is the height of the road for the tyre, and the line through them its slope.
 /// <para>
-/// The road is given as its height above the wheel's own reference line, so a car standing on a slope reads that slope as
-/// flat and gets the same answer as from one point. Between two samples the road is a straight line, and each cam may touch it there.
+/// The cams stand upright, one behind the other on a level line below the wheel's centre, and the road is given as its height above that line.
+/// On a plain slope s they stand higher than the road below the wheel's centre, by R (sqrt(1 + s²) - 1), as every round wheel does: who
+/// uses the height has to reckon with a round wheel as well. Between two samples the road is a straight line, and each cam may touch it there.
 /// </para>
 /// </summary>
 public sealed class ContactPatch
@@ -63,8 +64,8 @@ public sealed class ContactPatch
     public static double HalfLengthM(double loadN, double contactPressurePa, double widthM) => loadN / (2.0 * contactPressurePa * widthM);
 
     /// <summary>
-    /// Height and slope of the road as the tyre reads it. <paramref name="road"/>: height of the road above the wheel's reference
-    /// line at every sample, rear to front. [m], [-]
+    /// Height and slope of the road as the tyre reads it. <paramref name="road"/>: height of the road above a level line below the
+    /// wheel's centre at every sample, rear to front. [m], [-]
     /// </summary>
     public (double Height, double Slope) Read(ReadOnlySpan<double> road)
     {

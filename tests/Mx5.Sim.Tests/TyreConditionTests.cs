@@ -52,23 +52,30 @@ public class TyreConditionTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>§7.16: a tyre is a stiffer spring with more air in it, k = k0 (1 + gain (p / p0 - 1)), so a soft one lets the car sit lower.</summary>
+    /// <summary>§7.16: a tyre is a stiffer spring with more air in it, k = k0 (1 + gain (p / p0 - 1)), so a soft one lets the car sit lower. Front and rear each by their own pressure.</summary>
     [Fact]
     public void Pressure_StiffensTheTyre_AndLiftsTheCar()
     {
-        double Height(double psiMore, out double stiffer)
+        double Height(double psiFront, double psiRear, out double front, out double rear)
         {
-            var c = new TyreConditions(D, "tyres.oe_road_summer", null, psiMore * Psi, psiMore * Psi);
+            var c = new TyreConditions(D, "tyres.oe_road_summer", null, psiFront * Psi, psiRear * Psi);
             var v = Car(Road, c, kmh: 0);
             for (int k = 0; k < 3 * 240; k++) v.Tick(new DriverInputs { Brake = 1, Clutch = 1 });
-            stiffer = c.VerticalStiffnessScale(0, Road.Tyre.VerticalStiffnessPressureGain);
-            Assert.Equal(Road.Corners[0].StaticLoadN / (Road.Tyre.VerticalStiffnessNPerM * stiffer), v.Diag.TyreSquash[0], 5);
+            double[] stiffer = [.. Enumerable.Range(0, 4).Select(i => c.VerticalStiffnessScale(i, Road.Tyre.VerticalStiffnessPressureGain))];
+            for (int i = 0; i < 4; i++)
+            {
+                Assert.Equal(1, v.Diag.NormalLoad[i] / Road.Corners[i].StaticLoadN, 0.002);
+                Assert.Equal(v.Diag.NormalLoad[i] / (Road.Tyre.VerticalStiffnessNPerM * stiffer[i]), v.Diag.TyreSquash[i], 7);
+            }
+            (front, rear) = (stiffer[0], stiffer[2]);
             return v.State.PositionE.Z;
         }
-        double standard = Height(0, out double one), soft = Height(-8, out double low), hard = Height(8, out double high);
-        output.WriteLine($"tyre stiffness x{low:F3} with 8 psi less, x{one:F3} as standard, x{high:F3} with 8 psi more; car {(soft - standard) * 1000:F2} and {(hard - standard) * 1000:F2} mm higher");
+        double standard = Height(0, 0, out double one, out _), soft = Height(-8, -8, out double low, out _), hard = Height(8, 8, out double high, out _);
+        Height(8, -8, out double hardFront, out double softRear);
+        output.WriteLine($"tyre stiffness x{low:F3} with 8 psi less, x{one:F3} as standard, x{high:F3} with 8 psi more; car {(soft - standard) * 1000:F2} and {(hard - standard) * 1000:F2} mm higher; hard front x{hardFront:F3} with soft rear x{softRear:F3}");
         Assert.InRange(one, 0.99, 1.01);
         Assert.True(low < 0.9 && high > 1.1 && soft < standard - 0.001 && hard > standard + 0.001);
+        Assert.True(hardFront > 1.1 && softRear < 0.9);
     }
 
     [Fact]

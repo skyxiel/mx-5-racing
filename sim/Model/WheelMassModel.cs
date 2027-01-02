@@ -19,12 +19,15 @@ internal sealed class WheelMassModel
     private readonly CarSpec _spec;
     private readonly double[] _massKg = new double[4], _centreZ = new double[4], _curve = new double[4];
     private readonly double[] _springAtRest = new double[4], _squashAtRest = new double[4];
+    /// <summary>From the wheel's centre to the road at rest. [m]</summary>
+    private readonly double[] _restRadius = new double[4];
     private readonly ContactPatch[] _patch = new ContactPatch[4];
     private readonly double[] _road;
     private readonly double _unsprungKg, _qx, _qy;
     private readonly Mat3 _inertiaWithoutWheels;
 
-    // Within one substep: what Loads leaves for Move.
+    // Within one substep: which tyres read the road over their length, and what Loads leaves for Move.
+    private readonly bool[] _overLength = new bool[4];
     private readonly double[] _suspension = new double[4];
 
     public WheelMassModel(CarSpec spec, SimSettings settings)
@@ -41,7 +44,8 @@ internal sealed class WheelMassModel
             _unsprungKg += m;
             _squashAtRest[i] = c.StaticLoadN / t.VerticalStiffnessNPerM;
             _springAtRest[i] = (c.StaticLoadN - m * Units.StandardGravity) / c.WheelRateNPerM;
-            _centreZ[i] = c.PositionB.Z + t.UnloadedRadiusM - _squashAtRest[i];
+            _restRadius[i] = t.UnloadedRadiusM - _squashAtRest[i];
+            _centreZ[i] = c.PositionB.Z + _restRadius[i];
             // The wheel's path bends so that the roll centre stays where it is in the body: on the road, under the middle of the car.
             _curve[i] = (i % 2 == 0 ? -2 : 2) / (i < 2 ? spec.TrackFrontM : spec.TrackRearM);
             _qx += m * c.PositionB.Y;
@@ -95,26 +99,48 @@ internal sealed class WheelMassModel
 
     public Vec3 Slide(VehicleState s, int i) => new Vec3(0, _curve[i] * s.WheelTravel[i], 1) * s.WheelTravelRate[i];
 
-    /// <summary>The road as the tyre reads it over its length, where there is something short to read; else the road at one point.</summary>
-    public Road.GroundSample Road(Vehicle car, StepWork w, int i, ref int hint)
+    /// <summary>
+    /// A wheel is round: whichever way the car is pitched or the road climbs, it meets the road square to the road below its centre. This is
+    /// the way there, in body axes, from the point that is lowest when the car stands level.
+    /// </summary>
+    private Vec3 Round(int i, Vec3 normalB, double angle)
     {
-        var at = w.P[i];
+        double c = Math.Cos(angle), s = Math.Sin(angle), along = normalB.X * c + normalB.Y * s;
+        double perUnit = _restRadius[i] / Math.Max(Math.Sqrt(along * along + normalB.Z * normalB.Z), 0.05);      // at least 0.05: a wheel lying flat has no lowest point
+        return new Vec3(-perUnit * along * c, -perUnit * along * s, _restRadius[i] - perUnit * normalB.Z);
+    }
+
+    /// <summary>The road as the tyre reads it over its length, where there is something short to read; else the road at one point.</summary>
+    public Road.GroundSample Road(Vehicle car, StepWork w, int i, ref int hint) => Road(car, w.R, w.Rt, w.P[i], w.WheelAngle[i], i, ref hint);
+
+    private Road.GroundSample Road(Vehicle car, in Mat3 R, in Mat3 Rt, Vec3 at, double angle, int i, ref int hint)
+    {
         var patch = _patch[i];
-        var middle = car.Ground.Sample(at.X, at.Y, ref hint);
-        if (!car.Ground.HasDetail(at.X, at.Y, patch.ReachM, hint)) return middle;
-        var ahead = w.R * new Vec3(Math.Cos(w.WheelAngle[i]), Math.Sin(w.WheelAngle[i]), 0);
+        var point = car.Ground.Sample(at.X, at.Y, ref hint);
+        _overLength[i] = false;
+        // In a leaning car the wheel's centre is not straight above the point asked for.
+        if (!car.Ground.HasDetail(at.X, at.Y, patch.ReachM + _restRadius[i] * (Math.Abs(R.M20) + Math.Abs(R.M21)), hint)) return point;
+        var axle = R * new Vec3(-Math.Sin(angle), Math.Cos(angle), 0);
+        double level = Math.Sqrt(axle.X * axle.X + axle.Y * axle.Y);
+        if (level < 0.05) return point;        // the car lies on its side
+        _overLength[i] = true;
+        // The cams stand upright below the wheel's centre, one behind the other on a level line, whichever way the car is pitched.
+        var low = at + R * Round(i, Rt * Vec3.UnitZ, angle);
+        var ahead = new Vec3(axle.Y / level, -axle.X / level, 0);
         int h = hint;
         for (int j = 0; j < patch.Count; j++)
         {
-            var p = at + ahead * patch.OffsetM(j);
-            _road[j] = car.Ground.Sample(p.X, p.Y, ref h).Height - p.Z;
+            double x = patch.OffsetM(j);
+            var sample = car.Ground.Sample(low.X + ahead.X * x, low.Y + ahead.Y * x, ref h);
+            _road[j] = sample.Height - low.Z;
+            if (j == patch.Count / 2) point = sample;
         }
         var (height, slope) = patch.Read(_road.AsSpan(0, patch.Count));
         // Across the wheel the road keeps the slope it has under the middle; along the wheel it has the slope between the cams.
-        var along = new Vec3(ahead.X, ahead.Y, ahead.Z + slope);
-        var n = middle.Normal;
-        var left = new Vec3(-ahead.Y, ahead.X, (n.X * ahead.Y - n.Y * ahead.X) / n.Z);
-        return middle with { Height = at.Z + height, Normal = along.Cross(left).Normalized() };
+        var under = point.Normal;
+        var n = new Vec3(ahead.X, ahead.Y, slope).Cross(new Vec3(-ahead.Y, ahead.X, (under.X * ahead.Y - under.Y * ahead.X) / under.Z)).Normalized();
+        // As a plane with this slope that squashes a round wheel as much as the cams are lifted, given by its height at the point asked for.
+        return point with { Height = at.Z + height + n.Dot(R * Round(i, Rt * n, angle)) / n.Z, Normal = n };
     }
 
     // ------------------------------------------------------------------ the forces
@@ -130,7 +156,15 @@ internal sealed class WheelMassModel
             var c = _spec.Corners[i];
             var t = _spec.TyreAt(i);
             var n = w.Normal[i];
-            double toRoad = n.Z * (d.GroundHeight[i] - w.P[i].Z), squash = _squashAtRest[i] + toRoad, rate = -w.VP[i].Dot(n);
+            double toRoad = n.Z * (d.GroundHeight[i] - w.P[i].Z);
+            if (_overLength[i])
+            {
+                // The road pushes through the wheel's centre, also where it climbs.
+                var round = w.R * Round(i, w.Rt * n, w.WheelAngle[i]);
+                toRoad -= n.Dot(round);
+                MoveContact(w, i, round);
+            }
+            double squash = _squashAtRest[i] + toRoad, rate = -w.VP[i].Dot(n);
             if (i < 2 && _spec.SteerJackingArmM != 0) squash += (i == 0 ? 1 : -1) * _spec.SteerJackingArmM * Math.Sin(w.WheelAngle[i]);   // §7.19
             double load = 0, spring = 0;
             if (squash > 0)
@@ -139,10 +173,7 @@ internal sealed class WheelMassModel
                 spring = k * squash;
                 load = Math.Max(0, spring + t.VerticalDampingNsPerM * rate);
                 // The forces act where the tyre meets the road, which is nearer to the wheel the more the tyre is squashed.
-                var down = n * toRoad;
-                w.P[i] += down;
-                w.VP[i] += (w.R * w.RatesB).Cross(down);
-                w.Arm[i] += w.Rt * down;
+                MoveContact(w, i, n * toRoad);
             }
             double arb = i switch { 0 => rollF, 1 => -rollF, 2 => rollR, _ => -rollR }, damper = c.DamperForce(vz[i]);
             _suspension[i] = c.HangingForce(z[i], _springAtRest[i]) + damper + arb;
@@ -157,6 +188,13 @@ internal sealed class WheelMassModel
             d.WheelTravel[i] = z[i]; d.WheelTravelRate[i] = vz[i];
             d.TyreSquash[i] = Math.Max(squash, 0); d.SuspensionLoad[i] = _suspension[i];
         }
+    }
+
+    private static void MoveContact(StepWork w, int i, Vec3 byE)
+    {
+        w.P[i] += byE;
+        w.VP[i] += (w.R * w.RatesB).Cross(byE);
+        w.Arm[i] += w.Rt * byE;
     }
 
     // ----------------------------------------------------------------- the motion
@@ -226,11 +264,12 @@ internal sealed class WheelMassModel
     // ------------------------------------------------------------------ bookkeeping
 
     /// <summary>What the wheels' own motion, the suspension and the tyres' springs add to the energy of a car without wheel mass. [J]</summary>
-    public double ExtraEnergyJ(Vehicle car)
+    public double ExtraEnergyJ(Vehicle car, double[] wheelAngle)
     {
         var s = car.State;
         var R = s.OrientationEB.ToMatrix();
-        var v = R.Transposed() * s.VelocityE;
+        var Rt = R.Transposed();
+        var v = Rt * s.VelocityE;
         var rates = s.AngularVelocityB;
         double[] z = s.WheelTravel, vz = s.WheelTravelRate;
         double e = 0, S = 0, dS = 0;
@@ -244,8 +283,9 @@ internal sealed class WheelMassModel
             e += c.HangingEnergy(z[i], _springAtRest[i]);
             var p = s.PositionE + R * Bottom(s, i);
             int hint = s.GroundHint[i];
-            var ground = car.Ground.Sample(p.X, p.Y, ref hint);
-            double squash = Math.Max(0, _squashAtRest[i] + ground.Normal.Z * (ground.Height - p.Z));
+            var ground = Road(car, R, Rt, p, wheelAngle[i], i, ref hint);
+            var n = ground.Normal;
+            double squash = Math.Max(0, _squashAtRest[i] + n.Z * (ground.Height - p.Z) - (_overLength[i] ? n.Dot(R * Round(i, Rt * n, wheelAngle[i])) : 0));
             e += 0.5 * _spec.TyreAt(i).VerticalStiffnessNPerM * squash * squash;
         }
         e += v.Dot(rates.Cross(new Vec3(0, 0, S))) + v.Z * dS + S * Units.StandardGravity * R.M22;

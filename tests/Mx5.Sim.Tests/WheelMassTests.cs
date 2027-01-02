@@ -74,19 +74,43 @@ public class WheelMassTests(ITestOutputHelper output)
 
     public static TheoryData<string> SprungCars => new() { "cup_2026", "road_nd2_club", "caterham_420r", "mustang", "gt3", "single" };
     private static readonly Garage.GarageService Shop = Garage.GarageService.LoadDefault();
+    /// <summary>The parameters as they stand in a car's own file, past everything that loads them.</summary>
+    private static System.Text.Json.JsonDocument CarFile(string id) => System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(Shop.Bases.Single(b => b.Id == id).DatabasePath));
+    private static System.Text.Json.JsonElement? Entry(System.Text.Json.JsonDocument file, string key)
+    {
+        string[] k = key.Split('.');
+        return file.RootElement.GetProperty("parameters").TryGetProperty(k[0], out var group) && group.TryGetProperty(k[1], out var e) ? e : null;
+    }
     /// <summary>A garage car as it comes.</summary>
     private static CarSpec Spec(string id) => Shop.Apply(Shop.DefaultSelection(id, Garage.GarageMode.Open)).Spec;
+    /// <summary>A tank that stays as full as it is.</summary>
+    private static Powertrain.FuelTank Tank(double litres)
+    {
+        var tank = new Powertrain.FuelTank(Powertrain.FuelData.LoadDefault("cup")) { Rate = 0 };
+        tank.Set(litres);
+        return tank;
+    }
 
     // --------------------------------------------------------------- the equations
 
     /// <summary>
-    /// From random states on leaning roads, with random outside forces: the accelerations of one substep must satisfy Newton's laws for each
-    /// wheel along its travel, for the whole car, and for its angular momentum about a fixed point. Accelerations of the parts
-    /// come from differencing their paths, so nothing here shares the model's algebra.
+    /// From random states on leaning roads, with random outside forces and any amount of fuel: the accelerations of one substep must satisfy
+    /// Newton's laws for each wheel along its travel, for the whole car, and for its angular momentum about a fixed point. Accelerations of the
+    /// parts come from differencing their paths, so nothing here shares the model's algebra. On a kerb, read over the tyres' length and with the
+    /// car pitched by up to 10 degrees: what the road pushes with goes through the centre of the wheel, and beside the kerb a tyre is squashed
+    /// by what is missing below a round wheel. A road that tells where its kerb is gives the same as one that is read over the length everywhere.
     /// </summary>
     [Theory]
     [MemberData(nameof(SprungCars))]
-    public void EveryMassObeysNewton(string id)
+    public void EveryMassObeysNewton(string id) => Newton(id, false);
+
+    [Theory]
+    [InlineData("cup_2026")]
+    [InlineData("road_nd2_club")]
+    [InlineData("gt3")]
+    public void EveryMassObeysNewton_OnAKerb(string id) => Newton(id, true);
+
+    private void Newton(string id, bool onKerb)
     {
         var spec = NoAir(Spec(id));
         var parts = new Parts(spec);
@@ -94,22 +118,35 @@ public class WheelMassTests(ITestOutputHelper output)
         double R(double a) => a * (2 * rnd.NextDouble() - 1);
         Vec3 V(double a) => new(R(a), R(a), R(a));
         double worstWheel = 0, worstForce = 0, worstMoment = 0;
-        int touching = 0;
+        int touching = 0, beside = 0;
         for (int n = 0; n < 200; n++)
         {
             var v = Car(spec);
             Assert.True(v.WheelsHaveMass);
-            var plane = new Plane(new Vec3(R(0.2), R(0.2), 1), R(0.5));
-            v.Ground = plane;
-            v.Reset(R(20), R(20), R(3));
+            var tank = v.Fuel = Tank(50 * rnd.NextDouble());                // carried where the car's centre of gravity is at rest
+            var plane = onKerb ? new Plane(Vec3.UnitZ, 0) : new Plane(new Vec3(R(0.2), R(0.2), 1), R(0.5));
+            var kerb = new Kerb(R(1.6), 0.05, 0.15, 0.30);
+            v.Ground = onKerb ? new Read(kerb, true) : plane;
+            v.Reset(onKerb ? 0 : R(20), onKerb ? 0 : R(20), onKerb ? R(0.3) : R(3));
             var s = v.State;
-            s.OrientationEB = (s.OrientationEB * Quat.FromEuler(0, R(0.03), R(0.03))).Normalized();
+            s.OrientationEB = (s.OrientationEB * Quat.FromEuler(0, R(onKerb ? 0.17 : 0.03), R(0.03))).Normalized();
             s.PositionE += new Vec3(0, 0, R(0.02));
             s.VelocityE = V(5); s.AngularVelocityB = V(3);
             for (int i = 0; i < 4; i++) { s.WheelTravel[i] = R(0.03); s.WheelTravelRate[i] = R(1.5); }
             var before = s.Clone();
             var load = new TestLoads { ForceE = V(4000), MomentB = V(3000) };
             v.StepSubstep(default, load, true);
+            if (onKerb)
+            {
+                var told = Car(spec);
+                told.Ground = kerb;
+                told.Fuel = tank;
+                told.Reset(0, 0, 0);
+                told.State = before.Clone();
+                told.StepSubstep(default, load, true);
+                for (int i = 0; i < 4; i++)
+                    if (v.Diag.GroundNormal[i].Z < 1 || v.Diag.GroundHeight[i] > 0.01) Assert.Equal(v.Diag.NormalLoad[i], told.Diag.NormalLoad[i], 6);
+            }
 
             var a = (v.State.VelocityE - before.VelocityE) / v.Dt;
             var turn = (v.State.AngularVelocityB - before.AngularVelocityB) / v.Dt;
@@ -126,11 +163,13 @@ public class WheelMassTests(ITestOutputHelper output)
 
             var R0 = Turned(0);
             var g = new Vec3(0, 0, -G);
-            var force = load.ForceE + spec.MassKg * g;
+            var force = load.ForceE + (spec.MassKg + tank.ExtraMassKg) * g;
             var moment = before.PositionE.Cross(load.ForceE) + R0 * load.MomentB;
             var momentum = parts.BodyKg * Acc(BodyAt);
             var angular = BodyAt(0).Cross(momentum) + (Spin(H) - Spin(-H)) / (2 * H);
-            moment += BodyAt(0).Cross(parts.BodyKg * g);
+            moment += BodyAt(0).Cross(parts.BodyKg * g) + Origin(0).Cross(tank.ExtraMassKg * g);
+            momentum += tank.ExtraMassKg * Acc(Origin);
+            angular += Origin(0).Cross(tank.ExtraMassKg * Acc(Origin));
             for (int i = 0; i < 4; i++)
             {
                 // The road's push, where the tyre stands: below the wheel, on the plane.
@@ -143,22 +182,49 @@ public class WheelMassTests(ITestOutputHelper output)
                 var speed = before.VelocityE + R0 * (before.AngularVelocityB.Cross(low) + path * before.WheelTravelRate[i]);
                 var tyre = spec.TyreAt(i);
                 double push = squash > 0 ? Math.Max(0, tyre.VerticalStiffnessNPerM * squash - tyre.VerticalDampingNsPerM * speed.Dot(plane.N)) : 0;
-                Assert.Equal(push, v.Diag.NormalLoad[i], 6);
+                Vec3 normal = plane.N, acts = at - plane.N * gap;
+                if (onKerb)
+                {
+                    Vec3 Centre(double t)
+                    {
+                        double up = z + before.WheelTravelRate[i] * t;
+                        return Origin(t) + Turned(t) * new Vec3(c.PositionB.X, c.PositionB.Y + 0.5 * bend * up * up, parts.Wheel[i].Z + up);
+                    }
+                    // The point of a circle, leaning with the car and turned by its toe, that is nearest to a road with normal n.
+                    double toe = v.Diag.SteerAngle[i], rest = tyre.UnloadedRadiusM - parts.Squash0[i];
+                    Vec3 Nearest(double t, Vec3 n)
+                    {
+                        var axle = Turned(t) * new Vec3(-Math.Sin(toe), Math.Cos(toe), 0);
+                        return Centre(t) + rest * (axle * axle.Dot(n) - n).Normalized();
+                    }
+                    normal = v.Diag.GroundNormal[i];
+                    acts = Nearest(0, normal);                              // seen from the side the road pushes through the wheel's centre
+                    push = v.Diag.NormalLoad[i];                            // how much on the kerb itself: see the tests of the patch and of kerbs
+                    if (normal.Z == 1 && v.Diag.GroundHeight[i] < 1e-9)
+                    {
+                        // Beside it: the circle's lowest point, whatever the pitch.
+                        squash = parts.Squash0[i] - Nearest(0, Vec3.UnitZ).Z;
+                        double rate = (Nearest(1e-5, Vec3.UnitZ).Z - Nearest(-1e-5, Vec3.UnitZ).Z) / 2e-5;
+                        push = squash > 0 ? Math.Max(0, tyre.VerticalStiffnessNPerM * squash - tyre.VerticalDampingNsPerM * rate) : 0;
+                        beside++;
+                    }
+                }
+                Assert.Equal(push, v.Diag.NormalLoad[i], onKerb ? 3 : 6);
                 if (push > 0) touching++;
-                var road = plane.N * push;
+                var road = normal * push;
                 var acc = Acc(t => WheelAt(i, t));
                 double along = spec.UnsprungMassKg[i] * (R0.Transposed() * (acc - g)).Z, wanted = (R0.Transposed() * road).Dot(path) - v.Diag.SuspensionLoad[i];
                 worstWheel = Math.Max(worstWheel, Math.Abs(along - wanted));
                 force += road;
-                moment += (at - plane.N * gap).Cross(road) + WheelAt(i, 0).Cross(parts.M[i] * g);
+                moment += acts.Cross(road) + WheelAt(i, 0).Cross(parts.M[i] * g);
                 momentum += parts.M[i] * acc;
                 angular += WheelAt(i, 0).Cross(parts.M[i] * acc);
             }
             worstForce = Math.Max(worstForce, (momentum - force).Length);
             worstMoment = Math.Max(worstMoment, (angular - moment).Length);
         }
-        output.WriteLine($"{id}: 200 states, {touching} loaded tyres; largest error: wheel {worstWheel:E1} N, whole car {worstForce:E1} N, turning {worstMoment:E1} N m");
-        Assert.True(touching > 300);
+        output.WriteLine($"{id}: 200 states, {touching} loaded tyres{(onKerb ? $", {800 - beside} wheels on the kerb" : "")}; largest error: wheel {worstWheel:E1} N, whole car {worstForce:E1} N, turning {worstMoment:E1} N m");
+        Assert.True(touching > 300 && (!onKerb || beside > 400 && beside < 740));
         Assert.True(worstWheel < 0.05 && worstForce < 0.5 && worstMoment < 5, "every mass follows Newton's laws");
     }
 
@@ -190,6 +256,35 @@ public class WheelMassTests(ITestOutputHelper output)
         }
         output.WriteLine($"{id}: height {height:P4}, loads {worst:P4}, squash {squash:P4} off; front tyres {v.Diag.TyreSquash[0] * 1000:F1} mm, rear {v.Diag.TyreSquash[2] * 1000:F1} mm; wheels moved {travel * 1e6:F1} um");
         Assert.True(Math.Abs(height) < 1e-3 && worst < 1e-3 && squash < 1e-3 && travel < 1e-4, "within 0.1 %");
+    }
+
+    /// <summary>Fuel is part of what the wheels carry: with a full or an empty tank the loads add up to the car's weight, and off the ground it all falls at g.</summary>
+    [Theory]
+    [InlineData("cup_2026")]
+    [InlineData("road_nd2_club")]
+    [InlineData("gt3")]
+    public void FuelWeighsOnTheWheels_AndFallsWithTheCar(string id)
+    {
+        var spec = NoAir(Spec(id));
+        foreach (double litres in new[] { 0.0, 45 })
+        {
+            var tank = Tank(litres);
+            var v = Car(spec); v.Fuel = tank;
+            v.Reset(0, 0, 0);
+            for (int k = 0; k < 6 * 240; k++) v.Tick(new DriverInputs { Brake = 1, Clutch = 1 });
+            double weight = (spec.MassKg + tank.ExtraMassKg) * G, front = v.Diag.NormalLoad[0] + v.Diag.NormalLoad[1];
+            Assert.Equal(1, v.Diag.NormalLoad.Sum() / weight, 5);
+            Assert.Equal(spec.CgToRearAxleM / spec.WheelbaseM, front / weight, 3);      // the tank sits at the centre of gravity
+
+            v.GroundHeightM = -1000;
+            v.Reset(0, 0, 0, 0, 0, 1000);
+            for (int k = 0; k < 120; k++) v.Tick(default);
+            double momentum = (spec.MassKg + tank.ExtraMassKg) * v.State.VelocityE.Z;
+            for (int i = 0; i < 4; i++) momentum += spec.UnsprungMassKg[i] * v.State.WheelTravelRate[i];
+            output.WriteLine($"{id}, {litres} l: {v.Diag.NormalLoad.Sum():F1} N in the air, {tank.ExtraMassKg:F1} kg more than listed; falls at {momentum / -(spec.MassKg + tank.ExtraMassKg) / 0.5:F4} m/s2");
+            Assert.All(v.Diag.NormalLoad, f => Assert.Equal(0, f));
+            Assert.Equal(-weight * 0.5, momentum, 0.001 * weight);
+        }
     }
 
     // --------------------------------------------------------------- one corner alone
@@ -462,6 +557,56 @@ public class WheelMassTests(ITestOutputHelper output)
         Assert.InRange(first / start, 0.99, 1.01);
     }
 
+    /// <summary>
+    /// A wheel is round, so how far the car is pitched must not change what its tyres feel of a flat road, and pitching far up and down without
+    /// damping must not make energy. Read over the tyre's length that holds exactly; one point reads a pitched car a little too low (KL-323).
+    /// </summary>
+    [Theory]
+    [InlineData("cup_2026")]
+    [InlineData("road_nd2_club")]
+    public void APitchedCar_StandsOnRoundTyres(string id)
+    {
+        var s = NoDamping(NoAir(Spec(id)));
+        var flat = new Plane(Vec3.UnitZ, 0);
+        foreach (double deg in new[] { -10, -5, 2, 5, 10.0 })
+        {
+            double[] load = new double[2], want = new double[2];
+            foreach (bool detail in new[] { true, false })
+            {
+                var v = Car(s);
+                v.Ground = new Read(flat, detail);
+                v.Reset(0, 0, 0);
+                // Front wheels' centres at the height they have at rest, the car pitched about them.
+                var centre = new Vec3(s.Corners[0].PositionB.X, 0, -s.CgHeightM + s.Tyre.UnloadedRadiusM - s.Corners[0].StaticLoadN / s.Tyre.VerticalStiffnessNPerM);
+                v.State.OrientationEB = Quat.FromEuler(0, deg * Math.PI / 180, 0);
+                v.State.PositionE = new Vec3(0, 0, s.CgHeightM + centre.Z) - v.State.OrientationEB.ToMatrix() * centre;
+                v.StepSubstep(default, default, true);
+                load[detail ? 0 : 1] = v.Diag.NormalLoad[0]; want[detail ? 0 : 1] = s.Corners[0].StaticLoadN;
+            }
+            double low = (s.Tyre.UnloadedRadiusM - s.Corners[0].StaticLoadN / s.Tyre.VerticalStiffnessNPerM) * (1 - Math.Cos(deg * Math.PI / 180));
+            output.WriteLine($"{id}, pitched {deg} deg: {load[0]:F1} N over the length of the tyre, {load[1]:F1} N at one point, {want[0]:F1} N for a round wheel ({low * 1000:F2} mm)");
+            Assert.Equal(want[0], load[0], 0.05);
+            Assert.Equal(Math.Max(0, want[1] - s.Tyre.VerticalStiffnessNPerM * low), load[1], 0.05);
+        }
+        foreach (bool detail in new[] { true, false })
+        {
+            var v = Car(s);
+            v.Ground = new Read(flat, detail);
+            v.Reset(0, 0, 0);
+            double rest = v.MechanicalEnergyJ(false);
+            v.State.AngularVelocityB = new Vec3(0, 1.9, 0);
+            double start = v.MechanicalEnergyJ(false) - rest, far = 0, sum = 0; int n = 0;
+            for (int k = 0; k < 20 * 240; k++)
+            {
+                v.Tick(default);
+                far = Math.Max(far, Math.Abs(v.State.OrientationEB.ToEuler().Pitch));
+                if (k >= 18 * 240) { sum += v.MechanicalEnergyJ(false) - rest; n++; }
+            }
+            output.WriteLine($"{id}, {(detail ? "over the length" : "at one point")}: pitching up to {far * 180 / Math.PI:F0} deg with {start:F0} J, {sum / n - start:F1} J more after 20 s");
+            Assert.True(far > 0.1 && Math.Abs(sum / n / start - 1) < 0.005, "no energy from nowhere");
+        }
+    }
+
     /// <summary>A road with waves 3.1 m long under the wheels and a slow roll from side to side, smooth everywhere.</summary>
     private sealed class Waves : IGround
     {
@@ -589,14 +734,12 @@ public class WheelMassTests(ITestOutputHelper output)
     private static readonly string[] Estimated = ["tyre.vertical_stiffness", "tyre.vertical_damping", "tyre.vertical_stiffness_pressure_gain", "tyre.radius_unloaded", "dimensions_mass.unsprung_mass_front", "dimensions_mass.unsprung_mass_rear"];
 
     /// <summary>The car with some estimated values at the low (0) or high (1) end of the range written in the car data.</summary>
-    internal static CarSpec AtEndOfRange(string id, int end, params string[] keys)
+    private static CarSpec AtEndOfRange(CarSpec s, string id, int end, params string[] keys)
     {
-        string file = ParameterDatabase.FindRepoFile(id switch { "cup_2026" => "config/vehicle/mx5_cup_2026.json", "road_nd2_club" => "config/vehicle/validation/nd2_road_club_6mt.json", _ => throw new ArgumentException(id) });
-        using var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(file));
-        var s = Spec(id);
+        using var file = CarFile(id);
         foreach (string key in keys)
         {
-            var e = doc.RootElement.GetProperty("parameters").GetProperty(key.Split('.')[0]).GetProperty(key.Split('.')[1]);
+            if (Entry(file, key) is not { } e) { Assert.StartsWith("tyre_rear.", key); continue; }      // the same tyres all round
             Assert.Contains(e.GetProperty("status").GetString(), new[] { "ESTIMATED", "ASSUMED", "PUBLISHED-INCOMPLETE" });
             double x = e.GetProperty("range")[end].GetDouble(), use = e.GetProperty("value").GetDouble();
             Assert.True(e.GetProperty("range")[0].GetDouble() < use && use < e.GetProperty("range")[1].GetDouble(), key + " lies inside its range");
@@ -606,6 +749,8 @@ public class WheelMassTests(ITestOutputHelper output)
                 "tyre.vertical_damping" => s with { Tyre = s.Tyre with { VerticalDampingNsPerM = x } },
                 "tyre.vertical_stiffness_pressure_gain" => s with { Tyre = s.Tyre with { VerticalStiffnessPressureGain = x } },
                 "tyre.radius_unloaded" => s with { Tyre = s.Tyre with { UnloadedRadiusM = x } },
+                "tyre_rear.vertical_stiffness" => s with { TyreRear = s.TyreRear! with { VerticalStiffnessNPerM = x } },
+                "tyre_rear.vertical_damping" => s with { TyreRear = s.TyreRear! with { VerticalDampingNsPerM = x } },
                 "dimensions_mass.unsprung_mass_front" => s with { UnsprungMassKg = [x, x, s.UnsprungMassKg[2], s.UnsprungMassKg[3]] },
                 _ => s with { UnsprungMassKg = [s.UnsprungMassKg[0], s.UnsprungMassKg[1], x, x] },
             };
@@ -626,8 +771,8 @@ public class WheelMassTests(ITestOutputHelper output)
         foreach (var keys in all.Select(k => new[] { k }).Append(all).Append(["tyre.vertical_stiffness"]))
         {
             // Last case: a hard tyre with light wheels, the quickest hop there is, or the opposite.
-            var s = AtEndOfRange(id, end, keys);
-            if (keys.Length == 1 && keys[0] == "tyre.vertical_stiffness") s = s with { UnsprungMassKg = AtEndOfRange(id, 1 - end, Estimated[4], Estimated[5]).UnsprungMassKg };
+            var s = AtEndOfRange(Spec(id), id, end, keys);
+            if (keys.Length == 1 && keys[0] == "tyre.vertical_stiffness") s = AtEndOfRange(s, id, 1 - end, Estimated[4], Estimated[5]);
             var v = Car(s, grip: true);
             v.Reset(0, 0, 0);
             for (int k = 0; k < 3 * 240; k++) v.Tick(new DriverInputs { Brake = 1, Clutch = 1 });
@@ -676,7 +821,7 @@ public class WheelMassTests(ITestOutputHelper output)
         Assert.Equal((0.0, 0.0), Read(_ => 0));
         foreach (double s in new[] { 0.02, -0.15 })
         {
-            // A plain slope is read as itself. (The wheel's reference line lies along the road, so this case hardly arises.)
+            // A plain slope is read as itself, and both circles stand on it as round wheels do.
             var (h, slope) = Read(x => 0.01 + s * x);
             Assert.Equal(s, slope, 9);
             Assert.Equal(0.01 + tyre.UnloadedRadiusM * (Math.Sqrt(1 + s * s) - 1), h, 9);
@@ -705,32 +850,74 @@ public class WheelMassTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>On a plain slope, hill or banking the whole tyre reads what one point reads, but for the square of the small angle between car and road.</summary>
+    /// <summary>
+    /// On a plain slope, hill or banking the whole tyre reads what one point reads. Set down square to the road, all but s²/2 of the load, because the circles are
+    /// those of the tyre with no load on it. Driving, the car leans on its springs, so the one point is not quite below the wheel's centre (KL-323): millimetres after 60 m.
+    /// </summary>
     [Fact]
     public void OnAPlainSlope_TheWholeTyreReadsWhatOnePointReads()
     {
-        Vehicle Drive(bool detail)
+        var s = Spec("cup_2026");
+        var n = new Vec3(0.08, -0.05, 1).Normalized();
+        (double[] SetDown, Vehicle After) Drive(bool overLength)
         {
-            var v = Car(Spec("cup_2026"), grip: true);
-            var n = new Vec3(0.08, -0.05, 1).Normalized();
-            v.Ground = new Slope(new Plane(n, 0), detail);
+            var v = Car(s, grip: true);
+            v.Ground = new Read(new Plane(n, 0), overLength);
             v.Reset(0, 0, 0.3, 20, 3);
+            v.StepSubstep(default, default, true);
+            var first = (double[])v.Diag.NormalLoad.Clone();
             for (int k = 0; k < 3 * 240; k++) v.Tick(new DriverInputs { Throttle = 0.3, SteerCmd = 0.05 });
-            return v;
+            return (first, v);
         }
-        var a = Drive(false); var b = Drive(true);
+        var (one, a) = Drive(false); var (whole, b) = Drive(true);
+        for (int i = 0; i < 4; i++)
+        {
+            Assert.Equal(s.Corners[i].StaticLoadN, one[i], 6);
+            Assert.InRange(whole[i] / one[i] - 1, 0, 0.5 * (1 / (n.Z * n.Z) - 1));
+        }
         double apart = (a.State.PositionE - b.State.PositionE).Length, load = Enumerable.Range(0, 4).Max(i => Math.Abs(a.Diag.NormalLoad[i] - b.Diag.NormalLoad[i]));
-        output.WriteLine($"after 3 s: {apart * 1e6:F1} um and {load:E1} N apart");
-        Assert.True(apart < 1e-4 && load < 0.5);
+        output.WriteLine($"set down square to a {Math.Sqrt(1 / (n.Z * n.Z) - 1):P1} slope: {one[0]:F1} N at one point, {whole[0]:F1} N over the length; after 3 s of driving {apart * 1000:F2} mm and {load:F1} N apart");
+        Assert.True(apart < 5e-3 && load < 5);
     }
 
-    private sealed class Slope(Plane plane, bool detail) : IGround
+    /// <summary>A road that tyres read over their length everywhere, or at one point everywhere.</summary>
+    private sealed class Read(IGround road, bool overLength) : IGround
     {
-        public GroundSample Sample(double x, double y, ref int hint) => plane.Sample(x, y, ref hint);
-        public bool HasDetail(double x, double y, double reachM, int hint) => detail;
+        public GroundSample Sample(double x, double y, ref int hint) => road.Sample(x, y, ref hint);
+        public bool HasDetail(double x, double y, double reachM, int hint) => overLength;
     }
 
     // --------------------------------------------------------------------- over a kerb
+
+    /// <summary>
+    /// The road says where it has something short to read, and the tyre asks far enough: an edge as tall as the circles can meet is felt from the first touch, by a
+    /// pitched car as well, just as on a road that is read over the length everywhere.
+    /// </summary>
+    [Fact]
+    public void ATallEdge_IsFeltFromTheFirstTouch()
+    {
+        var s = Spec("cup_2026");
+        int felt = 0, level = 0;
+        foreach (double deg in new[] { -12, 0, 12.0 })
+            for (double at = 0.4; at < 1.8; at += 0.004)
+            {
+                var kerb = new Kerb(at, 0.11, 0.01, 0.30);
+                var (told, everywhere) = (Car(s), Car(s));
+                foreach (var v in new[] { told, everywhere })
+                {
+                    v.Reset(0, 0, 0);
+                    v.Ground = v == told ? kerb : new Read(kerb, true);
+                    v.State.OrientationEB = Quat.FromEuler(0, deg * Math.PI / 180, 0);
+                    v.StepSubstep(default, default, true);
+                }
+                if (everywhere.Diag.GroundNormal[0].Z == 1 && everywhere.Diag.GroundHeight[0] < 0.05) { level++; continue; }
+                felt++;
+                Assert.Equal(everywhere.Diag.GroundNormal[0], told.Diag.GroundNormal[0]);
+                Assert.Equal(everywhere.Diag.NormalLoad[0], told.Diag.NormalLoad[0]);
+            }
+        output.WriteLine($"{felt} places where the front left tyre touches the edge, {level} where it does not");
+        Assert.True(felt > 200 && level > 200);
+    }
 
     /// <summary>A kerb taken at speed: same answer with a finer step, load never below zero, load and contact agree, and no speed out of nowhere.</summary>
     [Theory]
@@ -807,34 +994,177 @@ public class WheelMassTests(ITestOutputHelper output)
         }
     }
 
-    /// <summary>Every car with sprung wheels takes the bench's kerb at any speed and settles again, also at the race grid's longer step.</summary>
+    /// <summary>
+    /// Every car with sprung wheels takes the bench's kerb at any speed and settles again, also at the race grid's longer step, which finds the same
+    /// load within 3 %. So it does at the two corners of its estimates where wheels hop quickest and slowest, with the least damping in the tyres (ADR-290).
+    /// </summary>
     [Theory]
     [MemberData(nameof(AllSprung))]
     public void EveryCar_TakesAKerbAtAnySpeed_AndSettles(string id)
     {
-        var s = Spec(id);
-        var line = new List<string>();
-        foreach (int substeps in new[] { 4, 8 })
+        CarSpec Corner(int stiff) => AtEndOfRange(AtEndOfRange(AtEndOfRange(Spec(id), id, stiff, "tyre.vertical_stiffness", "tyre_rear.vertical_stiffness"),
+            id, 1 - stiff, Estimated[4], Estimated[5]), id, 0, "tyre.vertical_damping", "tyre_rear.vertical_damping");
+        foreach (var (name, s) in new[] { ("as it comes", Spec(id)), ("stiff tyres, light wheels", Corner(1)), ("soft tyres, heavy wheels", Corner(0)) })
+        {
+            var line = new List<string>();
             foreach (double speed in new[] { 1.0, 8, 30, 65 })
             {
-                var v = new Vehicle(s, On, SimInfo.TickRateHz, substeps) { AutoClutch = true, Ground = new Kerb(Math.Max(speed, 3), 0.05, 0.15, 0.30) };
-                v.Reset(0, 0, 0, speed, 0);
-                double peak = 0;
-                for (int k = 0; k < 7 * 240; k++)
+                double longer = 0;
+                foreach (int substeps in new[] { 4, 8 })
                 {
-                    v.Tick(new DriverInputs { Brake = k > 3 * 240 && k < 5 * 240 ? 0.3 : 0 });
-                    peak = Math.Max(peak, v.Diag.NormalLoad[0]);
+                    var v = new Vehicle(s, On, SimInfo.TickRateHz, substeps) { AutoClutch = true, Ground = new Kerb(Math.Max(speed, 3), 0.05, 0.15, 0.30) };
+                    v.Reset(0, 0, 0, speed, 0);
+                    double peak = 0;
+                    for (int k = 0; k < 7 * 240; k++)
+                        for (int n = 0; n < substeps; n++)
+                        {
+                            v.StepSubstep(new DriverInputs { Brake = k > 3 * 240 && k < 5 * 240 ? 0.3 : 0 }, default, n == 0);
+                            peak = Math.Max(peak, v.Diag.NormalLoad[0]);
+                        }
+                    var (_, pitch, roll) = v.State.OrientationEB.ToEuler();
+                    // At a walking pace some are still standing on the kerb at the end, so they may lean by it.
+                    bool settled = v.State.VelocityE.Length <= speed && Math.Abs(pitch) < 0.06 && Math.Abs(roll) < (speed > 1 ? 0.01 : 0.05) && v.Diag.Contact.All(c => c) && v.State.WheelTravel.All(z => Math.Abs(z) < 0.06);
+                    Assert.True(settled, $"{id} {name} at {speed} m/s, {substeps} substeps: speed {v.State.VelocityE.Length:F2} m/s, pitch {pitch:F3}, roll {roll:F3}, loads {string.Join(" ", v.Diag.NormalLoad.Select(f => f.ToString("F0")))} N, travel {string.Join(" ", v.State.WheelTravel.Select(z => z.ToString("F4")))}");
+                    if (substeps == 4) { longer = peak; continue; }
+                    line.Add($"{speed} m/s {peak / 1000:F1} kN ({longer / peak - 1:P1})");
+                    Assert.InRange(longer / peak, 0.97, 1.03);
                 }
-                var (_, pitch, roll) = v.State.OrientationEB.ToEuler();
-                // At a walking pace some are still standing on the kerb at the end, so they may lean by it.
-                bool settled = v.State.VelocityE.Length <= speed && Math.Abs(pitch) < 0.06 && Math.Abs(roll) < (speed > 1 ? 0.01 : 0.05) && v.Diag.Contact.All(c => c) && v.State.WheelTravel.All(z => Math.Abs(z) < 0.06);
-                Assert.True(settled, $"{id} at {speed} m/s, {substeps} substeps: speed {v.State.VelocityE.Length:F2} m/s, pitch {pitch:F3}, roll {roll:F3}, loads {string.Join(" ", v.Diag.NormalLoad.Select(f => f.ToString("F0")))} N, travel {string.Join(" ", v.State.WheelTravel.Select(z => (z * 1000).ToString("F0")))} mm");
-                if (substeps == 8) line.Add($"{speed} m/s {peak / 1000:F1} kN");
             }
-        output.WriteLine($"{id}: {string.Join(", ", line)} (standing {s.Corners[0].StaticLoadN / 1000:F1} kN)");
+            output.WriteLine($"{id} {name}: {string.Join(", ", line)} (standing {s.Corners[0].StaticLoadN / 1000:F1} kN; in brackets: with 4 substeps)");
+        }
+    }
+
+    /// <summary>A few ridges across the road, one after the other.</summary>
+    private sealed class Ridges(double from) : IGround
+    {
+        private const double Every = 0.55, High = 0.02, Ramp = 0.06, Top = 0.10;
+        public (double Height, double Slope) At(double x)
+        {
+            double d = x - from - Every * Math.Floor((x - from) / Every);
+            return d < Ramp ? (High * d / Ramp, High / Ramp) : d < Ramp + Top ? (High, 0) : d < 2 * Ramp + Top ? (High * (2 * Ramp + Top - d) / Ramp, -High / Ramp) : (0, 0);
+        }
+        public GroundSample Sample(double x, double y, ref int hint)
+        {
+            var (h, slope) = At(x);
+            return new GroundSample(h, new Vec3(-slope, 0, 1).Normalized(), SurfaceId.Road, double.NaN, double.NaN);
+        }
+        public bool HasDetail(double x, double y, double reachM, int hint) => true;
+    }
+
+    /// <summary>
+    /// Each wheel reads the road the way it points and over the length of its own contact patch. A car set down level on ridges with its wheels turned: the
+    /// load of every tyre against two circles of its own size, found by trying (<see cref="OnCircle"/>).
+    /// </summary>
+    [Theory]
+    [InlineData("gt3")]
+    [InlineData("mustang")]
+    [InlineData("single")]
+    [InlineData("road_nd2_club")]
+    public void EachWheel_ReadsTheRoadTheWayItPoints_OverItsOwnLength(string id)
+    {
+        var s = Spec(id);
+        var fine = On with { ContactPatchSampleStepM = 0.0002 };
+        double worst = 0, straight = 0, front = 0, most = 0;
+        for (int n = 0; n < 12; n++)
+        {
+            var v = new Vehicle(s, fine);
+            v.Reset(0, 0, 0);
+            var road = new Ridges(0.05 * n); v.Ground = road;
+            v.StepSubstep(new DriverInputs { SteerCmd = n % 2 == 0 ? 1 : -0.7 }, default, true);
+            for (int i = 0; i < 4; i++)
+            {
+                double x = s.Corners[i].PositionB.X, load = s.Corners[i].StaticLoadN;
+                double Load(double heading, TyreSpec patchOf, double patchLoad)
+                {
+                    var t = s.TyreAt(i);
+                    double apart = 0.8 * patchLoad / (patchOf.ContactPressurePa * patchOf.WidthM);
+                    double Along(double u) => road.At(x + u * Math.Cos(heading)).Height;
+                    double ahead = OnCircle(Along, t.UnloadedRadiusM, 0.5 * apart), behind = OnCircle(Along, t.UnloadedRadiusM, -0.5 * apart);
+                    double along = (ahead - behind) / apart, across = -Math.Sin(heading) * road.At(x).Slope;
+                    return Math.Max(0, load + t.VerticalStiffnessNPerM * 0.5 * (ahead + behind) / Math.Sqrt(1 + along * along + across * across));
+                }
+                double want = Load(v.Diag.SteerAngle[i], s.TyreAt(i), load);
+                worst = Math.Max(worst, Math.Abs(v.Diag.NormalLoad[i] - want)); most = Math.Max(most, want);
+                if (i < 2) straight = Math.Max(straight, Math.Abs(Load(0, s.TyreAt(i), load) - want));
+                else front = Math.Max(front, Math.Abs(Load(v.Diag.SteerAngle[i], s.Tyre, s.Corners[0].StaticLoadN) - want));
+            }
+        }
+        output.WriteLine($"{id}: up to {most:F0} N on ridges; within {worst:F1} N of the circles. A wheel that read straight ahead would be {straight:F0} N off, a rear wheel with the front's patch {front:F0} N");
+        Assert.True(worst < 3 && straight > 100 && front > 30);
+    }
+
+    /// <summary>What is drawn and heard takes how near the body is to the road: suspension and tyre together, and how fast that changes.</summary>
+    [Fact]
+    public void Compression_IsTheBodysWayToTheRoad()
+    {
+        var s = Spec("cup_2026");
+        var v = Car(s, grip: true);
+        v.Reset(0, 0, 0, 0, 0, 0.02);
+        v.State.AngularVelocityB = new Vec3(0.3, 0.2, 0);
+        double most = 0, squash = 0; int touching = 0;
+        for (int k = 0; k < 480 * 8; k++)
+        {
+            var b = v.State.Clone();
+            v.StepSubstep(new DriverInputs { Brake = 1, Clutch = 1 }, default, k % 8 == 0);
+            var R = b.OrientationEB.ToMatrix();
+            for (int i = 0; i < 4; i++)
+            {
+                if (!v.Diag.Contact[i]) continue;
+                var c = s.Corners[i];
+                double down = -(b.PositionE + R * c.PositionB).Z, rate = -(b.VelocityE + R * b.AngularVelocityB.Cross(c.PositionB)).Z;
+                Assert.Equal(down, v.Diag.Compression[i] - c.DesignCompressionM, 1e-4);
+                Assert.Equal(rate, v.Diag.CompressionRate[i], 2e-3);
+                most = Math.Max(most, Math.Abs(down)); squash = Math.Max(squash, Math.Abs(down - v.Diag.WheelTravel[i])); touching++;
+            }
+        }
+        output.WriteLine($"{touching} loaded tyres; the body up to {most * 1000:F1} mm nearer to the road or further off than at rest, up to {squash * 1000:F1} mm of it in the tyre");
+        Assert.True(touching > 10000 && squash > 0.005);
+    }
+
+    /// <summary>§7.19 with wheel mass: turning the wheels pushes the inner front wheel down and lifts the outer one, as it does without. Only the karts have such an arm today, and they have no wheel mass.</summary>
+    [Fact]
+    public void SteeringJacking_LoadsTheSameWheelsWithAndWithoutWheelMass()
+    {
+        var s = Spec("cup_2026") with { SteerJackingArmM = 0.02 };
+        double[] More(SimSettings settings)
+        {
+            var v = new Vehicle(s, settings);
+            v.Reset(0, 0, 0);
+            for (int k = 0; k < 4 * 240; k++) v.Tick(new DriverInputs { SteerCmd = 0.6, Brake = 1, Clutch = 1 });
+            return v.Diag.NormalLoad.Select((f, i) => f - s.Corners[i].StaticLoadN).ToArray();
+        }
+        double[] with = More(On), without = More(Off);
+        output.WriteLine($"steering left, load more than at rest: with wheel mass {string.Join(" ", with.Select(f => f.ToString("F0")))} N, without {string.Join(" ", without.Select(f => f.ToString("F0")))} N");
+        Assert.True(without[0] > 100 && without[1] < -100);
+        for (int i = 0; i < 4; i++) Assert.InRange(with[i] / without[i], 0.7, 1);      // a little less, because the tyres give too
     }
 
     // ------------------------------------------------------------------------ the data
+
+    /// <summary>
+    /// What stands in a car's own file is what its wheels get, front and rear. Read straight from the file, because the other tests take what they
+    /// expect from the loaded car: they would not notice a number that is never loaded, or that goes to the wrong axle.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(AllSprung))]
+    public void TheNumbersInACarsFile_ReachTheRightWheels(string id)
+    {
+        using var file = CarFile(id);
+        var s = Spec(id);
+        for (int i = 0; i < 4; i++)
+        {
+            double Number(string key) => Entry(file, key)!.Value.GetProperty("value").GetDouble();
+            double Tyre(string key) => Number((i > 1 && Entry(file, "tyre_rear." + key) != null ? "tyre_rear." : "tyre.") + key);
+            var t = s.TyreAt(i);
+            Assert.Equal(Number("dimensions_mass.unsprung_mass_" + (i < 2 ? "front" : "rear")), s.UnsprungMassKg[i]);
+            Assert.Equal(Tyre("vertical_stiffness"), t.VerticalStiffnessNPerM);
+            Assert.Equal(Tyre("vertical_damping"), t.VerticalDampingNsPerM);
+            Assert.Equal(Tyre("vertical_stiffness_pressure_gain"), t.VerticalStiffnessPressureGain);
+            Assert.Equal(Tyre("radius_unloaded"), t.UnloadedRadiusM);
+            Assert.Equal(Tyre("width"), t.WidthM);
+            Assert.Equal(Tyre("contact_pressure"), t.ContactPressurePa);
+        }
+    }
 
     /// <summary>Numbers that cannot belong to one car are refused: wheels heavier than their load, wheels with more inertia than the car, a damper that pushes.</summary>
     [Fact]

@@ -132,7 +132,7 @@ public sealed class Vehicle
             e += 0.5 * sp.TyreAt(i).WheelSpinInertiaKgM2 * s.WheelSpin[i] * s.WheelSpin[i];
         }
         double df = delta[0] - delta[1], dr = delta[2] - delta[3];
-        e += _w.Wheels?.ExtraEnergyJ(this) ?? 0.5 * sp.ArbFrontNPerM * df * df + 0.5 * sp.ArbRearNPerM * dr * dr;
+        e += _w.Wheels?.ExtraEnergyJ(this, _w.WheelAngle) ?? 0.5 * sp.ArbFrontNPerM * df * df + 0.5 * sp.ArbRearNPerM * dr * dr;
         if (includeEngine) e += 0.5 * sp.Engine.InertiaKgM2 * s.EngineSpeed * s.EngineSpeed;
         return e;
     }
