@@ -2,6 +2,12 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2027-01-02: Daytona Milton Keynes rebuilt (ADR-342)
+- Self-test part karts: 0 failures. Autopilot lap 98.1 s, no wheel off the road; the pit lane is clear, tarmac and within 0.07 m of the height the physics uses.
+- Physics tests FastLap, CarRange and Race: 95 of 95. Best computer laps: SR5 77.8 s (record 71.6), DMAX 66.2 s (best seen 64.2). Karts not retuned.
+- `--budget`: 0.88 M triangles, 744 draws (before 0.78 M, 689); with a race 0.87 M, 671. Limits 2.5 M and 1500. Software drawing, 320x180.
+- **Not tested:** a person driving it, a real graphics card, the frame rate.
+
 ## 2027-01-02: the vehicle model in parts (package 2.2, ADR-322)
 - Full physics tests: 1886 of 1888 passed, before and after; the two failures are the known ones (KL-020, KL-022).
 - Bench: all 117 fingerprints and every table unchanged. `tools/physics_compare`: 117 of 117 further runs and all 2919 car values identical.

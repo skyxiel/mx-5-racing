@@ -1460,6 +1460,14 @@ Aerial pictures give 1129 m along the middle of the tarmac, OpenStreetMap 1121 m
 1. Package 4.2 builds about **1130 m**, about **6.5 m** wide. The venue's 1360 m is recorded, not used.
 2. Measurements and what stays unknown: `MK_DAYTONA_RESEARCH.md`.
 
+## ADR-342 Daytona Milton Keynes rebuilt (package 4.2, 2027-01-02)
+1. Built by `tools/track/build_kart_tracks.py` from the OpenStreetMap line: 1129 m, 6.5 m wide. The drawn line is pushed out 0.65 m at most in corners.
+2. 13 corners, numbered as in `MK_DAYTONA_RESEARCH.md` (a bend now needs 35 degrees, so a kink in the drawing is not a corner).
+3. Pit lane (203 m): it leaves the outside of the final turn, led by a white line on the road (owner, with a picture, 2027-01-02), goes round the north loop (OSM way 333967037), past the pit building (our estimate) and rejoins after turn 1 (confirmed by the owner). It is a lane of its own in the track data (`lane`), not the circuits' `PitLane`. No speed limiter or stops: the real limit (2 mph) is shown by lines and signs. This replaces the reading in `MK_DAYTONA_RESEARCH.md` section 6 that it starts at the end of the railway straight.
+4. A "PIT LANE" board and loose tyre stacks stand by the mouth, without any real branding.
+5. Kerbs and coloured concrete are kept as data (`kerbs`); their shape waits for the kerb physics (2.5). So 4.2 went ahead of 2.5.
+6. The aerial pictures and the traces of them stay out of the repository.
+
 ## ADR-300 Car, model, configuration (2027-01-02)
 Owner: "make it so you have a set car like the mx-5 and you then select which model and then which configuration of the model".
 1. `CarPicker` has three steps. Cars and models are listed in `config/garage/cars.json` (menus only); a configuration is a ready-made or saved build on the model's base, so nothing in the saves changed and old ones appear under their model. Cars with one model skip step 2.
