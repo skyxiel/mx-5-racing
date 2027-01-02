@@ -4,7 +4,7 @@
   "vehicle": {
     "name": "Mazda MX-5 Miata ND2 road car, Club, 6-speed manual, soft top",
     "base_id": "road_nd2_club",
-    "definition_version": "road v1",
+    "definition_version": "road v1.1",
     "purpose": "Method M1 of road_test_reference.md §4.1 (same physics, road configuration) and the garage open-mode base (garage_tyres_and_mods.md §2b, ADR-033).",
     "owner": "technical-researcher (edits with director approval, ADR-019)",
     "decision": "ADR-032 item 6 (test-only stub), ADR-033 item 4 (proper road base)",
@@ -635,20 +635,28 @@
       "unsprung_mass_front": {
         "value": 35,
         "unit": "kg",
-        "status": "ASSUMED",
-        "ref": null,
+        "status": "ESTIMATED",
+        "ref": "RR-362, RR-346",
         "url": null,
-        "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder per corner; sensitivity 25-45 kg (suspension.md §12)."
+        "confidence": "medium",
+        "notes": "Mass that moves with each front wheel (PHYSICS_MODEL §7.16, and the ride height §7.6). Weighed parts of a 2016 ND: 34.9 kg, mostly weighed (stage2_missing_numbers.md §2).",
+        "range": [
+          32,
+          38
+        ]
       },
       "unsprung_mass_rear": {
         "value": 35,
         "unit": "kg",
-        "status": "ASSUMED",
-        "ref": null,
+        "status": "ESTIMATED",
+        "ref": "RR-362, RR-346",
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder per corner; sensitivity 25-45 kg."
+        "notes": "Mass that moves with each rear wheel (PHYSICS_MODEL §7.16, and the ride height §7.6). Weighed parts of a 2016 ND: 25.5 kg weighed and about 9.5 kg estimated (stage2_missing_numbers.md §2).",
+        "range": [
+          30,
+          40
+        ]
       },
       "inertia_roll_Ixx": {
         "value": 410,
@@ -1454,22 +1462,56 @@
         "range_ref": "RR-100, RR-180 p.43"
       },
       "vertical_stiffness": {
-        "value": null,
+        "value": 230000,
         "unit": "N/m",
-        "status": "UNKNOWN",
-        "ref": null,
-        "url": null,
+        "status": "ESTIMATED",
+        "ref": "RR-341, RR-343",
+        "url": "https://tst.kglmeridian.com/view/journals/tist/33/3/article-p136.xml",
+        "confidence": "medium",
+        "notes": "At the tyre's standard warm pressure. A published formula for radial tyres gives 232 kN/m for 205/45 R17 at 220 kPa (its coefficients from memory, only the abstract was read).",
+        "range": [
+          195000,
+          260000
+        ]
+      },
+      "vertical_stiffness_pressure_gain": {
+        "value": 0.75,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-343, RR-341",
+        "url": "https://saemobilus.sae.org/papers/experimental-evaluation-tyre-vertical-dynamic-stiffness-damping-ride-model-applications-using-flat-trac-2026-26-0607",
+        "confidence": "medium",
+        "notes": "Relative change of the vertical stiffness per relative change of gauge pressure, about the tyre's standard warm pressure. Measured: +12 to 14 % from 216 to 264 kPa, so about 0.6; the formula of RR-341 gives about 0.85.",
+        "range": [
+          0.6,
+          0.9
+        ]
+      },
+      "vertical_damping": {
+        "value": 200,
+        "unit": "N*s/m",
+        "status": "ASSUMED",
+        "ref": "RR-342, RR-345",
+        "url": "https://isy.gitlab-pages.liu.se/fs/en/courses/TSFS02/Lectures/WongChapter1.pdf",
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Blocks the sim: needs a value before Phase 3."
+        "notes": "Vertical damping of the rolling tyre: 3 to 4 % of critical at wheel hop. Wong's 360 to 800 N s/m are for tyres dropped without rolling, an upper guide; RR-342 found it small enough to leave out.",
+        "range": [
+          50,
+          500
+        ]
       },
       "wheel_mass": {
-        "value": null,
+        "value": 17.1,
         "unit": "kg",
-        "status": "UNKNOWN",
-        "ref": null,
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-362, RR-346",
         "url": null,
-        "confidence": "low",
-        "notes": "Tyre + wheel assembly not weighed; see tyres_wheels.wheel_rim_mass for the rim alone."
+        "confidence": "medium",
+        "notes": "Tyre and wheel, weighed by a parts dealer on US 2016 cars: 17.1 kg with the LE wheel, 15.9 kg with the BBS wheel; an owner weighed 15.6 kg. Recorded only; part of the unsprung mass.",
+        "range": [
+          15.6,
+          17.4
+        ]
       },
       "wheel_spin_inertia": {
         "value": 0.96,

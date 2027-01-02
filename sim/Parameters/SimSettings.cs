@@ -29,6 +29,12 @@ public sealed record SimSettings
     public double IdleThrottleMax { get; init; }
     /// <summary>Air density for the aero model (environment, ISA sea level, ASSUMED; PHYSICS_MODEL §7.7). [kg/m^3]</summary>
     public double AirDensityKgM3 { get; init; } = 1.225;
+    /// <summary>Wheels with their own mass on springy tyres (PHYSICS_MODEL §7.16) where the car's data allows it; false = the model before physics version 3.</summary>
+    public bool WheelMassModel { get; init; }
+    /// <summary>Distance between the two cams that read a kerb, as a share of the contact patch length. [-]</summary>
+    public double ContactPatchCamSpacing { get; init; }
+    /// <summary>Distance between the points at which the cams read the road. [m]</summary>
+    public double ContactPatchSampleStepM { get; init; }
 
     public static SimSettings Load(string path)
     {
@@ -52,6 +58,9 @@ public sealed record SimSettings
             ReverseTrailBlendMs = Get("reverse_trail_blend"),
             IdleThrottleMax = Get("idle_throttle_max"),
             AirDensityKgM3 = Get("air_density"),
+            WheelMassModel = Get("wheel_mass_model") != 0.0,
+            ContactPatchCamSpacing = Get("contact_patch_cam_spacing"),
+            ContactPatchSampleStepM = Get("contact_patch_sample_step"),
         };
     }
 

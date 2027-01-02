@@ -40,6 +40,12 @@ public sealed class VehicleState
     public Vec3 VelocityE;
     public Vec3 AngularVelocityB;
 
+    /// <summary>
+    /// Wheels with their own mass (§7.16): how far each has moved up in the body from rest, and how fast. All 0 for other cars. [m], [m/s]
+    /// </summary>
+    public double[] WheelTravel = new double[4];
+    public double[] WheelTravelRate = new double[4];
+
     /// <summary>Wheel spin Omega_i, + rolling forward. [rad/s]</summary>
     public double[] WheelSpin = new double[4];
     /// <summary>Lagged slip ratio kappa'_i and lagged tan(alpha) q'_i (tyres.md §4.7). [-]</summary>
@@ -87,6 +93,8 @@ public sealed class VehicleState
     public VehicleState Clone()
     {
         var c = (VehicleState)MemberwiseClone();
+        c.WheelTravel = (double[])WheelTravel.Clone();
+        c.WheelTravelRate = (double[])WheelTravelRate.Clone();
         c.WheelSpin = (double[])WheelSpin.Clone();
         c.SlipKappa = (double[])SlipKappa.Clone();
         c.SlipQ = (double[])SlipQ.Clone();
@@ -118,6 +126,9 @@ public sealed class VehicleState
         Add(ClutchStuck ? 1UL : 0UL); Add((ulong)(long)ClutchDir); Add(LsdStuck ? 1UL : 0UL); Add((ulong)(long)LsdDir);
         // Only four-wheel-drive cars add these, so the hashes of the others stay what they were.
         if (FrontLsdStuck || CentreStuck || FrontLsdDir != 0 || CentreDir != 0) { Add(FrontLsdStuck ? 1UL : 0UL); Add((ulong)(long)FrontLsdDir); Add(CentreStuck ? 1UL : 0UL); Add((ulong)(long)CentreDir); }
+        // The same for wheels with their own mass.
+        for (int i = 0; i < 4; i++)
+            if (WheelTravel[i] != 0 || WheelTravelRate[i] != 0) { Add((ulong)i); D(WheelTravel[i]); D(WheelTravelRate[i]); }
         D(CarrierTorque); Add((ulong)PivotGuardCount); Add(AnchorSet ? 1UL : 0UL);
         return h;
     }
@@ -130,6 +141,12 @@ public sealed class StepDiagnostics
     public double[] CompressionRate = new double[4];   // delta_dot_i [m/s]
     public double[] NormalLoad = new double[4];        // F_N,i [N]
     public bool[] Contact = new bool[4];
+    // What each wheel does between body and road (§7.16). Without wheel mass: the corner's own movement and load, and a squash of 0.
+    public double[] WheelTravel = new double[4];       // up in the body from rest [m]
+    public double[] WheelTravelRate = new double[4];   // [m/s]
+    public double[] TyreSquash = new double[4];        // how far the tyre is pressed in [m]
+    public double[] SuspensionLoad = new double[4];    // spring, stops, damper and anti-roll bar on the body [N]
+    public double[] ContactPatchLength = new double[4]; // at the present load [m]
     public double[] GroundHeight = new double[4];      // road height under each corner point [m]
     public Vec3[] GroundNormal = new Vec3[4];          // unit road normal, earth frame
     public int[] Surface = new int[4];                 // Road.SurfaceId

@@ -13,6 +13,9 @@ namespace Mx5.Sim.Headless;
 /// </summary>
 public static class TyreManoeuvres
 {
+    /// <summary>In a steady corner the sideslip changes by less than this within the hold time. [rad]</summary>
+    private const double SettledSideslipRad = Math.PI / 180;
+
     public sealed record SkidpadPoint(double SpeedMs, double LatAccelMs2, double MeanSteerRad, double RimTorqueNm,
         double RadiusErrorM, double SideslipRad);
 
@@ -37,7 +40,7 @@ public static class TyreManoeuvres
     /// T-TC-12: drive a left-hand circle of radius R (centre at (0, R), start at the origin heading +x) while the
     /// target speed ramps up at <paramref name="rampMs2"/>. Steering: kinematic feed-forward L/R + radius-error PI +
     /// heading-error P. Throttle: speed PI. A point is "held" when |radius error| &lt; tol and the speed tracks the target
-    /// within 0.3 m/s; the result is the highest a_y = v r (yaw rate) held for <paramref name="holdS"/> seconds.
+    /// within 0.3 m/s and the sideslip has settled; the result is the highest a_y = v r (yaw rate) held for <paramref name="holdS"/> seconds.
     /// The run ends when the car cannot hold the circle (radius error &gt; 3 tol), spins (|beta| &gt; 0.25 rad) or time is up.
     /// </summary>
     public static SkidpadResult Skidpad(CarSpec spec, SimSettings settings, double radiusM = 30.48, double startMs = 8,
@@ -77,7 +80,8 @@ public static class TyreManoeuvres
             double ay = speed * s.AngularVelocityB.Z;
             window.Enqueue((t, ay, cmd * lock_, v.SteeringWheelTorqueTickMeanNm, e, beta, speed));
             while (window.Count > 0 && window.Peek().t < t - holdS) window.Dequeue();
-            bool held = window.All(w => Math.Abs(w.e) < tolM) && Math.Abs(ev) < 0.3 && t > 5;
+            // A car that starts to spin turns faster than it corners; that is not grip, so the sideslip must have settled too.
+            bool held = window.All(w => Math.Abs(w.e) < tolM) && Math.Abs(ev) < 0.3 && t > 5 && Math.Abs(beta - window.Peek().beta) < SettledSideslipRad;
             if (held && window.Count > ticksPerS * holdS * 0.9)
             {
                 double mAy = window.Average(w => w.ay);

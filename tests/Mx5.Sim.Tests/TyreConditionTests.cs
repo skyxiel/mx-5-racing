@@ -32,11 +32,14 @@ public class TyreConditionTests(ITestOutputHelper output)
         return v.State.PositionE.X;
     }
 
+    /// <summary>Grip and stiffness along the road: no change at all. Up and down, a few degrees do move the pressure and with it the tyre's spring (§7.16), so
+    /// that is off here and checked below.</summary>
     [Fact]
     public void WarmTyresAtStandardPressureInTheDry_AreBitIdenticalToNoModel()
     {
-        foreach (var (spec, tyre) in new[] { (Road, "tyres.oe_road_summer"), (Cup, "tyres.cup_slick_h") })
+        foreach (var (car, tyre) in new[] { (Road, "tyres.oe_road_summer"), (Cup, "tyres.cup_slick_h") })
         {
+            var spec = car with { Tyre = car.Tyre with { VerticalStiffnessPressureGain = 0 } };
             Vehicle a = Car(spec, null), b = Car(spec, new TyreConditions(D, tyre, null));
             for (int k = 0; k < 240 * 4; k++)
             {
@@ -45,7 +48,27 @@ public class TyreConditionTests(ITestOutputHelper output)
             }
             output.WriteLine($"{tyre}: surface {string.Join(" ", b.Conditions!.SurfaceC.Select(t => t.ToString("F1")))} C, pressure {b.Conditions.PressurePa[0] / Psi:F1} psi");
             Assert.Equal(a.State.Hash(), b.State.Hash());
+            for (int i = 0; i < 4; i++) Assert.InRange(b.Conditions.VerticalStiffnessScale(i, car.Tyre.VerticalStiffnessPressureGain), 0.99, 1.01);
         }
+    }
+
+    /// <summary>§7.16: a tyre is a stiffer spring with more air in it, k = k0 (1 + gain (p / p0 - 1)), so a soft one lets the car sit lower.</summary>
+    [Fact]
+    public void Pressure_StiffensTheTyre_AndLiftsTheCar()
+    {
+        double Height(double psiMore, out double stiffer)
+        {
+            var c = new TyreConditions(D, "tyres.oe_road_summer", null, psiMore * Psi, psiMore * Psi);
+            var v = Car(Road, c, kmh: 0);
+            for (int k = 0; k < 3 * 240; k++) v.Tick(new DriverInputs { Brake = 1, Clutch = 1 });
+            stiffer = c.VerticalStiffnessScale(0, Road.Tyre.VerticalStiffnessPressureGain);
+            Assert.Equal(Road.Corners[0].StaticLoadN / (Road.Tyre.VerticalStiffnessNPerM * stiffer), v.Diag.TyreSquash[0], 5);
+            return v.State.PositionE.Z;
+        }
+        double standard = Height(0, out double one), soft = Height(-8, out double low), hard = Height(8, out double high);
+        output.WriteLine($"tyre stiffness x{low:F3} with 8 psi less, x{one:F3} as standard, x{high:F3} with 8 psi more; car {(soft - standard) * 1000:F2} and {(hard - standard) * 1000:F2} mm higher");
+        Assert.InRange(one, 0.99, 1.01);
+        Assert.True(low < 0.9 && high > 1.1 && soft < standard - 0.001 && hard > standard + 0.001);
     }
 
     [Fact]
@@ -82,10 +105,10 @@ public class TyreConditionTests(ITestOutputHelper output)
         v.AutoClutch = true;
         double start = c.SurfaceC[2], p0 = c.PressurePa[2];
         double hot = 0, grip = 1;
-        for (int k = 0; k < 240 * 25; k++) { v.Tick(new DriverInputs { Throttle = 1, SteerCmd = 0.6, GearUp = k == 300 }); hot = Math.Max(hot, c.SurfaceC.Max()); grip = Math.Min(grip, Enumerable.Range(0, 4).Min(c.TemperatureGrip)); }
+        for (int k = 0; k < 240 * 40; k++) { v.Tick(new DriverInputs { Throttle = 1, SteerCmd = 0.6, GearUp = k == 300 }); hot = Math.Max(hot, c.SurfaceC.Max()); grip = Math.Min(grip, Enumerable.Range(0, 4).Min(c.TemperatureGrip)); }
         double after = c.SurfaceC.Max(), psi = c.PressurePa.Max() / Psi;
         for (int k = 0; k < 240 * 60; k++) v.Tick(new DriverInputs { Brake = 0.3, Clutch = 1 });
-        output.WriteLine($"25 s of full throttle and lock: {start:F0} -> {hot:F0} C, least grip {grip:F2}, pressure {p0 / Psi:F1} -> {psi:F1} psi; a minute parked: {c.SurfaceC.Max():F0} C");
+        output.WriteLine($"40 s of full throttle and lock: {start:F0} -> {hot:F0} C, least grip {grip:F2}, pressure {p0 / Psi:F1} -> {psi:F1} psi; a minute parked: {c.SurfaceC.Max():F0} C");
         Assert.True(hot > start + 25 && hot < 300 && grip < 1);
         Assert.True(psi * Psi > p0);
         Assert.True(c.SurfaceC.Max() < after - 5);

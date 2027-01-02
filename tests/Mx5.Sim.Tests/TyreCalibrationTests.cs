@@ -307,12 +307,13 @@ public class TyreCalibrationTests(ITestOutputHelper output)
         output.WriteLine("T-TC-07: camber not modelled (c_gamma = p_gamma = 0 on every tyre): forces identical at 0, -2.8, -3.8 deg");
     }
 
-    /// <summary>T-TC-08/09: the tyre has no pressure or temperature input; this test documents it and fails when one appears.</summary>
+    /// <summary>T-TC-08/09: the tyre's grip has no pressure or temperature input; this test documents it and fails when one appears. (Its spring up and
+    /// down does follow the pressure: PHYSICS_MODEL §7.16.)</summary>
     [Fact]
     public void TTC08_09_NoPressureOrTemperatureInput()
     {
         var props = typeof(TyreSpec).GetProperties().Select(p => p.Name).ToList();
-        var press = props.Where(n => n.Contains("Pressure") && n != nameof(TyreSpec.ContactPressurePa)).ToList();
+        var press = props.Where(n => n.Contains("Pressure") && n is not (nameof(TyreSpec.ContactPressurePa) or nameof(TyreSpec.VerticalStiffnessPressureGain))).ToList();
         var temp = props.Where(n => n.Contains("Temp") || n.Contains("Thermal")).ToList();
         var evalParams = typeof(Mx5T1).GetMethods().Where(m => m.Name == "Evaluate").SelectMany(m => m.GetParameters()).Select(p => p.Name!).ToList();
         Assert.Empty(press);

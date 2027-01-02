@@ -7,7 +7,7 @@ public sealed record CornerSpec
 {
     /// <summary>Corner point r_i in the body frame (ground level at design ride height). [m]</summary>
     public Vec3 PositionB { get; init; }
-    /// <summary>Main wheel rate k_w = k_spring * MR^2 (suspension in series with the tyre once k_t is known; not yet). [N/m]</summary>
+    /// <summary>Main wheel rate k_w = k_spring * MR^2, of the suspension alone (the tyre's spring comes in series with it, §7.16). [N/m]</summary>
     public double WheelRateNPerM { get; init; }
     /// <summary>Compression at which the bump stop starts (delta_0 + gap). [m]</summary>
     public double BumpStopStartM { get; init; }
@@ -48,6 +48,24 @@ public sealed record CornerSpec
         return Math.Sign(v) * (c1 * knee + c2 * (s - knee));
     }
 
+    /// <summary>
+    /// Force of the spring and both stops on a wheel with its own mass (§7.16) that has moved up by <paramref name="travelM"/> from rest,
+    /// where the spring is pressed in by <paramref name="atRestM"/>. The bump stop starts at the same travel as in <see cref="SpringForce"/>.
+    /// Where the spring would be free the wheel hangs on a droop stop as stiff as the bump stop, so the force turns negative there. [N]
+    /// </summary>
+    public double HangingForce(double travelM, double atRestM)
+    {
+        double x = atRestM + travelM, over = travelM - (BumpStopStartM - DesignCompressionM);
+        return x < 0 ? BumpStopRateNPerM * x : over > 0 ? WheelRateNPerM * x + BumpStopRateNPerM * over : WheelRateNPerM * x;
+    }
+
+    /// <summary>Stored energy of <see cref="HangingForce"/>. [J]</summary>
+    public double HangingEnergy(double travelM, double atRestM)
+    {
+        double x = atRestM + travelM, over = Math.Max(0, travelM - (BumpStopStartM - DesignCompressionM));
+        return x < 0 ? 0.5 * BumpStopRateNPerM * x * x : 0.5 * WheelRateNPerM * x * x + 0.5 * BumpStopRateNPerM * over * over;
+    }
+
     /// <summary>Stored energy of f_k from 0 to delta (for energy tests). [J]</summary>
     public double SpringEnergy(double compressionM)
     {
@@ -75,8 +93,10 @@ public sealed partial record CarSpec
     /// <summary>Fraction of body roll reaching the wheel inclination, front and rear (PHYSICS_MODEL §7.3 epsilon). [-]</summary>
     public double CamberRollFactorFront { get; init; } = 1;
     public double CamberRollFactorRear { get; init; } = 1;
-    /// <summary>Per-corner unsprung mass FL FR RL RR, recorded only: no separate dynamics until the unsprung DOF (PM §7.16). [kg]</summary>
+    /// <summary>Mass that moves with each wheel, FL FR RL RR, part of <see cref="MassKg"/> (PM §7.16). Empty = not known. [kg]</summary>
     public double[] UnsprungMassKg { get; init; } = [];
+    /// <summary>Everything the model with wheel mass needs is known: what moves with each wheel, and the vertical stiffness of the tyres.</summary>
+    public bool HasWheelMass => UnsprungMassKg.Length == 4 && Tyre.VerticalStiffnessNPerM > 0 && TyreAt(2).VerticalStiffnessNPerM > 0;
 }
 
 public static partial class CarSpecAssembler

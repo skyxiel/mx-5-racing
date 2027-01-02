@@ -34,6 +34,7 @@ internal static class TyreModel
                 ? car.TyreAt(i).Evaluate(fn[i], s.SlipKappa[i], s.SlipQ[i], 0.0, wk[i].Vcx, wk[i].Vcy, wk[i].Vsx, s.WheelSpin[i], w.CornerMassKg[i], w.Surface[i])
                 : default;
             d.Fx[i] = wk[i].F.Fx; d.Fy[i] = wk[i].F.Fy; d.Mz[i] = wk[i].F.Mz; d.TyreLoadClamped[i] = wk[i].F.LoadClamped;
+            d.ContactPatchLength[i] = 2 * ContactPatch.HalfLengthM(fn[i], car.Spec.TyreAt(i).ContactPressurePa, car.Spec.TyreAt(i).WidthM);
             double avx = Math.Abs(wk[i].Vcx);
             d.SlipRatio[i] = avx > 0.1 ? (s.WheelSpin[i] * re[i] - wk[i].Vcx) / avx : double.NaN;
             d.SlipAngle[i] = avx > 0.1 ? Math.Atan2(-wk[i].Vcy, avx) : double.NaN;

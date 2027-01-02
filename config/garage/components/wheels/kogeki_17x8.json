@@ -143,7 +143,7 @@
     },
     "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
   },
-  "caveat": "The tyre stays the same: the extra width has no effect in the model, and neither does the ride benefit of less unsprung mass.",
+  "caveat": "The tyre stays the same: the extra width has no effect in the model.",
   "metadata": {
     "research_id": "WHT-004"
   }

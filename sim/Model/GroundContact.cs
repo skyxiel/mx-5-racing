@@ -5,7 +5,8 @@ namespace Mx5.Sim.Model;
 
 /// <summary>
 /// The road under each wheel (PHYSICS_MODEL §4.4, §4.6): where the corner points are, height and normal of the ground there,
-/// and the surface as the tyre meets it (material, roughness, water, temperature, a bent wheel). One point per wheel.
+/// and the surface as the tyre meets it (material, roughness, water, temperature, a bent wheel). One point per wheel, or the length of
+/// the tyre where the road has something short in it and the car's wheels have their own mass.
 /// </summary>
 internal static class GroundContact
 {
@@ -15,15 +16,18 @@ internal static class GroundContact
         var sp = car.Spec;
         var d = car.Diag;
         var hurt = w.Hurt;
+        var wheels = w.Wheels;
         Vec3[] P = w.P, vP = w.VP;
         var sfc = w.Surface;
         for (int i = 0; i < 4; i++)
         {
-            var r = sp.Corners[i].PositionB;
+            // §4.4: the corner point is fixed in the body, or moves with a wheel that has its own mass (§7.16).
+            var r = wheels is null ? sp.Corners[i].PositionB : wheels.Bottom(s, i);
+            w.Arm[i] = r;
             P[i] = s.PositionE + w.R * r;
-            vP[i] = s.VelocityE + w.R * w.RatesB.Cross(r);
-            // §4.4: ground under the corner point; compression measured along the local normal.
-            var gs = car.Ground.Sample(P[i].X, P[i].Y, ref s.GroundHint[i]);
+            vP[i] = s.VelocityE + w.R * (wheels is null ? w.RatesB.Cross(r) : w.RatesB.Cross(r) + wheels.Slide(s, i));
+            // Ground under it; compression measured along the local normal.
+            var gs = wheels is null ? car.Ground.Sample(P[i].X, P[i].Y, ref s.GroundHint[i]) : wheels.Road(car, w, i, ref s.GroundHint[i]);
             sfc[i] = TyreSurface.Reference;
             if (car.Surfaces != null)
             {

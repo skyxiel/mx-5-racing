@@ -27,16 +27,25 @@ def save(rel, data):
     open(path(rel), "w", encoding="utf-8").write(text + "\n")
 
 
+def tyre_stiffness(width, radius, name, kpa):
+    """Vertical stiffness of a radial tyre from its size and pressure (RR-341, coefficients from memory). [N/m]"""
+    rim = float(re.search(r"[R-](\d+)( class)?$", name).group(1)) * 0.0254
+    aspect = 100 * (radius - rim / 2) / width
+    return 9806.65 * (0.00028 * kpa * math.sqrt((1.03 - 0.004 * aspect) * width * 2 * radius * 1e6) + 3.45)
+
+
 def database(b, c):
     doc = {k: v for k, v in TEMPLATE.items() if k not in ("parameters", "vehicle", "_note")}
     pars = {}
     conf = {V: "high", I: "medium", E: "low", A: "low"}
 
-    def put(key, value, unit, status, note="", src=None):
+    def put(key, value, unit, status, note="", src=None, ref=None, span=None):
+        """span: lowest and highest believable value, as shares of the value."""
         group, name = key.split(".")
         src = status != A if src is None else src
-        pars.setdefault(group, {})[name] = {"value": value, "unit": unit, "status": status, "ref": c["ref"] if src else None,
-            "url": c["url"] if src and status in (V, I) else None, "confidence": conf[status], "notes": note}
+        pars.setdefault(group, {})[name] = {"value": value, "unit": unit, "status": status, "ref": ref or (c["ref"] if src else None),
+            "url": c["url"] if src and status in (V, I) else None, "confidence": conf.get(status, "none"), "notes": note}
+        if span: pars[group][name]["range"] = [round(value * s, -len(str(int(value))) + 2) for s in span]
 
     # What is not this car's own: model settings, as every other car has them.
     for g, group in TEMPLATE["parameters"].items():
@@ -92,14 +101,15 @@ def database(b, c):
     put("dimensions_mass.front_weight_fraction_cup", round(f, 4), "none", E, "With the driver. The key name comes from the Cup car.")
     put("dimensions_mass.fuel_capacity_road", c["tank"][0] / 1000, "m^3", c["tank"][1], c["tank"][2])
     put("dimensions_mass.cg_height", h, "m", A, c["h"][2] or "Not published; by the car's height and kind.")
-    put("dimensions_mass.unsprung_mass_front", c["unsprung"][0], "kg", A); put("dimensions_mass.unsprung_mass_rear", c["unsprung"][1], "kg", A)
+    for i, ax in enumerate(("front", "rear")):
+        put(f"dimensions_mass.unsprung_mass_{ax}", c["unsprung"][i], "kg", A, "Not weighed: by the size of the wheel, the brake and the axle.", span=(0.8, 1.2))
     t = (tf + tr) / 2
     put("dimensions_mass.inertia_roll_Ixx", c.get("Ixx", round(410 * (m / 1138) * (t / 1.5) ** 2)), "kg*m^2", A, "Mostly the seated driver." if "Ixx" in c else "The MX-5's, scaled with mass and track.")
     put("dimensions_mass.inertia_pitch_Iyy", round(0.93 * c["kI"] * m * a * bb), "kg*m^2", A, "A little under yaw.")
     put("dimensions_mass.inertia_yaw_Izz", round(c["kI"] * m * a * bb), "kg*m^2", A, f"{c['kI']} x m a b, by how far the heavy parts sit from the middle.")
     # Springs from the ride frequency, bars from the roll per g and the front share of it.
     kw = [(2 * math.pi * c["hz"][0]) ** 2 * m * f / 2, (2 * math.pi * c["hz"][1]) ** 2 * m * (1 - f) / 2]
-    sp = "Not published. At the wheel (motion ratio 1), from an assumed ride frequency of {} Hz."
+    sp = "Not published. At the wheel (motion ratio 1), from an assumed ride frequency of {} Hz" + ("." if c.get("kart") else " on the springs alone; the tyres add their own give.")
     for i, ax in enumerate(("front", "rear")):
         put(f"suspension.spring_rate_{ax}", round(kw[i], -1), "N/m", A, sp.format(c["hz"][i])); put(f"suspension.motion_ratio_{ax}", 1, "none", A, "The spring rate is given at the wheel.")
         put(f"suspension.damping_ratio_bump_{ax}", c["zeta"][0], "none", A); put(f"suspension.damping_ratio_rebound_{ax}", c["zeta"][1], "none", A)
@@ -143,6 +153,16 @@ def database(b, c):
         put("tyre_rear.radius_unloaded", r, "m", E, "From the size."); put("tyre_rear.radius_effective_rolling", round(r * 0.984, 4), "m", E); put("tyre_rear.width", w, "m", E)
         put("tyre_rear.load_nominal", ln, "N", A, "A wider tyre loses less grip under load: scaled with the width."); put("tyre_rear.load_clamp_model", round(1.5 * mx), "N", A)
         put("tyre_rear.wheel_spin_inertia", js, "kg*m^2", A)
+    # The tyre as a spring (PHYSICS_MODEL §7.16, ADR-323), at its warm pressure.
+    if c.get("kart"):
+        put("tyre.vertical_stiffness", None, "N/m", "UNKNOWN", "Left empty on purpose: a kart's spring rates already stand for the give of its tyres and frame (KL-270), so its wheels keep no mass of their own (KL-323).")
+    else:
+        kpa = c.get("kpa", 220)
+        for i, (t, (n, r, w)) in enumerate((("tyre", c["tyre"][:3]), ("tyre_rear", c["rear"][:3] if "rear" in c else c["tyre"][:3]))):
+            if i and "rear" not in c: break
+            k = round(tyre_stiffness(w, r, n, kpa), -3)
+            put(f"{t}.vertical_stiffness", k, "N/m", E, f"Not published. A formula for radial tyres (RR-341) with this size at {kpa} kPa.", ref="RR-341", span=(0.75, 1.25))
+            put(f"{t}.vertical_damping", round(0.07 * math.sqrt(k * c["unsprung"][i]), -1), "N*s/m", A, "The same share of critical damping as the MX-5's rolling tyre, 3.5 %.", ref="RR-342, RR-345", span=(0.25, 2.5))
     # Brakes: enough at the front to lock it a quarter beyond the grip; the rear so that the front always goes first.
     d = mu * 1.08; Nf, Nr = m * G0 * (f + d * h / L) / 2, m * G0 * (1 - f - d * h / L) / 2; Rr = c["rear"][1] if "rear" in c else R
     grip = mu * 1.0727
@@ -160,8 +180,8 @@ def database(b, c):
     adr = "ADR-270" if c.get("kart") else "ADR-150"
     doc = {"_note": f"{c['title']} ({adr}). Written by tools/cars/build_cars.py from tools/cars/car_data.py: change it there. Every value is tagged (ADR-018).",
         "schema_version": TEMPLATE["schema_version"],
-        "vehicle": {"name": c["name"], "base_id": b, "definition_version": f"{b} v1", "purpose": "A car for the other series (ADR-150)." if adr == "ADR-150" else "A hire kart of Daytona Milton Keynes (ADR-270).", "owner": "technical-researcher (edits with director approval, ADR-019)",
-            "decision": adr, "register": "docs/RESEARCH_REGISTER.md", "created": "2026-12-28" if adr == "ADR-150" else "2027-01-01", "updated": "2026-12-28" if adr == "ADR-150" else "2027-01-01",
+        "vehicle": {"name": c["name"], "base_id": b, "definition_version": f"{b} v1" if c.get("kart") else f"{b} v1.1", "purpose": "A car for the other series (ADR-150)." if adr == "ADR-150" else "A hire kart of Daytona Milton Keynes (ADR-270).", "owner": "technical-researcher (edits with director approval, ADR-019)",
+            "decision": adr, "register": "docs/RESEARCH_REGISTER.md", "created": "2026-12-28" if adr == "ADR-150" else "2027-01-01", "updated": "2027-01-02",
             "not_yet_car_data": "Tyre and frame stiffness, centre of gravity height, inertias, brake torque, clutch speeds, steering and tyre force data. See KNOWN_LIMITATIONS KL-270." if c.get("kart") else "Springs, bars, dampers, centre of gravity height, inertias, brake torque, differential locking and tyre force data. See KNOWN_LIMITATIONS KL-150."},
         "conventions": TEMPLATE["conventions"], "parameters": pars}
     save(f"config/vehicle/cars/{b}.json", doc)

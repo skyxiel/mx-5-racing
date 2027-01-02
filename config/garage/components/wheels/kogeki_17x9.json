@@ -143,7 +143,7 @@
     },
     "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
   },
-  "caveat": "The tyre stays the same: the extra width has no effect in the model, and neither does the ride benefit of less unsprung mass. A 17 x 9 carries more of its mass in the barrel than the method assumes, so the inertia saving may be smaller.",
+  "caveat": "The tyre stays the same: the extra width has no effect in the model. A 17 x 9 carries more of its mass in the barrel than the method assumes, so the inertia saving may be smaller.",
   "metadata": {
     "research_id": "WHT-018"
   }

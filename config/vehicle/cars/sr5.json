@@ -10,7 +10,7 @@
     "decision": "ADR-270",
     "register": "docs/RESEARCH_REGISTER.md",
     "created": "2027-01-01",
-    "updated": "2027-01-01",
+    "updated": "2027-01-02",
     "not_yet_car_data": "Tyre and frame stiffness, centre of gravity height, inertias, brake torque, clutch speeds, steering and tyre force data. See KNOWN_LIMITATIONS KL-270."
   },
   "conventions": {
@@ -512,7 +512,8 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": ""
+        "notes": "Not weighed: by the size of the wheel, the brake and the axle.",
+        "range": [3.2, 4.8]
       },
       "unsprung_mass_rear": {
         "value": 7,
@@ -521,7 +522,8 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": ""
+        "notes": "Not weighed: by the size of the wheel, the brake and the axle.",
+        "range": [5.6, 8.4]
       },
       "inertia_roll_Ixx": {
         "value": 19,
@@ -952,14 +954,15 @@
         "confidence": "low",
         "notes": "Small wheel, low pressure."
       },
-      "vertical_stiffness": {
-        "value": null,
-        "unit": "N/m",
-        "status": "UNKNOWN",
-        "ref": null,
-        "url": null,
-        "confidence": "none",
-        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      "vertical_stiffness_pressure_gain": {
+        "value": 0.75,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-343, RR-341",
+        "url": "https://saemobilus.sae.org/papers/experimental-evaluation-tyre-vertical-dynamic-stiffness-damping-ride-model-applications-using-flat-trac-2026-26-0607",
+        "confidence": "medium",
+        "notes": "Model setting, as the MX-5: relative change of the vertical stiffness per relative change of gauge pressure, about the tyre's standard warm pressure.",
+        "range": [0.6, 0.9]
       },
       "wheel_mass": {
         "value": null,
@@ -1059,6 +1062,15 @@
         "url": null,
         "confidence": "low",
         "notes": ""
+      },
+      "vertical_stiffness": {
+        "value": null,
+        "unit": "N/m",
+        "status": "UNKNOWN",
+        "ref": "RR-330",
+        "url": null,
+        "confidence": "none",
+        "notes": "Left empty on purpose: a kart's spring rates already stand for the give of its tyres and frame (KL-270), so its wheels keep no mass of their own (KL-323)."
       }
     },
     "brakes": {
