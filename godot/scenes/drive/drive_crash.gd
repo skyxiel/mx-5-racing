@@ -99,6 +99,8 @@ func placed(whole: bool) -> void:
 
 
 func frame(delta: float) -> void:
+	if has_meta(&"held"):   # CrashPerf
+		return
 	for c in cars:
 		if c.sim.CrashCount != c.count:
 			c.count = c.sim.CrashCount

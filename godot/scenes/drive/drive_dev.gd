@@ -51,6 +51,10 @@ func apply_args() -> void:
 			_drift_shot.call_deferred(a.trim_prefix("--drift-shot="))
 		elif a.begins_with("--foot-shots="):
 			_foot_shots.call_deferred(a.trim_prefix("--foot-shots="))
+		elif a == "--crash-perf" or a.begins_with("--crash-perf="):
+			var costs_ := CrashPerf.new(drive, float(a.trim_prefix("--crash-perf=")) if a.contains("=") else 0.0)
+			drive.add_child(costs_)
+			costs_.run.call_deferred()
 		elif a.begins_with("--crash-shots="):
 			_crash_shots.call_deferred(a.trim_prefix("--crash-shots="))
 		elif a == "--ffb-panel":
