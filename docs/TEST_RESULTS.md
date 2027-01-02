@@ -2,6 +2,12 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2027-01-02: Daytona Milton Keynes rebuilt (ADR-342)
+- Self-test part karts: 0 failures. Autopilot lap 98.1 s, no wheel off the road; the pit lane is clear, tarmac and within 0.07 m of the height the physics uses.
+- Physics tests FastLap, CarRange and Race: 95 of 95. Best computer laps: SR5 77.8 s (record 71.6), DMAX 66.2 s (best seen 64.2). Karts not retuned.
+- `--budget`: 0.88 M triangles, 744 draws (before 0.78 M, 689); with a race 0.87 M, 671. Limits 2.5 M and 1500. Software drawing, 320x180.
+- **Not tested:** a person driving it, a real graphics card, the frame rate.
+
 ## 2027-01-01: track builder in 3D, with bridges (ADR-185)
 - Full physics tests: 1197 of 1199 passed; the two failures are the known ones (KL-020, KL-022). New since: 8 computer cars race 3 laps over and under a bridge, all finish, each on its own level.
 - Self-test part builder: 0 failures, with an autopilot lap of the Bridge circuit (79.8 s, no barrier touched). Parts race and uk1: 0 failures. Pad menus: 214 checks, 0 failed, in a fresh user folder; two garage design checks fail when the test runs again on the files of an earlier run, also without this change.

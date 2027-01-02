@@ -225,6 +225,10 @@ From one 24-minute Sodi race video (RR-404), judged from sampled frames. ESTIMAT
 5. Tyre walls, fence, gantry, floodlights, pit building, tent and banners (section 8).
 6. Keep heights and direction. No banking.
 
+## 13a. As built (package 4.2, 2027-01-02)
+
+Items 1 to 3, 5 and 6 are built (ADR-342): 1129 m, 13 corners, a 222 m pit lane. Item 4: the kerb places are in `kt_daytona_mk.json` under `kerbs`, without a shape. The game still paints its general red and white kerbs by curvature.
+
 ## 14. Still unknown
 
 Kerb heights and shapes; banking and camber; the 1 m laser heights; small bumps; pit lane width; the exact timing line; why the venue says 1,360 m. A walk-round photo set from a visit would settle most of the kerb and object questions.

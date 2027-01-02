@@ -10,6 +10,7 @@ const SPAN := 48.0            ## [m] from one railway mast to the next
 
 var rails := 0
 var masts := 0
+var lane_walls := 0           ## pieces of wall beside the pit lane
 
 
 ## Same arguments as for a circuit, so the drive scene treats both alike.
@@ -28,6 +29,15 @@ func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, b
 	if ground == null:
 		return
 	_lines(scene.get("fence", []), ground, false, obstacles)
+	var kart: Dictionary = scene.get("kart", {})
+	_lane_walls(kart.get("walls", []), ground, obstacles)
+	_limit_lines(track.meta.get("lane", {}), ground)
+	_white_fence(kart.get("white_fence", []), ground, obstacles)
+	_gazebos(kart.get("gazebos", []), ground, obstacles)
+	for q: Dictionary in kart.get("props", []):
+		_prop(String(q.k), _stand(ground, float(q.x), float(q.y)), float(q.yaw), obstacles)
+	for r: Array in kart.get("pit_building", []):
+		_pit_building(r, ground, obstacles)
 	_railway(scene.get("rails", []), ground)
 	for t: Array in scene.get("tents", []):
 		_big_top(_land(ground, float(t[0]), float(t[1])), float(t[2]))
@@ -40,6 +50,17 @@ func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, b
 static func _land(ground: Node3D, x: float, y: float) -> Vector3:
 	var p := Vector3(-y, 0, -x)
 	p.y = float(ground.FieldHeightAt(p))
+	return p
+
+
+## A point on whatever is drawn there: the verge beside the road (level with it), else the land, which lies a little lower.
+func _stand(ground: Node3D, x: float, y: float) -> Vector3:
+	var p := _land(ground, x, y)
+	var i := _track.nearest_index(p, -1)
+	var lat := _track.lateral_offset(p, i)
+	var off := absf(lat) - _track.half_width_left[i]
+	if off <= _offset(i, signf(lat), "verge") + 0.6:
+		p.y = _track.at(i, lat).y
 	return p
 
 
@@ -77,6 +98,163 @@ func _barrier(sign_: float, obstacles: RefCounted) -> void:
 	for at: int in near:
 		_finish(near[at], "TyreWall", rubber, 90.0)
 		_finish(far[at], "TyreWallFar", rubber, 0.0, false, 90.0)
+
+
+## A beam with both ends closed.
+static func _box(st: SurfaceTool, a: Vector3, b: Vector3, out: Vector3, lo: float, hi: float, deep: float, col: Color) -> void:
+	_beam(st, a, b, out, lo, hi, deep, col)
+	var along := (b - a).normalized()
+	var l := Vector3.UP * lo
+	var h := Vector3.UP * hi
+	var d := out * deep
+	_quad(st, [a + l, a + l + d, a + h + d, a + h], -along, col)
+	_quad(st, [b + l, b + l + d, b + h + d, b + h], along, col)
+
+
+## A wall `height` high along lines of [x, y] map points, solid, painted in lengths of two colours.
+func _walls(lines: Array, ground: Node3D, obstacles: RefCounted, name_: String, height: float, deep: float, first: Color, second: Color, seen: float) -> int:
+	var chunks := {}
+	var count := 0
+	for line: Array in lines:
+		for k in line.size() - 1:
+			var a := _stand(ground, line[k][0], line[k][1])
+			var b := _stand(ground, line[k + 1][0], line[k + 1][1])
+			var along := Vector3(b.x - a.x, 0, b.z - a.z)
+			if along.length() < 0.2:
+				continue
+			var out := Vector3.UP.cross(along.normalized())
+			if obstacles != null:
+				obstacles.AddWall((a + b) * 0.5, atan2(along.x, along.z), along.length() * 0.5 + 0.05, deep * 0.5)
+			var key := Vector2i(floori(a.x / PIECE_M), floori(a.z / PIECE_M))
+			if not chunks.has(key):
+				chunks[key] = _start()
+			_beam(chunks[key], a - out * deep * 0.5, b - out * deep * 0.5, out, -0.5, height, deep, first if (k / 2) % 2 == 0 else second)
+			count += 1
+	for key: Vector2i in chunks:
+		_finish(chunks[key], name_, _paint(Color.WHITE, 0.85), seen)
+	return count
+
+
+## Red and white plastic barriers down both sides of the pit lane.
+func _lane_walls(lines: Array, ground: Node3D, obstacles: RefCounted) -> void:
+	lane_walls = _walls(lines, ground, obstacles, "LaneWall", 0.5, 0.35, RED, WHITE, 250.0)
+
+
+## The white fence along the long sides of the site.
+func _white_fence(lines: Array, ground: Node3D, obstacles: RefCounted) -> void:
+	_walls(lines, ground, obstacles, "WhiteFence", 1.4, 0.12, WHITE.darkened(0.08), WHITE.darkened(0.14), 500.0)
+
+
+## The white lines where the pit lane's speed limit starts and ends, each with its sign.
+func _limit_lines(lane: Dictionary, ground: Node3D) -> void:
+	var pts: Array = lane.get("points", [])
+	if pts.size() < 40:
+		return
+	var st := _start()
+	var half := float(lane.half_m)
+	for k: int in [18, pts.size() - 19]:                  # about 27 m in from each end
+		var a := _stand(ground, pts[k][0], pts[k][1])
+		var f := _stand(ground, pts[k + 1][0], pts[k + 1][1]) - a
+		f.y = 0.0
+		f = f.normalized()
+		var side := Vector3.UP.cross(f)
+		var y := Vector3.UP * 0.05
+		_quad(st, [a - side * half + y, a + side * half + y, a + side * half + y + f * 0.3, a - side * half + y + f * 0.3], Vector3.UP, WHITE)
+		var foot := a + side * (half + 0.9)
+		_box(st, foot - f * 0.04, foot + f * 0.04, side, -0.2, 1.3, 0.08, GREY)
+		_box(st, foot - f * 0.04 - side * 0.3, foot + f * 0.04 - side * 0.3, side, 1.3, 1.8, 0.7, WHITE)
+		for face: float in [-1.0, 1.0]:
+			var text := Label3D.new()
+			text.text = "%d MPH" % int(lane.limit_mph)
+			text.font_size = 64
+			text.pixel_size = 0.0035
+			text.outline_size = 0
+			text.modulate = DARK
+			text.position = foot + side * 0.05 + f * 0.06 * face + Vector3.UP * 1.55
+			text.basis = Basis.looking_at(-f * face)
+			text.visibility_range_end = 80.0
+			add_child(text)
+	_finish(st, "PitLimit", _paint(Color.WHITE, 0.9), 200.0, false)
+
+
+## Open tents in the paddock. [x, y, heading].
+func _gazebos(list: Array, ground: Node3D, obstacles: RefCounted) -> void:
+	if list.is_empty():
+		return
+	var st := _start()
+	var n := 0
+	for g: Array in list:
+		var at := _stand(ground, g[0], g[1])
+		var f := Vector3(-sin(float(g[2])), 0, -cos(float(g[2])))
+		var side := Vector3.UP.cross(f)
+		var corners: Array[Vector3] = [at + (f + side) * 1.5, at + (f - side) * 1.5, at - (f + side) * 1.5, at - (f - side) * 1.5]
+		var top := at + Vector3.UP * 3.2
+		for k in 4:
+			var a := corners[k]
+			var b := corners[(k + 1) % 4]
+			_box(st, a, a + f * 0.06, side, -0.2, 2.3, 0.06, GREY)
+			var out := ((a + b) * 0.5 - at).normalized()
+			_quad(st, [a + Vector3.UP * 2.3, b + Vector3.UP * 2.3, top, top], out + Vector3.UP, RED if n % 2 == 0 else WHITE)
+		if obstacles != null:
+			obstacles.AddWall(at, atan2(f.x, f.z), 1.5, 1.5)
+		n += 1
+	_finish(st, "Gazebos", _paint(Color.WHITE, 0.85), 220.0)
+
+
+## A floodlight, a lamp, the small hut or one of the red pylons.
+func _prop(kind: String, at: Vector3, yaw: float, obstacles: RefCounted) -> void:
+	var st := _start()
+	var f := Vector3(-sin(yaw), 0, -cos(yaw))
+	var side := Vector3.UP.cross(f)
+	var post := func(half: float, lo: float, hi: float, col: Color) -> void:
+		_box(st, at - f * half - side * half, at + f * half - side * half, side, lo, hi, half * 2.0, col)
+	var solid := 0.2
+	var seen := 500.0
+	match kind:
+		"floodlight":
+			post.call(0.12, -0.2, 9.0, GREY)
+			_box(st, at - side * 0.9, at + side * 0.9, f, 9.0, 9.35, 0.25, DARK)
+		"lamp":
+			post.call(0.07, -0.2, 4.5, GREY)
+			_box(st, at - side * 0.3, at + side * 0.3, f, 4.5, 4.75, 0.35, DARK)
+		"hut":
+			post.call(1.3, -0.3, 2.2, Color(0.55, 0.50, 0.42))
+			post.call(1.5, 2.2, 2.45, DARK)
+			solid = 1.3
+		"pylon":
+			post.call(0.3, -0.2, 2.4, RED)
+			post.call(0.34, 2.4, 2.55, WHITE)
+			solid = 0.3
+			seen = 300.0
+	if obstacles != null:
+		obstacles.AddWall(at, yaw, solid, solid)
+	_finish(st, "Prop_" + kind, _paint(Color.WHITE, 0.8), seen)
+
+
+## Two storeys with a band of windows on each and a tower at both ends. [x, y, heading of the long side, length, width].
+func _pit_building(r: Array, ground: Node3D, obstacles: RefCounted) -> void:
+	var at := _land(ground, r[0], r[1])
+	var yaw := float(r[2])
+	var f := Vector3(-sin(yaw), 0, -cos(yaw))
+	var side := Vector3.UP.cross(f)
+	var half := float(r[3]) * 0.5
+	var wide := float(r[4])
+	var st := _start()
+	var block := func(from: float, to: float, deep: float, lo: float, hi: float, col: Color) -> void:
+		_box(st, at + f * from - side * deep * 0.5, at + f * to - side * deep * 0.5, side, lo, hi, deep, col)
+	block.call(-half + 4.0, half - 4.0, wide, -0.5, 6.0, WHITE.darkened(0.1))
+	for floor_: float in [1.1, 4.0]:
+		block.call(-half + 4.5, half - 4.5, wide + 0.08, floor_, floor_ + 1.2, Color(0.24, 0.30, 0.36))
+	block.call(-half + 3.8, half - 3.8, wide + 0.4, 6.0, 6.25, DARK)
+	for end: float in [-1.0, 1.0]:
+		var inner := end * (half - 4.0)
+		var outer := end * half
+		block.call(minf(inner, outer), maxf(inner, outer), minf(wide, 6.0), -0.5, 9.0, WHITE.darkened(0.04))
+		block.call(minf(inner, outer), maxf(inner, outer), minf(wide, 6.0) + 0.08, 7.0, 8.2, Color(0.24, 0.30, 0.36))
+		block.call(minf(inner, outer) - 0.2, maxf(inner, outer) + 0.2, minf(wide, 6.0) + 0.4, 9.0, 9.3, RED)
+	if obstacles != null:
+		obstacles.AddWall(at, atan2(f.x, f.z), half, wide * 0.5)
+	_finish(st, "PitBuilding", _paint(Color.WHITE, 0.9), 900.0)
 
 
 ## Two steel rails per track, and a mast gantry over all of them every SPAN metres with a wire over each.
