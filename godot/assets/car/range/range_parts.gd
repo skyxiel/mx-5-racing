@@ -3,8 +3,9 @@ extends RefCounted
 ## What the garage bolts onto a RangeBody car: lips, skirts, wide arches, wings, lamps, flaps; and the numbers and
 ## made-up sponsor names of the racing versions. Shapes are ours; sizes ASSUMED.
 
-const SPONSORS := {"mini": ["PIPKIN", "TARNBECK TYRES"], "gti": ["QUILLMOOR", "PIPKIN"], "escort": ["TARNBECK TYRES", "QUILLMOOR OIL"], "evo": ["QUILLMOOR", "TARNBECK"], "s15": ["TARNBECK", "PIPKIN DRIFT"], "mustang": ["QUILLMOOR", "PIPKIN"], "gt3": ["TARNBECK", "QUILLMOOR OIL"], "mx5_na": ["QUILLMOOR", "PIPKIN"], "mx5_nb": ["TARNBECK", "PIPKIN"], "mx5_nc": ["QUILLMOOR", "TARNBECK"]}
-const NUMBERS := {"mini": "14", "gti": "20", "escort": "8", "evo": "6", "s15": "15", "mustang": "65", "gt3": "92", "mx5_na": "89", "mx5_nb": "98", "mx5_nc": "5"}
+const SPONSORS := {"mini": ["PIPKIN", "TARNBECK TYRES"], "gti": ["QUILLMOOR", "PIPKIN"], "escort": ["TARNBECK TYRES", "QUILLMOOR OIL"], "evo": ["QUILLMOOR", "TARNBECK"], "s15": ["TARNBECK", "PIPKIN DRIFT"], "mustang": ["QUILLMOOR", "PIPKIN"], "gt3": ["TARNBECK", "QUILLMOOR OIL"], "mx5_na": ["QUILLMOOR", "PIPKIN"], "mx5_nb": ["TARNBECK", "PIPKIN"], "mx5_nc": ["QUILLMOOR", "TARNBECK"],
+	"mx5_na94": ["PIPKIN", "TARNBECK"], "mx5_nb01": ["QUILLMOOR", "PIPKIN"], "mx5_nc09": ["TARNBECK", "QUILLMOOR"], "mx5_nc13": ["PIPKIN", "QUILLMOOR"], "s13": ["PIPKIN DRIFT", "QUILLMOOR"], "s14": ["TARNBECK", "PIPKIN DRIFT"], "s14k": ["QUILLMOOR", "PIPKIN DRIFT"]}
+const NUMBERS := {"mini": "14", "gti": "20", "escort": "8", "evo": "6", "s15": "15", "mustang": "65", "gt3": "92", "mx5_na": "89", "mx5_nb": "98", "mx5_nc": "5", "mx5_na94": "94", "mx5_nb01": "21", "mx5_nc09": "29", "mx5_nc13": "33", "s13": "13", "s14": "14", "s14k": "44"}
 
 var b: RangeBody
 var k: CarMeshKit

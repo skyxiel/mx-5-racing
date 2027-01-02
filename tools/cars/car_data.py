@@ -165,3 +165,35 @@ OLD_MX5 = {
         L=2.330, tf=1.490, tr=1.495, size=(3.995, 1.720, 1.245), tyre=("205/45 R17 84W", 0.3079, 0.205, 7.0, 17),
         preset=("mx5_nc_road", "MX-5 NC, standard", "The third MX-5, bigger and rounder. Not final: it drives on the ND road car's numbers for now.")),
 }
+
+# Further years and models (ADR-156): each drives on the numbers of the car in "like" and takes the parts of "parts_of".
+# Only the sizes given here are its own. None: the same as the car it is like.
+_ND = dict(like="road_nd2_club", parts_of="road_nd2_club", L=None, ref="RR-322", url="https://en.wikipedia.org/wiki/Mazda_MX-5_(ND)", size=(3.915, 1.730, 1.235))
+_S = dict(like="s15", parts_of="s15")
+YEARS = {
+    "road_nd1_2016": dict(_ND, title="MX-5 ND road car 2016", name="Mazda MX-5 ND 2.0, 2016",
+        preset=("road_2016", "MX-5 2016, standard", "The first ND, with dark grey wheels. Not final: the real one has 158 hp, but it drives on the 2019 car's numbers for now.")),
+    "road_nd3_2024": dict(_ND, title="MX-5 ND road car 2024", name="Mazda MX-5 ND 2.0, 2024",
+        preset=("road_2024", "MX-5 2024, standard", "The ND with its new lamps and wheels. Not final: it drives on the 2019 car's numbers for now.")),
+    "mx5_na94": dict(like="road_nd2_club", parts_of="mx5_na", title="MX-5 NA 1.8, 1994 (drives like the ND)", name="Mazda MX-5 NA 1.8, 1994", ref="RR-318", url="https://auto-data.net/en/mazda-mx-5-i-na-1.8-130hp-11263",
+        L=2.265, tf=1.410, tr=1.430, size=(3.975, 1.675, 1.230), tyre=("185/60 R14 82H", 0.2888, 0.185, 6.0, 14),
+        preset=("mx5_na94_road", "MX-5 NA 1994, standard", "The NA with the 1.8 engine: wider wheels and bigger brake discs. Not final: it drives on the ND road car's numbers for now.")),
+    "mx5_nb01": dict(like="road_nd2_club", parts_of="mx5_nb", title="MX-5 NB 1.8, 2001 (drives like the ND)", name="Mazda MX-5 NB 1.8, 2001", ref="RR-319", url="https://www.auto-data.net/en/mazda-mx-5-ii-nb-1.8i-16v-146hp-11260",
+        L=2.265, tf=1.405, tr=1.430, size=(3.975, 1.680, 1.220), tyre=("205/45 R16 83W", 0.2955, 0.205, 6.5, 16),
+        preset=("mx5_nb01_road", "MX-5 NB 2001, standard", "The NB with slimmer headlamps, a new nose and 16-inch wheels. Not final: it drives on the ND road car's numbers for now.")),
+    "mx5_nc09": dict(like="road_nd2_club", parts_of="mx5_nc", title="MX-5 NC 2.0, 2009 (drives like the ND)", name="Mazda MX-5 NC 2.0, 2009", ref="RR-320", url="https://www.auto-data.net/en/compare&carId1=17512&carId2=&carId3=",
+        L=2.330, tf=1.490, tr=1.495, size=(4.020, 1.720, 1.245), tyre=("205/45 R17 84W", 0.3079, 0.205, 7.0, 17),
+        preset=("mx5_nc09_road", "MX-5 NC 2009, standard", "The NC with a wider mouth and new lamps. Not final: it drives on the ND road car's numbers for now.")),
+    "mx5_nc13": dict(like="road_nd2_club", parts_of="mx5_nc", title="MX-5 NC 2.0, 2013 (drives like the ND)", name="Mazda MX-5 NC 2.0, 2013", ref="RR-321", url="https://www.vehiclesizes.com/cars/mazda/mx-5/mx-5-iii-nc-facelift-2012-roadster-2013",
+        L=2.330, tf=1.490, tr=1.495, size=(4.020, 1.720, 1.245), tyre=("205/45 R17 84W", 0.3079, 0.205, 7.0, 17),
+        preset=("mx5_nc13_road", "MX-5 NC 2013, standard", "The last NC, with black trim and dark wheels. Not final: it drives on the ND road car's numbers for now.")),
+    "s13": dict(_S, title="Nissan Silvia S13 (drives like the S15)", name="Nissan Silvia K's S13, 1989", ref="RR-323", url="https://www.nissan-global.com/EN/HERITAGE/silvia_ks.html",
+        L=2.475, tf=1.465, tr=1.460, size=(4.470, 1.690, 1.290), tyre=("195/60 R15", 0.3075, 0.195, 6.0, 15),
+        preset=("s13_road", "Nissan Silvia S13, standard", "The square one of 1988. Not final: it drives on the S15's numbers for now.")),
+    "s14": dict(_S, title="Nissan Silvia S14 (drives like the S15)", name="Nissan Silvia K's S14, 1994", ref="RR-324", url="https://www.nissan-global.com/EN/HERITAGE/silvia_ks_s14.html",
+        L=2.525, tf=1.480, tr=1.470, size=(4.500, 1.730, 1.295), tyre=("205/55 R16 89V", 0.3160, 0.205, 6.5, 16),
+        preset=("s14_road", "Nissan Silvia S14, standard", "Wider and rounder than the S13. Not final: it drives on the S15's numbers for now.")),
+    "s14k": dict(_S, title="Nissan Silvia S14, 1996 (drives like the S15)", name="Nissan Silvia K's S14, 1996", ref="RR-325", url="https://221616.com/catalog/nissan/silvia/199310_199901/1502021/",
+        L=2.525, tf=1.480, tr=1.470, size=(4.520, 1.730, 1.295), tyre=("205/55 R16 89V", 0.3160, 0.205, 6.5, 16),
+        preset=("s14k_road", "Nissan Silvia S14 1996, standard", "The S14 with narrow, angry headlamps. Not final: it drives on the S15's numbers for now.")),
+}

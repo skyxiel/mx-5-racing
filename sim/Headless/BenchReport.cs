@@ -32,7 +32,7 @@ public static class BenchReport
         var karts = cars.Where(c => c.Kart).ToList();
 
         b.Append("## Measured by the bench\n\nPhysics version ").Append(physicsVersion.ToString(inv))
-            .Append(". Every car as it comes, on a flat, dry reference surface, by the same test drivers. Settings and targets: `config/sim/bench.json`.\n");
+            .Append(". Every car as it comes, on a flat, dry reference surface, by the same test drivers. Left out: cars that still drive on another car's numbers (KL-155, KL-156). Settings and targets: `config/sim/bench.json`.\n");
 
         b.Append("\n### Against published figures\n\n| Car | Quantity | Target | Game | Difference | Source | Fitted |\n|---|---|---|---|---|---|---|\n");
         foreach (var t in cfg.Targets)

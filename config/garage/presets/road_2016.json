@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "road_2016",
+  "name": "MX-5 2016, standard",
+  "base": "road_nd1_2016",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "The first ND, with dark grey wheels. Not final: the real one has 158 hp, but it drives on the 2019 car's numbers for now."
+}

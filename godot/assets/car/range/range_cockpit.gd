@@ -5,8 +5,8 @@ extends RefCounted
 
 const TO_Z := Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0))
 const SWEEP := deg_to_rad(260.0)
-const RPM_TOP := {"mini": 8, "gti": 8, "escort": 11, "evo": 9, "s15": 9, "mustang": 8, "gt3": 10, "mx5_na": 8, "mx5_nb": 8, "mx5_nc": 8}
-const SPEED_TOP := {"mini": 200, "gti": 240, "escort": 240, "evo": 260, "s15": 260, "mustang": 300, "gt3": 320, "mx5_na": 240, "mx5_nb": 240, "mx5_nc": 240}
+const RPM_TOP := {"mini": 8, "gti": 8, "escort": 11, "evo": 9, "s15": 9, "mustang": 8, "gt3": 10, "mx5_na": 8, "mx5_nb": 8, "mx5_nc": 8, "mx5_na94": 8, "mx5_nb01": 8, "mx5_nc09": 8, "mx5_nc13": 8, "s13": 9, "s14": 9, "s14k": 9}
+const SPEED_TOP := {"mini": 200, "gti": 240, "escort": 240, "evo": 260, "s15": 260, "mustang": 300, "gt3": 320, "mx5_na": 240, "mx5_nb": 240, "mx5_nc": 240, "mx5_na94": 240, "mx5_nb01": 240, "mx5_nc09": 240, "mx5_nc13": 240, "s13": 260, "s14": 260, "s14k": 260}
 const LEAN := 0.24                          ## of the seat back, rearwards [rad]
 
 static var _made := {}

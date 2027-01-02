@@ -5,7 +5,7 @@ extends MenuScreen
 ## The go-kart page shows all karts at once.
 
 const TILE := Vector2(486, 390)
-const TILE_LOW := Vector2(486, 372)        ## cars and models have less to say
+const TILE_LOW := Vector2(486, 384)        ## cars and models have less to say
 
 var _here := "home"               ## entry of the side menu
 var _pick := Callable()           ## called with the build instead of making it the car in use (the garage)
@@ -117,7 +117,10 @@ func _cars(grid: Node) -> void:
 		var bases: Array = c.models.map(func(m: Dictionary) -> String: return m.base)
 		var on: bool = _now().base in bases
 		var sub := ", ".join(PackedStringArray(c.models.map(func(m: Dictionary) -> String: return m.title)))
-		var t := _tile(grid, _shown(_now().base if on else bases[0]), c.title, sub, on, func() -> void: _enter(c.id))
+		if bases.size() > 4:                     # too many to name
+			sub = "%d models" % bases.size()
+		var own: Array = c.models.filter(func(m: Dictionary) -> bool: return not m.has("physics_from"))
+		var t := _tile(grid, _shown(_now().base if on else (bases[0] if own.is_empty() else own[0].base)), c.title, sub, on, func() -> void: _enter(c.id))
 		_saved_fact(t, bases)
 		if on and not _pick.is_valid():
 			t.fact("check", "In use", Ui.ACCENT)

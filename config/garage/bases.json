@@ -153,6 +153,96 @@
         "open"
       ],
       "minimum_mass": null
+    },
+    "road_nd1_2016": {
+      "title": "MX-5 ND road car 2016",
+      "database": "config/vehicle/cars/road_nd1_2016.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null,
+      "parts_of": "road_nd2_club"
+    },
+    "road_nd3_2024": {
+      "title": "MX-5 ND road car 2024",
+      "database": "config/vehicle/cars/road_nd3_2024.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null,
+      "parts_of": "road_nd2_club"
+    },
+    "mx5_na94": {
+      "title": "MX-5 NA 1.8, 1994 (drives like the ND)",
+      "database": "config/vehicle/cars/mx5_na94.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null,
+      "parts_of": "mx5_na"
+    },
+    "mx5_nb01": {
+      "title": "MX-5 NB 1.8, 2001 (drives like the ND)",
+      "database": "config/vehicle/cars/mx5_nb01.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null,
+      "parts_of": "mx5_nb"
+    },
+    "mx5_nc09": {
+      "title": "MX-5 NC 2.0, 2009 (drives like the ND)",
+      "database": "config/vehicle/cars/mx5_nc09.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null,
+      "parts_of": "mx5_nc"
+    },
+    "mx5_nc13": {
+      "title": "MX-5 NC 2.0, 2013 (drives like the ND)",
+      "database": "config/vehicle/cars/mx5_nc13.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null,
+      "parts_of": "mx5_nc"
+    },
+    "s13": {
+      "title": "Nissan Silvia S13 (drives like the S15)",
+      "database": "config/vehicle/cars/s13.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null,
+      "parts_of": "s15"
+    },
+    "s14": {
+      "title": "Nissan Silvia S14 (drives like the S15)",
+      "database": "config/vehicle/cars/s14.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null,
+      "parts_of": "s15"
+    },
+    "s14k": {
+      "title": "Nissan Silvia S14, 1996 (drives like the S15)",
+      "database": "config/vehicle/cars/s14k.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null,
+      "parts_of": "s15"
     }
   }
 }

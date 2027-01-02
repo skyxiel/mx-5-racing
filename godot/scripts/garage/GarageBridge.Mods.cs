@@ -107,7 +107,8 @@ public partial class GarageBridge
         var (parts, f, r) = Svc.LookOf(s);
         var d = new GDict();
         foreach (var (k, v) in parts) d[k] = v;
-        return new GDict { ["car"] = s.BaseId.StartsWith("caterham") ? "seven" : s.BaseId.StartsWith("road") || s.BaseId.StartsWith("cup") ? "mx5" : s.BaseId, ["road"] = s.BaseId.StartsWith("road"), ["drop_front"] = f, ["drop_rear"] = r, ["parts"] = d };
+        return new GDict { ["car"] = s.BaseId.StartsWith("caterham") ? "seven" : s.BaseId.StartsWith("road") || s.BaseId.StartsWith("cup") ? "mx5" : s.BaseId, ["road"] = s.BaseId.StartsWith("road"), ["drop_front"] = f, ["drop_rear"] = r, ["parts"] = d,
+            ["year"] = s.BaseId.StartsWith("road_nd1") ? 2016 : s.BaseId.StartsWith("road_nd3") ? 2024 : 2019 };      // year: which lamps and wheels the ND body shows
     }
 
     public GDict Preset(string id) => FromSelection(Svc.Preset(id).Selection);

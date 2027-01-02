@@ -604,7 +604,8 @@ func keep_unsaved_car() -> String:
 ## Names of the cars for menus, by car key.
 const CAR_TITLES := {"seven": "Caterham Seven 420R", "road": "Road car", "cup": "Cup race car", "mini": "Mini Cooper S", "gti": "Peugeot 205 GTI", "escort": "Ford Escort RS1800", "evo": "Lancer Evolution VI",
 	"s15": "Nissan Silvia S15", "mustang": "Ford Mustang GT", "gt3": "Porsche 911 GT3 Cup", "single": "Hill climb single-seater", "sr5": "Sodi SR5 hire kart", "dmax": "DMAX race kart",
-	"mx5_na": "Mazda MX-5 NA", "mx5_nb": "Mazda MX-5 NB", "mx5_nc": "Mazda MX-5 NC"}
+	"mx5_na": "Mazda MX-5 NA", "mx5_nb": "Mazda MX-5 NB", "mx5_nc": "Mazda MX-5 NC",
+	"mx5_na94": "Mazda MX-5 NA 1994", "mx5_nb01": "Mazda MX-5 NB 2001", "mx5_nc09": "Mazda MX-5 NC 2009", "mx5_nc13": "Mazda MX-5 NC 2013", "s13": "Nissan Silvia S13", "s14": "Nissan Silvia S14", "s14k": "Nissan Silvia S14 1996"}
 
 
 ## Which car a selection is: a Mx5Car.CAR_KEYS name (the colour sets).
@@ -618,7 +619,7 @@ static func car_key_of(sel: Dictionary) -> String:
 ## The car's name for menus; with_rules adds the race car's rule set.
 static func car_title(sel: Dictionary, with_rules := false) -> String:
 	if car_key_of(sel) != "cup":
-		return CAR_TITLES[car_key_of(sel)]
+		return CAR_TITLES[car_key_of(sel)] + {"road_nd1_2016": " 2016", "road_nd3_2024": " 2024"}.get(sel.get("base", ""), "")
 	return "Cup race car" if not with_rules else ("Cup race car, race rules" if String(sel.get("mode", "")) == "cup" else "Cup race car, open class")
 
 

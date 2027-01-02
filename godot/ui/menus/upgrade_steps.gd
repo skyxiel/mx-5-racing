@@ -12,7 +12,7 @@ static var _data := {}
 static func areas(sel: Dictionary) -> Array:
 	if _data.is_empty():
 		_data = JSON.parse_string(FileAccess.get_file_as_string(DataPath.at(DATA)))
-	return (_data.bases as Dictionary).get(String(sel.get("base", "")), [])
+	return (_data.bases as Dictionary).get(Game.garage.PartsOf(String(sel.get("base", ""))), [])
 
 
 ## Which step of an area is fitted: 0 = standard, -1 = other parts than any step has.

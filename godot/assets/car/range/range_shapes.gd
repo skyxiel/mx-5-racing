@@ -17,11 +17,20 @@ const V := Vector2.ZERO
 const PAINTS := {"mini": Color(0.42, 0.02, 0.025), "gti": Color(0.62, 0.03, 0.03), "escort": Color(0.80, 0.81, 0.80), "evo": Color(0.72, 0.03, 0.03), "s15": Color(0.03, 0.12, 0.33),
 	"mustang": Color(0.80, 0.33, 0.02), "gt3": Color(0.76, 0.78, 0.80), "single": Color(0.02, 0.16, 0.40),
 	"mx5_na": Color(0.62, 0.025, 0.02), "mx5_nb": Color(0.035, 0.17, 0.42), "mx5_nc": Color(0.50, 0.52, 0.54),
+	"mx5_na94": Color(0.02, 0.24, 0.42), "mx5_nb01": Color(0.60, 0.03, 0.02), "mx5_nc09": Color(0.02, 0.035, 0.11), "mx5_nc13": Color(0.66, 0.68, 0.70),
+	"s13": Color(0.10, 0.30, 0.30), "s14": Color(0.55, 0.57, 0.58), "s14k": Color(0.018, 0.019, 0.022),
 	"sr5": Color(0.02, 0.28, 0.42), "dmax": Color(0.72, 0.045, 0.03)}
 
 
 static func of(car: String) -> Dictionary:
-	return {"mini": MINI, "gti": GTI, "escort": ESCORT, "evo": EVO, "s15": S15, "mustang": MUSTANG, "gt3": GT3, "single": SINGLE, "sr5": SR5, "dmax": DMAX, "mx5_na": NA, "mx5_nb": NB, "mx5_nc": NC}[car]
+	return {"mini": MINI, "gti": GTI, "escort": ESCORT, "evo": EVO, "s15": S15, "mustang": MUSTANG, "gt3": GT3, "single": SINGLE, "sr5": SR5, "dmax": DMAX, "mx5_na": NA, "mx5_nb": NB, "mx5_nc": NC,
+		"mx5_na94": _like(NA, NA94), "mx5_nb01": _like(NB, NB01), "mx5_nc09": _like(NC, NC09), "mx5_nc13": _like(_like(NC, NC09), NC13),
+		"s13": _like(S15, S13), "s14": _like(S15, S14), "s14k": _like(_like(S15, S14), S14K)}[car]
+
+
+## A later year or a near relative: the other car's table with what differs.
+static func _like(from: Dictionary, own: Dictionary) -> Dictionary:
+	return from.merged(own, true)
 
 
 const MINI := {
@@ -342,4 +351,153 @@ const NC := {
 	"handles": [Vector2(0.555, 0.735)], "handle_key": "body", "mirror": Vector2(-0.18, 0.085), "mirror_size": Vector3(0.175, 0.115, 0.095), "exhaust": [[0.46, 0.250, 0.036], [-0.46, 0.250, 0.036]],
 	"wheel": {"spokes": 5, "pair": 0.17, "hub_w": 0.014, "rim_w": 0.018, "dish": 0.012, "width": 7.0, "color": Color(0.64, 0.65, 0.67), "metal": 0.6, "rough": 0.30, "rim_r": 0.2159, "tyre_r": 0.3079, "tyre_w": 0.205, "disc_r": 0.145},
 	"seat": {"x": -0.360, "eye": Vector3(-0.360, 1.065, 0.530), "floor": 0.185, "wheel_r": 0.184, "wheel_tilt": 22.0, "kind": "nineties", "vents": "round"}, "number": Vector2(0.14, 0.52),
+}
+
+
+# ------------------------------------------------------------------ further years (ADR-156): only what differs --
+
+## 1994: wider seven-spoke wheels over larger discs.
+const NA94 := {
+	"wheel": {"spokes": 7, "pair": 0.0, "hub_w": 0.027, "rim_w": 0.019, "dish": 0.016, "width": 6.0, "color": Color(0.72, 0.73, 0.74), "metal": 0.55, "rough": 0.28, "rim_r": 0.1778, "tyre_r": 0.2888, "tyre_w": 0.185, "disc_r": 0.128},
+}
+
+## 2001: slimmer lamps, a five-point mouth between two fog lamps, clear indicators at the back, 16-inch wheels.
+const NB01 := {
+	"tf": 1.405, "tr": 1.430,
+	"nose_profile": [[0.20, 0.040], [0.27, 0.004], [0.38, 0.0], [0.45, 0.010], [0.54, 0.055], [0.63, 0.135], [0.72, 0.27]],
+	"arch_front": {"r": 0.338, "hub": 0.2955, "flare": 0.010, "wide": 0.055}, "arch_rear": {"r": 0.338, "hub": 0.2955, "flat": 0.96, "flare": 0.010, "wide": 0.055},
+	"front_lamps": [[0.555, 0.318, 0.038, "fog", 0.0]], "lamp_at": Vector3(0.565, 0.595, -1.66),
+	"front_marks": [{"key": "lens", "back": true, "both": true, "smooth": true, "at": [Vector2(0.385, 0.560), Vector2(0.450, 0.612), Vector2(0.570, 0.645), Vector2(0.690, 0.640), Vector2(0.752, 0.606), Vector2(0.722, 0.572), Vector2(0.610, 0.548), Vector2(0.460, 0.538)], "round": 0.022, "rim": "black", "rim_w": 0.004},
+		{"key": "black", "at": [Vector2(-0.385, 0.425), Vector2(0.385, 0.425), Vector2(0.425, 0.345), Vector2(0.285, 0.240), Vector2(-0.285, 0.240), Vector2(-0.425, 0.345)], "round": 0.030, "slats": 2},
+		{"key": "black", "both": true, "at": [Vector2(0.490, 0.375), Vector2(0.625, 0.385), Vector2(0.640, 0.290), Vector2(0.500, 0.255)], "round": 0.028},
+		{"key": "plate_front", "at": [Vector2(-0.17, 0.505), Vector2(0.17, 0.505), Vector2(0.17, 0.445), Vector2(-0.17, 0.445)], "rim": "black"}],
+	"rear_marks": [{"key": "lens_red", "back": true, "both": true, "smooth": true, "at": [Vector2(0.400, 0.735), Vector2(0.560, 0.765), Vector2(0.680, 0.750), Vector2(0.725, 0.690), Vector2(0.700, 0.620), Vector2(0.590, 0.595), Vector2(0.420, 0.625)], "round": 0.045, "rim": "black", "rim_w": 0.004},
+		{"key": "plate_front", "on": "lens_red", "both": true, "smooth": true, "at": [Vector2(0.420, 0.722), Vector2(0.495, 0.740), Vector2(0.495, 0.618), Vector2(0.435, 0.638)], "round": 0.012},
+		{"key": "black", "at": [Vector2(-0.290, 0.735), Vector2(0.290, 0.735), Vector2(0.270, 0.605), Vector2(-0.270, 0.605)], "round": 0.03},
+		{"key": "plate_rear", "on": "black", "at": [Vector2(-0.235, 0.722), Vector2(0.235, 0.722), Vector2(0.235, 0.618), Vector2(-0.235, 0.618)]}],
+	"wheel": {"spokes": 5, "pair": 0.20, "hub_w": 0.016, "rim_w": 0.017, "dish": 0.008, "width": 6.5, "color": Color(0.66, 0.67, 0.69), "metal": 0.6, "rough": 0.28, "rim_r": 0.2032, "tyre_r": 0.2955, "tyre_w": 0.205, "disc_r": 0.135},
+}
+
+## 2009: a wide five-point mouth, pointed lamps, three-cornered fog lamp corners; 25 mm longer.
+const NC09 := {
+	"nose": -2.000, "tail": 2.020,
+	"nose_profile": [[0.19, 0.030], [0.25, 0.002], [0.38, 0.0], [0.47, 0.012], [0.57, 0.055], [0.66, 0.140], [0.76, 0.28]],
+	"front_lamps": [[0.640, 0.305, 0.036, "fog", 0.0]], "lamp_at": Vector3(0.600, 0.630, -1.73),
+	"front_marks": [{"key": "lens", "back": true, "both": true, "at": [Vector2(0.395, 0.572), Vector2(0.490, 0.650), Vector2(0.610, 0.690), Vector2(0.740, 0.690), Vector2(0.772, 0.655), Vector2(0.735, 0.590), Vector2(0.630, 0.556), Vector2(0.500, 0.550)], "round": 0.016, "rim": "black", "rim_w": 0.004},
+		{"key": "black", "at": [Vector2(-0.440, 0.450), Vector2(0.440, 0.450), Vector2(0.480, 0.360), Vector2(0.330, 0.215), Vector2(-0.330, 0.215), Vector2(-0.480, 0.360)], "round": 0.030, "rim": "lip", "rim_w": 0.007, "slats": 4},
+		{"key": "black", "both": true, "at": [Vector2(0.560, 0.380), Vector2(0.725, 0.350), Vector2(0.705, 0.245), Vector2(0.590, 0.240)], "round": 0.022},
+		{"key": "plate_front", "at": [Vector2(-0.17, 0.525), Vector2(0.17, 0.525), Vector2(0.17, 0.468), Vector2(-0.17, 0.468)], "rim": "black"}],
+	"rear_marks": [{"key": "lens_red", "back": true, "both": true, "at": [Vector2(0.430, 0.752), Vector2(0.560, 0.800), Vector2(0.700, 0.800), Vector2(0.765, 0.735), Vector2(0.725, 0.665), Vector2(0.600, 0.640), Vector2(0.480, 0.668)], "round": 0.026, "rim": "black", "rim_w": 0.004},
+		{"key": "black", "at": [Vector2(-0.290, 0.610), Vector2(0.290, 0.610), Vector2(0.270, 0.480), Vector2(-0.270, 0.480)], "round": 0.03},
+		{"key": "plate_rear", "on": "black", "at": [Vector2(-0.235, 0.597), Vector2(0.235, 0.597), Vector2(0.235, 0.493), Vector2(-0.235, 0.493)]},
+		{"key": "black", "at": [Vector2(-0.50, 0.350), Vector2(0.50, 0.350), Vector2(0.44, 0.285), Vector2(-0.44, 0.285)], "round": 0.02}],
+	"wheel": {"spokes": 10, "pair": 0.0, "hub_w": 0.013, "rim_w": 0.019, "dish": 0.010, "width": 7.0, "color": Color(0.68, 0.69, 0.71), "metal": 0.6, "rough": 0.28, "rim_r": 0.2159, "tyre_r": 0.3079, "tyre_w": 0.205, "disc_r": 0.145},
+}
+
+## 2013: the mouth opens further, without bright trim; a black chin, black mirrors and gunmetal wheels.
+const NC13 := {
+	"front_lamps": [[0.645, 0.300, 0.030, "fog", 0.0]], "bezel": "black",
+	"front_marks": [{"key": "lens", "back": true, "both": true, "at": [Vector2(0.395, 0.572), Vector2(0.490, 0.650), Vector2(0.610, 0.690), Vector2(0.740, 0.690), Vector2(0.772, 0.655), Vector2(0.735, 0.590), Vector2(0.630, 0.556), Vector2(0.500, 0.550)], "round": 0.016, "rim": "black", "rim_w": 0.010},
+		{"key": "satin", "at": [Vector2(-0.70, 0.232), Vector2(0.70, 0.232), Vector2(0.70, 0.100), Vector2(-0.70, 0.100)]},
+		{"key": "black", "at": [Vector2(-0.475, 0.462), Vector2(0.475, 0.462), Vector2(0.520, 0.350), Vector2(0.395, 0.222), Vector2(-0.395, 0.222), Vector2(-0.520, 0.350)], "round": 0.026, "slats": 5},
+		{"key": "black", "both": true, "at": [Vector2(0.590, 0.400), Vector2(0.700, 0.330), Vector2(0.708, 0.240), Vector2(0.590, 0.232)], "round": 0.018},
+		{"key": "plate_front", "at": [Vector2(-0.17, 0.535), Vector2(0.17, 0.535), Vector2(0.17, 0.478), Vector2(-0.17, 0.478)], "rim": "black"}],
+	"mirror_key": "black",
+	"wheel": {"spokes": 5, "pair": 0.20, "hub_w": 0.012, "rim_w": 0.013, "dish": 0.014, "width": 7.0, "color": Color(0.10, 0.105, 0.115), "metal": 0.7, "rough": 0.30, "rim_r": 0.2159, "tyre_r": 0.3079, "tyre_w": 0.205, "disc_r": 0.145},
+}
+
+## Silvia of 1988: straight lines, a low flat nose with slim lamps, thin pillars and much glass.
+const S13 := {
+	"wb": 2.475, "tf": 1.465, "tr": 1.460, "nose": -2.150, "tail": 2.320, "half_width": 0.845,
+	"width": [[-2.15, 0.790], [-1.85, 0.820], [-1.24, 0.840], [-0.50, 0.836], [0.40, 0.838], [1.24, 0.845], [1.85, 0.830], [2.32, 0.785]],
+	"belt": [[-2.15, 0.630], [-1.95, 0.668], [-1.30, 0.750], [-0.70, 0.800], [0.0, 0.820], [0.9, 0.845], [1.4, 0.855], [2.32, 0.835]],
+	"top": [[-2.15, 0.650], [-2.05, 0.680], [-1.55, 0.765], [-0.80, 0.865], [0.0, 0.88], [1.55, 0.885], [1.95, 0.890], [2.32, 0.868]],
+	"floor": [[-2.15, 0.200], [-1.70, 0.170], [-0.80, 0.165], [1.00, 0.165], [1.70, 0.205], [2.32, 0.280]],
+	"tuck": [[-2.15, 0.055], [-1.3, 0.075], [-0.5, 0.075], [0.6, 0.075], [1.3, 0.080], [2.32, 0.065]],
+	"nose_profile": [[0.20, 0.050], [0.27, 0.004], [0.44, 0.0], [0.52, 0.016], [0.56, 0.040], [0.66, 0.085], [0.74, 0.20]], "nose_bow": Vector2(0.20, 2.6), "nose_round": 0.09,
+	"tail_profile": [[0.28, 0.040], [0.36, 0.0], [0.56, 0.008], [0.61, 0.040], [0.84, 0.060], [0.90, 0.08]], "tail_bow": Vector2(0.11, 3.0), "tail_round": 0.08,
+	"shoulder": 0.042, "crown": 2.8, "wide_at": 0.60, "under_tuck": 0.045, "lean": 1.6,
+	"cab": {"base": Vector2(-0.800, 1.480), "roof": Vector2(-0.020, 0.820), "bow": Vector4(0.190, 0.100, 0.060, 0.050), "rail": [[-0.02, 1.214], [0.38, 1.236], [0.82, 1.206]], "crown": 0.050, "half": 0.535,
+		"side_bulge": 0.012, "end_bulge": 0.022, "corner": 0.022, "screen": Vector4(0.950, 0.935, 0.05, 0.94), "back": Vector4(0.905, 0.870, 0.08, 0.93),
+		"windows": [[Vector2(0.080, 0.065), Vector2(0.215, 0.91), Vector2(0.690, 0.91), Vector2(0.600, 0.065)], [Vector2(0.618, 0.070), Vector2(0.710, 0.90), Vector2(0.885, 0.87), Vector2(0.835, 0.080)]]},
+	"arch_front": {"r": 0.352, "hub": 0.3075, "flat": 0.97, "flare": 0.008, "wide": 0.045}, "arch_rear": {"r": 0.348, "hub": 0.3075, "flat": 0.95, "flare": 0.008, "wide": 0.045},
+	"front_lamps": [], "lamp_at": Vector3(0.560, 0.605, -2.03),
+	"front_marks": [{"key": "lens", "back": true, "both": true, "at": [Vector2(0.335, 0.632), Vector2(0.755, 0.640), Vector2(0.765, 0.566), Vector2(0.335, 0.560)], "round": 0.010, "rim": "black", "rim_w": 0.005},
+		{"key": "black", "at": [Vector2(-0.318, 0.612), Vector2(0.318, 0.612), Vector2(0.318, 0.566), Vector2(-0.318, 0.566)], "round": 0.008, "slats": 1},
+		{"key": "amber", "both": true, "at": [Vector2(0.420, 0.470), Vector2(0.700, 0.474), Vector2(0.700, 0.420), Vector2(0.420, 0.416)], "round": 0.012, "rim": "black", "rim_w": 0.006},
+		{"key": "black", "at": [Vector2(-0.350, 0.400), Vector2(0.350, 0.400), Vector2(0.330, 0.275), Vector2(-0.330, 0.275)], "round": 0.018, "slats": 2},
+		{"key": "black", "both": true, "at": [Vector2(0.420, 0.375), Vector2(0.650, 0.378), Vector2(0.640, 0.290), Vector2(0.420, 0.285)], "round": 0.018, "slats": 1},
+		{"key": "plate_front", "at": [Vector2(-0.17, 0.490), Vector2(0.17, 0.490), Vector2(0.17, 0.420), Vector2(-0.17, 0.420)], "rim": "black"}],
+	"rear_marks": [{"key": "gloss", "both": true, "at": [Vector2(0.290, 0.768), Vector2(0.765, 0.772), Vector2(0.775, 0.640), Vector2(0.290, 0.636)], "round": 0.012, "rim": "black", "rim_w": 0.006},
+		{"key": "plate_front", "on": "gloss", "both": true, "at": [Vector2(0.302, 0.758), Vector2(0.385, 0.758), Vector2(0.385, 0.648), Vector2(0.302, 0.648)], "round": 0.005},
+		{"key": "tail", "on": "gloss", "both": true, "at": [Vector2(0.393, 0.758), Vector2(0.515, 0.758), Vector2(0.515, 0.648), Vector2(0.393, 0.648)], "round": 0.005},
+		{"key": "tail_dim", "on": "gloss", "both": true, "at": [Vector2(0.523, 0.758), Vector2(0.645, 0.758), Vector2(0.645, 0.648), Vector2(0.523, 0.648)], "round": 0.005},
+		{"key": "amber", "on": "gloss", "both": true, "at": [Vector2(0.653, 0.758), Vector2(0.800, 0.758), Vector2(0.800, 0.648), Vector2(0.653, 0.648)], "round": 0.005},
+		{"key": "satin", "at": [Vector2(-0.278, 0.768), Vector2(0.278, 0.768), Vector2(0.278, 0.636), Vector2(-0.278, 0.636)], "round": 0.008},
+		{"key": "plate_rear", "at": [Vector2(-0.24, 0.500), Vector2(0.24, 0.500), Vector2(0.24, 0.395), Vector2(-0.24, 0.395)], "rim": "black", "rim_w": 0.012},
+		{"key": "tail_dim", "both": true, "at": [Vector2(0.480, 0.440), Vector2(0.660, 0.440), Vector2(0.660, 0.405), Vector2(0.480, 0.405)], "round": 0.008}],
+	"doors": [[Vector2(-0.560, 0.84), Vector2(-0.610, 0.55), Vector2(-0.600, 0.235), Vector2(0.580, 0.235), Vector2(0.690, 0.50), Vector2(0.700, 0.87)]],
+	"lids": [[Vector2(-0.69, -0.80), Vector2(-0.66, -2.00), Vector2(0.66, -2.00), Vector2(0.69, -0.80)], [Vector2(-0.64, 2.14), Vector2(-0.67, 1.52), Vector2(0.67, 1.52), Vector2(0.64, 2.14)]],
+	"bumper_lines": [[Vector2(-2.20, 0.535), Vector2(-1.590, 0.520)], [Vector2(1.585, 0.540), Vector2(2.40, 0.590)]],
+	"handles": [Vector2(0.575, 0.735)], "mirror": Vector2(-0.46, 0.065), "exhaust": [[-0.48, 0.265, 0.038]],
+	"wheel": {"spokes": 7, "pair": 0.0, "hub_w": 0.024, "rim_w": 0.030, "dish": 0.008, "width": 6.0, "color": Color(0.68, 0.69, 0.70), "metal": 0.5, "rough": 0.32, "rim_r": 0.1905, "tyre_r": 0.3075, "tyre_w": 0.195, "disc_r": 0.126},
+	"seat": {"x": 0.350, "eye": Vector3(0.350, 1.040, 0.380), "floor": 0.205, "wheel_r": 0.184, "wheel_tilt": 23.0, "kind": "eighties", "back": true}, "number": Vector2(0.0, 0.53),
+}
+
+## Silvia of 1993: wider and softer, with large calm lamps and a band of lamps across the tail.
+const S14 := {
+	"wb": 2.525, "tf": 1.480, "tr": 1.470, "nose": -2.170, "tail": 2.330, "half_width": 0.865,
+	"width": [[-2.17, 0.795], [-1.85, 0.840], [-1.26, 0.862], [-0.50, 0.848], [0.40, 0.850], [1.26, 0.865], [1.85, 0.846], [2.33, 0.785]],
+	"belt": [[-2.17, 0.600], [-1.95, 0.665], [-1.30, 0.765], [-0.70, 0.812], [0.0, 0.830], [0.9, 0.866], [1.4, 0.884], [2.33, 0.850]],
+	"top": [[-2.17, 0.625], [-2.05, 0.670], [-1.55, 0.772], [-0.80, 0.875], [0.0, 0.89], [1.55, 0.915], [1.95, 0.920], [2.33, 0.885]],
+	"floor": [[-2.17, 0.190], [-1.70, 0.160], [-0.80, 0.155], [1.00, 0.155], [1.70, 0.195], [2.33, 0.270]],
+	"tuck": [[-2.17, 0.08], [-1.3, 0.100], [-0.5, 0.090], [0.6, 0.090], [1.3, 0.105], [2.33, 0.08]],
+	"nose_profile": [[0.19, 0.045], [0.26, 0.002], [0.42, 0.0], [0.50, 0.020], [0.58, 0.060], [0.68, 0.130], [0.76, 0.26]], "nose_bow": Vector2(0.27, 2.4), "nose_round": 0.13,
+	"tail_profile": [[0.27, 0.040], [0.36, 0.0], [0.56, 0.010], [0.62, 0.040], [0.86, 0.060], [0.92, 0.08]], "tail_bow": Vector2(0.17, 2.6), "tail_round": 0.12,
+	"shoulder": 0.065, "crown": 2.4, "wide_at": 0.54, "under_tuck": 0.050, "lean": 2.0,
+	"cab": {"base": Vector2(-0.820, 1.640), "roof": Vector2(0.010, 0.760), "bow": Vector4(0.230, 0.110, 0.090, 0.070), "rail": [[0.01, 1.208], [0.35, 1.232], [0.76, 1.202]], "crown": 0.053, "half": 0.535,
+		"side_bulge": 0.018, "end_bulge": 0.030, "corner": 0.026, "screen": Vector4(0.940, 0.920, 0.06, 0.93), "back": Vector4(0.880, 0.840, 0.08, 0.92),
+		"windows": [[Vector2(0.095, 0.070), Vector2(0.225, 0.89), Vector2(0.690, 0.89), Vector2(0.580, 0.070)], [Vector2(0.600, 0.075), Vector2(0.715, 0.88), Vector2(0.850, 0.80), Vector2(0.760, 0.085)]]},
+	"front_lamps": [[0.620, 0.290, 0.040, "fog", 0.0]], "lamp_at": Vector3(0.590, 0.580, -1.95),
+	"front_marks": [{"key": "lens", "back": true, "both": true, "at": [Vector2(0.370, 0.596), Vector2(0.480, 0.636), Vector2(0.740, 0.668), Vector2(0.785, 0.600), Vector2(0.765, 0.530), Vector2(0.390, 0.508)], "round": 0.034, "rim": "black", "rim_w": 0.004},
+		{"key": "black", "at": [Vector2(-0.330, 0.560), Vector2(0.330, 0.560), Vector2(0.310, 0.515), Vector2(-0.310, 0.515)], "round": 0.018, "slats": 1},
+		{"key": "amber", "both": true, "at": [Vector2(0.480, 0.435), Vector2(0.690, 0.445), Vector2(0.690, 0.400), Vector2(0.490, 0.390)], "round": 0.014, "rim": "black", "rim_w": 0.005},
+		{"key": "black", "at": [Vector2(-0.400, 0.370), Vector2(0.400, 0.370), Vector2(0.430, 0.250), Vector2(-0.430, 0.250)], "round": 0.035, "slats": 2},
+		{"key": "black", "both": true, "at": [Vector2(0.530, 0.345), Vector2(0.710, 0.350), Vector2(0.700, 0.240), Vector2(0.540, 0.235)], "round": 0.03},
+		{"key": "plate_front", "at": [Vector2(-0.17, 0.465), Vector2(0.17, 0.465), Vector2(0.17, 0.395), Vector2(-0.17, 0.395)], "rim": "black"}],
+	"rear_marks": [{"key": "gloss", "both": true, "at": [Vector2(0.300, 0.765), Vector2(0.560, 0.778), Vector2(0.790, 0.775), Vector2(0.788, 0.692), Vector2(0.560, 0.668), Vector2(0.300, 0.655)], "round": 0.018, "rim": "black", "rim_w": 0.005},
+		{"key": "plate_front", "on": "gloss", "both": true, "at": [Vector2(0.310, 0.755), Vector2(0.385, 0.759), Vector2(0.385, 0.669), Vector2(0.310, 0.665)], "round": 0.005},
+		{"key": "tail", "on": "gloss", "both": true, "at": [Vector2(0.391, 0.760), Vector2(0.530, 0.766), Vector2(0.530, 0.676), Vector2(0.391, 0.670)], "round": 0.005},
+		{"key": "tail_dim", "on": "gloss", "both": true, "at": [Vector2(0.536, 0.767), Vector2(0.665, 0.767), Vector2(0.665, 0.689), Vector2(0.536, 0.677)], "round": 0.005},
+		{"key": "amber", "on": "gloss", "both": true, "at": [Vector2(0.671, 0.767), Vector2(0.779, 0.765), Vector2(0.779, 0.701), Vector2(0.671, 0.690)], "round": 0.005},
+		{"key": "satin", "at": [Vector2(-0.290, 0.765), Vector2(0.290, 0.765), Vector2(0.290, 0.655), Vector2(-0.290, 0.655)], "round": 0.008},
+		{"key": "plate_rear", "at": [Vector2(-0.24, 0.490), Vector2(0.24, 0.490), Vector2(0.24, 0.385), Vector2(-0.24, 0.385)], "rim": "black", "rim_w": 0.014},
+		{"key": "tail_dim", "both": true, "at": [Vector2(0.430, 0.500), Vector2(0.590, 0.505), Vector2(0.590, 0.462), Vector2(0.430, 0.455)], "round": 0.008}],
+	"doors": [[Vector2(-0.570, 0.85), Vector2(-0.650, 0.55), Vector2(-0.630, 0.225), Vector2(0.570, 0.225), Vector2(0.690, 0.50), Vector2(0.700, 0.88)]],
+	"lids": [[Vector2(-0.68, -0.82), Vector2(-0.58, -1.98), Vector2(0.58, -1.98), Vector2(0.68, -0.82)], [Vector2(-0.60, 2.12), Vector2(-0.64, 1.68), Vector2(0.64, 1.68), Vector2(0.60, 2.12)]],
+	"bumper_lines": [[Vector2(-1.90, 0.520), Vector2(-1.635, 0.515)], [Vector2(1.630, 0.545), Vector2(2.40, 0.600)]],
+	"handles": [Vector2(0.570, 0.755)], "exhaust": [[-0.46, 0.245, 0.032], [-0.55, 0.250, 0.032]],
+	"wheel": {"spokes": 5, "pair": 0.0, "hub_w": 0.034, "rim_w": 0.026, "dish": 0.010, "width": 6.5, "color": Color(0.70, 0.71, 0.72), "metal": 0.5, "rough": 0.32, "rim_r": 0.2032, "tyre_r": 0.316, "tyre_w": 0.205, "disc_r": 0.140},
+}
+
+## 1996: lamps drawn to a point over a sharper nose, a wider mouth and darker tail lamps.
+const S14K := {
+	"nose": -2.190,
+	"belt": [[-2.19, 0.610], [-1.95, 0.680], [-1.30, 0.775], [-0.70, 0.815], [0.0, 0.830], [0.9, 0.866], [1.4, 0.884], [2.33, 0.850]],
+	"nose_profile": [[0.19, 0.035], [0.25, 0.0], [0.44, 0.004], [0.52, 0.030], [0.60, 0.060], [0.68, 0.115], [0.77, 0.25]], "nose_bow": Vector2(0.25, 2.5),
+	"front_marks": [{"key": "lens", "back": true, "both": true, "at": [Vector2(0.350, 0.548), Vector2(0.560, 0.632), Vector2(0.780, 0.682), Vector2(0.800, 0.615), Vector2(0.745, 0.545), Vector2(0.370, 0.515)], "round": 0.010, "rim": "black", "rim_w": 0.005},
+		{"key": "black", "at": [Vector2(-0.335, 0.560), Vector2(0.335, 0.560), Vector2(0.325, 0.515), Vector2(-0.325, 0.515)], "round": 0.010, "slats": 1},
+		{"key": "amber", "both": true, "at": [Vector2(0.480, 0.440), Vector2(0.710, 0.450), Vector2(0.710, 0.402), Vector2(0.490, 0.392)], "round": 0.012, "rim": "black", "rim_w": 0.005},
+		{"key": "black", "at": [Vector2(-0.440, 0.375), Vector2(0.440, 0.375), Vector2(0.500, 0.225), Vector2(-0.500, 0.225)], "round": 0.022, "slats": 3},
+		{"key": "black", "both": true, "at": [Vector2(0.550, 0.350), Vector2(0.720, 0.355), Vector2(0.705, 0.230), Vector2(0.575, 0.225)], "round": 0.02},
+		{"key": "plate_front", "at": [Vector2(-0.17, 0.465), Vector2(0.17, 0.465), Vector2(0.17, 0.395), Vector2(-0.17, 0.395)], "rim": "black"}],
+	"rear_marks": [{"key": "gloss", "both": true, "at": [Vector2(0.300, 0.765), Vector2(0.560, 0.778), Vector2(0.790, 0.775), Vector2(0.788, 0.692), Vector2(0.560, 0.668), Vector2(0.300, 0.655)], "round": 0.012, "rim": "black", "rim_w": 0.011},
+		{"key": "plate_front", "on": "gloss", "both": true, "at": [Vector2(0.318, 0.750), Vector2(0.382, 0.753), Vector2(0.382, 0.675), Vector2(0.318, 0.672)], "round": 0.005},
+		{"key": "tail", "on": "gloss", "both": true, "at": [Vector2(0.394, 0.754), Vector2(0.525, 0.760), Vector2(0.525, 0.682), Vector2(0.394, 0.676)], "round": 0.005},
+		{"key": "tail_dim", "on": "gloss", "both": true, "at": [Vector2(0.537, 0.761), Vector2(0.662, 0.761), Vector2(0.662, 0.695), Vector2(0.537, 0.683)], "round": 0.005},
+		{"key": "amber", "on": "gloss", "both": true, "at": [Vector2(0.674, 0.761), Vector2(0.775, 0.759), Vector2(0.775, 0.707), Vector2(0.674, 0.696)], "round": 0.005},
+		{"key": "satin", "at": [Vector2(-0.290, 0.765), Vector2(0.290, 0.765), Vector2(0.290, 0.655), Vector2(-0.290, 0.655)], "round": 0.008},
+		{"key": "plate_rear", "at": [Vector2(-0.24, 0.490), Vector2(0.24, 0.490), Vector2(0.24, 0.385), Vector2(-0.24, 0.385)], "rim": "black", "rim_w": 0.014},
+		{"key": "tail_dim", "both": true, "at": [Vector2(0.430, 0.500), Vector2(0.590, 0.505), Vector2(0.590, 0.462), Vector2(0.430, 0.455)], "round": 0.008}],
+	"wheel": {"spokes": 5, "pair": 0.0, "hub_w": 0.030, "rim_w": 0.036, "dish": 0.014, "width": 6.5, "color": Color(0.72, 0.73, 0.74), "metal": 0.55, "rough": 0.28, "rim_r": 0.2032, "tyre_r": 0.316, "tyre_w": 0.205, "disc_r": 0.140},
 }

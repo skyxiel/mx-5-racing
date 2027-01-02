@@ -72,7 +72,8 @@ public static class Bench
         var settings = SimSettings.LoadDefault(start);
         var garage = GarageService.LoadDefault(start);
         var root = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(ParameterDatabase.FindRepoFile("config/sim/bench.json", start))))!;
-        var bases = garage.Bases.Where(b => only is null || only.Count == 0 || only.Contains(b.Id)).ToList();
+        // Cars that borrow another car's numbers and have only their sizes of their own (ADR-155, ADR-156) say nothing new; they run when named.
+        var bases = garage.Bases.Where(b => only is null || only.Count == 0 ? b.DefinitionVersion != "sizes only" : only.Contains(b.Id)).ToList();
         var cars = new BenchCar[bases.Count];
         Parallel.For(0, bases.Count, i =>
         {

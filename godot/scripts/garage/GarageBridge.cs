@@ -55,6 +55,9 @@ public partial class GarageBridge : Node
         return new GDict { ["base"] = s.BaseId, ["mode"] = ModeName(s.Mode), ["options"] = o };
     }
 
+    /// <summary>The base whose parts this one shares, or itself.</summary>
+    public string PartsOf(string baseId) => Svc.Bases.FirstOrDefault(b => b.Id == baseId)?.PartsOf ?? baseId;
+
     public GDict DefaultSelection(string baseId, string mode) => FromSelection(Svc.DefaultSelection(baseId, Mode(mode)));
 
     // ------------------------------------------------------------------- catalogue
@@ -255,5 +258,5 @@ public partial class GarageBridge : Node
         return id;
     }
 
-    private static string ShortName(GarageBase b) => b.Id.StartsWith("road") ? "Road car" : b.Id.StartsWith("cup") ? "Cup race car" : b.Title;
+    private static string ShortName(GarageBase b) => b.Id.StartsWith("road") && b.PartsOf is null ? "Road car" : b.Id.StartsWith("cup") ? "Cup race car" : b.Title;
 }

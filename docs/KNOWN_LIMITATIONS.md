@@ -557,6 +557,12 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Hand-placed shots: Brooklands, Brands Hatch, Cadwell Park, London, Monaco, Tokyo, Midnight Docks, Omote-Rokko both ways, Great Orme. All other maps use the ones worked out from the road. The night maps are dark in them.
 - On Vale in free drive the shots show the time trial circuit, then the car where it stands.
 
+### KL-156 Model years and the older Silvias drive like another car (ADR-156)
+- The MX-5 years drive like the 2019 ND road car, the S13 and S14 like the S15: engine, gearbox, mass, suspension, steering, brakes, air and grip. The 2016 ND really has 158 hp instead of 181. Times set in them mean nothing yet.
+- Lamps, mouths, wheels and overhangs are shaped by eye (ASSUMED). Rim widths of the S13 and S14 are ASSUMED; the tracks of the 1996 S14 are those of 1994.
+- The cockpits do not change with the year, except that the Silvia S13 has an older dash. No own engine sounds. The ND years share one set of colours.
+- Not driven by a person yet, and not timed on a real graphics card.
+
 ### KL-155 The older MX-5s drive like the ND (ADR-155)
 - Engine, gearbox, mass, suspension, steering, brakes, air and tyre grip of the NA, NB and NC are the ND road car's. Only the sizes are their own. Times set in them mean nothing yet.
 - The bodies are shaped by eye from the published sizes; overhangs, lamps and cabin are ASSUMED. No soft top up, no hardtop, no own engine sound. Rivals do not use them, except with "The same as mine".
@@ -654,6 +660,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Not tried with a real controller, and the frame rate on the owner's PC is not measured.
 
 ### KL-321 The measuring bench (ADR-321): OPEN
+- Cars that drive on another car's numbers (KL-155, KL-156) are left out, unless named: `bench mx5_na`.
 - Flat dry reference surface only: no roughness, surfaces, tyre heat, wear or fuel.
 - The kerb test's loads rest on estimated tyre stiffness (KL-323). For the karts they still mean nothing: their wheels have no mass.
 - The test drivers are simple. A changed figure can come from the driver as well as the car.
@@ -681,7 +688,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Not driven by a person yet, and not felt on a wheel.
 - **Mostly estimates.** Published by Mazda: camber and caster at five heights, and anti-dive and anti-lift of the 1.5 litre car. Estimated from other cars, tyres and a few owners' figures: height of the roll centres, toe change, squat under power, droop and the three camber numbers of the tyre. They decide understeer most: 0.20, 0.35 and 0.50 °/g on the Cup in the low, middle and high case, 0.22, 0.72 and 1.20 °/g on the road car. Grip, braking and lap time differ by less than 1.5 %, 0.3 m and 0.1 s between the cases.
 - **The Cup car grips 3 % more** (1.039 to 1.069 g on the quick skidpad). Its grip is the road tyre's times a fixed factor, so the refit of the road tyre passes to it, and its standard camber suits the tyre better. No measured figure of the real car stands behind that.
-- The older MX-5s carry the ND road car's tables (KL-155). Their suspension is a different design. All other cars keep upright wheels that move straight up and down.
+- The older MX-5s and the other model years carry the ND road car's tables (KL-155, KL-156). The suspension of the NA to NC is a different design. All other cars keep upright wheels that move straight up and down.
 - A wheel steers about its own centre line. The real one swings about its kingpin, which moves the contact point and lifts the car a little. Mazda writes of a **negative** kingpin offset (RR-352), the data hold +15 mm of scrub radius. Both for 2.6.
 - The kingpin axis does not turn with the wheel's travel. The speed at which the driver turns the wheel is not in the speed of the tyre's foot.
 - The plane through the four wheels leaves out the squash of the tyres. Rocked for a minute on a road read at one point, a car without dampers loses 1.6 % (Cup) and 1.3 % (road car) of its energy.

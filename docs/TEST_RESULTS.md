@@ -37,6 +37,12 @@ Honest record of what was run, on what, and the result. Untested work is listed 
 - **Game:** @@GAME@@
 - **Not tested:** nobody has driven it, and the force feedback has not been felt on a wheel.
 
+## 2027-01-02: MX-5 model years, Silvia S13 and S14 (ADR-156)
+- **Full physics tests: 3381 of 3382 passed.** The one failure is known (T-NUM-9 slow full lock, KL-022). New: nine cases that compare each new car with the one it is like (sizes its own, mass, engine, gears, grip and parts on offer the same); every new build also runs in the existing car tests.
+- **Game self-test, part main: 0 failures. Pad menus: 279 checks, 0 failed.** The other self-test parts run on GitHub.
+- `build_cars.py` run again changes nothing. Pictures of all nine cars and of the model page looked at.
+- **Not tested:** driven by a person, frame rate on a real graphics card.
+
 ## 2027-01-02: wheels with mass on springy tyres (package 2.3, ADR-323)
 - **Full physics tests: 1993 of 1994 passed**, after the two reviews. The one failure is known (T-NUM-9 slow full lock, KL-022). T-NUM-11 (KL-020) passes now and is off the list of known failures.
 - **Done-when list of the roadmap:**

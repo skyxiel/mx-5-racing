@@ -1479,7 +1479,7 @@ Equations, numbers and tests: PHYSICS_MODEL §7.16. Estimated numbers as ADR-290
 
 ## ADR-324 Wheels led by their suspension, and the lean of the tyre (package 2.4, 2027-01-02)
 Equations, numbers and tests: PHYSICS_MODEL §7.20. Estimated numbers as ADR-290 item 3 allows.
-1. **Both MX-5s get the movement of the ND's suspension:** as a wheel goes up and down it leans, toes, moves outward and forward, and its hub carrier turns. The older MX-5s copy the ND (ADR-155), so they have it too. The other cars keep a straight path until their suspension is known; their wheels lean as they steer, but their tyres have no camber numbers yet.
+1. **Both MX-5s get the movement of the ND's suspension:** as a wheel goes up and down it leans, toes, moves outward and forward, and its hub carrier turns. The older MX-5s and the model years copy the ND's numbers (ADR-155, ADR-156), so they have it too. The other cars keep a straight path until their suspension is known; their wheels lean as they steer, but their tyres have no camber numbers yet.
 2. **Nothing is added for roll centres, anti-dive, anti-lift or anti-squat.** They come out by themselves once a wheel moves on its real way. That is less to get wrong than four extra terms, and one test by hand for each shows that they are there.
 3. **What is published is met:** Mazda's camber at five ride heights, front and rear (RR-072, RR-380, within one minute), and its anti-dive and anti-lift angles (RR-340). Roll centres, toe with travel and the driving slope are estimates with a low, middle and high case. The middle one is standard; `suspension.geometry_case` in the car's file changes it. Mazda's hard points stay unknown: the arms in the table maker are stand-ins.
 4. **A leaning tyre pulls to the side it leans to and grips a little less.** A share of the pull is left at the limit of grip, so the best lean is not upright but 2° into the turn. The three numbers are estimates from other tyres. On the skidpad the best static camber is now −2 to −3° (−1° in the road car's high case); before, every camber gave the same grip.
@@ -1494,6 +1494,7 @@ Equations, numbers and tests: PHYSICS_MODEL §7.20. Estimated numbers as ADR-290
 13. **A standing tyre does not pull.** The pull fades out below 3 m/s. Without that, a parked car crept 20 mm a minute.
 14. **The step before stays selectable** until the owner has driven this: `suspension_geometry` 0 in `config/sim/sim_settings.json` gives the code of physics version 3, bit for bit (117 of 117 runs, with the old car data). With today's data it corners within 1 % of the new one. Physics version 4; Cup data v1.4, road car v1.2.
 15. **Found for package 2.6:** Mazda writes of a negative kingpin offset (RR-352), our data have +15 mm. Not changed here, because only the steering force depends on it.
+16. **The bench leaves out cars that drive on another car's numbers** (now twelve: the older MX-5s, the other model years and the older Silvias). Their rows say nothing about those cars and would double its time. Named on the command line they still run.
 
 ## ADR-341 Daytona Milton Keynes is built to the measured length (2027-01-02)
 Aerial pictures give 1129 m along the middle of the tarmac, OpenStreetMap 1121 m and two GPS logs about 1080 to 1090 m driven; the venue says 1360 m. Owner: "build whatever the daytona map data tells you", and after hearing how sure we are, "build whatever you believe is correct then".
@@ -1515,6 +1516,14 @@ Owner: "just make models for the mx-5", with no work on their physics yet.
 3. Because the smaller tyres of the NA and NB keep the ND's gearing, those two pull a little harder in each gear than the ND. That is a result of the mixture, not a claim about the real cars.
 4. They offer the parts and settings every car shares. Parts shaped for the ND's body are not offered, nor a roll cage.
 5. They replace these databases when each gets its own sourced figures; the bodies stay.
+
+## ADR-156 Model years of the MX-5, and the Silvia S13 and S14 (2027-01-02)
+Owner: "add set years to the mx5, build out another cars set of 3d models". The Silvia is our choice; models only, as in ADR-155.
+1. **A year is a model of its own** in the car menu, under its generation: NA 1989 and 1994, NB 1998 and 2001, NC 2005, 2009 and 2013, ND 2016, 2019 and 2024. Only years in which the car changed (RR-318 to RR-322). The Silvia gets the S13, the S14 and the S14 of 1996 (RR-323 to RR-325).
+2. Each has its own base and database (`YEARS` in `tools/cars/car_data.py`), copied from the ND road car or the S15 with its own published sizes. That leaves room for its own engine and weight later. Not final, and the menu says so.
+3. **`parts_of` in `bases.json`:** a base can share the parts, settings and defaults of another one. The garage adds it wherever that one is named, so no part file lists the years.
+4. A year's shape is the earlier table with only what differs (`RangeShapes._like`). The ND keeps one body; `year` in the look picks lamps and factory wheels.
+5. **The 2016 and 2019 ND lost the strip of light in the headlamps.** Their running lights sit in the bumper; the strip came in 2024.
 
 ## ADR-343 Daytona: kart-sized grid, kerbs and surroundings (2027-01-02)
 - The owner asked for realism first, looks second.

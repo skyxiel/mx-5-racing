@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "s14_road",
+  "name": "Nissan Silvia S14, standard",
+  "base": "s14",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "Wider and rounder than the S13. Not final: it drives on the S15's numbers for now."
+}
