@@ -1,4 +1,6 @@
-# Master roadmap
+# Master roadmap (replaced)
+
+> **Replaced on 2027-01-02 by [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).** This is the first plan from December 2026, for a C++ version that no longer exists. Its status column is not correct. Kept as history only.
 
 Phases from MASTER_PROMPT §21. A phase is **done** only when its exit criteria are met and tested (§26).
 Status values: NOT STARTED / IN PROGRESS / DONE / BLOCKED.
