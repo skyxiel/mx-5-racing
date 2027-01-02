@@ -1,7 +1,8 @@
 class_name GhostStore
 extends RefCounted
 ## The driven laps that can be raced as ghosts (ADR-170): one small file per lap beside the lap log, so that saving one at the
-## finish line costs the same however many there are. Kept: each driver's best KEEP laps per car on every course.
+## finish line costs the same however many there are. Kept: each driver's best KEEP laps per car on every course,
+## counted apart for each physics version, so that new laps never push out the ghosts of old ones.
 ##   user://time_trials_ghosts/<course>/<id>.json = {lap_time, setup_id, selection, s, t, ghost: [[x,y,z,qx,qy,qz,qw] @ 10 Hz]}
 
 const KEEP := 3
@@ -51,7 +52,7 @@ static func _best_ids(path: String, course: String) -> Dictionary:
 	var by := {}
 	for l: Dictionary in TimeTrial.laps(course, path):
 		if l.valid:
-			by.get_or_add(Leaderboard.driver_of(l) + "|" + TimeTrial.car_of(String(l.get("setup_id", "base"))), []).append(l)
+			by.get_or_add("%s|%s|%d" % [Leaderboard.driver_of(l), TimeTrial.car_of(String(l.get("setup_id", "base"))), TimeTrial.physics_of(l)], []).append(l)
 	var out := {}
 	for k: String in by:
 		(by[k] as Array).sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.lap_time_s) < float(b.lap_time_s))

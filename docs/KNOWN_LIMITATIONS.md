@@ -642,3 +642,11 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Inner parts such as the engine, gearbox and springs are not modelled; the camera goes to where they sit.
 - Camber cannot be changed yet, because the tyre model has no camber. Gears cannot be set one by one; the final drive moves them all.
 - Not tried with a real controller, and the frame rate on the owner's PC is not measured.
+
+### KL-321 The measuring bench (ADR-321): OPEN
+- Flat dry reference surface only: no roughness, surfaces, tyre heat, wear or fuel.
+- The kerb test's loads mean nothing until wheels have mass and tyres a spring (KL-057).
+- The test drivers are simple. A changed figure can come from the driver as well as the car.
+- The physics version is raised by hand. A change made on the owner's PC without raising it ranks old and new laps together.
+- Drift scores and saved career results carry no physics version.
+

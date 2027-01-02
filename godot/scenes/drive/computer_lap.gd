@@ -32,9 +32,9 @@ func busy() -> bool:
 	return _finder != null
 
 
-## The last figure goes up when the driving itself changes, so old laps are worked out again (2: puddles).
+## The physics version is part of it. The last figure goes up when the driving itself changes, so old laps are worked out again (2: puddles).
 func key() -> String:
-	return "%s|%s|%s|2" % [drive.tt.course_id, drive.tt.setup_id, FileAccess.get_file_as_string(DataPath.at("res://VERSION")).strip_edges()]
+	return "%s|%s|%s|2.%d" % [drive.tt.course_id, drive.tt.setup_id, FileAccess.get_file_as_string(DataPath.at("res://VERSION")).strip_edges(), TimeTrial.physics_version()]
 
 
 ## What the pause menu offers now.
@@ -124,6 +124,7 @@ func finish() -> void:
 		return
 	lap = found
 	lap["selection"] = Game.garage_selection.duplicate(true)
+	lap["physics"] = TimeTrial.physics_version()
 	var d := SaveStore.read(path)
 	var laps: Dictionary = d.get("laps", {})
 	laps[_for] = lap
