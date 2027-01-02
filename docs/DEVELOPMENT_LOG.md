@@ -1,5 +1,10 @@
 # Development log
 
+## 2027-01-02: measuring bench and physics version (package 2.1, ADR-321)
+- `Mx5.Sim.Runner bench --write`: 13 cars in about 85 s, two runs identical. Road ND2 agrees with the hand-run figures of the audit.
+- Laps and ghosts carry a physics version; older laps are kept and not ranked.
+- No physics changed.
+
 
 ## 2026-12-26: modification research (no game code changed)
 - The owner's specification: research, document, validate, implement last. A Mods screen had been started that day; it was stopped before any code was written (plan kept in `research/modifications/notes/`).
