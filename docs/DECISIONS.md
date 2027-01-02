@@ -1468,3 +1468,10 @@ Aerial pictures give 1129 m along the middle of the tarmac, OpenStreetMap 1121 m
 5. Kerbs and coloured concrete are kept as data (`kerbs`); their shape waits for the kerb physics (2.5). So 4.2 went ahead of 2.5.
 6. The aerial pictures and the traces of them stay out of the repository.
 
+## ADR-343 Daytona: kart-sized grid, kerbs and surroundings (2027-01-02)
+- The owner asked for realism first, looks second.
+- A kart track carries its own grid in its json (`grid`): first box 2.5 m behind the line, 2.5 m per place, two staggered columns. Cars keep 8.1 m and 8.0 m. `RaceField.FirstM` and `GapM` are now settable.
+- Painted kerbs are 0.5 m wide. Their real slope and height (`kerb_profile`, ASSUMED from pictures) are stored but not built: a raised kerb that is drawn and not driven would be wrong. The felt kerb belongs to package 2.5.
+- Added where the pictures show them: outer steel barrier, tyres on the walls and in stacks, banners with made-up names, floodlights, parked karts, containers, hedge and tree lines.
+- The far terrain reaches 720 m instead of 2560 m.
+- On a kart track every tree and bush uses the simple mesh: all stand 10 m or more from the road, and the detailed ones cost 1.4 M triangles.

@@ -40,8 +40,10 @@ public partial class RaceGrid : Node
             _line = LineFor(csv);
             Read(seed);
             var c = _cfg.GetProperty("car_contact");
+            var (first, gap) = GridOf(csv);
             _field = new RaceField(_line, laps, 1.0 / SimInfo.TickRateHz, seed)
             {
+                FirstM = first, GapM = gap,
                 Restitution = c.GetProperty("restitution").GetDouble(), Friction = c.GetProperty("friction").GetDouble(),
                 Walls = k => _cars[k].AfterRaceTick(),
                 TimedS = timedS, Pits = PitPath.Load(_line, Path.ChangeExtension(DataPaths.At(csv), ".json")),
@@ -49,6 +51,19 @@ public partial class RaceGrid : Node
             return true;
         }
         catch (Exception e) { LoadError = e.Message; GD.PushError("RaceGrid: " + e.Message); return false; }
+    }
+
+    /// <summary>The track's own grid ("grid" in its json: a kart grid is tighter), or the usual one.</summary>
+    private static (double First, double Gap) GridOf(string csv)
+    {
+        var json = Path.ChangeExtension(DataPaths.At(csv), ".json");
+        if (File.Exists(json))
+        {
+            using var doc = JsonDocument.Parse(File.ReadAllText(json));
+            if (doc.RootElement.TryGetProperty("grid", out var g))
+                return (g.GetProperty("first_m").GetDouble() + g.GetProperty("car_half_len_m").GetDouble(), g.GetProperty("gap_m").GetDouble());
+        }
+        return (8.1, 8.0);
     }
 
     /// <summary>One run along a road from A to B instead of laps (touge, ADR-130). The finish and the end of the road are in metres after the start line.</summary>

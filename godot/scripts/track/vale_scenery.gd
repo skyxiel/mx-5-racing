@@ -8,6 +8,7 @@ extends Node3D
 ## Density (graphics setting "foliage"): low / medium / high = 0.35 / 0.65 / 1.0 of the woodland, and shorter grass range.
 
 const CHUNK := 160.0
+var simple_plants := false          ## every tree and bush as its simple mesh (a small site whose plants all stand well off the road)
 const NEAR_RANGE := 170.0            ## detailed mesh up to here, simple mesh beyond
 const TREE_RANGE := 2600.0
 const HEDGE_RANGE := 650.0
@@ -349,7 +350,7 @@ func _commit() -> void:
 	var near := {"hedge": _hedge_mesh(), "rock": _tree_mesh("rock")}
 	var far := {}
 	for k: String in KINDS + BUSHES:
-		near[k] = _tree_mesh(k)
+		near[k] = _tree_mesh(k, simple_plants)
 		far[k] = _tree_mesh(k, true)
 	for key: Vector2i in _chunks:
 		var c: Dictionary = _chunks[key]
