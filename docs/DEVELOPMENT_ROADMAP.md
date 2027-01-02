@@ -31,7 +31,7 @@ Why each item is here: [PROJECT_AUDIT](PROJECT_AUDIT.md). Models and effort: [AI
 | 8 | Race systems and computer drivers | 8.1 to 8.3 | 12 | Yes |
 | 9 | Validation and refinement | 9.1 to 9.3 | 7 | Yes |
 
-The total is 99. Stage 2 is the most valuable part and a third of it. **If usage gets tight, packages 2.1 to 2.5 and 2.8 alone (22 points) give the largest gain in driving.**
+The total is 99, for the MX-5, the karts and the shared systems. The other vehicles follow (section 14). Stage 2 is the most valuable part and a third of it. **If usage gets tight, packages 2.1 to 2.5 and 2.8 alone (22 points) give the largest gain in driving.** The owner agreed to start with these six on 2027-01-02. The rest is decided afterwards, except 4.1, which was asked for at the same time.
 
 Package 4.1 (measuring Daytona) needs nothing from stage 2 and fits beside it as free-lane work. So does 7.1 (telemetry), which would also help judge the physics.
 
@@ -199,3 +199,24 @@ None of these stops work from starting.
 | Rivals crash after every change | `race_bench` at the end of each stage; rivals may keep the simple wheel model |
 | Too slow with 20 cars | Time limit per package; fewer details for rivals |
 | Usage limit stops work halfway | Small packages, each merged when done; commits pushed as they are made |
+
+## 14. The same detail for every vehicle
+
+Owner, 2027-01-02: every new and existing vehicle should eventually get this much detail. The MX-5 goes first, because the other cars use the same physics and gain from stage 2 as soon as it is done. What each of them then still needs is its own data.
+
+**Every vehicle gets the same five things:**
+1. Its exact version and year, and a specification table with a source or a label for every value.
+2. Its own suspension, tyre, brake, engine and gearbox numbers, instead of ones borrowed from another car.
+3. A run on the measuring bench (2.1), with its own table in `VALIDATION_RESULTS.md` against published tests.
+4. A list of what is unknown or estimated, with the effect of the range.
+5. A drive by the owner.
+
+| Group | Vehicles | When |
+|---|---|---|
+| MX-5 | Cup 2026, road ND2 | Stages 2 and 3 |
+| Karts | Sodi SR5, DMAX | Stage 5 |
+| Road and race cars | Caterham Seven 420R, Mini, 205 GTI, Escort, Evo, Silvia S15, Mustang, 911 Cup | After stage 3, one package per car. Order is the owner's choice |
+| Single-seater | Hill climb car | Last of the existing ones; needs wing and floor data |
+| New vehicles | any | Do not count as finished until the five points are done |
+
+These packages are **not** in the total of 99. Expect about 1 to 3 points per car, more where the car needs physics that the MX-5 does not have. Data: L2, Sonnet 5.6, medium. New physics: as the matching stage 2 package.
