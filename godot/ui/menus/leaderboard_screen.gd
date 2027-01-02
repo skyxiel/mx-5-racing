@@ -103,8 +103,8 @@ func _fill() -> void:
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var me: bool = not r.computer and r.driver == (Leaderboard.name_now() if Leaderboard.name_now() != "" else Leaderboard.driver_of({}))
 		var main := Ui.BEST if r.place == 1 else (Ui.ACCENT if me else Ui.TEXT)
-		var note := "Racing this one" if _is_picked(r) else ("Ghost" if r.ghost else "No ghost saved")
-		_cells(line, ["  %d" % r.place, r.driver, r.title, Ui.time(r.time), "+%.3f" % r.behind if r.place > 1 else "", r.date, note],
+		var note := "Racing this one" if _is_picked(r) else ("Older physics" if r.older else ("Ghost" if r.ghost else "No ghost saved"))
+		_cells(line, ["  –" if r.older else "  %d" % r.place, r.driver, r.title, Ui.time(r.time), "+%.3f" % r.behind if r.place > 1 else "", r.date, note],
 			[main, main, Ui.TEXT, main, Ui.DIM, Ui.DIM, Ui.ACCENT if _is_picked(r) else Ui.DIM], Ui.SIZE_BODY)
 		if r.place == 1 or _is_picked(r):
 			_first = b

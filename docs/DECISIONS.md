@@ -1441,3 +1441,11 @@ Owner: the game becomes a serious simulator, in nine stages, starting with an au
 5. **One core package at a time**, each with its own files and reserved numbers. Level 3 and 4 packages get a review by someone who did not write them.
 6. **One release per finished stage** (owner, 2027-01-02). Small feel changes are made on the owner's PC while they drive.
 7. **Documents:** the directive's names map to existing files (`docs/README.md`), so nothing is kept twice.
+
+## ADR-321 Measuring bench and physics version (package 2.1, 2027-01-02)
+1. **One command** (`Mx5.Sim.Runner bench --write`) measures every garage car as it comes on a flat dry reference surface and writes its tables into `VALIDATION_RESULTS.md` between two marker lines. Procedure numbers and published targets are in `config/sim/bench.json`.
+2. **Fingerprints:** each run's result is hashed, so package 2.2 can show that a refactor is bit-identical (on the same machine and .NET version).
+3. **Physics version** is one number in `config/sim/physics_version.json`, read by the game and the bench. Laps without it are version 1 (up to 0.3.3). Set to 2, so stage 2's release ranks its laps apart. Raise it when a change alters lap times.
+4. **Old laps** are kept, listed below the current ones and marked "older physics". They give no best time, rival or place. Their ghosts are kept and can still be picked. The computer's laps are worked out again.
+5. **Changing car numbers without a new build** needs no override file: the installed game reads `config/` from the `data` folder beside the program (ADR-044). An update replaces that folder, so numbers to keep must go into the repository.
+

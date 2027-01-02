@@ -75,7 +75,7 @@ func choose_rivals() -> void:
 	if against not in ["record", "three"]:
 		return
 	for row in Leaderboard.rows(course, drive.tt.path):
-		if row.ghost and rivals.size() < (3 if against == "three" else 1):
+		if row.ghost and not row.older and rivals.size() < (3 if against == "three" else 1):
 			var d := Leaderboard.ghost(course, row)
 			if not d.is_empty():
 				rivals.append(d)
