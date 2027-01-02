@@ -29,7 +29,7 @@ from uk_scenery import Scenery, extract_site
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "track/source/osm/kart_tracks_osm.json.gz"
-DS, CELL, MARGIN, BLEND, BARRIER, FAR_REACH = 1.0, 4.0, 170.0, 14.0, 5.0, 2560.0
+DS, CELL, MARGIN, BLEND, BARRIER, FAR_REACH = 1.0, 4.0, 170.0, 14.0, 5.0, 720.0     # the far fields are cut back (owner): a kart never sees further
 WIDER = 0.65         # [m] most the drawn line is moved outwards, in a hairpin
 SITES = {
     "daytona_mk": {"title": "Daytona Milton Keynes", "layout": "Kart track", "way": "160481719", "width": 6.5, "published": 1360, "start": (-0.784688, 52.040215), "car_park": (-0.7853, 52.0413), "tent": (-0.7849, 52.04097),
@@ -45,16 +45,30 @@ SITES = {
                    "lane_own": [(-18.0, 15.0), (-5.0, 11.0), (9.0, 10.0), (21.0, 8.0), (30.0, 4.5), (38.0, 1.2)],
                    "lane_half": 2.0,            # ASSUMED: 4 m wide
                    "lane_limit_mph": 2,         # RR-401
+                   # Kart kerbs: narrow, flat blocks, nearly flush. Their height and slope are data for the kerb physics (2.5): nothing
+                   # is drawn raised until it can be driven. Judged from pictures; ASSUMED (no measurement exists).
+                   "look": {"kerb_width_m": 0.5},
+                   "kerb_profile": {"width_m": 0.5, "height_m": 0.02, "inner_edge_m": 0.0, "slope_deg": 2.3, "status": "ASSUMED from pictures; not built into the road"},
+                   # A kart grid: [m] from the line to the front of the first box, and from one place to the next.
+                   "grid": {"first_m": 2.5, "gap_m": 2.5, "car_half_len_m": 0.95, "box_half_width_m": 0.75},
+                   # Banners on the outer barrier: made-up names only (the repository is public).
+                   "banners": ["APEX FUELS", "NORTHWAY TYRES", "KERBSIDE COFFEE", "BRIGHTLINE PRINT", "OXBOW BREWING", "PITSTOP PIES", "MILLGATE MOTORS", "GREENFLAG HIRE"],
                    # Things beside the track: (kind, metres from the start line, metres left of the middle of the road). RR-402, RR-404, +-5 m.
                    "props": [("floodlight", 865, 8.0), ("floodlight", 648, 16.0), ("lamp", 1128, -7.0), ("hut", 281, 16.0),
-                             ("pylon", 12, 7.0), ("pylon", 20, 7.0), ("pylon", 28, 7.0)],
+                             ("pylon", 12, 7.0), ("pylon", 20, 7.0), ("pylon", 28, 7.0),
+                             # More floodlights and the board in the middle, as in the venue's evening picture (ESTIMATED places).
+                             ("floodlight", 60, -7.5), ("floodlight", 215, -8.0), ("floodlight", 340, 9.0), ("floodlight", 460, -8.0), ("floodlight", 545, -8.0),
+                             ("floodlight", 750, -9.0), ("floodlight", 975, 8.0), ("board", 300, 9.0)],
                    "close_wall": [(397, 443, "left", 1.5)],      # T6: a tyre wall close on the right-hander (owner, RR-405)
                    # Kerbs and painted concrete where the owner and the videos put them (RR-404, RR-405). Data only: their
                    # height and shape wait for the kerb physics (roadmap 2.5). Side as the driver sees it; ESTIMATED.
                    "kerbs": [("kerb", 96, 112, "left", "heavy, at the apex of turn 2"), ("none", 137, 160, "left", "turn 3 has no kerb on the way out"),
                              ("kerb", 180, 196, "left", "turn 4, driven over on the way in"), ("coloured_concrete", 180, 198, "left", "beyond that kerb, to be avoided"),
                              ("kerb", 203, 220, "right", "turn 4, on the way out"), ("concrete", 170, 200, "left", "rough concrete inside turn 4"),
-                             ("kerb", 878, 895, "left", "turn 10, clipped at the apex"), ("concrete", 1045, 1076, "left", "turn 13, driven over")]},
+                             ("kerb", 878, 895, "left", "turn 10, clipped at the apex"), ("concrete", 1045, 1076, "left", "turn 13, driven over"),
+                             # Turn 13 as in the owner's video still: no painted kerb either side, a low black tyre wall inside.
+                             ("none", 1030, 1080, "left", "no painted kerb at turn 13"), ("none", 1030, 1080, "right", "no painted kerb at turn 13"),
+                             ("black_wall", 1030, 1080, "left", "black tyre wall at turn 13")]},
 }
 
 
@@ -153,7 +167,21 @@ def build(name, src, heights, far_heights):
     x0, y0 = np.floor((p.min(axis=0) - MARGIN) / CELL) * CELL
     nx, ny = (np.ceil((p.max(axis=0) + MARGIN - [x0, y0]) / CELL).astype(int) + 1).tolist()
     rect = (x0, y0, x0 + (nx - 1) * CELL, y0 + (ny - 1) * CELL)
-    scene = Scenery(c["site"], xy, rect, p, width / 2, left, ds, False)
+    # Inside the site OSM's raceway lines are drawn 7 to 10 m wide: the lap itself is our road (so that line is left out),
+    # and the link roads of the other layouts are narrower (about 6 m in the aerial pictures; ESTIMATED).
+    from scipy.spatial import ConvexHull, Delaunay
+    own = cKDTree(p)
+    within = Delaunay(p[ConvexHull(p).vertices])
+    roads = []
+    for w_, line_ll in c["site"].get("road", []):
+        q_ = xy(line_ll)
+        if (within.find_simplex(q_) >= 0).mean() > 0.5:
+            if w_ >= 7.0:
+                if np.median(own.query(q_)[0]) < 5.0:
+                    continue
+                w_ = 6.0
+        roads.append([w_, line_ll])
+    scene = Scenery({**c["site"], "road": roads}, xy, rect, p, width / 2, left, ds, False)
     # A point beside the track: at_s metres round the lap, off metres left of the middle.
     place = lambda at_s, off: p[int(round(at_s / ds)) % n] + left[int(round(at_s / ds)) % n] * off
     lane_half = s["lane_half"]
@@ -232,6 +260,7 @@ def build(name, src, heights, far_heights):
         "start_basis": "ESTIMATED: at the front of the painted grid", "min_radius_m": round(rmin, 2), "width_m": width, "width_status": "ESTIMATED", "bank_status": "ASSUMED (flat, 0 rad)",
         "height_range_m": round(float(np.ptp(z)), 1), "max_grade_pct": round(grade, 1), "corners": corners, "barrier_every": 2,
         "barrier_left_m": barrier["left"], "barrier_right_m": barrier["right"], "verge_left_m": verge["left"], "verge_right_m": verge["right"],
+        "look": s["look"], "grid": s["grid"], "kerb_profile": s["kerb_profile"],
         "lane": {"half_m": lane_half, "limit_mph": s["lane_limit_mph"], "points": [[round(float(a), 2), round(float(b), 2)] for a, b in lane],
                  "entry_line": [[round(float(a), 2), round(float(b), 2)] for a, b in entry]},
         "kerbs": [{"kind": k_, "from_s_m": a, "to_s_m": b, "side": side, "note": what, "status": "ESTIMATED place; height and shape UNKNOWN"} for k_, a, b, side, what in s["kerbs"]]})
@@ -297,7 +326,6 @@ def build(name, src, heights, far_heights):
         if clear(q, 2.0):
             gazebos.append([round(float(q[0]), 1), round(float(q[1]), 1), round(float(np.arctan2(d1[int(at_s / ds) % n, 1], d1[int(at_s / ds) % n, 0])), 3)])
     # The white fence along the two long sides of the site (A5 side and railway side): the outline round everything driven on.
-    from scipy.spatial import ConvexHull
     driven = np.vstack([p, lane])
     hull = driven[ConvexHull(driven).vertices]
     fence = []
@@ -326,7 +354,66 @@ def build(name, src, heights, far_heights):
     for k in (0, 1, 2):
         q = lane[i + k] - right[i + k] * (lane_half + 1.1)
         props.append({"k": "tyre_stack", "x": round(float(q[0]), 1), "y": round(float(q[1]), 1), "yaw": 0.0})
-    kart = {"walls": walls, "white_fence": fence, "gazebos": gazebos, "props": props, "pit_building": [b["r"] for b in pits]}
+    # The edge of the site: a low steel barrier all round what is driven on, a hedge of bushes behind it and a line of trees behind that.
+    def ring(off, step):
+        centre_ = driven[hull_at].mean(axis=0)
+        pts = driven[hull_at]
+        out_pts = []
+        for a, b in zip(pts, np.roll(pts, -1, axis=0)):
+            e = b - a
+            ln = float(np.hypot(*e))
+            if ln < 1e-6:
+                continue
+            nrm = np.array([e[1], -e[0]]) / ln
+            for t_ in np.arange(0, ln, step):
+                out_pts.append(a + e * t_ / ln + nrm * off)
+        return np.array(out_pts)
+    hull_at = ConvexHull(driven).vertices
+    built_ = cKDTree(np.array([b["r"][:2] for b in things["buildings"] + pits] + [[g[0], g[1]] for g in gazebos] or [[1e6, 1e6]]))
+    free = lambda v, by: clear(v, by) and centre.query(v)[0] > width / 2 + by + 2.0 and built_.query(v)[0] > 14.0 and np.hypot(*(v - xy([s["tent"]])[0])) > 22 and not scene._at(scene.built, v)
+    r9 = ring(9.0, 3.0)
+    guard = runs_of(r9, [free(v, 2.5) and not scene._at(scene.paved, v) for v in r9])
+    rng = np.random.default_rng(1360)
+    bushes, trees = [], []
+    for off, step, keep_, out_list, low, high in ((13.5, 2.4, 0.9, bushes, 0.8, 1.5), (17.0, 3.1, 0.7, bushes, 0.9, 1.8), (19.0, 5.5, 0.85, trees, 0.9, 1.4), (25.0, 6.5, 0.8, trees, 1.0, 1.6)):
+        for v in ring(off, step):
+            v = v + rng.uniform(-1.2, 1.2, 2)
+            if rng.random() < keep_ and free(v, 2.5) and not scene._at(scene.paved, v):
+                out_list.append([round(float(v[0]), 1), round(float(v[1]), 1), round(float(rng.uniform(low, high)), 2)])
+    # Banners on the outer barrier, facing in.
+    banners = []
+    spots = [(a, b) for line_ in guard for a, b in zip(line_, line_[1:])]
+    for k, (a, b) in enumerate(spots[3::max(1, len(spots) // 16)]):
+        a, b = np.array(a), np.array(b)
+        e = (b - a) / np.linalg.norm(b - a)
+        m_ = (a + b) / 2 + np.array([-e[1], e[0]]) * 0.25
+        banners.append({"x": round(float(m_[0]), 1), "y": round(float(m_[1]), 1), "yaw": round(float(np.arctan2(e[1], e[0])), 3), "text": s["banners"][k % len(s["banners"])]})
+    # Karts waiting in a row in the paddock, and two containers behind the pit building.
+    parked_karts = []
+    for k in range(14):
+        v = place(-22 + 2.0 * k, -(27.0 - 0.3 * k))
+        if clear(v, 1.5) and centre.query(v)[0] > width / 2 + 6:
+            f = d1[int(round((-22 + 2.0 * k) / ds)) % n]
+            parked_karts.append([round(float(v[0]), 1), round(float(v[1]), 1), round(float(np.arctan2(f[1], f[0]) + np.pi / 2), 3)])
+    for b in pits:
+        u_ = np.array([np.cos(b["r"][2]), np.sin(b["r"][2])])
+        w_ = np.array([-u_[1], u_[0]])
+        if centre.query(np.array(b["r"][:2]) + w_ * 10)[0] < centre.query(np.array(b["r"][:2]) - w_ * 10)[0]:
+            w_ = -w_
+        for k in (-1, 1):
+            v = np.array(b["r"][:2]) + w_ * 13 + u_ * 9 * k
+            props.append({"k": "container", "x": round(float(v[0]), 1), "y": round(float(v[1]), 1), "yaw": round(float(b["r"][2]), 3)})
+    # Loose tyre stacks inside the tight corners.
+    for c_ in corners:
+        i = int(round(c_["s_m"] / ds)) % n
+        inner = 1.0 if c_["dir"] == "left" else -1.0
+        if 1 / max(abs(curv[i]), 1e-6) < 16 and not any(k_ == "concrete" and a <= c_["s_m"] <= b_ for k_, a, b_, *_ in s["kerbs"]):   # driven over: nothing on it
+            for k in (-1, 0, 1):
+                j = (i + 2 * k) % n
+                v = p[j] + left[j] * inner * (width / 2 + 1.25)
+                if centre.query(v)[0] > width / 2 + 0.9 and clear(v, 1.0):
+                    props.append({"k": "tyre_stack", "x": round(float(v[0]), 1), "y": round(float(v[1]), 1), "yaw": 0.0})
+    kart = {"guard": guard, "banners": banners, "bushes": bushes, "trees": trees, "karts": parked_karts, "walls": walls, "white_fence": fence, "gazebos": gazebos, "props": props, "pit_building": [b["r"] for b in pits]}
     write_json(geo / f"{out}_scene.json", {"_note": note, "attribution": OSM_BY, **things, "kart": kart, "rails": rails, "tents": [b["r"][:2] + [round(b["r"][3] / 2, 1)] for b in tents]})
     write_json(ter / f"{out}_ground.json", {
         "schema_version": 1, "_note": note, "attribution": by, "frame": frame, "track": f"track/geometry/{out}.csv", "heights_file": f"{out}_ground.f32",
@@ -335,6 +422,7 @@ def build(name, src, heights, far_heights):
         "cover": {"file": f"{out}_cover.bin", "cell_m": uk_scenery.COVER, "bands": ["tarmac", "gravel", "wood", "mown"], "zero": 128, "per_m": 127 / 8}}, 1)
     print(f"{name} {length:.0f} m  rmin {rmin:.1f}  height {np.ptp(z):.1f} m  steepest {grade:.1f} %  ground {nx}x{ny}  rails {len(rails)}  " + "  ".join(f"{a} {len(b)}" for a, b in things.items()) + f"  barriers {min(verge['left'] + verge['right'])} to {max(verge['left'] + verge['right'])}, none at {(np.array(verge['left'] + verge['right']) == 0).sum()}")
     print("  " + ", ".join(f"{q['name'][5:]} {q['dir']} {q['s_m']:.0f}" for q in corners))
+    print(f"  guard {len(guard)} runs, {len(bushes)} bushes, {len(trees)} trees, {len(banners)} banners, {len(parked_karts)} karts")
     print(f"  pit lane {np.hypot(*np.diff(lane, axis=0).T).sum():.0f} m, {len(walls)} walls, {len(fence)} fence runs, {len(gazebos)} gazebos, pit building {len(pits)}")
     return {"id": name, "title": s["title"], "layout": s["layout"], "length_m": round(length), "height_range_m": round(float(np.ptp(z)), 1), "corners": len(corners), "about": s["about"]}
 

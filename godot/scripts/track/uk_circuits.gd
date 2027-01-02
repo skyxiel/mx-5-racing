@@ -100,7 +100,7 @@ static func circuit(id: String) -> Dictionary:
 	if MyTracks.mine(id):
 		return MyTracks.circuit(id)
 	return {"csv": csv(id), "json": "res://track/geometry/%s.json" % id, "terrain": "res://track/terrain/%s_ground.json" % id,
-		"grid_before": 12.0, "pad": false, "sketch": true, "scene": "res://track/geometry/%s_scene.json" % id}
+		"grid_before": 3.5 if id.begins_with("kt_") else 12.0, "pad": false, "sketch": true, "scene": "res://track/geometry/%s_scene.json" % id}
 
 
 ## Title and text for the map list and the loading screen; {} if unknown.

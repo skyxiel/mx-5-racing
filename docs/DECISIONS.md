@@ -1482,3 +1482,11 @@ Owner: "just make models for the mx-5", with no work on their physics yet.
 3. Because the smaller tyres of the NA and NB keep the ND's gearing, those two pull a little harder in each gear than the ND. That is a result of the mixture, not a claim about the real cars.
 4. They offer the parts and settings every car shares. Parts shaped for the ND's body are not offered, nor a roll cage.
 5. They replace these databases when each gets its own sourced figures; the bodies stay.
+
+## ADR-343 Daytona: kart-sized grid, kerbs and surroundings (2027-01-02)
+- The owner asked for realism first, looks second.
+- A kart track carries its own grid in its json (`grid`): first box 2.5 m behind the line, 2.5 m per place, two staggered columns. Cars keep 8.1 m and 8.0 m. `RaceField.FirstM` and `GapM` are now settable.
+- Painted kerbs are 0.5 m wide. Their real slope and height (`kerb_profile`, ASSUMED from pictures) are stored but not built: a raised kerb that is drawn and not driven would be wrong. The felt kerb belongs to package 2.5.
+- Added where the pictures show them: outer steel barrier, tyres on the walls and in stacks, banners with made-up names, floodlights, parked karts, containers, hedge and tree lines.
+- The far terrain reaches 720 m instead of 2560 m.
+- On a kart track every tree and bush uses the simple mesh: all stand 10 m or more from the road, and the detailed ones cost 1.4 M triangles.
