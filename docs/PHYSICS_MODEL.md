@@ -488,7 +488,7 @@ Replaces the flat `ground_height` of §4.3. Code: `sim/Road/` (`IGround`, `FlatG
 - **Tests** (`RoadTests`): parked on 15 % grade (plane and road file): ΣF_N = m g cos θ, axle split vs rigid-car hand calc, along-slope force held by the brakes; 10° bank: ΣF_N, lateral force; crest/dip: ΣF_N = m(g cos θ + v² κ_v); custom circuit: no step or kink in height/slope, including across S/F.
 
 ### 4.5 Steering torque for force feedback (added 2026-12-18 by csharp-developer acting as simulation-engineer; director-approved scope)
-Code: `sim/Model/SteeringTorque.cs`, `Vehicle.Tick`; device side `sim/Ffb/`, `godot/scripts/ffb/`. Source: `docs/research/steering.md` §3–4.
+Code: `sim/Model/SteeringTorque.cs`, `SteeringModel.cs`, `Vehicle.Tick`; device side `sim/Ffb/`, `godot/scripts/ffb/`. Source: `docs/research/steering.md` §3–4.
 
 - **Per substep, after the tyres (step 4b):** kingpin moment of each front wheel, small-angle form (steering.md §3.2):
   M_k,i = M_z,i − t_m·F_y,i − s_i·r_s·F_x,i, with s = +1 FL, −1 FR; M_z, F_x, F_y from the tyre in the wheel frame.

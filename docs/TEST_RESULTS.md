@@ -8,6 +8,12 @@ Honest record of what was run, on what, and the result. Untested work is listed 
 - `--budget`: 0.88 M triangles, 744 draws (before 0.78 M, 689); with a race 0.87 M, 671. Limits 2.5 M and 1500. Software drawing, 320x180.
 - **Not tested:** a person driving it, a real graphics card, the frame rate.
 
+## 2027-01-02: the vehicle model in parts (package 2.2, ADR-322)
+- Full physics tests: 1886 of 1888 passed, before and after; the two failures are the known ones (KL-020, KL-022).
+- Bench: all 117 fingerprints and every table unchanged. `tools/physics_compare`: 117 of 117 further runs and all 2919 car values identical.
+- Time per substep, one core of a cloud machine, old and new in turn: Cup 5.9 to 4.9 µs (7.3 to 6.4 with rain, fuel, damage and surfaces), Evo 6.3 to 5.3, SR5 5.7 to 4.7.
+- The game project builds. **Not tested:** the game itself was not started, and nobody has driven it.
+
 ## 2027-01-01: track builder in 3D, with bridges (ADR-185)
 - Full physics tests: 1197 of 1199 passed; the two failures are the known ones (KL-020, KL-022). New since: 8 computer cars race 3 laps over and under a bridge, all finish, each on its own level.
 - Self-test part builder: 0 failures, with an autopilot lap of the Bridge circuit (79.8 s, no barrier touched). Parts race and uk1: 0 failures. Pad menus: 214 checks, 0 failed, in a fresh user folder; two garage design checks fail when the test runs again on the files of an earlier run, also without this change.

@@ -1,6 +1,6 @@
 # Next tasks
 
-**Since 2027-01-02 the order of work is [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).** First packages: 2.1 (measuring bench) and 2.8 (missing numbers), then 2.2. The list below is older; its open points still hold where the roadmap does not mention them.
+**Since 2027-01-02 the order of work is [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).** Done: 2.1 (measuring bench) and 2.2 (vehicle model in parts). Next in the core lane: 2.3. The list below is older; its open points still hold where the roadmap does not mention them.
 
 ## Overhaul (owner's brief, 2026-12-27; ADR-043)
 Each stage ends with a report and waits for the owner's approval.
