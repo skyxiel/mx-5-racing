@@ -10,6 +10,8 @@ const SPAN := 48.0            ## [m] from one railway mast to the next
 
 var rails := 0
 var masts := 0
+var _stacks: Array = []
+var tyres_on_walls := 0
 var lane_walls := 0           ## pieces of wall beside the pit lane
 
 
@@ -23,6 +25,9 @@ func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, b
 		_verge(sign_, look, ground)
 		_barrier(sign_, obstacles)
 	_marshals(ground, obstacles)
+	_ground_look(ground)
+	_edges()
+	_loose_tyres(ground)
 	start = StartLine.new()
 	add_child(start)
 	start.build(track, null, obstacles)
@@ -34,9 +39,19 @@ func build(track: TrackGeometry, obstacles: RefCounted, ground: Node3D = null, b
 	_limit_lines(track.meta.get("lane", {}), ground)
 	_entry_line((track.meta.get("lane", {}) as Dictionary).get("entry_line", []), ground)
 	_white_fence(kart.get("white_fence", []), ground, obstacles)
+	_guard(kart.get("guard", []), ground, obstacles)
+	_banners(kart.get("banners", []), ground)
+	_parked_karts(kart.get("karts", []), ground, obstacles)
 	_gazebos(kart.get("gazebos", []), ground, obstacles)
 	for q: Dictionary in kart.get("props", []):
 		_prop(String(q.k), _stand(ground, float(q.x), float(q.y)), float(q.yaw), obstacles)
+	if not _stacks.is_empty():
+		var tyre := TorusMesh.new()
+		tyre.inner_radius = 0.13
+		tyre.outer_radius = 0.28
+		tyre.rings = 10
+		tyre.ring_segments = 4
+		TrackMesh.scatter(self, tyre, _stacks, 150.0, false)
 	for r: Array in kart.get("pit_building", []):
 		_pit_building(r, ground, obstacles)
 	_railway(scene.get("rails", []), ground)
@@ -99,6 +114,156 @@ func _barrier(sign_: float, obstacles: RefCounted) -> void:
 	for at: int in near:
 		_finish(near[at], "TyreWall", rubber, 90.0)
 		_finish(far[at], "TyreWallFar", rubber, 0.0, false, 90.0)
+
+
+## The ground's colours, where the track's "look" gives them.
+func _ground_look(ground: Node3D) -> void:
+	var look: Dictionary = _track.meta.get("look", {})
+	if ground == null or look.is_empty() or ground.TerrainMaterial == null:
+		return
+	var m := ground.TerrainMaterial as ShaderMaterial
+	for key: String in ["grass_a", "grass_b", "grass_dry", "mown", "tarmac"]:
+		var from := "road" if key == "tarmac" else key
+		if look.has(from):
+			m.set_shader_parameter(key, TrackBuilder._colour(look, from, Color.BLACK))
+
+
+## What lies just off the tarmac: ribbed pale concrete outside the white lines in the bends, and the painted and rough
+## concrete where the track's "kerbs" list puts it. All flat: heights wait for the kerb physics.
+func _edges() -> void:
+	var pale := TrackBuilder._colour(_track.meta.get("look", {}), "concrete", Color(0.68, 0.66, 0.61))
+	var chunks := {}
+	var n := _track.size()
+	var ds := _track.length / n
+	var strip := func(i: int, sign_: float, from: float, to: float, col: Color) -> void:
+		var j := (i + 1) % n
+		var st := _piece(chunks, i)
+		var y := Vector3.UP * 0.018
+		var a := _point(i, sign_, from) + y
+		var b := _point(i, sign_, to) + y
+		var c := _point(j, sign_, to) + y
+		var d := _point(j, sign_, from) + y
+		_quad(st, [a, b, c, d], Vector3.UP, col)
+	for i in n:
+		for sign_: float in [1.0, -1.0]:
+			if absf(_curv[i]) > 1.0 / 60.0 or absf(_curv[(i + 6) % n]) > 1.0 / 60.0:
+				strip.call(i, sign_, 0.0, 0.45, pale.darkened(0.12 if i % 2 == 0 else 0.0))
+	for k: Dictionary in _track.meta.get("kerbs", []):
+		var sign_ := 1.0 if String(k.side) == "left" else -1.0
+		for i in range(int(float(k.from_s_m) / ds), int(float(k.to_s_m) / ds)):
+			match String(k.kind):
+				"coloured_concrete":
+					strip.call(i % n, sign_, 0.46, 1.5, Color(0.35, 0.47, 0.38) if (i / 2) % 2 == 0 else Color(0.38, 0.50, 0.41))
+				"concrete":
+					strip.call(i % n, sign_, 0.46, 1.7, pale.darkened(0.06 * ((i * 7) % 3)))
+	for at: int in chunks:
+		_finish(chunks[at], "Concrete", _paint(Color.WHITE, 0.95), 220.0, false)
+
+
+## Single tyres lying along the top of the walls in the bends, some painted.
+func _loose_tyres(ground: Node3D) -> void:
+	var tyre := TorusMesh.new()
+	tyre.inner_radius = 0.14
+	tyre.outer_radius = 0.29
+	tyre.rings = 8
+	tyre.ring_segments = 4
+	var items: Array = []
+	var n := _track.size()
+	for sign_: float in [1.0, -1.0]:
+		for i in range(0, n, _every):
+			var o := _offset(i, sign_, "barrier")
+			var j := (i + _every) % n
+			var o2 := _offset(j, sign_, "barrier")
+			if o <= 0.0 or o2 <= 0.0 or absf(o - o2) > 3.0 or not _risky(i, sign_):
+				continue
+			var a := _point(i, sign_, o + 0.22)
+			var b := _point(j, sign_, o2 + 0.22)
+			var count := int(a.distance_to(b) / 0.62)
+			for k in count:
+				var col := Color(0.88, 0.86, 0.84) if (i / _every + k) % 11 == 0 else (Color(0.72, 0.42, 0.40) if (i / _every + k) % 17 == 5 else DARK)
+				items.append([Transform3D(Basis(), a.lerp(b, (k + 0.5) / count) + Vector3.UP * (WALL + 0.06)), col])
+	tyres_on_walls = items.size()
+	TrackMesh.scatter(self, tyre, items, 90.0, false)
+
+
+## The steel barrier round the outside of the site, with a row of tyres at its foot.
+func _guard(lines: Array, ground: Node3D, obstacles: RefCounted) -> void:
+	var chunks := {}
+	for line: Array in lines:
+		for k in line.size() - 1:
+			var a := _stand(ground, line[k][0], line[k][1])
+			var b := _stand(ground, line[k + 1][0], line[k + 1][1])
+			var along := Vector3(b.x - a.x, 0, b.z - a.z)
+			if along.length() < 0.2 or along.length() > 8.0:
+				continue
+			var out := Vector3.UP.cross(along.normalized())
+			if obstacles != null:
+				obstacles.AddWall((a + b) * 0.5, atan2(along.x, along.z), along.length() * 0.5 + 0.05, 0.12)
+			var key := Vector2i(floori(a.x / PIECE_M), floori(a.z / PIECE_M))
+			if not chunks.has(key):
+				chunks[key] = _start()
+			var st: SurfaceTool = chunks[key]
+			for h: float in [0.45, 0.80]:
+				_beam(st, a, b, out, h, h + 0.22, 0.06, Color(0.66, 0.68, 0.70))
+			_beam(st, a, a + along.normalized() * 0.09, out, -0.5, 1.05, 0.09, GREY.darkened(0.3))
+			for side_: float in [-1.0, 1.0]:
+				_beam(st, a + out * side_ * 0.2, b + out * side_ * 0.2, out, -0.5, 0.30, 0.18, DARK)
+	for key: Vector2i in chunks:
+		_finish(chunks[key], "Guard", _paint(Color.WHITE, 0.6, 0.2), 320.0)
+
+
+## Advertising boards on the outer barrier. [x, y, heading of the barrier, made-up name].
+func _banners(list: Array, ground: Node3D) -> void:
+	if list.is_empty():
+		return
+	var st := _start()
+	var colours: Array[Color] = [Color(0.78, 0.13, 0.11), Color(0.12, 0.24, 0.48), Color(0.93, 0.93, 0.92), Color(0.95, 0.72, 0.12), Color(0.10, 0.38, 0.24)]
+	var k := 0
+	for q: Dictionary in list:
+		var at := _stand(ground, float(q.x), float(q.y))
+		var f := Vector3(-sin(float(q.yaw)), 0, -cos(float(q.yaw)))
+		var side := Vector3.UP.cross(f)
+		var near := _track.points[_track.nearest_index(at, -1)] - at
+		var to := side if side.dot(near) > 0.0 else -side
+		var col := colours[k % colours.size()]
+		_box(st, at - f * 1.6, at + f * 1.6, to, 0.35, 1.15, 0.06, col)
+		var text := Label3D.new()
+		text.text = String(q.text)
+		text.font_size = 64
+		text.pixel_size = minf(0.0055, 2.9 / (maxf(text.text.length(), 1) * 38.0))
+		text.outline_size = 0
+		text.modulate = DARK if col.get_luminance() > 0.5 else WHITE
+		text.position = at + to * 0.09 + Vector3.UP * 0.75
+		text.basis = Basis.looking_at(-to)
+		text.visibility_range_end = 70.0
+		add_child(text)
+		k += 1
+	_finish(st, "Banners", _paint(Color.WHITE, 0.8), 260.0, false)
+
+
+## Hire karts standing in a row in the paddock: one simple shape, many times. [x, y, heading].
+func _parked_karts(list: Array, ground: Node3D, obstacles: RefCounted) -> void:
+	if list.is_empty():
+		return
+	var st := _start()
+	var body := func(x: float, w: float, lo: float, hi: float, z0: float, z1: float, col: Color) -> void:
+		_box(st, Vector3(x - w * 0.5, 0, z0), Vector3(x - w * 0.5, 0, z1), Vector3.RIGHT, lo, hi, w, col)
+	body.call(0.0, 0.85, 0.08, 0.22, -0.75, 0.80, DARK)
+	body.call(0.0, 1.10, 0.10, 0.30, 0.65, 0.92, WHITE)
+	body.call(0.0, 0.50, 0.22, 0.55, -0.20, 0.25, Color(0.80, 0.16, 0.12))
+	body.call(0.0, 0.45, 0.22, 0.78, -0.35, -0.22, DARK)
+	for x: float in [-0.58, 0.58]:
+		for z: float in [-0.52, 0.55]:
+			body.call(x, 0.18, 0.0, 0.28, z - 0.14, z + 0.14, DARK.darkened(0.2))
+	var mesh := st.commit()
+	var items: Array = []
+	for q: Array in list:
+		var at := _stand(ground, q[0], q[1])
+		var yaw := float(q[2])
+		items.append([Transform3D(Basis(Vector3.UP, atan2(-sin(yaw), -cos(yaw))), at), Color.WHITE])
+		if obstacles != null:
+			obstacles.AddCircle(at, 0.75)
+	TrackMesh.scatter(self, mesh, items, 120.0)
 
 
 ## A beam with both ends closed.
@@ -250,9 +415,21 @@ func _prop(kind: String, at: Vector3, yaw: float, obstacles: RefCounted) -> void
 			add_child(text)
 			solid = 0.1
 			seen = 250.0
+		"board":
+			for s_: float in [-1.0, 1.0]:
+				_box(st, at + side * s_ * 1.1 - f * 0.08, at + side * s_ * 1.1 + f * 0.08, side, -0.2, 1.4, 0.14, GREY)
+			_box(st, at - side * 1.5 - f * 0.1, at + side * 1.5 - f * 0.1, f, 1.4, 3.1, 0.2, Color(0.52, 0.10, 0.10))
+			_box(st, at - side * 1.3 - f * 0.14, at + side * 1.3 - f * 0.14, f, 1.6, 2.9, 0.28, DARK)
+			solid = 0.3
+		"container":
+			_box(st, at - f * 3.0 - side * 1.2, at + f * 3.0 - side * 1.2, side, -0.3, 2.5, 2.4, Color(0.18, 0.34, 0.50))
+			for k_ in 9:
+				var z := -2.8 + 0.7 * k_
+				_box(st, at + f * z - side * 1.23, at + f * (z + 0.15) - side * 1.23, side, 0.1, 2.3, 2.46, Color(0.15, 0.29, 0.43))
+			solid = 2.0
 		"tyre_stack":
 			for layer in 3:
-				post.call(0.28, -0.2 if layer == 0 else 0.17 * layer + 0.01, 0.17 * (layer + 1), DARK.lightened(0.03 * layer))
+				_stacks.append([Transform3D(Basis(), at + Vector3.UP * (0.07 + 0.15 * layer)), DARK.lightened(0.05 * layer)])
 			solid = 0.28
 			seen = 150.0
 		"hut":
