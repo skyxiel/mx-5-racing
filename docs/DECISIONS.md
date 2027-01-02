@@ -1459,3 +1459,10 @@ Owner: the game becomes a serious simulator, in nine stages, starting with an au
 Aerial pictures give 1129 m along the middle of the tarmac, OpenStreetMap 1121 m and two GPS logs about 1080 to 1090 m driven; the venue says 1360 m. Owner: "build whatever the daytona map data tells you", and after hearing how sure we are, "build whatever you believe is correct then".
 1. Package 4.2 builds about **1130 m**, about **6.5 m** wide. The venue's 1360 m is recorded, not used.
 2. Measurements and what stays unknown: `MK_DAYTONA_RESEARCH.md`.
+
+## ADR-300 Car, model, configuration (2027-01-02)
+Owner: "make it so you have a set car like the mx-5 and you then select which model and then which configuration of the model".
+1. `CarPicker` has three steps. Cars and models are listed in `config/garage/cars.json` (menus only); a configuration is a ready-made or saved build on the model's base, so nothing in the saves changed and old ones appear under their model. Cars with one model skip step 2.
+2. The same page serves the garage, "Change car" and the race pages. The go-kart page still shows all karts at once.
+3. A car in the garage can switch model or configuration in its place (`GarageScreen._swap`). Parts without a name are saved first. Paint stays with the same model.
+4. **More generations:** the owner wants the MX-5 NA, NB and NC later. Each needs its own base, then a line with its `generation`; headings per generation appear by themselves.

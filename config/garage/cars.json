@@ -1,0 +1,21 @@
+{
+  "_note": "How the garage groups its bases (ADR-300): a car, its models, and under each model the saved configurations. Menus only, no vehicle data. To add a model (for example an MX-5 NA) give it a base in bases.json and a line here; 'generation' makes a heading once a car has more than one. A base that is missing here shows as a car of its own. 'road' or 'race' is the picture's small label.",
+  "format": "mx5-garage-cars/1",
+  "cars": [
+    {"id": "mx5", "title": "Mazda MX-5", "models": [
+      {"base": "road_nd2_club", "title": "Road car", "generation": "ND", "kind": "Road"},
+      {"base": "cup_2026", "title": "Cup race car", "generation": "ND", "kind": "Race"}]},
+    {"id": "seven", "title": "Caterham Seven", "models": [{"base": "caterham_420r", "title": "420R", "kind": "Road"}]},
+    {"id": "mini", "title": "Classic Mini", "models": [{"base": "mini", "title": "Cooper S", "kind": "Road"}]},
+    {"id": "p205", "title": "Peugeot 205", "models": [{"base": "gti", "title": "GTI 1.9", "kind": "Road"}]},
+    {"id": "silvia", "title": "Nissan Silvia", "models": [{"base": "s15", "title": "S15", "kind": "Road"}]},
+    {"id": "mustang", "title": "Ford Mustang", "models": [{"base": "mustang", "title": "GT", "kind": "Road"}]},
+    {"id": "escort", "title": "Ford Escort", "models": [{"base": "escort", "title": "RS1800", "kind": "Race"}]},
+    {"id": "evo", "title": "Lancer Evolution", "models": [{"base": "evo", "title": "Evolution VI", "kind": "Road"}]},
+    {"id": "p911", "title": "Porsche 911", "models": [{"base": "gt3", "title": "GT3 Cup", "kind": "Race"}]},
+    {"id": "hill", "title": "Single-seater", "models": [{"base": "single", "title": "Hill climb", "kind": "Race"}]},
+    {"id": "kart", "title": "Go-karts", "models": [
+      {"base": "sr5", "title": "Sodi SR5 hire kart", "kind": "Kart"},
+      {"base": "dmax", "title": "DMAX race kart", "kind": "Kart"}]}
+  ]
+}

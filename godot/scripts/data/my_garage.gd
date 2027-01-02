@@ -62,6 +62,17 @@ func add(title: String, sel: Dictionary, colours := {}) -> Dictionary:
 	return e
 
 
+## Another model or configuration in the same place. The same model keeps its colours.
+func change(e: Dictionary, title: String, sel: Dictionary) -> void:
+	if Game.car_key_of(sel) != Game.car_key_of(e.sel):
+		var c: Dictionary = NO_COLOURS.duplicate(true)
+		c.merge(Game.colours.get(Game.car_key_of(sel), {}), true)
+		c.design = CarDesign.clean(c.design)
+		e.colours = c.duplicate(true)
+	e.name = title
+	e.sel = sel.duplicate(true)
+
+
 func remove(e: Dictionary) -> void:
 	cars.erase(e)
 
