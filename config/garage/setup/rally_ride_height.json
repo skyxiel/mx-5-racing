@@ -51,7 +51,7 @@
           ]
         }
       },
-      "caveat": "Moves the centre of gravity and the travel left before the bump stop. The change in wheel angles is not simulated."
+      "caveat": "Moves the centre of gravity, the travel left up and down, the roll centre and how the wheels lean as they move (estimated shapes). Static camber and toe stay as set."
     },
     {
       "id": "base",
@@ -103,7 +103,7 @@
           ]
         }
       },
-      "caveat": "Moves the centre of gravity and the travel left before the bump stop. The change in wheel angles is not simulated."
+      "caveat": "Moves the centre of gravity, the travel left up and down, the roll centre and how the wheels lean as they move (estimated shapes). Static camber and toe stay as set."
     }
   ],
   "range_basis": "The seller's 1 to 3 inch lift (RR-237), as fitted in the middle."

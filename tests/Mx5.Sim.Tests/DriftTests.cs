@@ -67,14 +67,15 @@ public class DriftTests(ITestOutputHelper log)
         Assert.Equal(0, score.Spins);
     }
 
-    /// <summary>What the big steering angle is for: with 31 degrees of lock 40 degrees of drift cannot be caught.</summary>
+    /// <summary>What the big steering angle is for: with 31 degrees of lock 40 degrees of drift cannot be held. The car lets go, or stays well below.</summary>
     [Fact]
     public void MoreLockHoldsMoreAngle()
     {
         var road = Hold("road_stock", 40, 20);
         var drift = Hold("drift_starter", 40, 20);
-        Assert.True(drift.HeldS > road.HeldS + 3);
-        Assert.True(Hold("road_stock", 25, 12).HeldS > 8, "a standard car can drift, at a smaller angle");
+        Assert.True(drift.HeldS > 15 && drift.Score.BestAngleDeg > 40);
+        Assert.True(road.HeldS < drift.HeldS - 3 || road.Score.BestAngleDeg < 37);
+        Assert.True(Hold("road_stock", 30, 12).HeldS > 8, "a standard car can drift, at a smaller angle");
     }
 
     private const double Dt = 1.0 / 240;

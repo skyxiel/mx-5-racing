@@ -92,7 +92,8 @@ public class ReverseGearTests(ITestOutputHelper output)
     {
         var spec = TestCar.Spec;
         Vehicle a = TestCar.Make(spec), b = TestCar.Make(spec with { Tyre = spec.Tyre with { ReverseTrailBlendMs = 0 } });
-        foreach (var v in new[] { a, b }) { v.AutoClutch = true; v.Reset(0, 0, 0, 0, 1); }
+        // From walking pace: in the first instant of a launch the lifting nose draws the front wheels back, by a thousandth of a millimetre a second (§7.20).
+        foreach (var v in new[] { a, b }) { v.AutoClutch = true; v.Reset(0, 0, 0, 0.1, 1); }
         for (int k = 0; k < 8 * Hz; k++)
         {
             var u = new DriverInputs { Throttle = k < 6 * Hz ? 0.8 : 0, Brake = k < 6 * Hz ? 0 : 0.3, SteerCmd = 0.15 * Math.Sin(0.6 * k / Hz), GearUp = k % 720 == 600 };

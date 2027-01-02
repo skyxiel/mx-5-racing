@@ -207,7 +207,8 @@ public class BrakingInvestigationTests(ITestOutputHelper output)
         // Aero drag in the car (ADR-034 item 3, road CdA 0.7 ASSUMED): 34.14 -> 33.76 m (TEST_RESULTS 2026-12-24, aero).
         // ADR-038 refit with drag (road mu_x0 1.179): 33.76 -> 34.14 m (TEST_RESULTS 2026-12-24).
         // ADR-323, wheel mass and springy tyres, nothing refitted: 34.14 -> 34.05 m (TEST_RESULTS 2027-01-02).
-        Assert.InRange(runs[0].DistM, 34.00, 34.10);
+        // ADR-324, road tyre fitted again: 34.05 -> 34.14 m.
+        Assert.InRange(runs[0].DistM, 34.09, 34.19);
     }
 
     // =================================================================================================================

@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 
 namespace Mx5.Sim.Parameters;
 
@@ -138,8 +137,7 @@ public static partial class CarSpecAssembler
         double camberF = Optional(p, "suspension.static_camber_front", 0);
         double camberR = Optional(p, "suspension.static_camber_rear", 0);
         // How the wheels move in the body, and how far they can hang down (PM §7.20). Absent = straight up and down, to where the spring is free.
-        var movement = !p.Contains("suspension.geometry") ? null : WheelMovement.Load(
-            ParameterDatabase.FindRepoFile(p.Text("suspension.geometry"), Path.GetDirectoryName(Path.GetFullPath(p.SourcePath))), p.Text("suspension.geometry_case"),
+        var movement = !p.Contains("suspension.geometry") ? null : WheelMovement.Load(p.FileNamedBy("suspension.geometry"), p.Text("suspension.geometry_case"),
             p.Scalar("suspension.rest_height_front"), p.Scalar("suspension.rest_height_rear"));
         double droopF = Optional(p, "suspension.droop_from_rest_front", double.PositiveInfinity), droopR = Optional(p, "suspension.droop_from_rest_rear", double.PositiveInfinity);
         double droopRate = double.IsFinite(droopF) || double.IsFinite(droopR) ? p.Scalar("suspension.droop_stop_rate") : 0;

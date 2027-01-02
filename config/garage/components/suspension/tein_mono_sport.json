@@ -70,7 +70,8 @@
     "text": "Lower and stiffer: less roll and pitch, quicker response, a firmer ride.",
     "affects": [
       "Corners",
-      "CgHeightM"
+      "CgHeightM",
+      "Movement"
     ],
     "direction": {
       "*": {

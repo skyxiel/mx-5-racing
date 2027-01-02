@@ -33,7 +33,7 @@
           ]
         }
       },
-      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+      "caveat": "Moves the centre of gravity, the travel left up and down, the roll centre and how the wheels lean as they move (estimated shapes). Static camber and toe stay as set. Air forces do not change with height (no data)."
     },
     {
       "id": "-0.625",
@@ -58,7 +58,7 @@
           ]
         }
       },
-      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+      "caveat": "Moves the centre of gravity, the travel left up and down, the roll centre and how the wheels lean as they move (estimated shapes). Static camber and toe stay as set. Air forces do not change with height (no data)."
     },
     {
       "id": "-0.375",
@@ -84,7 +84,7 @@
           ]
         }
       },
-      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+      "caveat": "Moves the centre of gravity, the travel left up and down, the roll centre and how the wheels lean as they move (estimated shapes). Static camber and toe stay as set. Air forces do not change with height (no data)."
     },
     {
       "id": "-0.250",
@@ -110,7 +110,7 @@
           ]
         }
       },
-      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+      "caveat": "Moves the centre of gravity, the travel left up and down, the roll centre and how the wheels lean as they move (estimated shapes). Static camber and toe stay as set. Air forces do not change with height (no data)."
     },
     {
       "id": "-0.125",
@@ -136,7 +136,7 @@
           ]
         }
       },
-      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+      "caveat": "Moves the centre of gravity, the travel left up and down, the roll centre and how the wheels lean as they move (estimated shapes). Static camber and toe stay as set. Air forces do not change with height (no data)."
     },
     {
       "id": "baseline",
@@ -177,7 +177,7 @@
           ]
         }
       },
-      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+      "caveat": "Moves the centre of gravity, the travel left up and down, the roll centre and how the wheels lean as they move (estimated shapes). Static camber and toe stay as set. Air forces do not change with height (no data)."
     },
     {
       "id": "+0.250",
@@ -203,7 +203,7 @@
           ]
         }
       },
-      "caveat": "Moves the CG with the sprung mass and changes the travel left before the bump stop. Roll centres and aero do not move with ride height (no data), so the handling effect is incomplete."
+      "caveat": "Moves the centre of gravity, the travel left up and down, the roll centre and how the wheels lean as they move (estimated shapes). Static camber and toe stay as set. Air forces do not change with height (no data)."
     }
   ],
   "unit_si": "m",

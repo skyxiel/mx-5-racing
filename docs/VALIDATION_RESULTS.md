@@ -40,17 +40,17 @@ Test history is in [TEST_RESULTS](TEST_RESULTS.md); sources are in [RESEARCH_REG
 <!-- bench:begin (written by `Mx5.Sim.Runner bench --write`; do not edit by hand) -->
 ## Measured by the bench
 
-Physics version 3. Every car as it comes, on a flat, dry reference surface, by the same test drivers. Settings and targets: `config/sim/bench.json`.
+Physics version 4. Every car as it comes, on a flat, dry reference surface, by the same test drivers. Settings and targets: `config/sim/bench.json`.
 
 ### Against published figures
 
 | Car | Quantity | Target | Game | Difference | Source | Fitted |
 |---|---|---|---|---|---|---|
 | MX-5 ND2 road car, Club 6MT soft top | Cornering | 0.95 g | 0.95 g | inside | RR-059 | **Yes** |
-| MX-5 ND2 road car, Club 6MT soft top | 60 to 0 mph | 34.1 m | 34.0 m | inside | RR-059 | **Yes** |
-| MX-5 ND2 road car, Club 6MT soft top | 0 to 60 mph, rollout | 5.40 to 5.90 s | 5.94 s | +1 % | RR-059, RR-060 | No |
-| MX-5 ND2 road car, Club 6MT soft top | Quarter mile, rollout | 14.20 to 14.50 s | 14.33 s | inside | RR-059, RR-060 | No |
-| MX-5 ND2 road car, Club 6MT soft top | Quarter mile speed | 94.1 to 97.0 mph | 96.2 mph | inside | RR-059, RR-060 | No |
+| MX-5 ND2 road car, Club 6MT soft top | 60 to 0 mph | 34.1 m | 34.1 m | inside | RR-059 | **Yes** |
+| MX-5 ND2 road car, Club 6MT soft top | 0 to 60 mph, rollout | 5.40 to 5.90 s | 5.95 s | +1 % | RR-059, RR-060 | No |
+| MX-5 ND2 road car, Club 6MT soft top | Quarter mile, rollout | 14.20 to 14.50 s | 14.34 s | inside | RR-059, RR-060 | No |
+| MX-5 ND2 road car, Club 6MT soft top | Quarter mile speed | 94.1 to 97.0 mph | 96.1 mph | inside | RR-059, RR-060 | No |
 | MX-5 Cup ND2, 2026 IMSA rules | Top speed | at most 146.0 mph | 142.6 mph | inside | RR-064 (in a draft) | No |
 | Sodi SR5 hire kart | Top speed | 50.0 mph | 51.5 mph | +3 % | RR-330 | **Yes** |
 | Daytona DMAX race kart | Top speed | 70.0 mph | 70.3 mph | inside | RR-331 | **Yes** |
@@ -61,39 +61,72 @@ Slow: speed raised very gently, the limit as published tests find it. Quick: the
 
 | Car | Slow g | Quick g | Understeer °/g | Wheel torque at 0.4 g, Nm |
 |---|---|---|---|---|
-| Caterham Seven 420R | 1.111 | 1.097 | 0.02 | 3.2 |
-| MX-5 Cup ND2, 2026 IMSA rules | 1.062 | 1.039 | 0.29 | 8.6 |
+| Caterham Seven 420R | 1.110 | 1.097 | -0.00 | 3.2 |
+| MX-5 Cup ND2, 2026 IMSA rules | 1.092 | 1.069 | 0.35 | 8.6 |
 | Daytona DMAX race kart | 1.792 | 1.787 | -0.63 | 9.4 |
-| Ford Escort RS1800 | 0.998 | 0.982 | 0.17 | 6.6 |
-| Mitsubishi Lancer Evolution VI | 0.943 | 0.897 | 0.22 | 11.7 |
-| Porsche 911 GT3 Cup | 1.123 | 1.101 | -0.18 | 6.3 |
-| Peugeot 205 GTI 1.9 | 0.973 | 0.895 | 0.11 | 4.9 |
-| Mini Cooper S 1275 | 0.948 | 0.879 | 0.39 | 3.6 |
-| Ford Mustang GT | 0.893 | 0.865 | 0.30 | 11.4 |
-| MX-5 ND2 road car, Club 6MT soft top | 0.949 | 0.877 | 0.28 | 8.8 |
-| Nissan Silvia S15 | 0.929 | 0.876 | 0.36 | 8.5 |
-| Hill climb single-seater | 1.660 | 1.646 | -0.12 | 3.2 |
+| Ford Escort RS1800 | 0.999 | 0.983 | 0.16 | 6.6 |
+| Mitsubishi Lancer Evolution VI | 0.944 | 0.898 | 0.21 | 11.7 |
+| Porsche 911 GT3 Cup | 1.124 | 1.102 | -0.18 | 6.3 |
+| Peugeot 205 GTI 1.9 | 0.973 | 0.898 | 0.08 | 4.9 |
+| Mini Cooper S 1275 | 0.949 | 0.883 | 0.36 | 3.6 |
+| Ford Mustang GT | 0.894 | 0.867 | 0.28 | 11.4 |
+| MX-5 ND2 road car, Club 6MT soft top | 0.950 | 0.884 | 0.72 | 8.9 |
+| Nissan Silvia S15 | 0.929 | 0.878 | 0.34 | 8.5 |
+| Hill climb single-seater | 1.661 | 1.646 | -0.12 | 3.2 |
 | Sodi SR5 hire kart | 1.153 | 1.124 | -0.41 | 8.5 |
 
 ### Camber sweep (cornering limit, all four wheels)
 
-Equal columns mean camber has no effect in the physics (roadmap package 2.4).
+Minus = the tops lean in. Equal columns: the car's tyres have no camber numbers yet, so camber does nothing.
 
 | Car | 0°, g | -2°, g | -4°, g | -6°, g |
 |---|---|---|---|---|
-| Caterham Seven 420R | 1.110 | 1.110 | 1.110 | 1.110 |
-| MX-5 Cup ND2, 2026 IMSA rules | 1.061 | 1.061 | 1.061 | 1.061 |
+| Caterham Seven 420R | 1.111 | 1.112 | 1.112 | 1.113 |
+| MX-5 Cup ND2, 2026 IMSA rules | 1.083 | 1.091 | 1.086 | 1.065 |
 | Daytona DMAX race kart | 1.792 | 1.792 | 1.792 | 1.792 |
-| Ford Escort RS1800 | 0.998 | 0.998 | 0.998 | 0.998 |
-| Mitsubishi Lancer Evolution VI | 0.941 | 0.941 | 0.941 | 0.941 |
-| Porsche 911 GT3 Cup | 1.122 | 1.122 | 1.122 | 1.122 |
+| Ford Escort RS1800 | 0.999 | 0.999 | 0.999 | 1.000 |
+| Mitsubishi Lancer Evolution VI | 0.942 | 0.942 | 0.942 | 0.943 |
+| Porsche 911 GT3 Cup | 1.122 | 1.122 | 1.122 | 1.123 |
 | Peugeot 205 GTI 1.9 | 0.966 | 0.966 | 0.966 | 0.966 |
-| Mini Cooper S 1275 | 0.945 | 0.945 | 0.945 | 0.945 |
+| Mini Cooper S 1275 | 0.947 | 0.947 | 0.947 | 0.947 |
 | Ford Mustang GT | 0.893 | 0.893 | 0.893 | 0.893 |
-| MX-5 ND2 road car, Club 6MT soft top | 0.949 | 0.949 | 0.949 | 0.949 |
-| Nissan Silvia S15 | 0.926 | 0.926 | 0.926 | 0.926 |
-| Hill climb single-seater | 1.660 | 1.660 | 1.660 | 1.660 |
+| MX-5 ND2 road car, Club 6MT soft top | 0.945 | 0.953 | 0.943 | 0.925 |
+| Nissan Silvia S15 | 0.926 | 0.927 | 0.927 | 0.927 |
+| Hill climb single-seater | 1.660 | 1.661 | 1.661 | 1.662 |
 | Sodi SR5 hire kart | 1.151 | 1.151 | 1.151 | 1.151 |
+
+### Suspension cases
+
+The way the wheels move is estimated, with a low, a middle and a high case (PHYSICS_MODEL §7.20). Both cars come with the middle one. Roll centres are at rest, above the road. Nose dip after a second at a quarter of the brake pedal.
+
+| Car | Roll centre front, mm | Rear, mm | Quick g | Understeer °/g | Step steer roll ° | Nose dip ° | 60–0 mph, m | Lap 2, s |
+|---|---|---|---|---|---|---|---|---|
+| MX-5 Cup ND2, 2026 IMSA rules, low | -3 | 48 | 1.069 | 0.20 | 1.01 | 0.50 | 34.3 | 113.59 |
+| MX-5 Cup ND2, 2026 IMSA rules, middle | 17 | 87 | 1.069 | 0.35 | 0.97 | 0.51 | 34.3 | 113.60 |
+| MX-5 Cup ND2, 2026 IMSA rules, high | 37 | 97 | 1.067 | 0.50 | 0.95 | 0.51 | 34.3 | 113.62 |
+| MX-5 ND2 road car, Club 6MT soft top, low | 20 | 70 | 0.873 | 0.22 | 2.80 | 1.24 | 34.1 | 119.35 |
+| MX-5 ND2 road car, Club 6MT soft top, middle | 40 | 110 | 0.884 | 0.72 | 2.64 | 1.25 | 34.1 | 119.38 |
+| MX-5 ND2 road car, Club 6MT soft top, high | 60 | 120 | 0.887 | 1.20 | 2.56 | 1.26 | 34.1 | 119.44 |
+
+### Braking in a turn
+
+Brakes and steering held together for 1.5 s, from a straight at 67 mph (karts 29 mph): how far the car turned.
+
+| Car | Pedal 0.3, 15 % of the steering lock, ° | Pedal 0.5, 15 % of the steering lock, ° | Pedal 0.5, 8 % of the steering lock, ° |
+|---|---|---|---|
+| Caterham Seven 420R | 58.6 | 31.7 | 31.3 |
+| MX-5 Cup ND2, 2026 IMSA rules | 67.7 | 30.4 | 27.9 |
+| Daytona DMAX race kart | 42.4 | 37.4 | 16.9 |
+| Ford Escort RS1800 | 45.1 | 19.6 | 21.9 |
+| Mitsubishi Lancer Evolution VI | 42.1 | 20.4 | 22.2 |
+| Porsche 911 GT3 Cup | 54.2 | 22.5 | 25.6 |
+| Peugeot 205 GTI 1.9 | 48.6 | 17.1 | 19.4 |
+| Mini Cooper S 1275 | 50.3 | 18.0 | 21.8 |
+| Ford Mustang GT | 37.5 | 21.3 | 22.2 |
+| MX-5 ND2 road car, Club 6MT soft top | 60.9 | 43.1 | 36.4 |
+| Nissan Silvia S15 | 47.1 | 22.5 | 25.1 |
+| Hill climb single-seater | 46.7 | 43.0 | 23.4 |
+| Sodi SR5 hire kart | 44.2 | 40.3 | 19.1 |
 
 ### Braking to a stop
 
@@ -102,15 +135,15 @@ From 60 mph, or the speed shown if the car is slower. Full: pedal on the floor. 
 | Car | From mph | Full pedal, m | Best, m | Best pedal |
 |---|---|---|---|---|
 | Caterham Seven 420R | 60 | 32.0 | 31.7 | 0.75 |
-| MX-5 Cup ND2, 2026 IMSA rules | 60 | 34.0 | 31.1 | 0.75 |
+| MX-5 Cup ND2, 2026 IMSA rules | 60 | 34.3 | 31.0 | 0.75 |
 | Daytona DMAX race kart | 60 | 56.6 | 56.6 | 1.00 |
-| Ford Escort RS1800 | 60 | 35.5 | 35.5 | 1.00 |
+| Ford Escort RS1800 | 60 | 35.4 | 35.4 | 1.00 |
 | Mitsubishi Lancer Evolution VI | 60 | 34.4 | 34.4 | 1.00 |
-| Porsche 911 GT3 Cup | 60 | 30.0 | 29.9 | 0.95 |
-| Peugeot 205 GTI 1.9 | 60 | 38.2 | 38.2 | 1.00 |
-| Mini Cooper S 1275 | 60 | 37.1 | 35.8 | 0.70 |
-| Ford Mustang GT | 60 | 34.7 | 34.7 | 1.00 |
-| MX-5 ND2 road car, Club 6MT soft top | 60 | 34.0 | 34.0 | 1.00 |
+| Porsche 911 GT3 Cup | 60 | 30.0 | 29.8 | 0.95 |
+| Peugeot 205 GTI 1.9 | 60 | 38.3 | 38.3 | 1.00 |
+| Mini Cooper S 1275 | 60 | 37.2 | 35.8 | 0.70 |
+| Ford Mustang GT | 60 | 34.6 | 34.6 | 1.00 |
+| MX-5 ND2 road car, Club 6MT soft top | 60 | 34.1 | 34.1 | 1.00 |
 | Nissan Silvia S15 | 60 | 33.9 | 33.9 | 1.00 |
 | Hill climb single-seater | 60 | 22.3 | 22.3 | 1.00 |
 | Sodi SR5 hire kart | 46 | 38.6 | 38.6 | 1.00 |
@@ -121,17 +154,17 @@ Best of several launches, no rollout unless said.
 
 | Car | 0–60 mph, s | 0–100 mph, s | 0–60 with rollout, s | Quarter mile with rollout, s | Trap mph | Top speed mph |
 |---|---|---|---|---|---|---|
-| Caterham Seven 420R | 4.12 | 10.24 | 3.81 | 12.44 | 109.6 | 135.4 |
+| Caterham Seven 420R | 4.46 | 10.57 | 3.98 | 12.59 | 109.5 | 135.4 |
 | MX-5 Cup ND2, 2026 IMSA rules | 6.64 | 15.08 | 6.23 | 14.63 | 99.1 | 142.6 |
-| Ford Escort RS1800 | 4.46 | 10.94 | 4.13 | 12.71 | 108.1 | 114.9 |
+| Ford Escort RS1800 | 4.65 | 11.12 | 4.31 | 12.85 | 108.0 | 114.9 |
 | Mitsubishi Lancer Evolution VI | 4.76 | 11.64 | 4.46 | 12.91 | 105.7 | 151.4 |
 | Porsche 911 GT3 Cup | 2.98 | 6.30 | 2.69 | 10.58 | 130.3 | 176.3 |
-| Peugeot 205 GTI 1.9 | 7.03 | 19.26 | 6.66 | 15.22 | 90.3 | 129.4 |
-| Mini Cooper S 1275 | 9.13 | – | 8.76 | 16.75 | 79.6 | 97.6 |
-| Ford Mustang GT | 6.14 | 11.20 | 5.72 | 13.57 | 115.3 | 179.7 |
-| MX-5 ND2 road car, Club 6MT soft top | 6.29 | 15.61 | 5.94 | 14.33 | 96.2 | 140.3 |
-| Nissan Silvia S15 | 5.82 | 13.51 | 5.48 | 14.07 | 102.9 | 162.1 |
-| Hill climb single-seater | 3.77 | 5.54 | 3.49 | 10.06 | 160.6 | 179.9 |
+| Peugeot 205 GTI 1.9 | 7.01 | 19.24 | 6.64 | 15.20 | 90.3 | 129.4 |
+| Mini Cooper S 1275 | 9.12 | – | 8.76 | 16.74 | 79.6 | 97.6 |
+| Ford Mustang GT | 6.16 | 11.22 | 5.75 | 13.58 | 115.3 | 179.7 |
+| MX-5 ND2 road car, Club 6MT soft top | 6.29 | 15.65 | 5.95 | 14.34 | 96.1 | 140.3 |
+| Nissan Silvia S15 | 5.84 | 13.52 | 5.49 | 14.08 | 102.9 | 162.1 |
+| Hill climb single-seater | 3.77 | 5.54 | 3.50 | 10.06 | 160.6 | 179.9 |
 
 ### Acceleration, karts
 
@@ -147,7 +180,7 @@ From 100 km/h (less for slow cars) to half that speed.
 | Car | From km/h | Time, s | Distance, m |
 |---|---|---|---|
 | Caterham Seven 420R | 100 | 31.6 | 621 |
-| MX-5 Cup ND2, 2026 IMSA rules | 100 | 51.8 | 1033 |
+| MX-5 Cup ND2, 2026 IMSA rules | 100 | 51.9 | 1035 |
 | Daytona DMAX race kart | 91 | 17.6 | 314 |
 | Ford Escort RS1800 | 100 | 44.0 | 874 |
 | Mitsubishi Lancer Evolution VI | 100 | 55.8 | 1116 |
@@ -155,7 +188,7 @@ From 100 km/h (less for slow cars) to half that speed.
 | Peugeot 205 GTI 1.9 | 100 | 48.8 | 972 |
 | Mini Cooper S 1275 | 100 | 36.3 | 717 |
 | Ford Mustang GT | 100 | 60.8 | 1221 |
-| MX-5 ND2 road car, Club 6MT soft top | 100 | 52.3 | 1043 |
+| MX-5 ND2 road car, Club 6MT soft top | 100 | 52.1 | 1039 |
 | Nissan Silvia S15 | 100 | 58.2 | 1166 |
 | Hill climb single-seater | 100 | 22.2 | 434 |
 | Sodi SR5 hire kart | 66 | 20.1 | 265 |
@@ -167,16 +200,16 @@ The wheel turned in 0.1 s to the angle for 0.4 g, at 60 mph (karts 29 mph).
 | Car | Reached g | Steering wheel ° | 90 % of turn after, s | Overshoot % | Roll ° |
 |---|---|---|---|---|---|
 | Caterham Seven 420R | 0.40 | 12.2 | 0.26 | 0 | 2.07 |
-| MX-5 Cup ND2, 2026 IMSA rules | 0.40 | 15.6 | 0.25 | 2 | 1.04 |
+| MX-5 Cup ND2, 2026 IMSA rules | 0.40 | 16.3 | 0.23 | 3 | 0.97 |
 | Daytona DMAX race kart | 0.40 | 6.4 | 0.06 | 1 | 0.17 |
-| Ford Escort RS1800 | 0.40 | 12.4 | 0.27 | 0 | 1.43 |
-| Mitsubishi Lancer Evolution VI | 0.40 | 16.5 | 0.25 | 4 | 1.61 |
+| Ford Escort RS1800 | 0.40 | 12.4 | 0.27 | 0 | 1.42 |
+| Mitsubishi Lancer Evolution VI | 0.40 | 16.5 | 0.25 | 4 | 1.60 |
 | Porsche 911 GT3 Cup | 0.40 | 12.0 | 0.33 | 0 | 0.60 |
 | Peugeot 205 GTI 1.9 | 0.40 | 18.3 | 0.23 | 3 | 2.13 |
 | Mini Cooper S 1275 | 0.40 | 13.8 | 0.18 | 6 | 2.07 |
-| Ford Mustang GT | 0.40 | 20.5 | 0.28 | 4 | 1.78 |
-| MX-5 ND2 road car, Club 6MT soft top | 0.40 | 15.0 | 0.28 | 0 | 3.63 |
-| Nissan Silvia S15 | 0.40 | 16.7 | 0.27 | 1 | 1.73 |
+| Ford Mustang GT | 0.40 | 20.5 | 0.28 | 4 | 1.77 |
+| MX-5 ND2 road car, Club 6MT soft top | 0.40 | 18.3 | 0.18 | 7 | 2.64 |
+| Nissan Silvia S15 | 0.40 | 16.6 | 0.27 | 1 | 1.73 |
 | Hill climb single-seater | 0.40 | 10.0 | 0.13 | 1 | 0.21 |
 | Sodi SR5 hire kart | 0.40 | 6.3 | 0.06 | 0 | 0.19 |
 
@@ -187,15 +220,15 @@ The same angle, side to side at 0.2 Hz.
 | Car | Cornering g | Car behind the wheel, ms | Peak wheel torque, Nm |
 |---|---|---|---|
 | Caterham Seven 420R | 0.40 | 112 | 3.0 |
-| MX-5 Cup ND2, 2026 IMSA rules | 0.40 | 108 | 8.3 |
+| MX-5 Cup ND2, 2026 IMSA rules | 0.40 | 93 | 8.3 |
 | Daytona DMAX race kart | 0.39 | 16 | 8.2 |
 | Ford Escort RS1800 | 0.40 | 118 | 6.0 |
 | Mitsubishi Lancer Evolution VI | 0.39 | 95 | 11.3 |
 | Porsche 911 GT3 Cup | 0.39 | 140 | 6.0 |
-| Peugeot 205 GTI 1.9 | 0.40 | 96 | 4.8 |
-| Mini Cooper S 1275 | 0.41 | 82 | 3.6 |
+| Peugeot 205 GTI 1.9 | 0.40 | 97 | 4.8 |
+| Mini Cooper S 1275 | 0.41 | 83 | 3.6 |
 | Ford Mustang GT | 0.39 | 112 | 10.8 |
-| MX-5 ND2 road car, Club 6MT soft top | 0.40 | 126 | 8.4 |
+| MX-5 ND2 road car, Club 6MT soft top | 0.40 | 65 | 8.5 |
 | Nissan Silvia S15 | 0.40 | 118 | 8.1 |
 | Hill climb single-seater | 0.40 | 57 | 3.2 |
 | Sodi SR5 hire kart | 0.40 | 17 | 7.6 |
@@ -206,16 +239,16 @@ The same angle, side to side at 0.2 Hz.
 
 | Car | Peak load, front left, kN | × standing load | Off the ground, ms | Peak roll ° | Turned off line ° |
 |---|---|---|---|---|---|
-| Caterham Seven 420R | 9.3 | 6.4 | 82 | 1.1 | 0.3 |
-| MX-5 Cup ND2, 2026 IMSA rules | 13.6 | 4.8 | 47 | 0.6 | 0.1 |
+| Caterham Seven 420R | 9.3 | 6.3 | 83 | 1.1 | 0.3 |
+| MX-5 Cup ND2, 2026 IMSA rules | 13.6 | 4.8 | 48 | 0.6 | 0.0 |
 | Daytona DMAX race kart | 9.2 | 20.7 | 218 | 4.2 | 1.3 |
-| Ford Escort RS1800 | 12.7 | 4.7 | 52 | 0.9 | 0.1 |
+| Ford Escort RS1800 | 12.7 | 4.7 | 53 | 0.9 | 0.1 |
 | Mitsubishi Lancer Evolution VI | 15.1 | 3.6 | 35 | 0.4 | 0.1 |
 | Porsche 911 GT3 Cup | 15.0 | 5.6 | 40 | 0.6 | 0.1 |
 | Peugeot 205 GTI 1.9 | 12.5 | 4.5 | 53 | 0.7 | 0.1 |
 | Mini Cooper S 1275 | 10.3 | 5.0 | 57 | 0.9 | 0.2 |
 | Ford Mustang GT | 16.8 | 3.6 | 35 | 0.4 | 0.1 |
-| MX-5 ND2 road car, Club 6MT soft top | 13.4 | 4.7 | 57 | 0.9 | 0.1 |
+| MX-5 ND2 road car, Club 6MT soft top | 13.4 | 4.7 | 57 | 0.8 | 0.0 |
 | Nissan Silvia S15 | 13.9 | 4.0 | 41 | 0.5 | 0.1 |
 | Hill climb single-seater | 8.0 | 5.1 | 35 | 0.6 | 0.1 |
 | Sodi SR5 hire kart | 9.8 | 19.7 | 203 | 3.8 | 1.4 |
@@ -226,37 +259,37 @@ Cars on `track/geometry/uk_brands_hatch.csv`, karts on `track/geometry/kt_dayton
 
 | Car | Lap 1, s | Lap 2, s | Lap 3, s |
 |---|---|---|---|
-| Caterham Seven 420R | 114.00 | 108.74 | 108.74 |
-| MX-5 Cup ND2, 2026 IMSA rules | 120.36 | 114.30 | 114.30 |
+| Caterham Seven 420R | 113.99 | 108.72 | 108.72 |
+| MX-5 Cup ND2, 2026 IMSA rules | 119.67 | 113.60 | 113.60 |
 | Daytona DMAX race kart | 71.96 | 66.56 | 66.56 |
-| Ford Escort RS1800 | 118.12 | 112.52 | 112.51 |
-| Mitsubishi Lancer Evolution VI | 121.90 | 117.00 | 117.00 |
+| Ford Escort RS1800 | 118.11 | 112.51 | 112.51 |
+| Mitsubishi Lancer Evolution VI | 121.89 | 117.00 | 117.00 |
 | Porsche 911 GT3 Cup | 104.57 | 100.32 | 100.32 |
-| Peugeot 205 GTI 1.9 | 127.65 | 121.38 | 121.38 |
-| Mini Cooper S 1275 | 134.29 | 127.28 | 127.27 |
-| Ford Mustang GT | 120.58 | 115.30 | 115.30 |
-| MX-5 ND2 road car, Club 6MT soft top | 125.98 | 120.02 | 120.02 |
-| Nissan Silvia S15 | 123.45 | 117.79 | 117.79 |
-| Hill climb single-seater | 80.94 | 75.64 | 75.75 |
+| Peugeot 205 GTI 1.9 | 127.64 | 121.35 | 121.35 |
+| Mini Cooper S 1275 | 134.28 | 127.28 | 127.29 |
+| Ford Mustang GT | 120.59 | 115.30 | 115.30 |
+| MX-5 ND2 road car, Club 6MT soft top | 125.34 | 119.38 | 119.37 |
+| Nissan Silvia S15 | 123.46 | 117.79 | 117.79 |
+| Hill climb single-seater | 80.89 | 75.71 | 75.72 |
 | Sodi SR5 hire kart | 84.81 | 78.88 | 78.88 |
 
 ### Fingerprints
 
 A short code of each run. The same code means the physics did exactly the same thing (the test for package 2.2).
 
-| Car | acceleration | skidpad | braking | step steer | sine steer | kerb | camber sweep | coast down | laps |
-|---|---|---|---|---|---|---|---|---|---|
-| Caterham Seven 420R | 31fb5e48 | e17b9702 | 741f20c1 | 04945478 | d88b5954 | a05511ec | de799b15 | 4bc34c87 | 4ed4912b |
-| MX-5 Cup ND2, 2026 IMSA rules | 64109d84 | 5d0e1813 | f7e3245d | 4ddb75ba | 71c1d574 | f5c0fdd3 | 86480064 | 7f8d2528 | d886ade5 |
-| Daytona DMAX race kart | 91197f9b | d203b58e | 321a4013 | 75ea9a01 | f0d90bde | ab28c3e3 | 5769ead6 | 884be57f | 6920cc8a |
-| Ford Escort RS1800 | a56e04f0 | 1dc9e3e9 | 7869b1e6 | b6238904 | 3137a4ea | a669f987 | 8daa59e6 | 257cc09c | 93c75128 |
-| Mitsubishi Lancer Evolution VI | 6f4ce098 | 61bf94f9 | 57319c09 | 9761b0af | 050d29fd | 8163dab0 | 7c4c702e | 4364630a | d341e672 |
-| Porsche 911 GT3 Cup | cd08067a | e8af756e | ee42fd1e | 686812db | dff4493d | cfdf07ba | 749c62b0 | 32b74d8c | fea1afd9 |
-| Peugeot 205 GTI 1.9 | f5637696 | 97d3ba68 | 6754ae07 | 75dbc6ee | 14a4d1e5 | cee33dfa | ffb7cbc1 | 0693b0af | fe51ec06 |
-| Mini Cooper S 1275 | ce5c5576 | 57482acb | 5763f3bc | 4cca042b | 45f1c5e2 | c2291b66 | 18a5a5f6 | 3f9e0183 | 00de873a |
-| Ford Mustang GT | 2991887b | 0fb79763 | 3ac4bbd6 | 758f9d4d | bff89ade | c41fc019 | fe2c9613 | 3bd918db | b83fb563 |
-| MX-5 ND2 road car, Club 6MT soft top | 0bd639a2 | 9fad4924 | 59c3c62a | 17b53f2b | 66eec37a | 6c3eb3a1 | 07ef3328 | 2d3d382b | 5990e3cf |
-| Nissan Silvia S15 | 9a5804ba | 44bbbc8a | 31096504 | e81311b9 | 5ee35138 | 8c5fa340 | aca5d78c | 7bf3c5e7 | ed4b2a5a |
-| Hill climb single-seater | c9ce0357 | d8140a79 | 687f0d62 | 70787b8f | 93842bd0 | 2ce8697a | 6d87e10f | cfb54b7a | f2543148 |
-| Sodi SR5 hire kart | d3818458 | 49b3fae0 | 2329b9d4 | 490f512e | 8643d77a | 9941701b | 7686bba7 | e5f2ba7a | 65d9aacb |
+| Car | acceleration | skidpad | braking | step steer | sine steer | kerb | camber sweep | braking in a turn | coast down | laps |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Caterham Seven 420R | 4999c027 | 522e9872 | 999a1c68 | a73339f9 | 1f3fd929 | 758c76d0 | 474be17a | 5bb3a819 | 611fb223 | fabfe784 |
+| MX-5 Cup ND2, 2026 IMSA rules | 59e864d2 | f8fb5f0d | e03d172e | 0dd3b311 | df455bc8 | 52ad6854 | 0b76ecaa | 7dc775e1 | 3831ea3e | 2a3fb067 |
+| Daytona DMAX race kart | 91197f9b | d203b58e | 321a4013 | 75ea9a01 | f0d90bde | ab28c3e3 | 5769ead6 | ebd3ea50 | 884be57f | 6920cc8a |
+| Ford Escort RS1800 | 07d40cd2 | 31f91e3d | d55ed5b6 | 0d3fc6b2 | 727f0920 | 9a9b190f | b848ee25 | 6cb1456f | 418aa356 | 61bf3817 |
+| Mitsubishi Lancer Evolution VI | 3ab6fd8b | 811224b9 | 4cf3f93a | 1e5e9baf | 3a20d152 | e7dc1653 | 1e59b465 | 1e22d719 | 7bb80b93 | 3f50ebca |
+| Porsche 911 GT3 Cup | 8d49d146 | 4ea11e1a | 5c4a66d2 | 90a8fb3c | 38753aaf | 032142cb | c5a822ce | f418df17 | c16b14e4 | 3d8216c8 |
+| Peugeot 205 GTI 1.9 | c599a0a0 | 328a29c4 | 5022da74 | 36bb25a1 | a61fe4a9 | 3f45e587 | f0d698cc | 65bda5ff | 2a616de5 | fbd293ab |
+| Mini Cooper S 1275 | 8e350b89 | 2925d8c1 | 1b7ecd6f | 119ccf95 | ec774678 | bf91b6e8 | 3fd0ba49 | 0cf555db | 2a582e78 | 2e54d60c |
+| Ford Mustang GT | 2c273183 | dce8f0b0 | 0cd7858e | 669f459a | e4e25006 | 190aae5d | 6891159d | cd00c9a5 | 294766c0 | 80197c38 |
+| MX-5 ND2 road car, Club 6MT soft top | b5c52b2c | d3480072 | 411e190d | e1289aca | c2ae1379 | f436f1cb | 72b1cabf | 0642ad14 | 455aa504 | 4f537b0c |
+| Nissan Silvia S15 | 69b18eb4 | a5cb0b42 | 67749c8b | 89260c65 | afd5d7ce | cc79b5cb | 0accd69a | ffd7d692 | 77d84e97 | 0d5c886e |
+| Hill climb single-seater | 69715b35 | 22cd45e4 | a1b9075d | 01729616 | c1c7b717 | fea48bba | af850d84 | ad9fe783 | 764d8d79 | d4926830 |
+| Sodi SR5 hire kart | d3818458 | 49b3fae0 | 2329b9d4 | 490f512e | 8643d77a | 9941701b | 7686bba7 | da96ec83 | e5f2ba7a | 65d9aacb |
 <!-- bench:end -->

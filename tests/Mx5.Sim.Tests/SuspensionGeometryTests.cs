@@ -108,13 +108,22 @@ public class SuspensionGeometryTests(ITestOutputHelper output)
     /// </summary>
     [Theory]
     [MemberData(nameof(Sprung))]
-    public void EveryMassObeysNewton(string id)
+    public void EveryMassObeysNewton(string id) => Newton(id, false);
+
+    /// <summary>The same on a kerb: the road then pushes square to itself through the centre of the wheel. How much, the tests of the patch and of kerbs say.</summary>
+    [Theory]
+    [InlineData("cup_2026")]
+    [InlineData("road_nd2_club")]
+    [InlineData("gt3")]
+    public void EveryMassObeysNewton_OnAKerb(string id) => Newton(id, true);
+
+    private void Newton(string id, bool onKerb)
     {
         var rnd = new Random(20270102);
         double R(double a) => a * (2 * rnd.NextDouble() - 1);
         Vec3 V(double a) => new(R(a), R(a), R(a));
         double worstWheel = 0, worstForce = 0, worstMoment = 0, side = 0, lean = 0, twist = 0;
-        int touching = 0;
+        int touching = 0, climbing = 0;
         for (int n = 0; n < 200; n++)
         {
             var s = NoAir(WheelMassTests.Spec(id));
@@ -123,9 +132,9 @@ public class SuspensionGeometryTests(ITestOutputHelper output)
             var v = new Vehicle(s, On);
             Assert.True(v.WheelsHaveMass);
             var tank = v.Fuel = Tank(50 * rnd.NextDouble());
-            var plane = new Plane(n % 3 == 0 ? Vec3.UnitZ : new Vec3(R(0.2), R(0.2), 1), R(0.5));
-            v.Ground = new Read(plane, true);
-            v.Reset(R(20), R(20), R(3));
+            var plane = new Plane(onKerb || n % 3 == 0 ? Vec3.UnitZ : new Vec3(R(0.2), R(0.2), 1), onKerb ? 0 : R(0.5));
+            v.Ground = new Read(onKerb ? new Kerb(R(1.6), 0.05, 0.15, 0.30) : plane, true);
+            v.Reset(onKerb ? 0 : R(20), onKerb ? 0 : R(20), onKerb ? R(0.3) : R(3));
             v.State.OrientationEB = (v.State.OrientationEB * Quat.FromEuler(0, R(0.1), R(0.06))).Normalized();
             v.State.PositionE += new Vec3(0, 0, R(0.02));
             double speed = 20 + R(15);
@@ -167,27 +176,30 @@ public class SuspensionGeometryTests(ITestOutputHelper output)
             {
                 double z = b.WheelTravel[i];
                 var t = s.TyreAt(i);
+                var normal = onKerb ? v.Diag.GroundNormal[i] : plane.N;
+                bool level = !onKerb || normal.Z == 1 && v.Diag.GroundHeight[i] < 1e-9;
+                if (!level) climbing++;
                 // How far the lowest point of the round wheel is above the road, now and a moment later.
                 double Gap(double at)
                 {
-                    var low = WheelAt(i, at) + wheel[i].Radius * Down(Turned(at) * wheel[i].Axle(Up(i, at)), plane.N);
-                    return (low - new Vec3(0, 0, plane.At(0, 0))).Dot(plane.N);
+                    var low = WheelAt(i, at) + wheel[i].Radius * Down(Turned(at) * wheel[i].Axle(Up(i, at)), normal);
+                    return (low - new Vec3(0, 0, plane.At(0, 0))).Dot(normal);
                 }
                 double squash = parts.Squash0[i] - Gap(0), rate = -Slope(Gap, 0);
                 double push = squash > 0 ? Math.Max(0, t.VerticalStiffnessNPerM * squash + t.VerticalDampingNsPerM * rate) : 0;
                 // On a slope s the cams of the unloaded tyre read s²/2 of the load at rest more (§7.16.3); on a level road it is exact.
-                Assert.InRange(v.Diag.NormalLoad[i] - push, -0.02, 0.02 + 0.5 * (1 / (plane.N.Z * plane.N.Z) - 1) * s.Corners[i].StaticLoadN);
+                if (level) Assert.InRange(v.Diag.NormalLoad[i] - push, -0.02, 0.02 + 0.5 * (1 / (normal.Z * normal.Z) - 1) * s.Corners[i].StaticLoadN);
                 push = v.Diag.NormalLoad[i];
 
                 var axle = R0 * wheel[i].Axle(z);
                 Assert.Equal(wheel[i].Heading(z), v.Diag.SteerAngle[i], 1e-9);
-                Assert.Equal(-Side(i) * Math.Asin(axle.Dot(plane.N)), v.Diag.Camber[i], 1e-9);
+                Assert.Equal(-Side(i) * Math.Asin(axle.Dot(normal)), v.Diag.Camber[i], 1e-9);
                 lean = Math.Max(lean, Math.Abs(v.Diag.Camber[i]));
 
                 // What the road does to the tyre: along its normal, along the rolling direction and square to both, where the tyre meets it.
-                var rolls = axle.Cross(plane.N).Normalized();
-                var road = plane.N * push + rolls * v.Diag.Fx[i] + plane.N.Cross(rolls) * v.Diag.Fy[i];
-                var acts = WheelAt(i, 0) + wheel[i].Radius * Down(axle, plane.N) + plane.N * (v.Diag.TyreSquash[i] - parts.Squash0[i]);
+                var rolls = axle.Cross(normal).Normalized();
+                var road = normal * push + rolls * v.Diag.Fx[i] + normal.Cross(rolls) * v.Diag.Fy[i];
+                var acts = WheelAt(i, 0) + wheel[i].Radius * Down(axle, normal) + normal * (v.Diag.TyreSquash[i] - parts.Squash0[i]);
                 if (push > 0) { touching++; side = Math.Max(side, Math.Abs(v.Diag.Fy[i])); twist = Math.Max(twist, Math.Abs(v.Diag.Mz[i])); }
 
                 // One wheel: its mass times its acceleration along its way is what pushes it that way. As it moves, its carrier turns; the tyre's
@@ -195,20 +207,20 @@ public class SuspensionGeometryTests(ITestOutputHelper output)
                 var way = R0 * Slope(wheel[i].Centre, z);
                 var turns = R0 * wheel[i].Axle(z).Cross(Slope(wheel[i].Axle, z));
                 var acc = Acc(at => WheelAt(i, at));
-                double pushed = road.Dot(way) + ((acts - WheelAt(i, 0)).Cross(road) + plane.N * v.Diag.Mz[i]).Dot(turns)
+                double pushed = road.Dot(way) + ((acts - WheelAt(i, 0)).Cross(road) + normal * v.Diag.Mz[i]).Dot(turns)
                     - v.Diag.BrakeTorque[i] * wheel[i].Pose(z).NoseDownSlope - v.Diag.SuspensionLoad[i];
                 worstWheel = Math.Max(worstWheel, Math.Abs(parts.M[i] * (acc - g).Dot(way) - pushed));
 
                 force += road;
-                moment += acts.Cross(road) + plane.N * v.Diag.Mz[i] + WheelAt(i, 0).Cross(parts.M[i] * g);
+                moment += acts.Cross(road) + normal * v.Diag.Mz[i] + WheelAt(i, 0).Cross(parts.M[i] * g);
                 momentum += parts.M[i] * acc;
                 angular += WheelAt(i, 0).Cross(parts.M[i] * acc);
             }
             worstForce = Math.Max(worstForce, (momentum - force).Length);
             worstMoment = Math.Max(worstMoment, (angular - moment).Length);
         }
-        output.WriteLine($"{id}: 200 states, {touching} loaded tyres with up to {side:F0} N sideways, {twist:F0} N m of twist and {lean / Deg:F1} deg of lean; largest error: wheel {worstWheel:E1} N, whole car {worstForce:E1} N, turning {worstMoment:E1} N m");
-        Assert.True(touching > 300 && side > 3000 && lean > 7 * Deg);
+        output.WriteLine($"{id}: 200 states, {touching} loaded tyres{(onKerb ? $", {climbing} wheels on the kerb" : "")} with up to {side:F0} N sideways, {twist:F0} N m of twist and {lean / Deg:F1} deg of lean; largest error: wheel {worstWheel:E1} N, whole car {worstForce:E1} N, turning {worstMoment:E1} N m");
+        Assert.True(touching > 300 && side > 3000 && lean > 7 * Deg && (!onKerb || climbing > 60 && climbing < 400));
         Assert.True(worstWheel < 0.02 && worstForce < 0.2 && worstMoment < 2, "every mass follows Newton's laws");
     }
 
@@ -427,6 +439,32 @@ public class SuspensionGeometryTests(ITestOutputHelper output)
         Assert.Equal(share / (2 * m * t.CamberMuLoss), -best, 0.15 * Deg);
     }
 
+    /// <summary>
+    /// T-CAM-4 (KL-058): on the skidpad the car now has a best camber, and it is negative and moderate, whichever case the tables take. Before, every
+    /// camber gave the same grip.
+    /// </summary>
+    [Theory]
+    [InlineData("cup_2026")]
+    [InlineData("road_nd2_club")]
+    public void TheBestSkidpadCamber_IsNegativeAndModerate(string id)
+    {
+        double[] camber = [0, -1, -2, -3, -4, -5, -6.5];
+        var grip = new double[3, camber.Length];
+        System.Threading.Tasks.Parallel.For(0, 3 * camber.Length, n =>
+        {
+            double c = camber[n % camber.Length] * Deg;
+            grip[n / camber.Length, n % camber.Length] = TyreManoeuvres.Skidpad(Spec(id, Cases[n / camber.Length]) with { StaticCamberRad = [c, c, c, c] }, On, startMs: 14, rampMs2: 0.08, maxS: 120).MaxSteadyLatAccelG;
+        });
+        for (int g = 0; g < 3; g++)
+        {
+            var line = Enumerable.Range(0, camber.Length).Select(k => grip[g, k]).ToArray();
+            int best = Array.IndexOf(line, line.Max());
+            output.WriteLine($"{id}, {Cases[g]}: {string.Join(", ", camber.Zip(line, (c, y) => $"{c} deg {y:F3} g"))}");
+            Assert.InRange(camber[best], -4, -1);
+            Assert.True(line[best] > 1.004 * line[0] && line[best] > 1.01 * line[^1], "upright wheels and wheels leaning far in both grip less");
+        }
+    }
+
     /// <summary>With one front wheel leaning to the left the car drifts left, with the other it drifts right, and with both leaning in alike it runs straight.</summary>
     [Fact]
     public void ACarDriftsToTheSideItsWheelsLeanTo()
@@ -447,8 +485,8 @@ public class SuspensionGeometryTests(ITestOutputHelper output)
     // ------------------------------------------------------------------- the car as a whole
 
     /// <summary>
-    /// With every case of the tables the car stands at its height and with its loads. The wheels lean in and so pull towards each other, also when
-    /// parked; where the roll centre is not on the road that lifts the car, by half a millimetre at most.
+    /// With every case of the tables the car stands at its height and with its loads. Let down from 2 cm, its tyres are dragged a little sideways as the
+    /// wheels move out. They stay pinched until the car rolls, which is worth about a tenth of a millimetre of height.
     /// </summary>
     [Theory]
     [InlineData("cup_2026")]
@@ -463,7 +501,7 @@ public class SuspensionGeometryTests(ITestOutputHelper output)
             for (int k = 0; k < 6 * 240; k++) v.Tick(new DriverInputs { Brake = 1, Clutch = 1 });
             double load = Enumerable.Range(0, 4).Max(i => Math.Abs(v.Diag.NormalLoad[i] / s.Corners[i].StaticLoadN - 1)), travel = v.State.WheelTravel.Max(Math.Abs);
             output.WriteLine($"{id}, {geometry}: loads {load:P4} off, height {(v.State.PositionE.Z - s.CgHeightM) * 1000:F3} mm, wheels moved {travel * 1000:F3} mm");
-            Assert.True(load < 1e-3 && Math.Abs(v.State.PositionE.Z / s.CgHeightM - 1) < 1e-3 && travel < 1e-3);
+            Assert.True(load < 1e-4 && Math.Abs(v.State.PositionE.Z - s.CgHeightM) < 2e-4 && travel < 3e-4);
         }
     }
 
@@ -517,6 +555,35 @@ public class SuspensionGeometryTests(ITestOutputHelper output)
             }
             output.WriteLine($"{id}, brake {brake}, steering {steer}: turned {turned[0] / Deg:F2} deg read at one point, {turned[1] / Deg:F2} deg over the tyre's length");
             Assert.Equal(turned[1], turned[0], 0.3 * Deg);
+        }
+    }
+
+    /// <summary>Braking late into a turn, over the limit and back: the same drive with a finer step, and with the coarser one of the other cars in a race.</summary>
+    [Theory]
+    [InlineData("cup_2026")]
+    [InlineData("road_nd2_club")]
+    public void AFinerStep_GivesTheSameDrive(string id)
+    {
+        (double X, double Y, double Turned) Drive(int substeps)
+        {
+            var v = new Vehicle(WheelMassTests.Spec(id), On, SimInfo.TickRateHz, substeps) { AutoClutch = true };
+            v.Reset(0, 0, 0, 30, 4);
+            double turned = 0, last = 0;
+            for (int k = 0; k < 2 * 240; k++)
+            {
+                v.Tick(new DriverInputs { Brake = k < 120 ? 0.5 : k < 240 ? 0.2 : 0, SteerCmd = k < 60 ? 0 : 0.1, Throttle = k > 300 ? 0.5 : 0 });
+                double yaw = v.State.OrientationEB.ToEuler().Yaw;
+                turned += Math.IEEERemainder(yaw - last, 2 * Math.PI); last = yaw;
+            }
+            return (v.State.PositionE.X, v.State.PositionE.Y, turned / Deg);
+        }
+        var fine = Drive(64);
+        foreach (var (substeps, apart, turned) in new[] { (4, 0.03, 0.4), (8, 0.015, 0.2), (16, 0.01, 0.15) })
+        {
+            var d = Drive(substeps);
+            double off = Math.Sqrt((d.X - fine.X) * (d.X - fine.X) + (d.Y - fine.Y) * (d.Y - fine.Y));
+            output.WriteLine($"{id}, {substeps} substeps: {off * 1000:F0} mm and {d.Turned - fine.Turned:F3} deg from the finest after 2 s ({fine.Turned:F1} deg turned)");
+            Assert.True(off < apart && Math.Abs(d.Turned - fine.Turned) < turned);
         }
     }
 

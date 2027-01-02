@@ -30,7 +30,7 @@ public sealed class TelemetryWriter : IDisposable
         foreach (var w in W)
             sb.Append($",{w}_defl_m,{w}_defl_rate_ms,{w}_fn_n,{w}_fx_n,{w}_fy_n,{w}_mz_nm,{w}_omega_rads,{w}_kappa_lag,{w}_q_lag,{w}_kappa,{w}_alpha_rad,{w}_steer_rad,{w}_brake_nm,{w}_brake_stuck");
         sb.Append(",engine_rads,engine_rpm,engine_torque_nm,throttle_eff,gear,shift_timer_s,clutch_torque_nm,clutch_stuck,lsd_torque_nm,lsd_stuck,limiter_cut,stalled,pivot_guard,shift_shock_j,nc_power_w,test_loads_active,test_anchor_active");
-        foreach (var w in W) sb.Append($",{w}_travel_m,{w}_travel_rate_ms,{w}_suspension_n,{w}_tyre_squash_m,{w}_patch_length_m");
+        foreach (var w in W) sb.Append($",{w}_travel_m,{w}_travel_rate_ms,{w}_suspension_n,{w}_tyre_squash_m,{w}_patch_length_m,{w}_camber_rad");
         _out.WriteLine(sb.ToString());
         _headerDone = true;
     }
@@ -64,7 +64,7 @@ public sealed class TelemetryWriter : IDisposable
         A(d.LsdTorque); B(s.LsdStuck); B(s.LimiterCut); B(s.Stalled);
         sb.Append(',').Append(s.PivotGuardCount.ToString(ci)); A(d.ShiftShockEnergy); A(d.NonConservativePowerW);
         B(d.TestLoadsActive); B(d.TestAnchorActive);
-        for (int i = 0; i < 4; i++) { A(d.WheelTravel[i]); A(d.WheelTravelRate[i]); A(d.SuspensionLoad[i]); A(d.TyreSquash[i]); A(d.ContactPatchLength[i]); }
+        for (int i = 0; i < 4; i++) { A(d.WheelTravel[i]); A(d.WheelTravelRate[i]); A(d.SuspensionLoad[i]); A(d.TyreSquash[i]); A(d.ContactPatchLength[i]); A(d.Camber[i]); }
         _out.WriteLine(sb.ToString());
     }
 

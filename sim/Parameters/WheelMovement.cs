@@ -136,6 +136,8 @@ public sealed class WheelMovement
 
     /// <summary>"low", "middle" or "high": which end of the ranges of what is not published.</summary>
     public string Case { get; }
+    /// <summary>The cases the file has.</summary>
+    public IReadOnlyList<string> Cases => [.. _cases.Keys];
     public WheelPath Front { get; }
     public WheelPath Rear { get; }
 

@@ -175,9 +175,10 @@ public sealed class Mx5T1(TyreSpec spec)
         Coefficients(fn, lean, sf, out double muX, out double muY, out double kx, out double ky,
             out double bx, out double cx, out double ex, out double by, out double cy, out double ey);
         double dx = muX * fn, dy = muY * fn;
-        // Camber (§7.20.4). A part of the pull stays at the limit of grip and adds to it. The rest only moves the slip at which the tyre
-        // makes no side force, so it is gone at the limit. Without slip the two add up to camber stiffness x lean x load.
-        double pull = s.CamberStiffness * lean * fn, stays = s.CamberThrustAtPeak * pull * sf.MuScale, shift = (1.0 - s.CamberThrustAtPeak) * pull / ky;
+        double standing = 1.0 - SmoothStep(0.0, s.LowSpeedBlendSpeedMs, Math.Abs(vcx));     // 1 on a standing wheel, 0 above v_low (tyres.md §4.7)
+        // Camber (§7.20.4): only a rolling tyre pulls the way it leans. A part of the pull stays at the limit of grip and adds to it. The rest only
+        // moves the slip at which the tyre makes no side force, so it is gone at the limit. Without slip the two add up to camber stiffness x lean x load.
+        double pull = s.CamberStiffness * lean * fn * (1.0 - standing), stays = s.CamberThrustAtPeak * pull * sf.MuScale, shift = (1.0 - s.CamberThrustAtPeak) * pull / ky;
         double peakSlipScale = AsMet(sf).PeakSlipScale;
         double km = s.SlipRatioAtPeak * peakSlipScale, tanAm = Math.Tan(s.SlipAngleAtPeakRad) * peakSlipScale;
 
@@ -232,12 +233,11 @@ public sealed class Mx5T1(TyreSpec spec)
         }
 
         // Lateral low-speed damping (tyres.md §4.7): numerical, below v_low only (unchanged by ADR-036.1).
-        double w = 1.0 - SmoothStep(0.0, s.LowSpeedBlendSpeedMs, Math.Abs(vcx));
-        if (w > 0)
+        if (standing > 0)
         {
             double wny = Math.Sqrt(ky / (s.RelaxationLengthLatM * cornerMassKg));
             double cyd = 2.0 * s.LowSpeedDampingRatio * wny * cornerMassKg;
-            fy += -cyd * vcy * w;
+            fy += -cyd * vcy * standing;
         }
 
         // Scale back to the friction limit (tyres.md §4.5, §4.7).

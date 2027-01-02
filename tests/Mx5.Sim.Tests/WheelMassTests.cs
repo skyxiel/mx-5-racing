@@ -252,7 +252,7 @@ public class WheelMassTests(ITestOutputHelper output)
         var v = Car(spec, grip: true);
         v.Reset(0, 0, 0, 0, 0, 0.03);                                  // let it down from 3 cm
         for (int k = 0; k < 8 * 240; k++) v.Tick(new DriverInputs { Brake = 1, Clutch = 1 });
-        // Where the geometry is known the wheels lean: then a little of the load reaches the links instead of the spring, and the tyres pull inwards (§7.20).
+        // Where the geometry is known, a little of the load reaches the links instead of the spring, and the drop leaves the tyres pinched sideways (§7.20).
         bool known = spec.Movement != null;
         double height = v.State.PositionE.Z / spec.CgHeightM - 1, worst = 0, squash = 0, travel = 0;
         for (int i = 0; i < 4; i++)
@@ -263,7 +263,7 @@ public class WheelMassTests(ITestOutputHelper output)
             Assert.Equal(spec.Corners[i].StaticLoadN - spec.UnsprungMassKg[i] * G, v.Diag.SuspensionLoad[i], (known ? 0.01 : 0.001) * spec.Corners[i].StaticLoadN);
         }
         output.WriteLine($"{id}: height {height:P4}, loads {worst:P4}, squash {squash:P4} off; front tyres {v.Diag.TyreSquash[0] * 1000:F1} mm, rear {v.Diag.TyreSquash[2] * 1000:F1} mm; wheels moved {travel * 1e6:F1} um");
-        Assert.True(Math.Abs(height) < 1e-3 && worst < 1e-3 && squash < 1e-3 && travel < (known ? 1e-3 : 1e-4), "within 0.1 %");
+        Assert.True(Math.Abs(height) < 1e-3 && worst < 1e-3 && squash < 1e-3 && travel < (known ? 3e-4 : 1e-4), "within 0.1 %");
     }
 
     /// <summary>Fuel is part of what the wheels carry: with a full or an empty tank the loads add up to the car's weight, and off the ground it all falls at g.</summary>

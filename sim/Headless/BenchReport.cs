@@ -50,8 +50,15 @@ public static class BenchReport
         Table("Cornering (100 ft radius circle)", "Slow: speed raised very gently, the limit as published tests find it. Quick: the ramp that also gives understeer and wheel torque.",
             ["Slow g", "Quick g", "Understeer °/g", "Wheel torque at 0.4 g, Nm"],
             c => [V(c, "skidpad_g", 3), V(c, "skidpad_ramp_g", 3), V(c, "understeer_deg_per_g", 2), V(c, "rim_torque_04g_nm", 1)]);
-        Table("Camber sweep (cornering limit, all four wheels)", "Equal columns mean camber has no effect in the physics (roadmap package 2.4).",
+        Table("Camber sweep (cornering limit, all four wheels)", "Minus = the tops lean in. Columns equal within 0.003: the car's tyres have no camber numbers yet, and leaning wheels only stand a little further apart.",
             cfg.CamberDeg.Select(d => $"{d.ToString(inv)}°, g").ToArray(), c => cfg.CamberDeg.Select((_, i) => V(c, $"camber_{i}_g", 3)).ToArray());
+        var cases = cars.SelectMany(c => c.Cases).ToList();
+        if (cases.Count > 0)
+            Table("Suspension cases", "The way the wheels move is estimated, with a low, a middle and a high case (PHYSICS_MODEL §7.20). Both cars come with the middle one. Roll centres are at rest, above the road. Nose dip after a second at a quarter of the brake pedal.",
+                ["Roll centre front, mm", "Rear, mm", "Quick g", "Understeer °/g", "Step steer roll °", "Nose dip °", "60–0 mph, m", "Lap 2, s"],
+                c => [V(c, "roll_centre_front_mm", 0), V(c, "roll_centre_rear_mm", 0), V(c, "skidpad_ramp_g", 3), V(c, "understeer_deg_per_g", 2), V(c, "step_roll_deg", 2), V(c, "dip_deg", 2), V(c, "brake_60_m", 1), V(c, "lap_2_s", 2)], cases);
+        Table("Braking in a turn", $"Brakes and steering held together for 1.5 s, from a straight at {(cfg.KerbSpeedCar / Bench.Mph).ToString("F0", inv)} mph (karts {(cfg.KerbSpeedKart / Bench.Mph).ToString("F0", inv)} mph): how far the car turned.",
+            Bench.BrakeAndSteer.Select(x => $"Pedal {x.Brake.ToString(inv)}, {x.Steer.ToString("P0", inv)} of the steering lock, °").ToArray(), c => Bench.BrakeAndSteer.Select((_, i) => V(c, $"brake_turn_{i}_deg", 1)).ToArray());
         Table("Braking to a stop", "From 60 mph, or the speed shown if the car is slower. Full: pedal on the floor. Best: the pedal position that stops shortest.",
             ["From mph", "Full pedal, m", "Best, m", "Best pedal"],
             c => [V(c, "brake_from_mph", 0), V(c, "brake_60_m", 1), V(c, "brake_best_m", 1), V(c, "brake_best_pedal", 2)]);

@@ -55,7 +55,7 @@ public class GarageTests(ITestOutputHelper output)
         return la.Keys.Union(lb.Keys).Where(k => !la.TryGetValue(k, out var x) || !lb.TryGetValue(k, out var y) || !Equals(x, y)).ToList();
     }
 
-    private const string RideHeightFields = @"^CgHeightM$|^Corners\[\d\]\.(PositionB|BumpStopStartM)$";
+    private const string RideHeightFields = @"^CgHeightM$|^Corners\[\d\]\.(PositionB|BumpStopStartM|DroopFromRestM)$|^Movement\.(Front|Rear)\.RestHeightM$";
     private const string DamperFields = @"^Corners\[\d\]\.(Damping|DamperKnee)";
 
     /// <summary>CarSpec fields each DB key is allowed to move (through CarSpec.FromDatabase), with damper c held.</summary>
@@ -80,6 +80,7 @@ public class GarageTests(ITestOutputHelper output)
         ["suspension.damping_ratio_bump_rear"] = DamperFields, ["suspension.damping_ratio_rebound_rear"] = DamperFields,
         // Tyre pressure (§7.17): only the setting itself; the tyre numbers stay.
         ["model:tyre_pressure_delta_front"] = @"^TyrePressureDeltaFrontPa$", ["model:tyre_pressure_delta_rear"] = @"^TyrePressureDeltaRearPa$",
+        ["suspension.droop_from_rest_front"] = @"^Corners\[[01]\]\.DroopFromRestM$", ["suspension.droop_from_rest_rear"] = @"^Corners\[[23]\]\.DroopFromRestM$",
         ["suspension.arb_front_stiffness"] = @"^ArbFrontNPerM$",
         ["suspension.arb_rear_stiffness"] = @"^ArbRearNPerM$",
         ["dimensions_mass.sim_total_mass"] = @"^MassKg$|^Corners\[\d\]\.(StaticLoadN|DesignCompressionM|BumpStopStartM)$",
@@ -89,7 +90,7 @@ public class GarageTests(ITestOutputHelper output)
         ["engine.wot_torque_curve_below_4000"] = @"^Engine\.WotTorqueNm\[\d+\]$",
         ["dimensions_mass.front_weight_fraction_cup"] = @"^(CgToFrontAxleM|CgToRearAxleM)$|^Corners\[\d\]\.(PositionB|StaticLoadN|DesignCompressionM|BumpStopStartM)$",
         ["dimensions_mass.cg_height"] = @"^CgHeightM$|^Corners\[\d\]\.PositionB$",
-        // Ride height (§7.6): CG height, the corner points that follow it, and the bump-stop start.
+        // Ride height (§7.6, §7.20): CG height, the corner points that follow it, both stops, and where on its way each wheel rests.
         ["model:ride_height_delta_front"] = RideHeightFields, ["model:ride_height_delta_rear"] = RideHeightFields,
         // Powertrain parts (§7.10-7.12).
         ["model:engine_curve"] = @"^Engine\.Wot(SpeedRadS|TorqueNm)",
@@ -186,7 +187,7 @@ public class GarageTests(ITestOutputHelper output)
         Assert.Equal([5.087, 2.991, 2.035, 1.594, 1.286, 1.000], s.Drivetrain.GearRatios);
         Assert.Equal(0.308, s.Tyre.UnloadedRadiusM);
         Assert.Equal(18.5 * Units.InToM, s.CgHeightM, 12);
-        Assert.Equal(0.67 * 0.67 * 23536, s.Corners[0].WheelRateNPerM, 6);
+        Assert.Equal(0.67 * 0.67 * 27300, s.Corners[0].WheelRateNPerM, 6);
         Assert.Equal("OPEN", r.Badge);
         Assert.False(r.IsModified);
         Assert.Throws<GarageRuleException>(() => G.Apply(G.DefaultSelection(Road, GarageMode.Cup)));

@@ -119,6 +119,34 @@
       "ref": "RR-097",
       "confidence": "low",
       "notes": "Its own dampers, not the Cup car's Penske curve (ADR-250)."
+    },
+    {
+      "key": "suspension.droop_from_rest_front",
+      "op": "add",
+      "value": 50,
+      "range": [
+        25,
+        76
+      ],
+      "unit": "mm",
+      "status": "ASSUMED",
+      "ref": "RR-237",
+      "confidence": "low",
+      "notes": "Longer dampers: the wheel can hang as far below its new resting place as the standard one below the old, so this is the lift itself. No travel was found for this kit."
+    },
+    {
+      "key": "suspension.droop_from_rest_rear",
+      "op": "add",
+      "value": 50,
+      "range": [
+        25,
+        76
+      ],
+      "unit": "mm",
+      "status": "ASSUMED",
+      "ref": "RR-237",
+      "confidence": "low",
+      "notes": "As front."
     }
   ],
   "mass_items": [],
@@ -141,7 +169,8 @@
     "text": "Soaks up bumps and keeps the wheels on rough ground, with a higher centre of gravity. Much softer than the race car's springs, a little firmer than the road car's.",
     "affects": [
       "Corners",
-      "CgHeightM"
+      "CgHeightM",
+      "Movement"
     ],
     "direction": {
       "cup_2026": {
@@ -155,7 +184,7 @@
     },
     "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
   },
-  "caveat": "Lift is the middle of the seller's 1 to 3 inches, measured from this car's own height. Damping is ASSUMED. Wheel angles and roll centres do not move with height, and there is no limit on how far a wheel can hang down.",
+  "caveat": "Lift is the middle of the seller's 1 to 3 inches, measured from this car's own height. Damping is ASSUMED, and so is how far the wheels can hang down. The wheels are aligned to the same angles again.",
   "metadata": {
     "source": "https://pacomotorsports.com/products/nd-long-travel-coilovers"
   },

@@ -56,7 +56,8 @@ public class WheelLoadTests(ITestOutputHelper output)
         public double FrontLiftAy() => Static[0] * TF * (KF + KR - M * G * H) / (KF * M * H);
     }
 
-    private static SimSettings With(bool springyTyres) => TestCar.Settings with { WheelMassModel = springyTyres };
+    // The sums here have upright wheels whose roll centre lies on the road. Real paths, with theirs: SuspensionGeometryTests.
+    private static SimSettings With(bool springyTyres) => TestCar.Settings with { WheelMassModel = springyTyres, SuspensionGeometry = false };
 
     private static Vec3 AccelB(Vehicle v) => v.State.OrientationEB.ToMatrix().Transposed() * v.Diag.AccelerationE;
 

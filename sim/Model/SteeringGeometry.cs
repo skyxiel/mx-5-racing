@@ -66,7 +66,8 @@ public static class SteeringGeometry
 
     /// <summary>
     /// Camber change with steer (small-angle oracle, §7.5), setup sign c (top outward +), side s = +1 right, −1 left:
-    /// Δc = −s·sin ν·sin δ + sin σ·(1 − cos δ). Used by camber_v1 only (not wired while camber is gated).
+    /// Δc = −s·sin ν·sin δ + sin σ·(1 − cos δ). A formula to check by: the model turns each front
+    /// wheel about its steering axis (§7.20).
     /// </summary>
     public static double CamberWithSteerRad(double casterRad, double kpiRad, double deltaRad, int side) =>
         -side * Math.Sin(casterRad) * Math.Sin(deltaRad) + Math.Sin(kpiRad) * (1 - Math.Cos(deltaRad));

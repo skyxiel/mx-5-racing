@@ -24,8 +24,8 @@ public class NdPartsTests
     public void Coilovers_ScaleTheWheelRate_AndKeepTheStockDamper(string id, double front, double rear)
     {
         var s = Fit("springs", "suspension." + id).Spec;
-        Assert.Equal(front / 23536, s.Corners[0].WheelRateNPerM / Stock.Spec.Corners[0].WheelRateNPerM, 4);
-        Assert.Equal(rear / 11768, s.Corners[2].WheelRateNPerM / Stock.Spec.Corners[2].WheelRateNPerM, 4);
+        Assert.Equal(front / 27300, s.Corners[0].WheelRateNPerM / Stock.Spec.Corners[0].WheelRateNPerM, 4);
+        Assert.Equal(rear / 17500, s.Corners[2].WheelRateNPerM / Stock.Spec.Corners[2].WheelRateNPerM, 4);
         Assert.Equal(Stock.Spec.Corners[0].DampingBumpNsPerM, s.Corners[0].DampingBumpNsPerM);
     }
 

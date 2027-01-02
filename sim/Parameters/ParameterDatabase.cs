@@ -208,6 +208,15 @@ public sealed class ParameterDatabase
         if (_missing.Count > 0) throw new MissingParametersException(_missing.ToArray());
     }
 
+    /// <summary>The file that the text value <paramref name="name"/> names, such as <c>config/vehicle/suspension/mx5_nd.json</c>: looked for above this
+    /// database's own folder, and then, for a copy kept elsewhere, above the program.</summary>
+    public string FileNamedBy(string name)
+    {
+        string file = Text(name), own = Path.GetDirectoryName(Path.GetFullPath(SourcePath))!;
+        try { return FindRepoFile(file, own); }
+        catch (FileNotFoundException) { return FindRepoFile(file); }
+    }
+
     /// <summary>Finds <c>config/vehicle/mx5_cup_2026.json</c> by walking up from <paramref name="start"/>.</summary>
     public static string FindRepoFile(string relativePath, string? start = null)
     {

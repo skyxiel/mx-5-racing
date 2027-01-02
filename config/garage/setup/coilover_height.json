@@ -55,7 +55,7 @@
           ]
         }
       },
-      "caveat": "Lowers the centre of gravity and uses up bump travel. The change in wheel angles is not simulated."
+      "caveat": "Moves the centre of gravity, the travel left up and down, the roll centre and how the wheels lean as they move (estimated shapes). Static camber and toe stay as set."
     },
     {
       "id": "base",
@@ -104,7 +104,7 @@
           ]
         }
       },
-      "caveat": "Lowers the centre of gravity and uses up bump travel. The change in wheel angles is not simulated."
+      "caveat": "Moves the centre of gravity, the travel left up and down, the roll centre and how the wheels lean as they move (estimated shapes). Static camber and toe stay as set."
     },
     {
       "id": "down20",
@@ -139,7 +139,7 @@
           ]
         }
       },
-      "caveat": "Lowers the centre of gravity and uses up bump travel. The change in wheel angles is not simulated."
+      "caveat": "Moves the centre of gravity, the travel left up and down, the roll centre and how the wheels lean as they move (estimated shapes). Static camber and toe stay as set."
     },
     {
       "id": "down30",
@@ -174,7 +174,7 @@
           ]
         }
       },
-      "caveat": "Lowers the centre of gravity and uses up bump travel. The change in wheel angles is not simulated."
+      "caveat": "Moves the centre of gravity, the travel left up and down, the roll centre and how the wheels lean as they move (estimated shapes). Static camber and toe stay as set."
     }
   ],
   "range_basis": "Published height ranges: Koni 20-55 / 20-60 mm (RR-194), Tein 30-50 / 25-45 mm (RR-197) below standard. Assumed to hold for the other kits."

@@ -48,6 +48,8 @@ public sealed class BenchCar(string id, string title, bool kart)
     public bool Kart { get; } = kart;
     public Dictionary<string, double> Values { get; } = [];
     public List<(string Run, ulong Hash)> Hashes { get; } = [];
+    /// <summary>The same car with each case of its estimated suspension tables.</summary>
+    public List<BenchCar> Cases { get; } = [];
 }
 
 /// <summary>
@@ -83,8 +85,11 @@ public static class Bench
             SineSteer(car, spec, settings, cfg, cmd);
             Kerb(car, spec, settings, cfg);
             Camber(car, spec, settings, cfg);
+            BrakeInTurn(car, spec, settings, cfg);
             CoastDown(car, spec, settings);
-            Laps(car, spec, settings, cfg, Path.Combine(root, car.Kart ? cfg.CircuitKart : cfg.CircuitCar));
+            string circuit = Path.Combine(root, car.Kart ? cfg.CircuitKart : cfg.CircuitCar);
+            Laps(car, spec, settings, cfg, circuit);
+            SuspensionCases(car, spec, settings, cfg, circuit);
             cars[i] = car;
         });
         return [.. cars];
@@ -324,6 +329,56 @@ public static class Bench
             hashes.Add(r.MaxSteadyLatAccelG);
         }
         car.Hashes.Add(("camber sweep", Fold(hashes)));
+    }
+
+    /// <summary>Brakes and steering held together from a straight: how far the car has turned. Here the load moves forward and across at once.</summary>
+    private static void BrakeInTurn(BenchCar car, CarSpec spec, SimSettings settings, BenchConfig cfg)
+    {
+        var hashes = new List<double>();
+        for (int i = 0; i < BrakeAndSteer.Length; i++)
+        {
+            var (brake, steer) = BrakeAndSteer[i];
+            var v = Rolling(spec, settings, car.Kart ? cfg.KerbSpeedKart : cfg.KerbSpeedCar);
+            double turned = 0, last = 0;
+            for (int k = 0; k < 360; k++)
+            {
+                v.Tick(new DriverInputs { Brake = brake, SteerCmd = steer });
+                double yaw = v.State.OrientationEB.ToEuler().Yaw;
+                turned += Math.IEEERemainder(yaw - last, 2 * Math.PI); last = yaw;
+            }
+            car.Values[$"brake_turn_{i}_deg"] = turned * 180 / Math.PI;
+            hashes.Add(turned);
+        }
+        car.Hashes.Add(("braking in a turn", Fold(hashes)));
+    }
+
+    /// <summary>Pedal and steering command of <see cref="BrakeInTurn"/>.</summary>
+    public static readonly (double Brake, double Steer)[] BrakeAndSteer = [(0.3, 0.15), (0.5, 0.15), (0.5, 0.08)];
+
+    /// <summary>The low, middle and high case of an estimated suspension (PHYSICS_MODEL §7.20), to see what the estimate decides. A car comes with one of them.</summary>
+    private static void SuspensionCases(BenchCar car, CarSpec spec, SimSettings settings, BenchConfig cfg, string circuit)
+    {
+        if (spec.Movement is not { } movement) return;
+        var names = movement.Cases;
+        var all = names.Select(name => new BenchCar(car.Id, $"{car.Title}, {name}", car.Kart)).ToArray();
+        Parallel.For(0, all.Length, i =>
+        {
+            var one = all[i];
+            var s = spec with { Movement = movement.As(names[i]) };
+            one.Values["roll_centre_front_mm"] = s.Movement.Front.RollCentreM(s.TrackFrontM, LoadedRadius(0), 0) * 1000;
+            one.Values["roll_centre_rear_mm"] = s.Movement.Rear.RollCentreM(s.TrackRearM, LoadedRadius(2), 0) * 1000;
+            double LoadedRadius(int w) => s.TyreAt(w).UnloadedRadiusM - s.Corners[w].StaticLoadN / s.TyreAt(w).VerticalStiffnessNPerM;
+            var ramp = TyreManoeuvres.Skidpad(s, settings);
+            one.Values["skidpad_ramp_g"] = ramp.MaxSteadyLatAccelG;
+            one.Values["understeer_deg_per_g"] = ramp.UndersteerGradientRadPerG * 180 / Math.PI;
+            one.Values["brake_60_m"] = TyreManoeuvres.Stop(s, settings, 60 * Mph).DistanceM;
+            var v = Rolling(s, settings, 60 * Mph);
+            for (int k = 0; k < 240; k++) v.Tick(new DriverInputs { Brake = 0.25 });
+            one.Values["dip_deg"] = v.State.OrientationEB.ToEuler().Pitch * 180 / Math.PI;
+            StepSteer(one, s, settings, cfg);
+            Laps(one, s, settings, cfg with { Laps = Math.Min(cfg.Laps, 2) }, circuit);
+        });
+        car.Cases.AddRange(all);
     }
 
     // ------------------------------------------------------------------ laps

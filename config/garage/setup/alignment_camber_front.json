@@ -31,5 +31,5 @@
     }
   ],
   "range_basis": "Cup legal limit -2.8 deg (VERIFIED, RR-004); 0 deg upper end ASSUMED (no positive camber offered). Open-class plate range UNKNOWN.",
-  "notes": "Not offered until the tyre camber coefficients are sourced (ADR-034 item 5): with c_gamma = c_mu_gamma = 0 it would have no effect."
+  "notes": "Not offered yet. Camber acts in the physics since ADR-324, with estimated tyre numbers; the setting itself comes with the alignment page (roadmap package 6.1)."
 }
