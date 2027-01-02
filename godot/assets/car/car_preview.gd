@@ -3,6 +3,7 @@ extends Node3D
 ##   Godot --path . res://godot/assets/car/car_preview.tscn -- --out=C:/dir
 ## Saves 8 views round the car + close-ups into --out, prints the triangle
 ## count and the mean frame time, then quits.
+## --row=a,b,c puts several cars of RangeBody side by side in two pictures instead.
 
 const SEAT := Vector3(-0.36, 0, 0)
 
@@ -35,6 +36,11 @@ func _shot(path: String) -> void:
 
 func _run(out: String) -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--row="):
+			await _row(out, a.trim_prefix("--row=").split(","))
+			get_tree().quit()
+			return
 	if "--looks" in OS.get_cmdline_user_args():
 		await _looks(out)
 		get_tree().quit()
@@ -94,6 +100,23 @@ func _run(out: String) -> void:
 	print("CAR triangles (built): %d   primitives in frame: %d   mean frame time %.2f ms (%s)" % [
 		car.tri_count, prims, ms, RenderingServer.get_video_adapter_name()])
 	get_tree().quit()
+
+
+func _row(out: String, keys: PackedStringArray) -> void:
+	car.visible = false
+	for i in keys.size():
+		var c: Mx5Car = (load("res://godot/assets/car/mx5_car.tscn") as PackedScene).instantiate()
+		add_child(c)
+		c.set_look({"car": keys[i], "road": true, "parts": {}})
+		c.set_lamps("--lamps" in OS.get_cmdline_user_args())
+		c.stand()
+		c.position = Vector3((i - (keys.size() - 1) * 0.5) * 2.5, 0, 0.35 * absf(i - (keys.size() - 1) * 0.5))
+		c.rotation.y = 0.42
+	cam.fov = 28.0
+	for v: Array in [["row_front", Vector3(0.0, 2.3, -11.5)], ["row_rear", Vector3(0.0, 2.6, 11.5)]]:
+		cam.position = v[1]
+		cam.look_at(Vector3(0, 0.45, 0))
+		await _shot("%s/%s.png" % [out, v[0]])
 
 
 ## `--looks`: a few builds from three sides, to check fitted parts.

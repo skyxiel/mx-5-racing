@@ -552,6 +552,11 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Hand-placed shots: Brooklands, Brands Hatch, Cadwell Park, London, Monaco, Tokyo, Midnight Docks, Omote-Rokko both ways, Great Orme. All other maps use the ones worked out from the road. The night maps are dark in them.
 - On Vale in free drive the shots show the time trial circuit, then the car where it stands.
 
+### KL-155 The older MX-5s drive like the ND (ADR-155)
+- Engine, gearbox, mass, suspension, steering, brakes, air and tyre grip of the NA, NB and NC are the ND road car's. Only the sizes are their own. Times set in them mean nothing yet.
+- The bodies are shaped by eye from the published sizes; overhangs, lamps and cabin are ASSUMED. No soft top up, no hardtop, no own engine sound. Rivals do not use them, except with "The same as mine".
+- Not driven by a person yet, and not timed on a real graphics card.
+
 ### KL-150 Cars for the other series (ADR-150)
 - The hill climb single-seater is our own design; its shape and most of its figures are estimates (RR-307). No computer rivals drive it in the hill climb yet.
 - Not driven by a person yet. Only acceleration, top speed, which wheels lock first and steady cornering were compared with reports; damping, bars, centre of gravity, inertia and most suspension data are estimates or assumptions.

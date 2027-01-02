@@ -1474,3 +1474,11 @@ Owner: "make it so you have a set car like the mx-5 and you then select which mo
 2. The same page serves the garage, "Change car" and the race pages. The go-kart page still shows all karts at once.
 3. A car in the garage can switch model or configuration in its place (`GarageScreen._swap`). Parts without a name are saved first. Paint stays with the same model.
 4. **More generations:** the owner wants the MX-5 NA, NB and NC later. Each needs its own base, then a line with its `generation`; headings per generation appear by themselves.
+
+## ADR-155 The older MX-5s: bodies now, physics later (2027-01-02)
+Owner: "just make models for the mx-5", with no work on their physics yet.
+1. NA, NB and NC are three cars of their own (`mx5_na`, `mx5_nb`, `mx5_nc`), drawn by `RangeBody`, which can now be an open car: windscreen and its frame, folded soft top, no roof (`cab.open`). The NA's headlamps rise when the lights are on (`popups`).
+2. **Their databases are provisional.** Wheelbase, tracks, height and tyre size are published (RR-315 to RR-317). Everything else is copied from the ND road car by `tools/cars/build_cars.py`, so a change to the ND reaches them on its next run. `vehicle.physics_from` and `final: false` say so in the file; the car menu, the base's title and the build's note say so on screen.
+3. Because the smaller tyres of the NA and NB keep the ND's gearing, those two pull a little harder in each gear than the ND. That is a result of the mixture, not a claim about the real cars.
+4. They offer the parts and settings every car shares. Parts shaped for the ND's body are not offered, nor a roll cage.
+5. They replace these databases when each gets its own sourced figures; the bodies stay.

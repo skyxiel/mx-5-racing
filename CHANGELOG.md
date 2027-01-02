@@ -5,6 +5,7 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 ## Next version
 
 ### New
+- **Three older MX-5s:** the NA with its pop-up headlamps, the NB and the NC, open-topped with their own bodies and cockpits. They drive like the ND road car for now; their own physics comes later
 - **Choosing a car in three steps:** the car (such as the Mazda MX-5), then its model (road car or Cup car), then a configuration. Your own saved ones come first, under the model they belong to
 - **Change a car where it stands:** "Model and configuration" in the garage car menu. What it was is saved first if it had no name
 - **Save the car you are using** right where you choose its configuration

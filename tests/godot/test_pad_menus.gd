@@ -599,7 +599,7 @@ func _tune_rows() -> void:
 	var view := load("res://godot/ui/car_view.gd") as GDScript
 	var help := load("res://godot/ui/menus/setup_help.gd") as GDScript
 	var was: Dictionary = game.garage_selection
-	for base: String in ["road_nd2_club", "caterham_420r", "cup_2026", "mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single"]:
+	for base: String in ["road_nd2_club", "caterham_420r", "cup_2026", "mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "mx5_na", "mx5_nb", "mx5_nc"]:
 		var bad: Array = []
 		var areas := {}
 		game.garage_selection = game.garage.DefaultSelection(base, "open")

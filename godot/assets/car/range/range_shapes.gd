@@ -272,7 +272,7 @@ const NA := {
 	"arch_front": {"r": 0.330, "hub": 0.289, "flat": 0.97, "flare": 0.008, "wide": 0.050}, "arch_rear": {"r": 0.325, "hub": 0.289, "flat": 0.93, "flare": 0.008, "wide": 0.050},
 	"popups": {"at": Vector2(0.505, -1.475), "half": Vector2(0.125, 0.115), "up": 0.105}, "bezel": "black", "lamp_at": Vector3(0.505, 0.745, -1.560),
 	"front_marks": [{"key": "black", "smooth": true, "at": [Vector2(-0.330, 0.400), Vector2(-0.220, 0.425), Vector2(0.220, 0.425), Vector2(0.330, 0.400), Vector2(0.350, 0.345), Vector2(0.300, 0.275), Vector2(-0.300, 0.275), Vector2(-0.350, 0.345)], "round": 0.045, "slats": 1},
-		{"key": "head", "both": true, "at": [Vector2(0.445, 0.505), Vector2(0.545, 0.505), Vector2(0.545, 0.445), Vector2(0.445, 0.445)], "round": 0.010, "rim": "black", "rim_w": 0.006},
+		{"key": "plate_front", "both": true, "at": [Vector2(0.445, 0.505), Vector2(0.545, 0.505), Vector2(0.545, 0.445), Vector2(0.445, 0.445)], "round": 0.010, "rim": "black", "rim_w": 0.006},
 		{"key": "amber", "both": true, "at": [Vector2(0.557, 0.505), Vector2(0.680, 0.505), Vector2(0.695, 0.475), Vector2(0.690, 0.445), Vector2(0.557, 0.445)], "round": 0.012, "rim": "black", "rim_w": 0.006},
 		{"key": "plate_front", "at": [Vector2(-0.17, 0.505), Vector2(0.17, 0.505), Vector2(0.17, 0.445), Vector2(-0.17, 0.445)], "rim": "black"}],
 	"rear_marks": [{"key": "lens_red", "back": true, "both": true, "smooth": true, "at": [Vector2(0.410, 0.710), Vector2(0.620, 0.710), Vector2(0.685, 0.690), Vector2(0.700, 0.640), Vector2(0.680, 0.590), Vector2(0.610, 0.575), Vector2(0.410, 0.580)], "round": 0.040, "rim": "black", "rim_w": 0.005},
