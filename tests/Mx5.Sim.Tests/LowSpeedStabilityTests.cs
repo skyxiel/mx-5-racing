@@ -217,9 +217,9 @@ internal static class WheelTreadOracle
         double cxdK = cxd * Math.Abs(v);
         double a11 = (-re * re * cxd + dMy) / inertia, a12 = -re * (kx - cxdK) / inertia, a21 = re / sig, a22 = -Math.Abs(v) / sig;
         var (wc, zc) = Sig.Mode(a11, a12, a21, a22);
-        // Discrete: x+ = x + dt (I - dt J)^-1 A x, J = A without the rolling-resistance slope (H6: explicit).
-        double j11 = -re * re * cxd / inertia, j12 = a12, j21 = a21, j22 = a22;
-        double p11 = 1 - dt * j11, p12 = -dt * j12, p21 = -dt * j21, p22 = 1 - dt * j22, det = p11 * p22 - p12 * p21;
+        // Discrete: x+ = x + dt (I - theta dt J)^-1 A x, J = A without the rolling-resistance slope (H6: explicit).
+        double j11 = -re * re * cxd / inertia, j12 = a12, j21 = a21, j22 = a22, h = TestCar.Settings.WheelSolveTheta * dt;
+        double p11 = 1 - h * j11, p12 = -h * j12, p21 = -h * j21, p22 = 1 - h * j22, det = p11 * p22 - p12 * p21;
         double i11 = p22 / det, i12 = -p12 / det, i21 = -p21 / det, i22 = p11 / det;
         double m11 = 1 + dt * (i11 * a11 + i12 * a21), m12 = dt * (i11 * a12 + i12 * a22);
         double m21 = dt * (i21 * a11 + i22 * a21), m22 = 1 + dt * (i21 * a12 + i22 * a22);
@@ -762,8 +762,10 @@ public class LowSpeedStabilityTests(ITestOutputHelper output)
         double wnx = re * Math.Sqrt(kx / (sig * iw)), cxd = 2 * t.CarcassDampingRatioLong * wnx * iw / (re * re);
         // I Om' = -re (kx k + cxd (re Om - |v| k)); sig k' = re Om - |v| k  (deviations)
         double a11 = -re * re * cxd / iw, a12 = -re * (kx - cxd * Math.Abs(v)) / iw, a21 = re / sig, a22 = -Math.Abs(v) / sig;
-        double p11 = 1 - dt * a11, p12 = -dt * a12, p21 = -dt * a21, p22 = 1 - dt * a22, det = p11 * p22 - p12 * p21;
-        // fully implicit linear: x+ = (I - dt A)^-1 x
-        return Sig.DiscreteMode(p22 / det, -p12 / det, -p21 / det, p11 / det, dt).Zeta;
+        double h = TestCar.Settings.WheelSolveTheta * dt, g = dt - h;
+        double p11 = 1 - h * a11, p12 = -h * a12, p21 = -h * a21, p22 = 1 - h * a22, det = p11 * p22 - p12 * p21;
+        double b11 = 1 + g * a11, b12 = g * a12, b21 = g * a21, b22 = 1 + g * a22;
+        // the sim's linear step: x+ = (I - theta dt A)^-1 (I + (1 - theta) dt A) x
+        return Sig.DiscreteMode((p22 * b11 - p12 * b21) / det, (p22 * b12 - p12 * b22) / det, (p11 * b21 - p21 * b11) / det, (p11 * b22 - p21 * b12) / det, dt).Zeta;
     }
 }

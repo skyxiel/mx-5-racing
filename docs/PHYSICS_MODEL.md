@@ -267,15 +267,16 @@ x_{k+1} = x_k + dt · v_{k+1}                     (then positions/orientation, u
 - **Scope of plain semi-implicit Euler (ADR-026):** rigid body, suspension (corner elements, later unsprung masses), steering, and driveline torsion if modelled. The exceptions below apply to the states whose forces depend on the velocity being updated, where semi-implicit Euler is no better than explicit Euler (`numerical_simulation.md` §3).
 
 #### 2.2.1 Integrator exceptions (ADR-026)
-1. **Wheel spin and tyre slip states: linearly implicit Euler, per block.** A *block* is one front wheel's spin Ω_i with its lagged slip states (κ′_i, q′_i) (κ′ from stage 2, q′ from stage 3). The **driven (rear) axle is one block**: both rear wheels with their slip states, coupled through the differential and LSD, **plus the engine speed ω_e whenever the clutch is STUCK** (item 2), because then all three speeds are kinematically or frictionally coupled (ADR-026 item 3). Size: 3 states per front block, up to 7 for the rear block. Update:
+1. **Wheel spin and tyre slip states: linearly implicit, per block, taken at the middle of the step (θ = ½; ADR-323).** A *block* is one front wheel's spin Ω_i with its lagged slip states (κ′_i, q′_i) (κ′ from stage 2, q′ from stage 3). The **driven (rear) axle is one block**: both rear wheels with their slip states, coupled through the differential and LSD, **plus the engine speed ω_e whenever the clutch is STUCK** (item 2), because then all three speeds are kinematically or frictionally coupled (ADR-026 item 3). Size: 3 states per front block, up to 7 for the rear block. Update:
    ```
    f   = rhs_b(s_k)                 one tyre evaluation, everything outside the block (body velocity,
                                     F_N, steer angle, controls) taken from step k
    J   = ∂rhs_b/∂s_b at s_k         analytic, from the tyre model's slope and the driveline equations
-   s_{k+1} = s_k + (I − dt·J)⁻¹ · dt·f      solved by fixed-order Gaussian elimination (≤ 7×7)
+   s_{k+1} = s_k + (I − θ·dt·J)⁻¹ · dt·f      solved by fixed-order Gaussian elimination (≤ 7×7)
    ```
+   - **θ = ½** (setting `wheel_solve_theta`) makes the step second order. Until physics version 2 it was 1 (linearly implicit Euler): the wheels' own swing of 14 Hz against the tread came out 5 % too slow and 2 % too damped at 1/1920 s, twice that at 1/960 s (KL-020). Now 0.1 % and 0.25 %. The fastest rate of any car's block is 0.2/dt (0.4/dt at 1/960 s), far from the 2/dt where θ = ½ would start to ring. The constraint torques of stuck pairs and the carcass damper's force on the body use the same θ.
    - Lagged slip states (tyre model MX5-T1, `docs/research/tyres.md` §4.7): `σ_κ·dκ′/dt + |V_cx|·κ′ = Ω·R_e − V_cx`, `σ_α·dq′/dt + |V_cx|·q′ = −V_cy`; constant σ in v1; a **documented low-speed damping** term below the blend speed v_low (ADR-026 item 4; KL-017).
-   - **Pivot guard:** past the tyre force peak J has a positive (physically unstable) eigenvalue and I − dt·J can approach singularity. If the smallest pivot is below ε_pivot, the positive-slope terms of J are set to zero for that step (explicit treatment of the unstable part) and the counter `implicit_pivot_guard` is incremented and logged. Why: lock-up and wheelspin are real instabilities the model must show, not hide; the counter lets tests (T-NUM-8) detect the guard firing where it should not.
+   - **Pivot guard:** past the tyre force peak J has a positive (physically unstable) eigenvalue and I − θ·dt·J can approach singularity. If the smallest pivot is below ε_pivot, the positive-slope terms of J are set to zero for that step (explicit treatment of the unstable part) and the counter `implicit_pivot_guard` is incremented and logged. Why: lock-up and wheelspin are real instabilities the model must show, not hide; the counter lets tests (T-NUM-8) detect the guard firing where it should not.
    - The body receives the tyre forces evaluated at step k (state s_k). Why: keeps the §4 principle "all forces from the state at step k"; T-NUM-2 checks the resulting coupling error, which is first order like the rest.
    - Why this exception: with steady-state slip the wheel-spin update is unstable below v_crit ≈ 2–9 m/s at any practical dt, and even with lagged slip the margin is thin at short relaxation lengths and near the force peak. The implicit block is stable for any speed at the cost of one 2×2 to 5×5 solve per block (`numerical_simulation.md` §4.2–4.4, §5).
 2. **Dry friction (brakes, clutch, LSD clutch packs): stick/slip, never tanh or linear smoothing.** For each friction pair with relative speed Δω, static capacity T_s and kinetic torque T_k, after the other torques of the step are known:
@@ -347,14 +348,14 @@ High-level only; exact contents are fixed when each stage's model is chosen.
 | Rigid body orientation | q_EB: unit quaternion body→earth | — | 1 | exp map + normalise |
 | Linear velocity | v_E: CoM velocity | **E**, m/s | 1 | semi-implicit |
 | Angular velocity | ω_B = (p, q, r) | **B**, rad/s | 1 | semi-implicit |
-| Corner elements | none (massless spring–dampers; deflection is computed from the body pose, §4.3) | — | 1–3 | — |
+| Corner elements | none (massless spring–dampers; deflection is computed from the body pose, §4.3). Karts only, since ADR-323 | — | 1–3 | — |
 | Wheel spin | Ω_i, i = 0..3 | rad/s | 2 | implicit block (§2.2.1) |
 | Tyre transients | lagged slip κ′_i (stage 2), q′_i = lagged tan α (stage 3), per wheel | — (dimensionless) | 2 / 3 | implicit block (§2.2.1) |
 | Engine / drivetrain | ω_e engine speed; gear index (discrete); shift timer | rad/s; — | 2 | ω_e: in the rear block when the clutch is STUCK, else semi-implicit |
 | Friction pairs | STUCK/SLIPPING flag per brake (4), clutch (1), LSD (1) | — | 2 | stick/slip (§2.2.1) |
 | Brakes | (thermal/pressure states only if a later model needs them) | — | 2+ | — |
 | Steering | none in the kinematic model (δ algebraic from input); one lumped steering angle and rate (column + rack + EPS motor) if a dynamic/FFB model is added | rad, rad/s | 3 | semi-implicit |
-| Suspension | per-corner unsprung-mass travel and rate (sprung/unsprung split) | m, m/s | 4 | semi-implicit |
+| Suspension | per-corner unsprung-mass travel and rate (§7.16) | m, m/s | 4 | semi-implicit |
 | Discrete/event | contact flags, `implicit_pivot_guard` counter, RNG state | — | as needed | — |
 
 - **Linear velocity is stored in the earth frame, angular velocity in the body frame.** Why: in the earth frame Newton's law is simply dv/dt = F/m (no rotating-frame ω × v term to get wrong); the body-frame ω keeps the inertia tensor constant. Body-frame velocities (u, v, w), needed for slip, are computed each step as R_EBᵀ · v_E.
@@ -409,7 +410,7 @@ Vehicle config (mass, inertia, geometry, steering lock/ratio, tyre, suspension, 
 The steady-state formulas for longitudinal and lateral load transfer (`docs/research/vehicle_dynamics.md` §4, Milliken/Gillespie) give the **expected** wheel loads for a given steady acceleration. Tests compare the simulated corner loads with them **in the steady state only** (dampers add transient terms the formulas do not have). They never feed back into the model. Why: used as model equations they need the current step's acceleration, which depends on the loads (an algebraic loop), and the usual workarounds (previous-step acceleration, iteration, filtering) add lag or hidden tuning constants.
 
 ### 4.2 Contact (ADR-026)
-All contacts are compliant force laws (§2.2.1 item 3). Stage 1 has only the corner elements against a flat ground plane. A single road query per corner per substep: at 57 m/s the car moves ≈ 6 cm per substep, so road features shorter than ≈ 12 cm are under-sampled, and a single point does not envelop sharp edges (KL-019).
+All contacts are compliant force laws (§2.2.1 item 3). Stage 1 has only the corner elements against a flat ground plane. A single road query per corner per substep: at 57 m/s the car moves ≈ 6 cm per substep, so road features shorter than ≈ 12 cm are under-sampled, and a single point does not envelop sharp edges (KL-019). Since ADR-323 cars with wheel mass read such a road over the tyre's length (§7.16.3).
 
 ### 4.3 Model-to-code spec: Phase 3, stage 1 (6-DOF body on four corner elements)
 Scope: the smallest model that runs T-NUM-1 to T-NUM-5, T-NUM-7 and the stage-1 vehicle tests (`vehicle_dynamics.md` T-VD-1, T-VD-2, T-VD-7). **No tyre horizontal forces, no wheels, no drivetrain, no aero.**
@@ -483,7 +484,7 @@ Replaces the flat `ground_height` of §4.3. Code: `sim/Road/` (`IGround`, `FlatG
 - **Road from the track data file** (`RoadSurface`, the same `track/geometry/*.csv` + `.json` the Godot road mesh is built from; the sim never reads the mesh). Closed loops only. x(s), y(s), z(s) and tan β(s) are periodic cubic splines through the samples, so height, slope and vertical curvature are continuous everywhere, including across S/F (C2 along s). Projection: s minimises |q − C(s)| in plan view (Newton from the nearest sample); e = (q − C(s))·n̂_left. Height h = z(s) + e·tan β(s), bank β + = left edge higher. Normal = (−∇h, 1)/|·| with ∇h = (z′ + e·(tan β)′)·∂s/∂q + tan β·n̂_left and ∂s/∂q = C′/(|C′|² − (q − C)·C″) (exact gradient of that surface).
 - **Curved banking** (optional column `bowl_m` = R, ADR-085): with u = (distance from the low edge)/(road width), the surface rises |R|·u² for 0 ≤ u ≤ 1, stays level below the low edge and goes straight on beyond the high one. z(s) stays the centre-line height. The slope is in n̂ as well. R is a periodic spline like the others; without the column nothing changes.
 - **Off road** (|e| beyond the half width on that side): the same cross-section continues (fallback, KL-025); surface id 1. Stage 1 has one grip level, so the id is reported only.
-- **Contact** (per corner i, per substep): G_i = Sample(P_i). Compression measured along the normal: δ_i = δ_i,0 + n̂_z·(h_i − P_i,z), δ̇_i = −v_P,i·n̂. Normal force F_N,i along n̂. Wheel frame: x_W = heading projected on the tangent plane, y_W = n̂ × x_W; tyre F_x, F_y along them and M_z about n̂. Point contact: KL-019 applies.
+- **Contact** (per corner i, per substep): G_i = Sample(P_i). Compression measured along the normal: δ_i = δ_i,0 + n̂_z·(h_i − P_i,z), δ̇_i = −v_P,i·n̂. Normal force F_N,i along n̂. Wheel frame: x_W = heading projected on the tangent plane, y_W = n̂ × x_W; tyre F_x, F_y along them and M_z about n̂. One point per wheel, or the tyre's length (§7.16.3).
 - **Reset** on a slope: body z along n̂ at the start point, body x in the vertical plane of the heading.
 - **Tests** (`RoadTests`): parked on 15 % grade (plane and road file): ΣF_N = m g cos θ, axle split vs rigid-car hand calc, along-slope force held by the brakes; 10° bank: ΣF_N, lateral force; crest/dip: ΣF_N = m(g cos θ + v² κ_v); custom circuit: no step or kink in height/slope, including across S/F.
 
@@ -597,7 +598,7 @@ Detailed scenarios and proposed thresholds: `docs/research/numerical_simulation.
 | T-NUM-8 | Stability sweep over dt, speed (0–67 m/s), parameter corners and events | no NaN, no dt-dependent oscillation, `implicit_pivot_guard` = 0 outside deliberate lock-up/wheelspin |
 | T-NUM-9 | Standstill and low speed: parked, slope with brakes, stop, launch | no drift/creep/chatter (KL-001, KL-003) |
 | T-NUM-10 | Quarter-car / corner free vibration | frequencies match the eigen-solution (roll/pitch oracles include the gravity stiffness −m·g·h, because the corner forces act at the ground, h below the CG; ADR-031) |
-| T-NUM-11 | Wheel + lagged slip step response | matches the linear analytic solution in the linear range |
+| T-NUM-11 | Wheel + lagged slip step response, body held as on a drum rig | matches the linear analytic solution within 1 % at 1/1920 and 1/960 s, second order in the step |
 | T-NUM-12 | Stick/slip brake stop | stops at t = I_w·Ω₀/T_b within one step, then no chatter |
 | T-PERF-1 | Cost of one substep | within the budget that keeps the 1/1920 s fallback real-time |
 
@@ -608,6 +609,7 @@ Detailed scenarios and proposed thresholds: `docs/research/numerical_simulation.
 - v0.2, 2026-12-15: ADR-025 and ADR-026 applied. Unit strings accepted by the loader (§1.2.1, adds C23 mm, C24 lbf·ft); dt fallback 1/1920 s; integrator exceptions (§2.2.1: implicit wheel/slip blocks, stick/slip friction, penalty contact, lumped small inertias, no run-time RK4); §2.4 rewritten from `numerical_simulation.md`; determinism additions (FMA contraction off, pinned toolchain, FP-state assert); state table with corner elements from stage 1 and tyre transients from stage 2; revised update order; load-transfer formulas as test oracles (§4.1); stage-1 model-to-code spec (§4.3); tests T-NUM-6..12, T-PERF-1.
 - 2026-12-18 (csharp-developer acting as simulation-engineer): §4.5 steering torque for force feedback; steering.md §4.1 sign of T_ffb,phys corrected (+T_sw).
 - 2026-12-19 (tyre-engineer / simulation-engineer, sub-session dirt-physics): §4.6 ground surfaces (loose-surface tyre factors, blending, roughness layer, surface lookup interface).
+- 2027-01-02 (package 2.3, ADR-323): §7.16 wheels with their own mass on springy tyres and the contact patch; §2.2.1 wheel blocks at the middle of the step.
 - 2026-12-20 (software-architect / simulation-engineer / vehicle-dynamics-researcher, sub-session modification architecture): §7 physics extensions for the modification system (PROPOSED, director review pending). Companion: `docs/MODIFICATION_ARCHITECTURE.md`.
 
 ---
@@ -797,11 +799,51 @@ MuScale·f, StiffnessScale·k, PeakSlipScale·f/k, RollingResistanceExtra + c_rr
 - **Wear** W per tyre (ADR-065): dW/dt = rate·(1 − loose)·(|F_x v_sx| + |F_y v_sy|)·(1 + 2·max(0, T_s − T_high)/30) / (12 MJ·life). Grip × (1 − 0.12 W²); the wet factor × (1 − 0.25 min(W, 1)), never below the 0.45 floor, which slicks are already at. W stops at 1.5.
 Tyre lift: an "add" on the unloaded radius raises the body by the same amount (§7.6, ADR-052).
 
-### 7.16 Unsprung degrees of freedom (`unsprung_dof_v1`) — L (PHYSICS_MODEL §4 block 3, "stage 4")
-- **Model:** spring, damper and ARB act between the body and an unsprung mass per corner. The tyre is a vertical spring–damper k_t, c_t to the road (≥ 0). m_u,i comes from the composer (7.1).
-- **Why:** only with this does unsprung mass (wheels, brakes) affect wheel hop, kerb response and the tyre's load variation (MB §A "suspension characteristics").
-- **Data:** k_t UNKNOWN (tyres.md); unsprung masses ASSUMED.
-- **Tests:** the quarter-car eigenfrequencies (T-NUM-10 extended), with energy and convergence at 1/1920 s.
+### 7.16 Wheels with their own mass on springy tyres, and the contact patch (ADR-323)
+Code: `sim/Model/WheelMassModel.cs`, `sim/Tyres/ContactPatch.cs`. It replaces steps 3–4 and the body's part of steps 5–6 of §4.3 for every car whose data has both unsprung masses and the tyre's vertical stiffness. Cars without them (the karts, KL-270) keep the massless corner of §4.3, and so does every car with the setting `wheel_mass_model` = 0: bit-identical to physics version 2.
+
+**7.16.1 States and forces.** Two states per wheel: travel s_i [m], + = the wheel moves up towards the body, 0 at rest, and its rate ṡ_i. The position and speed of the car stay those of O, its centre of gravity at rest, a point fixed in the body. Body axes, index i left out; F_0 is the resting load of the corner.
+
+| Quantity | Law |
+|---|---|
+| Wheel's mass | m at (x, y, z_c + s), a point mass on a slider along body z. z_c: unloaded tyre radius less the squash at rest, above the road |
+| Contact point in the body | P_B = (x, y + ½κs², −h + s), κ = ∓2/t (left −, right +), t = track |
+| Tyre squash | δ_t = F_0/k_t + n_z(h_road − P_z), measured along the road's normal n; its rate δ̇_t = −v_P·n |
+| Load | F_N = max(0, k_t′δ_t + c_t δ̇_t) where δ_t > 0, else 0. k_t′ = k_t(1 + g(p/p_0 − 1)), gauge pressures as in §7.17 |
+| Spring and stops | F_sp(s) = F_0 − mg + k_w s, plus k_b(s − s_b) above the bump stop's start s_b (the same travel as before). Where the spring would be free (F_sp < 0) the wheel hangs on a droop stop of rate k_b |
+| Force between wheel and body | N = F_sp(s) + damper(ṡ) + k_arb(s − s_other side) |
+
+- **At rest nothing changes:** s = 0, δ_t = F_0/k_t, N = F_0 − mg. Ride height and wheel loads are those of the massless model exactly.
+- **The suspension's own rate is k_w** (spring × motion ratio²). The tyre is now in series with it, so cars ride a little softer than before: the old model left the tyre's spring out.
+- **Where the road forces act.** At the foot of the perpendicular from P on the road plane, P + n·n_z(h_road − P_z), not at a point fixed in the body. With a fixed point a rolling car's side force would act below the road on one side and above it on the other.
+- **Why the path bends (κ).** With a wheel that slides exactly along body z, side grip would lift a rolled car: about 13 % of the road car's weight, 33 mm, at 0.95 g. A real wheel moves round its roll centre. The bend keeps the roll centre where it is in the body, on the road under the middle of the car, which is what the massless model had as well (ASSUMED, `suspension.md` §5). Along the car the path is straight: no anti-dive or anti-squat. So the links carry −κs f_y of the side force into the body, and the contact point moves with (0, κs, 1)ṡ. Package 2.4 puts real paths here: y′ = y′_0 + κs and x′ = tan(anti angle).
+
+**7.16.2 Equations of motion.** Rigid body plus four point masses that slide along body z. With f the forces on the whole car (gravity, road, air), M_O their moment about O, S = Σ m_i s_i, r_i the place of mass i, e = body z:
+```
+each wheel      m_i [ s̈_i + e·(a_O + ω̇×r_i + ω×(ω×r_i)) ] = f_z,i + m_i g_z − (N_i − κ_i s_i f_y,i)
+whole car       M a_O + ω̇×(S e) + ω×(ω×(S e)) + 2 ω×(Ṡ e) + S̈ e = f
+about O         J(s) ω̇ + ω×J(s)ω + (S e)×a_O + Σ r_i×(m_i s̈_i e + 2 m_i ω×(ṡ_i e)) = M_O,   J(s) = I_B − Σ [m_i at s = 0] + Σ [m_i at s_i]
+```
+The ten accelerations are solved exactly: first s̈, then a_O, then three equations for ω̇. Then semi-implicit Euler as in §2.2. The centre of gravity of the whole car moves in the body by S/M; the outputs keep reporting O. Roll, pitch and yaw inertia stay those of the whole car at rest.
+
+**7.16.3 The contact patch.** A tyre touches a kerb before the wheel's centre is over it and bridges what is shorter than itself. Model: tandem cams (RR-364, RR-365). Two circles of the unloaded tyre's radius R roll over the road, one behind the other, l_s = 0.8 × the length of the contact patch at rest apart (0.8 is the standard value without a tyre test, RR-364). Each rests at height z_f, z_r. Then
+```
+height = ½(z_f + z_r),   slope along the wheel = (z_f − z_r)/l_s,   across the wheel: the slope under its middle
+```
+- The road is read every 10 mm (setting) with straight lines between, up to 0.8 R from each cam's middle, in the plane of the wheel. Heights count from the wheel's own line, so a slope reads the same as from one point.
+- **Only where the road says that it has something short** (`IGround.HasDetail`). Elsewhere one point gives the same answer: over the shortest waves of our roads (1 m) the difference is 1.3 % of their height. No circuit has such shapes yet; the kerbs of package 2.5 will bring them. Until then only the bench's kerb and the tests use it.
+- **Rule for road shapes (package 2.5):** edges at least one sample step (10 mm) wide, or the corner gets cut by up to ¼·step·(change of slope). Kerb heights up to 0.4 R; higher steps hit the face of the tyre, which the model does not describe.
+- Accuracy of the method itself against a full ring model, 46 tyres: about 84 % for vertical and 71 % for longitudinal forces (RR-366, from the summary).
+
+**7.16.4 Numbers.** k_t, c_t, g, the unsprung masses and the unloaded radius are in the car data, every one with its tag and range (RR-341 to RR-346, RR-362). MX-5 Cup: k_t 235 kN/m [200–290], c_t 200 N·s/m [50–500], m 35 kg [30–40], g 0.75 [0.6–0.9]. Hop: 12 to 18 Hz on spring and tyre, 13 Hz on the road car; on the bump stops up to 40 Hz (the single-seater), which is ω·dt = 0.13 at 1/1920 s and 0.26 at 1/960 s.
+
+**7.16.5 What the estimates decide** (both MX-5s on the whole bench at both ends of every range): cornering, braking, acceleration and lap times within 0.1 %; understeer ±2 %, body roll ±4 %; **peak load on a 50 mm kerb −11 % to +17 %**, mostly the stiffness.
+
+**7.16.6 Tests** (`WheelMassTests`, `WheelLoadTests`): Newton's laws for every single mass in 200 random states per car; rest; hop and body frequencies by eigenvalues within 2 % (measured 0.2 %); hop damping; flight; a step in the road against a two-mass corner; energy; kerbs at 1 to 65 m/s with 4 and 8 substeps; the patch against exact circles; the steady turn of W-1 by hand with the tyres in series with each axle (0.3 %, the massless model 2.2 %). 14 mistakes put into the equations on purpose were all caught.
+
+**7.16.7 For the steering force (package 2.6)**, per wheel in `StepDiagnostics`: `NormalLoad`, `TyreSquash`, `SuspensionLoad` (force between wheel and body), `WheelTravel`, `WheelTravelRate`, `ContactPatchLength`. Today's steering torque uses the new loads through the tyre forces already.
+
+**Not modelled:** the real droop limit, camber, toe and roll centre with travel (2.4); brake and drive torque reacting through the links; the tyre's width, its belt and its sideways and fore-and-aft give above the slip model; the rim hitting the kerb; a rolling radius that changes with the squash; the wheel's gyroscopic moment. KL-323.
 
 ### 7.18 Fuel (`FuelTank`, ADR-061)
 Optional. `Vehicle.Fuel = null` gives the model without it. Once per tick: dV/dt = max(T_engine − T_closed throttle, 0)·ω / (η_i·H_u·ρ), with η_i = 0.37, H_u = 43 MJ/kg, ρ = 0.745 kg/L, all ASSUMED. Mass change (V − V_ref)·ρ at the CG, where V_ref is the level the listed weight belongs to. Empty: closed-throttle torque only.

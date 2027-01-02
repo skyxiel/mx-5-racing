@@ -9,6 +9,8 @@ public sealed record SimSettings
 {
     /// <summary>Pivot guard threshold for the implicit wheel blocks (PHYSICS_MODEL §2.2.1 item 1). [-]</summary>
     public double ImplicitPivotEpsilon { get; init; }
+    /// <summary>Weight of the step's end for wheel speeds and lagged slips: 0.5 = midpoint, second order; 1 = linearly implicit Euler, as before physics version 3 (PHYSICS_MODEL §2.2.1 item 1). [-]</summary>
+    public double WheelSolveTheta { get; init; } = 1.0;
     /// <summary>Test-only anchor spring per corner, horizontal (ADR-028). [N/m]</summary>
     public double AnchorStiffnessNPerM { get; init; }
     /// <summary>Test-only anchor damper per corner. [N s/m]</summary>
@@ -48,6 +50,7 @@ public sealed record SimSettings
         return new SimSettings
         {
             ImplicitPivotEpsilon = Get("implicit_pivot_epsilon"),
+            WheelSolveTheta = Get("wheel_solve_theta"),
             AnchorStiffnessNPerM = Get("anchor_stiffness"),
             AnchorDampingNsPerM = Get("anchor_damping"),
             AutoClutchEnabledDefault = Get("auto_clutch_enabled_default") != 0.0,

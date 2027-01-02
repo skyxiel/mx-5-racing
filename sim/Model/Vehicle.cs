@@ -117,21 +117,24 @@ public sealed class Vehicle
         double e = 0.5 * MassKg * s.VelocityE.Dot(s.VelocityE)
                    + 0.5 * s.AngularVelocityB.Dot(sp.InertiaB * s.AngularVelocityB)
                    + MassKg * Units.StandardGravity * s.PositionE.Z;
-        for (int i = 0; i < 4; i++) e += 0.5 * sp.TyreAt(i).WheelSpinInertiaKgM2 * s.WheelSpin[i] * s.WheelSpin[i];
-        if (includeEngine) e += 0.5 * sp.Engine.InertiaKgM2 * s.EngineSpeed * s.EngineSpeed;
-        if (_w.Wheels != null) return e + _w.Wheels.ExtraEnergyJ(this);
         var R = s.OrientationEB.ToMatrix();
         var delta = new double[4];
         for (int i = 0; i < 4; i++)
         {
-            var p = s.PositionE + R * sp.Corners[i].PositionB;
-            int hint = s.GroundHint[i];
-            var gs = Ground.Sample(p.X, p.Y, ref hint);
-            delta[i] = sp.Corners[i].DesignCompressionM + gs.Normal.Z * (gs.Height - p.Z);
-            e += sp.Corners[i].SpringEnergy(delta[i]);
+            if (!WheelsHaveMass)
+            {
+                var p = s.PositionE + R * sp.Corners[i].PositionB;
+                int hint = s.GroundHint[i];
+                var gs = Ground.Sample(p.X, p.Y, ref hint);
+                delta[i] = sp.Corners[i].DesignCompressionM + gs.Normal.Z * (gs.Height - p.Z);
+                e += sp.Corners[i].SpringEnergy(delta[i]);
+            }
+            e += 0.5 * sp.TyreAt(i).WheelSpinInertiaKgM2 * s.WheelSpin[i] * s.WheelSpin[i];
         }
         double df = delta[0] - delta[1], dr = delta[2] - delta[3];
-        return e + 0.5 * sp.ArbFrontNPerM * df * df + 0.5 * sp.ArbRearNPerM * dr * dr;
+        e += _w.Wheels?.ExtraEnergyJ(this) ?? 0.5 * sp.ArbFrontNPerM * df * df + 0.5 * sp.ArbRearNPerM * dr * dr;
+        if (includeEngine) e += 0.5 * sp.Engine.InertiaKgM2 * s.EngineSpeed * s.EngineSpeed;
+        return e;
     }
 
     // ------------------------------------------------------------------ setup --

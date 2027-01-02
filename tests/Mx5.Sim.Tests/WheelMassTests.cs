@@ -18,6 +18,8 @@ public class WheelMassTests(ITestOutputHelper output)
 {
     private static readonly double G = Units.StandardGravity;
     private static SimSettings On => TestCar.Settings;
+    /// <summary>The model before physics version 3.</summary>
+    private static SimSettings Off => On with { WheelMassModel = false, WheelSolveTheta = 1 };
 
     /// <summary>A flat road that may lean any way.</summary>
     private sealed class Plane(Vec3 normal, double height) : IGround
@@ -763,6 +765,46 @@ public class WheelMassTests(ITestOutputHelper output)
         }
         var point = Run(64, false);
         output.WriteLine($"   read at one point only: {point.Peak / 1000:F2} kN, {point.Air * 1000:F1} ms, {point.Yaw * 180 / Math.PI:F3} deg, {point.Speed:F3} m/s");
+    }
+
+    /// <summary>
+    /// What today's force feedback gets (package 2.6 builds on it): with the steering held still the torque at the rim does not shake by
+    /// itself, parked, straight or in a bend, and the kick of a kerb dies out.
+    /// </summary>
+    [Theory]
+    [InlineData("cup_2026")]
+    [InlineData("road_nd2_club")]
+    public void SteeringTorque_IsCalm_AndAKerbDiesOut(string id)
+    {
+        var s = Spec(id);
+        foreach (var (name, speed, steer) in new[] { ("parked, wheel turned", 0.0, 0.17), ("straight, 30 m/s", 30.0, 0.0), ("bend, 25 m/s", 25.0, 0.035) })
+        {
+            var v = new Vehicle(s, On) { AutoClutch = true };
+            v.Reset(0, 0, 0, speed, speed > 0 ? 4 : 0);
+            double step = 0, before = 0;
+            for (int k = 0; k < 4 * 240; k++)
+            {
+                v.Tick(new DriverInputs { SteerCmd = steer * Math.Min(1, k / 120.0), Throttle = speed > 0 ? Math.Clamp(0.25 + 0.5 * (speed - v.State.VelocityE.Length), 0, 1) : 0 });
+                if (k >= 2 * 240) step = Math.Max(step, Math.Abs(v.SteeringWheelTorqueTickMeanNm - before));
+                before = v.SteeringWheelTorqueTickMeanNm;
+            }
+            output.WriteLine($"{id}, {name}: {before:F3} N m, largest change from tick to tick {step:E1}");
+            Assert.True(step < 0.002);
+        }
+        foreach (var (model, settings) in new[] { ("before", Off), ("now", On) })
+        {
+            var v = new Vehicle(s, settings) { Ground = new Kerb(3, 0.05, 0.15, 0.30) };
+            v.Reset(0, 0, 0, 30, 0);
+            double kick = 0, late = 0;
+            for (int k = 0; k < 240; k++)
+            {
+                v.Tick(default);
+                kick = Math.Max(kick, Math.Abs(v.SteeringWheelTorqueTickMeanNm));
+                if (k > 200) late = Math.Max(late, Math.Abs(v.SteeringWheelTorqueTickMeanNm));
+            }
+            output.WriteLine($"{id}, 50 mm kerb at 30 m/s, {model}: kick {kick:F2} N m, {late:F3} N m left after 0.7 s");
+            Assert.True(late < 0.1 * kick && late < 0.3);
+        }
     }
 
     /// <summary>Every car with sprung wheels takes the bench's kerb at any speed and settles again, also at the race grid's longer step.</summary>

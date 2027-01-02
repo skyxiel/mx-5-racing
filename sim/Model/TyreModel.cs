@@ -41,17 +41,17 @@ internal static class TyreModel
         }
     }
 
-    /// <summary>q' (lagged tan alpha) is decoupled from the wheel solve: exact linearly implicit scalar update (tyres.md §4.7).</summary>
+    /// <summary>q' (lagged tan alpha) does not depend on the wheel solve, so it goes first (tyres.md §4.7).</summary>
     public static void StepLateralSlip(Vehicle car, StepWork w)
     {
         for (int i = 0; i < 4; i++)
-            w.QNew[i] = TyreLag.StepQ(car.State.SlipQ[i], w.Dt, w.Wheel[i].Vcx, w.Wheel[i].Vcy, car.Spec.TyreAt(i).RelaxationLengthLatM);
+            w.QNew[i] = TyreLag.StepQ(car.State.SlipQ[i], w.Dt, w.Wheel[i].Vcx, w.Wheel[i].Vcy, car.Spec.TyreAt(i).RelaxationLengthLatM, car.Settings.WheelSolveTheta);
     }
 
     /// <summary>
     /// Carcass damper force seen by the body (ADR-036.1): the damper term at the SOLVED tread rate,
-    /// c_xd sigma (kappa'_{k+1} - kappa'_k)/dt = start value + c_xd (R dOmega - |V_cx| dkappa'), instead of the
-    /// start-of-step value. The body speed is updated after the wheel block, so the start-of-step value carries a slip
+    /// c_xd sigma (kappa'_{k+1} - kappa'_k)/dt = start value + theta c_xd (R dOmega - |V_cx| dkappa'), instead of the
+    /// start-of-step value (theta: <see cref="Parameters.SimSettings.WheelSolveTheta"/>). The body speed is updated after the wheel block, so the start-of-step value carries a slip
     /// speed jump of a dt every substep (first-order bias c_xd a dt; T-NUM-2 braking 0.009 % -> 0.21 % without this).
     /// Zero in steady state like the damper itself; not applied when the force was scaled back to the friction limit.
     /// </summary>
@@ -64,7 +64,7 @@ internal static class TyreModel
             w.FxBody[i] = wk[i].F.Fx;
             if (wk[i].F.ScaledBack || w.Load[i] <= 0) continue;
             double cxd = wk[i].F.DFxDOmega / w.RollingRadius[i];
-            w.FxBody[i] += wk[i].F.DFxDOmega * (w.SpinNew[i] - s.WheelSpin[i]) - cxd * Math.Abs(wk[i].Vcx) * (w.KappaNew[i] - s.SlipKappa[i]);
+            w.FxBody[i] += car.Settings.WheelSolveTheta * (wk[i].F.DFxDOmega * (w.SpinNew[i] - s.WheelSpin[i]) - cxd * Math.Abs(wk[i].Vcx) * (w.KappaNew[i] - s.SlipKappa[i]));
         }
     }
 

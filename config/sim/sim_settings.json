@@ -5,6 +5,10 @@
       "value": 0.05, "unit": "none", "status": "ASSUMED",
       "basis": "PHYSICS_MODEL 2.2.1 item 1 pivot guard: smallest allowed pivot of (I - dt J) in the wheel-block elimination. Pivots are about 1 in normal running; 0.05 means dt times an unstable eigenvalue above 0.95."
     },
+    "wheel_solve_theta": {
+      "value": 0.5, "unit": "none", "status": "SIM-SETTING",
+      "basis": "Numerical (ADR-323, KL-020): where in a substep the wheel speeds and the lagged slips are taken. 0.5 = in the middle (second order); 1 = at its end (linearly implicit Euler, first order), as up to physics version 2, which made the wheels' own 14 Hz swing 5 % too slow."
+    },
     "anchor_stiffness": {
       "value": 250000.0, "unit": "N/m", "status": "ASSUMED",
       "basis": "Test-only horizontal anchor per corner (ADR-028). With about 280 kg per corner: omega = 30 rad/s, omega dt = 0.03 at 1/960 s (< 0.5 required by PHYSICS_MODEL 4.3)."
