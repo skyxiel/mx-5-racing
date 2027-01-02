@@ -65,7 +65,7 @@ Order: 2.1 and 2.8 side by side, then 2.2, then the core lane 2.3, 2.4, 2.6 in t
 - **Specification:** PHYSICS_MODEL §7.3 and §7.5, KL-058. Tables from estimated ND geometry, with a low, middle and high case.
 - **Owns:** `sim/Model` suspension and tyre files, `sim/Tyres/Mx5T1.cs`, `tools/suspension/` (new table maker), suspension keys.
 - **Then refit:** the road tyre is fitted again to its two published figures, because it currently hides the camber effect. Say so in the decision record.
-- **Springs of the road car:** run the bench with both sets, 23.5 / 11.8 N/mm (today's data) and 29.6 / 16.9 N/mm (`docs/research/stage2_missing_numbers.md` section 3), then choose one before the refit and give the reason in the decision record.
+- **Springs of the road car:** run the bench with both sets, 23.5 / 11.8 N/mm (today's data) and 27.3 / 17.5 N/mm (`docs/research/stage2_missing_numbers.md` section 3), then choose one before the refit and give the reason in the decision record.
 - **Done when:** the best skidpad camber is negative and moderate, load transfer matches a hand calculation with roll centres, and the bench shows each of the three cases.
 - **Level 4, size 6 (L). Core lane. Needs:** 2.3, 2.8.
 

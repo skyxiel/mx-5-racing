@@ -9,7 +9,8 @@ How to read the tables: **use** is the proposed value, **range** the low and hig
 2. **The tyre stiffness estimate now has a method behind it.** The unsourced 230 kN/m agrees with a published formula for radial tyres.
 3. **Camber stiffness has a bounded ratio** from two textbooks. It can no longer be left at zero for want of a source.
 4. **The engine's closed-throttle drag is measured** by the US EPA on a close relative of this engine, and is higher than ours at high rpm.
-5. **The road car's springs are probably too soft in our data.** See section 3.
+5. **The wheel corner weight is now mostly built from weighed parts**, thanks to forum pages the owner pasted: 35 kg holds up.
+6. **The road car's springs are probably too soft in our data.** See section 3.
 
 ## 2. For package 2.3: tyre springiness and wheel weight
 
@@ -20,15 +21,31 @@ How to read the tables: **use** is the proposed value, **range** the low and hig
 | Change with pressure | +0.75 | 0.6–0.9 | % per % of gauge pressure | ESTIMATED | RR-343 measured +12 to 14 % for 216 to 264 kPa, about 0.6; the formula gives about 0.85 |
 | Vertical damping of a rolling tyre | 200 | 50–500 | N s/m | ASSUMED | 200 is 3 to 4 % of critical at wheel hop. Wong's table gives 360–800 for a 7.5-16 tyre dropped **without rolling** (RR-345), so that is an upper guide. RR-342 found it small enough to leave out |
 | Unloaded radius, Cup tyre | 0.3035 | ±0.002 | m | PUBLISHED | Inflated diameter 607 mm, circumference 1907 mm (RR-344). Data has 0.305 |
-| Wheel with tyre, road | 15.6 | 15–18 | kg | PUBLISHED, low | One owner weighed an ND RF 7x17 Rays wheel with a used 205/45 S001 (RR-346). The Club's own wheel may be heavier |
+| Wheel with tyre, road | 17.1 | 15.6–17.4 | kg | PUBLISHED, medium | Weighed by Good-Win Racing on US 2016 cars: 37.65 lb (17.1 kg) with the LE wheel, 35 lb (15.9 kg) with the BBS wheel, both with 205 Bridgestones (RR-362). One owner weighed 15.6 kg with a Rays wheel and used tyre (RR-346) |
 | Wheel with tyre, Cup | 16.5 | 15–18 | kg | ESTIMATED | Tyre 9 + forged wheel 7.5, both ASSUMED. Neither Michelin nor Mazda states a weight in what was read |
-| **Unsprung mass per corner, front** | 35 | 28–42 | kg | ESTIMATED | Wheel and tyre 16, disc 5.6, caliper and pads 5, upright and hub 5, half of arms, spring and damper 3 = 34.6 |
-| **Unsprung mass per corner, rear** | 35 | 28–42 | kg | ESTIMATED | 16, disc 4.4, caliper and pads 3.5, upright and hub 5, half of links and damper 3.5, half a driveshaft 2 = 34.4 |
+| **Unsprung mass per corner, front** | 35 | 32–38 | kg | ESTIMATED, mostly from weighed parts | Parts table below: 34.9 |
+| **Unsprung mass per corner, rear** | 35 | 30–40 | kg | ESTIMATED, partly from weighed parts | Parts table below: 25.5 weighed, about 9.5 estimated |
 
 - **Formula (RR-341):** K = 9.80665 x [0.00028 P sqrt((1.03 - 0.004 AR) S D) + 3.45] N/mm, with P in kPa, S section width and D diameter in mm, AR the aspect ratio. The paper's abstract was read, **its formula was not**: the coefficients are from memory. They were checked against the values in RR-342 for 215/45 R16, which that paper took from an empirical relation: 216 and 261 here, 215.5 and 260.9 there. Those are formula results too, **not a second measurement**.
-- **Disc weights** are geometry (iron at 7200 kg/m3, 68 % solid in the vented front). The caliper, upright and link weights are ASSUMED. One owner's blog uses "about 25 kg" for upright, brake and tyre, and calls it rough.
+- **Result:** the 35 kg that was only a placeholder holds up, and its range is now narrower. The Cup car has other wheels, tyres, discs and front calipers, which were not weighed; use the same 35 kg with 30 to 40.
 - **Expect:** with the Cup values (230 kN/m, wheel rates in section 3) wheel hop is about 14 Hz at both ends, the body about 1.9 Hz front and 2.0 Hz rear, and the tyre squashes about 12 mm at rest.
-- **Best check:** weigh one wheel, or read the two forum threads in section 7.
+
+**Weighed parts of a 2016 ND (RR-362, non-Brembo, pasted from the forum by the owner).** Parts that move with the wheel at one end count half.
+
+| Part | Front, lb (kg) | Rear, lb (kg) | Counted |
+|---|---|---|---|
+| Wheel and tyre, LE | 37.65 (17.08) | same | all |
+| Disc | 13.10 (5.94) | 8.45 (3.83) | all |
+| Caliper with pads | 8.95 (4.06) | 7.75 (3.52) | all |
+| Brake line | 0.35 (0.16) | 0.30 (0.14) | half |
+| Upright | 4.1 (1.86), one post | not given | all |
+| Hub and bearing | 4.84 (2.20), **assumed by the poster** from the previous car's part | not given | all |
+| Lower / upper arm | 5.91 / 2.2 (2.68 / 1.00), one post | links not given | half |
+| Damper, non-Bilstein | 4.15 (1.88) | 4.65 (2.11) | half |
+| Spring, steering or toe link | not given; 0.9 kg counted, ASSUMED | not given | half |
+| Rear upright, hub, links, spring, half a driveshaft | – | not given; 9.5 kg counted, ASSUMED | – |
+
+These are 2016 cars; the same weights on the ND2 are ASSUMED. The two discs were weighed by two people who agree within 0.05 lb.
 
 ## 3. For package 2.4: suspension shape, springs and movement
 
@@ -43,10 +60,10 @@ How to read the tables: **use** is the proposed value, **range** the low and hig
 | Anti-dive angle, front | – | 3.7 | – | deg | PUBLISHED | RR-340, 990 kg Roadster (1.5). Same arms on the 2.0 and Cup car ASSUMED |
 | Anti-lift angle, rear (braking) | – | 22.2 | – | deg | PUBLISHED | As above. Measured from the tyre contact, as the brakes are on the wheel |
 | Rear anti-squat slope (driving) | 0.1 | 0.2 | 0.3 | – | ASSUMED | The differential is on the body, so the line starts at the wheel centre: 0.408 - 0.303 / swing arm. The arm length (1 to 3 m) is unknown |
-| Motion ratio front | 0.65 | 0.70 | 0.75 | – | ESTIMATED | HKS states a lever ratio of 1.40, so 0.714 (RR-350); earlier sources 0.65 to 0.70; an owner estimates 0.75 |
+| Motion ratio front | 0.65 | 0.70 | 0.75 | – | ESTIMATED | HKS states a lever ratio of 1.40, so 0.714 (RR-350); earlier sources 0.65 to 0.70; an owner estimates 0.75. A forum post asks whether 0.71 is confirmed (RR-363): a question, not a source |
 | Motion ratio rear | 0.88 | 0.91 | 1.00 | – | PUBLISHED | HKS 1.10, so 0.909 (RR-350). Mazda says the damper ratio was set to 1:1 by mounting it on the hub carrier (RR-352); HKS's 1.10 fits that with a leaning damper (inferred) |
-| Springs, road 2.0, front | 22.2 | 29.6 | 30 | N/mm | PUBLISHED, low | An owner's table of Mazda springs in kgf/mm: 2.0 RS 3.02 / 1.72, 2.0 VS 2.74 / 1.48, 1.5 S 2.26 / 1.18 (RR-353). Columns not labelled; front / rear is inferred |
-| Springs, road 2.0, rear | 11.6 | 16.9 | 17 | N/mm | PUBLISHED, low | As above. The data holds 23.5 / 11.8, close to the 1.5 car |
+| Springs, road Club, front | 23.5 | 27.3 | 29.6 | N/mm | PUBLISHED, low | A forum poster "believes" 27.3 front (RR-363). An owner's table of Mazda springs: 2.0 RS 29.6 / 16.9, 2.0 VS 26.9 / 14.5, 1.5 S 22.2 / 11.6, from 3.02 / 1.72, 2.74 / 1.48, 2.26 / 1.18 kgf/mm (RR-353; columns not labelled, front / rear inferred) |
+| Springs, road Club, rear | 11.8 | 17.5 | 17.5 | N/mm | PUBLISHED, low | Same post: 17.5 for the Club, 14.0 for the others. The data holds 23.5 / 11.8, close to the 1.5 car |
 | Springs, Cup | – | 500 / 300 | – | lbf/in | PUBLISHED-INCOMPLETE | No change; nothing new found on the unit |
 | Helper spring, Cup | 10 | 15 | 25 | N/mm | ASSUMED | Other makers' helpers: HKS 19.8 N/mm (RR-350), about 10 called typical. Hardly matters on the ground: it is closed at rest |
 | Droop from rest, front (wheel) | 40 | 50 road, 60 Cup | 90 | mm | ESTIMATED | Road: HKS leaves 36 mm at the damper, x 1.40 = 50. Cup: the main spring is free after 59 mm |
@@ -56,7 +73,8 @@ How to read the tables: **use** is the proposed value, **range** the low and hig
 
 - **How the Mazda angles act:** under braking, the links carry tan(angle) x brake force as vertical force on the body. With 70 % front braking that cancels about 22 % of the dive and 59 % of the rear lift.
 - **Keep roll centre and camber gain in matching cases** (low with low). Do not mix freely: both come from the same arms.
-- **The road springs need a decision before use.** The bench should compare 23.5 / 11.8 with 29.6 / 16.9. The road tyre was fitted with the softer pair.
+- **The road springs need a decision before use.** The bench should compare 23.5 / 11.8 with 27.3 / 17.5. Two separate, weak sources now both say the 2.0 car is stiffer than our data. The road tyre was fitted with the softer pair.
+- **A rear motion ratio of 0.56 is not adopted.** The same forum post asks whether 0.56 is confirmed. It conflicts with HKS and with Mazda's own paper, and it would put the rear body frequency at 0.7 to 0.8 Hz, far below the front's 1.1. With 0.91 and the Club spring it is about 1.2 Hz.
 
 ### Camber and the tyre
 
@@ -83,7 +101,7 @@ How to read the tables: **use** is the proposed value, **range** the low and hig
 | Pad grip, Cup | 0.45 | 0.38–0.55 | ASSUMED | PAGID's charts run 0.25 to 0.60 (RR-356), but the Cup part numbers are not linked to a compound |
 | Pad grip, road | 0.38 | 0.30–0.45 | ASSUMED | No source |
 | Line pressure at full pedal | 100 | 70–140 bar | ASSUMED | Locking a loaded front wheel needs about 74 bar in both cars with these numbers |
-| Disc mass: road front / rear / Cup front ring | 5.6 / 4.4 / 6.0 kg | ±20 % | ESTIMATED | Geometry, as in section 2 |
+| Disc mass: road front / rear / Cup front ring | 5.94 / 3.83 / 6.0 kg | road ±2 %, Cup ±20 % | Road PUBLISHED, Cup ESTIMATED | Road weighed (RR-362). Cup ring from geometry: iron at 7200 kg/m3, 68 % solid |
 | Master cylinder, pedal ratio, booster | unknown | – | UNKNOWN | Not needed if the pedal commands line pressure, which is the advice here |
 
 ## 5. Air, mass and engine
@@ -142,13 +160,15 @@ Ids from RR-340 as reserved for stage 2. Not added to `RESEARCH_REGISTER.md` yet
 | RR-359 | Mazda Technical Review 2015, no. 18, ND packaging. Same folder as RR-352, `2015_no018.pdf` | Yes | High |
 | RR-360 | Heydinger et al. 1999 class means, in Penn State ME 481 notes. https://www.me.psu.edu/sommer/me481/notes_07_04.pdf | Yes | Medium |
 | RR-361 | EPA, SAE 2016-01-1007, 2014 SKYACTIV benchmark. https://www.epa.gov/sites/production/files/2016-10/documents/2016-01-1007-benchmark-hil-operat-2014-mazda-skyactiv-2.0l.pdf | Yes | High |
+| RR-362 | ND component weights, forum.miata.net thread 587669, posts 2 to 23 (2015). Pasted by the owner, 2027-01-02 | Yes, the pasted part | Medium for the Good-Win, 949 and Flyin' Miata weighings; low for the arm and upright post |
+| RR-363 | ND Motion Ratio & Un-Sprung Weight, forum.miata.net thread 670486, first post. Pasted by the owner, 2027-01-02 | Yes, first post only | Low: asks about the motion ratios, believes the spring rates |
 
 RR-048 and RR-050 change from "not read" to read.
 
 ## 7. Still unknown, and the cheapest way to settle it
 | Missing | Cheapest way |
 |---|---|
-| Real corner weights of ND parts | Threads 670486 (motion ratio and unsprung weight) and 587669 (component weights) on forum.miata.net. The site does not allow automated reading; the owner was asked to paste them |
+| Rear upright, hub, link, spring and driveshaft weights | Later replies in forum threads 670486 and 587669, which the site does not let Claude read |
 | Roll centres and camber gain | Hard points measured on a car, or the graphs in RR-352 read by eye |
 | Cup tyre stiffness, camber effect, weight | Michelin Motorsport, or a team |
 | Drag and lift | A coast-down on a real car, or a magazine wind-tunnel table |
