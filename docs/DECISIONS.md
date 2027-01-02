@@ -1431,3 +1431,13 @@ Owner: "expand the mod menu with more options to change stuff", with the camera 
 3. **More settings:** `config/garage/setup/tune_*.json`, written by `tools/cars/build_cars.py`. All steps are round ASSUMED figures (RR-309) on values the cars already have, and only without race rules. Standard is always "no change", so standard cars and saved builds give the same results.
 4. **Toe as an angle:** model inputs `toe_front` and `toe_rear` (degrees per wheel, + = in), because the new cars have no toe measuring diameter.
 5. **Tall wing and street kit** now have assumed downforce and drag instead of "looks only". Builds with those parts drive differently from before.
+
+## ADR-290 The realism directive, and how it is carried out (2027-01-02)
+Owner: the game becomes a serious simulator, in nine stages, starting with an audit and without major rewrites before it. Audit: `PROJECT_AUDIT.md`. Plan: `DEVELOPMENT_ROADMAP.md`.
+1. **The physics architecture stays:** own C# library, 240 Hz with 8 substeps, Godot 4.8 for display. It is extended, not replaced (audit section 2).
+2. **Reference cars:** the 2026 Cup car for racing, the road ND2 for checking, because only the road car has independent published test figures.
+3. **Wheel mass and camber may be built with estimates** once this record is approved (by merging its pull request). KL-057 and KL-058 held them until measured data appears, and it is not public. In exchange every estimate is tagged, has a range, and is tested at both ends of it.
+4. **Fitted figures are not validation.** `VALIDATION_RESULTS.md` marks every figure the game was adjusted to. Kart grip must not be fitted to lap times.
+5. **One core package at a time**, each with its own files and reserved numbers. Level 3 and 4 packages get a review by someone who did not write them.
+6. **One release per finished stage** (owner, 2027-01-02). Small feel changes are made on the owner's PC while they drive.
+7. **Documents:** the directive's names map to existing files (`docs/README.md`), so nothing is kept twice.
