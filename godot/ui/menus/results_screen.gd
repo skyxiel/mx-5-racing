@@ -122,7 +122,7 @@ func _setup_name(lap: Dictionary) -> String:
 		return String(lap.setup_name)
 	var id := String(lap.get("setup_id", "base"))
 	if not _names_cache.has(id):
-		_names_cache[id] = Game.garage.NameForSetupId(id) if Game.garage_ok else id
+		_names_cache[id] = Game.garage.NameInRecords(id) if Game.garage_ok else id
 	return _names_cache[id]
 
 

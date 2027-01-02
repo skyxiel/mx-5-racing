@@ -1442,6 +1442,13 @@ Owner: the game becomes a serious simulator, in nine stages, starting with an au
 6. **One release per finished stage** (owner, 2027-01-02). Small feel changes are made on the owner's PC while they drive.
 7. **Documents:** the directive's names map to existing files (`docs/README.md`), so nothing is kept twice.
 
+## ADR-300 Car, model, configuration (2027-01-02)
+Owner: "make it so you have a set car like the mx-5 and you then select which model and then which configuration of the model".
+1. `CarPicker` has three steps. Cars and models are listed in `config/garage/cars.json` (menus only); a configuration is a ready-made or saved build on the model's base, so nothing in the saves changed and old ones appear under their model. Cars with one model skip step 2.
+2. The same page serves the garage, "Change car" and the race pages. The go-kart page still shows all karts at once.
+3. A car in the garage can switch model or configuration in its place (`GarageScreen._swap`). Parts without a name are saved first. Paint stays with the same model.
+4. **More generations:** the owner wants the MX-5 NA, NB and NC later. Each needs its own base, then a line with its `generation`; headings per generation appear by themselves.
+
 ## ADR-321 Measuring bench and physics version (package 2.1, 2027-01-02)
 1. **One command** (`Mx5.Sim.Runner bench --write`) measures every garage car as it comes on a flat dry reference surface and writes its tables into `VALIDATION_RESULTS.md` between two marker lines. Procedure numbers and published targets are in `config/sim/bench.json`.
 2. **Fingerprints:** each run's result is hashed, so package 2.2 can show that a refactor is bit-identical (on the same machine and .NET version).
