@@ -43,7 +43,10 @@
         "s15",
         "mustang",
         "gt3",
-        "single"
+        "single",
+        "mx5_na",
+        "mx5_nb",
+        "mx5_nc"
       ],
       "modes": [
         "open"
@@ -77,7 +80,10 @@
         "s15",
         "mustang",
         "gt3",
-        "single"
+        "single",
+        "mx5_na",
+        "mx5_nb",
+        "mx5_nc"
       ],
       "modes": [
         "open"
@@ -111,7 +117,10 @@
         "s15",
         "mustang",
         "gt3",
-        "single"
+        "single",
+        "mx5_na",
+        "mx5_nb",
+        "mx5_nc"
       ],
       "modes": [
         "open"
@@ -145,7 +154,10 @@
         "s15",
         "mustang",
         "gt3",
-        "single"
+        "single",
+        "mx5_na",
+        "mx5_nb",
+        "mx5_nc"
       ],
       "modes": [
         "open"
@@ -179,7 +191,10 @@
         "s15",
         "mustang",
         "gt3",
-        "single"
+        "single",
+        "mx5_na",
+        "mx5_nb",
+        "mx5_nc"
       ],
       "modes": [
         "cup",
@@ -195,7 +210,10 @@
         "s15",
         "mustang",
         "gt3",
-        "single"
+        "single",
+        "mx5_na",
+        "mx5_nb",
+        "mx5_nc"
       ],
       "entries": []
     },
@@ -212,7 +230,10 @@
         "s15",
         "mustang",
         "gt3",
-        "single"
+        "single",
+        "mx5_na",
+        "mx5_nb",
+        "mx5_nc"
       ],
       "modes": [
         "open"
@@ -246,7 +267,10 @@
         "s15",
         "mustang",
         "gt3",
-        "single"
+        "single",
+        "mx5_na",
+        "mx5_nb",
+        "mx5_nc"
       ],
       "modes": [
         "open"
@@ -280,7 +304,10 @@
         "s15",
         "mustang",
         "gt3",
-        "single"
+        "single",
+        "mx5_na",
+        "mx5_nb",
+        "mx5_nc"
       ],
       "modes": [
         "open"

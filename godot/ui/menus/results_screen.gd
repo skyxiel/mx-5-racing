@@ -7,7 +7,7 @@ extends MenuScreen
 const REASONS := {"reset": "reset", "missed_sector": "missed sector", "off_track": "off track", "cut": "cut part of the stage", "pits": "went through the pits"}
 
 const CARS := [["", "All cars"], ["cup", "Cup race car"], ["road", "Road car"], ["seven", "Caterham Seven"], ["mini", "Mini Cooper S"], ["gti", "Peugeot 205 GTI"], ["escort", "Ford Escort RS1800"], ["evo", "Lancer Evolution VI"], ["s15", "Nissan Silvia S15"],
-	["mustang", "Ford Mustang GT"], ["gt3", "Porsche 911 GT3 Cup"], ["single", "Hill climb single-seater"], ["sr5", "Sodi SR5 hire kart"], ["dmax", "DMAX race kart"]]
+	["mustang", "Ford Mustang GT"], ["gt3", "Porsche 911 GT3 Cup"], ["single", "Hill climb single-seater"], ["sr5", "Sodi SR5 hire kart"], ["dmax", "DMAX race kart"], ["mx5_na", "Mazda MX-5 NA"], ["mx5_nb", "Mazda MX-5 NB"], ["mx5_nc", "Mazda MX-5 NC"]]
 
 var _path := TimeTrial.DEFAULT_PATH
 var _course := ""
@@ -122,7 +122,7 @@ func _setup_name(lap: Dictionary) -> String:
 		return String(lap.setup_name)
 	var id := String(lap.get("setup_id", "base"))
 	if not _names_cache.has(id):
-		_names_cache[id] = Game.garage.NameForSetupId(id) if Game.garage_ok else id
+		_names_cache[id] = Game.garage.NameInRecords(id) if Game.garage_ok else id
 	return _names_cache[id]
 
 

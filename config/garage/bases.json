@@ -126,6 +126,33 @@
         "open"
       ],
       "minimum_mass": null
+    },
+    "mx5_na": {
+      "title": "MX-5 NA 1.6 (drives like the ND)",
+      "database": "config/vehicle/cars/mx5_na.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
+    },
+    "mx5_nb": {
+      "title": "MX-5 NB 1.8 (drives like the ND)",
+      "database": "config/vehicle/cars/mx5_nb.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
+    },
+    "mx5_nc": {
+      "title": "MX-5 NC 2.0 (drives like the ND)",
+      "database": "config/vehicle/cars/mx5_nc.json",
+      "test_values": null,
+      "modes": [
+        "open"
+      ],
+      "minimum_mass": null
     }
   }
 }

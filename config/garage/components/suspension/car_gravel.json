@@ -141,7 +141,8 @@
       "ArbFrontNPerM",
       "ArbRearNPerM",
       "CgHeightM",
-      "Corners"
+      "Corners",
+      "Movement"
     ],
     "direction": {
       "*": {

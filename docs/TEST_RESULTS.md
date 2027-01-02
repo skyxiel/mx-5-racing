@@ -32,6 +32,12 @@ Honest record of what was run, on what, and the result. Untested work is listed 
 - `--budget`: 0.88 M triangles, 744 draws (before 0.78 M, 689); with a race 0.87 M, 671. Limits 2.5 M and 1500. Software drawing, 320x180.
 - **Not tested:** a person driving it, a real graphics card, the frame rate.
 
+## 2027-01-02: the older MX-5s (ADR-155)
+- Car, garage and catalogue tests: 1670 of 1670 passed, with new checks that each has its own sizes and the ND's mass, gears, engine and grip.
+- Self-test part main: 0 failures; each stands still and drives off with its wheels on the simulated ones. Pad menus: 268 checks, 0 failed, including every setting of the three.
+- One car is about 45,000 triangles close up (limit 70,000).
+- **Not tested:** nobody has driven them, and there is no time from a real graphics card. The full physics tests run in the pull request.
+
 ## 2027-01-02: the vehicle model in parts (package 2.2, ADR-322)
 - Full physics tests: 1886 of 1888 passed, before and after; the two failures are the known ones (KL-020, KL-022).
 - Bench: all 117 fingerprints and every table unchanged. `tools/physics_compare`: 117 of 117 further runs and all 2919 car values identical.

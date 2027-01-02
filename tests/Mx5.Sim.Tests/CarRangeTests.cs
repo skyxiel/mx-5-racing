@@ -14,7 +14,7 @@ public class CarRangeTests(ITestOutputHelper output)
 {
     private const double Mph = 0.44704, Rpm = Math.PI / 30;
     private static readonly GarageService G = GarageService.LoadDefault();
-    private static readonly string[] Cars = ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax"];
+    private static readonly string[] Cars = ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax", "mx5_na", "mx5_nb", "mx5_nc"];
 
     private static CarSpec Preset(string id)
     {
@@ -50,7 +50,7 @@ public class CarRangeTests(ITestOutputHelper output)
     /// <summary>Left alone in first gear at idle with the automatic clutch, a car on the level stays where it is.</summary>
     [Theory]
     [InlineData("mini_road")] [InlineData("mini_club")] [InlineData("gti_road")] [InlineData("gti_club")] [InlineData("escort_tarmac")] [InlineData("evo_road")] [InlineData("evo_cross")] [InlineData("s15_road")] [InlineData("s15_drift")]
-    [InlineData("mustang_road")] [InlineData("mustang_drag")] [InlineData("gt3_cup")] [InlineData("hill_single")] [InlineData("cup_spec")] [InlineData("kart_sr5")] [InlineData("kart_dmax")]
+    [InlineData("mustang_road")] [InlineData("mustang_drag")] [InlineData("gt3_cup")] [InlineData("hill_single")] [InlineData("cup_spec")] [InlineData("kart_sr5")] [InlineData("kart_dmax")] [InlineData("mx5_na_road")]
     public void AtIdle_TheEngineKeepsRunning_AndTheCarStays(string id)
     {
         var v = new Vehicle(Preset(id), TestCar.Settings) { AutoClutch = true };
@@ -64,6 +64,22 @@ public class CarRangeTests(ITestOutputHelper output)
         output.WriteLine($"{id}: top {top:F3} m/s, idles at {v.State.EngineSpeed / Rpm:F0} rpm");
         Assert.True(v.State.EngineSpeed > 0.75 * v.Spec.Engine.IdleSpeedRadS, $"the engine dies away: {v.State.EngineSpeed / Rpm:F0} rpm");
         Assert.True(top < 0.15, $"rolls at {top:F2} m/s");
+    }
+
+    /// <summary>The older MX-5s (ADR-155) have their own published sizes and, until their physics is made, everything else of the ND road car.</summary>
+    [Theory]
+    [InlineData("mx5_na_road", 2.265, 1.410, 1.430, 0.2888)]
+    [InlineData("mx5_nb_road", 2.265, 1.415, 1.440, 0.2880)]
+    [InlineData("mx5_nc_road", 2.330, 1.490, 1.495, 0.3079)]
+    public void OlderMx5_HasItsOwnSizes_AndTheNdsNumbers(string id, double wheelbase, double front, double rear, double radius)
+    {
+        var s = Preset(id); var nd = Preset("road_stock");
+        Assert.Equal(wheelbase, s.WheelbaseM, 3); Assert.Equal(front, s.TrackFrontM, 3); Assert.Equal(rear, s.TrackRearM, 3); Assert.Equal(radius, s.TyreAt(0).UnloadedRadiusM, 4);
+        Assert.Equal(nd.MassKg, s.MassKg, 6); Assert.Equal(nd.Drivetrain.GearRatios, s.Drivetrain.GearRatios); Assert.Equal(nd.Engine.WotTorqueNm, s.Engine.WotTorqueNm); Assert.Equal(nd.TyreAt(0).MuY0, s.TyreAt(0).MuY0, 6);
+        var r = Run(s, 20);
+        var k = TyreManoeuvres.Skidpad(s, TestCar.Settings);
+        output.WriteLine($"{id}: 0-60 {r.T60:F2} s, skidpad {k.MaxSteadyLatAccelG:F3} g, understeer {k.UndersteerGradientRadPerG * 180 / Math.PI:F2} deg/g");
+        Assert.InRange(r.T60, 4.8, 7.2); Assert.InRange(k.MaxSteadyLatAccelG, 0.85, 1.05);
     }
 
     [Fact]

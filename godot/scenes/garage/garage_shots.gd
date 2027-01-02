@@ -59,6 +59,10 @@ static func run(room: GarageRoom, dir: String) -> void:
 		room.get_tree().quit()
 		return
 	Game.garage_selection = Game.garage.Preset("road_stock")
+	if "--choose" in OS.get_cmdline_user_args():
+		await _choose(room, dir)
+		room.get_tree().quit()
+		return
 	await _tune(room, dir)
 	if "--tune" in OS.get_cmdline_user_args():
 		room.get_tree().quit()
@@ -100,3 +104,21 @@ static func _tune(room: GarageRoom, dir: String) -> void:
 		await RenderingServer.frame_post_draw
 		room.get_viewport().get_texture().get_image().save_png("%s/tune_%s.png" % [dir, v[0]])
 		Game.pop_screen()
+
+
+## The three steps of choosing a car. Uses and then deletes two saved builds.
+static func _choose(room: GarageRoom, dir: String) -> void:
+	Game.garage_selection = Game.garage.Preset("road_stock")
+	var road: Dictionary = Game.garage.DefaultSelection("road_nd2_club", "open")
+	for v: Array in [["Brands Hatch", "tw200"], ["Track day", "r_compound"]]:
+		Game.garage.SaveSetup(v[0], Game.garage.Fit(road, "tyre", v[1]))
+	var p := Game.push_screen(CarPicker.new()) as CarPicker
+	for v: Array in [["1_car", "", ""], ["2_model", "mx5", ""], ["3_configuration", "mx5", "road_nd2_club"]]:
+		p._car = v[1]
+		p._base = v[2]
+		p._show()
+		await room.get_tree().create_timer(5.0).timeout
+		await RenderingServer.frame_post_draw
+		room.get_viewport().get_texture().get_image().save_png("%s/choose_%s.png" % [dir, v[0]])
+	for n: String in ["Brands Hatch", "Track day"]:
+		Game.garage.DeleteSetup(n)

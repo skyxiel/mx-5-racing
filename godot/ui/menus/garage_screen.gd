@@ -410,6 +410,24 @@ func add_car() -> void:
 	Game.push_screen(CarPicker.new("garage_room", _add))
 
 
+## Another model or configuration for the car that stands here; it keeps its place, and its paint if the model is the same.
+func _swap(b: Dictionary) -> void:
+	if Game.garage.SetupId(b.selection) == Game.garage.SetupId(car.sel):
+		return
+	if not CarList.has_name(car.sel):
+		var kept: String = Game.garage.FreeBuildName("My " + String(CarList.of_base(car.sel.base).model.title))
+		var err: String = Game.garage.SaveSetup(kept, car.sel)
+		if err != "":
+			Game.toast("Not changed: its parts could not be saved. " + err, 4.0, Ui.BAD)
+			return
+		Game.toast("What it was is saved as " + kept, 4.0)
+	var used := MyGarage.is_in_use(car)
+	room.garage.change(car, b.name, b.selection)
+	if used:
+		_use()
+	_redraw_car()
+
+
 ## The car picked, in a free place and in hand, ready to be moved.
 func _add(b: Dictionary) -> void:
 	var e := room.garage.add(b.name, b.selection)
@@ -468,6 +486,9 @@ func open_menu() -> void:
 	_entry(v, "length", "Move it", func() -> void:
 		close_menu()
 		start_move())
+	_entry(v, "list", "Model and configuration", func() -> void:
+		close_menu()
+		Game.push_screen(CarPicker.new("garage_room", _swap, car.sel)))
 	_entry(v, "bolt", "Upgrade and tune", func() -> void: _edit(TuneScreen.new("menu", _camera_from_car())))
 	_entry(v, "wrench", "Parts and paint", func() -> void: _edit(ModsScreen.new("menu")))
 	_entry(v, "corner", "Design", func() -> void: _edit(DesignScreen.new()))
@@ -544,6 +565,10 @@ func on_return() -> void:
 		car.name = title
 	car.sel = Game.garage_selection.duplicate(true)
 	car.colours = Game.colours[Game.car_key_of(car.sel)].duplicate(true)
+	_redraw_car()
+
+
+func _redraw_car() -> void:
 	room.show_car(car)
 	if not room.fits(car):               # wider or longer than before
 		room.find_place(car)

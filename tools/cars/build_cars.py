@@ -7,14 +7,14 @@ Writes config/vehicle/cars/*.json, config/garage/components/*/car_*.json, config
 config/garage/setup/car_*.json, and adds the cars to the shared lists. Running it twice changes nothing."""
 import glob, json, math, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from car_data import CARS, ENGINES, V, I, E, A, ROAD
+from car_data import CARS, ENGINES, OLD_MX5, V, I, E, A, ROAD
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 G0, RHO, DRIVER = 9.80665, 1.225, 77.1
 TEMPLATE = json.load(open(os.path.join(ROOT, "config/vehicle/caterham/seven_420r.json")))
 KARTS = [b for b in CARS if CARS[b].get("kart")]
-ALL = [b for b in CARS if b not in KARTS]            # cars with springs, bars and a gearbox to set
-ROADCARS = [b for b in ALL if not CARS[b].get("race")]
+ALL = [b for b in CARS if b not in KARTS] + list(OLD_MX5)            # cars with springs, bars and a gearbox to set
+ROADCARS = [b for b in ALL if not CARS.get(b, {}).get("race")]
 
 
 def path(*p): return os.path.join(ROOT, *p)
@@ -187,6 +187,27 @@ def database(b, c):
     save(f"config/vehicle/cars/{b}.json", doc)
 
 
+def old_mx5(b, c):
+    """An older MX-5 (ADR-155): the ND road car's database with this car's published sizes. Nothing else is its own yet."""
+    doc = json.load(open(path("config/vehicle/validation/nd2_road_club_6mt.json")))
+    doc.pop("reference_results", None)
+    doc["_note"] = f"PROVISIONAL (ADR-155, KL-155). {c['name']}: only wheelbase, tracks, height and tyre size are this car's ({c['ref']}). Engine, gearbox, mass, suspension, steering, brakes, air and tyre grip are the ND road car's. Written by tools/cars/build_cars.py."
+    doc["vehicle"] = {"name": c["name"], "base_id": b, "definition_version": "sizes only", "physics_from": "road_nd2_club", "final": False, "purpose": "A body to look at and drive until the car has its own physics.",
+        "owner": "tools/cars/build_cars.py", "decision": "ADR-155", "register": "docs/RESEARCH_REGISTER.md", "size_length_width_height_m": list(c["size"]), "not_yet_car_data": "Everything but the sizes. See KNOWN_LIMITATIONS KL-155."}
+    def put(key, value, unit, status, note):
+        g, k = key.split("."); d = doc["parameters"][g][k]
+        d.update(value=value, unit=unit, status=status, ref=c["ref"], url=c["url"], confidence="medium" if status == I else "low", notes=note)
+    size, radius, width, rim_w, rim_d = c["tyre"]
+    for k, v in (("wheelbase_max", c["L"]), ("track_front_max", c["tf"]), ("track_rear_max", c["tr"]), ("height_road", c["size"][2])):
+        put(f"dimensions_mass.{k}", round(v / 0.0254, 4), "in", I, f"Published {v:.3f} m, one secondary source.")
+    put("tyres_wheels.tyre_dry", size, "text", I, "Size only; the grip is the ND road tyre's.")
+    put("tyres_wheels.rim_width", rim_w, "in", I, "Published."); put("tyres_wheels.rim_diameter", rim_d, "in", I, "Published.")
+    put("tyres_wheels.wheel", f"Standard {rim_d} x {rim_w} alloy", "text", I, "Size only; the mass is the ND wheel's.")
+    put("tyre.radius_unloaded", radius, "m", E, "From the size."); put("tyre.radius_effective_rolling", round(radius - 0.005, 4), "m", E, "5 mm less, as the ND."); put("tyre.width", width, "m", E, "From the size.")
+    put("steering.kingpin_track", round(c["tf"] - 0.030, 4), "m", E, "Front track less twice the ND's scrub radius of 0.015 m.")
+    save(f"config/vehicle/cars/{b}.json", doc)
+
+
 AFFECTS = {"suspension.spring": "Corners", "suspension.damping": "Corners", "suspension.arb_front": "ArbFrontNPerM", "suspension.arb_rear": "ArbRearNPerM", "engine.rev_limit": "Engine.RevLimitRadS",
     "transmission.lsd_locking_coefficient_accel": "Drivetrain.LsdLockingAccel", "transmission.lsd_locking_coefficient_decel": "Drivetrain.LsdLockingDecel", "transmission.lsd_preload": "Drivetrain.LsdPreloadNm",
     "transmission.clutch": "Drivetrain.ClutchCapacityNm", "transmission.shift_time_up": "Drivetrain.ShiftTimeUpS", "transmission.shift_time_down": "Drivetrain.ShiftTimeDownS",
@@ -199,6 +220,7 @@ def part(cat, id, name, text, bases, slot, effects=(), says="", direction=None, 
         aff += [v for k, v in AFFECTS.items() if e[0].startswith(k)]
     if curve: aff += ["Engine.WotTorqueNm", "Engine.WotSpeedRadS"]
     if mass or drop: aff += ["Corners", "CgHeightM"]
+    if drop: aff += ["Movement"]            # where in its suspension movement the car stands, for cars that have a table of it
     if mass: aff += ["MassKg", "InertiaB", "UnsprungMassKg", "CgToFrontAxleM", "CgToRearAxleM"]
     pi = {"text": says or text, "affects": sorted(set(aff))}
     if direction:
@@ -249,7 +271,7 @@ def parts():
         [(f"transmission.shift_time_{d}", "set", 0.06, "s", n) for d in ("up", "down")], direction={"shift_time": "-"})
     part("steering", "drift_lock", "Drift steering kit", "New front arms for 55 degrees of steering lock.", ["s15", "mustang"], "steering",
         [("steering.mean_road_wheel_lock", "set", 55, "deg", n, 0.8, 1.15), ("steering.steering_wheel_lock_each_side", "set", 700, "deg", "At about the standard ratio.", 0.8, 1.2)], direction={"steer_lock": "+"}, needs=["steer_geometry_v1"])
-    part("chassis", "race_shell", "Stripped cabin and roll cage", "Out with the trim and the rear seats, in with a cage, a race seat and a harness.", [b for b in ROADCARS if b != "escort"], "roof", mass=-55, direction={"mass": "-"}, needs=["mass_composition_v1"], says="About 55 kg lighter.")
+    part("chassis", "race_shell", "Stripped cabin and roll cage", "Out with the trim and the rear seats, in with a cage, a race seat and a harness.", [b for b in ROADCARS if b != "escort" and b not in OLD_MX5], "roof", mass=-55, direction={"mass": "-"}, needs=["mass_composition_v1"], says="About 55 kg lighter.")
     for id, name, text, bases, slot in (("street_kit", "Street body kit", "A deeper front lip, side skirts and a rear lip. Mild, in the car's own colour.", ["gti", "evo", "s15", "mustang"], "front_splitter"),
             ("wide_arches", "Bolt-on wide arches", "Riveted arch covers over the wheels.", ["mini", "s15", "evo", "gti"], "side_skirts"), ("big_wing", "Tall rear wing", "A flat wing on two stands.", ["evo", "s15", "mustang", "gti"], "rear_wing")):
         air = {"big_wing": [("aero.lift_area_ClA_rear", "add", 0.35, "m^2", "Assumed: a flat wing of about 0.3 m^2."), ("aero.drag_area_CdA", "add", 0.05, "m^2", n)],
@@ -401,6 +423,8 @@ def shared():
     f = "config/garage/bases.json"; d = json.load(open(path(f)))
     for b, c in CARS.items():
         d["bases"][b] = {"title": c["title"], "database": f"config/vehicle/cars/{b}.json", "test_values": None, "modes": ["open"], "minimum_mass": None}
+    for b, c in OLD_MX5.items():
+        d["bases"][b] = {"title": c["title"], "database": f"config/vehicle/cars/{b}.json", "test_values": None, "modes": ["open"], "minimum_mass": None}
     save(f, d)
     f = "config/garage/slots.json"; d = json.load(open(path(f)))
     for b in KARTS:
@@ -408,7 +432,7 @@ def shared():
         d["slots"]["tyre"]["default"][b] = KART_TYRES[b]
     for b in ALL:
         d["slots"]["springs"]["default"][b] = "suspension.std"
-        d["slots"]["tyre"]["default"][b] = "tyres.race_slick" if CARS[b].get("race") else "tyres.tarmac_rally" if b == "escort" else "tyres.road_std"
+        d["slots"]["tyre"]["default"][b] = "tyres.race_slick" if CARS.get(b, {}).get("race") else "tyres.tarmac_rally" if b == "escort" else "tyres.road_std"
     save(f, d)
     for rel, bases in (("tyres/gravel_rally", ["mini", "gti", "escort", "evo"]), ("tyres/r_compound", ROADCARS), ("tyres/tw200", ROADCARS), ("tyres/touring_all_season", ROADCARS), ("tyres/drift_street", ["s15", "mustang", "escort"]),
                        ("brakes/hydraulic_handbrake", ["mini", "gti", "evo", "s15", "mustang"])):
@@ -426,9 +450,9 @@ def shared():
             if o["id"] not in ("std",) and not o["modes"]: o["modes"] = ["open"]
         open(f, "w", encoding="utf-8").write(json.dumps(d, indent=2, ensure_ascii=False) + "\n")
     f = path("config/race/ai.json"); t = open(f).read()
-    for b in CARS:
+    for b in [*CARS, *OLD_MX5]:
         if f'"{b}":' not in t:
-            pair = (KART_TYRES[b], "tyres.kart_wet") if b in KARTS else ("tyres.race_slick", "tyres.race_wet") if CARS[b].get("race") else (("tyres.tarmac_rally" if b == "escort" else "tyres.road_std"), "touring_all_season")
+            pair = (KART_TYRES[b], "tyres.kart_wet") if b in KARTS else ("tyres.race_slick", "tyres.race_wet") if CARS.get(b, {}).get("race") else (("tyres.tarmac_rally" if b == "escort" else "tyres.road_std"), "touring_all_season")
             t = t.replace('"dry": "tyres.seven_zzs",      "wet": "tyres.seven_zzs" }', f'"dry": "tyres.seven_zzs",      "wet": "tyres.seven_zzs" }},\n    "{b}": {{ "dry": "{pair[0]}", "wet": "{pair[1]}" }}', 1)
     open(f, "w").write(t)
     f = path("config/sim/tyre_conditions.json"); t = open(f).read()
@@ -450,12 +474,17 @@ def shared():
     for b, c in CARS.items():
         if f'"{b}":' not in t:
             t = t.replace('    "road": {', f'    "{b}": {{ "value": {float(c["tank"][0])}, "status": "{c["tank"][1]}", "notes": "{c["tank"][2]}" }},\n    "road": {{', 1)
+    for b in OLD_MX5:
+        if f'"{b}":' not in t:
+            t = t.replace('    "road": {', f'    "{b}": {{ "value": 45.0, "status": "ASSUMED", "notes": "The ND\'s tank, until the car has its own physics (ADR-155)." }},\n    "road": {{', 1)
     open(f, "w").write(t)
-    for id, b, name, comps, note in PRESETS:
+    for id, b, name, comps, note in PRESETS + [(c["preset"][0], b, c["preset"][1], {}, c["preset"][2]) for b, c in OLD_MX5.items()]:
         save(f"config/garage/presets/{id}.json", {"schema": "mx5-build/1", "preset": True, "build_id": id, "name": name, "base": b, "class": "open", "components": comps, "setup": {}, "notes": note})
 
 
 for b, c in CARS.items():
     database(b, c)
+for b, c in OLD_MX5.items():
+    old_mx5(b, c)
 parts(); kart_parts(); setup(); shared(); tuning()
 print(f"{len(CARS)} cars, {len(PRESETS)} builds")

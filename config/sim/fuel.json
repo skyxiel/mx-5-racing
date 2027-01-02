@@ -17,6 +17,9 @@
     "single": { "value": 12.0, "status": "ASSUMED", "notes": "One run needs only a few litres." },
     "sr5": { "value": 8.0, "status": "ASSUMED", "notes": "Not published in the sources read." },
     "dmax": { "value": 10.0, "status": "VERIFIED", "notes": "" },
+    "mx5_na": { "value": 45.0, "status": "ASSUMED", "notes": "The ND's tank, until the car has its own physics (ADR-155)." },
+    "mx5_nb": { "value": 45.0, "status": "ASSUMED", "notes": "The ND's tank, until the car has its own physics (ADR-155)." },
+    "mx5_nc": { "value": 45.0, "status": "ASSUMED", "notes": "The ND's tank, until the car has its own physics (ADR-155)." },
     "road": { "value": 45.0, "status": "VERIFIED", "ref": "RR-005", "notes": "11.89 US gal" },
     "seven": { "value": 36.0, "status": "PUBLISHED-INCOMPLETE", "notes": "36 L, Caterham handbook, as in config/garage/setup/seven_fuel.json" }
   }
