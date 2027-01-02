@@ -2,7 +2,7 @@
 
 ## 2027-01-02: the vehicle model in parts (package 2.2, ADR-322)
 - `Vehicle.cs` went from 1126 to 333 lines; eight parts and a shared work object took the rest. `CarSpec` and its reader are split the same way.
-- Results bit-identical for every car; a substep is about 15 % faster.
+- Results bit-identical for every car; a substep takes 10 to 17 % less time.
 - Learned: the bench does not touch damage, rain, fuel, four-wheel-drive options or test loads, so `tools/physics_compare` was added for those.
 
 ## 2027-01-02: measuring bench and physics version (package 2.1, ADR-321)

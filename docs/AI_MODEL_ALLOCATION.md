@@ -111,4 +111,4 @@ Add a row when a package starts and complete it when it ends.
 | Package | Started with (confirmed) | Reviewed by | Result |
 |---|---|---|---|
 | Stage 1, audit and plan | Opus 5.6; effort set by the thread | not yet | this document set |
-| 2.2 Divide the vehicle model | Opus 5.6; effort set by the thread | the bit-identical test, as planned | done, results identical, 15 % faster |
+| 2.2 Divide the vehicle model | Opus 5.6; effort set by the thread | the bit-identical test, as planned | done, results identical, 10 to 17 % faster |
