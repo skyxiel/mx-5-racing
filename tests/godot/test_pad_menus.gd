@@ -485,8 +485,10 @@ func _test_garage() -> void:
 		_press(JOY_BUTTON_Y)
 		await _frames(3)
 		_true("garage: Y opens the cars to add, without the side menu", game.top_screen() != ui and game.top_screen().find_children("*", "SideNav", true, false).is_empty())
-		_press(JOY_BUTTON_A)
-		await _frames(3)
+		for step in 3:                       # car, model (if it has more than one), configuration
+			if game.top_screen() != ui:
+				_press(JOY_BUTTON_A)
+				await _frames(3)
 		_true("garage: the car picked is in hand, in a free place", game.top_screen() == ui and ui.state == "move" and cars.size() == n + 1 and room.fits(ui.car))
 		_press(JOY_BUTTON_A if keep else JOY_BUTTON_B)
 		_true("garage: %s" % ("A leaves it there" if keep else "B sends it back"), cars.size() == n + (1 if keep else 0) and ui.state == "look")
@@ -506,6 +508,7 @@ func _test_garage() -> void:
 	await _frames(2)
 	_true("garage: only that car has the new paint", mine.colours.paint == "#0c3b24" and room.node_of(mine).look.paint == "#0c3b24" and room.visible
 		and cars.filter(func(c: Dictionary) -> bool: return c.colours.paint == "#0c3b24").size() == 1)
+	await _choose_car(ui, room)
 	await _upgrades(ui, room)
 	await _design(ui, room)
 	ui.open_menu()
@@ -528,6 +531,66 @@ func _test_garage() -> void:
 	await process_frame
 	saves.call("remove", "user://my_garage_selftest.json")
 	_done += 1
+
+
+## Car, model, configuration: every build is found under its model, and a car in the garage can change without being lost.
+func _choose_car(ui: Control, room: Node3D) -> void:
+	var list := load("res://godot/scripts/data/car_list.gd") as GDScript
+	var picker := load("res://godot/ui/menus/car_picker.gd") as GDScript
+	var was: Dictionary = game.garage_selection.duplicate(true)
+	_true("cars: one can be saved", game.garage.SaveSetup("Pad test road", game.garage.Fit(game.garage.DefaultSelection("road_nd2_club", "open"), "tyre", "tw200")) == "")
+	var shown: Array = []
+	for c: Dictionary in list.call("all"):
+		for m: Dictionary in c.models:
+			shown.append_array((list.call("configurations", m.base) as Array).map(func(b: Dictionary) -> String: return b.name))
+	var missing: Array = game.garage.Builds().filter(func(b: Dictionary) -> bool: return bool(b.ok) and shown.count(b.name) != 1).map(func(b: Dictionary) -> String: return b.name)
+	_true("cars: every build stands under one model, missing: %s" % [missing], missing.is_empty() and shown.size() > 30)
+	_true("cars: a model on borrowed figures says so", list.call("borrowed", {"physics_from": "road_nd2_club"}) == "Drives like the ND for now." and list.call("borrowed", {"title": "x"}) == "")
+	_true("cars: the saved one comes first", list.call("configurations", "road_nd2_club")[0].name == "Pad test road")
+	game.set_garage_selection(game.garage.Preset("cup_spec"))
+	var p: Control = game.push_screen(picker.new())
+	await _check_screen("car step", p)
+	p.focus_first()
+	_press(JOY_BUTTON_A)
+	await _check_screen("model step", p)
+	_true("cars: A on the MX-5 asks for the model", p._car == "mx5" and p._base == "")
+	p._enter("mini")
+	_true("cars: one model only goes straight on", p._base == "mini")
+	p._go_to(1)
+	p._enter("mx5")
+	p._base = "road_nd2_club"
+	p._show()
+	await _check_screen("configuration step", p)
+	_press(JOY_BUTTON_B)
+	_true("cars: B goes back to the model", p._car == "mx5" and p._base == "" and game.top_screen() == p)
+	await _frames(1)
+	_press(JOY_BUTTON_B)
+	_true("cars: and to the car", p._car == "" and game.top_screen() == p)
+	await _frames(1)
+	_press(JOY_BUTTON_B)
+	await _frames(1)
+	_true("cars: and out", game.top_screen() == ui)
+	# A car in the garage: same place, another configuration, its unsaved parts kept.
+	var e: Dictionary = room.garage.add("Swap", game.garage.Fit(game.garage.DefaultSelection("road_nd2_club", "open"), "wheels", "te37_17x75"), {"paint": "#123456"})
+	room.show_car(e)
+	room.find_place(e)
+	room.place(e)
+	ui.choose(e)
+	var at := Vector2(e.x, e.z)
+	var before: int = game.garage.Builds().size()
+	p = game.push_screen(picker.new("garage_room", ui._swap, e.sel))
+	await _check_screen("garage car configuration", p)
+	p._take(list.call("configurations", "road_nd2_club")[0])
+	await _frames(1)
+	_true("cars: the garage car has changed in its place", game.top_screen() == ui and e.name == "Pad test road" and e.sel.options.has("tyre") and e.colours.paint == "#123456" and Vector2(e.x, e.z) == at)
+	_true("cars: what it was is kept as a build", game.garage.Builds().size() == before + 1)
+	for b: Dictionary in game.garage.Builds():
+		if not bool(b.preset):
+			game.garage.DeleteSetup(b.name)
+	room.garage.remove(e)
+	room.hide_car(e)
+	ui.choose(room.garage.cars.back())
+	game.set_garage_selection(was)
 
 
 ## Upgrade and tune: on every car each choice fits, has help and a camera view, and the camera never goes through the car.

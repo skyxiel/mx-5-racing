@@ -126,7 +126,7 @@ Only 3.1 is core lane. 3.2 to 3.5 own separate files and can run two at a time.
 | Id | Goal | Owns | Needs | Done when | Level | Size |
 |---|---|---|---|---|---|---|
 | 4.1 | **Measure it:** settle 1158 m against 1360 m, direction, 11 corners, widths, heights from open 1 m laser data, kerbs and pit lane from aerial pictures and the venue's own pages | `docs/MK_DAYTONA_RESEARCH.md` | nothing, can start now | Length within 2 % of a sourced figure, or the difference explained; each value has a source and a confidence | L2 | 1 |
-| 4.2 | **Rebuild it:** line, banking, heights, kerbs, run-off, tyre walls, pit lane, buildings, floodlights | `tools/track/build_kart_tracks.py`, `track/geometry/kt_*` | 4.1, 2.5 | Checks against 4.1 pass; frame rate within the project's limits | L2 | 3 |
+| 4.2 | **Rebuild it** (done without kerbs and banking, ADR-342): line, banking, heights, kerbs, run-off, tyre walls, pit lane, buildings, floodlights | `tools/track/build_kart_tracks.py`, `track/geometry/kt_*` | 4.1, 2.5 | Checks against 4.1 pass; frame rate within the project's limits | L2 | 3 |
 | 4.3 | **The same laser heights for the British circuits:** banking and cross-slope | `tools/track/build_uk_circuits.py`, `track/geometry/uk_*` | 4.1, 2.5 | Known banked or cambered corners show the right sign; rivals finish everywhere | L2 | 3 |
 
 ## 6. Stage 5: karts
