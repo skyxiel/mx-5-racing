@@ -1441,3 +1441,8 @@ Owner: the game becomes a serious simulator, in nine stages, starting with an au
 5. **One core package at a time**, each with its own files and reserved numbers. Level 3 and 4 packages get a review by someone who did not write them.
 6. **One release per finished stage** (owner, 2027-01-02). Small feel changes are made on the owner's PC while they drive.
 7. **Documents:** the directive's names map to existing files (`docs/README.md`), so nothing is kept twice.
+
+## ADR-341 Daytona Milton Keynes is built to the measured length (2027-01-02)
+Aerial pictures give 1129 m along the middle of the tarmac, OpenStreetMap 1121 m and two GPS logs about 1080 to 1090 m driven; the venue says 1360 m. Owner: "build whatever the daytona map data tells you", and after hearing how sure we are, "build whatever you believe is correct then".
+1. Package 4.2 builds about **1130 m**, about **6.5 m** wide. The venue's 1360 m is recorded, not used.
+2. Measurements and what stays unknown: `MK_DAYTONA_RESEARCH.md`.

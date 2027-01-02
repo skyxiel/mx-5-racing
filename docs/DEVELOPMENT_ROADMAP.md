@@ -137,6 +137,8 @@ Only 3.1 is core lane. 3.2 to 3.5 own separate files and can run two at a time.
 
 5.2 is core lane.
 
+**Asked by the owner, 2027-01-02, for this stage:** a driver weight setting in kg for the karts (driver and gear, plus any ballast), so the kart is as heavy as the person driving it. Build it with 5.2, which already carries driver weight. The venue's class weights are in `MK_DAYTONA_RESEARCH.md` section 12.
+
 ## 7. Stage 6: MX-5 modifications
 
 | Id | Goal | Owns | Needs | Done when | Level | Size |
