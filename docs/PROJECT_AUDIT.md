@@ -30,7 +30,7 @@ Ratings used below: **Good** (right form, works), **Partial** (right form, impor
 | Cost *(measured)* | One Cup car with tyre heat: about 55 µs per tick at 8 substeps and 95 µs at 16. A tick lasts 4167 µs. The player's car has room for a much richer model; a 20-car grid has room for a simpler one. Measured on a cloud machine under load, not on the owner's PC. |
 | Tests | 1886 physics tests: 1884 pass, 2 fail. Both failures are old and documented (see section 6). |
 
-**Verdict:** keep it and extend it. Nothing found justifies replacing the physics engine, and Godot 4.8 stays. The one structural weakness is that `Vehicle.cs` holds over 1100 lines in which suspension, steering, brakes, tyres and powertrain all meet. Two threads cannot work on it at once. The roadmap therefore starts by dividing it, with identical results.
+**Verdict:** keep it and extend it. Nothing found justifies replacing the physics engine, and Godot 4.8 stays. The one structural weakness is that `Vehicle.cs` holds over 1100 lines in which suspension, steering, brakes, tyres and powertrain all meet. Two threads cannot work on it at once. The roadmap therefore starts by dividing it, with identical results (done 2027-01-02, ADR-322; line numbers of `Vehicle.cs` in this audit are from before).
 
 ## 3. Which MX-5 is it? (directive section 5)
 
