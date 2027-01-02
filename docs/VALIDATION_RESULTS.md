@@ -12,7 +12,9 @@ It takes about a minute and a half on a four-core cloud machine, and the same bu
 - **Both MX-5s on a flat road:** cornering and braking within 1 %, lap times within 0.02 s, acceleration within 0.02 s.
 - **Other cars:** mostly within 1 to 2 %. More for the Mini in the slow circle (+4 %: its inside front wheel spins a little later) and the single-seater's stop (+3 %). Best 0 to 60 up to 0.1 s slower where the launch spins the tyres (KL-323).
 - **Lean:** cars now also lean by the give of their tyres, the Cup car 1.04° at 0.4 g (0.80 before).
-- **Kerbs:** the peak load on a 50 mm kerb is 3.6 to 6.3 times the standing load (4.3 to 17 before). The wheel then leaves the ground for 35 to 82 ms, as a wheel with mass must (5 ms before, the single-seater 138).
+- **Kerbs:** the peak load on a 50 mm kerb is 3.6 to 6.4 times the standing load (4.3 to 17 before). The wheel then leaves the ground for 35 to 82 ms, as a wheel with mass must (5 ms before, the single-seater 138).
+- **Loose ground**, which the bench does not drive on: the wheel loads vary more, on the road MX-5 by 24 % of the resting load at 25 m/s on gravel (8 % before), on the Cup car as before (KL-323).
+- **Computer drivers** no longer change up while the wheels only spin (ADR-323 item 11): first lap of the Caterham and the Mustang 0.5 s quicker, the single-seater's laps within 0.12 s either way, all others unchanged.
 - **Karts:** same model as before; their laps are shorter because Daytona was rebuilt (ADR-342).
 
 The old tables are in Git at f186199.
@@ -204,16 +206,16 @@ The same angle, side to side at 0.2 Hz.
 
 | Car | Peak load, front left, kN | × standing load | Off the ground, ms | Peak roll ° | Turned off line ° |
 |---|---|---|---|---|---|
-| Caterham Seven 420R | 9.3 | 6.3 | 82 | 1.1 | 0.3 |
+| Caterham Seven 420R | 9.3 | 6.4 | 82 | 1.1 | 0.3 |
 | MX-5 Cup ND2, 2026 IMSA rules | 13.6 | 4.8 | 47 | 0.6 | 0.1 |
 | Daytona DMAX race kart | 9.2 | 20.7 | 218 | 4.2 | 1.3 |
 | Ford Escort RS1800 | 12.7 | 4.7 | 52 | 0.9 | 0.1 |
 | Mitsubishi Lancer Evolution VI | 15.1 | 3.6 | 35 | 0.4 | 0.1 |
-| Porsche 911 GT3 Cup | 14.9 | 5.6 | 40 | 0.6 | 0.1 |
+| Porsche 911 GT3 Cup | 15.0 | 5.6 | 40 | 0.6 | 0.1 |
 | Peugeot 205 GTI 1.9 | 12.5 | 4.5 | 53 | 0.7 | 0.1 |
-| Mini Cooper S 1275 | 10.3 | 5.0 | 56 | 0.9 | 0.2 |
+| Mini Cooper S 1275 | 10.3 | 5.0 | 57 | 0.9 | 0.2 |
 | Ford Mustang GT | 16.8 | 3.6 | 35 | 0.4 | 0.1 |
-| MX-5 ND2 road car, Club 6MT soft top | 13.4 | 4.7 | 57 | 0.9 | 0.2 |
+| MX-5 ND2 road car, Club 6MT soft top | 13.4 | 4.7 | 57 | 0.9 | 0.1 |
 | Nissan Silvia S15 | 13.9 | 4.0 | 41 | 0.5 | 0.1 |
 | Hill climb single-seater | 8.0 | 5.1 | 35 | 0.6 | 0.1 |
 | Sodi SR5 hire kart | 9.8 | 19.7 | 203 | 3.8 | 1.4 |
@@ -224,7 +226,7 @@ Cars on `track/geometry/uk_brands_hatch.csv`, karts on `track/geometry/kt_dayton
 
 | Car | Lap 1, s | Lap 2, s | Lap 3, s |
 |---|---|---|---|
-| Caterham Seven 420R | 114.49 | 108.74 | 108.74 |
+| Caterham Seven 420R | 114.00 | 108.74 | 108.74 |
 | MX-5 Cup ND2, 2026 IMSA rules | 120.36 | 114.30 | 114.30 |
 | Daytona DMAX race kart | 71.96 | 66.56 | 66.56 |
 | Ford Escort RS1800 | 118.12 | 112.52 | 112.51 |
@@ -232,10 +234,10 @@ Cars on `track/geometry/uk_brands_hatch.csv`, karts on `track/geometry/kt_dayton
 | Porsche 911 GT3 Cup | 104.57 | 100.32 | 100.32 |
 | Peugeot 205 GTI 1.9 | 127.65 | 121.38 | 121.38 |
 | Mini Cooper S 1275 | 134.29 | 127.28 | 127.27 |
-| Ford Mustang GT | 121.08 | 115.30 | 115.30 |
+| Ford Mustang GT | 120.58 | 115.30 | 115.30 |
 | MX-5 ND2 road car, Club 6MT soft top | 125.98 | 120.02 | 120.02 |
 | Nissan Silvia S15 | 123.45 | 117.79 | 117.79 |
-| Hill climb single-seater | 80.82 | 75.67 | 75.72 |
+| Hill climb single-seater | 80.94 | 75.64 | 75.75 |
 | Sodi SR5 hire kart | 84.81 | 78.88 | 78.88 |
 
 ### Fingerprints
@@ -244,17 +246,17 @@ A short code of each run. The same code means the physics did exactly the same t
 
 | Car | acceleration | skidpad | braking | step steer | sine steer | kerb | camber sweep | coast down | laps |
 |---|---|---|---|---|---|---|---|---|---|
-| Caterham Seven 420R | 31fb5e48 | e17b9702 | 741f20c1 | 04945478 | d88b5954 | 23bec3c3 | de799b15 | 4bc34c87 | 8d921d75 |
-| MX-5 Cup ND2, 2026 IMSA rules | 64109d84 | 5d0e1813 | f7e3245d | 4ddb75ba | 71c1d574 | b8d48004 | 86480064 | 7f8d2528 | d886ade5 |
+| Caterham Seven 420R | 31fb5e48 | e17b9702 | 741f20c1 | 04945478 | d88b5954 | a05511ec | de799b15 | 4bc34c87 | 4ed4912b |
+| MX-5 Cup ND2, 2026 IMSA rules | 64109d84 | 5d0e1813 | f7e3245d | 4ddb75ba | 71c1d574 | f5c0fdd3 | 86480064 | 7f8d2528 | d886ade5 |
 | Daytona DMAX race kart | 91197f9b | d203b58e | 321a4013 | 75ea9a01 | f0d90bde | ab28c3e3 | 5769ead6 | 884be57f | 6920cc8a |
-| Ford Escort RS1800 | a56e04f0 | 1dc9e3e9 | 7869b1e6 | b6238904 | 3137a4ea | cb2ee4ad | 8daa59e6 | 257cc09c | 93c75128 |
-| Mitsubishi Lancer Evolution VI | 6f4ce098 | 61bf94f9 | 57319c09 | 9761b0af | 050d29fd | b9a51580 | 7c4c702e | 4364630a | d341e672 |
-| Porsche 911 GT3 Cup | cd08067a | e8af756e | ee42fd1e | 686812db | dff4493d | c1007c20 | 749c62b0 | 32b74d8c | fea1afd9 |
-| Peugeot 205 GTI 1.9 | f5637696 | 97d3ba68 | 6754ae07 | 75dbc6ee | 14a4d1e5 | 7ec7c875 | ffb7cbc1 | 0693b0af | fe51ec06 |
-| Mini Cooper S 1275 | ce5c5576 | 57482acb | 5763f3bc | 4cca042b | 45f1c5e2 | ab4d30a7 | 18a5a5f6 | 3f9e0183 | 00de873a |
-| Ford Mustang GT | 2991887b | 0fb79763 | 3ac4bbd6 | 758f9d4d | bff89ade | c6c80f4c | fe2c9613 | 3bd918db | 6569f221 |
-| MX-5 ND2 road car, Club 6MT soft top | 0bd639a2 | 9fad4924 | 59c3c62a | 17b53f2b | 66eec37a | 9536abf9 | 07ef3328 | 2d3d382b | 5990e3cf |
-| Nissan Silvia S15 | 9a5804ba | 44bbbc8a | 31096504 | e81311b9 | 5ee35138 | 2b1ca401 | aca5d78c | 7bf3c5e7 | ed4b2a5a |
-| Hill climb single-seater | c9ce0357 | d8140a79 | 687f0d62 | 70787b8f | 93842bd0 | 131eb7cc | 6d87e10f | cfb54b7a | 2af097cd |
+| Ford Escort RS1800 | a56e04f0 | 1dc9e3e9 | 7869b1e6 | b6238904 | 3137a4ea | a669f987 | 8daa59e6 | 257cc09c | 93c75128 |
+| Mitsubishi Lancer Evolution VI | 6f4ce098 | 61bf94f9 | 57319c09 | 9761b0af | 050d29fd | 8163dab0 | 7c4c702e | 4364630a | d341e672 |
+| Porsche 911 GT3 Cup | cd08067a | e8af756e | ee42fd1e | 686812db | dff4493d | cfdf07ba | 749c62b0 | 32b74d8c | fea1afd9 |
+| Peugeot 205 GTI 1.9 | f5637696 | 97d3ba68 | 6754ae07 | 75dbc6ee | 14a4d1e5 | cee33dfa | ffb7cbc1 | 0693b0af | fe51ec06 |
+| Mini Cooper S 1275 | ce5c5576 | 57482acb | 5763f3bc | 4cca042b | 45f1c5e2 | c2291b66 | 18a5a5f6 | 3f9e0183 | 00de873a |
+| Ford Mustang GT | 2991887b | 0fb79763 | 3ac4bbd6 | 758f9d4d | bff89ade | c41fc019 | fe2c9613 | 3bd918db | b83fb563 |
+| MX-5 ND2 road car, Club 6MT soft top | 0bd639a2 | 9fad4924 | 59c3c62a | 17b53f2b | 66eec37a | 6c3eb3a1 | 07ef3328 | 2d3d382b | 5990e3cf |
+| Nissan Silvia S15 | 9a5804ba | 44bbbc8a | 31096504 | e81311b9 | 5ee35138 | 8c5fa340 | aca5d78c | 7bf3c5e7 | ed4b2a5a |
+| Hill climb single-seater | c9ce0357 | d8140a79 | 687f0d62 | 70787b8f | 93842bd0 | 2ce8697a | 6d87e10f | cfb54b7a | f2543148 |
 | Sodi SR5 hire kart | d3818458 | 49b3fae0 | 2329b9d4 | 490f512e | 8643d77a | 9941701b | 7686bba7 | e5f2ba7a | 65d9aacb |
 <!-- bench:end -->

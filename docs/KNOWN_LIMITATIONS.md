@@ -113,7 +113,7 @@ Status values: OPEN (real, not yet addressed) · ACCEPTED (deliberate, impact ju
 - **What:** one road query per corner per substep (§4.2). At 57 m/s the car travels ≈ 6 cm per substep, so features shorter than ≈ 12 cm are under-sampled, and a point contact does not envelop edges the way a ≈ 0.1–0.15 m contact patch does.
 - **Impact:** kerbs and sharp bumps give spikier, more step-size-dependent loads than a real tyre.
 - **Plan:** filter the road profile over the contact length or add an enveloping model with the track work (DB §11 step 6); T-NUM-2 checks kerb strikes for dt dependence.
-- **2027-01-02 (ADR-323):** cars with wheel mass read such a road every 10 mm over the tyre's length (PHYSICS_MODEL §7.16.3). Peak load on a 50 mm kerb is within 0.3 % with 4, 8 and 16 substeps against 64. Karts still use one point (package 5.2).
+- **2027-01-02 (ADR-323):** cars with wheel mass read such a road every 10 mm over the tyre's length (PHYSICS_MODEL §7.16.3). Peak load on a 50 mm kerb is within 0.3 % with 4, 8 and 16 substeps against 64 for the cars tested at 30 m/s, and within 2.4 % (4 substeps) and 1.1 % (8) for all eleven cars from 20 to 65 m/s (review 2). Karts still use one point (package 5.2).
 
 ---
 
@@ -628,7 +628,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 
 ### KL-250 The feel changes of ADR-250: OPEN
 - Measured in scripted runs, not yet driven by a person.
-- Tyre springiness and wheel mass came with ADR-323: the same 50 mm kerb now gives 3.6 to 6.3 times the standing load instead of 4.3 to 17, also on cars without a damper knee.
+- Tyre springiness and wheel mass came with ADR-323: the same 50 mm kerb now gives 3.6 to 6.4 times the standing load instead of 4.3 to 17, also on cars without a damper knee.
 - The damper knee of the Escort, 911 and single-seater and every peak slip angle are ASSUMED.
 
 ### KL-270 Go-karts and Daytona Milton Keynes (ADR-270): OPEN
@@ -650,6 +650,7 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Flat dry reference surface only: no roughness, surfaces, tyre heat, wear or fuel.
 - The kerb test's loads rest on estimated tyre stiffness (KL-323). For the karts they still mean nothing: their wheels have no mass.
 - The test drivers are simple. A changed figure can come from the driver as well as the car.
+- **Acceleration with spinning wheels:** the test driver floors the throttle and changes up as soon as the engine is at its limit, also when only the wheels spin. In its best start the Mustang changes into second at 6 m/s, so its 0 to 60 mph of 6.1 s says little about the car. The Caterham's best figure (4.12 s) is one start of seven; the next best is 4.45 s. The MX-5s' best starts do not spin. Give this driver the rule that the computer drivers have (ADR-323 item 11), and measure the older physics again with it, before these figures are compared with published ones.
 - The physics version is raised by hand. A change made on the owner's PC without raising it ranks old and new laps together.
 - Drift scores and saved career results carry no physics version.
 
@@ -657,10 +658,15 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Not driven by a person yet, and not felt on a wheel.
 - **No circuit has kerb shapes yet** (package 2.5). Until then kerbs are flat paint, and the contact patch works only on the bench and in tests.
 - **Kerb loads rest on estimates:** the peak on a 50 mm kerb is uncertain by −11 % to +17 %, mostly from the tyre's stiffness. The tyre's damping is ASSUMED. No measured kerb load of any of these cars was found.
-- Not in the model: the tyre's width (the road is read under its middle only), the rim hitting a kerb, steps higher than 0.4 of the tyre's radius, a rolling radius that changes with the squash, the wheel's gyroscopic moment, and brake and drive torque that react through the suspension links.
-- The wheel hangs on an ASSUMED droop stop where its spring would be free; the real limit is unknown (2.4).
+- **Loose ground shakes the wheels more, and nothing has been compared with that.** Front left load at 25 m/s on gravel, rms of the resting load, before and after: road MX-5 8 and 24 %, Escort 15 and 21 %, Cup 22 % both times; the same with 4, 8 and 16 substeps. A stiff tyre with a hopping wheel does that, so grip on rally stages and trails differs from before.
+- Not in the model: the tyre's width (the road is read under its middle only), the rim hitting a kerb or the ground (in a 1.5 m drop the tyres are squashed by 85 to 205 mm, more than their sidewalls are high; review 2), steps higher than 0.4 of the tyre's radius, a rolling radius that changes with the squash, the wheel's gyroscopic moment, and brake and drive torque that react through the suspension links.
+- The wheel hangs on an ASSUMED droop stop where its spring would be free. On the road MX-5 that is 242 mm (front) and 245 mm (rear) below rest, much too far; on the Cup 64 and 54 mm, on the others 11 to 106 mm. The real limits are unknown (2.4).
+- **A pitched car on a road read at one point** (all roads today) stands a little too low on its tyres, 0.18 mm at 2° and 1.1 mm at 5°, and the road pushes 5 mm per degree from below the wheel's centre. On the whole bench that is worth 0.03 s a lap at most (PHYSICS_MODEL §7.16.3). For 2.4.
+- A crash pushes the car as one rigid body, so its wheels jump with it.
+- Steering jacking (§7.19) works in this model too, but no car with wheel mass has such an arm yet.
 - The roll centre stays on the road under the middle of the car (ASSUMED, 2.4).
 - Another tyre size in the garage keeps the stiffness of the car's own tyre. By the formula of RR-341 that is up to about 10 % wrong, inside the stated range.
+- **Two standard pressures:** the stiffnesses come from that formula at 220 kPa (GT3 200, Caterham 165, single-seater 120), but the game takes them as those at its own standard warm pressure, 206.8 kPa unless a tyre has its own (`config/sim/tyre_conditions.json`). At 206.8 kPa the formula gives about 5 % less for the MX-5s, and at the 200 kPa of the Caterham's ZZR and slick tyres 202 kN/m instead of 172. Inside the stated ranges.
 - The best 0 to 60 time comes from a short list of launch revs. It moves by up to 0.1 s when a car starts to spin its wheels at slightly lower revs (Escort 4.36 to 4.46 s). Launches without wheelspin agree with the old model within 0.007 s.
 - The energy check counts the tyres at their standard pressure.
 

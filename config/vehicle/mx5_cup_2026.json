@@ -2247,7 +2247,7 @@
       "wheel_mass": {
         "value": 16.5,
         "unit": "kg",
-        "status": "ESTIMATED",
+        "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",

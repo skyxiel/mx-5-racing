@@ -45,7 +45,7 @@ internal sealed class WheelMassModel
             _squashAtRest[i] = c.StaticLoadN / t.VerticalStiffnessNPerM;
             _springAtRest[i] = (c.StaticLoadN - m * Units.StandardGravity) / c.WheelRateNPerM;
             _restRadius[i] = t.UnloadedRadiusM - _squashAtRest[i];
-            _centreZ[i] = c.PositionB.Z + _restRadius[i];
+            _centreZ[i] = c.PositionB.Z + t.UnloadedRadiusM - _squashAtRest[i];
             // The wheel's path bends so that the roll centre stays where it is in the body: on the road, under the middle of the car.
             _curve[i] = (i % 2 == 0 ? -2 : 2) / (i < 2 ? spec.TrackFrontM : spec.TrackRearM);
             _qx += m * c.PositionB.Y;

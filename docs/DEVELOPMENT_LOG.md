@@ -7,6 +7,9 @@
 - Learned: 15 tests changed. Most had hand sums for weightless wheels. Two had measured the wrong thing: the test of when the inside front wheel lifts, which passed while the car lay on its roof, and the garage's skid pad, which read a spinning car. Both now check that the car is still cornering.
 - Learned: `State.Hash()` changes as soon as the state gets a new field, so `tools/physics_compare` now compares the old values one by one.
 - The kerb load depends on a stiffness nobody has measured for these tyres; the range is stated instead of a single figure.
+- Two independent reviews found no error in the equations or the car data, but 12 mistakes that no test would have noticed (data that never reaches the model, fuel, the wheel solve). Learned: a test that takes its expectations from the loaded car cannot see a loading mistake; one test now reads the cars' files itself.
+- GitHub's race check failed with the new physics. The cause was an old fault of the computer drivers: with spinning wheels they changed up at walking pace, which the old, less exact wheel solve had missed by 1 % of the revs.
+- Learned: writing a sum in another order changed the last digit of one length and with it every fingerprint of eight cars. The bench's fingerprints showed it at once; put back, only kerbs and three cars' laps differ.
 
 ## 2027-01-02: the vehicle model in parts (package 2.2, ADR-322)
 - `Vehicle.cs` went from 1126 to 333 lines; eight parts and a shared work object took the rest. `CarSpec` and its reader are split the same way.

@@ -261,7 +261,7 @@ Every force target is a dev placeholder until calibration C1 (`docs/research/tyr
 | `vertical_stiffness` | 235 000 | N/m | ESTIMATED | RR-341, RR-367, RR-344 | low | Range 200 000–290 000. At the standard warm pressure, by a published formula for radial road tyres. **G-10** |
 | `vertical_stiffness_pressure_gain` | 0.75 | none | ESTIMATED | RR-343, RR-341 | medium | Range 0.6–0.9. Relative change of the stiffness per relative change of gauge pressure. |
 | `vertical_damping` | 200 | N*s/m | ASSUMED | RR-342, RR-345 | low | Range 50–500. Rolling tyre, 3 to 4 % of critical at wheel hop. |
-| `wheel_mass` | 16.5 | kg | ESTIMATED | — | low | Range 15–18. Tyre 9 kg and forged wheel 7.5 kg, both ASSUMED. Recorded only; part of the unsprung mass. **G-10** |
+| `wheel_mass` | 16.5 | kg | ASSUMED | — | low | Range 15–18. Tyre 9 kg and forged wheel 7.5 kg, both ASSUMED. Recorded only; part of the unsprung mass. **G-10** |
 | `wheel_spin_inertia` | 0.96 | kg*m^2 | ESTIMATED | RR-003, RR-048, RR-099 | low | Sum of parts: tyre 9 kg (ASSUMED, 8-10) annulus 0.216-0.305 m = 0.63; forged 17x7.5 wheel 7.5 kg (ASSUMED) = 0.26; disc+hat 0.077 F / 0.054 R; hub 0.003; rear half-shaft ~0.006 -> 0.97 F / 0.95 R; one value for all wheels. Range 0.85-1.10. Was a stage-1 TEST-VALUE (1.0). docs/research/stage1_test_values_research.md §5; ADR-032. **G-10** |
 
 ## 8. Brakes

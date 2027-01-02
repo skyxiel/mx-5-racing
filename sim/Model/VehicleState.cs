@@ -162,7 +162,8 @@ public sealed class StepDiagnostics
     public bool[] TyreLoadClamped = new bool[4];
     public bool[] EbdLimited = new bool[4];            // EBD capped this rear brake this substep (ADR-036.2)
     public bool[] AbsLimited = new bool[4];            // ABS capped this brake this substep (ADR-036.2, stage D)
-    public Vec3 AccelerationE;                          // F_E / m [m/s^2]
+    /// <summary>F_E / m: of the whole car's centre of gravity, wheels included. What is fixed to the body, such as the driver, is moved otherwise over a kerb (§7.16.2). [m/s^2]</summary>
+    public Vec3 AccelerationE;
     public Vec3 MomentB;                                // [N m]
     /// <summary>Aero drag along x_B, + forward (PHYSICS_MODEL §7.7). [N]</summary>
     public double AeroDragN;
