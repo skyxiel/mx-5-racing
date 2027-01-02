@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "road_2024",
+  "name": "MX-5 2024, standard",
+  "base": "road_nd3_2024",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "The ND with its new lamps and wheels. Not final: it drives on the 2019 car's numbers for now."
+}

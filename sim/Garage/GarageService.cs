@@ -74,6 +74,8 @@ public sealed partial class GarageService
     {
         string repoRoot = Path.GetFullPath(Path.Combine(garageDirectory, "..", ".."));
         var bases = LoadBases(Path.Combine(garageDirectory, "bases.json"), repoRoot);
+        // Whatever names a base also counts for the bases that share its parts (ADR-156).
+        string[] WithSharers(IReadOnlyList<string> ids) => [.. ids, .. bases.Values.Where(b => b.PartsOf is { } p && ids.Contains(p) && !ids.Contains(b.Id)).Select(b => b.Id)];
         var cats = new Dictionary<string, GarageCategory>(StringComparer.Ordinal);
         var components = new Dictionary<string, ComponentInfo>(StringComparer.Ordinal);
         var continuous = new Dictionary<string, SetupParameter>(StringComparer.Ordinal);
@@ -97,7 +99,7 @@ public sealed partial class GarageService
             if (!id.StartsWith(cat + ".", StringComparison.Ordinal)) throw new FormatException($"{file}: id '{id}' must start with its category '{cat}.'.");
             var slotList = StrList(r, "slots") is { Length: > 0 } ss ? ss : [Req(r, "slot", file)];
             var compat = r.GetProperty("compatible");
-            var bs = StrList(compat, "bases");
+            var bs = WithSharers(StrList(compat, "bases"));
             var classes = StrList(compat, "classes").Select(ParseMode).ToArray();
             var info = new ComponentInfo(id, Req(r, "name", file), Str(r, "description") ?? "", cat, slotList, bs, classes,
                 StrList(r, "requires"), StrList(r, "requires_any"), StrList(r, "excludes"), StrList(r, "model_requirements"),
@@ -109,7 +111,7 @@ public sealed partial class GarageService
             foreach (string slot in slotList)
             {
                 if (!slotDefs.TryGetValue(slot, out var sd)) throw new FormatException($"{file}: unknown slot '{slot}'.");
-                var defaults = sd.TryGetProperty("default", out var dd) ? dd.EnumerateObject().Where(x => x.Value.GetString() == id).Select(x => x.Name).ToArray() : [];
+                var defaults = sd.TryGetProperty("default", out var dd) ? WithSharers(dd.EnumerateObject().Where(x => x.Value.GetString() == id).Select(x => x.Name).ToArray()) : [];
                 var opt = ParseOption(r, slot, Str(sd, "kind") ?? (slot == TyreCategory ? "tyre" : "part"), Int(sd, "layer", 50), file,
                     id: optionId, title: info.Name, bases: bs, modes: classes, defaultOn: defaults, axle: Str(sd, "axle") == "rear" ? "rear" : null);
                 slotOptions[slot].Add(opt with { Component = info });
@@ -138,7 +140,8 @@ public sealed partial class GarageService
             if (Req(r, "kind", file) == "discrete")
             {
                 int layer = Int(r, "layer", 70);
-                var opts = r.GetProperty("options").EnumerateArray().Select(o => ParseOption(o, id, "setup", layer, file)).ToList();
+                var opts = r.GetProperty("options").EnumerateArray().Select(o => ParseOption(o, id, "setup", layer, file,
+                    bases: WithSharers(StrList(o, "bases")), defaultOn: WithSharers(StrList(o, "default_on")))).ToList();
                 cats[id] = new GarageCategory(id, Str(r, "label") ?? id, "setup", layer, opts)
                 {
                     MbCategory = "setup", IsSetup = true, ExposedBy = StrList(r, "exposed_by"),
@@ -843,8 +846,11 @@ public sealed partial class GarageService
             }
             result[p.Name] = new GarageBase(p.Name, Str(e, "title") ?? p.Name, db, tv,
                 e.GetProperty("modes").EnumerateArray().Select(m => ParseMode(m.GetString()!)).ToArray(),
-                minKey, minModes, minRule, schema, def);
+                minKey, minModes, minRule, schema, def, Str(e, "parts_of"));
         }
+        foreach (var b in result.Values)
+            if (b.PartsOf is { } p && (!result.TryGetValue(p, out var from) || from.PartsOf != null))
+                throw new FormatException($"{path}: '{b.Id}' shares the parts of '{p}', which is not a base with parts of its own.");
         return result;
     }
 

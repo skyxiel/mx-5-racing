@@ -6,6 +6,8 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 
 ### New
 - **Three older MX-5s:** the NA with its pop-up headlamps, the NB and the NC, open-topped with their own bodies and cockpits. They drive like the ND road car for now; their own physics comes later
+- **MX-5 by year:** pick the year the car really changed: NA 1989 or 1994, NB 1998 or 2001, NC 2005, 2009 or 2013, ND 2016, 2019 or 2024, each with its own lamps, nose and wheels. They all drive like the 2019 road car for now
+- **Nissan Silvia S13 and S14:** the square S13, the round S14 and the sharper S14 of 1996, each also as a drift car. They drive like the S15 for now
 - **Choosing a car in three steps:** the car (such as the Mazda MX-5), then its model (road car or Cup car), then a configuration. Your own saved ones come first, under the model they belong to
 - **Change a car where it stands:** "Model and configuration" in the garage car menu. What it was is saved first if it had no name
 - **Save the car you are using** right where you choose its configuration

@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "s13_road",
+  "name": "Nissan Silvia S13, standard",
+  "base": "s13",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "The square one of 1988. Not final: it drives on the S15's numbers for now."
+}

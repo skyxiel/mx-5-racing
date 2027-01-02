@@ -1,0 +1,1566 @@
+{
+  "_note": "PROVISIONAL (ADR-156, KL-156). Mazda MX-5 NC 2.0, 2009: only wheelbase, tracks, height and tyre size are this car's (RR-320). Everything else is the ND road car's. Written by tools/cars/build_cars.py.",
+  "schema_version": "1.2.0",
+  "vehicle": {
+    "name": "Mazda MX-5 NC 2.0, 2009",
+    "base_id": "mx5_nc09",
+    "definition_version": "sizes only",
+    "physics_from": "road_nd2_club",
+    "final": false,
+    "purpose": "A body to look at and drive until the car has its own physics.",
+    "owner": "tools/cars/build_cars.py",
+    "decision": "ADR-156",
+    "register": "docs/RESEARCH_REGISTER.md",
+    "size_length_width_height_m": [4.02, 1.72, 1.245],
+    "not_yet_car_data": "Everything but the sizes. See KNOWN_LIMITATIONS KL-156."
+  },
+  "conventions": {
+    "dev_placeholder": "ASSUMED values whose notes say 'dev placeholder' exist only to exercise code paths and tests; no handling conclusion may rest on them.",
+    "status_values": [
+      "VERIFIED",
+      "PUBLISHED-INCOMPLETE",
+      "ESTIMATED",
+      "ASSUMED",
+      "UNKNOWN"
+    ],
+    "units": "Published units kept where they are in the PHYSICS_MODEL.md C1-C18 table (in, lb, lbf/in, psi, bar, hp, rpm, deg, km/h); otherwise SI. 'none' = dimensionless; 'text' = descriptive, not read by the solver; 'teeth' = gear tooth counts. The loader must accept m^3, m^2, N*m, kg*m^2, N*m/rad, N*m*s/rad, N*m*s^2/rad^2, rad, rad/s, 1/rad, 1/rad^2, s, m/s, N/m, Pa, m, kg, N, none, text, teeth, table[rpm, N*m] (list of [rpm, torque] knots) and table[m/s, N] (damper velocity, force).",
+    "unknown_rule": "value null + status UNKNOWN; the simulation must not run on an UNKNOWN value (ADR-018).",
+    "gap_ids": "'gap' = G-number in VEHICLE_SPECIFICATION.md section 10 and docs/UNKNOWN_PARAMETERS.md"
+  },
+  "parameters": {
+    "engine": {
+      "engine_family": {
+        "value": "SKYACTIV-G 2.0 (PE-VPS), road calibration",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "ND2 road engine, 2019 MY on."
+      },
+      "layout": {
+        "value": "inline 4, DOHC 16-valve, VVT",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019 spec sheet; sealed Cup engine is the Mazda unit."
+      },
+      "displacement": {
+        "value": 0.001998,
+        "unit": "m^3",
+        "status": "VERIFIED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Published 1998 cc (road ND2)."
+      },
+      "bore": {
+        "value": 0.0835,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Published 83.5 mm (road ND2)."
+      },
+      "stroke": {
+        "value": 0.0912,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Published 91.2 mm (road ND2)."
+      },
+      "compression_ratio": {
+        "value": 13.0,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Published 13:1 (road ND2)."
+      },
+      "peak_power_road": {
+        "value": 181,
+        "unit": "hp",
+        "status": "VERIFIED",
+        "ref": "RR-005, RR-006",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 rating; = 134 972 W (C14)."
+      },
+      "peak_power_rpm_road": {
+        "value": 7000,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-005, RR-006",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2."
+      },
+      "peak_torque_road": {
+        "value": 204.73,
+        "unit": "N*m",
+        "status": "VERIFIED",
+        "ref": "RR-005, RR-006",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Published 151 lb-ft; stored in SI because lb-ft is not in the C1-C18 table (factor 1.3558179483)."
+      },
+      "peak_torque_rpm_road": {
+        "value": 4000,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-005, RR-006",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2."
+      },
+      "rev_limit": {
+        "value": 7500,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-005, RR-006",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Road ND2 redline 7500 rpm."
+      },
+      "wot_torque_curve_4000_7500": {
+        "value": [
+          [4000, 204.73],
+          [4250, 204.73],
+          [4500, 204.71],
+          [4750, 204.63],
+          [5000, 204.42],
+          [5250, 204.01],
+          [5500, 203.28],
+          [5750, 202.12],
+          [6000, 200.37],
+          [6250, 197.88],
+          [6500, 194.48],
+          [6750, 189.97],
+          [7000, 184.13],
+          [7250, 176.74],
+          [7500, 167.55]
+        ],
+        "unit": "table[rpm, N*m]",
+        "status": "ESTIMATED",
+        "ref": "RR-005, RR-006",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Full-load torque knots every 250 rpm, interpolate monotone cubic (PCHIP). T = T1 - dT*((w-w1)/(w2-w1))^m through the four published road facts (peak torque 204.73 N*m @ 4000, peak power 181 hp @ 7000); m = 3.830 fixed by the power-peak condition, not tuned. Road ND2 figures used for the sealed Cup engine (series rates it 181 hp). engine.md §3.2; ADR-027."
+      },
+      "wot_torque_curve_below_4000": {
+        "value": [
+          [900, 163.78],
+          [1500, 163.78],
+          [1750, 167.88],
+          [2000, 171.97],
+          [2250, 176.07],
+          [2500, 180.16],
+          [2750, 184.26],
+          [3000, 188.35],
+          [3250, 192.45],
+          [3500, 196.54],
+          [3750, 200.64]
+        ],
+        "unit": "table[rpm, N*m]",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, no source: linear from 204.73 N*m @ 4000 rpm to 0.80*T1 = 163.78 N*m @ 1500 rpm, constant down to idle. Affects launches, pit lane and spins only. engine.md §3.3; ADR-027."
+      },
+      "wot_falloff_exponent": {
+        "value": 3.83,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-005, RR-006",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Derived (engine.md E2); director check 3.82. Sensitivity: power peak at 7500 rpm gives m = 2.439."
+      },
+      "rev_limiter_type": {
+        "value": null,
+        "unit": "text",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Hard cut vs soft cut; Cup ECU behaviour not published (engine.md §6)."
+      },
+      "limiter_hysteresis": {
+        "value": 50,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, no source (engine.md §9: 5.24 rad/s)."
+      },
+      "rotating_inertia": {
+        "value": 0.15,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, no source: crank + flywheel + clutch (engine.md §9). Replace from a free-rev video (rpm vs time in neutral)."
+      },
+      "closed_throttle_c0": {
+        "value": 15,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": "RR-034",
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder; engine braking T = -(c0 + c1*w + c2*w^2). Method only from RR-034 (not read)."
+      },
+      "closed_throttle_c1": {
+        "value": 0.03,
+        "unit": "N*m*s/rad",
+        "status": "ASSUMED",
+        "ref": "RR-034",
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder (engine.md §4, §9)."
+      },
+      "closed_throttle_c2": {
+        "value": 0,
+        "unit": "N*m*s^2/rad^2",
+        "status": "ASSUMED",
+        "ref": "RR-034",
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder (engine.md §4, §9)."
+      },
+      "throttle_map": {
+        "value": "linear pedal -> throttle fraction",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. No source; drive-by-wire map is in the encrypted ECU calibration (RR-013)."
+      },
+      "throttle_time_constant": {
+        "value": 0.05,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. First-order throttle lag; no source (engine.md §9)."
+      },
+      "idle_speed": {
+        "value": 900,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. No source (engine.md §9: 94.25 rad/s). Conflict: KL-023 speaks of an 850 rpm target; DB keeps 900 until a source settles it (ADR-032 item 5, back to technical-researcher). The idle controller settings are sim settings (config/sim/sim_settings.json), not car data."
+      },
+      "stall_speed": {
+        "value": 300,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. No source (engine.md §9: 31.42 rad/s)."
+      },
+      "ecu": {
+        "value": "Mazda OEM road ECU calibration (not the Cup's sealed Bosch MS6)",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "medium",
+        "notes": "The WOT curve below is the curve built from the road car's published figures (ADR-027), so it is this engine's own curve; its shape remains ESTIMATED/ASSUMED as tagged."
+      }
+    },
+    "transmission": {
+      "gearbox": {
+        "value": "Mazda 6-speed manual (road ND2)",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-005, RR-068",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": ""
+      },
+      "ring_and_pinion": {
+        "value": 2.866,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-005, RR-068",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Road 6MT final drive (Mazda 2019 spec sheet). CONFLICT: MotorTrend 2019 text says 'from 3.45 to 3.58' (RR-059); the OEM figure is kept (road_test_reference.md §2.3). (Key name is the shared schema's; CarSpec reads it. The value is the road car's.)"
+      },
+      "gear_ratios_1st_to_6th": {
+        "value": [5.087, 2.991, 2.035, 1.594, 1.286, 1.0],
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-005, RR-068",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Road 6MT gearbox ratios."
+      },
+      "differential": {
+        "value": "Mazda OEM torque-sensing LSD (Club manual)",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Same family the Cup car is ESTIMATED to use (transmission.lsd_type in the Cup DB)."
+      },
+      "lsd_preload": {
+        "value": 50,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, no source (differential.md §5). Used so the sim never defaults to an open diff."
+      },
+      "lsd_locking_coefficient_accel": {
+        "value": 0.333,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder k_a (torque-bias ratio 2.0), no source."
+      },
+      "lsd_locking_coefficient_decel": {
+        "value": 0.333,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder k_d (TBR 2.0, symmetric), no source."
+      },
+      "efficiency_per_gear_mesh": {
+        "value": 0.98,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": "RR-035",
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder; method source RR-035 not read. Road 6MT: CarSpec applies two meshes in every gear; 6th is direct (1.000) in the road box, so 6th-gear efficiency is slightly low (ASSUMED, small)."
+      },
+      "efficiency_hypoid": {
+        "value": 0.96,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": "RR-035",
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder; method source RR-035 not read."
+      },
+      "driveline_inertias": {
+        "value": 0,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Lumped to zero (input, clutch, propshaft, output); true values UNKNOWN. drivetrain.md §7."
+      },
+      "blip_band": {
+        "value": 10,
+        "unit": "rad/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Downshift blip target band; no source."
+      },
+      "clutch_engagement_curve": {
+        "value": "linear",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. No source."
+      },
+      "clutch_torque_capacity": {
+        "value": 307,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Dev placeholder: the Cup value (OEM pressure plate, ACT disc) reused; the road car's OEM clutch disc capacity is not published."
+      },
+      "shift_time_up": {
+        "value": 0.35,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Manual H-pattern magazine run, typical 0.3-0.5 s; not published (road_test_reference.md §5)."
+      },
+      "shift_time_down": {
+        "value": 0.35,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "As shift_time_up."
+      }
+    },
+    "dimensions_mass": {
+      "wheelbase_max": {
+        "value": 91.7323,
+        "unit": "in",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-320",
+        "url": "https://www.auto-data.net/en/compare&carId1=17512&carId2=&carId3=",
+        "confidence": "medium",
+        "notes": "Published 2.330 m, one source."
+      },
+      "track_front_max": {
+        "value": 58.6614,
+        "unit": "in",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-320",
+        "url": "https://www.auto-data.net/en/compare&carId1=17512&carId2=&carId3=",
+        "confidence": "medium",
+        "notes": "Published 1.490 m, one source."
+      },
+      "track_rear_max": {
+        "value": 58.8583,
+        "unit": "in",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-320",
+        "url": "https://www.auto-data.net/en/compare&carId1=17512&carId2=&carId3=",
+        "confidence": "medium",
+        "notes": "Published 1.495 m, one source."
+      },
+      "height_road": {
+        "value": 49.0157,
+        "unit": "in",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-320",
+        "url": "https://www.auto-data.net/en/compare&carId1=17512&carId2=&carId3=",
+        "confidence": "medium",
+        "notes": "Published 1.245 m, one source."
+      },
+      "curb_weight_road": {
+        "value": 2339,
+        "unit": "lb",
+        "status": "VERIFIED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Club 6MT soft top. Magazine-measured 2318-2372 lb (RR-059, RR-060)."
+      },
+      "driver_and_equipment": {
+        "value": 170,
+        "unit": "lb",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "77 kg test driver; sweep +/-10 kg (road_test_reference.md §2.3)."
+      },
+      "sim_total_mass": {
+        "value": 2509,
+        "unit": "lb",
+        "status": "ASSUMED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "medium",
+        "notes": "curb_weight_road + driver_and_equipment (2339 + 170 lb = 1138.1 kg). Curb weight is taken to include a full tank (US practice, ASSUMED)."
+      },
+      "front_weight_fraction_road": {
+        "value": 0.52,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-005, RR-059",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Curb weight split 52/48."
+      },
+      "front_weight_fraction_cup": {
+        "value": 0.52,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "medium",
+        "notes": "Curb split applied to curb + driver (the driver sits near the CG; shift < 0.5 %, ASSUMED). (Key name is the shared schema's; CarSpec reads it. The value is the road car's.)"
+      },
+      "fuel_capacity_road": {
+        "value": 0.04501,
+        "unit": "m^3",
+        "status": "VERIFIED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Published 11.89 US gal (road)."
+      },
+      "cg_height": {
+        "value": 18.5,
+        "unit": "in",
+        "status": "ASSUMED",
+        "ref": "RR-129",
+        "url": "https://www.thetruthaboutcars.com/2017/01/no-fixed-abode-one-hundred-thirteen-pounds-pain/",
+        "confidence": "low",
+        "notes": "Car and Driver figure for the soft top, roof up, seen only in a TTAC excerpt (RR-129, not read). Becomes PUBLISHED-INCOMPLETE once read. The Cup DB uses 0.45 m ESTIMATED (RR-019)."
+      },
+      "cg_lateral_offset": {
+        "value": 0,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder. Driver on left, ballast box in passenger area: true value UNKNOWN."
+      },
+      "inertia_product_Ixz": {
+        "value": 0,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder."
+      },
+      "anti_dive_anti_squat": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder; geometry UNKNOWN (fraction, 0 = none)."
+      },
+      "unsprung_mass_front": {
+        "value": 35,
+        "unit": "kg",
+        "status": "ESTIMATED",
+        "ref": "RR-362, RR-346",
+        "url": null,
+        "confidence": "medium",
+        "notes": "Mass that moves with each front wheel (PHYSICS_MODEL §7.16, and the ride height §7.6). Weighed parts of a 2016 ND: 34.9 kg, mostly weighed (stage2_missing_numbers.md §2).",
+        "range": [32, 38]
+      },
+      "unsprung_mass_rear": {
+        "value": 35,
+        "unit": "kg",
+        "status": "ESTIMATED",
+        "ref": "RR-362, RR-346",
+        "url": null,
+        "confidence": "low",
+        "notes": "Mass that moves with each rear wheel (PHYSICS_MODEL §7.16, and the ride height §7.6). Weighed parts of a 2016 ND: 25.5 kg weighed and about 9.5 kg estimated (stage2_missing_numbers.md §2).",
+        "range": [30, 40]
+      },
+      "inertia_roll_Ixx": {
+        "value": 410,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": "RR-019",
+        "url": "https://saemobilus.sae.org/content/2003-01-0966",
+        "confidence": "low",
+        "notes": "Cup ESTIMATED value (RR-019 regression, Cup mass 1122.6 kg) reused for the road car (1138.1 kg, same body); not road data. Regression; band 360-462 (vehicle_dynamics.md §3.3). RR-019 inertia unit slug*ft^2 ASSUMED."
+      },
+      "inertia_pitch_Iyy": {
+        "value": 1500,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": "RR-019",
+        "url": "https://saemobilus.sae.org/content/2003-01-0966",
+        "confidence": "low",
+        "notes": "Cup ESTIMATED value (RR-019 regression, Cup mass 1122.6 kg) reused for the road car (1138.1 kg, same body); not road data. Regression; band 1360-1645."
+      },
+      "inertia_yaw_Izz": {
+        "value": 1600,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": "RR-019, RR-028",
+        "url": "https://saemobilus.sae.org/content/2003-01-0966",
+        "confidence": "low",
+        "notes": "Cup ESTIMATED value (RR-019 regression, Cup mass 1122.6 kg) reused for the road car (1138.1 kg, same body); not road data. Regression; band 1500-1765; dynamic-index cross-check uses RR-028 (not read)."
+      }
+    },
+    "suspension": {
+      "front_architecture": {
+        "value": "double wishbone, aluminium arms (Mazda)",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-005, RR-001",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Cup keeps Mazda arms/uprights (TR 3.12.13)."
+      },
+      "rear_architecture": {
+        "value": "multi-link (Mazda)",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-005, RR-001",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. "
+      },
+      "motion_ratio_front": {
+        "value": 0.67,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-091, RR-092, RR-093",
+        "url": "https://grassrootsmotorsports.com/articles/inexpensive-custom-coil-overs/",
+        "confidence": "low",
+        "notes": "Same arms and mounts as the Cup car; RR-091 measured on an ND road car. Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Front damper on the lower arm. ND road: 0.65 (RR-091), ~0.7 (RR-092), 0.65-0.70 (RR-093); range 0.65-0.71. Replaces the unapproved 1.0 from RR-053 (snippet). Check: gives near-equal ride frequencies F/R (~1.97/2.10 Hz) with the 500/300 lbf/in springs. Constant over travel (ASSUMED). docs/research/stage1_test_values_research.md §1; ADR-032."
+      },
+      "motion_ratio_rear": {
+        "value": 0.9,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, no source; mandatory sensitivity sweep 0.7-1.0 (suspension.md §12)."
+      },
+      "hard_points": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Roll centres, camber gain, bump steer follow from these."
+      },
+      "wheel_travel_and_bump_stop_gap": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Penske REV1 drawing (RR-098): exposed shaft at full extension 4.470 in F / 4.93 in R; bump-rubber length and static shaft position not published. Bound: droop-to-metal wheel travel <= stroke/MR (~170 mm F, ~142 mm R)."
+      },
+      "bump_stop_gap_from_static": {
+        "value": 0.05,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Wheel travel beyond static compression before the bump rubber acts. No data (wheel_travel_and_bump_stop_gap UNKNOWN). Was a stage-1 TEST-VALUE; kept by ADR-032. With MR_f 0.67 the stop is reached at about half the load it was with 1.0: check braking logs. docs/research/stage1_test_values_research.md §3."
+      },
+      "bump_stop_rate_factor": {
+        "value": 10,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Linear bump-stop rate = factor x wheel rate (suspension.md §3.2 dev placeholder). Elastomer stops are progressive; an absolute rate would not change with MR or spring (proposal to simulation-engineer). docs/research/stage1_test_values_research.md §3."
+      },
+      "dampers": {
+        "value": null,
+        "unit": "text",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Mazda OEM road dampers; make and force-velocity curves not established for the ND2 Club."
+      },
+      "spring_rate_front": {
+        "value": 23536,
+        "unit": "N/m",
+        "status": "ASSUMED",
+        "ref": "RR-123",
+        "url": "https://corksport.com/mazda-mx5-2016-lowering-spring-set.html",
+        "confidence": "low",
+        "notes": "OEM ND front spring 2.40 kgf/mm as listed by a vendor (CorkSport listing of the OEM rate, excerpt, not Mazda data)."
+      },
+      "spring_rate_rear": {
+        "value": 11768,
+        "unit": "N/m",
+        "status": "ASSUMED",
+        "ref": "RR-123",
+        "url": "https://corksport.com/mazda-mx5-2016-lowering-spring-set.html",
+        "confidence": "low",
+        "notes": "OEM ND rear spring 1.20 kgf/mm, same listing as the front."
+      },
+      "damping_ratio_bump_front": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Dev placeholder: OEM road damper curves UNKNOWN. Linear ratio of critical at the base spring; typical passenger-car band 0.2-0.5 (no source). A garage spring part keeps the damping coefficient c, not this ratio (ADR-033 item 3)."
+      },
+      "damping_ratio_rebound_front": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Dev placeholder: OEM road damper curves UNKNOWN. Linear ratio of critical at the base spring; typical passenger-car band 0.2-0.5 (no source). A garage spring part keeps the damping coefficient c, not this ratio (ADR-033 item 3)."
+      },
+      "damping_ratio_bump_rear": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Dev placeholder: OEM road damper curves UNKNOWN. Linear ratio of critical at the base spring; typical passenger-car band 0.2-0.5 (no source). A garage spring part keeps the damping coefficient c, not this ratio (ADR-033 item 3)."
+      },
+      "damping_ratio_rebound_rear": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Dev placeholder: OEM road damper curves UNKNOWN. Linear ratio of critical at the base spring; typical passenger-car band 0.2-0.5 (no source). A garage spring part keeps the damping coefficient c, not this ratio (ADR-033 item 3)."
+      },
+      "arb_front_stiffness": {
+        "value": 11050,
+        "unit": "N*m/rad",
+        "status": "ESTIMATED",
+        "ref": "RR-094, RR-096, RR-053",
+        "url": "https://forum.miata.net/vb/showthread.php?t=603931",
+        "confidence": "low",
+        "notes": "Stock ND front bar, hollow 0.90 x 0.09 in, torsion + Puhn arm bending, link MR 0.5 (stage1_test_values_research.md §2). RR-094/RR-053 are excerpts; RR-096 cross-check read."
+      },
+      "arb_rear_stiffness": {
+        "value": 7800,
+        "unit": "N*m/rad",
+        "status": "ESTIMATED",
+        "ref": "RR-094, RR-096",
+        "url": "https://forum.miata.net/vb/showthread.php?t=603931",
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. The Cup car carries the stock Mazda rear bar, so this is the road bar. Stock ND rear bar solid 0.44 in, R 5.25 in, C 6.75 in, L 32.0 in (RR-094, excerpt only), G 79.3 GPa, Puhn arm-bending factor 0.73 -> 35 lbf/in at the bar ends; link MR 0.75 ASSUMED (0.6-0.9). Range 5 000-11 200 (12.1 mm bar variant: 10 700). docs/research/stage1_test_values_research.md §2; ADR-032."
+      },
+      "bump_stops": {
+        "value": "linear (n = 1), rate 10 x wheel rate; gap UNKNOWN",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder rule (suspension.md §10). Part: bump_stop_part (VERIFIED); gap and rate: bump_stop_gap_from_static, bump_stop_rate_factor (ASSUMED)."
+      },
+      "damper_curve_on": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "No damper curve for the road car: straight-line damper from damping_ratio_* (ADR-250)."
+      }
+    },
+    "steering": {
+      "steering_ratio": {
+        "value": 15.5,
+        "unit": "none",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-005, RR-071",
+        "url": "https://portal.mazdausa.com/m176/MusaWeb/musa2/pdf/specs/2016_MX-5_Features_Specs.pdf",
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). On-centre overall ratio 15.5:1, road ND 2016 (RR-071) and 2019 (RR-005); Cup rack NA1J-32-110F identity with the road spec not confirmed. Manual lock angles imply 13.9 average to lock (RR-072); variable ratio UNKNOWN. ADR-032."
+      },
+      "steering_turns_lock_to_lock": {
+        "value": 2.7,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). Road ND2 value."
+      },
+      "steering_wheel_lock_each_side": {
+        "value": 486,
+        "unit": "deg",
+        "status": "ASSUMED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). Derived: 2.7 turns / 2 (= 8.482 rad)."
+      },
+      "mean_road_wheel_lock": {
+        "value": 31.4,
+        "unit": "deg",
+        "status": "ASSUMED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). Derived, constant ratio: 486 deg / 15.5 (= 0.5473 rad). The 2016 manual gives 37.7/32.1 deg inner/outer (mean 34.9 deg, RR-072, max_wheel_angle_*); the derived value is kept until a ratio map exists (steering_geometry.md §8 item 8)."
+      },
+      "max_wheel_angle_inner": {
+        "value": 37.7,
+        "unit": "deg",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-072",
+        "url": "https://hexorcism.com/16ND/sm352850",
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). 37 deg 42 min +/-3 deg, road ND1 2016 shop manual, used for the 2023 rack. Not read by the stage-1 solver. docs/research/steering_geometry.md §2."
+      },
+      "max_wheel_angle_outer": {
+        "value": 32.1,
+        "unit": "deg",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-072",
+        "url": "https://hexorcism.com/16ND/sm352850",
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). 32 deg 06 min +/-3 deg (as inner). Ackermann at lock ~54 % (ESTIMATED, very uncertain, docs/research/steering_geometry.md §2.3)."
+      },
+      "turning_circle_kerb_to_kerb": {
+        "value": 9.39,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-071",
+        "url": "https://portal.mazdausa.com/m176/MusaWeb/musa2/pdf/specs/2016_MX-5_Features_Specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). Diameter, road ND 2016 (30.8 ft). Road value; Cup tyre/wheel offset differ slightly."
+      },
+      "turning_circle_wall_to_wall": {
+        "value": 10.4,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-076",
+        "url": "https://www.roadster.blog/2015/11/mx-5-roadster-nd-technical-specification.html",
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). Diameter; unsourced secondary (roadster.blog)."
+      },
+      "eps": {
+        "value": "Mazda OEM electric power steering, rack-mounted assist, retained",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-001, RR-005",
+        "url": "https://www.imsa.com/wp-content/uploads/sites/32/2026/01/14/TR-MX5-2026-Technical-Regulations-Redline-011426.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). TR 3.12.13f rack as supplied; road spec EPAS."
+      },
+      "eps_type": {
+        "value": "dual-pinion EPAS",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-071",
+        "url": "https://portal.mazdausa.com/m176/MusaWeb/musa2/pdf/specs/2016_MX-5_Features_Specs.pdf",
+        "confidence": "high",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). Road ND 2016 spec sheet; retained in the Cup car (eps). Cup assist map UNKNOWN (eps_calibration)."
+      },
+      "eps_calibration": {
+        "value": null,
+        "unit": "text",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). Assist map of the Cup car not published."
+      },
+      "rack_c_factor": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). Rack travel per pinion revolution (m/rev)."
+      },
+      "ratio_variation_with_angle": {
+        "value": null,
+        "unit": "text",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). "
+      },
+      "ackermann_fraction": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). Dev placeholder for tests (steering.md §7); true value UNKNOWN."
+      },
+      "caster_angle": {
+        "value": 8.3,
+        "unit": "deg",
+        "status": "ESTIMATED",
+        "ref": "RR-072, RR-011",
+        "url": "https://hexorcism.com/16ND/sm352850",
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). Road spec 7.4-8.3 deg +/-1 deg by ride height (RR-072, road VERIFIED); Cup car lowered -> lowest-height band. Adjustable (RR-002 p.3). docs/research/steering_geometry.md §3.1; ADR-032."
+      },
+      "kingpin_inclination": {
+        "value": 13.88,
+        "unit": "deg",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-072",
+        "url": "https://hexorcism.com/16ND/sm352850",
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). 13 deg 53 min (0.2423 rad), 'reference value', road ND1 2016 shop manual (RR-072). docs/research/steering_geometry.md §3.1; ADR-032."
+      },
+      "mechanical_trail": {
+        "value": 0.044,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-072",
+        "url": "https://hexorcism.com/16ND/sm352850",
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). Caster 8.3 deg x loaded radius 0.300 m, caster offset assumed 0; range 0.039-0.046 m. Was a stage-1 TEST-VALUE (0). docs/research/steering_geometry.md §3.2; ADR-032."
+      },
+      "scrub_radius": {
+        "value": 0.015,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-077",
+        "url": "https://forum.miata.net/vb/archive/index.php/t-336114.html",
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). + = contact point outboard. No published ND value; earlier-MX-5 claims 0...+15 mm (RR-077, excerpt) + Cup ET40 wheel vs OEM ET45 = +5 mm; sweep 0...0.030 m. Was a stage-1 TEST-VALUE (0). docs/research/steering_geometry.md §3.3; ADR-032."
+      },
+      "kingpin_track": {
+        "value": 1.46,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-320",
+        "url": "https://www.auto-data.net/en/compare&carId1=17512&carId2=&carId3=",
+        "confidence": "low",
+        "notes": "Front track less twice the ND's scrub radius of 0.015 m."
+      },
+      "eps_assist_gain": {
+        "value": null,
+        "unit": "none",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). FFB only."
+      },
+      "coulomb_friction_at_wheel": {
+        "value": null,
+        "unit": "N*m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). FFB only."
+      },
+      "viscous_damping_at_wheel": {
+        "value": null,
+        "unit": "N*m*s/rad",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). FFB only."
+      },
+      "steering_inertia_at_wheel": {
+        "value": null,
+        "unit": "kg*m^2",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Road ND2 2019-2023 rack, the one the 2025 Cup build is required to use (RR-012). Only if a dynamic column is modelled."
+      }
+    },
+    "tyres_wheels": {
+      "tyre_dry": {
+        "value": "205/45 R17 84W",
+        "unit": "text",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-320",
+        "url": "https://www.auto-data.net/en/compare&carId1=17512&carId2=&carId3=",
+        "confidence": "medium",
+        "notes": "Size only; the grip is the ND road car's."
+      },
+      "tyre_max_load": {
+        "value": 4903,
+        "unit": "N",
+        "status": "ESTIMATED",
+        "ref": "RR-132",
+        "url": null,
+        "confidence": "low",
+        "notes": "Load index 84 = 500 kg (ISO 4000-1 / ETRTO table) x 9.80665; index from a retailer listing (excerpt)."
+      },
+      "tyre_max_speed": {
+        "value": 270,
+        "unit": "km/h",
+        "status": "ESTIMATED",
+        "ref": "RR-132",
+        "url": null,
+        "confidence": "low",
+        "notes": "Speed symbol W = 270 km/h, from the size designation in the listing (excerpt)."
+      },
+      "rim_width": {
+        "value": 7.0,
+        "unit": "in",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-320",
+        "url": "https://www.auto-data.net/en/compare&carId1=17512&carId2=&carId3=",
+        "confidence": "medium",
+        "notes": "Published."
+      },
+      "rim_diameter": {
+        "value": 17,
+        "unit": "in",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-320",
+        "url": "https://www.auto-data.net/en/compare&carId1=17512&carId2=&carId3=",
+        "confidence": "medium",
+        "notes": "Published."
+      },
+      "wheel": {
+        "value": "Standard 17 x 7.0 alloy",
+        "unit": "text",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-320",
+        "url": "https://www.auto-data.net/en/compare&carId1=17512&carId2=&carId3=",
+        "confidence": "medium",
+        "notes": "Size only; the mass is the ND road car's."
+      },
+      "wheel_rim_mass": {
+        "value": 17.8,
+        "unit": "lb",
+        "status": "ASSUMED",
+        "ref": "RR-127",
+        "url": "https://miata.net/faq/wheel_weights.html",
+        "confidence": "low",
+        "notes": "OEM ND 17x7, 8.07 kg; enthusiast table, provenance unclear (excerpt). Not read by the model; the garage wheel option uses it for the spin-inertia delta."
+      }
+    },
+    "tyre": {
+      "model": {
+        "value": "MX5-T1: simplified Magic Formula from physical targets; normalised-slip combined slip; brush-trail Mz; relaxation states. Camber off in v1; temperature, pressure, wear deferred.",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": "RR-027",
+        "url": null,
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Model choice approved in ADR-027; equations per tyres.md §4. RR-027 (Pacejka) cited, not read."
+      },
+      "load_nominal": {
+        "value": 2750.0,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": "ADR-037",
+        "confidence": "high",
+        "notes": "Tyre reference load F_ref, a property of the tyre model, the same for every tyre in the project (ADR-037 F1, numerical reference, not a measured load). Was 2790 N = this car's static corner load (Definition: 1138.1 kg x 9.80665 / 4, static corner load at the road test mass (sim_total_mass).); mu0, p and the K references were re-expressed so forces are unchanged."
+      },
+      "load_max": {
+        "value": 4903,
+        "unit": "N",
+        "status": "ESTIMATED",
+        "ref": "RR-132",
+        "url": null,
+        "confidence": "low",
+        "notes": "Load index 84 (= tyres_wheels.tyre_max_load)."
+      },
+      "load_clamp_model": {
+        "value": 7355,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": "RR-132",
+        "url": null,
+        "confidence": "low",
+        "notes": "1.5 x rated load; numerical clamp (same rule as the Cup DB)."
+      },
+      "radius_unloaded": {
+        "value": 0.3079,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-320",
+        "url": "https://www.auto-data.net/en/compare&carId1=17512&carId2=&carId3=",
+        "confidence": "low",
+        "notes": "From the size."
+      },
+      "radius_effective_rolling": {
+        "value": 0.3029,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-320",
+        "url": "https://www.auto-data.net/en/compare&carId1=17512&carId2=&carId3=",
+        "confidence": "low",
+        "notes": "5 mm less."
+      },
+      "width": {
+        "value": 0.205,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-320",
+        "url": "https://www.auto-data.net/en/compare&carId1=17512&carId2=&carId3=",
+        "confidence": "low",
+        "notes": "From the size."
+      },
+      "contact_pressure": {
+        "value": 206800,
+        "unit": "Pa",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Mazda door-placard pressure not read; 30 psi reused from the Cup base. Used only for contact-patch length -> trail."
+      },
+      "mu_x_peak_nominal": {
+        "value": 1.179,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-059; ADR-037",
+        "url": null,
+        "confidence": "medium",
+        "notes": "ADR-037 P-4 (calibrated at vehicle level, ESTIMATED): Fit: quasi-steady 200 ft skidpad (T-TC-12, ramp 0.025 m/s^2) to 0.95 g and 60-0 mph with the IDEALISED ABS (T-TC-13, target slip 0.8 kappa_m) to 112 ft, jointly (RR-059, MotorTrend 2019 Club, one test). Residuals a_y -0.0001 g, stop 0.003 m. Band = range over p_muy -0.05..-0.20, p_mux 0..-0.15, ABS target fraction 0.6..1.0 (road_fit.csv). It is a calibration to the car as modelled (LLTD, aero, brake balance, ABS): a model error elsewhere moves it. RT-4 and the skidpad are calibration checks now, not validation (ADR-037 item 6). Depends on the idealised ABS efficiency: at target fraction 0.6 it rises to the top of the band. Correlates with p_mux and kappa_m; independent of mu_y0. Was 1.00143 (ASSUMED placeholder). [ADR-038 refit with air drag in the car (road CdA 0.7 ASSUMED), same method and band: 1.196 -> 1.179; residuals a_y -0.0001 g, stop 0.005 m. The first fit had no drag and carried its ~1 % braking share in mu_x0.]",
+        "range": [1.1415, 1.3138],
+        "range_ref": "C2 fit band (road_fit.csv): p_mu and ABS-efficiency dependence"
+      },
+      "mu_y_peak_nominal": {
+        "value": 1.0991,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-059; ADR-037",
+        "url": null,
+        "confidence": "medium",
+        "notes": "ADR-037 P-3 (calibrated at vehicle level, ESTIMATED): Fit: quasi-steady 200 ft skidpad (T-TC-12, ramp 0.025 m/s^2) to 0.95 g and 60-0 mph with the IDEALISED ABS (T-TC-13, target slip 0.8 kappa_m) to 112 ft, jointly (RR-059, MotorTrend 2019 Club, one test). Residuals a_y -0.0001 g, stop 0.003 m. Band = range over p_muy -0.05..-0.20, p_mux 0..-0.15, ABS target fraction 0.6..1.0 (road_fit.csv). It is a calibration to the car as modelled (LLTD, aero, brake balance, ABS): a model error elsewhere moves it. RT-4 and the skidpad are calibration checks now, not validation (ADR-037 item 6). Correlates with p_muy (strongest), alpha_m and the LLTD; weakly with mu_x0. Was 1.00143 (ASSUMED placeholder). [ADR-038 refit with air drag in the car (road CdA 0.7 ASSUMED), same method and band: 1.1013 -> 1.0991; residuals a_y -0.0001 g, stop 0.005 m. The first fit had no drag and carried its ~1 % braking share in mu_x0.]",
+        "range": [1.0563, 1.1916],
+        "range_ref": "C2 fit band (road_fit.csv): p_mu and ABS-efficiency dependence"
+      },
+      "mu_load_sensitivity_x": {
+        "value": -0.09842519685039368,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was -0.1.]",
+        "range": [-0.15, 0.0],
+        "range_ref": "RR-180 pp.38, 50 (mu 'depends very little' on load); judgement band (Tyre_Calibration_Report §3)"
+      },
+      "mu_load_sensitivity_y": {
+        "value": -0.09842519685039368,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was -0.1.]",
+        "range": [-0.2, -0.05],
+        "range_ref": "RR-180 (road tyres load-sensitive too); judgement band (Tyre_Calibration_Report §3)"
+      },
+      "slip_stiffness_x_normalised": {
+        "value": 20,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "range": null,
+        "range_ref": "not independent: tied to mu_x0 and kappa_m (brush theory); RR-180 p.53"
+      },
+      "cornering_stiffness_y_normalised": {
+        "value": 20.29090909090909,
+        "unit": "1/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was 20.]",
+        "range": null,
+        "range_ref": "not independent: tied to mu_y0 and alpha_m (alpha_sl = atan(3 mu F/K_y)); RR-180 p.53"
+      },
+      "load_at_max_cornering_stiffness_factor": {
+        "value": 2.0290909090909093,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. [ADR-037 F1 (P-1): re-expressed about the project reference load 2750 N; forces unchanged (T-TC-01). Previous reference: 2790 N (this car's static corner load). Was 2.0.]",
+        "range": null,
+        "range_ref": "UNKNOWN (MF default form); no evidence"
+      },
+      "slip_stiffness_x_load_factor": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "range": null,
+        "range_ref": "UNKNOWN; no evidence"
+      },
+      "slip_ratio_at_peak": {
+        "value": 0.1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "range": [0.05, 0.15],
+        "range_ref": "RR-180 p.39 (car tyres 5-15 %)"
+      },
+      "slip_angle_at_peak": {
+        "value": 0.12,
+        "unit": "rad",
+        "status": "ASSUMED",
+        "ref": "RR-180, RR-183",
+        "url": null,
+        "confidence": "low",
+        "notes": "Low-profile production tyre: lower half of the published 6-10 deg (RR-183), ADR-250. Was 0.1, the racing tyre's placeholder.",
+        "range": [0.07, 0.17],
+        "range_ref": "RR-180 p.50; RR-183 (production tyres 6-10 deg)"
+      },
+      "sliding_ratio_x": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "range": [0.6, 0.9],
+        "range_ref": "RR-180 p.43 (heating lowers sliding mu); judgement band (Tyre_Calibration_Report §3)"
+      },
+      "sliding_ratio_y": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027.",
+        "range": [0.6, 0.9],
+        "range_ref": "RR-180 p.43; judgement band (Tyre_Calibration_Report §3)"
+      },
+      "camber_mu_loss": {
+        "value": 0,
+        "unit": "1/rad^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. Camber ignored in v1 (true value UNKNOWN).",
+        "range": null,
+        "range_ref": "UNKNOWN (camber known to matter, RR-004 camber table); not modelled (ADR-034 item 5)"
+      },
+      "camber_stiffness": {
+        "value": 0,
+        "unit": "1/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. Camber ignored in v1 (true value UNKNOWN).",
+        "range": null,
+        "range_ref": "UNKNOWN; not modelled (ADR-034 item 5)"
+      },
+      "relaxation_length_long": {
+        "value": 0.3,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-027, RR-022",
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Rule of thumb sigma ~ wheel radius (passenger tyres; race tyres likely shorter). Via RR-022 until the RR-027 page is cited.",
+        "range": [0.12, 0.45],
+        "range_ref": "RR-022; racing shorter; judgement band (Tyre_Calibration_Report §3)"
+      },
+      "relaxation_length_lat": {
+        "value": 0.3,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-027, RR-022",
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. As above.",
+        "range": [0.12, 0.45],
+        "range_ref": "RR-022; racing shorter; judgement band (Tyre_Calibration_Report §3)"
+      },
+      "low_speed_blend_speed": {
+        "value": 3,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Numerical treatment (tyres.md §4.7; ADR-026)."
+      },
+      "low_speed_damping_ratio": {
+        "value": 0.5,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Numerical treatment. Since ADR-036.1 it applies to the lateral direction only; longitudinal uses carcass_damping_ratio_long."
+      },
+      "carcass_damping_ratio_long": {
+        "value": 0.5,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": "RR-027",
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Longitudinal carcass/tread damping ratio zeta_c of the wheel+tread mode, a damper in parallel with the tread spring acting on sigma dkappa'/dt; does not fade with speed and is zero in steady state (ADR-036.1, fix F-1 for KL-047, docs/phase2/KL-047_Investigation.md §5). 0.5 reuses the old low_speed_damping_ratio so standstill behaviour is unchanged; it is not a sourced value. Source needed: Pacejka transient / rigid-ring chapters (RR-027, not read). Order needed against an aggressive slip driver: >= 0.3 (investigation §3.4). RR register: 2026-12-21 additions."
+      },
+      "rolling_resistance_smoothing_speed": {
+        "value": 0.1,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Numerical treatment."
+      },
+      "rolling_resistance_coeff": {
+        "value": 0.012,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-100, RR-029",
+        "url": "https://en.wikipedia.org/wiki/Rolling_resistance",
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. RR-100 'ordinary car tyres on concrete 0.010-0.015' applies directly to a road tyre. f_r 0.012 kept.",
+        "range": [0.01, 0.02],
+        "range_ref": "RR-100, RR-180 p.43"
+      },
+      "vertical_stiffness": {
+        "value": 230000,
+        "unit": "N/m",
+        "status": "ESTIMATED",
+        "ref": "RR-341, RR-367, RR-343",
+        "url": "https://tst.kglmeridian.com/view/journals/tist/33/3/article-p136.xml",
+        "confidence": "medium",
+        "notes": "At the tyre's standard warm pressure. A published formula for radial tyres gives 232 kN/m for 205/45 R17 at 220 kPa (abstract read; its coefficients as quoted in RR-367).",
+        "range": [195000, 260000]
+      },
+      "vertical_stiffness_pressure_gain": {
+        "value": 0.75,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-343, RR-341",
+        "url": "https://saemobilus.sae.org/papers/experimental-evaluation-tyre-vertical-dynamic-stiffness-damping-ride-model-applications-using-flat-trac-2026-26-0607",
+        "confidence": "medium",
+        "notes": "Relative change of the vertical stiffness per relative change of gauge pressure, about the tyre's standard warm pressure. Measured: +12 to 14 % from 216 to 264 kPa, so about 0.6; the formula of RR-341 gives about 0.85.",
+        "range": [0.6, 0.9]
+      },
+      "vertical_damping": {
+        "value": 200,
+        "unit": "N*s/m",
+        "status": "ASSUMED",
+        "ref": "RR-342, RR-345",
+        "url": "https://isy.gitlab-pages.liu.se/fs/en/courses/TSFS02/Lectures/WongChapter1.pdf",
+        "confidence": "low",
+        "notes": "Vertical damping of the rolling tyre: 3 to 4 % of critical at wheel hop. Wong's 360 to 800 N s/m are for tyres dropped without rolling, an upper guide; RR-342 found it small enough to leave out.",
+        "range": [50, 500]
+      },
+      "wheel_mass": {
+        "value": 17.1,
+        "unit": "kg",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-362, RR-346",
+        "url": null,
+        "confidence": "medium",
+        "notes": "Tyre and wheel, weighed by a parts dealer on US 2016 cars: 17.1 kg with the LE wheel, 15.9 kg with the BBS wheel; an owner weighed 15.6 kg. Recorded only; part of the unsprung mass.",
+        "range": [15.6, 17.4]
+      },
+      "wheel_spin_inertia": {
+        "value": 0.96,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": "RR-127, RR-099",
+        "url": "https://miata.net/faq/wheel_weights.html",
+        "confidence": "low",
+        "notes": "Cup estimate (stage1_test_values_research.md §5) reused. Annulus method with the OEM 8.07 kg wheel (RR-127) instead of 7.5 kg adds about +0.02 kg m^2 to the wheel term; road tyre and disc masses not found. Inside the Cup range 0.85-1.10."
+      }
+    },
+    "brakes": {
+      "front_kit": {
+        "value": "Mazda OEM road front brake; vented disc 280 x 22 mm (catalogue excerpt); caliper piston size not found",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": "RR-126",
+        "url": "https://www.bremboparts.com/america/en/catalogue/mazda-mx-5-iv-nd-2-0/000117572-1",
+        "confidence": "low",
+        "notes": ""
+      },
+      "front_disc_diameter": {
+        "value": 0.28,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": "RR-126",
+        "url": "https://www.bremboparts.com/america/en/catalogue/mazda-mx-5-iv-nd-2-0/000117572-1",
+        "confidence": "low",
+        "notes": "Aftermarket catalogue (excerpt, not read)."
+      },
+      "front_disc_thickness": {
+        "value": 0.022,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": "RR-126",
+        "url": "https://www.bremboparts.com/america/en/catalogue/mazda-mx-5-iv-nd-2-0/000117572-1",
+        "confidence": "low",
+        "notes": "As front_disc_diameter."
+      },
+      "rear_brake": {
+        "value": "Mazda stock: 11-in solid disc, single-piston floating caliper",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Road spec sheet: 11-in discs."
+      },
+      "rear_disc_diameter": {
+        "value": 11,
+        "unit": "in",
+        "status": "VERIFIED",
+        "ref": "RR-005",
+        "url": "https://www.mazdausa.com/siteassets/pdf/owners-optimized/2019/mx-5-miata-st/2019_mazda_mx5_features_specs.pdf",
+        "confidence": "high",
+        "notes": "Road ND2 value (0.2794 m)."
+      },
+      "ebd_enabled": {
+        "value": 1,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-179",
+        "url": null,
+        "confidence": "medium",
+        "notes": "Road ND: ABS with EBD and Brake Assist standard (VERIFIED, read in WP-3). The EBD model behaviour is ASSUMED, calibration UNKNOWN (ADR-036.2). 1 = on."
+      },
+      "ebd_cutout_speed": {
+        "value": 2.0,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Contact speed below which EBD does not act (wheel-speed sensing near standstill). No source read; order of magnitude only (ADR-036.2). Below it the rear gets pedal x hardware torque."
+      },
+      "abs_enabled": {
+        "value": 1,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-179",
+        "url": null,
+        "confidence": "medium",
+        "notes": "Road ND: ABS with EBD and Brake Assist standard (RR-179). The model is an idealised slip regulator (behaviour ASSUMED, calibration UNKNOWN; KL-056). 1 = on."
+      },
+      "abs_target_slip_fraction": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same estimate). ABS target slip as a fraction of tyre.slip_ratio_at_peak (below the peak so a torque limit is stable). No source read; real ABS calibration UNKNOWN. Not tuned to RT-4 (ADR-036.2 stage D, KL-056)."
+      },
+      "abs_target_slip_max": {
+        "value": 0.3,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-142",
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same calibration). Largest slip ratio the ABS target may reach where the force peak lies at high slip (loose ground). Calibrated so a full stop from 60 km/h on gravel is 27 % longer than with locked wheels, the figure for ABS on loose gravel in RR-142 (seen in a citing text, primary not read). No effect on sealed surfaces (ADR-051)."
+      },
+      "abs_active": {
+        "value": "modelled: idealised slip regulator (abs_enabled 1, ADR-036.2 stage D)",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": "RR-012, RR-002",
+        "url": "https://flisperformance.com/wp-content/uploads/2026/01/ND2-TSB-2026-01-09-2025-ND.2-PMU-MX-5C-Updates.pdf",
+        "confidence": "medium",
+        "notes": "Corrected 2026-12-21 (ADR-036.2): the sim has no ABS; the earlier text said modelled active. Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. ADR-024. Open question for Flis: active in race trim, with which calibration?"
+      },
+      "abs_calibration": {
+        "value": null,
+        "unit": "text",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Cup calibration UNKNOWN (ADR-024)."
+      },
+      "brake_torque_max_front_per_wheel": {
+        "value": 2000,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Dev placeholder: the Cup ESTIMATED front value reused. The road caliper piston size is UNKNOWN. Stops are tyre-limited: any cap above the front lock torque (about 1180 N m at mu 1.0) gives the same stopping distance; pedal-to-lock travel differs."
+      },
+      "handbrake_torque_max_per_wheel": {
+        "value": 0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Same identity entry as the Cup DB (ADR-046, director-approved 2026-12-27). The stock mechanical handbrake is not modelled (its capacity is UNKNOWN), so 0 = no effect. A hydraulic handbrake component sets it."
+      },
+      "brake_torque_hardware_rear_per_wheel": {
+        "value": 1200,
+        "unit": "N*m",
+        "status": "ESTIMATED",
+        "ref": "RR-099, RR-005",
+        "url": "https://www.autodoc.co.uk/dri/14574565",
+        "confidence": "low",
+        "notes": "Read by the solver since ADR-036.2 (behind EBD; the 670 N*m stand-in brake_torque_max_rear_per_wheel is retired). Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. 0.45 (ASSUMED) x 100 bar (ASSUMED) x 2.268e-3 m^2 (38 mm floating, RR-099 excerpt) x 0.118 m (ASSUMED, 280 mm disc) = 1204 N*m. docs/research/stage1_test_values_research.md §7."
+      }
+    },
+    "aero": {
+      "drag_area_CdA": {
+        "value": 0.7,
+        "unit": "m^2",
+        "status": "ASSUMED",
+        "ref": "RR-054",
+        "url": null,
+        "confidence": "low",
+        "notes": "No published ND/ND2 C_D or frontal area found (2026-12-24 search: Mazda spec decks, Mazda Giho 2015 roadster paper index, spec sites; none state either). Same placeholder as the Cup base (unsourced C_D ~0.39 claim x estimated A 1.80 m^2; published overall W 1.735 m x H 1.235 m = 2.14 m^2 box, A/box ~0.84). Range 0.58-0.85 (C_D 0.33-0.40, A 1.75-2.0). Not chosen to fit RT-1/RT-3. Read by the solver (ADR-034 item 3, KL-046)."
+      },
+      "lift_area_ClA_front": {
+        "value": 0,
+        "unit": "m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. True value UNKNOWN. No downforce is entered without data (DB §4, ADR-027)."
+      },
+      "lift_area_ClA_rear": {
+        "value": 0,
+        "unit": "m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. As above."
+      },
+      "environment_default": {
+        "value": "ISA sea level (ISO 2533), dry air, no wind",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": "RR-047",
+        "url": null,
+        "confidence": "medium",
+        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. aerodynamics.md §11; RR-047 not read."
+      }
+    }
+  }
+}

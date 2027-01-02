@@ -1,0 +1,26 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "s14_drift",
+  "name": "Nissan Silvia S14, drift car",
+  "base": "s14",
+  "class": "open",
+  "components": {
+    "engine": "engine.s15_drift",
+    "clutch": "clutch.race",
+    "gearbox": "gearbox.dog",
+    "differential": "differential.plate_2way",
+    "springs": "suspension.sport",
+    "steering": "steering.drift_lock",
+    "tyre": "tyres.tw200",
+    "tyre_rear": "tyres.drift_street",
+    "handbrake": "brakes.hydraulic_handbrake",
+    "roof": "chassis.race_shell",
+    "front_splitter": "aerodynamics.street_kit",
+    "side_skirts": "aerodynamics.wide_arches",
+    "rear_wing": "aerodynamics.big_wing",
+    "wheels": "wheels.deep_dish"
+  },
+  "setup": {},
+  "notes": "Set up like the S15 drift car, and drives like it for now."
+}

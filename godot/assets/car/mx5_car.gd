@@ -54,8 +54,8 @@ const Cockpit := preload("res://godot/assets/car/car_cockpit.gd")
 const PAINT_CUP := Color(0.70, 0.025, 0.045)
 const PAINT_RALLY := Color(0.90, 0.91, 0.93)     ## under the blue and orange bands
 const LIVERIES := ["plain", "race", "rally"]
-const RANGE_KEYS := ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax", "mx5_na", "mx5_nb", "mx5_nc"]   ## cars drawn by RangeBody, SingleBody and KartBody
-const CAR_KEYS := ["cup", "road", "seven", "mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax", "mx5_na", "mx5_nb", "mx5_nc"]      ## colour sets (Game.colours), in menu order
+const RANGE_KEYS := ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax", "mx5_na", "mx5_nb", "mx5_nc", "mx5_na94", "mx5_nb01", "mx5_nc09", "mx5_nc13", "s13", "s14", "s14k"]   ## cars drawn by RangeBody, SingleBody and KartBody
+const CAR_KEYS := ["cup", "road", "seven", "mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax", "mx5_na", "mx5_nb", "mx5_nc", "mx5_na94", "mx5_nb01", "mx5_nc09", "mx5_nc13", "s13", "s14", "s14k"]      ## colour sets (Game.colours), in menu order
 const KARTS := ["sr5", "dmax"]
 const BARE_ALUMINIUM := Color(0.60, 0.61, 0.63)
 const PAINT_ROAD := Color(0.42, 0.015, 0.025)
@@ -96,6 +96,7 @@ var _from_sim := false                       ## wheel size comes from the runnin
 var _seven: SevenBody                        ## the other car's body, built when it is first shown
 var _range: RangeBody                        ## body of one of the other closed cars, built when it is first shown
 var _mx5_nodes: Array[Node] = []             ## the MX-5's body and cockpit, hidden while another car is shown
+var _shell_year := 2019                      ## model year of the MX-5 body now shown
 var _drop := Vector2.ZERO                    ## ride-height change front, rear [m], drawn only
 var _seated: DriverSeated                    ## moves the driver's arms and feet
 var _pedal_in := Vector3.ZERO                ## clutch, brake, throttle as given by set_pedals
@@ -144,7 +145,7 @@ func set_look(to: Dictionary) -> void:
 	var design: Array = CarDesign.clean(look.get("design", []))
 	for k: StringName in [&"tub", &"body"]:
 		CarDesign.show_on(_mats[k], design)
-	var style := _range.wheel_style(true, parts) if _range != null else CarWheelStyles.of(String(parts.get("wheels", "")))
+	var style := _range.wheel_style(true, parts) if _range != null else CarWheelStyles.of(CarWheelStyles.in_year(String(parts.get("wheels", "")), year_of(look)))
 	var rear_style := _range.wheel_style(false, parts) if _range != null else CarWheelStyles.rear_of(style, parts)
 	if not _from_sim:
 		wheel_radius = float(style.get("tyre_r", WHEEL_RADIUS))
@@ -162,7 +163,7 @@ func set_look(to: Dictionary) -> void:
 	driver_pitch = KART_PITCH if _range is KartBody else 0.0
 	driver_eye = (_range.eye() if _range != null else SevenBody.EYE if is_seven() else EYE_ESTIMATED) + Vector3(0, lerpf(_drop.x, _drop.y, 0.85), 0)
 	bonnet_eye = (_range.bonnet_eye() if _range != null else SevenBody.BONNET_EYE if is_seven() else BONNET_MOUNT) + Vector3(0, _drop.x, 0)
-	var swapped := was.is_empty() or car_key(was) != car_key(look)
+	var swapped := was.is_empty() or car_key(was) != car_key(look) or year_of(was) != year_of(look)
 	if swapped or was.get("parts") != parts:
 		if _extras != null:
 			_extras.queue_free()
@@ -224,6 +225,11 @@ static func car_key(l: Dictionary) -> String:
 	return String(l.car) if String(l.get("car", "")) == "seven" or RANGE_KEYS.has(l.get("car", "")) else ("road" if bool(l.get("road", false)) else "cup")
 
 
+## The ND's model year, for its lamps and wheels.
+static func year_of(l: Dictionary) -> int:
+	return int(l.get("year", 2019))
+
+
 static func standard_paint(key: String) -> Color:
 	return RangeShapes.PAINTS[key] if RangeShapes.PAINTS.has(key) else {"road": PAINT_ROAD, "cup": PAINT_CUP, "seven": SevenBody.PAINT}[key]
 
@@ -252,6 +258,14 @@ func _show_shell() -> void:
 		add_child(_range)
 		_range.build(_mats)
 		tri_count += _range.tri_count
+	if is_mx5() and _shell_year != year_of(look):
+		_shell_year = year_of(look)
+		var to := CarShell.kit(_mats, _shell_year >= 2024).node("Body")
+		var body := get_node("Body") as MeshInstance3D
+		body.mesh = to.mesh
+		for i in to.mesh.get_surface_count():
+			body.set_surface_override_material(i, to.get_surface_override_material(i))
+		to.free()
 	for n in _mx5_nodes:
 		n.visible = is_mx5()
 	if _seven != null:

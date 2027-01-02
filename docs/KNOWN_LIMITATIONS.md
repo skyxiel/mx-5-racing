@@ -555,6 +555,12 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - Hand-placed shots: Brooklands, Brands Hatch, Cadwell Park, London, Monaco, Tokyo, Midnight Docks, Omote-Rokko both ways, Great Orme. All other maps use the ones worked out from the road. The night maps are dark in them.
 - On Vale in free drive the shots show the time trial circuit, then the car where it stands.
 
+### KL-156 Model years and the older Silvias drive like another car (ADR-156)
+- The MX-5 years drive like the 2019 ND road car, the S13 and S14 like the S15: engine, gearbox, mass, suspension, steering, brakes, air and grip. The 2016 ND really has 158 hp instead of 181. Times set in them mean nothing yet.
+- Lamps, mouths, wheels and overhangs are shaped by eye (ASSUMED). Rim widths of the S13 and S14 are ASSUMED; the tracks of the 1996 S14 are those of 1994.
+- The cockpits do not change with the year, except that the Silvia S13 has an older dash. No own engine sounds. The ND years share one set of colours.
+- Not driven by a person yet, and not timed on a real graphics card.
+
 ### KL-155 The older MX-5s drive like the ND (ADR-155)
 - Engine, gearbox, mass, suspension, steering, brakes, air and tyre grip of the NA, NB and NC are the ND road car's. Only the sizes are their own. Times set in them mean nothing yet.
 - The bodies are shaped by eye from the published sizes; overhangs, lamps and cabin are ASSUMED. No soft top up, no hardtop, no own engine sound. Rivals do not use them, except with "The same as mine".

@@ -3,7 +3,7 @@ extends Node3D
 ##   Godot --path . res://godot/assets/car/car_preview.tscn -- --out=C:/dir
 ## Saves 8 views round the car + close-ups into --out, prints the triangle
 ## count and the mean frame time, then quits.
-## --row=a,b,c puts several cars of RangeBody side by side in two pictures instead.
+## --row=a,b,c puts several cars of RangeBody side by side in two pictures instead (2016, 2019, 2024: the ND road car of that year).
 
 const SEAT := Vector3(-0.36, 0, 0)
 
@@ -107,14 +107,14 @@ func _row(out: String, keys: PackedStringArray) -> void:
 	for i in keys.size():
 		var c: Mx5Car = (load("res://godot/assets/car/mx5_car.tscn") as PackedScene).instantiate()
 		add_child(c)
-		c.set_look({"car": keys[i], "road": true, "parts": {}})
+		c.set_look({"car": keys[i], "road": true, "parts": {}} if not keys[i].begins_with("20") else {"car": "mx5", "road": true, "year": int(keys[i]), "parts": {"wheels": "oem_17x7"}})
 		c.set_lamps("--lamps" in OS.get_cmdline_user_args())
 		c.stand()
 		c.position = Vector3((i - (keys.size() - 1) * 0.5) * 2.5, 0, 0.35 * absf(i - (keys.size() - 1) * 0.5))
 		c.rotation.y = 0.42
 	cam.fov = 28.0
 	for v: Array in [["row_front", Vector3(0.0, 2.3, -11.5)], ["row_rear", Vector3(0.0, 2.6, 11.5)]]:
-		cam.position = v[1]
+		cam.position = (v[1] as Vector3) * maxf(1.0, keys.size() / 3.0)
 		cam.look_at(Vector3(0, 0.45, 0))
 		await _shot("%s/%s.png" % [out, v[0]])
 

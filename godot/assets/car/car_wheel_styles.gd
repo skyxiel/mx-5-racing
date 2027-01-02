@@ -12,6 +12,8 @@ const DEFAULT := "rays_17x75_cup"
 const STYLES := {
 	"rays_17x75_cup": {"title": "Twin five-spoke", "spokes": 5, "pair": 0.17, "hub_w": 0.013, "rim_w": 0.014, "dish": 0.016, "width": 7.5, "color": Color(0.055, 0.055, 0.06), "metal": 0.5, "rough": 0.35},
 	"oem_17x7": {"title": "Factory ten-spoke", "spokes": 10, "pair": 0.0, "hub_w": 0.012, "rim_w": 0.018, "dish": 0.004, "width": 7.0, "color": Color(0.30, 0.31, 0.34), "metal": 0.7, "rough": 0.32},
+	"oem_2016": {"title": "Factory ten-spoke, 2016", "spokes": 10, "pair": 0.0, "hub_w": 0.012, "rim_w": 0.018, "dish": 0.004, "width": 7.0, "color": Color(0.13, 0.135, 0.145), "metal": 0.7, "rough": 0.34},
+	"oem_2024": {"title": "Factory wheel, 2024", "spokes": 8, "pair": 0.10, "hub_w": 0.010, "rim_w": 0.011, "dish": 0.008, "width": 7.0, "color": Color(0.20, 0.205, 0.22), "metal": 0.75, "rough": 0.26},
 	"te37_17x75": {"title": "Forged six-spoke", "spokes": 6, "pair": 0.0, "hub_w": 0.026, "rim_w": 0.034, "dish": 0.022, "width": 7.5, "color": Color(0.42, 0.27, 0.12), "metal": 0.75, "rough": 0.38},
 	"wheels.kogeki_17x8": {"title": "Mesh seven-spoke", "spokes": 7, "pair": 0.20, "hub_w": 0.010, "rim_w": 0.010, "dish": 0.028, "width": 8.0, "color": Color(0.17, 0.18, 0.20), "metal": 0.7, "rough": 0.4, "cross": true},
 	"wheels.kogeki_17x9": {"title": "Deep nine-spoke", "spokes": 9, "pair": 0.0, "hub_w": 0.014, "rim_w": 0.016, "dish": 0.052, "width": 9.0, "color": Color(0.05, 0.05, 0.055), "metal": 0.5, "rough": 0.35, "lip": true},
@@ -30,6 +32,11 @@ const STYLES := {
 
 static func of(id: String) -> Dictionary:
 	return STYLES.get(id, STYLES[DEFAULT])
+
+
+## The factory wheel as it came in that year; any other wheel is the same in every year.
+static func in_year(id: String, year: int) -> String:
+	return "oem_%d" % year if id == "oem_17x7" and STYLES.has("oem_%d" % year) else id
 
 
 ## The rear wheel's style: the same design, wider when wide rear tyres are fitted.

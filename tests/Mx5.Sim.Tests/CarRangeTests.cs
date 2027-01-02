@@ -14,7 +14,8 @@ public class CarRangeTests(ITestOutputHelper output)
 {
     private const double Mph = 0.44704, Rpm = Math.PI / 30;
     private static readonly GarageService G = GarageService.LoadDefault();
-    private static readonly string[] Cars = ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax", "mx5_na", "mx5_nb", "mx5_nc"];
+    private static readonly string[] Cars = ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax", "mx5_na", "mx5_nb", "mx5_nc",
+        "road_nd1_2016", "road_nd3_2024", "mx5_na94", "mx5_nb01", "mx5_nc09", "mx5_nc13", "s13", "s14", "s14k"];
 
     private static CarSpec Preset(string id)
     {
@@ -80,6 +81,29 @@ public class CarRangeTests(ITestOutputHelper output)
         var k = TyreManoeuvres.Skidpad(s, TestCar.Settings);
         output.WriteLine($"{id}: 0-60 {r.T60:F2} s, skidpad {k.MaxSteadyLatAccelG:F3} g, understeer {k.UndersteerGradientRadPerG * 180 / Math.PI:F2} deg/g");
         Assert.InRange(r.T60, 4.8, 7.2); Assert.InRange(k.MaxSteadyLatAccelG, 0.85, 1.05);
+    }
+
+    // Further years and models (ADR-156): own published sizes (RR-318 to RR-325), everything else of the car they are like.
+    [Theory]
+    [InlineData("road_2016", "road_stock", 0, 0, 0, 0)]
+    [InlineData("road_2024", "road_stock", 0, 0, 0, 0)]
+    [InlineData("mx5_na94_road", "mx5_na_road", 2.265, 1.410, 1.430, 0.2888)]
+    [InlineData("mx5_nb01_road", "mx5_nb_road", 2.265, 1.405, 1.430, 0.2955)]
+    [InlineData("mx5_nc09_road", "mx5_nc_road", 2.330, 1.490, 1.495, 0.3079)]
+    [InlineData("mx5_nc13_road", "mx5_nc_road", 2.330, 1.490, 1.495, 0.3079)]
+    [InlineData("s13_road", "s15_road", 2.475, 1.465, 1.460, 0.3075)]
+    [InlineData("s14_road", "s15_road", 2.525, 1.480, 1.470, 0.3160)]
+    [InlineData("s14k_road", "s15_road", 2.525, 1.480, 1.470, 0.3160)]
+    public void AnotherYear_HasItsOwnSizes_AndTheNumbersAndPartsOfTheCarItIsLike(string id, string like, double wheelbase, double front, double rear, double radius)
+    {
+        var s = Preset(id); var from = Preset(like);
+        if (wheelbase == 0) (wheelbase, front, rear, radius) = (from.WheelbaseM, from.TrackFrontM, from.TrackRearM, from.TyreAt(0).UnloadedRadiusM);
+        Assert.Equal(wheelbase, s.WheelbaseM, 3); Assert.Equal(front, s.TrackFrontM, 3); Assert.Equal(rear, s.TrackRearM, 3); Assert.Equal(radius, s.TyreAt(0).UnloadedRadiusM, 4);
+        Assert.Equal(from.MassKg, s.MassKg, 6); Assert.Equal(from.Drivetrain.GearRatios, s.Drivetrain.GearRatios); Assert.Equal(from.Engine.WotTorqueNm, s.Engine.WotTorqueNm); Assert.Equal(from.TyreAt(0).MuY0, s.TyreAt(0).MuY0, 6);
+        string own = G.Preset(id).Selection.BaseId, other = G.Preset(like).Selection.BaseId;
+        string[] Offered(string b) => G.CategoriesFor(b, GarageMode.Open).SelectMany(c => c.Options.Select(o => $"{c.Id}={o.Id}{(o.IsDefaultOn(b) ? " standard" : "")}")).ToArray();
+        Assert.Equal(Offered(other), Offered(own));
+        Assert.True(Offered(own).Length > 50);
     }
 
     [Fact]
