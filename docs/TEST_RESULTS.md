@@ -904,3 +904,8 @@ Cloud container without a graphics card.
 - `--selftest --part=karts`: 0 failures.
 - `--budget`, `kt_daytona_mk`: 0.67 M triangles, 678 draws, 60 MB at 320x180. Before this change: 0.87 M, 760 draws, 60 MB.
 - Not checked: a person driving it, a real graphics card, the frame rate on the owner's PC.
+
+## Daytona ground and bushes (ADR-344), 2027-01-02
+- `--selftest --part=karts`: 0 failures.
+- `--budget`, `kt_daytona_mk`: 0.67 M triangles, 680 draws, 60 MB; with `--race`: 0.72 M, 631 draws, 67 MB (320x180).
+- Not checked: a real graphics card, the frame rate on the owner's PC.

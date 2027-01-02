@@ -21,7 +21,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.ndimage import gaussian_filter1d
-from scipy.spatial import cKDTree
+from scipy.spatial import Delaunay, cKDTree
 
 import uk_scenery
 from build_uk_circuits import FAR_CELL, FAR_ZOOM, HEIGHTS_BY, OSM_BY, SINK, Heights, lap_length, resample, spline
@@ -47,7 +47,10 @@ SITES = {
                    "lane_limit_mph": 2,         # RR-401
                    # Kart kerbs: narrow, flat blocks, nearly flush. Their height and slope are data for the kerb physics (2.5): nothing
                    # is drawn raised until it can be driven. Judged from pictures; ASSUMED (no measurement exists).
-                   "look": {"kerb_width_m": 0.5},
+                   "look": {"kerb_width_m": 0.5,
+                            # Colours from the owner's video stills (worn grey tarmac, dry summer grass). Drawn by us.
+                            "road": [0.43, 0.43, 0.44], "grain": 0.24, "grass_a": [0.42, 0.45, 0.21], "grass_b": [0.58, 0.52, 0.28],
+                            "grass_dry": [0.68, 0.57, 0.34], "mown": [0.56, 0.51, 0.27], "concrete": [0.68, 0.66, 0.61]},
                    "kerb_profile": {"width_m": 0.5, "height_m": 0.02, "inner_edge_m": 0.0, "slope_deg": 2.3, "status": "ASSUMED from pictures; not built into the road"},
                    # A kart grid: [m] from the line to the front of the first box, and from one place to the next.
                    "grid": {"first_m": 2.5, "gap_m": 2.5, "car_half_len_m": 0.95, "box_half_width_m": 0.75},
@@ -380,6 +383,18 @@ def build(name, src, heights, far_heights):
             v = v + rng.uniform(-1.2, 1.2, 2)
             if rng.random() < keep_ and free(v, 2.5) and not scene._at(scene.paved, v):
                 out_list.append([round(float(v[0]), 1), round(float(v[1]), 1), round(float(rng.uniform(low, high)), 2)])
+    # Low bushes dotted over the grass inside the lap, clear of the road, the pit lane and the walls.
+    inside = Delaunay(driven[hull_at])
+    lo_, hi_ = driven.min(axis=0), driven.max(axis=0)
+    wall_tree = cKDTree(np.concatenate([np.array(w_line) for w_line in walls])) if walls else None
+    got = []
+    for v in rng.uniform(lo_, hi_, (2500, 2)):
+        if inside.find_simplex(v) < 0 or centre.query(v)[0] < width / 2 + 8.5 or lane_tree.query(v)[0] < lane_half + 4:
+            continue
+        if (wall_tree is not None and wall_tree.query(v)[0] < 2) or (got and np.hypot(*(np.array(got) - v).T).min() < 6.3) or scene._at(scene.paved, v):
+            continue
+        got.append(v)
+        bushes.append([round(float(v[0]), 1), round(float(v[1]), 1), round(float(rng.uniform(0.35, 0.75)), 2)])
     # Banners on the outer barrier, facing in.
     banners = []
     spots = [(a, b) for line_ in guard for a, b in zip(line_, line_[1:])]

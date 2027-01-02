@@ -1475,3 +1475,6 @@ Aerial pictures give 1129 m along the middle of the tarmac, OpenStreetMap 1121 m
 - Added where the pictures show them: outer steel barrier, tyres on the walls and in stacks, banners with made-up names, floodlights, parked karts, containers, hedge and tree lines.
 - The far terrain reaches 720 m instead of 2560 m.
 - On a kart track every tree and bush uses the simple mesh: all stand 10 m or more from the road, and the detailed ones cost 1.4 M triangles.
+
+## ADR-344 Daytona's ground and bushes (2027-01-02)
+- Worn grey tarmac with visible stone, dry straw-coloured grass and low bushes inside the lap, as the owner's pictures show. All are the existing shaders with the track's own colours (`look` in its json); no texture files were added.
