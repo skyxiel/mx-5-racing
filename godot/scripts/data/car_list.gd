@@ -34,6 +34,14 @@ static func of_base(base: String) -> Dictionary:
 	return {}
 
 
+## For a model that still drives on another one's figures ("physics_from"): a line that says so, else "".
+static func borrowed(model: Dictionary) -> String:
+	var from := of_base(String(model.get("physics_from", "")))
+	if from.is_empty():
+		return ""
+	return "Drives like the %s for now." % String(from.model.get("generation", from.model.title))
+
+
 ## The builds of a model that can be used, the player's own first.
 static func configurations(base: String) -> Array:
 	var mine: Array = Game.garage.Builds().filter(func(b: Dictionary) -> bool: return bool(b.ok) and b.selection.base == base)

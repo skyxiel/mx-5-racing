@@ -52,7 +52,7 @@ func build() -> void:
 		var step := 1 if _car == "" else (2 if _base == "" else 3)
 		var car := CarList.car(_car)
 		Ui.title(col, ["Choose a car" if not _pick.is_valid() else "Add a car to the garage", car.get("title", ""), car.get("title", "")][step - 1],
-			["", "Choose the model.", "%s. Choose the configuration." % CarList.of_base(_base).model.title if step == 3 else ""][step - 1])
+			["", "Choose the model.", ("%s. Choose the configuration. %s" % [CarList.of_base(_base).model.title, CarList.borrowed(CarList.of_base(_base).model)]).strip_edges() if step == 3 else ""][step - 1])
 		_trail(col, step)
 		match step:
 			1: _cars(PlacePicker.tile_grid(col, 3))
@@ -144,7 +144,7 @@ func _models(col: Node, car: Dictionary) -> void:
 		for m: Dictionary in car.models:
 			if m.get("generation", "") == g:
 				var on: bool = _now().base == m.base
-				var t := _tile(grid, _shown(m.base), m.title, "%s %s" % [car.title, g], on, func() -> void:
+				var t := _tile(grid, _shown(m.base), m.title, ("%s %s" % [car.title, g]).strip_edges() + ("" if CarList.borrowed(m) == "" else "\n" + CarList.borrowed(m)), on, func() -> void:
 					_base = m.base
 					_show())
 				t.fact("car", m.get("kind", "Road"))

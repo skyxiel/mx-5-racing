@@ -545,6 +545,7 @@ func _choose_car(ui: Control, room: Node3D) -> void:
 			shown.append_array((list.call("configurations", m.base) as Array).map(func(b: Dictionary) -> String: return b.name))
 	var missing: Array = game.garage.Builds().filter(func(b: Dictionary) -> bool: return bool(b.ok) and shown.count(b.name) != 1).map(func(b: Dictionary) -> String: return b.name)
 	_true("cars: every build stands under one model, missing: %s" % [missing], missing.is_empty() and shown.size() > 30)
+	_true("cars: a model on borrowed figures says so", list.call("borrowed", {"physics_from": "road_nd2_club"}) == "Drives like the ND for now." and list.call("borrowed", {"title": "x"}) == "")
 	_true("cars: the saved one comes first", list.call("configurations", "road_nd2_club")[0].name == "Pad test road")
 	game.set_garage_selection(game.garage.Preset("cup_spec"))
 	var p: Control = game.push_screen(picker.new())
