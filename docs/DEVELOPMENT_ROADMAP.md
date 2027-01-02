@@ -92,6 +92,7 @@ Order: 2.1 and 2.8 side by side, then 2.2, then the core lane 2.3, 2.4, 2.6 in t
 - **Goal:** sourced values or ranges for tyre vertical and camber stiffness, ND suspension geometry, spring rates, brake parts, drag and lift, inertia, engine part throttle. Research only.
 - **Owns:** `docs/research/`, proposals for RESEARCH_REGISTER and the car data.
 - **Done when:** every item has a value with a source, or a labelled estimate with a range and the reasoning.
+- **Result:** `docs/research/stage2_missing_numbers.md` (2027-01-02). Values are proposals; the package that uses a row enters it in the car data.
 - **Level 3, size 1 (S). Free lane. Needs:** nothing, start early.
 
 ### 2.9 Engine, clutch and manual gearbox
