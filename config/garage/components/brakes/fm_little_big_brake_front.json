@@ -91,6 +91,6 @@
     },
     "direction_basis": "Engineering expectation relative to the base car with this slot at its default (checked by T-MOD-CAT-2; metrics defined in tests/Mx5.Sim.Tests/CatalogueTests.cs)."
   },
-  "caveat": "Unsprung effect (wheel hop) not modelled until the unsprung DOF (PM §7.16); torque effect not modelled (no pad/piston data).",
+  "caveat": "Torque effect not modelled (no pad/piston data).",
   "metadata": {}
 }

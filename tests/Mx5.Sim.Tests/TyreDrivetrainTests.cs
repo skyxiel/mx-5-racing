@@ -200,22 +200,26 @@ public class TyreDrivetrainTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// Brake step on the front-left wheel at 20 m/s in neutral; kappa' recorded every substep. The mode is fitted with AR(2)
+    /// Brake step on the wheels at 20 m/s in neutral; kappa' of the front-left wheel recorded every substep. The mode is fitted with AR(2)
     /// over <paramref name="fitWindowS"/> after the step (ADR-036.1: with the carcass damping the mode is heavily damped,
     /// zeta ~0.75, so zero-crossing / peak counting no longer works; the window is 4 envelope time constants of the oracle).
+    /// <paramref name="held"/>: the body runs on at its speed and height, as on a drum rig. The oracle is for that case; a free car also
+    /// slows, pitches and loads its front wheels while the slip builds up (ADR-323).
     /// </summary>
-    private static (double Wd, double Zeta, double Fn, double Speed, double Final, double Dt) StepResponse(int substeps, double brake, double fitWindowS)
+    private static (double Wd, double Zeta, double Fn, double Speed, double Final, double Dt) StepResponse(int substeps, double brake, double fitWindowS, bool held = true, double? theta = null)
     {
-        var v = TestCar.Make(substeps: substeps);
+        var v = new Vehicle(TestCar.Spec, theta is { } th ? TestCar.Settings with { WheelSolveTheta = th } : TestCar.Settings, substepsPerTick: substeps);
         v.Reset(0, 0, 0, 20, 0);
         for (int k = 0; k < 240; k++) v.Tick(default); // settle at 20 m/s, neutral
         var kap = new List<double> { v.State.SlipKappa[0] };
         double fn = v.Diag.NormalLoad[0], speed = v.State.VelocityE.X;
+        var (position, orientation, velocity) = (v.State.PositionE, v.State.OrientationEB, v.State.VelocityE);
         int n = (int)(0.4 / v.Dt);
         for (int k = 0; k < n; k++)
         {
             v.StepSubstep(new DriverInputs { Brake = brake }, default, k % substeps == 0);
             kap.Add(v.State.SlipKappa[0]);
+            if (held) (v.State.PositionE, v.State.OrientationEB, v.State.VelocityE, v.State.AngularVelocityB) = (position, orientation, velocity, Vec3.Zero);
         }
         double final = kap.Skip(kap.Count - kap.Count / 8).Average();
         int nFit = Math.Min(kap.Count, (int)Math.Ceiling(fitWindowS / v.Dt));
@@ -223,10 +227,11 @@ public class TyreDrivetrainTests(ITestOutputHelper output)
         return (wnS * Math.Sqrt(Math.Max(0, 1 - zS * zS)), zS, fn, speed, final, v.Dt);
     }
 
+    /// <summary>T-NUM-11: the swing of wheel speed against lagged slip, within 1 % of the hand calculation at the operating step, and second order in the step (KL-020).</summary>
     [Fact]
     public void TNum11_WheelAndLaggedSlipStepResponse()
     {
-        double brake = 0.02; // 30 N m front: linear range
+        double brake = 0.02; // 40 N m front: linear range
         var sp = TestCar.Spec.Tyre;
         var probe = StepResponse(SimInfo.SubstepsPerTick, brake, 0.05);
         double K = new Mx5T1(sp).SlipStiffnessX(probe.Fn), R = sp.RollingRadiusM, I = sp.WheelSpinInertiaKgM2, sig = sp.RelaxationLengthLongM;
@@ -234,23 +239,23 @@ public class TyreDrivetrainTests(ITestOutputHelper output)
         // mode keeps w_n^2 = R^2 K/(I sigma) and gains zeta_c: zeta = zeta_c + V/(2 sigma w_n). Was zeta = V/(2 sigma w_n).
         double wn = Math.Sqrt(R * R * K / (I * sig)), zeta = sp.CarcassDampingRatioLong + probe.Speed / sig / (2 * wn), wd = wn * Math.Sqrt(1 - zeta * zeta);
         double window = 4.0 / (zeta * wn);
-        var r = StepResponse(SimInfo.SubstepsPerTick, brake, window);
-        output.WriteLine($"V = {r.Speed:F2} m/s, F_N = {r.Fn:F0} N, K_x = {K:F0} N: analytic w_n = {wn:F2} rad/s, zeta = {zeta:F4}, w_d = {wd:F2} rad/s; AR(2) fit window {1000 * window:F1} ms; steady kappa' {r.Final:E3} (-T_b/(R K) = {-brake * TestCar.Spec.BrakeTorqueMaxNm[0] / (R * K):E3}, car deceleration not included)");
-        double wdDiscOp = double.NaN, zetaDiscOp = double.NaN;
+        double steady = -(brake * TestCar.Spec.BrakeTorqueMaxNm[0] + sp.RollingResistanceCoeff * probe.Fn * sp.UnloadedRadiusM) / (R * K); // brake and rolling resistance
+        output.WriteLine($"V = {probe.Speed:F2} m/s, F_N = {probe.Fn:F0} N, K_x = {K:F0} N: analytic w_n = {wn:F2} rad/s, zeta = {zeta:F4}, w_d = {wd:F2} rad/s; AR(2) fit window {1000 * window:F1} ms; steady kappa' {probe.Final:E3}, by hand {steady:E3}");
+        Assert.InRange(probe.Final / steady, 0.99, 1.01);
+        var swing = new List<double>();
         foreach (int n in new[] { 4, 8, 16 })
         {
-            var m = n == SimInfo.SubstepsPerTick ? r : StepResponse(n, brake, window);
-            // Linearly implicit Euler on the continuous pole p: z = 1/(1 - p dt).
-            double dt = m.Dt, re = -zeta * wn, dr = 1 - re * dt, di = -wd * dt, den = dr * dr + di * di;
-            double zr = dr / den, zi = -di / den;
-            double wdDisc = Math.Atan2(zi, zr) / dt, sigDisc = -0.5 * Math.Log(zr * zr + zi * zi) / dt;
-            double zetaDisc = sigDisc / Math.Sqrt(sigDisc * sigDisc + wdDisc * wdDisc);
-            if (n == SimInfo.SubstepsPerTick) { wdDiscOp = wdDisc; zetaDiscOp = zetaDisc; }
-            output.WriteLine($"dt = 1/{1 / dt:F0} s: simulated w_d = {m.Wd:F2} rad/s ({(m.Wd - wd) / wd:P2}), zeta = {m.Zeta:F4} ({(m.Zeta - zeta) / zeta:P2}); linearly-implicit-Euler prediction w_d = {wdDisc:F2}, zeta = {zetaDisc:F4}");
+            var m = StepResponse(n, brake, window);
+            var euler = StepResponse(n, brake, window, theta: 1);
+            var free = StepResponse(n, brake, window, held: false);
+            swing.Add(m.Wd);
+            output.WriteLine($"dt = 1/{1 / m.Dt:F0} s: w_d = {m.Wd:F2} rad/s ({m.Wd / wd - 1:P2}), zeta = {m.Zeta:F4} ({m.Zeta / zeta - 1:P2}); with implicit Euler (until physics version 2) {euler.Wd / wd - 1:P2} and {euler.Zeta / zeta - 1:P2}; free car {free.Wd:F2} rad/s, {free.Zeta:F4}");
+            Assert.True(Math.Abs(m.Wd / wd - 1) < 0.01, "damped frequency within 1 %, at the step of the player's car (1/1920 s) and of race rivals (1/960 s)");
+            Assert.True(Math.Abs(m.Zeta / zeta - 1) < 0.01, "damping ratio within 1 %");
+            Assert.True(Math.Abs(m.Wd / wd - 1) < 0.1 * Math.Abs(euler.Wd / wd - 1));
         }
-        // Report: the sim against the discrete-scheme prediction (implementation check, not the spec bound).
-        output.WriteLine($"sim vs linearly-implicit prediction at the operating dt: w_d {(r.Wd - wdDiscOp) / wdDiscOp:P2}, zeta {(r.Zeta - zetaDiscOp) / zetaDiscOp:P2}");
-        Assert.True(Math.Abs(r.Wd - wd) / wd < 0.01, "damped frequency within 1 % at the operating dt (1/1920 s)");
-        Assert.True(Math.Abs(r.Zeta - zeta) / zeta < 0.01, "damping ratio within 1 % at the operating dt (1/1920 s, spec tolerance)");
+        double order = Math.Log2((swing[0] - swing[1]) / (swing[1] - swing[2]));
+        output.WriteLine($"order of the step: {order:F2}");
+        Assert.InRange(order, 1.7, 2.3);
     }
 }

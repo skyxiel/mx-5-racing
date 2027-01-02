@@ -328,6 +328,7 @@ public class HandlingTests(ITestOutputHelper output)
             var v = TestCar.Make(spec); v.AutoClutch = true; v.Reset(0, 0, 0, 0, 1);
             v.Surfaces = new SurfaceLayer(table, new SplitMu(table.IndexOf("asphalt"), table.IndexOf("grass_wet")));
             double maxLambda = 0, maxExcess = double.NegativeInfinity, maxDw = 0, maxW = 0;
+            int inARow = 0, mostInARow = 0;
             var dts = spec.Drivetrain;
             for (int k = 0; k < 4 * 240; k++)
                 for (int n = 0; n < v.SubstepsPerTick; n++)
@@ -337,7 +338,12 @@ public class HandlingTests(ITestOutputHelper output)
                     double lam = Math.Abs(v.Diag.LsdTorque);
                     double cap = dts.LsdPreloadNm + dts.LsdLockingAccel * Math.Max(tc, 0) + dts.LsdLockingDecel * Math.Max(-tc, 0);
                     maxLambda = Math.Max(maxLambda, lam);
-                    if (dts.DiffType != DiffType.Spool) maxExcess = Math.Max(maxExcess, (lam - cap) / Math.Max(cap, 1));
+                    if (dts.DiffType != DiffType.Spool)
+                    {
+                        double excess = (lam - cap) / Math.Max(cap, 1);
+                        maxExcess = Math.Max(maxExcess, excess);
+                        mostInARow = Math.Max(mostInARow, inARow = excess > 1e-9 ? inARow + 1 : 0);
+                    }
                     maxDw = Math.Max(maxDw, Math.Abs(v.State.WheelSpin[3] - v.State.WheelSpin[2]));
                     maxW = Math.Max(maxW, Math.Max(Math.Abs(v.State.WheelSpin[2]), Math.Abs(v.State.WheelSpin[3])));
                 }
@@ -348,7 +354,7 @@ public class HandlingTests(ITestOutputHelper output)
                 Assert.True(maxDw <= 1e-9 * Math.Max(1, maxW), "spool: equal wheel speeds");
                 Assert.True(maxLambda > Stock.Drivetrain.LsdPreloadNm, "spool: transfers more than the preload");
             }
-            else Assert.True(maxExcess <= 1e-4, "|T_R - T_L| <= T_p + k|T_c| (relative; a stuck pair's final lambda may exceed the explicit release estimate by solver round-off)");
+            else Assert.True(maxExcess <= 1e-3 && mostInARow <= 1, "|T_R - T_L| <= T_p + k|T_c|; only the one step in which the plates let go may end above it, by what the torque grew within that step");
             if (ReferenceEquals(spec, open)) Assert.True(maxLambda <= 1e-9, "open: T_L = T_R");
         }
         Assert.True(ends["spool"] >= ends["OEM Cup clutch-pack"] && ends["OEM Cup clutch-pack"] > ends["open (parameter set)"], "more locking, more split-mu traction");

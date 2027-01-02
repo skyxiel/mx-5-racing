@@ -5,7 +5,7 @@ namespace Mx5.Sim.Model;
 
 /// <summary>
 /// The four corners (PHYSICS_MODEL §4.3 steps 3-4): spring, bump stop, damper and anti-roll bar between the body and the road,
-/// without wheel mass. Gives the load on each tyre.
+/// without wheel mass. Gives the load on each tyre. Cars with wheel mass use <see cref="WheelMassModel"/> instead.
 /// </summary>
 internal static class SuspensionModel
 {
@@ -36,6 +36,7 @@ internal static class SuspensionModel
                 d.Contact[i] = fn[i] > 0;
             }
             d.Compression[i] = delta[i]; d.CompressionRate[i] = deltaDot[i]; d.NormalLoad[i] = fn[i];
+            d.WheelTravel[i] = delta[i] - c.DesignCompressionM; d.WheelTravelRate[i] = deltaDot[i]; d.SuspensionLoad[i] = fn[i];   // rigid tyre
         }
     }
 }

@@ -4,7 +4,7 @@
   "vehicle": {
     "name": "Caterham Seven 420R, S3 chassis, 5-speed",
     "base_id": "caterham_420r",
-    "definition_version": "seven v1",
+    "definition_version": "seven v1.1",
     "purpose": "Second car (ADR-056).",
     "owner": "technical-researcher (edits with director approval, ADR-019)",
     "decision": "ADR-056",
@@ -602,7 +602,11 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Not published: small wheel, upright and disc."
+        "notes": "Not published: small wheel, upright and disc.",
+        "range": [
+          19,
+          29
+        ]
       },
       "unsprung_mass_rear": {
         "value": 28,
@@ -611,7 +615,11 @@
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "Not published: as the front plus half the de Dion tube."
+        "notes": "Not published: as the front plus half the de Dion tube.",
+        "range": [
+          22,
+          34
+        ]
       },
       "inertia_roll_Ixx": {
         "value": 185,
@@ -1297,13 +1305,43 @@
         "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
       },
       "vertical_stiffness": {
-        "value": null,
+        "value": 172000,
         "unit": "N/m",
-        "status": "UNKNOWN",
-        "ref": null,
+        "status": "ESTIMATED",
+        "ref": "RR-341",
+        "url": "https://tst.kglmeridian.com/view/journals/tist/33/3/article-p136.xml",
+        "confidence": "low",
+        "notes": "Not published. The formula used for the MX-5 (RR-341), for 195/50 R15 at the Seven's 24 psi (165 kPa).",
+        "range": [
+          130000,
+          215000
+        ]
+      },
+      "vertical_stiffness_pressure_gain": {
+        "value": 0.75,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-343, RR-341",
+        "url": "https://saemobilus.sae.org/papers/experimental-evaluation-tyre-vertical-dynamic-stiffness-damping-ride-model-applications-using-flat-trac-2026-26-0607",
+        "confidence": "medium",
+        "notes": "Model setting, as the MX-5: relative change of the vertical stiffness per relative change of gauge pressure, about the tyre's standard warm pressure.",
+        "range": [
+          0.6,
+          0.9
+        ]
+      },
+      "vertical_damping": {
+        "value": 140,
+        "unit": "N*s/m",
+        "status": "ASSUMED",
+        "ref": "RR-342, RR-345",
         "url": null,
-        "confidence": "none",
-        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+        "confidence": "low",
+        "notes": "The same share of critical damping as the MX-5's rolling tyre, 3.5 %.",
+        "range": [
+          35,
+          350
+        ]
       },
       "wheel_mass": {
         "value": null,

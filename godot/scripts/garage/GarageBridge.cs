@@ -227,13 +227,13 @@ public partial class GarageBridge : Node
     }
 
     /// <summary>Readable name for a setup id in the time-trial log: a saved setup or preset with that id, the base
-    /// default ("Cup-spec"), or the id itself.</summary>
+    /// default ("Cup-spec"), the car alone when its data have changed since (they are part of the id), or the id itself.</summary>
     public string NameForSetupId(string id)
     {
         if (id == "" || id == "base") return "Cup race car (standard)";
         foreach (var b in Svc.Bases)
             foreach (var m in b.Modes)
-                if (SetupId(FromSelection(Svc.DefaultSelection(b.Id, m))) == id) return b.Id.StartsWith("road") ? "Road car (standard)" : b.Id.StartsWith("cup") ? "Cup race car (standard)" : b.Title + " (standard)";
+                if (SetupId(FromSelection(Svc.DefaultSelection(b.Id, m))) == id) return ShortName(b) + " (standard)";
         try
         {
             foreach (var s in GarageSetupStore.LoadAll(SetupsPath))
@@ -242,6 +242,10 @@ public partial class GarageBridge : Node
         catch (Exception) { }
         foreach (var p in Svc.Presets)
             if (SetupId(FromSelection(p.Selection)) == id) return p.Title;
+        foreach (var b in Svc.Bases)
+            if (id.StartsWith(b.Id + "-", StringComparison.Ordinal)) return ShortName(b) + " (older data)";
         return id;
     }
+
+    private static string ShortName(GarageBase b) => b.Id.StartsWith("road") ? "Road car" : b.Id.StartsWith("cup") ? "Cup race car" : b.Title;
 }

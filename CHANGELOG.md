@@ -9,6 +9,14 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 - **Change a car where it stands:** "Model and configuration" in the garage car menu. What it was is saved first if it had no name
 - **Save the car you are using** right where you choose its configuration
 
+### Better to drive
+- **Every wheel moves by itself.** Each one now has its own weight and rides on a tyre that gives, in all cars and for the computer drivers too. Bumps, rough ground and hard landings load the car the way they do in real life, and it leans a little more in corners. Karts follow with their own frame
+- **Ready for real kerbs:** the tyres can feel the shape of a kerb over their whole length. The circuits get shaped kerbs in the next step; until then they are still flat
+- **Computer drivers start better.** They no longer change up while their wheels only spin: the Mini and the Caterham get away up to 0.7 s quicker
+
+### Good to know
+- Laps driven before this are kept and marked as older physics
+
 ## 0.3.3-alpha (not published yet): better driving feel, go-karts, a 3D track builder and smarter rivals
 
 ### Better to drive

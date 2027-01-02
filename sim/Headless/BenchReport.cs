@@ -68,7 +68,7 @@ public static class BenchReport
             c => [V(c, "step_g", 2), V(c, "step_wheel_deg", 1), V(c, "step_t90_s", 2), V(c, "step_overshoot_pct", 0), V(c, "step_roll_deg", 2)]);
         Table("Slow sine steer", $"The same angle, side to side at {cfg.SineHz.ToString(inv)} Hz.", ["Cornering g", "Car behind the wheel, ms", "Peak wheel torque, Nm"],
             c => [V(c, "sine_g", 2), V(c, "sine_lag_ms", 0), V(c, "sine_torque_nm", 1)]);
-        Table("Kerb strike", $"{(cfg.KerbHeightM * 1000).ToString("F0", inv)} mm kerb under the left wheels at {(cfg.KerbSpeedCar / Bench.Mph).ToString("F0", inv)} mph (karts {(cfg.KerbSpeedKart / Bench.Mph).ToString("F0", inv)} mph). Wheels have no mass and tyres no spring yet (package 2.3), so the loads are not to be trusted.",
+        Table("Kerb strike", $"{(cfg.KerbHeightM * 1000).ToString("F0", inv)} mm kerb under the left wheels at {(cfg.KerbSpeedCar / Bench.Mph).ToString("F0", inv)} mph (karts {(cfg.KerbSpeedKart / Bench.Mph).ToString("F0", inv)} mph). The size of the peak rests on estimated tyre stiffness: about 15 % either way (package 2.3). Karts have no wheel mass or tyre spring in the model, so theirs are not to be trusted.",
             ["Peak load, front left, kN", "× standing load", "Off the ground, ms", "Peak roll °", "Turned off line °"],
             c => [V(c, "kerb_peak_kn", 1), V(c, "kerb_peak_x_static", 1), V(c, "kerb_air_ms", 0), V(c, "kerb_roll_deg", 1), V(c, "kerb_yaw_deg", 1)]);
         Table($"{cfg.Laps} laps by the computer driver", $"Cars on `{cfg.CircuitCar}`, karts on `{cfg.CircuitKart}`, from a standing start, driver pace {cfg.DriverPace.ToString(inv)}. Not lap records.",

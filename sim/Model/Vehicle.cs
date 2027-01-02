@@ -7,10 +7,11 @@ using Mx5.Sim.Tyres;
 namespace Mx5.Sim.Model;
 
 /// <summary>
-/// The stage-1 car: 6-DOF rigid body on four massless corner spring-dampers (PHYSICS_MODEL §4.3), tyre MX5-T1
+/// The car: a rigid body on four wheels that move up and down with their own mass on springy tyres (PHYSICS_MODEL §7.16), or on four
+/// massless corner spring-dampers (§4.3) where a car's data does not have what that needs; tyre MX5-T1
 /// with relaxation states, engine, SADEV gearbox + final drive + clutch + LSD, brakes, kinematic steering.
 /// This class holds the car together: its state, the order of one substep and the motion of the body. The parts are in their own
-/// files (ADR-322): <see cref="GroundContact"/>, <see cref="SteeringModel"/>, <see cref="SuspensionModel"/>, <see cref="TyreModel"/>,
+/// files (ADR-322): <see cref="GroundContact"/>, <see cref="SteeringModel"/>, <see cref="WheelMassModel"/> or <see cref="SuspensionModel"/>, <see cref="TyreModel"/>,
 /// <see cref="BrakeModel"/>, <see cref="DrivetrainModel"/>, <see cref="AeroModel"/>, and <see cref="WheelSolver"/> for the wheel speeds.
 /// Integration (§2.2, ADR-026 as amended by ADR-030): semi-implicit Euler for the body; linearly implicit
 /// per-block update for wheel spin and lagged slips (each undriven wheel one block; the driven wheels + engine one block);
@@ -90,11 +91,13 @@ public sealed class Vehicle
         if (Dt * substepsPerTick != TickDtS)
             throw new ArgumentException($"N = {substepsPerTick} substeps of {Dt} s do not make the tick {TickDtS} s exactly.");
         GroundHeightM = settings.GroundHeightM;
-        _w = new StepWork(spec, Dt);
+        _w = new StepWork(spec, settings, Dt);
         _drivetrain = new DrivetrainModel(this);
         _solver = new WheelSolver(this, _w, _drivetrain.Driven);
     }
 
+    /// <summary>The wheels move with their own mass on springy tyres (PHYSICS_MODEL §7.16); false: massless corners on rigid tyres.</summary>
+    public bool WheelsHaveMass => _w.Wheels != null;
     /// <summary>The wheels the gearbox turns (ids FL 0, FR 1, RL 2, RR 3).</summary>
     public IReadOnlyList<int> DrivenWheels => _drivetrain.Driven;
     /// <summary>Speed of the gearbox output seen by the final drive: the mean of the driven wheels. [rad/s]</summary>
@@ -104,7 +107,8 @@ public sealed class Vehicle
 
     /// <summary>
     /// Mechanical energy of the stored states (T-NUM-3/6/7, T-VD-7): body translation and rotation, gravity,
-    /// corner springs and ARBs, wheel and engine spin. Tyre tread deflection is not included (KL). [J]
+    /// corner springs and ARBs, wheel and engine spin, and the wheels' own motion on their tyres (§7.16). Tyre tread deflection is not
+    /// included (KL). [J]
     /// </summary>
     public double MechanicalEnergyJ(bool includeEngine = true)
     {
@@ -117,15 +121,18 @@ public sealed class Vehicle
         var delta = new double[4];
         for (int i = 0; i < 4; i++)
         {
-            var p = s.PositionE + R * sp.Corners[i].PositionB;
-            int hint = s.GroundHint[i];
-            var gs = Ground.Sample(p.X, p.Y, ref hint);
-            delta[i] = sp.Corners[i].DesignCompressionM + gs.Normal.Z * (gs.Height - p.Z);
-            e += sp.Corners[i].SpringEnergy(delta[i]);
+            if (!WheelsHaveMass)
+            {
+                var p = s.PositionE + R * sp.Corners[i].PositionB;
+                int hint = s.GroundHint[i];
+                var gs = Ground.Sample(p.X, p.Y, ref hint);
+                delta[i] = sp.Corners[i].DesignCompressionM + gs.Normal.Z * (gs.Height - p.Z);
+                e += sp.Corners[i].SpringEnergy(delta[i]);
+            }
             e += 0.5 * sp.TyreAt(i).WheelSpinInertiaKgM2 * s.WheelSpin[i] * s.WheelSpin[i];
         }
         double df = delta[0] - delta[1], dr = delta[2] - delta[3];
-        e += 0.5 * sp.ArbFrontNPerM * df * df + 0.5 * sp.ArbRearNPerM * dr * dr;
+        e += _w.Wheels?.ExtraEnergyJ(this, _w.WheelAngle) ?? 0.5 * sp.ArbFrontNPerM * df * df + 0.5 * sp.ArbRearNPerM * dr * dr;
         if (includeEngine) e += 0.5 * sp.Engine.InertiaKgM2 * s.EngineSpeed * s.EngineSpeed;
         return e;
     }
@@ -221,9 +228,11 @@ public sealed class Vehicle
         w.Rt = w.R.Transposed();
         w.RatesB = s.AngularVelocityB;
         w.Hurt = Damage is { Any: true, Effect: > 0 } ? Damage : null;
+        w.SuspensionLossW = 0;
         SteeringModel.Turn(Spec, u.SteerCmd, w);
         GroundContact.Find(this, w);
-        SuspensionModel.Loads(Spec, w, Diag);
+        if (w.Wheels is null) SuspensionModel.Loads(Spec, w, Diag);
+        else w.Wheels.Loads(this, w, Diag);
 
         // 4. Tyre forces, and what they do to the steering wheel.
         TyreModel.Forces(this, w);
@@ -240,7 +249,7 @@ public sealed class Vehicle
         // 6. Everything that acts on the body.
         w.ForceE = new Vec3(0, 0, -w.MassKg * Units.StandardGravity) + tl.ForceE;
         w.MomentB = tl.MomentB;
-        w.PowerNc = tl.ForceE.Dot(s.VelocityE) + tl.MomentB.Dot(w.RatesB);
+        w.PowerNc = tl.ForceE.Dot(s.VelocityE) + tl.MomentB.Dot(w.RatesB) - w.SuspensionLossW;
         AddWheelForces(s, w, tl.AnchorEnabled);
         AeroModel.Add(this, w);
         Diag.AccelerationE = w.ForceE / w.MassKg;
@@ -293,25 +302,28 @@ public sealed class Vehicle
             }
             w.ForceE += fi;
             var mzE = nG[i] * f.Mz;
-            w.MomentB += Spec.Corners[i].PositionB.Cross(w.Rt * fi) + w.Rt * mzE;
-            // Non-conservative power at step k (T-NUM-6): everything except the corner springs/ARB.
+            w.ContactForceB[i] = w.Rt * fi;
+            w.MomentB += w.Arm[i].Cross(w.ContactForceB[i]) + w.Rt * mzE;
+            // Non-conservative power at step k (T-NUM-6): everything except the corner springs/ARB, or the springs of the tyres.
             var fiNc = fi - nG[i] * (w.Delta[i] > 0 ? w.SpringLoad[i] : 0);
             w.PowerNc += fiNc.Dot(vP[i]) + mzE.Dot(w.R * w.RatesB);
         }
     }
 
-    /// <summary>7a. Semi-implicit Euler for the body.</summary>
+    /// <summary>7a. Semi-implicit Euler for the body, and for wheels with their own mass.</summary>
     private void MoveBody(VehicleState s, StepWork w)
     {
         double dt = Dt;
-        var wB = w.RatesB;
-        var vNew = s.VelocityE + dt * w.ForceE / w.MassKg;
-        var iB = Spec.InertiaB;
-        var wNew = wB + dt * (iB.Inverse() * (w.MomentB - wB.Cross(iB * wB)));
-        s.VelocityE = vNew;
-        s.AngularVelocityB = wNew;
-        s.PositionE += dt * vNew;
-        s.OrientationEB = (s.OrientationEB * Quat.ExpPure(0.5 * dt * wNew)).Normalized();
+        if (w.Wheels != null) w.Wheels.Move(s, w);
+        else
+        {
+            var wB = w.RatesB;
+            var iB = Spec.InertiaB;
+            s.VelocityE += dt * w.ForceE / w.MassKg;
+            s.AngularVelocityB = wB + dt * (iB.Inverse() * (w.MomentB - wB.Cross(iB * wB)));
+        }
+        s.PositionE += dt * s.VelocityE;
+        s.OrientationEB = (s.OrientationEB * Quat.ExpPure(0.5 * dt * s.AngularVelocityB)).Normalized();
     }
 
     private static double WrapAngle(double a)

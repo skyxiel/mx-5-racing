@@ -32,7 +32,7 @@
       "status": "ASSUMED",
       "ref": "RR-127",
       "confidence": "low",
-      "notes": "Spin-inertia change for 6.80 vs 8.07 kg wheels: I_wheel = m (0.7 x 0.205^2 + 0.3 x 0.19^2 / 2) = 0.0348 m (70 % barrel at 0.205 m, 30 % disc to 0.19 m: stage1_test_values_research.md §5 split, ASSUMED). Masses from an enthusiast table (excerpt). Unsprung-mass change not modelled (CarSpec has no unsprung mass); rim width has no effect in the model."
+      "notes": "Spin-inertia change for 6.80 vs 8.07 kg wheels: I_wheel = m (0.7 x 0.205^2 + 0.3 x 0.19^2 / 2) = 0.0348 m (70 % barrel at 0.205 m, 30 % disc to 0.19 m: stage1_test_values_research.md §5 split, ASSUMED). Masses from an enthusiast table (excerpt). Change of wheel weight not entered (this part has no mass items); rim width has no effect in the model."
     }
   ],
   "mass_items": [],
