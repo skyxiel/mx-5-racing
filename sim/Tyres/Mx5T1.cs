@@ -20,7 +20,7 @@ public struct TyreForces
     public double My;
     /// <summary>True when F_N was above the model clamp (flag, never silent: tyres.md §4.10).</summary>
     public bool LoadClamped;
-    /// <summary>True when the force vector was scaled back to max(mu_x, mu_y) F_N.</summary>
+    /// <summary>True when the force vector was scaled back to max(mu_x, mu_y) F_N, or what camber adds to mu_y F_N.</summary>
     public bool ScaledBack;
 }
 
@@ -44,7 +44,7 @@ public readonly record struct TyreSurface(
 /// <summary>
 /// Tyre model MX5-T1 (docs/research/tyres.md §4): simplified Magic Formula from physical targets,
 /// normalised-slip combination, brush-trail Mz, relaxation states evaluated by the caller,
-/// documented low-speed damping. Camber terms are present but zero in v1 (c_gamma0 = 0).
+/// documented low-speed damping. A leaning wheel pulls the way it leans and grips a little less (PHYSICS_MODEL §7.20.4).
 /// </summary>
 public sealed class Mx5T1(TyreSpec spec)
 {
@@ -89,16 +89,16 @@ public sealed class Mx5T1(TyreSpec spec)
     }
 
     /// <summary>Load-dependent coefficients (tyres.md §4.3) for the x and y curves.</summary>
-    private void Coefficients(double fn, double gamma,
+    private void Coefficients(double fn, double lean,
         out double muX, out double muY, out double kx, out double ky,
         out double bx, out double cx, out double ex, out double by, out double cy, out double ey)
-        => Coefficients(fn, gamma, TyreSurface.Reference, out muX, out muY, out kx, out ky, out bx, out cx, out ex, out by, out cy, out ey);
+        => Coefficients(fn, lean, TyreSurface.Reference, out muX, out muY, out kx, out ky, out bx, out cx, out ex, out by, out cy, out ey);
 
     /// <summary>
     /// Load- and surface-dependent coefficients. Surface factors multiply mu, K and the peak slips; a surface sliding
     /// ratio (not NaN) replaces the tyre's. With <see cref="TyreSurface.Reference"/> every product is x·1.0 (exact).
     /// </summary>
-    private void Coefficients(double fn, double gamma, in TyreSurface surface,
+    private void Coefficients(double fn, double lean, in TyreSurface surface,
         out double muX, out double muY, out double kx, out double ky,
         out double bx, out double cx, out double ex, out double by, out double cy, out double ey)
     {
@@ -106,7 +106,7 @@ public sealed class Mx5T1(TyreSpec spec)
         var sf = AsMet(surface);
         double dfz = (fn - s.NominalLoadN) / s.NominalLoadN;
         muX = s.MuX0 * (1.0 + s.MuLoadSensX * dfz) * sf.MuScale;
-        muY = s.MuY0 * (1.0 + s.MuLoadSensY * dfz) * (1.0 - s.CamberMuLoss * gamma * gamma) * sf.MuScale;
+        muY = s.MuY0 * (1.0 + s.MuLoadSensY * dfz) / (1.0 + s.CamberMuLoss * lean * lean) * sf.MuScale;
         kx = fn * s.SlipStiffnessXNorm * (1.0 + s.SlipStiffnessXLoadFactor * dfz) * sf.StiffnessScale;
         ky = s.CorneringStiffnessYNorm * s.NominalLoadN
              * Math.Sin(2.0 * Math.Atan(fn / (s.LoadAtMaxCorneringStiffnessFactor * s.NominalLoadN))) * sf.StiffnessScale;
@@ -156,13 +156,14 @@ public sealed class Mx5T1(TyreSpec spec)
     /// Forces from the lagged slips (kappa', q') and load. Velocities are the contact-point velocity in W
     /// (vcx, vcy) and the longitudinal slip velocity vsx = vcx - Omega R_e, used only by the low-speed damping.
     /// <paramref name="cornerMassKg"/> is the corner's static mass share m_c (tyres.md §4.7).
+    /// <paramref name="lean"/> is the sine of the angle between wheel and road, + = top to the right.
     /// </summary>
-    public TyreForces Evaluate(double fnN, double kappa, double q, double gammaRad,
+    public TyreForces Evaluate(double fnN, double kappa, double q, double lean,
         double vcx, double vcy, double vsx, double omegaRadS, double cornerMassKg)
-        => Evaluate(fnN, kappa, q, gammaRad, vcx, vcy, vsx, omegaRadS, cornerMassKg, TyreSurface.Reference);
+        => Evaluate(fnN, kappa, q, lean, vcx, vcy, vsx, omegaRadS, cornerMassKg, TyreSurface.Reference);
 
     /// <summary>As above, on the ground surface <paramref name="sf"/> (PHYSICS_MODEL §4.6).</summary>
-    public TyreForces Evaluate(double fnN, double kappa, double q, double gammaRad,
+    public TyreForces Evaluate(double fnN, double kappa, double q, double lean,
         double vcx, double vcy, double vsx, double omegaRadS, double cornerMassKg, in TyreSurface sf)
     {
         var r = new TyreForces();
@@ -171,21 +172,24 @@ public sealed class Mx5T1(TyreSpec spec)
         double fn = fnN;
         if (fn > s.LoadClampN) { fn = s.LoadClampN; r.LoadClamped = true; }
 
-        Coefficients(fn, gammaRad, sf, out double muX, out double muY, out double kx, out double ky,
+        Coefficients(fn, lean, sf, out double muX, out double muY, out double kx, out double ky,
             out double bx, out double cx, out double ex, out double by, out double cy, out double ey);
         double dx = muX * fn, dy = muY * fn;
-        double cGamma = s.CamberStiffness * fn;
+        // Camber (§7.20.4). A part of the pull stays at the limit of grip and adds to it. The rest only moves the slip at which the tyre
+        // makes no side force, so it is gone at the limit. Without slip the two add up to camber stiffness x lean x load.
+        double pull = s.CamberStiffness * lean * fn, stays = s.CamberThrustAtPeak * pull * sf.MuScale, shift = (1.0 - s.CamberThrustAtPeak) * pull / ky;
         double peakSlipScale = AsMet(sf).PeakSlipScale;
         double km = s.SlipRatioAtPeak * peakSlipScale, tanAm = Math.Tan(s.SlipAngleAtPeakRad) * peakSlipScale;
 
         // Combined slip, normalised slip vector (tyres.md §4.5).
-        double sx = kappa / km, sy = q / tanAm;
+        double sx = kappa / km, sy = (q - shift) / tanAm;
         double sn = Math.Sqrt(sx * sx + sy * sy);
-        double fx, fy, dFxDk, dFxDq;
+        double fx, fy, fromSlip, dFxDk, dFxDq;
         if (sn < 1e-9)
         {
             fx = kx * kappa;
-            fy = ky * q - cGamma * gammaRad;
+            fy = ky * (q - shift) - stays;
+            fromSlip = ky * q;
             dFxDk = kx;
             dFxDq = 0;
         }
@@ -193,9 +197,9 @@ public sealed class Mx5T1(TyreSpec spec)
         {
             var (f0x, df0x) = PureCurve(sn * km, bx, cx, dx, ex);
             var (f0y, _) = PureCurve(sn * tanAm, by, cy, dy, ey);
-            double gFade = Math.Max(0.0, 1.0 - sn);
             fx = f0x * sx / sn;
-            fy = f0y * sy / sn - cGamma * gammaRad * gFade;
+            fy = f0y * sy / sn - stays / (1.0 + sx * sx);       // a sliding, locked wheel is pushed against its motion only
+            fromSlip = f0y * (q / tanAm) / sn;
             // Analytic slope: Fx = G(sn) sx with G = F0x(sn km)/sn.
             double g = f0x / sn;
             double dg = (df0x * km * sn - f0x) / (sn * sn);
@@ -211,7 +215,7 @@ public sealed class Mx5T1(TyreSpec spec)
         // The side force acts behind the contact centre in the direction of travel, so rolling backwards puts it ahead of the
         // centre along x_W and the trail changes sign. Blended over a small speed so nothing jumps at standstill; V_cx >= 0 untouched.
         if (vcx < 0) trail *= s.ReverseTrailBlendMs > 0 ? 1.0 - 2.0 * SmoothStep(0.0, s.ReverseTrailBlendMs, -vcx) : -1.0;
-        double mz = -trail * fy;
+        double mz = -trail * fromSlip;      // camber pulls at the middle of the patch (RR-389)
 
         // Longitudinal carcass/tread damping (ADR-036.1, KL-047 fix F-1): a damper in parallel with the tread spring,
         // F = c_xd sigma dkappa'/dt = c_xd (Omega R_e - V_cx - |V_cx| kappa'). It does not fade with speed and is zero
@@ -237,7 +241,7 @@ public sealed class Mx5T1(TyreSpec spec)
         }
 
         // Scale back to the friction limit (tyres.md §4.5, §4.7).
-        double fMax = Math.Max(muX, muY) * fn;
+        double fMax = Math.Max(Math.Max(muX, muY) * fn, muY * fn + Math.Abs(stays));
         double mag = Math.Sqrt(fx * fx + fy * fy);
         if (mag > fMax)
         {

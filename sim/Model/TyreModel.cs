@@ -19,10 +19,22 @@ internal static class TyreModel
         Vec3[] xw = w.Xw, yw = w.Yw, nG = w.Normal;
         for (int i = 0; i < 4; i++)
         {
-            double st = w.WheelAngle[i];
+            double st = w.WheelsLean ? w.Heading[i] : w.WheelAngle[i], lean = 0;     // lean: its sine
             d.SteerAngle[i] = st;
-            Vec3 hE = w.R * new Vec3(Math.Cos(st), Math.Sin(st), 0);
-            var hz = hE - nG[i] * hE.Dot(nG[i]); // heading projected on the road tangent plane
+            Vec3 hz;
+            if (w.WheelsLean)
+            {
+                // §7.20: the wheel rolls square to its spin axis, and leans by what that axis is off the road's plane (top to the right +).
+                var axle = w.R * w.Axle[i];
+                hz = axle.Cross(nG[i]);
+                lean = axle.Dot(nG[i]);
+            }
+            else
+            {
+                Vec3 hE = w.R * new Vec3(Math.Cos(st), Math.Sin(st), 0);
+                hz = hE - nG[i] * hE.Dot(nG[i]); // heading projected on the road tangent plane
+            }
+            d.Camber[i] = Math.Asin(Math.Clamp(i % 2 == 0 ? -lean : lean, -1, 1));
             double hl = hz.Length;
             xw[i] = hl > 1e-9 ? hz / hl : Vec3.UnitX;
             yw[i] = nG[i].Cross(xw[i]); // y_W = z_W x x_W, z_W = road normal
@@ -31,7 +43,7 @@ internal static class TyreModel
             wk[i].Vsx = wk[i].Vcx - s.WheelSpin[i] * re[i];
             car.ContactVx[i] = wk[i].Vcx; car.ContactVy[i] = wk[i].Vcy;
             wk[i].F = car.HorizontalTyreForces
-                ? car.TyreAt(i).Evaluate(fn[i], s.SlipKappa[i], s.SlipQ[i], 0.0, wk[i].Vcx, wk[i].Vcy, wk[i].Vsx, s.WheelSpin[i], w.CornerMassKg[i], w.Surface[i])
+                ? car.TyreAt(i).Evaluate(fn[i], s.SlipKappa[i], s.SlipQ[i], lean, wk[i].Vcx, wk[i].Vcy, wk[i].Vsx, s.WheelSpin[i], w.CornerMassKg[i], w.Surface[i])
                 : default;
             d.Fx[i] = wk[i].F.Fx; d.Fy[i] = wk[i].F.Fy; d.Mz[i] = wk[i].F.Mz; d.TyreLoadClamped[i] = wk[i].F.LoadClamped;
             d.ContactPatchLength[i] = 2 * ContactPatch.HalfLengthM(fn[i], car.Spec.TyreAt(i).ContactPressurePa, car.Spec.TyreAt(i).WidthM);

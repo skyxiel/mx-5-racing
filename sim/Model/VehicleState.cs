@@ -156,6 +156,7 @@ public sealed class StepDiagnostics
     public double[] SlipRatio = new double[4];         // steady-state kappa (telemetry oracle; NaN when |vcx| < 0.1)
     public double[] SlipAngle = new double[4];         // steady-state alpha [rad]
     public double[] SteerAngle = new double[4];        // road-wheel angle [rad]
+    public double[] Camber = new double[4];            // of the wheel to the road, top outward + (§7.20); 0 where the model has no lean [rad]
     public double[] KingpinMoment = new double[2];     // M_k FL, FR about the steering axes, ISO + = steers left [N m]
     public double SteeringWheelTorqueNm;               // T_sw from the tyres at the car's steering wheel, + = CCW [N m]
     public double[] BrakeTorque = new double[4];       // friction torque actually applied (signed, on the wheel) [N m]

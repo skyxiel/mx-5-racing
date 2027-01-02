@@ -490,7 +490,7 @@ public sealed partial class GarageService
             }
             var rearDb = rearSlot ? baseDb.WithOverrides(currentRear.Values) : null;
             spec = CarSpecAssembler.Assemble(effectiveDb, _settings, mass, rearDb);
-            spec = SuspensionSetup.ShiftBumpStops(spec, rideHeight);
+            spec = SuspensionSetup.ShiftWheels(spec, rideHeight);
             spec = ApplyModelInputs(spec, nonDefault, effectiveDb, changes);
             if (spec.UnsprungMassKg.Length == 4) spec = spec with { UnsprungMassKg = AddUnsprung(spec.UnsprungMassKg, nonDefault.SelectMany(o => o.MassItems)) };
             spec.Validate();

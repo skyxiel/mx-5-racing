@@ -73,13 +73,18 @@ public static class SuspensionSetup
         return m with { CgHeightM = m.CgHeightM + atCg * (m.MassKg - unsprung) / m.MassKg };
     }
 
-    /// <summary>Raising the car on its perches drops the wheel from the body, so the bump stop starts Δz later in compression.</summary>
-    public static CarSpec ShiftBumpStops(CarSpec spec, (double Front, double Rear) dz)
+    /// <summary>
+    /// Raising the car on its perches drops the wheel from the body. So the bump stop starts Δz later in compression, the wheel can hang down
+    /// Δz less, and it rests at another place of the way its suspension leads it (§7.20): other roll centre, other camber gain.
+    /// </summary>
+    public static CarSpec ShiftWheels(CarSpec spec, (double Front, double Rear) dz)
     {
         if (dz == (0, 0)) return spec;
-        var corners = spec.Corners.Select((c, i) => c with { BumpStopStartM = c.BumpStopStartM + (i < 2 ? dz.Front : dz.Rear) }).ToArray();
+        var corners = spec.Corners.Select((c, i) => (Corner: c, Up: i < 2 ? dz.Front : dz.Rear))
+            .Select(x => x.Corner with { BumpStopStartM = x.Corner.BumpStopStartM + x.Up, DroopFromRestM = x.Corner.DroopFromRestM - x.Up }).ToArray();
         if (corners.Any(c => c.BumpStopStartM <= c.DesignCompressionM)) throw new FormatException("Too low: the car would rest on its bump stops.");
-        return spec with { Corners = corners };
+        if (corners.Any(c => c.DroopFromRestM <= 0)) throw new FormatException("Too high: the wheels would hang on their stops.");
+        return spec with { Corners = corners, Movement = spec.Movement?.Raised(dz.Front, dz.Rear) };
     }
 
     // ------------------------------------------------------------------ dampers

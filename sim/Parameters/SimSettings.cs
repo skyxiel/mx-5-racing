@@ -33,6 +33,8 @@ public sealed record SimSettings
     public double AirDensityKgM3 { get; init; } = 1.225;
     /// <summary>Wheels with their own mass on springy tyres (PHYSICS_MODEL §7.16) where the car's data allows it; false = the model before physics version 3.</summary>
     public bool WheelMassModel { get; init; }
+    /// <summary>Those wheels move, lean and toe the way their suspension leads them, and are round on every road (PHYSICS_MODEL §7.20); false = physics version 3.</summary>
+    public bool SuspensionGeometry { get; init; }
     /// <summary>Distance between the two cams that read a kerb, as a share of the contact patch length. [-]</summary>
     public double ContactPatchCamSpacing { get; init; }
     /// <summary>Distance between the points at which the cams read the road. [m]</summary>
@@ -62,6 +64,7 @@ public sealed record SimSettings
             IdleThrottleMax = Get("idle_throttle_max"),
             AirDensityKgM3 = Get("air_density"),
             WheelMassModel = Get("wheel_mass_model") != 0.0,
+            SuspensionGeometry = Get("suspension_geometry") != 0.0,
             ContactPatchCamSpacing = Get("contact_patch_cam_spacing"),
             ContactPatchSampleStepM = Get("contact_patch_sample_step"),
         };

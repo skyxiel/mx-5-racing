@@ -4,13 +4,13 @@
   "vehicle": {
     "name": "Mazda MX-5 Miata ND2 road car, Club, 6-speed manual, soft top",
     "base_id": "road_nd2_club",
-    "definition_version": "road v1.1",
+    "definition_version": "road v1.2",
     "purpose": "Method M1 of road_test_reference.md §4.1 (same physics, road configuration) and the garage open-mode base (garage_tyres_and_mods.md §2b, ADR-033).",
     "owner": "technical-researcher (edits with director approval, ADR-019)",
     "decision": "ADR-032 item 6 (test-only stub), ADR-033 item 4 (proper road base)",
     "register": "docs/RESEARCH_REGISTER.md",
     "created": "2026-12-18",
-    "updated": "2026-12-24",
+    "updated": "2027-01-02",
     "shared_with_cup": "Entries whose notes start 'Shared with the Cup DB' are copied from mx5_cup_2026.json v1.1 with their Cup tags: same Mazda part, same engine, or a model setting with no road-specific source.",
     "not_yet_road_data": "Tyre force targets (dev placeholders, calibration ADR pending), road damping, clutch capacity, front brake torque, inertias and CdA (0.7 ASSUMED). See KNOWN_LIMITATIONS."
   },
@@ -759,6 +759,142 @@
         "confidence": "low",
         "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Linear bump-stop rate = factor x wheel rate (suspension.md §3.2 dev placeholder). Elastomer stops are progressive; an absolute rate would not change with MR or spring (proposal to simulation-engineer). docs/research/stage1_test_values_research.md §3."
       },
+      "geometry": {
+        "value": "config/vehicle/suspension/mx5_nd.json",
+        "unit": "text",
+        "status": "ESTIMATED",
+        "ref": "RR-072, RR-380, RR-340, RR-385",
+        "url": null,
+        "confidence": "medium",
+        "notes": "How the wheels move in the body as they go up and down (PHYSICS_MODEL §7.20): tables from a two-arm stand-in that matches Mazda's own camber by ride height to within rounding. Hard points stay UNKNOWN. Without this key a wheel goes straight up and down."
+      },
+      "geometry_case": {
+        "value": "middle",
+        "unit": "text",
+        "status": "ESTIMATED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "low, middle or high: which end of the ranges of what is not published (roll centres, toe change, driving slope) the tables take."
+      },
+      "rest_height_front": {
+        "value": 360,
+        "unit": "mm",
+        "status": "ESTIMATED",
+        "ref": "RR-381, RR-382, RR-383",
+        "url": null,
+        "confidence": "low",
+        "notes": "Edge of the wing down to the wheel's centre with the driver on board: where in the tables the car stands. Owners' measurements of standard cars without a driver: 365 to 387 mm front, 365 to 381 rear.",
+        "range": [
+          350,
+          370
+        ]
+      },
+      "rest_height_rear": {
+        "value": 360,
+        "unit": "mm",
+        "status": "ESTIMATED",
+        "ref": "RR-381, RR-382, RR-383",
+        "url": null,
+        "confidence": "low",
+        "notes": "As rest_height_front.",
+        "range": [
+          350,
+          370
+        ]
+      },
+      "droop_from_rest_front": {
+        "value": 50,
+        "unit": "mm",
+        "status": "ESTIMATED",
+        "ref": "RR-350",
+        "url": null,
+        "confidence": "low",
+        "notes": "At the wheel. HKS leaves 36 mm at the damper, times its lever ratio of 1.40.",
+        "range": [
+          40,
+          90
+        ]
+      },
+      "droop_from_rest_rear": {
+        "value": 64,
+        "unit": "mm",
+        "status": "ESTIMATED",
+        "ref": "RR-350",
+        "url": null,
+        "confidence": "low",
+        "notes": "At the wheel. HKS leaves 56 to 60 mm at the damper, times its lever ratio of 1.10.",
+        "range": [
+          40,
+          90
+        ]
+      },
+      "droop_stop_rate": {
+        "value": 1000000,
+        "unit": "N/m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Rate of the damper's rebound stop at the wheel. No source: stiff enough that a hanging wheel gives about two millimetres, soft enough for the game's step.",
+        "range": [
+          500000,
+          2000000
+        ]
+      },
+      "static_camber_front": {
+        "value": -0.37,
+        "unit": "deg",
+        "status": "VERIFIED",
+        "ref": "RR-072",
+        "url": "https://hexorcism.com/16ND/sm352850",
+        "confidence": "high",
+        "notes": "Mazda's 2016 workshop manual at the rest height (rest_height_front), between its bands of 9 mm; +/-1 deg from car to car.",
+        "range": [
+          -1.37,
+          0.63
+        ]
+      },
+      "static_camber_rear": {
+        "value": -1.23,
+        "unit": "deg",
+        "status": "VERIFIED",
+        "ref": "RR-380",
+        "url": "https://www.hexorcism.com/16ND/sm352851/",
+        "confidence": "high",
+        "notes": "As the front.",
+        "range": [
+          -2.23,
+          -0.23
+        ]
+      },
+      "toe_front": {
+        "value": 0.8,
+        "unit": "mm",
+        "status": "VERIFIED",
+        "ref": "RR-072",
+        "url": "https://hexorcism.com/16ND/sm352850",
+        "confidence": "high",
+        "notes": "Per tyre, + = toe-in: half of Mazda's total of 1.6 mm (0 deg 09 min, +/-20 min), across the tyre."
+      },
+      "toe_rear": {
+        "value": 1.5,
+        "unit": "mm",
+        "status": "VERIFIED",
+        "ref": "RR-380",
+        "url": "https://www.hexorcism.com/16ND/sm352851/",
+        "confidence": "high",
+        "notes": "Per tyre: half of Mazda's total of 3.0 mm (0 deg 17 min, +/-20 min), across the tyre."
+      },
+      "toe_measurement_diameter": {
+        "value": 0.616,
+        "unit": "m",
+        "status": "VERIFIED",
+        "ref": "RR-072",
+        "url": null,
+        "confidence": "high",
+        "notes": "The tyre's outside diameter: with it Mazda's millimetres and minutes agree."
+      },
       "dampers": {
         "value": null,
         "unit": "text",
@@ -769,22 +905,30 @@
         "notes": "Mazda OEM road dampers; make and force-velocity curves not established for the ND2 Club."
       },
       "spring_rate_front": {
-        "value": 23536,
+        "value": 27300,
         "unit": "N/m",
-        "status": "ASSUMED",
-        "ref": "RR-123",
-        "url": "https://corksport.com/mazda-mx5-2016-lowering-spring-set.html",
+        "status": "ESTIMATED",
+        "ref": "RR-363, RR-353",
+        "url": null,
         "confidence": "low",
-        "notes": "OEM ND front spring 2.40 kgf/mm as listed by a vendor (CorkSport listing of the OEM rate, excerpt, not Mazda data)."
+        "notes": "2.0 litre Club, as a forum poster believes it (RR-363, 27.3). An owner's table of Mazda springs has 26.9 and 29.6 for two 2.0 models and 22.2 for the 1.5 (RR-353). Was 23 536 from a shop's listing (RR-123), close to the 1.5. Chosen with the bench before the tyre was fitted (ADR-324).",
+        "range": [
+          23500,
+          29600
+        ]
       },
       "spring_rate_rear": {
-        "value": 11768,
+        "value": 17500,
         "unit": "N/m",
-        "status": "ASSUMED",
-        "ref": "RR-123",
-        "url": "https://corksport.com/mazda-mx5-2016-lowering-spring-set.html",
+        "status": "ESTIMATED",
+        "ref": "RR-363, RR-353",
+        "url": null,
         "confidence": "low",
-        "notes": "OEM ND rear spring 1.20 kgf/mm, same listing as the front."
+        "notes": "As the front: 17.5 for the Club (RR-363); 14.5 and 16.9 for two 2.0 models and 11.6 for the 1.5 (RR-353). Was 11 768 (RR-123).",
+        "range": [
+          11800,
+          17500
+        ]
       },
       "damping_ratio_bump_front": {
         "value": 0.35,
@@ -1362,26 +1506,45 @@
         "range_ref": "RR-180 p.43; judgement band (Tyre_Calibration_Report §3)"
       },
       "camber_mu_loss": {
-        "value": 0,
+        "value": 7,
         "unit": "1/rad^2",
-        "status": "ASSUMED",
-        "ref": null,
+        "status": "ESTIMATED",
+        "ref": "RR-387, RR-388",
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. Camber ignored in v1 (true value UNKNOWN).",
-        "range": null,
-        "range_ref": "UNKNOWN (camber known to matter, RR-004 camber table); not modelled (ADR-034 item 5)"
+        "notes": "Grip lost with lean (PHYSICS_MODEL §7.20.4). Published coefficient sets for two racing tyres give 4.6 and 9.7 /rad2; 7 lies between. A road-car example set in a manual has none (RR-386). This tyre's own value is UNKNOWN. Was 0: not modelled.",
+        "range": [
+          4,
+          13
+        ],
+        "range_ref": "Spread of the published sets and rules (docs/research/stage2_missing_numbers.md §3, ADR-324)"
       },
       "camber_stiffness": {
-        "value": 0,
+        "value": 1.4,
         "unit": "1/rad",
-        "status": "ASSUMED",
-        "ref": null,
+        "status": "ESTIMATED",
+        "ref": "RR-354, RR-345, RR-386, RR-389",
         "url": null,
         "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. Camber ignored in v1 (true value UNKNOWN).",
-        "range": null,
-        "range_ref": "UNKNOWN; not modelled (ADR-034 item 5)"
+        "notes": "Side force per lean and load of a rolling tyre without slip. One example set gives 0.55, rules for radials 0.57 and 1.0 to 2.0; 1.4 is the geometric middle of the last. This tyre's own value is UNKNOWN. Was 0: not modelled.",
+        "range": [
+          0.55,
+          2.0
+        ],
+        "range_ref": "Spread of the published sets and rules (docs/research/stage2_missing_numbers.md §3, ADR-324)"
+      },
+      "camber_thrust_at_peak": {
+        "value": 0.4,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-386, RR-387, RR-388",
+        "url": null,
+        "confidence": "low",
+        "notes": "Share of the camber force that is left where the tyre grips most; the rest only shifts the slip angle. Published sets: 0.02 (road-car example), 0.32 (one racing tyre), and more than 1 (another). This tyre's own value is UNKNOWN.",
+        "range": [
+          0,
+          1
+        ]
       },
       "relaxation_length_long": {
         "value": 0.3,

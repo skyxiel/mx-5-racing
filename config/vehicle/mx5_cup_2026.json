@@ -8,7 +8,7 @@
     "register": "docs/RESEARCH_REGISTER.md",
     "updated": "2027-01-02",
     "owner": "technical-researcher (edits only with director approval, ADR-019)",
-    "definition_version": "v1.3",
+    "definition_version": "v1.4",
     "change_log": [
       {
         "schema_version": "1.1.0",
@@ -65,6 +65,13 @@
         "date": "2027-01-02",
         "decision": "ADR-323",
         "summary": "Wheel mass and springy tyres (PHYSICS_MODEL §7.16): tyre.vertical_stiffness 235 kN/m (was UNKNOWN), new keys tyre.vertical_stiffness_pressure_gain and tyre.vertical_damping, tyre.wheel_mass 16.5 kg (recorded only), all ESTIMATED or ASSUMED with a range. Unsprung masses stay 35 kg, now ESTIMATED from weighed parts, and the model uses them. tyre.radius_unloaded 0.3035 m (PUBLISHED-INCOMPLETE, RR-344; was 0.305). Static loads and ride height unchanged."
+      },
+      {
+        "schema_version": "1.3.0",
+        "definition": "v1.4",
+        "date": "2027-01-02",
+        "decision": "ADR-324",
+        "summary": "Suspension movement and camber (PHYSICS_MODEL §7.20): new keys suspension.geometry, geometry_case, rest_height_front/_rear 340 mm (ASSUMED), droop_from_rest_front/_rear 60/55 mm, droop_stop_rate; tyre.camber_stiffness 1.4, camber_mu_loss 7 and camber_thrust_at_peak 0.4 (ESTIMATED low; the first two were 0). camber_roll_factor_front/_rear removed: never used, and the geometry gives the camber gain. Friction follows the refitted road tyre."
       }
     ]
   },
@@ -1390,7 +1397,7 @@
         "ref": "RR-116, RR-073",
         "url": "https://flisperformance.com/wp-content/uploads/2025/01/ND.2-Flis-Performance-Mazda-MX-5-User-Guide-2025.pdf",
         "confidence": "medium",
-        "notes": "Cup baseline setup -2.8 deg front (Flis 2025 guide p.25; 2019 guide agrees). Equals the -2.8 deg legal limit (RR-004). Was -2.5 ASSUMED. No effect on forces while the tyre camber coefficients are 0 (camber_v1 off, ADR-034 item 5).",
+        "notes": "Cup baseline setup -2.8 deg front (Flis 2025 guide p.25; 2019 guide agrees). Equals the -2.8 deg legal limit (RR-004). Was -2.5 ASSUMED.",
         "gap": "G-11"
       },
       "static_camber_rear": {
@@ -1400,7 +1407,7 @@
         "ref": "RR-116, RR-073",
         "url": "https://flisperformance.com/wp-content/uploads/2025/01/ND.2-Flis-Performance-Mazda-MX-5-User-Guide-2025.pdf",
         "confidence": "medium",
-        "notes": "Cup baseline setup -3.0 deg rear (Flis 2025 guide p.25), inside the -3.8 deg limit (RR-004). Was -2.5 ASSUMED. No effect on forces while camber_v1 is off.",
+        "notes": "Cup baseline setup -3.0 deg rear (Flis 2025 guide p.25), inside the -3.8 deg limit (RR-004). Was -2.5 ASSUMED.",
         "gap": "G-11"
       },
       "static_toe_front_rear": {
@@ -1440,23 +1447,88 @@
         "confidence": "low",
         "notes": "Diameter across which the guide's toe millimetres are measured: not stated (RR-073). ADR-034 item 5: use the rim diameter (17 in, ASSUMED). Alternative: tyre OD about 0.61 m gives angles x0.71 (the x1.4 spread, KNOWN_LIMITATIONS KL-049). tau = asin(mm / D)."
       },
-      "camber_roll_factor_front": {
-        "value": 1,
-        "unit": "none",
-        "status": "ASSUMED",
-        "ref": null,
+      "geometry": {
+        "value": "config/vehicle/suspension/mx5_nd.json",
+        "unit": "text",
+        "status": "ESTIMATED",
+        "ref": "RR-072, RR-380, RR-340, RR-385",
         "url": null,
-        "confidence": "low",
-        "notes": "PHYSICS_MODEL §7.3 epsilon: fraction of body roll that reaches the wheel inclination. 1 = wheel stays perpendicular to the body (the S4 corner model, no camber gain). Real camber gain needs hard points (UNKNOWN)."
+        "confidence": "medium",
+        "notes": "How the wheels move in the body as they go up and down (PHYSICS_MODEL §7.20): tables from a two-arm stand-in that matches Mazda's own camber by ride height to within rounding. Hard points stay UNKNOWN. Without this key a wheel goes straight up and down."
       },
-      "camber_roll_factor_rear": {
-        "value": 1,
-        "unit": "none",
+      "geometry_case": {
+        "value": "middle",
+        "unit": "text",
+        "status": "ESTIMATED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "low, middle or high: which end of the ranges of what is not published (roll centres, toe change, driving slope) the tables take."
+      },
+      "rest_height_front": {
+        "value": 340,
+        "unit": "mm",
+        "status": "ASSUMED",
+        "ref": "RR-381, RR-116",
+        "url": null,
+        "confidence": "low",
+        "notes": "Edge of the wing down to the wheel's centre with the driver on board: where in the tables the car stands. No figure for the Cup car. 20 mm below the road car, as its centre of gravity is.",
+        "range": [
+          320,
+          360
+        ]
+      },
+      "rest_height_rear": {
+        "value": 340,
+        "unit": "mm",
+        "status": "ASSUMED",
+        "ref": "RR-381, RR-116",
+        "url": null,
+        "confidence": "low",
+        "notes": "As rest_height_front.",
+        "range": [
+          320,
+          360
+        ]
+      },
+      "droop_from_rest_front": {
+        "value": 60,
+        "unit": "mm",
+        "status": "ESTIMATED",
+        "ref": "RR-350",
+        "url": null,
+        "confidence": "low",
+        "notes": "At the wheel. The main spring is free 59 mm below rest; the helper spring only keeps it in its seat.",
+        "range": [
+          40,
+          90
+        ]
+      },
+      "droop_from_rest_rear": {
+        "value": 55,
+        "unit": "mm",
+        "status": "ESTIMATED",
+        "ref": "RR-350",
+        "url": null,
+        "confidence": "low",
+        "notes": "At the wheel. The main spring is free 53 mm below rest.",
+        "range": [
+          40,
+          90
+        ]
+      },
+      "droop_stop_rate": {
+        "value": 1000000,
+        "unit": "N/m",
         "status": "ASSUMED",
         "ref": null,
         "url": null,
         "confidence": "low",
-        "notes": "As camber_roll_factor_front."
+        "notes": "Rate of the damper's rebound stop at the wheel. No source: stiff enough that a hanging wheel gives about two millimetres, soft enough for the game's step.",
+        "range": [
+          500000,
+          2000000
+        ]
       },
       "static_ride_height_cup": {
         "value": 4.375,
@@ -2100,28 +2172,47 @@
         "range_ref": "RR-180 p.43; judgement band (Tyre_Calibration_Report §3)"
       },
       "camber_mu_loss": {
-        "value": 0,
+        "value": 7,
         "unit": "1/rad^2",
-        "status": "ASSUMED",
-        "ref": null,
+        "status": "ESTIMATED",
+        "ref": "RR-387, RR-388",
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. Camber ignored in v1 (true value UNKNOWN).",
+        "notes": "Grip lost with lean (PHYSICS_MODEL §7.20.4). Published coefficient sets for two racing tyres give 4.6 and 9.7 /rad2; 7 lies between. A road-car example set in a manual has none (RR-386). This tyre's own value is UNKNOWN. Was 0: not modelled.",
         "gap": "G-01",
-        "range": null,
-        "range_ref": "UNKNOWN (camber known to matter, RR-004 camber table); not modelled (ADR-034 item 5)"
+        "range": [
+          4,
+          13
+        ],
+        "range_ref": "Spread of the published sets and rules (docs/research/stage2_missing_numbers.md §3, ADR-324)"
       },
       "camber_stiffness": {
-        "value": 0,
+        "value": 1.4,
         "unit": "1/rad",
-        "status": "ASSUMED",
-        "ref": null,
+        "status": "ESTIMATED",
+        "ref": "RR-354, RR-345, RR-386, RR-389",
         "url": null,
         "confidence": "low",
-        "notes": "Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. Camber ignored in v1 (true value UNKNOWN).",
+        "notes": "Side force per lean and load of a rolling tyre without slip. One example set gives 0.55, rules for radials 0.57 and 1.0 to 2.0; 1.4 is the geometric middle of the last. This tyre's own value is UNKNOWN. Was 0: not modelled.",
         "gap": "G-01",
-        "range": null,
-        "range_ref": "UNKNOWN; not modelled (ADR-034 item 5)"
+        "range": [
+          0.55,
+          2.0
+        ],
+        "range_ref": "Spread of the published sets and rules (docs/research/stage2_missing_numbers.md §3, ADR-324)"
+      },
+      "camber_thrust_at_peak": {
+        "value": 0.4,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-386, RR-387, RR-388",
+        "url": null,
+        "confidence": "low",
+        "notes": "Share of the camber force that is left where the tyre grips most; the rest only shifts the slip angle. Published sets: 0.02 (road-car example), 0.32 (one racing tyre), and more than 1 (another). This tyre's own value is UNKNOWN.",
+        "range": [
+          0,
+          1
+        ]
       },
       "relaxation_length_long": {
         "value": 0.3,

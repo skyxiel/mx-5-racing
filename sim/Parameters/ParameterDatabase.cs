@@ -146,6 +146,9 @@ public sealed class ParameterDatabase
         return Units.ToSi(e.Value.GetDouble(), e.Unit, name);
     }
 
+    /// <summary>A text the model reads: the name of a file or of a choice. Empty, and recorded, if missing.</summary>
+    public string Text(string name) => Need(name)?.Value.GetString() ?? "";
+
     /// <summary>A list of numbers in SI.</summary>
     public double[] Vector(string name)
     {

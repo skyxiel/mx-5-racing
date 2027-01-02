@@ -53,6 +53,11 @@ public readonly record struct Mat3(
         a.M10 + b.M10, a.M11 + b.M11, a.M12 + b.M12,
         a.M20 + b.M20, a.M21 + b.M21, a.M22 + b.M22);
 
+    public static Mat3 operator -(Mat3 a, Mat3 b) => new(
+        a.M00 - b.M00, a.M01 - b.M01, a.M02 - b.M02,
+        a.M10 - b.M10, a.M11 - b.M11, a.M12 - b.M12,
+        a.M20 - b.M20, a.M21 - b.M21, a.M22 - b.M22);
+
     public double Determinant() =>
         M00 * (M11 * M22 - M12 * M21) - M01 * (M10 * M22 - M12 * M20) + M02 * (M10 * M21 - M11 * M20);
 

@@ -34,10 +34,16 @@ internal sealed class StepWork
     public Crash.CrashDamage? Hurt;
     /// <summary>Set for a car whose wheels have their own mass (§7.16); null: massless corners.</summary>
     public readonly WheelMassModel? Wheels;
+    /// <summary>They also lean and toe as they move and steer (§7.20): <see cref="Axle"/> and <see cref="Heading"/> hold.</summary>
+    public readonly bool WheelsLean;
 
     // Steering.
-    /// <summary>Road-wheel angle. [rad]</summary>
+    /// <summary>Road-wheel angle as the steering and the static toe set it. [rad]</summary>
     public readonly double[] WheelAngle = new double[4];
+    /// <summary>The same with the toe that comes and goes with the wheel's travel. [rad]</summary>
+    public readonly double[] Heading = new double[4];
+    /// <summary>Spin axis of each wheel, pointing left, body frame.</summary>
+    public readonly Vec3[] Axle = new Vec3[4];
 
     // Ground contact: corner points and their velocity (earth frame), road normal, surface as the tyre sees it.
     public readonly Vec3[] P = new Vec3[4], VP = new Vec3[4], Normal = new Vec3[4];
@@ -73,7 +79,9 @@ internal sealed class StepWork
     public StepWork(CarSpec spec, SimSettings settings, double dt)
     {
         Dt = dt;
-        Wheels = settings.WheelMassModel && spec.HasWheelMass ? new WheelMassModel(spec, settings) : null;
+        bool mass = settings.WheelMassModel && spec.HasWheelMass;
+        WheelsLean = mass && settings.SuspensionGeometry;
+        Wheels = WheelsLean ? new WheelsOnPaths(spec, settings) : mass ? new WheelMassModel(spec, settings) : null;
         for (int i = 0; i < 4; i++)
         {
             RollingRadius[i] = spec.TyreAt(i).RollingRadiusM;

@@ -7,11 +7,11 @@ using Mx5.Sim.Tyres;
 namespace Mx5.Sim.Model;
 
 /// <summary>
-/// The car: a rigid body on four wheels that move up and down with their own mass on springy tyres (PHYSICS_MODEL §7.16), or on four
-/// massless corner spring-dampers (§4.3) where a car's data does not have what that needs; tyre MX5-T1
+/// The car: a rigid body on four wheels that move with their own mass on springy tyres (PHYSICS_MODEL §7.16), led by the suspension's
+/// geometry (§7.20), or on four massless corner spring-dampers (§4.3) where a car's data does not have what that needs; tyre MX5-T1
 /// with relaxation states, engine, SADEV gearbox + final drive + clutch + LSD, brakes, kinematic steering.
 /// This class holds the car together: its state, the order of one substep and the motion of the body. The parts are in their own
-/// files (ADR-322): <see cref="GroundContact"/>, <see cref="SteeringModel"/>, <see cref="WheelMassModel"/> or <see cref="SuspensionModel"/>, <see cref="TyreModel"/>,
+/// files (ADR-322): <see cref="GroundContact"/>, <see cref="SteeringModel"/>, <see cref="WheelsOnPaths"/>, <see cref="WheelMassModel"/> or <see cref="SuspensionModel"/>, <see cref="TyreModel"/>,
 /// <see cref="BrakeModel"/>, <see cref="DrivetrainModel"/>, <see cref="AeroModel"/>, and <see cref="WheelSolver"/> for the wheel speeds.
 /// Integration (§2.2, ADR-026 as amended by ADR-030): semi-implicit Euler for the body; linearly implicit
 /// per-block update for wheel spin and lagged slips (each undriven wheel one block; the driven wheels + engine one block);
@@ -230,6 +230,7 @@ public sealed class Vehicle
         w.Hurt = Damage is { Any: true, Effect: > 0 } ? Damage : null;
         w.SuspensionLossW = 0;
         SteeringModel.Turn(Spec, u.SteerCmd, w);
+        w.Wheels?.Place(s, w);
         GroundContact.Find(this, w);
         if (w.Wheels is null) SuspensionModel.Loads(Spec, w, Diag);
         else w.Wheels.Loads(this, w, Diag);
@@ -251,6 +252,7 @@ public sealed class Vehicle
         w.MomentB = tl.MomentB;
         w.PowerNc = tl.ForceE.Dot(s.VelocityE) + tl.MomentB.Dot(w.RatesB) - w.SuspensionLossW;
         AddWheelForces(s, w, tl.AnchorEnabled);
+        if (w.Wheels != null) w.PowerNc += w.Wheels.Carry(w);
         AeroModel.Add(this, w);
         Diag.AccelerationE = w.ForceE / w.MassKg;
         Diag.MomentB = w.MomentB;

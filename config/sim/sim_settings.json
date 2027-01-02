@@ -53,6 +53,10 @@
       "value": 1.0, "unit": "none", "status": "SIM-SETTING",
       "basis": "1 = each wheel moves up and down with its own mass between the suspension and a springy tyre (PHYSICS_MODEL §7.16, ADR-323), on every car whose data has the unsprung masses and the tyre's vertical stiffness. 0 = the model up to physics version 2: one massless spring per corner on a rigid tyre, bit-identical."
     },
+    "suspension_geometry": {
+      "value": 1.0, "unit": "none", "status": "SIM-SETTING",
+      "basis": "1 = wheels with their own mass move, lean and toe the way their suspension leads them, steer about a leaning axis and are round on every road (PHYSICS_MODEL §7.20, ADR-324). A car without 'suspension.geometry' in its data gets wheels that go straight up and down. 0 = physics version 3: upright wheels, no camber in the tyres."
+    },
     "contact_patch_cam_spacing": {
       "value": 0.8, "unit": "none", "status": "PUBLISHED-INCOMPLETE",
       "basis": "Distance between the two cams that read a kerb, as a share of the contact patch length (tandem-cam tyre enveloping, PHYSICS_MODEL §7.16). 0.8 is the standard value a tyre-model manual gives when there is no tyre test (RR-364)."

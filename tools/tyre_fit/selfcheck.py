@@ -2,7 +2,8 @@
 
 Run from the repo root:  python -I tools/tyre_fit/selfcheck.py
 Checks: peak of each pure curve sits at the target slip with value mu*F_N (0.5 %), slope at 0 equals K,
-E < 1 (single peak), |F| <= max(mu_x, mu_y) F_N on a combined grid. Exit code 1 on any failure.
+E < 1 (single peak), |F| <= max(mu_x, mu_y) F_N on a combined grid. A leaning tyre: force without slip and
+at the peak as PHYSICS_MODEL §7.20.4 says. Exit code 1 on any failure.
 These mirror T-TY-01/03/07 so the Python oracle can be trusted for plots and fits.
 """
 import math
@@ -49,6 +50,12 @@ for label, path in DBS.items():
             worst = max(worst, math.hypot(fx, fy) / (max(mux, muy) * fn))
     if worst > 1 + 1e-9:
         print(f"FAIL {label}: envelope {worst:.6f}"); fails += 1
+    lean = math.sin(math.radians(3.0))  # top to the right: pulls to the right (-)
+    fn, k = p.fz0, mx5t1.coefficients(p, p.fz0, lean)
+    at_zero = mx5t1.combined(p, fn, 0.0, 0.0, lean)[1] / (-p.c_gamma * lean * fn) if p.c_gamma else 1.0
+    most = -min(mx5t1.pure_fy(p, fn, -a, lean)) / (k["mu_y"] * fn + p.at_peak * p.c_gamma * lean * fn)
+    if abs(at_zero - 1) > 2e-2 or abs(most - 1) > 1e-6:
+        print(f"FAIL {label}: camber, without slip x{at_zero:.4f}, at the peak x{most:.6f}"); fails += 1
     print(f"{label}: checks done, worst |F|/(mu F_N) = {worst:.6f}")
 
 print("SELFCHECK", "FAILED" if fails else "PASSED", f"({fails} failures)")

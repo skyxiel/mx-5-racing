@@ -21,8 +21,12 @@ public sealed record TyreSpec
     public double SlipAngleAtPeakRad { get; init; }
     public double SlidingRatioX { get; init; }
     public double SlidingRatioY { get; init; }
+    /// <summary>Grip lost with lean: mu_y / (1 + this x sin^2 lean) (PHYSICS_MODEL §7.20.4). 0 = none. [1/rad^2]</summary>
     public double CamberMuLoss { get; init; }
+    /// <summary>Side force per lean and load without slip, towards the side the wheel leans to. 0 = none. [1/rad]</summary>
     public double CamberStiffness { get; init; }
+    /// <summary>Share of that force which is left at the limit of grip. [-]</summary>
+    public double CamberThrustAtPeak { get; init; }
     public double RelaxationLengthLongM { get; init; }
     public double RelaxationLengthLatM { get; init; }
     public double LowSpeedBlendSpeedMs { get; init; }
@@ -98,6 +102,7 @@ public static partial class CarSpecAssembler
             SlidingRatioY = p.Scalar("tyre.sliding_ratio_y"),
             CamberMuLoss = p.Scalar("tyre.camber_mu_loss"),
             CamberStiffness = p.Scalar("tyre.camber_stiffness"),
+            CamberThrustAtPeak = Optional(p, "tyre.camber_thrust_at_peak", 0),
             RelaxationLengthLongM = p.Scalar("tyre.relaxation_length_long"),
             RelaxationLengthLatM = p.Scalar("tyre.relaxation_length_lat"),
             LowSpeedBlendSpeedMs = p.Scalar("tyre.low_speed_blend_speed"),

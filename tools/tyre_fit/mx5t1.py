@@ -1,13 +1,13 @@
 """NumPy reference of the MX5-T1 steady-state tyre force model (docs/research/tyres.md §4).
 
-Mirrors sim/Tyres/Mx5T1.cs (read 2026-12-21): load-dependent targets (§4.3), MF sine-arctan pure-slip
-curves built from physical targets (§4.4), normalised-slip combination (§4.5), brush-trail Mz (§4.6) and
-the scale-back to max(mu_x, mu_y) F_N. It leaves out what only matters in the time domain: relaxation
+Mirrors sim/Tyres/Mx5T1.cs (read 2027-01-02): load-dependent targets (§4.3), MF sine-arctan pure-slip
+curves built from physical targets (§4.4), normalised-slip combination (§4.5), brush-trail Mz (§4.6),
+camber (PHYSICS_MODEL §7.20.4) and the scale-back to the friction limit. It leaves out what only matters in the time domain: relaxation
 states (the caller passes the lagged slips), the numerical low-speed damping (|v| < 3 m/s) and rolling
 resistance. It is a test oracle and a plotting/fitting tool, not a second physics implementation:
 if the C# model changes, this file must change with it (check with `python -I tools/tyre_fit/selfcheck.py`).
 
-Units: SI. Slip: kappa (-), q = tan(alpha) (-), camber gamma (rad). Sign conventions as tyres.md §4.2.
+Units: SI. Slip: kappa (-), q = tan(alpha) (-), lean = sin(gamma) (-), + = top to the right. Sign conventions as tyres.md §4.2.
 Parameters are read from a vehicle parameter DB (config/vehicle/*.json, key group "tyre"), never typed here.
 """
 from __future__ import annotations
@@ -38,6 +38,7 @@ _KEYS = {
     "sliding_ratio_y": "r_y",
     "camber_mu_loss": "p_gamma",
     "camber_stiffness": "c_gamma",
+    "camber_thrust_at_peak": "at_peak",
 }
 
 
@@ -61,6 +62,7 @@ class TyreParams:
     r_y: float
     p_gamma: float
     c_gamma: float
+    at_peak: float = 0.0
     name: str = ""
     status: dict | None = None  # DB key -> ADR-018 tag, for labelling plots honestly
 
@@ -77,6 +79,8 @@ def load_db(path: str, name: str | None = None) -> TyreParams:
     t = db["parameters"]["tyre"]
     vals, tags = {}, {}
     for key, field in _KEYS.items():
+        if key == "camber_thrust_at_peak" and key not in t:
+            continue  # a car whose tyres have no camber force
         e = t[key]
         if e["value"] is None:
             raise ValueError(f"{path}: tyre.{key} is {e['status']} (null); cannot evaluate MX5-T1")
@@ -104,11 +108,11 @@ def pure_curve(s, b, c, d, e):
     return d * np.sin(c * np.arctan(phi))
 
 
-def coefficients(p: TyreParams, fn: float, gamma: float = 0.0) -> dict:
+def coefficients(p: TyreParams, fn: float, lean: float = 0.0) -> dict:
     """Load-dependent targets and MF factors at load fn (already clamped by the caller)."""
     dfz = (fn - p.fz0) / p.fz0
     mu_x = p.mu_x0 * (1.0 + p.p_mux * dfz)
-    mu_y = p.mu_y0 * (1.0 + p.p_muy * dfz) * (1.0 - p.p_gamma * gamma * gamma)
+    mu_y = p.mu_y0 * (1.0 + p.p_muy * dfz) / (1.0 + p.p_gamma * lean * lean)
     kx = fn * p.kx_norm * (1.0 + p.p_kx * dfz)
     ky = p.ky_norm * p.fz0 * math.sin(2.0 * math.atan(fn / (p.p_ky * p.fz0)))
     cx, cy = _shape_c(p.r_x), _shape_c(p.r_y)
@@ -123,12 +127,19 @@ def clamp_load(p: TyreParams, fn: float) -> float:
     return min(fn, p.fz_clamp)
 
 
-def pure_fy(p: TyreParams, fn: float, alpha_rad, gamma: float = 0.0):
-    """Steady-state pure lateral force F_y(alpha) [N] (s = tan alpha), camber shift included as in the C# linear path."""
+def camber(p: TyreParams, fn: float, ky: float, lean: float) -> tuple[float, float]:
+    """(force left at the limit of grip [N], shift of the lateral slip [-])"""
+    pull = p.c_gamma * lean * fn
+    return p.at_peak * pull, (1.0 - p.at_peak) * pull / ky
+
+
+def pure_fy(p: TyreParams, fn: float, alpha_rad, lean: float = 0.0):
+    """Steady-state pure lateral force F_y(alpha) [N] (s = tan alpha)."""
     fn = clamp_load(p, fn)
-    k = coefficients(p, fn, gamma)
-    q = np.tan(np.asarray(alpha_rad, dtype=float))
-    return pure_curve(q, k["by"], k["cy"], k["mu_y"] * fn, k["ey"])
+    k = coefficients(p, fn, lean)
+    stays, shift = camber(p, fn, k["ky"], lean)
+    q = np.tan(np.asarray(alpha_rad, dtype=float)) - shift
+    return pure_curve(q, k["by"], k["cy"], k["mu_y"] * fn, k["ey"]) - stays
 
 
 def pure_fx(p: TyreParams, fn: float, kappa):
@@ -137,33 +148,35 @@ def pure_fx(p: TyreParams, fn: float, kappa):
     return pure_curve(kappa, k["bx"], k["cx"], k["mu_x"] * fn, k["ex"])
 
 
-def peak_mu(p: TyreParams, fn: float, gamma: float = 0.0) -> tuple[float, float]:
-    k = coefficients(p, clamp_load(p, fn), gamma)
+def peak_mu(p: TyreParams, fn: float, lean: float = 0.0) -> tuple[float, float]:
+    """Of the curves alone, without the camber force that stays at the limit."""
+    k = coefficients(p, clamp_load(p, fn), lean)
     return k["mu_x"], k["mu_y"]
 
 
-def combined(p: TyreParams, fn: float, kappa: float, q: float, gamma: float = 0.0) -> tuple[float, float, float]:
+def combined(p: TyreParams, fn: float, kappa: float, q: float, lean: float = 0.0) -> tuple[float, float, float]:
     """Steady-state combined slip (tyres.md §4.5) + brush trail Mz + scale-back. Returns (Fx, Fy, Mz)."""
     if fn <= 0:
         return 0.0, 0.0, 0.0
     fn = clamp_load(p, fn)
-    k = coefficients(p, fn, gamma)
+    k = coefficients(p, fn, lean)
     dx, dy = k["mu_x"] * fn, k["mu_y"] * fn
-    c_g = p.c_gamma * fn
+    stays, shift = camber(p, fn, k["ky"], lean)
     km, tam = p.kappa_m, math.tan(p.alpha_m)
-    sx, sy = kappa / km, q / tam
+    sx, sy = kappa / km, (q - shift) / tam
     sn = math.hypot(sx, sy)
     if sn < 1e-9:
-        fx, fy = k["kx"] * kappa, k["ky"] * q - c_g * gamma
+        fx, fy, from_slip = k["kx"] * kappa, k["ky"] * (q - shift) - stays, k["ky"] * q
     else:
         f0x = float(pure_curve(sn * km, k["bx"], k["cx"], dx, k["ex"]))
         f0y = float(pure_curve(sn * tam, k["by"], k["cy"], dy, k["ey"]))
         fx = f0x * sx / sn
-        fy = f0y * sy / sn - c_g * gamma * max(0.0, 1.0 - sn)
+        fy = f0y * sy / sn - stays / (1.0 + sx * sx)
+        from_slip = f0y * (q / tam) / sn
     a = fn / (2.0 * p.p_contact * p.width)
     tan_sl = 3.0 * k["mu_y"] * fn / k["ky"]
-    mz = -(a / 3.0) * max(0.0, 1.0 - abs(q) / tan_sl) * fy
-    fmax = max(k["mu_x"], k["mu_y"]) * fn
+    mz = -(a / 3.0) * max(0.0, 1.0 - abs(q) / tan_sl) * from_slip
+    fmax = max(max(k["mu_x"], k["mu_y"]) * fn, k["mu_y"] * fn + abs(stays))
     mag = math.hypot(fx, fy)
     if mag > fmax:
         s = fmax / mag

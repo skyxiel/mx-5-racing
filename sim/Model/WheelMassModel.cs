@@ -13,14 +13,19 @@ namespace Mx5.Sim.Model;
 /// O is the car's centre of gravity at rest, a point fixed in the body; position and speed of the car are those of O. Vectors are in
 /// body axes unless they end in E. Travel counts from rest, + = the wheel moves up towards the body.
 /// </para>
+/// <para>
+/// Here the wheels stand upright in the body and slide straight up and down, as in physics version 3. <see cref="WheelsOnPaths"/> leads
+/// them the way a suspension does, and replaces where a wheel is and how it moves; the forces are the same.
+/// </para>
 /// </summary>
-internal sealed class WheelMassModel
+internal class WheelMassModel
 {
-    private readonly CarSpec _spec;
-    private readonly double[] _massKg = new double[4], _centreZ = new double[4], _curve = new double[4];
-    private readonly double[] _springAtRest = new double[4], _squashAtRest = new double[4];
+    protected readonly CarSpec _spec;
+    protected readonly double[] _massKg = new double[4];
+    protected readonly double[] _springAtRest = new double[4], _squashAtRest = new double[4];
     /// <summary>From the wheel's centre to the road at rest. [m]</summary>
-    private readonly double[] _restRadius = new double[4];
+    protected readonly double[] _restRadius = new double[4];
+    private readonly double[] _centreZ = new double[4], _curve = new double[4];
     private readonly ContactPatch[] _patch = new ContactPatch[4];
     private readonly double[] _road;
     private readonly double _unsprungKg, _qx, _qy;
@@ -28,7 +33,7 @@ internal sealed class WheelMassModel
 
     // Within one substep: which tyres read the road over their length, and what Loads leaves for Move.
     private readonly bool[] _overLength = new bool[4];
-    private readonly double[] _suspension = new double[4];
+    protected readonly double[] _suspension = new double[4];
 
     public WheelMassModel(CarSpec spec, SimSettings settings)
     {
@@ -89,21 +94,30 @@ internal sealed class WheelMassModel
 
     // ----------------------------------------------------------- where the wheel is
 
+    /// <summary>First thing in a substep, once the wheels' steering angles are known: where each wheel is in the body. Here the travel says it all.</summary>
+    public virtual void Place(VehicleState s, StepWork w) { }
+
     /// <summary>The point of the wheel that is on the road at rest, and how it moves in the body. </summary>
-    public Vec3 Bottom(VehicleState s, int i)
+    public virtual Vec3 Bottom(VehicleState s, int i)
     {
         double z = s.WheelTravel[i];
         var c = _spec.Corners[i].PositionB;
         return new Vec3(c.X, c.Y + 0.5 * _curve[i] * z * z, c.Z + z);
     }
 
-    public Vec3 Slide(VehicleState s, int i) => new Vec3(0, _curve[i] * s.WheelTravel[i], 1) * s.WheelTravelRate[i];
+    public virtual Vec3 Slide(VehicleState s, int i) => new Vec3(0, _curve[i] * s.WheelTravel[i], 1) * s.WheelTravelRate[i];
+
+    /// <summary>The wheel's spin axis, pointing left. </summary>
+    protected virtual Vec3 Axle(int i, double angle) => new(-Math.Sin(angle), Math.Cos(angle), 0);
+
+    /// <summary>How fast the part that carries the wheel turns. [rad/s]</summary>
+    protected virtual Vec3 TurningB(StepWork w, int i) => w.RatesB;
 
     /// <summary>
     /// A wheel is round: whichever way the car is pitched or the road climbs, it meets the road square to the road below its centre. This is
-    /// the way there, in body axes, from the point that is lowest when the car stands level.
+    /// the way there, in body axes, from <see cref="Bottom"/>: here the point that is lowest when the car stands level.
     /// </summary>
-    private Vec3 Round(int i, Vec3 normalB, double angle)
+    protected virtual Vec3 Round(int i, Vec3 normalB, double angle)
     {
         double c = Math.Cos(angle), s = Math.Sin(angle), along = normalB.X * c + normalB.Y * s;
         double perUnit = _restRadius[i] / Math.Max(Math.Sqrt(along * along + normalB.Z * normalB.Z), 0.05);      // at least 0.05: a wheel lying flat has no lowest point
@@ -120,7 +134,7 @@ internal sealed class WheelMassModel
         _overLength[i] = false;
         // In a leaning car the wheel's centre is not straight above the point asked for.
         if (!car.Ground.HasDetail(at.X, at.Y, patch.ReachM + _restRadius[i] * (Math.Abs(R.M20) + Math.Abs(R.M21)), hint)) return point;
-        var axle = R * new Vec3(-Math.Sin(angle), Math.Cos(angle), 0);
+        var axle = R * Axle(i, angle);
         double level = Math.Sqrt(axle.X * axle.X + axle.Y * axle.Y);
         if (level < 0.05) return point;        // the car lies on its side
         _overLength[i] = true;
@@ -190,12 +204,18 @@ internal sealed class WheelMassModel
         }
     }
 
-    private static void MoveContact(StepWork w, int i, Vec3 byE)
+    private void MoveContact(StepWork w, int i, Vec3 byE)
     {
         w.P[i] += byE;
-        w.VP[i] += (w.R * w.RatesB).Cross(byE);
+        w.VP[i] += (w.R * TurningB(w, i)).Cross(byE);
         w.Arm[i] += w.Rt * byE;
     }
+
+    /// <summary>
+    /// Once the tyres and the brakes are known: what else pushes a wheel along its way, left for <see cref="Move"/>. Returns its power, which
+    /// is not in that of the road's forces. Here there is nothing else. [W]
+    /// </summary>
+    public virtual double Carry(StepWork w) => 0;
 
     // ----------------------------------------------------------------- the motion
 
@@ -203,7 +223,7 @@ internal sealed class WheelMassModel
     /// Body and wheels together, semi-implicit Euler (§7.16.2). The unknowns are the accelerations of O, of the body's turning and of the
     /// four travels; the travels are eliminated first, then O, which leaves three equations for the turning.
     /// </summary>
-    public void Move(VehicleState s, StepWork w)
+    public virtual void Move(VehicleState s, StepWork w)
     {
         double[] z = s.WheelTravel, vz = s.WheelTravelRate;
         double M = w.MassKg, body = M - _unsprungKg;
@@ -264,7 +284,7 @@ internal sealed class WheelMassModel
     // ------------------------------------------------------------------ bookkeeping
 
     /// <summary>What the wheels' own motion, the suspension and the tyres' springs add to the energy of a car without wheel mass. [J]</summary>
-    public double ExtraEnergyJ(Vehicle car, double[] wheelAngle)
+    public virtual double ExtraEnergyJ(Vehicle car, double[] wheelAngle)
     {
         var s = car.State;
         var R = s.OrientationEB.ToMatrix();
@@ -281,15 +301,22 @@ internal sealed class WheelMassModel
             e += 0.5 * rates.Dot((PointMass(m, CentreAt(i, z[i])) + PointMass(-m, CentreAt(i, 0))) * rates);
             e += m * vz[i] * (rates.X * c.PositionB.Y - rates.Y * c.PositionB.X) + 0.5 * m * vz[i] * vz[i];
             e += c.HangingEnergy(z[i], _springAtRest[i]);
-            var p = s.PositionE + R * Bottom(s, i);
-            int hint = s.GroundHint[i];
-            var ground = Road(car, R, Rt, p, wheelAngle[i], i, ref hint);
-            var n = ground.Normal;
-            double squash = Math.Max(0, _squashAtRest[i] + n.Z * (ground.Height - p.Z) - (_overLength[i] ? n.Dot(R * Round(i, Rt * n, wheelAngle[i])) : 0));
-            e += 0.5 * _spec.TyreAt(i).VerticalStiffnessNPerM * squash * squash;
+            e += TyreEnergyJ(car, R, Rt, wheelAngle[i], i);
         }
         e += v.Dot(rates.Cross(new Vec3(0, 0, S))) + v.Z * dS + S * Units.StandardGravity * R.M22;
         double df = z[0] - z[1], dr = z[2] - z[3];
         return e + 0.5 * _spec.ArbFrontNPerM * df * df + 0.5 * _spec.ArbRearNPerM * dr * dr;
+    }
+
+    /// <summary>What the spring of a tyre holds. [J]</summary>
+    protected double TyreEnergyJ(Vehicle car, in Mat3 R, in Mat3 Rt, double angle, int i)
+    {
+        var s = car.State;
+        var p = s.PositionE + R * Bottom(s, i);
+        int hint = s.GroundHint[i];
+        var ground = Road(car, R, Rt, p, angle, i, ref hint);
+        var n = ground.Normal;
+        double squash = Math.Max(0, _squashAtRest[i] + n.Z * (ground.Height - p.Z) - (_overLength[i] ? n.Dot(R * Round(i, Rt * n, angle)) : 0));
+        return 0.5 * _spec.TyreAt(i).VerticalStiffnessNPerM * squash * squash;
     }
 }
