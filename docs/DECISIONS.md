@@ -1459,3 +1459,11 @@ Owner: the game becomes a serious simulator, in nine stages, starting with an au
 Aerial pictures give 1129 m along the middle of the tarmac, OpenStreetMap 1121 m and two GPS logs about 1080 to 1090 m driven; the venue says 1360 m. Owner: "build whatever the daytona map data tells you", and after hearing how sure we are, "build whatever you believe is correct then".
 1. Package 4.2 builds about **1130 m**, about **6.5 m** wide. The venue's 1360 m is recorded, not used.
 2. Measurements and what stays unknown: `MK_DAYTONA_RESEARCH.md`.
+
+## ADR-360 Smoke has a limit per screen, not per puff (2027-01-02)
+Owner: "when you crash my pc goes to about 25 fps". Measured on that PC (GTX 1060 3GB, 2560x1440) with the new `--crash-perf`: one wall hit took the bonnet view from 95 to 59 fps for as long as the radiator steamed, and a race from 75 to 40. Without the smoke it was 96 again. Dents, bits, damage panel and physics cost next to nothing.
+1. **Cause:** smoke costs by the pixels it covers. The steam rises right in front of the eye, where `puff.gdshader` fades it out completely, but the graphics card still worked through every pixel of some twenty invisible, screen-filling puffs.
+2. **Puffs that cannot be seen are not drawn:** out of sight, or faded out by being close.
+3. **All puffs together cover the screen at most about twice.** Beyond that some of the large ones give way, by a fixed rank per puff so that nothing flickers, and the others get thicker. This also holds for tyre smoke, dust and spray, such as a full field's start.
+4. `--crash-perf[=SPEED]` with or without `--race` times a wall hit, its aftermath part by part, and a field of damaged cars.
+5. `SlowWatch` reports after 10 s instead of 20 and notes damage and the number of puffs: the crashes had been too short for it.

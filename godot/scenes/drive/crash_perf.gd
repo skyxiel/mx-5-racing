@@ -19,6 +19,7 @@ func _init(scene: DriveScene, speed_: float) -> void:
 
 func run() -> void:
 	drive.sim.Ffb = null
+	Game.settings.data.gameplay.auto_pause = false     # not saved: another window in front must not stop the test
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	_vp = get_viewport().get_viewport_rid()
@@ -96,6 +97,6 @@ func _measure(label: String, c: Dictionary) -> void:
 	var n := ms.size()
 	var sorted := ms.duplicate()
 	sorted.sort()
-	print("CRASHPERF %-32s %5.1f fps, worst frame %5.1f ms, GPU %5.1f ms, CPU render %4.1f ms, physics up to %4.1f ms, %d new shapes, dents %.1f + %.2f ms, %d puffs, %d bits, %.0f MB, %d draws" % [label, n * 1e6 / (last - t0), sorted[n - 1],
-		gpu / n, cpu / n, physics, c.sim.DamageVersion - v, c.near.WorkMs, c.near.HandOverMs, drive.effects.Alive, drive.crash.bits.Alive, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+	print("CRASHPERF %-32s %5.1f fps, worst frame %5.1f ms, GPU %5.1f ms, CPU render %4.1f ms, physics up to %4.1f ms, %d new shapes, %d cars dented, dents %.1f + %.2f ms, %d puffs (%.1f screens), %d bits, %.0f MB, %d draws" % [label, n * 1e6 / (last - t0), sorted[n - 1],
+		gpu / n, cpu / n, physics, c.sim.DamageVersion - v, drive.crash.cars.filter(func(o: Dictionary) -> bool: return o.sim.Damaged).size(), c.near.WorkMs, c.near.HandOverMs, drive.effects.Alive, drive.effects.Screens, drive.crash.bits.Alive, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])

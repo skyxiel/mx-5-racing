@@ -451,6 +451,7 @@ Race distances, number of rivals and difficulty are guesses, and no person has d
 - 2027-01-01: no growth either over two rounds of 11 places (races, drift, rally, touge, garage and menu): 402 MB on the second and third visit to Vale.
 - The report itself had about 42 of 43 ms on the graphics card, with the same work to draw, so the card was slower, not the game's processor side. Two causes fit: its memory was full because of other programs, or it ran at a low clock speed. Nothing measured tells them apart yet.
 - Next: `user://slowdowns.json` records both by itself when it happens again (ADR-100, point 7).
+- 2027-01-02: crashes had a slowdown of their own, which was found and fixed (ADR-360). The report of 2026-12-28 was from before there were crashes, so this entry stays open.
 
 ### KL-096 Road MX-5: outside size taken from the Cup car (ADR-081): OPEN
 `nd2_road_club_6mt.json` has no length or width, so contact uses the Cup car's 3.915 x 1.735 m. ASSUMED. The road car's own figures need a source.

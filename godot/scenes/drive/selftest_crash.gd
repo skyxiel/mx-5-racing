@@ -75,6 +75,15 @@ func _wall() -> void:
 	_check(car.bent.size() == 8 and car.bent[1] > 0.3 and sim.Leaking, "crash: bent wheels (%.2f) and a broken radiator" % car.bent[1])
 	_check(drive.crash.panel.damaged and drive.crash.bits.Made > 10, "crash: damage on screen and %d bits on the road" % drive.crash.bits.Made)
 	sim.Obstacles = null
+	# The steam once cost the game a third of its frame rate: a cloud right in front of the eye.
+	var eye := drive.get_viewport().get_camera_3d()
+	if eye != null:
+		for k in 30:
+			for i in 10:
+				drive.effects.Burst(2, eye.global_position - eye.global_basis.z * (0.5 + 0.3 * i), Vector3.ZERO, DriveCrash.STEAM, 1.0, 1)
+			drive.effects.Step(0.02)
+		_check(drive.effects.Alive > 200 and drive.effects.Drawn > 0 and drive.effects.Screens < 3.0, "crash: %d puffs in front of the eye cover the screen %.1f times (%d drawn)" % [drive.effects.Alive, drive.effects.Screens, drive.effects.Drawn])
+	drive.effects.Clear()
 
 
 func _repair() -> void:

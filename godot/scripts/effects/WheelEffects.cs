@@ -13,7 +13,14 @@ public partial class WheelEffects : Node3D
     public enum Puff { Dust, Spray, Smoke }
 
     private const int MaxPuffs = 900;
-    private struct P { public Vector3 At, V; public Color C; public float Age, Life, Size, Grow, Rise; }
+    /// <summary>
+    /// Smoke costs by the pixels it covers: twenty puffs close to the eye fill the screen ten times over, which took a GTX 1060
+    /// from 95 to 59 fps (ADR-360). So all puffs together may cover the screen this many times; the rest gives way.
+    /// </summary>
+    private const float MostScreens = 2f;
+    /// <summary>Smaller than this share of the screen a puff is not worth leaving out.</summary>
+    private const float Small = 0.01f;
+    private struct P { public Vector3 At, V; public Color C; public float Age, Life, Size, Grow, Rise, Rank, Seen; }
 
     /// <summary>Wetness of the map, 0 dry to 1 wet.</summary>
     public float Wet;
@@ -25,6 +32,10 @@ public partial class WheelEffects : Node3D
     /// <summary>Puffs made since the map loaded, by kind (self-test).</summary>
     public int[] Made { get; } = new int[3];
     public int Alive { get; private set; }
+    /// <summary>Puffs drawn in the last frame, and how many times they covered the screen.</summary>
+    public int Drawn { get; private set; }
+    public float Screens { get; private set; }
+    private float _keep = 1;                            // share of the large puffs that is drawn
 
     private readonly P[] _p = new P[MaxPuffs];
     private float[] _due = new float[12];               // per car, wheel and kind: puffs owed
@@ -190,6 +201,7 @@ public partial class WheelEffects : Node3D
             Puff.Spray => new P { At = at + new Vector3(0, 0.12f, 0), V = car * R(0.25f, 0.5f) + spread * new Vector3(1.0f, 1.6f, 1.0f) * a, C = new Color(col, 0.22f * a), Life = R(0.45f, 0.95f), Size = R(0.3f, 0.55f), Grow = R(1.6f, 2.6f), Rise = -2.2f },
             _ => new P { At = at + new Vector3(R(-0.1f, 0.1f), 0.1f, R(-0.1f, 0.1f)), V = car * R(0.05f, 0.18f) + spread * 0.8f, C = new Color(col, 0.30f * a), Life = R(1.2f, 2.6f), Size = R(0.35f, 0.6f), Grow = R(1.0f, 1.8f), Rise = 0.55f },
         };
+        _p[slot].Rank = R(0, 1);
     }
 
     private void Move(float dt)
@@ -210,18 +222,57 @@ public partial class WheelEffects : Node3D
 
     private void Draw()
     {
+        var cam = IsInsideTree() ? GetViewport().GetCamera3D() : null;
+        float large = 0, small = 0;
+        if (cam != null)
+        {
+            var eye = cam.GlobalTransform.AffineInverse();
+            var window = GetViewport().GetVisibleRect().Size;
+            float tall = 1 / MathF.Tan(Mathf.DegToRad(cam.Fov) / 2), wide = tall * window.Y / Math.Max(window.X, 1);
+            for (int i = 0; i < Alive; i++)
+            {
+                ref var p = ref _p[i];
+                p.Seen = OnScreen(eye * p.At, p.Size, wide, tall);
+                if (p.Seen > Small) large += p.Seen; else small += p.Seen;
+            }
+        }
+        else for (int i = 0; i < Alive; i++) _p[i].Seen = Small;
+        // At once when there is too much, slowly back, so that nothing flickers.
+        float keep = large > 0 ? Math.Min(Math.Max(MostScreens - small, 0.5f) / large, 1) : 1;
+        _keep = keep < _keep ? keep : Math.Min(keep, _keep + 0.01f);
+        int n = 0;
+        Screens = 0;
         for (int i = 0; i < Alive; i++)
         {
             ref var p = ref _p[i];
+            if (p.Seen <= 0) continue;
             float t = p.Age / p.Life, a = p.C.A * Mathf.Min(t * 8f, 1f) * (1 - t) * (1 - t * 0.5f);
-            int k = i * 16;
+            if (_keep < 1 && p.Seen > Small)
+            {
+                if (p.Rank > _keep) continue;
+                // Those that stay are thicker, so that the cloud looks the same, and fade before their turn to go comes.
+                a = (1 - MathF.Pow(1 - Math.Min(a, 0.95f), Math.Min(1 / _keep, 4))) * Math.Min((_keep - p.Rank) / (0.2f * _keep), 1);
+            }
+            if (a < 0.003f) continue;
+            int k = n++ * 16;
             _buf[k] = _buf[k + 5] = _buf[k + 10] = p.Size;
             _buf[k + 1] = _buf[k + 2] = _buf[k + 4] = _buf[k + 6] = _buf[k + 8] = _buf[k + 9] = 0;
             _buf[k + 3] = p.At.X; _buf[k + 7] = p.At.Y; _buf[k + 11] = p.At.Z;
             _buf[k + 12] = p.C.R; _buf[k + 13] = p.C.G; _buf[k + 14] = p.C.B; _buf[k + 15] = a;
+            Screens += p.Seen;
         }
-        if (Alive > 0) _mm.Buffer = _buf;
-        _mm.VisibleInstanceCount = Alive;
+        Drawn = n;
+        if (n > 0) _mm.Buffer = _buf;
+        _mm.VisibleInstanceCount = n;
+    }
+
+    /// <summary>Share of the screen that a puff covers; 0 = out of sight, or so close that the shader has faded it out. The place is as in puff.gdshader.</summary>
+    private static float OnScreen(Vector3 at, float size, float wide, float tall)
+    {
+        float far = -at.Z;
+        if (far <= 1.2f) return 0;
+        float h = size / 2, x0 = (at.X - h) * wide / far, x1 = (at.X + h) * wide / far, mid = at.Y + 0.4f * size, y0 = (mid - h) * tall / far, y1 = (mid + h) * tall / far;
+        return Math.Max(Math.Min(x1, 1) - Math.Max(x0, -1), 0) * Math.Max(Math.Min(y1, 1) - Math.Max(y0, -1), 0) / 4;
     }
 
     /// <summary>The car was put somewhere else: no marks across the map, no old dust in view.</summary>

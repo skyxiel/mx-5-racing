@@ -6,7 +6,7 @@ extends Node
 
 const PATH := "user://slowdowns.json"
 const KEEP := 40
-const WINDOW_S := 10.0       ## one average over this long [s]
+const WINDOW_S := 5.0       ## one average over this long [s]
 const SLOW_FPS := 40.0       ## below this on average, SLOW_WINDOWS times in a row, is slow
 const SLOW_WINDOWS := 2
 const AGAIN_S := 180.0       ## time between two entries while it stays slow [s]
@@ -82,6 +82,7 @@ func _write_down(verdict: String, fps: float) -> void:
 		"what": verdict, "fps": snappedf(fps, 0.1), "gpu_ms": snappedf(_gpu_ms / maxi(_frames, 1), 0.1),
 		"date": Time.get_datetime_string_from_system(), "minutes_open": snappedf(Time.get_ticks_msec() / 60000.0, 0.1),
 		"version": FileAccess.get_file_as_string(DataPath.at("res://VERSION")).strip_edges(),
+		"damaged": Game.drive.sim != null and Game.drive.sim.Damaged, "puffs": Game.drive.effects.Alive if Game.drive.effects != null else 0,
 		"map": Game.map_id, "mode": Game.mode,
 		"game_memory_mb": roundi(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0),
 		"draw_calls": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),

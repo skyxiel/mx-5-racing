@@ -2,6 +2,11 @@
 
 Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Entries for released versions come from their [release notes](https://github.com/skyxiel/mx-5-racing/releases).
 
+## Next version
+
+### Fixed
+- **Crashes no longer slow the game down.** The steam and smoke in front of the camera cost the graphics card a third of its speed, even where you could not see them. Tyre smoke and dust are lighter to draw as well
+
 ## 0.3.3-alpha (not published yet): better driving feel, go-karts, a 3D track builder and smarter rivals
 
 ### Better to drive
