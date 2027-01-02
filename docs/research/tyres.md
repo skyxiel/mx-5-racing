@@ -129,7 +129,7 @@ Name: **MX5-T1** (simplified physically parameterised MF + normalised-slip combi
 ```
 df_z  = (F_N − F_N0) / F_N0
 μ_x   = μ_x0 · (1 + p_μx · df_z)                          (p_μ < 0: degressive load sensitivity)
-μ_y   = μ_y0 · (1 + p_μy · df_z) · (1 − p_γ · γ²)           (camber reduces peak lateral μ)
+μ_y   = μ_y0 · (1 + p_μy · df_z) / (1 + p_γ · sin²γ)        (camber reduces peak lateral μ; form since ADR-324)
 K_x   = F_N · k_x0 · (1 + p_Kx · df_z)                      (k_x0 = normalised slip stiffness, –)
 K_y   = k_y0 · F_N0 · sin( 2·atan( F_N / (p_Ky · F_N0) ) )   (MF 5.2 form: saturating, peaks at F_N = p_Ky·F_N0)
 C_γ   = c_γ0 · F_N                                          (N/rad)
@@ -147,24 +147,19 @@ F₀(s) = D · sin( C · atan( B·s − E·(B·s − atan(B·s)) ) )
 ```
 Validity: the configuration loader **rejects** a parameter set with E ≥ 1 (the curve would lose its single peak) or with r outside (0, 1); it does not clamp silently. Check with the placeholder set of §5: C = 1.410, B = 14.19, E = −1.337 for s_m = 0.10 and K/F_N = 20; the numerically found peak is 1.000·D at s = 0.100 (verified 2026-12-15 by a short Python check).
 
-Lateral with camber:
-```
-F_y0(q) = F₀_y(q) − C_γ · γ        with q = tan α (or the relaxation state q′, §4.7)
-```
-The camber term is a vertical shift; the combined-slip step (§4.5) then limits the total. Camber shifting the peak slip (MF S_Hy) is deferred.
+Lateral with camber: PHYSICS_MODEL §7.20.4 (ADR-324). The pull C_γ·sin γ is split: a share p stays at the limit of grip (a vertical shift, S_V in Pacejka's formula), the rest moves the slip at which the tyre makes no side force (S_H).
 
 ### 4.5 Combined slip: normalised slip vector
 ```
 s_x = κ / κ_m ,   s_y = q / tan α_m ,   s = sqrt(s_x² + s_y²)
-g(s) = max(0, 1 − s)                                       (camber-thrust fade, see below)
-if s < 1e-9:  F_x = K_x·κ ,  F_y = K_y·q − C_γ·γ            (linear limit, avoids 0/0)
+if s < 1e-9:  F_x = K_x·κ ,  F_y = K_y·q                    (linear limit, avoids 0/0)
 else:
    F_x = F₀_x(s·κ_m)      · s_x / s
-   F_y = F₀_y(s·tan α_m)  · s_y / s  − C_γ·γ · g(s)
+   F_y = F₀_y(s·tan α_m)  · s_y / s
 ```
 - Each force points along its share of the normalised slip, with magnitude taken from its own pure curve at the *combined* normalised slip. Pure slip (s_x or s_y = 0) reproduces §4.4 exactly.
 - Envelope: at large combined slip, F_x²/(r_xμ_xF_N)² + F_y²/(r_yμ_yF_N)² → 1 (ellipse); at the peak, the envelope is the μ_x/μ_y ellipse. Test T-TY-07 checks \|F\| never exceeds max(μ_x, μ_y)·F_N.
-- Camber thrust: as a first version, camber thrust is **faded out linearly as s goes from 0 to 1** (g(s) = max(0, 1 − s)) and is included before the total-force check. Reason: the real camber contribution at the limit is unknown, and an unfaded constant shift would let F_y exceed μ_y·F_N. This is an ASSUMED modelling choice (dev), listed in §8.
+- **Camber** (ADR-324, PHYSICS_MODEL §7.20.4): s_y = (q − (1 − p)·C_γ·sin γ/K_y)/tan α_m, and F_y gets − p·C_γ·sin γ/(1 + s_x²). The first version, a pull that faded out linearly with s, was never switched on: it would have left no camber effect at the limit of grip, where published tyres keep a part.
 - Upgrade: when combined-slip data exists, replace by MF 5.2 weighting functions G_xα, G_yκ (Pacejka 2012, ch. 4), keeping the pure curves.
 
 ### 4.6 Aligning moment (brush-theory trail)
@@ -239,8 +234,8 @@ ADR-018 tags. "Dev placeholder" values are ASSUMED round numbers chosen **only t
 | Slip ratio at peak | κ_m | – | 0.10 | dev placeholder | ASSUMED (dev) | — |
 | Slip angle at peak | α_m | rad | 0.10 | dev placeholder | ASSUMED (dev) | — |
 | Sliding ratios | r_x, r_y | – | 0.80 | dev placeholder | ASSUMED (dev) | — |
-| Camber μ loss | p_γ | 1/rad² | 0 | no data | UNKNOWN → ASSUMED 0 (dev) | — |
-| Camber stiffness | c_γ0 | 1/rad | 0 | no data; camber ignored in v1 (KL proposed, §8) | UNKNOWN → ASSUMED 0 (dev) | — |
+| Camber μ loss | p_γ | 1/rad² | 7 [4–13] since ADR-324 (was 0) | RR-387, RR-388 | ESTIMATED | low |
+| Camber stiffness | c_γ0 | 1/rad | 1.4 [0.55–2.0] since ADR-324 (was 0); share left at the limit 0.4 [0–1] | RR-354, RR-345, RR-386 to RR-389 | ESTIMATED | low |
 | Relaxation lengths | σ_κ, σ_α | m | 0.30 | Pacejka rule of thumb: σ ≈ wheel radius at nominal load | ESTIMATED (passenger-tyre rule; race tyres likely shorter) | RR-027, RR-022 |
 | Low-speed blend speed | v_low | m/s | 3 | numerical, chosen above v_crit (§4.7) | ASSUMED (numerical) | — |
 | Low-speed damping ratio | ζ_ls | – | 0.5 | numerical | ASSUMED (numerical) | — |
@@ -291,7 +286,7 @@ All tests run on the isolated tyre function (no vehicle) unless stated; the Pyth
 | T-TY-06 | Overload clamp | F_N = 1.2 × F_N,max,model | evaluated at clamp, flag set | flag true, finite outputs |
 | T-TY-07 | Combined slip envelope | grid κ ∈ [−1, 1] × α ∈ [−0.5, 0.5] | \|F\| ≤ max(μ_x, μ_y)·F_N everywhere, also below v_low with the damping term (it is clamped, §4.7); pure-slip edges equal T-TY-01/03; F_x falls when α added at fixed κ and vice versa | bound holds to 1e-9; edges equal to 1e-12; monotonic reduction |
 | T-TY-08 | Combined-slip quadrant symmetry | (κ, α) → (κ, −α) and (−κ, α) | F_y odd in α, F_x odd in κ | 1e-12 |
-| T-TY-09 | Camber (when c_γ0 ≠ 0) | γ = ±0.05 rad at α = 0 | F_y = −C_γ·γ, faded to 0 at s ≥ 1 | exact sign and value |
+| T-TY-09 | Camber | now `SuspensionGeometryTests.ALeaningTyre_PullsTheWayItLeans_AndGripsALittleLess` | F_y = −C_γ·sin γ without slip; a share p of it at the limit | sign, and value within 3 % |
 | T-TY-10 | Aligning torque | α sweep | M_z = −t·F_y; t = a/3 at α → 0; M_z = 0 at and beyond α_sl; sign opposite to F_y | 0.5 % / exact sign |
 | T-TY-11 | Relaxation step response | V_cx = 20 m/s, step in V_cy | q′ rises as 1 − exp(−V_cx t / σ_α); 63 % after distance σ_α | 63 % point within 1 % of σ_α travelled (at dt and dt/4) |
 | T-TY-12 | Standstill hold | car on a 5 % slope, brakes on, V = 0 | no creep beyond deflection; no growing oscillation; velocity decays below 1e-3 m/s within 2 s | max displacement < 0.01 m; energy non-increasing after 0.5 s |
@@ -311,8 +306,8 @@ Validation against the real car (DB §6 "tyre slip", "combined slip") is **not p
 | Item | Status | Why | Re-open when |
 |---|---|---|---|
 | All tyre coefficients are dev placeholders | OPEN | no data (G-01) | C1 / C2 / C3 |
-| Camber ignored in v1 (c_γ0 = p_γ = 0) | OPEN (proposed KL) | no camber data; yet Michelin's camber limits show it matters | TTC proxy trends or Michelin data |
-| Camber thrust faded with combined slip (g(s)) | ASSUMED | keeps F_y within μ_y·F_N; true behaviour unknown | camber data |
+| Camber ignored in v1 (c_γ0 = p_γ = 0) | CLOSED by ADR-324 with estimates | the numbers come from other tyres (KL-324) | TTC proxy trends or Michelin data |
+| Camber thrust faded with combined slip (g(s)) | replaced by ADR-324 | a share stays at the limit; how much is ESTIMATED | camber data |
 | Combined slip by normalised slip, not MF weighting functions | ACCEPTED | no combined data | combined-slip data |
 | Linear trail decay; no residual torque, no F_x lateral-offset term | OPEN | limits force-feedback fidelity | with brake-steering engineer, FFB work |
 | Constant relaxation lengths | OPEN | no data | data or literature load law |

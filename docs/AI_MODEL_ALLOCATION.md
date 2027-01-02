@@ -113,3 +113,4 @@ Add a row when a package starts and complete it when it ends.
 | Stage 1, audit and plan | Opus 5.6; effort set by the thread | not yet | this document set |
 | 2.2 Divide the vehicle model | Opus 5.6; effort set by the thread | the bit-identical test, as planned | done, results identical, 10 to 17 % faster |
 | 2.3 Wheel mass, tyre spring | Opus 5.6, max (Fable 5.2 was planned but needs usage credits that the owner does not have) | two separate Opus 5.6 sessions at high effort, as section 5 asks: no error in equations or car data, 14 findings, all dealt with or written down | done |
+| 2.4 Suspension movement, camber | Opus 5.6, max (Fable 5.2 was planned but needs usage credits) | two separate sessions, asked for with the pull request | done, reviews open |

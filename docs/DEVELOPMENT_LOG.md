@@ -1,5 +1,15 @@
 # Development log
 
+## 2027-01-02: suspension movement and wheel lean (package 2.4, ADR-324)
+- The MX-5s' wheels follow tables of camber, toe, track and carrier turn; roll centres, anti-dive and anti-lift come out of that by themselves. Tyres pull and grip by their lean. The road car got the springs of the 2.0 litre car and its tyre was fitted again. Physics version 4.
+- Learned: with each wheel on its real way, one equation replaces four correction terms (roll centre, jacking, anti-dive, anti-squat), and a single test by hand for each shows that it is right.
+- Learned: the published anti-lift changes braking in a bend more than anything else here. It keeps the inside rear wheel on the road, so the Cup car no longer swings round as it did.
+- Learned: the estimates decide understeer, hardly grip or lap time. So the road car's understeer (0.2 to 1.2 °/g) is the figure to ask a driver about.
+- Learned: a wheel that leans pulls sideways also when the car stands, and a parked car then creeps. Real tyres only pull as they roll.
+- Learned: a linear law for lost grip (1 − p·λ²) goes negative on a drifting car's inner wheel; as a fraction it cannot.
+- Learned: about 90 mistakes put into the model one at a time found @@GAPS@@ gaps in tests that had all passed. Energy over seconds hides a missing force of a kilowatt; energy over one step does not. Data that are the same front and rear cannot show a mix-up, so one test now makes them differ.
+- Learned: the merge with the older MX-5s showed that a generated file can go stale without any conflict: the catalogue test found a part that changed something it did not list.
+
 ## 2027-01-02: wheels with mass on springy tyres (package 2.3, ADR-323)
 - Each wheel moves with its own mass between suspension and tyre; tyres can read the road over their length; wheel speeds and lagged slips are taken at the middle of the step. Nothing refitted.
 - T-NUM-11 passes for the first time since 2026-12-18.

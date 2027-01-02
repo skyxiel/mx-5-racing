@@ -623,15 +623,6 @@
         "confidence": "low",
         "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder."
       },
-      "anti_dive_anti_squat": {
-        "value": 0,
-        "unit": "none",
-        "status": "ASSUMED",
-        "ref": null,
-        "url": null,
-        "confidence": "low",
-        "notes": "Shared with the Cup DB (same Mazda part or same estimate), copied with its Cup tag. Dev placeholder; geometry UNKNOWN (fraction, 0 = none)."
-      },
       "unsprung_mass_front": {
         "value": 35,
         "unit": "kg",

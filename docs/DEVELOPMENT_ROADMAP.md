@@ -69,6 +69,14 @@ Order: 2.1 and 2.8 side by side, then 2.2, then the core lane 2.3, 2.4, 2.6 in t
 - **Springs of the road car:** run the bench with both sets, 23.5 / 11.8 N/mm (today's data) and 27.3 / 17.5 N/mm (`docs/research/stage2_missing_numbers.md` section 3), then choose one before the refit and give the reason in the decision record.
 - **Done when:** the best skidpad camber is negative and moderate, load transfer matches a hand calculation with roll centres, and the bench shows each of the three cases.
 - **Level 4, size 6 (L). Core lane. Needs:** 2.3, 2.8.
+- **Done 2027-01-02 (ADR-324, KL-324), for the MX-5s.** Spec: PHYSICS_MODEL §7.20. Tables: `config/vehicle/suspension/mx5_nd.json`, made by `tools/suspension/make_tables.py`; another car gets its movement by a table of its own and the keys `suspension.geometry`, `rest_height_*` and `droop_from_rest_*`. Left for others:
+  - **2.5:** every wheel is round now, also on a road read at one point, and the kerb tests pass with leaning wheels. Nothing else changes for kerbs.
+  - **2.6:** let the wheel swing about its kingpin (it still turns about its own centre) and check the scrub radius: Mazda writes of a negative kingpin offset, the data hold +15 mm (RR-352). The caster's lean is in already, its jacking is not. KL-022 stands at −9.8 %.
+  - **3.2:** heat and wear across the tread can read each wheel's real lean from `Diag.Camber`.
+  - **3.5:** a bent arm can change camber and toe of one wheel through `StaticCamberRad` and `ToeRad`.
+  - **5.2:** the kart keeps its own frame model; its tyres have no camber numbers.
+  - **6.1:** a camber dial only needs its garage file, the physics takes it. Caster too, but its trail is a number of its own.
+  - **7.x or the next look at the cars:** draw the lean. `SimVehicleAdapter.cs` passes travel and steering only.
 
 ### 2.5 Kerbs and asphalt that you can feel
 - **Goal:** kerbs with a real profile, height and paint grip, and asphalt with measured-type roughness by age, in the physics and in the picture.

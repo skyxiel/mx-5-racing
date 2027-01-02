@@ -2,6 +2,41 @@
 
 Honest record of what was run, on what, and the result. Untested work is listed as untested.
 
+## 2027-01-02: suspension movement and wheel lean (package 2.4, ADR-324)
+- **Full physics tests: @@SUITE@@.** The one failure is known (T-NUM-9 slow full lock, KL-022, now −9.8 %).
+- **Done-when list of the roadmap:**
+
+| Asked | Measured |
+|---|---|
+| Best skidpad camber negative and moderate | Cup −2° in all three cases (1.09 g), road car −3, −3 and −1° (low, middle, high case: 0.93, 0.94, 0.96 g). On the bench upright wheels hold 0.7 to 0.8 % less than the best and −6° 2.4 to 2.9 % less. Before, every camber gave the same grip |
+| Load transfer matches a hand calculation with roll centres | Both cars, all three cases: loads within 1 %, roll within 2 %. With roll centres on the road the front would be 5 to 10 % off |
+| The bench shows each of the three cases | Table "Suspension cases" in `VALIDATION_RESULTS.md` |
+
+- **Load transfer by hand** (front and rear in N, roll in degrees; hand figure in brackets), steady turn at 0.29 g:
+
+| Car, case | Front | Rear | Roll |
+|---|---|---|---|
+| Road, low | 542 (548) | 569 (567) | 1.971 (1.968) |
+| Road, middle | 465 (470) | 503 (500) | 1.621 (1.625) |
+| Road, high | 420 (424) | 445 (443) | 1.406 (1.411) |
+| Cup, low | 558 (561) | 423 (422) | 0.713 (0.700) |
+| Cup, middle | 523 (526) | 416 (415) | 0.650 (0.638) |
+| Cup, high | 505 (508) | 398 (398) | 0.611 (0.600) |
+
+- **Anti-dive and anti-lift** as angles: road car 3.6 to 3.8° and 22.0 to 22.5° (Mazda 3.7 and 22.2), Cup 3.3 and 21.4 to 21.8° at its lower height. The nose dips 1.2° instead of 2.1 (road), 0.45 instead of 0.74 (Cup).
+- **Newton's laws** for every mass, 200 random states per car and case: wheel within 0.006 N, whole car 0.07 N, turning 1.1 N·m, also on a kerb. The tests draw each wheel a second time from its table, without the model's equations.
+- **Energy:** 0.04 % (Cup) and 0.06 % (road car) unaccounted over three seconds of steering and braking on a wavy road at 1/1920 s, half of it with half the step. From one moment to the next within 0.02 W, while brakes and tyres take up to 800 kW.
+- **Finer steps:** two seconds of braking late into a turn end within 8, 3 and 2 mm and 0.19, 0.08 and 0.06° of 64 substeps with 4, 8 and 16.
+- **Braking in a turn** (the first review of 2.3): 480 cases, two cars, three speeds, ten pedals, eight steering angles, 1.5 s. A road read at one point against a round wheel, largest difference: Cup 5.8° before, 0.12° now; road car 2.3° before, 1.0° now. More than 1° apart in 30 cases before, in none now.
+- **The same manoeuvre, before and after the package** (pedal 0.5, steering 0.15, 30 m/s): the Cup car turns 30° in 1.5 s instead of 53°. With anti-dive and anti-lift taken out it is 47°; no other part of the change matters much. The inside rear wheel keeps 0.2 kN on the road and no longer locks. Road car 43° instead of 39°.
+- **Could the tests pass with a wrong model?** @@MUT@@
+- **Switched off** (`suspension_geometry` 0, old car data): 117 of 117 runs of `tools/physics_compare` bit-identical to physics version 3.
+- **Cost:** about 1 µs more per substep and car (Cup 2.9 to 3.9 µs on a flat road, 3.8 to 4.9 with everything on; one core of a cloud machine, old and new in turn).
+- **Refit of the road tyre:** 0.95 g and 34.1 m again, in 16 of 16 combinations of the estimates. That is the fit, not a proof.
+- **Changed tests:** 7. One showed a real fault: a parked car crept 20 mm a minute, because standing tyres pulled. The other six had limits or hand sums for upright wheels or the old springs; the 36 golden tyre values were recorded again for the same tyres.
+- **Game:** @@GAME@@
+- **Not tested:** nobody has driven it, and the force feedback has not been felt on a wheel.
+
 ## 2027-01-02: wheels with mass on springy tyres (package 2.3, ADR-323)
 - **Full physics tests: 1993 of 1994 passed**, after the two reviews. The one failure is known (T-NUM-9 slow full lock, KL-022). T-NUM-11 (KL-020) passes now and is off the list of known failures.
 - **Done-when list of the roadmap:**

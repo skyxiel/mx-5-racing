@@ -239,7 +239,7 @@ public class HandlingTests(ITestOutputHelper output)
         double nu = Stock.CasterRad, sigma = Stock.KingpinInclinationRad, d = 20 * Deg;
         double outer = SteeringGeometry.CamberWithSteerRad(nu, sigma, d, +1), inner = SteeringGeometry.CamberWithSteerRad(nu, sigma, d, -1); // left turn: right wheel outer
         double hOut = -Math.Sin(nu) * Math.Sin(d) + Math.Sin(sigma) * (1 - Math.Cos(d)), hIn = Math.Sin(nu) * Math.Sin(d) + Math.Sin(sigma) * (1 - Math.Cos(d));
-        output.WriteLine($"caster {nu / Deg:F2} deg, KPI {sigma / Deg:F2} deg, 20 deg left steer: outer (FR) dc {outer / Deg:F3} deg, inner (FL) {inner / Deg:F3} deg (hand {hOut / Deg:F3} / {hIn / Deg:F3}); not wired while camber_v1 is gated");
+        output.WriteLine($"caster {nu / Deg:F2} deg, KPI {sigma / Deg:F2} deg, 20 deg left steer: outer (FR) dc {outer / Deg:F3} deg, inner (FL) {inner / Deg:F3} deg (hand {hOut / Deg:F3} / {hIn / Deg:F3})");
         Assert.Equal(hOut, outer, 15); Assert.Equal(hIn, inner, 15);
         Assert.True(outer < 0 && inner > 0, "caster: outer wheel negative, inner positive");
         Assert.Equal(0.0, SteeringGeometry.CamberWithSteerRad(nu, sigma, 0, 1));

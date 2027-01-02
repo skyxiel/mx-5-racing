@@ -71,7 +71,7 @@
         "definition": "v1.4",
         "date": "2027-01-02",
         "decision": "ADR-324",
-        "summary": "Suspension movement and camber (PHYSICS_MODEL §7.20): new keys suspension.geometry, geometry_case, rest_height_front/_rear 340 mm (ASSUMED), droop_from_rest_front/_rear 60/55 mm, droop_stop_rate; tyre.camber_stiffness 1.4, camber_mu_loss 7 and camber_thrust_at_peak 0.4 (ESTIMATED low; the first two were 0). camber_roll_factor_front/_rear removed: never used, and the geometry gives the camber gain. Friction follows the refitted road tyre."
+        "summary": "Suspension movement and camber (PHYSICS_MODEL §7.20): new keys suspension.geometry, geometry_case, rest_height_front/_rear 340 mm (ASSUMED), droop_from_rest_front/_rear 60/55 mm, droop_stop_rate; tyre.camber_stiffness 1.4, camber_mu_loss 7 and camber_thrust_at_peak 0.4 (ESTIMATED low; the first two were 0). camber_roll_factor_front/_rear and dimensions_mass.anti_dive_anti_squat removed: placeholders that nothing read; the geometry gives camber gain and anti-dive. Friction follows the refitted road tyre."
       }
     ]
   },
@@ -933,16 +933,6 @@
         "confidence": "low",
         "notes": "Dev placeholder.",
         "gap": "G-02"
-      },
-      "anti_dive_anti_squat": {
-        "value": 0,
-        "unit": "none",
-        "status": "ASSUMED",
-        "ref": null,
-        "url": null,
-        "confidence": "low",
-        "notes": "Dev placeholder; geometry UNKNOWN (fraction, 0 = none).",
-        "gap": "G-04"
       },
       "unsprung_mass_front": {
         "value": 35,

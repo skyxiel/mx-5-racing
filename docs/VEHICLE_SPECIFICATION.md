@@ -2,6 +2,7 @@
 
 Human-readable view of the parameter database **`config/vehicle/mx5_cup_2026.json`** (ADR-019). The tables in §2–§9 are generated from the same data as the JSON, so the two match row for row. Only `technical-researcher` edits either file, and only with director approval. This page covers the Cup car only. The Caterham Seven 420R (ADR-056) is in `config/vehicle/caterham/seven_420r.json`, with a source and status for every value.
 
+- **2027-01-02 (definition v1.4, ADR-324):** rows for the movement of the suspension, droop, static camber and toe, and the tyre's camber; peak friction follows the refitted road tyre.
 - **2027-01-02 (definition v1.3, ADR-323):** rows for unsprung mass, unloaded radius, vertical stiffness and damping, mass of wheel and tyre.
 - Last full update: 2026-12-18 (schema_version 1.2.0 = vehicle definition v1.1; director decisions ADR-022 to ADR-027 and ADR-032 applied). Change log in the JSON `vehicle.change_log`.
 - **Reference configuration:** **one 2025-model-year ND2** MX-5 Cup car (ADR-022) built by Flis Performance, to the IMSA 2026 MX-5 Cup Technical Regulations (rev. 2026-01-14, RR-001), the 2026 ND.2 Homologation Document **Version #20** (2026-01-15, RR-011) and the TSBs published up to 2026-12-15. It uses the Mazda 2023 OEM ABS unit, sensors, steering rack and ECU (RR-012), so 2019–2023 road-car steering values apply.
@@ -129,7 +130,6 @@ Do **not** use the road 6MT ratios (5.087 … 1.000, FD 2.866, RR-005): that gea
 | `inertia_pitch_Iyy` | 1500 | kg*m^2 | ESTIMATED | RR-019 | low | Regression; band 1360-1645. **G-02** |
 | `inertia_yaw_Izz` | 1600 | kg*m^2 | ESTIMATED | RR-019, RR-028 | low | Regression; band 1500-1765; dynamic-index cross-check uses RR-028 (not read). **G-02** |
 | `inertia_product_Ixz` | 0 | kg*m^2 | ASSUMED | — | low | Dev placeholder. **G-02** |
-| `anti_dive_anti_squat` | 0 | none | ASSUMED | — | low | Dev placeholder; geometry UNKNOWN (fraction, 0 = none). **G-04** |
 | `unsprung_mass_front` | 35 | kg | ESTIMATED | RR-362, RR-346 | medium | Range 30–40. Moves with each front wheel (PHYSICS_MODEL §7.16). Weighed parts of a 2016 ND road car: 34.9 kg; the Cup car's own wheel, tyre, disc and caliper were not weighed. **G-02** |
 | `unsprung_mass_rear` | 35 | kg | ESTIMATED | RR-362, RR-346 | low | Range 30–40. 25.5 kg weighed and about 9.5 kg estimated on a 2016 ND road car. **G-02** |
 | `fuel_capacity_cup` | — | m^3 | UNKNOWN | — | low | IMSA TR 3.13.5: fuel system as supplied; capacity not printed. **G-02** |
@@ -168,15 +168,23 @@ Do **not** use the road 6MT ratios (5.087 … 1.000, FD 2.866, RR-005): that gea
 | `helper_spring_rate` | — | N/m | UNKNOWN | — | low |  **G-04** |
 | `arb_front_stiffness` | 47000 | N*m/rad | ESTIMATED | RR-094, RR-095, RR-096 | low | Axle roll stiffness referred to the wheels (k_ARB = K_phi/t^2). Flis bar: OD 1.25 in = bushing bore (ASSUMED), wall UNKNOWN (0.120-0.188 in), stock ND arm geometry (RR-094, excerpt only) and link MR 0.5 (RR-053, excerpt): 4.3 x stock bar (11 050 N*m/rad). Range 30 000-70 000 (wall, hole). Middle hole ASSUMED. docs/research/stage1_test_values_research.md §2; ADR-032. **G-04** |
 | `arb_rear_stiffness` | 7800 | N*m/rad | ESTIMATED | RR-094, RR-096 | low | Stock ND rear bar solid 0.44 in, R 5.25 in, C 6.75 in, L 32.0 in (RR-094, excerpt only), G 79.3 GPa, Puhn arm-bending factor 0.73 -> 35 lbf/in at the bar ends; link MR 0.75 ASSUMED (0.6-0.9). Range 5 000-11 200 (12.1 mm bar variant: 10 700). docs/research/stage1_test_values_research.md §2; ADR-032. **G-04** |
-| `hard_points` | — | m | UNKNOWN | — | low | Roll centres, camber gain, bump steer follow from these. **G-04** |
+| `hard_points` | — | m | UNKNOWN | — | low | Not needed since ADR-324: the movement tables (`geometry`) stand in for them. **G-04** |
+| `geometry` | `config/vehicle/suspension/mx5_nd.json` | text | ESTIMATED | RR-072, RR-380, RR-340, RR-385 | medium | How each wheel leans, toes, moves out and forward and turns its hub carrier as it goes up and down (PHYSICS_MODEL §7.20.1). Meets Mazda's camber at five heights within one minute and its anti-dive and anti-lift angles; roll centres, toe and the driving slope are estimates. |
+| `geometry_case` | middle | text | ESTIMATED | — | low | low, middle or high end of those estimates. |
+| `rest_height_front` | 340 | mm | ASSUMED | RR-381, RR-116 | low | Range 320–360. Edge of the wing down to the wheel's centre with the driver on board: where in the tables the car stands. 20 mm below the road car. |
+| `rest_height_rear` | 340 | mm | ASSUMED | RR-381, RR-116 | low | As the front. |
+| `droop_from_rest_front` | 60 | mm | ESTIMATED | RR-350 | low | Range 40–90. At the wheel; the main spring is free at 59 mm. |
+| `droop_from_rest_rear` | 55 | mm | ESTIMATED | RR-350 | low | Range 40–90. At the wheel; the main spring is free at 53 mm. |
+| `droop_stop_rate` | 1 000 000 | N/m | ASSUMED | — | low | Range 500 000–2 000 000. Rebound stop of the damper, at the wheel. |
 | `bump_stops` | linear (n = 1), rate 10 x wheel rate; gap UNKNOWN | text | ASSUMED | — | low | Dev placeholder rule (suspension.md §10). Part: bump_stop_part (VERIFIED); gap and rate: bump_stop_gap_from_static, bump_stop_rate_factor (ASSUMED). **G-04** |
 | `wheel_travel_and_bump_stop_gap` | — | m | UNKNOWN | — | low | Penske REV1 drawing (RR-098): exposed shaft at full extension 4.470 in F / 4.93 in R; bump-rubber length and static shaft position not published. Bound: droop-to-metal wheel travel <= stroke/MR (~170 mm F, ~142 mm R). **G-04** |
 | `bump_stop_part` | Mazda bump rubber F151-28-775B on the damper shaft under the upper mount, Penske spacer DS-MX5CUP | text | VERIFIED | RR-098 | high | Penske/Mazda Motorsports MX-5 Cup adjustable coilover manual REV1 p.2-3. Free length and force-deflection curve not published. |
 | `bump_stop_gap_from_static` | 0.05 | m | ASSUMED | — | low | Wheel travel beyond static compression before the bump rubber acts. No data (wheel_travel_and_bump_stop_gap UNKNOWN). Was a stage-1 TEST-VALUE; kept by ADR-032. With MR_f 0.67 the stop is reached at about half the load it was with 1.0: check braking logs. docs/research/stage1_test_values_research.md §3. **G-04** |
 | `bump_stop_rate_factor` | 10 | none | ASSUMED | — | low | Linear bump-stop rate = factor x wheel rate (suspension.md §3.2 dev placeholder). Elastomer stops are progressive; an absolute rate would not change with MR or spring (proposal to simulation-engineer). docs/research/stage1_test_values_research.md §3. **G-04** |
-| `static_camber_front` | -2.5 | deg | ASSUMED | — | low | Default setup, inside the -2.8 deg limit (suspension.md §12). **G-11** |
-| `static_camber_rear` | -2.5 | deg | ASSUMED | — | low | Default setup, inside the -3.8 deg limit. **G-11** |
-| `static_toe_front_rear` | 0 | deg | ASSUMED | — | low | Default setup. **G-11** |
+| `static_camber_front` | -2.8 | deg | PUBLISHED-INCOMPLETE | RR-116, RR-073 | medium | Cup baseline setup (Flis 2025 guide p.25), equal to the legal limit. Acts since ADR-324. **G-11** |
+| `static_camber_rear` | -3.0 | deg | PUBLISHED-INCOMPLETE | RR-116, RR-073 | medium | As the front, inside the -3.8 deg limit. Acts since ADR-324. **G-11** |
+| `toe_front` | -1.5 | mm | PUBLISHED-INCOMPLETE | RR-116, RR-073 | medium | Per tyre, + = toe-in, across `toe_measurement_diameter`. Standard since ADR-250; replaces `static_toe_front_rear` (0, not read). |
+| `toe_rear` | 1.0 | mm | PUBLISHED-INCOMPLETE | RR-116, RR-073 | medium | As `toe_front`. |
 | `default_setup_other` | — | text | UNKNOWN | — | low | Ride heights/rake, ARB setting, damper clicks: no series setup guide found. **G-11** |
 
 ## 6. Steering
@@ -225,11 +233,11 @@ Do **not** use the road 6MT ratios (5.087 … 1.000, FD 2.866, RR-005): that gea
 | `wheel_offset` | 0.04 | m | PUBLISHED-INCOMPLETE | RR-011 | medium | Printed '40'; mm assumed. |
 
 ### 7a. Tyre model block (`tyre`, MX5-T1, ADR-027; one set for all four corners)
-Every force target is a dev placeholder until calibration C1 (`docs/research/tyres.md` §6).
+Rows marked as dev placeholder wait for calibration C1 (`docs/research/tyres.md` §6).
 
 | Parameter (JSON key) | Value | Unit | Status | Ref | Conf. | Notes |
 |---|---|---|---|---|---|---|
-| `model` | MX5-T1: simplified Magic Formula from physical targets; normalised-slip combined slip; brush-trail Mz; relaxation states. Camber off in v1; temperature, pressure, wear deferred. | text | ASSUMED | RR-027 | medium | Model choice approved in ADR-027; equations per tyres.md §4. RR-027 (Pacejka) cited, not read. |
+| `model` | MX5-T1: simplified Magic Formula from physical targets; normalised-slip combined slip; brush-trail Mz; relaxation states; camber (ADR-324). | text | ASSUMED | RR-027 | medium | Model choice approved in ADR-027; equations per tyres.md §4. RR-027 (Pacejka) cited, not read. |
 | `load_nominal` | 2752 | N | ASSUMED | RR-001 | high | Definition: 1122.6 kg x 9.80665 / 4, static corner load at minimum weight. |
 | `load_max` | 3900 | N | VERIFIED | RR-004 | high | Michelin rated load (390 daN). Same value as tyres_wheels.tyre_max_load. |
 | `load_clamp_model` | 5850 | N | ASSUMED | RR-004 | medium | 1.5 x rated load; numerical clamp. |
@@ -237,8 +245,8 @@ Every force target is a dev placeholder until calibration C1 (`docs/research/tyr
 | `radius_effective_rolling` | 0.3 | m | ESTIMATED | RR-003 | medium | From the size designation (ADR-027). Check against onboard rpm/speed data (ADR-023). |
 | `width` | 0.2 | m | ASSUMED | RR-003 | low | Size reading '20' as ~20 cm tread width. |
 | `contact_pressure` | 206800 | Pa | ASSUMED | RR-001 | low | Taken equal to the 30 psi scrutineering pressure. |
-| `mu_x_peak_nominal` | 1.0 | none | ASSUMED | — | low | Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. **G-01** |
-| `mu_y_peak_nominal` | 1.0 | none | ASSUMED | — | low | Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. **G-01** |
+| `mu_x_peak_nominal` | 1.3221 | none | ESTIMATED | RR-059, RR-110 to RR-112 | low | Range 1.20–1.58. Refitted road tyre (ADR-324) x 1.136 (ADR-037). Not measured on this tyre. **G-01** |
+| `mu_y_peak_nominal` | 1.2787 | none | ESTIMATED | RR-059, RR-110 to RR-112 | low | Range 1.16–1.53. As `mu_x_peak_nominal`. **G-01** |
 | `mu_load_sensitivity_x` | -0.1 | none | ASSUMED | — | low | Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. **G-01** |
 | `mu_load_sensitivity_y` | -0.1 | none | ASSUMED | — | low | Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. **G-01** |
 | `slip_stiffness_x_normalised` | 20 | none | ASSUMED | — | low | Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. **G-01** |
@@ -249,8 +257,9 @@ Every force target is a dev placeholder until calibration C1 (`docs/research/tyr
 | `slip_angle_at_peak` | 0.1 | rad | ASSUMED | — | low | Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. **G-01** |
 | `sliding_ratio_x` | 0.8 | none | ASSUMED | — | low | Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. **G-01** |
 | `sliding_ratio_y` | 0.8 | none | ASSUMED | — | low | Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. **G-01** |
-| `camber_mu_loss` | 0 | 1/rad^2 | ASSUMED | — | low | Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. Camber ignored in v1 (true value UNKNOWN). **G-01** |
-| `camber_stiffness` | 0 | 1/rad | ASSUMED | — | low | Dev placeholder, NOT Michelin data; replace in calibration C1 (tyres.md §6). ADR-027. Camber ignored in v1 (true value UNKNOWN). **G-01** |
+| `camber_mu_loss` | 7 | 1/rad^2 | ESTIMATED | RR-387, RR-388 | low | Range 4–13. Two fitted racing tyres give 4.6 and 9.7. This tyre's own value is UNKNOWN (ADR-324). **G-01** |
+| `camber_stiffness` | 1.4 | 1/rad | ESTIMATED | RR-354, RR-345, RR-386, RR-389 | low | Range 0.55–2.0. Side force per lean and load of a rolling tyre without slip. This tyre's own value is UNKNOWN (ADR-324). **G-01** |
+| `camber_thrust_at_peak` | 0.4 | none | ESTIMATED | RR-386, RR-387, RR-388 | low | Range 0–1. Share of that force that is left at the limit of grip. **G-01** |
 | `relaxation_length_long` | 0.3 | m | ESTIMATED | RR-027, RR-022 | low | Rule of thumb sigma ~ wheel radius (passenger tyres; race tyres likely shorter). Via RR-022 until the RR-027 page is cited. **G-10** |
 | `relaxation_length_lat` | 0.3 | m | ESTIMATED | RR-027, RR-022 | low | As above. **G-10** |
 | `low_speed_blend_speed` | 3 | m/s | ASSUMED | — | medium | Numerical treatment (tyres.md §4.7; ADR-026). |

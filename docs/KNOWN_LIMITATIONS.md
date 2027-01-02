@@ -92,7 +92,7 @@ Status values: OPEN (real, not yet addressed) · ACCEPTED (deliberate, impact ju
 
 ## Tyre model (MX5-T1, `docs/research/tyres.md`)
 
-### KL-016 Camber has no effect on tyre forces in v1: OPEN
+### KL-016 Camber has no effect on tyre forces in v1: CLOSED for the MX-5s (ADR-324, 2027-01-02); the other cars' tyres still have no camber numbers
 - **What:** tyre model v1 sets the camber terms to zero (no camber thrust, no camber effect on grip), because no camber data exists for this tyre.
 - **Impact:** not neutral: Michelin specifies camber limits for this tyre and the car runs large negative camber, so camber matters to its grip. Setup changes to camber have no effect, and grip at the real camber is whatever the placeholder targets give.
 - **Plan:** add camber terms when proxy trend data (e.g. a registered comparable racing tyre) or Michelin data exists; test with the tyre camber tests in `tyres.md`.
@@ -139,6 +139,7 @@ Status notes for KL-001…004 from the first runs: T-NUM-11 fails at 1/960 s (KL
 - **Plan:** (a) real brake torques (G-gap) and the low-speed tyre parameters, then re-run; (b) steering geometry (Ackermann) is a steering-model item for brake-steering-engineer.
 
 - **2026-12-21 (ADR-036.2/3):** the brake-slip half is resolved. With EBD and the hardware rear torque the reaction ratio at pedal 0.5 is 0.91 / 0.83, there is no brake slip, and roll-back is 0.000 mm (T-NUM-9c). T-NUM-9 is split into 9a/9b/9c with a derived rock-back limit; all pass. The full-lock circle (T-NUM-9 slow full lock, −11.6 %, parallel steer) stays OPEN.
+- **2027-01-02:** −10.1 % since ADR-323 and −9.8 % since ADR-324, because both changed the front tyres' loads and lean. Cause and limit (5 %) are the same.
 
 ### KL-023 Stage-1 vehicle simplifications in the C# sim: ACCEPTED (stage 1)
 - **What:** no ABS (the car has one, ADR-024; full brake locks the fronts); no aero; flat ground at one height, one grip level everywhere (grass is shown on the HUD but has no effect); rolling resistance off (TEST-VALUE 0); no reverse gear; engine stall/auto-restart is a simple ASSUMED rule; driveline efficiency is folded into engine torque when the clutch is locked; idle controller is proportional only, so idle sits at ≈ 808 rpm, not the 850 target; tyre deflection energy is not counted in the T-NUM-6 energy bookkeeping.
@@ -341,7 +342,8 @@ Road car only. The brake torque is capped at R_e |F_x0(κ_t)| at the wheel's loa
   - Energy: T-NUM-6 residual first order, and still ≤ 0.1 % at 1/1920 s.
   - Stock outputs (RT/CT, W-1…W-4, T-NUM-2/9) reported before/after; nothing tuned to targets.
 
-### KL-058 Camber has no effect on tyre forces; camber_v1 gated: OPEN (ADR-034 item 5, 2026-12-25)
+### KL-058 Camber has no effect on tyre forces; camber_v1 gated: CLOSED for the MX-5s (ADR-324, 2027-01-02)
+- **2027-01-02:** a second search found four fitted tyres (RR-386 to RR-390). The MX-5s' tyres now pull and grip by their lean with estimated numbers, and the road tyre was fitted again to the same two figures. What stays open is in KL-324. The text below is the state before.
 - **What:** the Mx5T1 camber terms exist with c_gamma = p_gamma = 0 (ASSUMED). Static camber, camber with roll and with steer (SteeringGeometry.CamberWithSteerRad, tested, not wired) are not applied.
 - **Why:** a time-boxed search (2026-12-25) found no measured camber stiffness or camber mu-loss for the Cup or road tyre, nor a citable generic range. The calibrated grip (0.950 g, 34.14 m) already contains the real cars' camber.
 - **Data needed:** TTC (RR-021) proxy trends or Michelin data; then a director decision on refit.
@@ -352,8 +354,8 @@ Road car only. The brake torque is capped at R_e |F_x0(κ_t)| at the wheel's loa
 - **Tests:** ReverseGearTests: backwards equals the forward tyre turned half a turn (exact), no step through standstill, front tyres trail in a slow turn both ways, forward driving independent of the branch.
 - **Still missing:** the contact patch's own roll-out length (the real flip takes about one patch length), and the feel has not been checked on the owner's wheel.
 
-### KL-060 Ride height moves only the CG and the bump stops
-Roll centres, anti-dive/squat and aero do not change with ride height: no hard points or aero map exist. The handling effect is incomplete.
+### KL-060 Ride height does not change the air
+On the MX-5s ride height now also moves camber, toe, track, roll centre and the droop left (ADR-324). On the other cars it still moves only the centre of gravity and the bump stops. Lift and drag do not change with ride height on any car: no aero map exists.
 
 ### KL-061 Damper click forces are mostly borrowed
 Only front rebound has a published click spread. Front compression and both rear adjusters use the same ratios (ASSUMED). The high-speed lever is not offered: only its rear compression curve was read.
@@ -418,7 +420,7 @@ Its line on the road does not change, only its speeds, so a person can be faster
 ### KL-079 Puddles, uneven wear and rivals' fuel (ADR-070): OPEN
 - Puddles are not where real ones are: the crossfall of the circuits is not in the data. None on the Vale circuit, rally stages or in the pit lane. They follow the road's wetness and do not run or splash away.
 - A floating tyre feels no push from the water on the car's body, only on the wheel, so deep water slows the car too little.
-- Wear across the tread uses the set camber; body roll and camber change with steering are left out. Temperature is still one value across the tread, and camber does not change grip.
+- Wear across the tread uses the set camber; body roll and camber change with steering are left out. Temperature is still one value across the tread. Camber changes the grip of the MX-5s' tyres only (ADR-324).
 - Rivals do not save fuel, and plan their laps without its weight. The computer's fastest lap carries no fuel use.
 
 ### KL-080 Flags and penalties (ADR-071): OPEN
@@ -648,14 +650,14 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 ### KL-280 Upgrade and tune (ADR-280): OPEN
 - The size of every step is assumed: directions hold, amounts are a guess (RR-309).
 - Inner parts such as the engine, gearbox and springs are not modelled; the camera goes to where they sit.
-- Camber cannot be changed yet, because the tyre model has no camber. Gears cannot be set one by one; the final drive moves them all.
+- Camber cannot be changed yet, although the MX-5s' tyres feel it since ADR-324: the garage has no dial for it. Gears cannot be set one by one; the final drive moves them all.
 - Not tried with a real controller, and the frame rate on the owner's PC is not measured.
 
 ### KL-321 The measuring bench (ADR-321): OPEN
 - Flat dry reference surface only: no roughness, surfaces, tyre heat, wear or fuel.
 - The kerb test's loads rest on estimated tyre stiffness (KL-323). For the karts they still mean nothing: their wheels have no mass.
 - The test drivers are simple. A changed figure can come from the driver as well as the car.
-- **Acceleration with spinning wheels:** the test driver floors the throttle and changes up as soon as the engine is at its limit, also when only the wheels spin. In its best start the Mustang changes into second at 6 m/s, so its 0 to 60 mph of 6.1 s says little about the car. The Caterham's best figure (4.12 s) is one start of seven; the next best is 4.45 s. The MX-5s' best starts do not spin. Give this driver the rule that the computer drivers have (ADR-323 item 11), and measure the older physics again with it, before these figures are compared with published ones.
+- **Acceleration with spinning wheels:** the test driver floors the throttle and changes up as soon as the engine is at its limit, also when only the wheels spin. In its best start the Mustang changes into second at 6 m/s, so its 0 to 60 mph of 6.1 s says little about the car. The Caterham's best figure (4.12 s) was one start of seven; with the round wheels of ADR-324 no start repeats it, and the best is 4.46 s (Escort 4.46 to 4.65 s for the same reason). The MX-5s' best starts do not spin. Give this driver the rule that the computer drivers have (ADR-323 item 11), and measure the older physics again with it, before these figures are compared with published ones.
 - The physics version is raised by hand. A change made on the owner's PC without raising it ranks old and new laps together.
 - Drift scores and saved career results carry no physics version.
 
@@ -664,16 +666,33 @@ All shapes and sizes are made up to look right. Nobody moves: the crowd, the fla
 - **No circuit has kerb shapes yet** (package 2.5). Until then kerbs are flat paint, and the contact patch works only on the bench and in tests.
 - **Kerb loads rest on estimates:** the peak on a 50 mm kerb is uncertain by −11 % to +17 %, mostly from the tyre's stiffness. The tyre's damping is ASSUMED. No measured kerb load of any of these cars was found.
 - **Loose ground shakes the wheels more, and nothing has been compared with that.** Front left load at 25 m/s on gravel, rms of the resting load, before and after: road MX-5 8 and 24 %, Escort 15 and 21 %, Cup 22 % both times; the same with 4, 8 and 16 substeps. A stiff tyre with a hopping wheel does that, so grip on rally stages and trails differs from before.
-- Not in the model: the tyre's width (the road is read under its middle only), the rim hitting a kerb or the ground (in a 1.5 m drop the tyres are squashed by 85 to 205 mm, more than their sidewalls are high; review 2), steps higher than 0.4 of the tyre's radius, a rolling radius that changes with the squash, the wheel's gyroscopic moment, and brake and drive torque that react through the suspension links.
-- The wheel hangs on an ASSUMED droop stop where its spring would be free. On the road MX-5 that is 242 mm (front) and 245 mm (rear) below rest, much too far; on the Cup 64 and 54 mm, on the others 11 to 106 mm. The real limits are unknown (2.4).
-- **A pitched car on a road read at one point** (all roads today) stands a little too low on its tyres, 0.18 mm at 2° and 1.1 mm at 5°, and the road pushes 5 mm per degree from below the wheel's centre. On the whole bench that is worth 0.03 s a lap at most (PHYSICS_MODEL §7.16.3). For 2.4.
+- Not in the model: the tyre's width (the road is read under its middle only), the rim hitting a kerb or the ground (in a 1.5 m drop the tyres are squashed by 85 to 205 mm, more than their sidewalls are high; review 2), steps higher than 0.4 of the tyre's radius, a rolling radius that changes with the squash, the wheel's gyroscopic moment, and brake torque that reacts through the suspension links (on the MX-5s it does since ADR-324).
+- The wheel hangs on an ASSUMED droop stop where its spring would be free, 11 to 106 mm below rest. The MX-5s have estimated stops of their own since ADR-324.
+- **A pitched car on a road read at one point** stood a little too low on its tyres, 0.18 mm at 2° and 1.1 mm at 5°, and the road pushed 5 mm per degree from below the wheel's centre: 0.03 s a lap at most, but up to 5.8° more turning when the Cup car braked hard in a turn. Fixed with ADR-324: the wheels are round on every road.
 - A crash pushes the car as one rigid body, so its wheels jump with it.
 - Steering jacking (§7.19) works in this model too, but no car with wheel mass has such an arm yet.
-- The roll centre stays on the road under the middle of the car (ASSUMED, 2.4).
+- The roll centre stays on the road under the middle of the car (ASSUMED), except on the MX-5s (ADR-324).
 - Another tyre size in the garage keeps the stiffness of the car's own tyre. By the formula of RR-341 that is up to about 10 % wrong, inside the stated range.
 - **Two standard pressures:** the stiffnesses come from that formula at 220 kPa (GT3 200, Caterham 165, single-seater 120), but the game takes them as those at its own standard warm pressure, 206.8 kPa unless a tyre has its own (`config/sim/tyre_conditions.json`). At 206.8 kPa the formula gives about 5 % less for the MX-5s, and at the 200 kPa of the Caterham's ZZR and slick tyres 202 kN/m instead of 172. Inside the stated ranges.
 - The best 0 to 60 time comes from a short list of launch revs. It moves by up to 0.1 s when a car starts to spin its wheels at slightly lower revs (Escort 4.36 to 4.46 s). Launches without wheelspin agree with the old model within 0.007 s.
 - The energy check counts the tyres at their standard pressure.
+
+### KL-324 Suspension movement and wheel lean of the MX-5s (ADR-324): OPEN
+- Not driven by a person yet, and not felt on a wheel.
+- **Mostly estimates.** Published by Mazda: camber and caster at five heights, and anti-dive and anti-lift of the 1.5 litre car. Estimated from other cars, tyres and a few owners' figures: height of the roll centres, toe change, squat under power, droop and the three camber numbers of the tyre. They decide understeer most: 0.20, 0.35 and 0.50 °/g on the Cup in the low, middle and high case, 0.22, 0.72 and 1.20 °/g on the road car. Grip, braking and lap time differ by less than 1.5 %, 0.3 m and 0.1 s between the cases.
+- **The Cup car grips 3 % more** (1.039 to 1.069 g on the quick skidpad). Its grip is the road tyre's times a fixed factor, so the refit of the road tyre passes to it, and its standard camber suits the tyre better. No measured figure of the real car stands behind that.
+- The older MX-5s carry the ND road car's tables (KL-155). Their suspension is a different design. All other cars keep upright wheels that move straight up and down.
+- A wheel steers about its own centre line. The real one swings about its kingpin, which moves the contact point and lifts the car a little. Mazda writes of a **negative** kingpin offset (RR-352), the data hold +15 mm of scrub radius. Both for 2.6.
+- The kingpin axis does not turn with the wheel's travel. The speed at which the driver turns the wheel is not in the speed of the tyre's foot.
+- The plane through the four wheels leaves out the squash of the tyres. Rocked for a minute on a road read at one point, a car without dampers loses 1.6 % (Cup) and 1.3 % (road car) of its energy.
+- The pull of a leaning tyre fades out below 3 m/s, so that a parked car stays where it is. That is numerical, not physics.
+- Let down from a drop, the tyres stay pinched sideways until the car rolls. It then stands up to 0.15 mm off.
+- Beyond the ends of the tables (240 and 440 mm) the wheel goes straight on. Only a raised car at full droop gets there.
+- Coilovers keep the droop of the standard dampers: no maker prints it.
+- Static camber and toe stay as set when the ride height is changed in the garage, as if the car was aligned again.
+- The tread's wear still uses the static camber (KL-079).
+- **The drawn wheels do not lean.** The game draws travel and steering only (`godot/scripts/SimVehicleAdapter.cs`).
+- The road car's springs are two owners' figures between the soft excerpt used before and a stiffer list; nobody measured one (ADR-324 item 8).
 
 ### KL-271 Daytona's surroundings (ADR-343): OPEN
 - Places and sizes are read from a few pictures. They are not surveyed, and only the final turn has been matched against a video still (kerbs off, black tyre wall); turns 1, 2, 4, 6 and the railway straight have not.

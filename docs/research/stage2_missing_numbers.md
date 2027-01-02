@@ -49,6 +49,8 @@ These are 2016 cars; the same weights on the ND2 are ASSUMED. The two discs were
 
 ## 3. For package 2.4: suspension shape, springs and movement
 
+**What 2.4 used (2027-01-02, ADR-324).** Package 2.4 searched again and found more: Mazda's own camber by ride height, front and rear (RR-072 read again, RR-380), three roll-centre figures of the first MX-5 (RR-347, RR-384), toe change of other cars (RR-385) and four fitted tyres with camber terms (RR-386 to RR-390). Where the proposals below differ from the car data, the car data is right (PHYSICS_MODEL §7.20.1 and §7.20.4). Springs of the road car: 27.3 and 17.5 N/mm. The ranges for the camber numbers were widened by the fitted tyres.
+
 | Quantity | Low | Use | High | Unit | Tag | Source and reasoning |
 |---|---|---|---|---|---|---|
 | Roll centre front, road | 20 | 40 | 60 | mm | ESTIMATED, low | Two uncited forum posts give a Miata 25 and 60 front (RR-347); a Lotus Elise is quoted at 30 (RR-348) |

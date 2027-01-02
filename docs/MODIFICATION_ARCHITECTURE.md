@@ -167,7 +167,7 @@ Ride height is a setup parameter (spring perch, §7), given per axle as Δz_f an
 
 A tyre or wheel of a different loaded radius raises the whole body by ΔR on that axle at unchanged spring compression. The composer adds ΔR_axle to Δz of that axle, and the unsprung items' z = R_loaded of their axle.
 
-So a lowered car gets its lower CG from the physics, with only the sprung fraction moving, and not from a "lower CG" bonus. The bump-stop gap changes by −Δz (PM §7.6). Roll-centre migration is **not** modelled: no hard points exist (UNKNOWN), so the S4 model's effective roll centre at ground level stays (`suspension.md` §6–7). This is stated in the UI.
+So a lowered car gets its lower CG from the physics, with only the sprung fraction moving, and not from a "lower CG" bonus. The bump-stop gap changes by −Δz (PM §7.6). On the MX-5s it also stands lower in the movement tables of its suspension (PM §7.20), so roll centres, camber gain and the droop left change with it. On cars without tables the roll centre stays on the road.
 
 ### 4.6 One source of truth for mass
 

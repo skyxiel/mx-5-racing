@@ -355,7 +355,7 @@ High-level only; exact contents are fixed when each stage's model is chosen.
 | Friction pairs | STUCK/SLIPPING flag per brake (4), clutch (1), LSD (1) | — | 2 | stick/slip (§2.2.1) |
 | Brakes | (thermal/pressure states only if a later model needs them) | — | 2+ | — |
 | Steering | none in the kinematic model (δ algebraic from input); one lumped steering angle and rate (column + rack + EPS motor) if a dynamic/FFB model is added | rad, rad/s | 3 | semi-implicit |
-| Suspension | per-corner unsprung-mass travel and rate (§7.16) | m, m/s | 4 | semi-implicit |
+| Suspension | per-corner unsprung-mass travel and rate (§7.16); the travel also says where the wheel is and how it leans and points (§7.20) | m, m/s | 4 | semi-implicit |
 | Discrete/event | contact flags, `implicit_pivot_guard` counter, RNG state | — | as needed | — |
 
 - **Linear velocity is stored in the earth frame, angular velocity in the body frame.** Why: in the earth frame Newton's law is simply dv/dt = F/m (no rotating-frame ω × v term to get wrong); the body-frame ω keeps the inertia tensor constant. Body-frame velocities (u, v, w), needed for slip, are computed each step as R_EBᵀ · v_E.
@@ -379,6 +379,7 @@ Vehicle config (mass, inertia, geometry, steering lock/ratio, tyre, suspension, 
 1. Kinematics    R_EB from q; body velocities; corner-point positions & velocities;
                  road contact query (surface height/normal/friction under each corner)        [flat plane in stage 1]
                  steer angles δ_i from steer_cmd (steering model)                             [stage 3]
+                 first of all: place, spin axis and heading of each wheel from its travel (§7.20.2)
 2. Aerodynamics  forces/moments from air-relative velocity (drag, lift)                       [stage 2+]
 3. Corner elements → wheel loads F_N,i, from the corner deflection (a state, not a formula):
                  stages 1–3: massless element body-to-ground, equivalent ride rate (spring + helper +
@@ -610,6 +611,7 @@ Detailed scenarios and proposed thresholds: `docs/research/numerical_simulation.
 - 2026-12-18 (csharp-developer acting as simulation-engineer): §4.5 steering torque for force feedback; steering.md §4.1 sign of T_ffb,phys corrected (+T_sw).
 - 2026-12-19 (tyre-engineer / simulation-engineer, sub-session dirt-physics): §4.6 ground surfaces (loose-surface tyre factors, blending, roughness layer, surface lookup interface).
 - 2027-01-02 (package 2.3, ADR-323): §7.16 wheels with their own mass on springy tyres and the contact patch; §2.2.1 wheel blocks at the middle of the step.
+- 2027-01-02 (package 2.4, ADR-324): §7.20 wheels led by their suspension and the lean of the tyre; §7.3, 7.5, 7.6 and 7.16 point to it.
 - 2026-12-20 (software-architect / simulation-engineer / vehicle-dynamics-researcher, sub-session modification architecture): §7 physics extensions for the modification system (PROPOSED, director review pending). Companion: `docs/MODIFICATION_ARCHITECTURE.md`.
 
 ---
@@ -642,6 +644,7 @@ Why this section exists: `docs/MODIFICATION_BRIEF.md` (MB) requires every modifi
 - **Tests:** T-MOD-TYRE-1/2; the existing tyre tests run per axle; the energy test T-NUM-6 with different front and rear I_w.
 
 ### 7.3 Static camber, camber with roll, camber thrust and μ loss (`camber_v1`) — M
+**In the physics since ADR-324, differently from this proposal: see §7.20.** The lean comes from the wheel's own spin axis, so roll, travel and steering are all in it and no factor ε is needed; the tyre law is §7.20.4. T-CAM-1 to 4 pass. The garage's camber setting stays closed (`camber_v1`) until package 6.1. What follows is the proposal of 2026-12-20.
 - **The model already has the terms** (`Mx5T1.Coefficients`: μ_y·(1 − c_μγ·γ²); F_y −= c_γ·F_N·γ). `Vehicle` passes γ = 0 today. The new work is to pass the real inclination angle:
   γ_i = γ_0,i + ε_axle · φ_rel,     with γ_0,i from the setup camber c_i by §1.4 (γ_FL = −c_FL, γ_FR = +c_FR, and so on).
   Here φ_rel is the body roll angle relative to the local road normal. ε is the fraction of body roll that reaches the wheel: ε = 1 when the wheel stays perpendicular to the body, which is exactly the S4 corner model with no camber gain (`suspension.md` §6). The real double-wishbone and multilink camber gain needs hard points (**UNKNOWN**), so ε = 1 is **ASSUMED**. It is a DB key (`suspension.camber_roll_factor_{front,rear}`, proposed), so a sourced value can replace it.
@@ -662,6 +665,7 @@ Why this section exists: `docs/MODIFICATION_BRIEF.md` (MB) requires every modifi
 - **Tests:** T-TOE-1: a straight line at τ_F = 1° in gives equal and opposite F_y, no net yaw moment and a measurable drag increase (rolling-resistance hand calc with F_y·sin δ). T-TOE-2: the sign at each wheel. T-TOE-3: rear toe-in increases the linear-range understeer gradient in a headless step-steer (direction check).
 
 ### 7.5 Steering geometry: per-wheel lock, Ackermann, caster/KPI → trail, scrub, camber with steer (`steer_geometry_v1`) — M
+**Camber with steer acts since ADR-324 (§7.20.2), by turning the spin axis about the steering axis.** The small-angle formula below is its check (T-STG-3, within 0.2° at full lock).
 - **Rack → reference angle:** δ_ref = δ_H / i_s (the constant ratio, as today). A rack component sets i_s and the rack-travel limit. Given rack travel per pinion revolution c_r and steering-arm length l_a, then i_s ≈ 2π l_a / c_r in the small-angle limit (`steering.md` §2). **c_r and l_a are UNKNOWN**, so rack components give the published ratio and lock-to-lock directly.
 - **Ackermann** (fraction A, DB `steering.ackermann_fraction`, today ASSUMED 0). For a reference angle δ_ref, take the 100 % Ackermann angles from the turn centre on the rear axle line, R = L / tan|δ_ref|:
   δ_in = atan(L / (R − t_k/2)),  δ_out = atan(L / (R + t_k/2)),  δ_i = δ_ref + A·(δ_Ack,i − δ_ref)   (signed, inner/outer by the sign of δ_ref).
@@ -672,7 +676,7 @@ Why this section exists: `docs/MODIFICATION_BRIEF.md` (MB) requires every modifi
 - **Camber with steer** (feeds 7.3), in setup sign c (top outward +), wheel side s (+1 right, −1 left):
   Δc_i = −s_i·sin ν·sin δ_i + sin σ·(1 − cos δ_i).
   Caster gives the outer wheel negative camber and the inner wheel positive; KPI σ gives both wheels positive camber growing with lock. This small-angle form is the **test oracle**. The code rotates the wheel's spin axis about the steering-axis unit vector (ν, σ), which is exact for the rigid knuckle. It matters for drift (large lock, MB §C), where it limits useful lock through the inner wheel's camber.
-- **Not included:** the weight-jacking moment of the steering axis (KL-030), and bump steer (no hard points).
+- **Not included:** the weight-jacking moment of the steering axis (KL-030). Toe with travel came with §7.20.
 - **Data:** caster 8.3° ESTIMATED (RR-072/011), KPI 13.88° PUBLISHED-INCOMPLETE (RR-072), ratio 15.5 PUBLISHED-INCOMPLETE, kingpin track ESTIMATED.
 - **Stock identity:** with A = 0 (the DB value), δ_i = δ_ref, as today. Camber with steer is zero only when ν = σ = 0, which they are not. So turning it on changes stock behaviour once `camber_v1` has non-zero coefficients. That is a definition-version bump, the same as 7.3.
 - **Tests:** T-STG-1: the Ackermann angles against the geometric oracle (A = 0, 0.5, 1, −0.5). T-STG-2: the full-lock turning circle against RR-076 10.4 m (report, ±tolerance) and KL-022 re-check. T-STG-3: the camber-with-steer oracle. T-STG-4: trail and scrub from ν and ET against hand calcs. T-STR-* (FFB) re-run with per-wheel angles.
@@ -680,7 +684,8 @@ Why this section exists: `docs/MODIFICATION_BRIEF.md` (MB) requires every modifi
 ### 7.6 Ride height (`ride_height_v1`) — S
 - **Status:** built 2026-12-25 (`sim/Garage/SuspensionSetup.cs`). The CG moves with the sprung share only; the Cup minimum is checked on the lower axle (ADR-039).
 - **Model:** the setup gives the per-axle ride-height change Δz_f and Δz_r (perch). The composer raises the sprung items (architecture §4.5). In the corner element the bump-stop start moves with the gap: BumpStopStart_i = δ₀,i + gap₀ + Δz_axle. This assumes the gap key is wheel-referred, as `CarSpec` uses it, and simulation-engineer confirms that against the DB note. The static compression δ₀ is unchanged for an unchanged load, because only the spring's seat moves. The corner points follow from the new CG height automatically (they stay "ground at design pose").
-- **What it cannot do, to be stated in the KL:** roll-centre and anti-geometry changes with ride height (**hard points UNKNOWN**; S4 keeps an effective roll centre at ground level), and aero ride-height sensitivity (no data).
+- **Since ADR-324** the height also moves the MX-5s along their tables (§7.20.1): other roll centres, anti angles and camber gain, and Δz less droop. Static camber and toe stay as they are set, as if the car were aligned again. A height at which the wheels would hang on their stops is refused.
+- **What it cannot do:** the same on cars without a table, and aero ride-height sensitivity (no data).
 - **Rules:** Cup minimum 4.0 in dry / 3.875 in wet (VERIFIED, RR-001), checked on the composed static ride height. The **base static ride height is needed**: the Cup recommendation is 4-3/8 in at the lowest point (RR-116, PUBLISHED-INCOMPLETE). It must enter the DB (proposed) so that Δz can be shown as an absolute height.
 - **Stock identity:** Δz = 0 skips the composer.
 - **Tests:** T-MOD-SUSP-2; a bump-stop contact test (a stiffer response starts Δz later in compression).
@@ -816,7 +821,7 @@ Code: `sim/Model/WheelMassModel.cs`, `sim/Tyres/ContactPatch.cs`. It replaces st
 - **At rest nothing changes:** s = 0, δ_t = F_0/k_t, N = F_0 − mg. Ride height and wheel loads are those of the massless model exactly.
 - **The suspension's own rate is k_w** (spring × motion ratio²). The tyre is now in series with it, so cars ride a little softer than before: the old model left the tyre's spring out.
 - **Where the road forces act.** At the foot of the perpendicular from P on the road plane, P + n·n_z(h_road − P_z), not at a point fixed in the body. With a fixed point a rolling car's side force would act below the road on one side and above it on the other. Where the tyre reads the road over its length, P is not the point fixed in the body but the one of the round wheel (§7.16.3).
-- **Why the path bends (κ).** With a wheel that slides exactly along body z, side grip would lift a rolled car: about 13 % of the road car's weight, 33 mm, at 0.95 g. A real wheel moves round its roll centre. The bend keeps the roll centre where it is in the body, on the road under the middle of the car, which is what the massless model had as well (ASSUMED, `suspension.md` §5). Along the car the path is straight: no anti-dive or anti-squat. So the links carry −κs f_y of the side force into the body, and the contact point moves with (0, κs, 1)ṡ. Package 2.4 puts real paths here: y′ = y′_0 + κs and x′ = tan(anti angle).
+- **Why the path bends (κ).** With a wheel that slides exactly along body z, side grip would lift a rolled car: about 13 % of the road car's weight, 33 mm, at 0.95 g. A real wheel moves round its roll centre. The bend keeps the roll centre where it is in the body, on the road under the middle of the car, which is what the massless model had as well (ASSUMED, `suspension.md` §5). Along the car the path is straight: no anti-dive or anti-squat. So the links carry −κs f_y of the side force into the body, and the contact point moves with (0, κs, 1)ṡ. Since ADR-324 this is the path of cars whose suspension is not known; the MX-5s have tables (§7.20).
 
 **7.16.2 Equations of motion.** Rigid body plus four point masses that slide along body z. With f the forces on the whole car (gravity, road, air), M_O their moment about O, S = Σ m_i s_i, r_i the place of mass i, e = body z:
 ```
@@ -832,7 +837,7 @@ height = ½(z_f + z_r),   slope along the wheel = (z_f − z_r)/l_s,   across th
 ```
 - The road is read every 10 mm (setting) with straight lines between, up to 0.8 R from each cam's middle, the way the wheel points. The cams stand upright on a level line, L = R − F_0/k_t below the wheel's centre, whichever way the car is pitched.
 - **A wheel is round.** With h the height above, counted from that line, the squash is δ_t = F_0/k_t + n_z h, n the normal of the plane with the two slopes. The force acts at the point of a circle of radius L, in the plane of the wheel, that is nearest to a road with that normal, moved along n to the road: seen from the side, the road always pushes through the wheel's centre. On a level road that is exact in any pitch; on a plain slope s the squash at rest comes out larger by the share s²/2, 0.06 mm at 10 %, because the cams are those of the unloaded tyre.
-- **One point** (every road without short shapes) is read at P, fixed in the body. In a car pitched by θ against the road it lies L(1 − cos θ) higher than a round wheel's lowest point, so the car stands that much too low: 0.18 mm at 2°, 1.1 mm at 5°, 4.4 mm at 10°. And it lies L sin θ, 5 mm per degree, from below the wheel's centre. With the round wheel everywhere the bench's laps change by 0.03 s at most and its grip by 0.001 g. It is not done yet, because the normal of a road made of plane pieces jumps at every joint and the round wheel's point with it: 0.4 mm, about 80 N, where the slope changes by 5 %. Package 2.4, which gives the wheel its real path, has to settle it (take the smaller of the corrections from the local normal and from the mean plane of the four road points).
+- **One point** (every road without short shapes) is read at P, fixed in the body. In a car pitched by θ against the road it lies L(1 − cos θ) higher than a round wheel's lowest point, so the car stands that much too low: 0.18 mm at 2°, 1.1 mm at 5°, 4.4 mm at 10°. And it lies L sin θ, 5 mm per degree, from below the wheel's centre. **Since ADR-324 the wheels are round on these roads too:** they take how the road lies from their own travel (§7.20.2), because the normal of a road made of plane pieces jumps at every joint and the round wheel's point would jump with it: 0.4 mm, about 80 N, where the slope changes by 5 %.
 - **Only where the road says that it has something short** (`IGround.HasDetail`). Elsewhere one point gives the same answer but for the pitch above: over the shortest waves of our roads (1 m) the difference is 1.3 % of their height. No circuit has such shapes yet; the kerbs of package 2.5 will bring them. Until then only the bench's kerb and the tests use it.
 - **Rule for road shapes (package 2.5):** edges at least one sample step (10 mm) wide, or the corner gets cut by up to ¼·step·(change of slope). Kerb heights up to 0.4 R; higher steps hit the face of the tyre, which the model does not describe.
 - Accuracy of the method itself against a full ring model, 46 tyres: about 84 % for vertical and 71 % for longitudinal forces (RR-366, from the summary).
@@ -845,7 +850,7 @@ height = ½(z_f + z_r),   slope along the wheel = (z_f − z_r)/l_s,   across th
 
 **7.16.7 For the steering force (package 2.6)**, per wheel in `StepDiagnostics`: `NormalLoad`, `TyreSquash`, `SuspensionLoad` (force between wheel and body), `WheelTravel`, `WheelTravelRate`, `ContactPatchLength`. Today's steering torque uses the new loads through the tyre forces already.
 
-**Not modelled:** the real droop limit, camber, toe and roll centre with travel (2.4); brake and drive torque reacting through the links; the tyre's width, its belt and its sideways and fore-and-aft give above the slip model; the rim hitting the kerb; a rolling radius that changes with the squash; the wheel's gyroscopic moment. KL-323.
+**Not modelled** in this section: camber, toe and roll centre with travel, brake and drive torque reacting through the links, and the real droop limit (all in §7.20); the tyre's width, its belt and its sideways and fore-and-aft give above the slip model; the rim hitting the kerb; a rolling radius that changes with the squash; the wheel's gyroscopic moment. KL-323.
 
 ### 7.18 Fuel (`FuelTank`, ADR-061)
 Optional. `Vehicle.Fuel = null` gives the model without it. Once per tick: dV/dt = max(T_engine − T_closed throttle, 0)·ω / (η_i·H_u·ρ), with η_i = 0.37, H_u = 43 MJ/kg, ρ = 0.745 kg/L, all ASSUMED. Mass change (V − V_ref)·ρ at the CG, where V_ref is the level the listed weight belongs to. Empty: closed-throttle torque only.
@@ -857,9 +862,84 @@ All off for other cars, which stay bitwise the same.
 - **Centrifugal clutch:** open share = 1 − clamp((ω − ω_start)/(ω_full − ω_start), 0, 1), from engine speed alone; no pedal. SR5 1900 to 2700 rpm, DMAX 3600 to 5800 rpm, both ASSUMED.
 - **Springs:** the frame, as stiff springs at 5 to 5.6 Hz with little damping; the tyres do most of the work. Frame twist is not modelled (KL-270).
 
+### 7.20 Wheels led by their suspension, and the lean of the tyre (ADR-324)
+Code: `sim/Model/WheelsOnPaths.cs`, `sim/Parameters/WheelMovement.cs`, `sim/Tyres/Mx5T1.cs`. Tables: `config/vehicle/suspension/mx5_nd.json`, made by `tools/suspension/make_tables.py`. This replaces where a wheel is (§7.16.1) and how it moves (§7.16.2) for every car with wheel mass. Spring, damper, tyre spring, load and contact patch stay those of §7.16. Cars without a table (all but the MX-5s) keep a straight path with the bend κ. With the setting `suspension_geometry` = 0 the code is bit-identical to physics version 3.
+
+**7.20.1 The tables.** One for each axle in three cases (low, middle, high), a row every 20 mm of ride height from 440 to 240 mm: way of the wheel's centre outward and forward, camber, toe-in, and the nose-down turn of its hub carrier. Height is measured as Mazda does, from the edge of the wing down to the wheel's centre. A cubic spline runs through the rows, so slopes and bends have no jumps; beyond the ends the path goes straight on. Each car's data say at which height it stands (road car 360 mm with its driver, Cup car 340 mm) and which case it uses (`suspension.geometry_case`, standard: middle).
+
+| Input | Front | Rear | Status |
+|---|---|---|---|
+| Camber at 354, 363, 372, 381, 390 mm | −30, −18, −7, +2, +8 minutes | −83, −69, −57, −46, −37 minutes | VERIFIED, workshop manual (RR-072, RR-380) |
+| Way of the foot under braking | 3.7° (anti-dive) | 22.2° (anti-lift) | PUBLISHED for the 1.5 (RR-340) |
+| Roll centre above the road at 360 mm | 40 mm [20–60] | 110 mm [70–120] | ESTIMATED, low (RR-340, 347, 348, 384) |
+| Turn of the carrier per metre up | −0.433 rad/m = 1/wheelbase | follows from the rows above and below | ESTIMATED: Mazda lists caster by the height of the rear alone (RR-072) |
+| Way of the centre forward per metre up | follows | −0.2 [−0.1 to −0.3] | ASSUMED |
+| Toe-in per metre up | −5° [0 to −10] | +2° [0 to +4] | ASSUMED (RR-385) |
+| Arms seen from the front, and their joints | 350 mm | 400 mm | ASSUMED. ±50 mm moves camber by 0.1° at most up to 100 mm of travel, the roll centre by 3 mm at 20 mm of travel |
+
+Seen from the front, the tool hangs each wheel on two arms. It finds the length of the upper arm and the angles of both so that the camber follows Mazda's table (within 0.4 minutes) and the roll centre stands at the given height. Seen from the side, the carrier turns about one fixed point, which follows from the two slopes. These are stand-ins that move alike. **Mazda's hard points stay UNKNOWN.**
+
+**7.20.2 Where a wheel is.** o = +1 left, −1 right; s = travel up from rest; body axes; ′ = per metre of travel with the steering wheel held.
+```
+centre          C = C_0 + (Fwd(s), o·Out(s), s),      e = C′,   e′ = C″
+heading         δ = δ_steer − o·ToeIn(s)               (δ_steer with the static toe, §7.4)
+spin axis       a = (−sin δ cos γ, cos δ cos γ, sin γ),   γ + = top to the right
+   rear         γ = −o·(static camber + Camber(s))
+   front        a·k = a_s·k,  k ∝ (−tan ν, −o·tan σ, 1) the steering axis, a_s the spin axis with the wheels straight; solved for γ
+lowest point    P = C − L·û(n̂),   û(n) = (n − (a·n)a)/|n − (a·n)a|,   L = R_0 − F_0/k_t
+carrier's turn  T = a × a′, and about a itself θ′ from the table (top forward +)
+way of the foot Q = e + T × (P − C)
+```
+- At rest P is where the car's data have the wheel (wheelbase, track, height), and the wheel leans about that point.
+- **Steering leans the front wheels**, because they turn about the steering axis: caster leans the outer wheel in and the inner one out, kingpin inclination leans both out. At full lock on the road car: outer −2.6°, inner +6.1°.
+- **How the road lies** is taken from the wheels themselves: n̂ ∝ (−[(z_FL − z_RR) + (z_FR − z_RL)]/2L_wb, [(z_FR − z_RL) − (z_FL − z_RR)]/(t_f + t_r), 1), the plane through the four points they stand on, z the travels. The road is then read at the lowest point of a round wheel on that plane. Unlike the slope under one wheel it has no steps where two pieces of road meet. This settles the open point of §7.16.3: on any plane and in any pose the load is right within 0.3 N. Left out: that one tyre is squashed more than another. Roads with short shapes are read over the tyre's length as before and need no such plane.
+
+**7.20.3 Motion.** f is the force of the road on a wheel, acting at the contact point P_c; M_z the twist of the tyre about the road's normal n; T_b the brake's torque on the wheel; r the wheel's centre from O; N spring, stops, damper and bar.
+```
+each wheel      m e·[a_O + ω̇×r + ω×(ω×r) + ṡ²e′ + s̈e] = m g·e + f·e + ((P_c − C)×f)·T + M_z n·T − T_b θ′ − N
+whole car       M a_O + ω̇×S + ω×(ω×S) + Σ m(2ṡ ω×e + ṡ²e′ + s̈e) = all forces,             S = Σ m (C − C_0)
+about O         J ω̇ + ω×Jω + S×a_O + Σ r×m(2ṡ ω×e + ṡ²e′ + s̈e) = all moments, weight at its true places
+spring at rest  N_0 = F_0 Q_z − m g,   so the car rests at s = 0 with its known loads, whatever the table
+```
+The four travels are eliminated first, then O, which leaves three equations for the turning. Nothing is added for roll centres, anti-dive, anti-lift or anti-squat: they are what a path that is not vertical does with the forces. By hand, for the tests:
+- Roll centre: h_rc = (t/2 + Out − L·Camber)(Out′ − L·Camber′). Its side force times h_rc goes straight through the links; the rest rolls the body.
+- Braking: the links carry tan 3.7° of the front axle's braking force and tan 22.2° of the rear's. The brake holds on to the carrier, so it is the way of the foot that counts. Driving: the slope of the centre's way, 0.2, because the differential sits on the body.
+- These angles belong to 360 mm. The Cup car stands 20 mm lower, where the carrier has turned: 3.2° and 21.5°.
+
+**7.20.4 The tyre.** λ = sine of the angle between wheel and road, + = top to the right; q, κ, s_x, s_y, s and F_0y as in `research/tyres.md` §4.5; K_y cornering stiffness.
+```
+pull    C = c_γ λ F_N · smoothstep(|v_cx|/v_low)
+grip    μ_y = μ_y(load)/(1 + p_γ λ²)
+slip    s_y = (q − (1 − p) C/K_y)/tan α_m
+force   F_y = F_0y(s) s_y/s − p C/(1 + s_x²)
+twist   M_z = −trail × the part of F_y that comes from q
+limit   |F| ≤ max(μ_x F_N, μ_y F_N, μ_y F_N + p|C|)
+```
+- **Without slip a leaning tyre pulls with c_γ λ F_N** to the side it leans to. At the limit of grip only the share p of that is left and adds to the grip. So leaning into the turn helps up to λ = p c_γ/(2 μ p_γ), 1.8° on the Cup tyre and 2.1° on the road tyre, by 0.7 and 0.9 %. Beyond that the lost grip wins.
+- **Only a rolling tyre pulls.** The pull fades out below v_low = 3 m/s. Without that a parked car crept 20 mm a minute, because its toed wheels pushed it along (numerical).
+- A locked wheel that slides is pushed against its motion only, hence 1 + s_x². The pull acts at the middle of the patch and does not twist the wheel (RR-389).
+- On a slippery surface the share p·C shrinks with the grip.
+- μ_y as a fraction, not as 1 − p_γλ²: the same for small lean, and it stays positive on a drifting car's inner wheel.
+
+| Number | Value | Status |
+|---|---|---|
+| c_γ, `tyre.camber_stiffness` | 1.4 /rad [0.55–2.0] | ESTIMATED: one road-tyre set gives 0.55, rules for radials 0.57 and 1.0 to 2.0 (RR-354, 345, 386, 389) |
+| p_γ, `tyre.camber_mu_loss` | 7 /rad² [4–13] | ESTIMATED: two racing tyres 4.6 and 9.7 (RR-387, 388) |
+| p, `tyre.camber_thrust_at_peak` | 0.4 [0–1] | ESTIMATED: 0.02, 0.32 and above 1 in three published sets (RR-386 to 388) |
+
+None of them is measured on these tyres.
+
+**7.20.5 What the estimates decide** (bench, table "Suspension cases"). Low, middle and high case change the road car's quick skidpad from 0.873 to 0.887 g, its understeer from 0.22 to **1.20 °/g** (middle 0.72) and its lap by 0.09 s; the Cup car's understeer from 0.20 to 0.50 °/g (0.35), its skidpad by 0.002 g and its lap by 0.03 s. Braking stays the same. So the estimates mainly decide how much the cars understeer. The fitted grip of the road tyre moves with every camber number: see its range in the car's file.
+
+**7.20.6 Tests** (`SuspensionGeometryTests`). Newton's laws for every mass in 200 random states per car, all cases, sloping roads, brakes, steering to the lock, any fuel, also on a kerb, with each wheel drawn a second time from its table without the model's equations; load transfer and roll in a steady turn by hand with roll centres (loads within 1 %, roll within 2 %; with roll centres on the road the front would be 5 to 10 % off); anti-dive, anti-lift and driving slope as angles; rest; droop; camber with steering against the drawing and against the formula of §7.5; the tyre law; T-CAM-4, the best skidpad camber (−2 to −3°, −1° in the road car's high case); mirror image; energy, over three seconds and from one moment to the next (within 0.02 W while brakes and tyres take up to 800 kW); finer steps; one-point roads in 100 poses; the tables and Mazda's camber straight from the files.
+
+**7.20.7 For the steering force (package 2.6).** `StepDiagnostics.SteerAngle` now contains the toe that comes with travel; `Camber` is new. Not there yet: the wheel's centre and foot move as the wheel steers (scrub, trail and the lifting of the car), the steering axis turns with travel, and the speed of steering is not in the foot's speed. Mazda writes of a negative kingpin offset (RR-352), our data have +15 mm of scrub: look at that first.
+
+**Not modelled:** KL-324.
+
 ### 7.17 Not modelled (stated so the shop never implies otherwise)
 - Chassis torsional stiffness: the body is rigid, so bracing is mass only.
-- Roll centres, anti-dive/squat, camber gain, bump steer: hard points UNKNOWN (S5 path in `suspension.md` §7).
+- Roll centres, anti-dive, camber gain and bump steer of the cars without a table of wheel movement: all but the MX-5s (§7.20).
 - Aero ride-height and yaw sensitivity.
 - Uneven tyre wear, graining and flat spots (KL-076).
 - Weight jacking of the steering axis: KL-030.

@@ -27,7 +27,7 @@ Symbols: $m$ mass [kg], $g$ gravitational acceleration [m/s²], $a_y$ lateral ac
 ## Blocks the simulation now (UNKNOWN, needed before the stage that uses them)
 | Key | Needed by | Gap |
 |---|---|---|
-| `suspension.helper_spring_rate`, `suspension.wheel_travel_and_bump_stop_gap`, `suspension.hard_points` | helper spring, droop travel, roll centres (not read by stage 1) | G-04 |
+| `suspension.helper_spring_rate`, `suspension.wheel_travel_and_bump_stop_gap`, `suspension.hard_points` | nothing today: since ADR-324 movement tables and droop limits stand in for them | G-04 |
 
 Since ADR-032 the stage-1 model reads no UNKNOWN value and no TEST-VALUE. Brake bias and line pressure stay UNKNOWN as values; stage 1 uses approved per-wheel torques instead.
 
@@ -36,7 +36,7 @@ Each needs an approved ESTIMATED value (registered method) or an ASSUMED dev pla
 ---
 
 ## Rank 1 — Tyre force targets · G-01
-Keys (all ASSUMED dev placeholders): `tyre.mu_x_peak_nominal`, `mu_y_peak_nominal`, `mu_load_sensitivity_x/_y`, `slip_stiffness_x_normalised`, `cornering_stiffness_y_normalised`, `load_at_max_cornering_stiffness_factor`, `slip_stiffness_x_load_factor`, `slip_ratio_at_peak`, `slip_angle_at_peak`, `sliding_ratio_x/_y`, `camber_mu_loss`, `camber_stiffness`.
+Keys (all ASSUMED dev placeholders): `tyre.mu_x_peak_nominal`, `mu_y_peak_nominal`, `mu_load_sensitivity_x/_y`, `slip_stiffness_x_normalised`, `cornering_stiffness_y_normalised`, `load_at_max_cornering_stiffness_factor`, `slip_stiffness_x_load_factor`, `slip_ratio_at_peak`, `slip_angle_at_peak`, `sliding_ratio_x/_y`, `camber_mu_loss`, `camber_stiffness`, `camber_thrust_at_peak`. The last three are ESTIMATED since 2027-01-02 (ADR-324) from four fitted tyres: 7 (4–13) /rad², 1.4 (0.55–2.0) /rad and 0.4 (0–1); the friction follows the refitted road tyre. They decide the best camber and a good part of the understeer. A cornering test of the tyre at two lean angles would replace them.
 
 - **Why it matters.** Every force except gravity and aero passes through the contact patches. Peak μ sets the cornering, braking and traction limits. Cornering stiffness sets steering response. Load sensitivity decides how much grip is lost to load transfer, so it is how springs, ARBs and CG height affect balance at all.
 - **Sensitivity.** $a_{y,max} \approx \mu g$, so a 10 % error in μ is a 10 % error in lateral g and about 5 % in corner speed ($v = \sqrt{\mu g R}$). μ = 1.0 is a round placeholder, not an estimate.
@@ -50,7 +50,7 @@ Keys (all ASSUMED dev placeholders): `tyre.mu_x_peak_nominal`, `mu_y_peak_nomina
 - **Ways.** Corner-weight sheet (split, lateral offset). Axle-lift test (h). Pendulum tests (inertias). Ask Flis or teams. Until then: sensitivity sweeps over the stated bands.
 
 ## Rank 3 — Suspension rates and balance · G-04
-UNKNOWN: `helper_spring_rate`, `hard_points`, `wheel_travel_and_bump_stop_gap`. ESTIMATED (ADR-032, low confidence): `motion_ratio_front` 0.67 (0.65–0.71), `arb_front_stiffness` 47 000 N·m/rad (30 000–70 000), `arb_rear_stiffness` 7 800 (5 000–11 200), `damping_ratio_bump/rebound_front/rear` 0.80/0.85 and 1.10/1.00, steering `caster_angle` 8.3°, `mechanical_trail` 0.044 m, `scrub_radius` 0.015 m, `kingpin_track`; PUBLISHED-INCOMPLETE `kingpin_inclination`, `damper_fv_*_typical`. ASSUMED: `motion_ratio_rear` 0.9 (sweep 0.7–1.0; 0.88 ESTIMATED proposed in stage1_test_values_research.md, not approved), `bump_stops` (10 × wheel rate), `bump_stop_gap_from_static` 0.05 m, `bump_stop_rate_factor` 10, `dimensions_mass.anti_dive_anti_squat` 0, `steering.ackermann_fraction` 0.
+UNKNOWN: `helper_spring_rate`, `hard_points`, `wheel_travel_and_bump_stop_gap`. ESTIMATED since 2027-01-02 (ADR-324, `geometry`, `geometry_case`): roll centres 17 and 87 mm (−3 to 37, 48 to 97) on the Cup, 40 and 110 (20 to 60, 70 to 120) on the road car, toe with travel, droop 60/55 mm (40–90); ASSUMED `rest_height_*` 340 mm (320–360). Between the ends the understeer moves by 0.3 °/g on the Cup and 1.0 on the road car. **Way to settle it:** jack a car up in steps of 20 mm and measure camber, toe and track at each. ESTIMATED (ADR-032, low confidence): `motion_ratio_front` 0.67 (0.65–0.71), `arb_front_stiffness` 47 000 N·m/rad (30 000–70 000), `arb_rear_stiffness` 7 800 (5 000–11 200), `damping_ratio_bump/rebound_front/rear` 0.80/0.85 and 1.10/1.00, steering `caster_angle` 8.3°, `mechanical_trail` 0.044 m, `scrub_radius` 0.015 m, `kingpin_track`; PUBLISHED-INCOMPLETE `kingpin_inclination`, `damper_fv_*_typical`. ASSUMED: `motion_ratio_rear` 0.9 (sweep 0.7–1.0; 0.88 ESTIMATED proposed in stage1_test_values_research.md, not approved), `bump_stops` (10 × wheel rate), `bump_stop_gap_from_static` 0.05 m, `bump_stop_rate_factor` 10, `steering.ackermann_fraction` 0.
 
 - **Why.** The roll-stiffness split front/rear plus tyre load sensitivity sets under/oversteer. Dampers set transient load transfer. Bump stops dominate if the car rides on them.
 - **Sensitivity.** Wheel rate $k_w = k_s MR^2$, so a 10 % MR error is about 20 % in wheel rate. Over the 0.7–1.0 sweep the rear wheel rate changes by a factor of 2. The front ARB is the main legal balance adjustment, so its stiffness is a first-order term. The spring unit (lbf/in, PUBLISHED-INCOMPLETE) is supported by ride frequency but not confirmed.
@@ -120,7 +120,7 @@ PUBLISHED-INCOMPLETE (ADR-032): `steering.steering_ratio` 15.5 (road 2016/2019; 
 - **Ways.** Mazda workshop data for rack NA1J-32-110F; measure wheel vs road-wheel angle on a car.
 
 ## Rank 14 — Default setup · G-11
-`suspension.static_camber_front/_rear` −2.5°, `static_toe_front_rear` 0 (ASSUMED); `default_setup_other` (UNKNOWN: ride heights, ARB setting, damper clicks).
+`suspension.static_camber_front/_rear` −2.8/−3.0°, `toe_front/_rear` −1.5/+1.0 mm (PUBLISHED-INCOMPLETE, the Cup guide's baseline); `default_setup_other` (UNKNOWN: ride heights, ARB setting, damper clicks).
 - **Why.** A choice within legal limits, not a property of the car; balance results depend on it.
 - **Ways.** A series or team setup guide (none found).
 

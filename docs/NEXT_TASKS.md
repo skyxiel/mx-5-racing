@@ -1,6 +1,6 @@
 # Next tasks
 
-**Since 2027-01-02 the order of work is [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).** Done: 2.1 (measuring bench), 2.2 (vehicle model in parts), 2.3 (wheels with mass on springy tyres), 2.8 (missing numbers), 4.1 and 4.2 (Daytona, without kerbs). Next in the core lane: 2.4. Beside it 2.5, which shapes the kerbs so that 2.3 is felt on the circuits. The list below is older; its open points still hold where the roadmap does not mention them.
+**Since 2027-01-02 the order of work is [DEVELOPMENT_ROADMAP](DEVELOPMENT_ROADMAP.md).** Done: 2.1 (measuring bench), 2.2 (vehicle model in parts), 2.3 (wheels with mass on springy tyres), 2.4 (suspension movement and wheel lean of the MX-5s), 2.8 (missing numbers), 4.1 and 4.2 (Daytona, without kerbs). Next in the core lane: 2.6, once the owner has tried the force feedback on the wheel. Beside it 2.5, which shapes the kerbs so that 2.3 is felt on the circuits. The list below is older; its open points still hold where the roadmap does not mention them.
 
 ## Overhaul (owner's brief, 2026-12-27; ADR-043)
 Each stage ends with a report and waits for the owner's approval.

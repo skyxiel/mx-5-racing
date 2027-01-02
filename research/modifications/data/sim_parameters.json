@@ -400,21 +400,21 @@
    "unit": "none",
    "db_status": "ASSUMED",
    "model": "reference_only",
-   "note": "kept in the database, not read by the physics"
+   "note": "a placeholder of 0 in the other cars' files, not read; on the MX-5s the movement tables give anti-dive and anti-squat (ADR-324)"
   },
   {
    "parameter": "dimensions_mass.unsprung_mass_front",
    "unit": "kg",
-   "db_status": "ASSUMED",
-   "model": "not_modelled",
-   "note": "recorded only: no unsprung DOF (KL-057)"
+   "db_status": "ESTIMATED",
+   "model": "acts",
+   "note": "wheels with their own mass (ADR-323)"
   },
   {
    "parameter": "dimensions_mass.unsprung_mass_rear",
    "unit": "kg",
-   "db_status": "ASSUMED",
-   "model": "not_modelled",
-   "note": "recorded only (KL-057)"
+   "db_status": "ESTIMATED",
+   "model": "acts",
+   "note": "wheels with their own mass (ADR-323)"
   },
   {
    "parameter": "dimensions_mass.fuel_capacity_cup",
@@ -572,7 +572,7 @@
    "unit": "m",
    "db_status": "UNKNOWN",
    "model": "reference_only",
-   "note": "kept in the database, not read by the physics"
+   "note": "kept in the database, not read by the physics; the movement of the ND's wheels is in config/vehicle/suspension/mx5_nd.json (ADR-324)"
   },
   {
    "parameter": "suspension.wheel_travel_and_bump_stop_gap",
@@ -597,15 +597,15 @@
    "parameter": "suspension.static_camber_front",
    "unit": "deg",
    "db_status": "PUBLISHED-INCOMPLETE",
-   "model": "not_modelled",
-   "note": "camber_v1 off: no sourced camber coefficients (KL-058)"
+   "model": "acts",
+   "note": "MX-5s since ADR-324"
   },
   {
    "parameter": "suspension.static_camber_rear",
    "unit": "deg",
    "db_status": "PUBLISHED-INCOMPLETE",
-   "model": "not_modelled",
-   "note": "camber_v1 off (KL-058)"
+   "model": "acts",
+   "note": "MX-5s since ADR-324"
   },
   {
    "parameter": "suspension.static_toe_front_rear",
@@ -613,6 +613,48 @@
    "db_status": "ASSUMED",
    "model": "reference_only",
    "note": "kept in the database, not read by the physics"
+  },
+  {
+   "parameter": "suspension.geometry",
+   "unit": "text",
+   "db_status": "ESTIMATED",
+   "model": "acts",
+   "note": "movement tables of the ND (ADR-324)"
+  },
+  {
+   "parameter": "suspension.geometry_case",
+   "unit": "text",
+   "db_status": "ESTIMATED",
+   "model": "acts",
+   "note": "low, middle or high estimate"
+  },
+  {
+   "parameter": "suspension.rest_height_front",
+   "unit": "mm",
+   "db_status": "ASSUMED",
+   "model": "acts",
+   "note": "where in the tables the car stands"
+  },
+  {
+   "parameter": "suspension.rest_height_rear",
+   "unit": "mm",
+   "db_status": "ASSUMED",
+   "model": "acts",
+   "note": "where in the tables the car stands"
+  },
+  {
+   "parameter": "suspension.droop_from_rest_front",
+   "unit": "mm",
+   "db_status": "ESTIMATED",
+   "model": "acts",
+   "note": "MX-5s (ADR-324)"
+  },
+  {
+   "parameter": "suspension.droop_from_rest_rear",
+   "unit": "mm",
+   "db_status": "ESTIMATED",
+   "model": "acts",
+   "note": "MX-5s (ADR-324)"
   },
   {
    "parameter": "suspension.toe_baseline_cup_front",
@@ -633,20 +675,6 @@
    "unit": "in",
    "db_status": "ASSUMED",
    "model": "acts"
-  },
-  {
-   "parameter": "suspension.camber_roll_factor_front",
-   "unit": "none",
-   "db_status": "ASSUMED",
-   "model": "not_modelled",
-   "note": "camber_v1 off (KL-058)"
-  },
-  {
-   "parameter": "suspension.camber_roll_factor_rear",
-   "unit": "none",
-   "db_status": "ASSUMED",
-   "model": "not_modelled",
-   "note": "camber_v1 off (KL-058)"
   },
   {
    "parameter": "suspension.static_ride_height_cup",
@@ -724,15 +752,15 @@
    "parameter": "steering.caster_angle",
    "unit": "deg",
    "db_status": "ESTIMATED",
-   "model": "reference_only",
-   "note": "loaded, not used: it would act through camber with steer, which is off (KL-058). Trail acts through steering.mechanical_trail"
+   "model": "acts",
+   "note": "leans the wheels as they steer (ADR-324); trail acts through steering.mechanical_trail"
   },
   {
    "parameter": "steering.kingpin_inclination",
    "unit": "deg",
    "db_status": "PUBLISHED-INCOMPLETE",
-   "model": "reference_only",
-   "note": "loaded, not used (camber with steer is off, KL-058)"
+   "model": "acts",
+   "note": "leans the wheels as they steer (ADR-324)"
   },
   {
    "parameter": "steering.mechanical_trail",
@@ -954,16 +982,23 @@
   {
    "parameter": "tyre.camber_mu_loss",
    "unit": "1/rad^2",
-   "db_status": "ASSUMED",
-   "model": "not_modelled",
-   "note": "0 today (KL-058)"
+   "db_status": "ESTIMATED",
+   "model": "acts",
+   "note": "MX-5s since ADR-324; 0 on the other cars"
   },
   {
    "parameter": "tyre.camber_stiffness",
    "unit": "1/rad",
-   "db_status": "ASSUMED",
-   "model": "not_modelled",
-   "note": "0 today (KL-058)"
+   "db_status": "ESTIMATED",
+   "model": "acts",
+   "note": "MX-5s since ADR-324; 0 on the other cars"
+  },
+  {
+   "parameter": "tyre.camber_thrust_at_peak",
+   "unit": "none",
+   "db_status": "ESTIMATED",
+   "model": "acts",
+   "note": "MX-5s since ADR-324"
   },
   {
    "parameter": "tyre.relaxation_length_long",
@@ -1010,9 +1045,9 @@
   {
    "parameter": "tyre.vertical_stiffness",
    "unit": "N/m",
-   "db_status": "UNKNOWN",
-   "model": "not_modelled",
-   "note": "UNKNOWN; needs the unsprung DOF (KL-057)"
+   "db_status": "ESTIMATED",
+   "model": "acts",
+   "note": "springy tyres (ADR-323)"
   },
   {
    "parameter": "tyre.wheel_mass",
@@ -1296,22 +1331,22 @@
    "parameter": "NEW:suspension.roll_centre_height",
    "unit": "m",
    "db_status": null,
-   "model": "not_modelled",
-   "note": "No hard points (UNKNOWN)"
+   "model": "acts",
+   "note": "MX-5s: follows from the movement tables (ADR-324), estimated. Other parts of the suspension than the ND's need a table of their own"
   },
   {
    "parameter": "NEW:suspension.bump_steer",
    "unit": "deg/m",
    "db_status": null,
-   "model": "not_modelled",
-   "note": "No hard points"
+   "model": "acts",
+   "note": "MX-5s: toe change in the movement tables (ADR-324), estimated. A part that changes it needs a table of its own"
   },
   {
    "parameter": "NEW:suspension.camber_gain",
    "unit": "deg/m",
    "db_status": null,
-   "model": "not_modelled",
-   "note": "No hard points"
+   "model": "acts",
+   "note": "MX-5s: in the movement tables (ADR-324), from Mazda's manual. A part that changes it needs a table of its own"
   },
   {
    "parameter": "NEW:suspension.friction",
@@ -1339,14 +1374,14 @@
    "unit": "kg",
    "db_status": null,
    "model": "not_modelled",
-   "note": "As a mass item it acts on mass, CG and inertia; no separate wheel motion (KL-057)"
+   "note": "As a mass item it acts on mass, CG and inertia; the wheels' own mass (ADR-323) does not take it yet"
   },
   {
    "parameter": "NEW:suspension.ride_height_change",
    "unit": "m",
    "db_status": null,
    "model": "acts",
-   "note": "Acts today through the garage (CG and bump-stop gap only, KL-060)"
+   "note": "Acts through the garage: CG, bump-stop gap and droop on every car, camber, toe, track and roll centre on the MX-5s (ADR-324); not the air (KL-060)"
   },
   {
    "parameter": "NEW:brakes.pad_friction_vs_temperature",

@@ -54,7 +54,7 @@ public static class BenchReport
             cfg.CamberDeg.Select(d => $"{d.ToString(inv)}°, g").ToArray(), c => cfg.CamberDeg.Select((_, i) => V(c, $"camber_{i}_g", 3)).ToArray());
         var cases = cars.SelectMany(c => c.Cases).ToList();
         if (cases.Count > 0)
-            Table("Suspension cases", "The way the wheels move is estimated, with a low, a middle and a high case (PHYSICS_MODEL §7.20). Both cars come with the middle one. Roll centres are at rest, above the road. Nose dip after a second at a quarter of the brake pedal.",
+            Table("Suspension cases", "The way the wheels move is estimated, with a low, a middle and a high case (PHYSICS_MODEL §7.20). Every car here comes with the middle one. Roll centres are at rest, above the road. Nose dip after a second at a quarter of the brake pedal.",
                 ["Roll centre front, mm", "Rear, mm", "Quick g", "Understeer °/g", "Step steer roll °", "Nose dip °", "60–0 mph, m", "Lap 2, s"],
                 c => [V(c, "roll_centre_front_mm", 0), V(c, "roll_centre_rear_mm", 0), V(c, "skidpad_ramp_g", 3), V(c, "understeer_deg_per_g", 2), V(c, "step_roll_deg", 2), V(c, "dip_deg", 2), V(c, "brake_60_m", 1), V(c, "lap_2_s", 2)], cases);
         Table("Braking in a turn", $"Brakes and steering held together for 1.5 s, from a straight at {(cfg.KerbSpeedCar / Bench.Mph).ToString("F0", inv)} mph (karts {(cfg.KerbSpeedKart / Bench.Mph).ToString("F0", inv)} mph): how far the car turned.",

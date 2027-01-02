@@ -12,6 +12,11 @@ Newest first. Versions follow MAJOR.MINOR.PATCH; everything so far is alpha. Ent
 
 ### Better to drive
 - **Every wheel moves by itself.** Each one now has its own weight and rides on a tyre that gives, in all cars and for the computer drivers too. Bumps, rough ground and hard landings load the car the way they do in real life, and it leans a little more in corners. Karts follow with their own frame
+- **The MX-5's wheels lean the way the real ones do.** They tip in as the suspension is pressed down and as you steer, and a tyre that leans the right way holds a corner better. Worked out from Mazda's own workshop figures, and from estimates where Mazda gives none
+- **Less nose-dive:** the MX-5 dips about 40 % less when you brake, as Mazda designed it
+- **MX-5 road car on firmer springs:** it leans less and answers the wheel sooner. They were those of the smaller 1.5 engine
+- **MX-5 Cup:** corners about 3 % harder and swings round less when you brake hard in a bend
+- **Ride height in the garage** now also changes how an MX-5's wheels lean and how far they can hang
 - **Ready for real kerbs:** the tyres can feel the shape of a kerb over their whole length. The circuits get shaped kerbs in the next step; until then they are still flat
 - **Computer drivers start better.** They no longer change up while their wheels only spin: the Mini and the Caterham get away up to 0.7 s quicker
 

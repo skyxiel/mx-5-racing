@@ -415,10 +415,15 @@ public class SuspensionGeometryTests(ITestOutputHelper output)
     {
         var t = WheelMassTests.Spec(id).Tyre;
         var tyre = new Mx5T1(t with { CarcassDampingRatioLong = 0 });
-        TyreForces At(double load, double alpha, double lean, double kappa = 0) => tyre.Evaluate(load, kappa, Math.Tan(alpha), Math.Sin(lean), 30, 0, 0, 100, 250);
+        var slippery = TyreSurface.Reference with { MuScale = 0.4 };
+        TyreForces At(double load, double alpha, double lean, double kappa = 0, bool wet = false) =>
+            tyre.Evaluate(load, kappa, Math.Tan(alpha), Math.Sin(lean), 30, 0, 0, 100, 250, wet ? slippery : TyreSurface.Reference);
         foreach (double load in new[] { 1500.0, 3000, 5500 })
         {
             double mu = tyre.PeakMuAt(load).MuY;
+            // On a slippery road the share of the pull that is left at the limit is as much smaller as the grip.
+            double Most(int side, bool wet) => Enumerable.Range(0, 1200).Max(k => side * At(load, 0.0005 * (k - 600), -2 * Deg, 0, wet).Fy);
+            Assert.Equal(0.4 * (Most(1, false) - Most(-1, false)), Most(1, true) - Most(-1, true), 2e-4 * load);
             foreach (double lean in new[] { -6 * Deg, -2 * Deg, 3 * Deg })
             {
                 var f = At(load, 0, lean);
@@ -558,6 +563,47 @@ public class SuspensionGeometryTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>
+    /// A road read at one point is the road of a round wheel, however the car lies on it: pitched, rolled, steered, on a slope, its wheels up or down.
+    /// The model learns from the travel of the four wheels how the road lies under the car (§7.20.2). Here every wheel is drawn and set down so
+    /// that the tyre has just the squash it has at rest, and it must then feel its load at rest. Seen from a car that is taken to stand level
+    /// on the road the load would be wrong by what the second figure says.
+    /// </summary>
+    [Theory]
+    [InlineData("cup_2026")]
+    [InlineData("road_nd2_club")]
+    [InlineData("gt3")]
+    public void OnePointIsTheRoadOfARoundWheel_HoweverTheCarLies(string id)
+    {
+        var s = NoAir(WheelMassTests.Spec(id));
+        var rnd = new Random(5);
+        double R(double a) => a * (2 * rnd.NextDouble() - 1);
+        double worst = 0, level = 0;
+        for (int n = 0; n < 100; n++)
+        {
+            var plane = new Plane(new Vec3(R(0.1), R(0.1), 1), 0);
+            var v = new Vehicle(s, On) { Ground = new Read(plane, false) };
+            v.Reset(0, 0, R(3));
+            v.State.OrientationEB = (v.State.OrientationEB * Quat.FromEuler(0, R(0.08), R(0.08))).Normalized();
+            var body = v.State.OrientationEB.ToMatrix();
+            double steer = R(0.5);
+            double[] steered = Steered(s, steer);
+            for (int i = 0; i < 4; i++)
+            {
+                var wheel = new Drawn(s, i, steered[i]);
+                double Above(double z, Vec3 road) => (v.State.PositionE + body * wheel.Centre(z) + wheel.Radius * Down(body * wheel.Axle(z), road) - new Vec3(0, 0, plane.At(0, 0))).Dot(plane.N);
+                double lo = -0.4, hi = 0.4;
+                for (int k = 0; k < 50; k++) { double mid = 0.5 * (lo + hi); if (Above(mid, plane.N) < 0) lo = mid; else hi = mid; }
+                v.State.WheelTravel[i] = lo;
+                level = Math.Max(level, Math.Abs(Above(lo, body * Vec3.UnitZ)) * s.TyreAt(i).VerticalStiffnessNPerM);
+            }
+            v.StepSubstep(new DriverInputs { SteerCmd = steer }, default, true);
+            for (int i = 0; i < 4; i++) worst = Math.Max(worst, Math.Abs(v.Diag.NormalLoad[i] - s.Corners[i].StaticLoadN));
+        }
+        output.WriteLine($"{id}: 100 poses, loads at most {worst:F2} N from those at rest; in a car taken to stand level on the road {level:F0} N");
+        Assert.True(worst < 1 && level > 200);
+    }
+
     /// <summary>Braking late into a turn, over the limit and back: the same drive with a finer step, and with the coarser one of the other cars in a race.</summary>
     [Theory]
     [InlineData("cup_2026")]
@@ -620,6 +666,88 @@ public class SuspensionGeometryTests(ITestOutputHelper output)
         }
     }
 
+    /// <summary>
+    /// The same from one moment to the next, where a single force shows: from random states the car's energy changes by just the power that is counted.
+    /// The brake and the twist of the tyre push the wheel along its way; over seconds that is lost in the rest, here it is a kilowatt. Two very small
+    /// steps, one half the other, so that the error that grows with the step drops out. A level road: on a slope the cams read a few newtons more (§7.16.3).
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Sprung))]
+    public void EveryWattIsAccountedFor(string id)
+    {
+        var s = WheelMassTests.Spec(id);
+        var rnd = new Random(20270103);
+        double R(double a) => a * (2 * rnd.NextDouble() - 1);
+        double worst = 0, carried = 0, power = 0;
+        for (int n = 0; n < 100; n++)
+        {
+            VehicleState? start = null;
+            var plane = new Plane(Vec3.UnitZ, 0);
+            var u = new DriverInputs { SteerCmd = R(0.5), Brake = rnd.NextDouble() };
+            double Missing(int substeps)
+            {
+                var v = new Vehicle(s, On, SimInfo.TickRateHz, substeps) { Ground = new Read(plane, true) };
+                v.Reset(0, 0, 0, 25);
+                if (start is null)
+                {
+                    v.State.LsdStuck = false;       // the rear wheels turn at different speeds
+                    v.State.OrientationEB = (v.State.OrientationEB * Quat.FromEuler(0, R(0.05), R(0.05))).Normalized();
+                    v.State.VelocityE = v.State.OrientationEB.ToMatrix() * new Vec3(25 + R(10), R(2), R(0.5)); v.State.AngularVelocityB = new Vec3(R(1), R(1), R(1));
+                    for (int i = 0; i < 4; i++)
+                    {
+                        v.State.WheelTravel[i] = R(0.03); v.State.WheelTravelRate[i] = R(1.5);
+                        v.State.WheelSpin[i] = 25 / s.TyreAt(i).RollingRadiusM * (1 + R(0.1)); v.State.SlipKappa[i] = R(0.1); v.State.SlipQ[i] = R(0.1);
+                    }
+                    start = v.State.Clone();
+                }
+                v.StepSubstep(u, default, true);    // turns the steering wheel, which the driver holds from here on
+                v.State = start.Clone();
+                double before = v.MechanicalEnergyJ();
+                v.StepSubstep(u, default, true);
+                for (int i = 0; i < 4; i++)
+                {
+                    var wheel = new Drawn(s, i, Steered(s, u.SteerCmd)[i]);
+                    double z = start.WheelTravel[i], turn = (start.OrientationEB.ToMatrix() * wheel.Axle(z).Cross(Slope(wheel.Axle, z))).Dot(plane.N);
+                    carried = Math.Max(carried, Math.Abs((v.Diag.Mz[i] * turn - v.Diag.BrakeTorque[i] * wheel.Pose(z).NoseDownSlope) * start.WheelTravelRate[i]));
+                }
+                power = Math.Max(power, Math.Abs(v.Diag.NonConservativePowerW));
+                return (v.MechanicalEnergyJ() - before) / v.Dt - v.Diag.NonConservativePowerW;
+            }
+            double coarse = Missing(40_000);
+            worst = Math.Max(worst, Math.Abs(2 * Missing(80_000) - coarse));
+        }
+        output.WriteLine($"{id}: 100 states, at most {worst:F2} W of up to {power / 1000:F0} kW unaccounted for; brake and twist push one wheel with up to {carried:F0} W");
+        Assert.True(worst < 0.1 && power > 1e5 && (s.Movement is null || carried > 1000));
+    }
+
+    /// <summary>
+    /// Between its two stops a wheel is pushed by its spring, which never pulls: once it is free, the wheel hangs loose until the damper's stop holds it.
+    /// The energy kept in spring and stops is what the force gives back. With 50 mm more droop, as the rally kit has, the Cup car's spring is free
+    /// long before the stop; on the road car the stop comes first; the GT3 has no droop figure and hangs where its spring is free.
+    /// </summary>
+    [Theory]
+    [InlineData("cup_2026", 0)]
+    [InlineData("cup_2026", 0.05)]
+    [InlineData("road_nd2_club", 0)]
+    [InlineData("gt3", 0)]
+    public void AHangingWheel_IsPushedByItsSpringAndHeldByItsStop(string id, double moreDroop)
+    {
+        foreach (var corner in WheelMassTests.Spec(id).Corners)
+        {
+            var c = corner with { DroopFromRestM = corner.DroopFromRestM + moreDroop };
+            double rest = (c.StaticLoadN - 35 * G) / c.WheelRateNPerM, stop = double.IsFinite(c.DroopFromRestM) ? -c.DroopFromRestM : -rest;
+            double rate = double.IsFinite(c.DroopFromRestM) ? c.DroopStopRateNPerM : c.BumpStopRateNPerM, bump = c.BumpStopStartM - c.DesignCompressionM;
+            for (int k = -200; k <= 150; k++)
+            {
+                double z = k * 0.001 + 0.0003, spring = Math.Max(0, c.WheelRateNPerM * (rest + z));
+                double force = spring + (z < stop ? rate * (z - stop) : 0) + (z > bump ? c.BumpStopRateNPerM * (z - bump) : 0);
+                Assert.Equal(force, c.HangingForce(z, rest), 1e-6);
+                const double H = 1e-5;
+                Assert.Equal(force, (c.HangingEnergy(z + H, rest) - c.HangingEnergy(z - H, rest)) / (2 * H), 1e-3);
+            }
+        }
+    }
+
     // ------------------------------------------------------------------------ the data
 
     /// <summary>
@@ -665,6 +793,12 @@ public class SuspensionGeometryTests(ITestOutputHelper output)
                     if (h is 440 or 240) continue;      // there the curve ends and the straight line begins
                     Assert.Equal((lower.OutSlope - higher.OutSlope) / 2e-5, p.OutCurve, 1e-2); Assert.Equal((lower.ForwardSlope - higher.ForwardSlope) / 2e-5, p.ForwardCurve, 1e-2);
                 }
+                foreach (var (end, past) in new[] { (rows[0][0], 30.0), (rows[^1][0], -30.0) })
+                {
+                    WheelPose last = At(end), p = At(end + past);
+                    Assert.Equal(last.OutSlope, p.OutSlope, 1e-12); Assert.Equal(last.ForwardSlope, p.ForwardSlope, 1e-12); Assert.Equal(last.CamberSlope, p.CamberSlope, 1e-12);
+                    Assert.Equal(last.ToeInSlope, p.ToeInSlope, 1e-12); Assert.Equal(last.NoseDownSlope, p.NoseDownSlope, 1e-12); Assert.Equal(0, Math.Abs(p.OutCurve) + Math.Abs(p.ForwardCurve));
+                }
                 // Lower the car, and both wheels lean in at the top, the front ones pointing out a little.
                 Assert.True(At(rest - 20).Camber < 0 && (axle == "rear" || At(rest - 20).ToeIn <= 0));
                 // A car on longer springs starts higher up the same way.
@@ -695,6 +829,27 @@ public class SuspensionGeometryTests(ITestOutputHelper output)
                 output.WriteLine($"{(axle == 0 ? "front" : "rear")} at {354 + 9 * k} mm: {camber:F1} minutes, Mazda {minutes[k]:F0}");
                 Assert.Equal(minutes[k], camber, 1.0);
             }
+    }
+
+    /// <summary>Each end of the car stands at its own height in its own table. In today's files both heights are the same, so a mix-up would not show there.</summary>
+    [Fact]
+    public void TheRestHeights_BelongToTheirAxles()
+    {
+        var db = ParameterDatabase.Load(ParameterDatabase.FindRepoFile("config/vehicle/mx5_cup_2026.json"));
+        ParameterEntry At(string axle, int mm) => db.Entry("suspension.rest_height_" + axle) with { Value = JsonDocument.Parse($"{mm}").RootElement };
+        var s = CarSpec.FromDatabase(db.WithOverrides([At("front", 330), At("rear", 350)]), TestCar.Settings);
+        Assert.Equal(0.330, s.Movement!.Front.RestHeightM, 1e-12);
+        Assert.Equal(0.350, s.Movement.Rear.RestHeightM, 1e-12);
+    }
+
+    /// <summary>A car lowered in the garage stands that much lower in its tables, each end by its own amount.</summary>
+    [Fact]
+    public void ALoweredCar_StandsLowerInItsTables()
+    {
+        var s = WheelMassTests.Spec("road_nd2_club");
+        var low = Garage.SuspensionSetup.ShiftWheels(s, (-0.020, -0.010));
+        Assert.Equal(s.Movement!.Front.RestHeightM - 0.020, low.Movement!.Front.RestHeightM, 1e-12);
+        Assert.Equal(s.Movement.Rear.RestHeightM - 0.010, low.Movement.Rear.RestHeightM, 1e-12);
     }
 
     /// <summary>What cannot be is refused: a table that is no table, a case that does not exist, a car that stands outside its table or hangs on its stops.</summary>
