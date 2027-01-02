@@ -5,8 +5,8 @@ extends RefCounted
 
 const TO_Z := Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0))
 const SWEEP := deg_to_rad(260.0)
-const RPM_TOP := {"mini": 8, "gti": 8, "escort": 11, "evo": 9, "s15": 9, "mustang": 8, "gt3": 10}
-const SPEED_TOP := {"mini": 200, "gti": 240, "escort": 240, "evo": 260, "s15": 260, "mustang": 300, "gt3": 320}
+const RPM_TOP := {"mini": 8, "gti": 8, "escort": 11, "evo": 9, "s15": 9, "mustang": 8, "gt3": 10, "mx5_na": 8, "mx5_nb": 8, "mx5_nc": 8}
+const SPEED_TOP := {"mini": 200, "gti": 240, "escort": 240, "evo": 260, "s15": 260, "mustang": 300, "gt3": 320, "mx5_na": 240, "mx5_nb": 240, "mx5_nc": 240}
 const LEAN := 0.24                          ## of the seat back, rearwards [rad]
 
 static var _made := {}
@@ -98,7 +98,7 @@ func apply(s: VehicleState, wheel_angle: float) -> void:
 
 ## Where a driver figure goes. Frame of the car.
 func driver_fit() -> Dictionary:
-	return {"eye": _eye, "closed": true, "hip": _hip, "lean": LEAN, "wheel": _wheel, "rim_r": float(_q.wheel_r), "lever": _lever_top(), "paddles": _q.kind == "gt", "pedals": _pedals}
+	return {"eye": _eye, "closed": not _b.is_open(), "hip": _hip, "lean": LEAN, "wheel": _wheel, "rim_r": float(_q.wheel_r), "lever": _lever_top(), "paddles": _q.kind == "gt", "pedals": _pedals}
 
 
 func _angle(share: float) -> float:
@@ -163,7 +163,16 @@ func _tub(k: CarMeshKit) -> void:
 	# Shelf under the rear window.
 	var zs := maxf(bench + 0.10, z1 - 0.55)
 	var ws := _wall(z1) + 0.08
-	k.grid(&"carpet", [PackedVector3Array([Vector3(-ws, _b.belt(zs) - 0.02, zs), Vector3(ws, _b.belt(zs) - 0.02, zs)]), PackedVector3Array([Vector3(-ws, _b.belt(z1) - 0.005, float(_b.s.cab.base.y) - 0.01), Vector3(ws, _b.belt(z1) - 0.005, float(_b.s.cab.base.y) - 0.01)])])
+	if _b.is_open():                         # the well for the folded top, from edge to edge right behind the seats
+		var rows := []
+		for i in 9:
+			var z := lerpf(_b.half_base() - float(_b.s.arch_rear.r) - 0.12, float(_b.s.cab.base.y), i / 8.0)
+			var w := _b.width(z) - _b.tuck(z) - 0.02
+			w = minf(w, _b.house(2, 1.0, 0.0).x + 1.6 * maxf(0.0, _b.house(2, 1.0, 0.0).z - z) + 0.01) if z < _b.house(2, 1.0, 0.0).z else _b.house(2, 1.0, 0.0).x * sqrt(maxf(0.0, (float(_b.s.cab.base.y) - z) / float(_b.s.cab.bow.z)))
+			rows.append(PackedVector3Array([Vector3(-w, _b.belt(z) - 0.012, z), Vector3(w, _b.belt(z) - 0.012, z)]))
+		k.grid(&"carpet", rows)
+	else:
+		k.grid(&"carpet", [PackedVector3Array([Vector3(-ws, _b.belt(zs) - 0.02, zs), Vector3(ws, _b.belt(zs) - 0.02, zs)]), PackedVector3Array([Vector3(-ws, _b.belt(z1) - 0.005, float(_b.s.cab.base.y) - 0.01), Vector3(ws, _b.belt(z1) - 0.005, float(_b.s.cab.base.y) - 0.01)])])
 	k.rbox(&"satin", Vector3(0.20, 0.055, 0.020), 0.012, Transform3D(Basis(Vector3.RIGHT, 0.15), _b.house(0, 0.0, 0.86) + Vector3(0, 0, 0.055)))
 	k.rbox(&"mirror", Vector3(0.18, 0.042, 0.004), 0.002, Transform3D(Basis(Vector3.RIGHT, 0.15), _b.house(0, 0.0, 0.86) + Vector3(0, 0, 0.067)), 1)
 
@@ -219,6 +228,11 @@ func _dash(k: CarMeshKit) -> void:
 	# Vents, centre stack and switches.
 	if not flat:
 		for x: float in [-w + 0.13, -0.075, 0.075, w - 0.13]:
+			if _q.get("vents", "") == "round":    # turning eyeballs
+				var vent := Transform3D(TO_Z, Vector3(x, ys - 0.085, _dash_z + 0.014 - 0.05 * pow(x / w, 2.0)))
+				k.lathe(&"lip", PackedVector2Array([Vector2(0.041, -0.01), Vector2(0.041, 0.010), Vector2(0.036, 0.012), Vector2(0.035, 0.004)]), 20, vent)
+				k.lathe(&"gauge", PackedVector2Array([Vector2(0.036, 0.003), Vector2(0.026, 0.011), Vector2(0.0, 0.013)]), 20, vent)
+				continue
 			k.rbox(&"gauge", Vector3(0.115, 0.058, 0.012), 0.010, Transform3D(Basis.IDENTITY, Vector3(x, ys - 0.085, _dash_z + 0.014 - 0.05 * pow(x / w, 2.0))))
 			for n in 3:
 				k.box(&"satin", Vector3(0.105, 0.004, 0.006), Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3(x, ys - 0.100 + n * 0.015, _dash_z + 0.021 - 0.05 * pow(x / w, 2.0))))

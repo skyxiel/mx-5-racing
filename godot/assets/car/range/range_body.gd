@@ -1,6 +1,6 @@
 class_name RangeBody
 extends Node3D
-## Closed body of one of the cars in RangeShapes: panels, glass, lamps, arches, bumpers and what the garage bolts on.
+## Body of one of the cars in RangeShapes, closed or open (cab.open): panels, glass, lamps, arches, bumpers and what the garage bolts on.
 ## One builder and a table of numbers per car; our own shapes, no maker's files, badges or names on them.
 ## Shown by Mx5Car in place of the MX-5 body; it owns no wheels and no physics.
 ##
@@ -27,6 +27,7 @@ var tri_count := 0
 var _mats := {}
 var _dressed: Node3D
 var _under := PackedVector3Array()
+var _popups: Array[Node3D] = []            ## the lamps that rise when lit
 
 
 func setup(car: String) -> RangeBody:
@@ -40,6 +41,7 @@ func half_track(front: bool) -> float: return float(s.tf if front else s.tr) * 0
 func eye() -> Vector3: return s.seat.eye
 func bonnet_eye() -> Vector3: return Vector3(0, top(float(s.cab.base[0]) - 0.12) + 0.16, float(s.cab.base[0]) - 0.12)
 func half_width() -> float: return float(s.half_width)
+func is_open() -> bool: return bool((s.get("cab", {}) as Dictionary).get("open", false))
 func lamps() -> Array[Vector3]:
 	var l: Vector3 = s.lamp_at
 	return [Vector3(-l.x, l.y, l.z), l]
@@ -61,6 +63,8 @@ func build(mats: Dictionary) -> void:
 	_show(self, _made[key], "Body")
 	cockpit = Cockpit.new()
 	cockpit.build(self, _mats)
+	if s.has("popups"):
+		_popup_lamps()
 
 
 ## Draws everything the garage can change. parts: the garage's {slot: option id}.
@@ -341,7 +345,7 @@ func _cabin(k: CarMeshKit) -> void:
 		hole.append(Vector2(-p.x + 0.012, p.z))
 	k.cut(&"body", 1, hole, AABB(Vector3(-2, belt(0.0) - 0.16, -4), Vector3(4, 2, 8)))
 	# The three kinds of panel, each on its own key while the windows are cut out.
-	for which in [0, 2]:
+	for which: int in [0] if is_open() else [0, 2]:
 		var rows := []
 		for j in UP + 1:
 			var row := PackedVector3Array()
@@ -354,7 +358,7 @@ func _cabin(k: CarMeshKit) -> void:
 		for q: Vector2 in [Vector2(-inset.x, inset.z), Vector2(-inset.y, inset.w), Vector2(inset.y, inset.w), Vector2(inset.x, inset.z)]:
 			pane.append(q)
 		_window(k, which, pane, 2)
-	for sgn: float in [-1.0, 1.0]:
+	for sgn: float in [] if is_open() else [-1.0, 1.0]:
 		var rows := []
 		var foot := PackedVector3Array()          # runs on down into the shoulder, so no gap shows along it
 		for i in 19:
@@ -370,8 +374,11 @@ func _cabin(k: CarMeshKit) -> void:
 			_window(k, 1, w, 0)
 	_lining(k)
 	_move(k, &"_pane", &"body")
-	_roof(k, &"body", 0.0)
-	_roof(k, &"interior", -0.022)
+	if is_open():
+		_open_top(k)
+	else:
+		_roof(k, &"body", 0.0)
+		_roof(k, &"interior", -0.022)
 	# Wipers on the cowl.
 	for x: float in [-0.42, 0.10]:
 		var blade := PackedVector3Array()
@@ -380,6 +387,106 @@ func _cabin(k: CarMeshKit) -> void:
 			blade.append(house(0, u, 0.055) + Vector3(0, 0.004, -0.012))
 		k.tube(&"black", blade, 0.006, 4)
 		k.tube(&"black", PackedVector3Array([house(0, x / 0.7, -0.02) + Vector3(0, 0.0, -0.015), blade[2]]), 0.005, 4)
+
+
+## Open car: the screen's pillars and header, the trim round the cockpit's edge, and the soft top folded behind the seats.
+func _open_top(k: CarMeshKit) -> void:
+	var c: Dictionary = s.cab
+	var frame := PackedVector3Array()
+	for i in 9:
+		frame.append(house(0, -0.985, lerpf(-0.06, 0.965, i / 8.0)))
+	for i in range(1, 12):
+		frame.append(house(0, lerpf(-0.985, 0.985, i / 12.0), 0.985))
+	for i in range(8, -1, -1):
+		frame.append(house(0, 0.985, lerpf(-0.06, 0.965, i / 8.0)))
+	k.tube(&"body", frame, 0.019, 10)
+	var inner := PackedVector3Array()
+	for p in frame:
+		inner.append(Vector3(p.x * 0.985, p.y - 0.006, p.z + 0.018))
+	k.tube(&"black", inner, 0.013, 8)
+	for sgn: float in [-1.0, 1.0]:
+		var edge := PackedVector3Array()
+		for i in 21:
+			edge.append(house(1, i / 20.0, 0.0) + Vector3(-0.014, 0.0, 0.0))
+		k.tube(&"black", edge, 0.011, 6, mirrored(sgn))
+	# The folded top lies across the car from side to side, higher in the middle, with the creases of the cloth on it.
+	var size: Vector3 = c.top
+	var rim := PackedVector3Array()
+	var loaf := []
+	for i in 25:
+		var u := lerpf(-1.0, 1.0, i / 24.0)
+		var end := sqrt(maxf(0.0, 1.0 - pow(absf(u), 5.0)))
+		var at := house(2, clampf(u * size.x / house(2, 1.0, 0.0).x, -1.0, 1.0), 0.0)
+		var row := PackedVector3Array()
+		for n in 11:
+			var a := PI * n / 10.0
+			var wave := 1.0 + 0.10 * sin(a * 7.0) * sin(a)
+			row.append(Vector3(u * size.x, at.y - 0.015 + size.z * end * pow(sin(a), 0.7) * wave, at.z - 0.06 - cos(a) * size.y * (0.35 + 0.65 * end)))
+		loaf.append(row)
+		rim.append(at + Vector3(0, 0.002, -0.004))
+	k.grid(&"cloth", loaf)
+	k.tube(&"black", rim, 0.010, 6)
+	if bool(c.get("hoops", false)):
+		for sgn: float in [-1.0, 1.0]:
+			var x := absf(float(s.seat.x)) * sgn
+			var z := float(s.seat.eye.z) + 0.265
+			var y := belt(z) - 0.10
+			var loop := PackedVector3Array()
+			for q: Vector2 in [Vector2(-0.155, 0.0), Vector2(-0.150, 0.13), Vector2(-0.120, 0.205), Vector2(-0.06, 0.232), Vector2(0.06, 0.232), Vector2(0.120, 0.205), Vector2(0.150, 0.13), Vector2(0.155, 0.0)]:
+				loop.append(Vector3(x + q.x, y + q.y, z + 0.02))
+			k.tube(&"black", loop, 0.019, 8)
+
+
+## Lamps under lids in the wings, built lying flush and raised by set_lamps.
+func _popup_lamps() -> void:
+	var d: Dictionary = s.popups
+	var h: Vector2 = d.half
+	var id := key + "/popup"
+	for sgn: float in [-1.0, 1.0]:
+		var at := Vector3((d.at as Vector2).x, 0, (d.at as Vector2).y)
+		var side := id + str(sgn)
+		if not _made.has(side):
+			var k := CarMeshKit.new()
+			k.materials = _mats
+			var lid := []
+			var low := []
+			for j in 7:
+				var z := at.z + lerpf(-h.y, h.y, j / 6.0)
+				var row := PackedVector3Array()
+				for i in 7:
+					var x := at.x + lerpf(-h.x, h.x, i / 6.0)
+					row.append(Vector3(x * sgn, skin_y(x, z), z))
+				lid.append(row)
+			var skirt := PackedVector3Array()
+			for i in 7: skirt.append(lid[0][i])
+			for j in range(1, 7): skirt.append(lid[j][6])
+			for i in range(5, -1, -1): skirt.append(lid[6][i])
+			for j in range(5, 0, -1): skirt.append(lid[j][0])
+			for down: float in [0.0, 0.16]:
+				var row := PackedVector3Array()
+				for p in skirt:
+					row.append(p - Vector3(0, down, 0))
+				low.append(row)
+			var raised := Transform3D(Basis.IDENTITY, Vector3(0, -0.002, 0))
+			k.grid(&"body", lid, raised)
+			k.grid(&"body", low, raised, true)
+			var y := skin_y(at.x, at.z - h.y) - 0.062
+			var face := Transform3D(Basis.IDENTITY, Vector3(at.x * sgn, y, at.z - h.y - 0.003))
+			k.rbox(&"black", Vector3(h.x * 1.84, 0.100, 0.006), 0.018, face)
+			k.rbox(&"lip", Vector3(h.x * 1.66, 0.084, 0.006), 0.014, face * Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.003)))
+			k.rbox(&"lamp", Vector3(h.x * 0.95, 0.060, 0.006), 0.012, face * Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.006)))
+			k.rbox(&"lens", Vector3(h.x * 1.72, 0.090, 0.006), 0.016, face * Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.012)))
+			_made[side] = k
+		var n := _show(self, _made[side], "Popup%d" % (1 if sgn > 0.0 else 0))
+		_popups.append(n)
+	raise_lamps(false)
+
+
+## Pop-up lamps up or down. Down, only the lid's outline in the wing is seen.
+func raise_lamps(on: bool) -> void:
+	for n in _popups:
+		n.visible = on
+		n.position.y = float(s.popups.up) if on else 0.0
 
 
 ## Cuts one window: a rubber round it and the pane. corners in (u, v) of the panel; axis as CarMeshKit.cut.
@@ -397,6 +504,18 @@ func _window(k: CarMeshKit, which: int, corners: Array, axis: int) -> void:
 	k.cut(&"_pane", axis, round_, zone, &"black")
 	for inner in Geometry2D.offset_polygon(round_, -float(s.cab.get("rubber", 0.014)), Geometry2D.JOIN_ROUND):
 		k.cut(&"black", axis, inner, zone, &"glass")
+
+
+## The outline with its corners cut twice: a soft shape from a few points.
+static func smoothed(o: Array) -> Array:
+	for _n in 2:
+		var next := []
+		for i in o.size():
+			var a: Vector2 = o[i]
+			var b: Vector2 = o[(i + 1) % o.size()]
+			next.append_array([a.lerp(b, 0.2), a.lerp(b, 0.8)])
+		o = next
+	return o
 
 
 static func rounded(o: PackedVector2Array, r: float) -> PackedVector2Array:
@@ -508,11 +627,16 @@ func _arches(k: CarMeshKit, m: Transform3D) -> void:
 
 # ----------------------------------------------------------- nose, tail and lines --
 
-## Lamps, grilles, plates: {key: material, at: outline seen from the front (x, y), both: also mirrored, round: corner radius}.
+## Lamps, grilles, plates: {key: material, at: outline seen from the front (x, y), both: also mirrored, round: corner radius,
+## smooth: a soft outline}.
 func _faces(k: CarMeshKit) -> void:
 	for front: bool in [true, false]:
 		var zone := AABB(Vector3(-3, 0, nose() - 0.2 if front else tail() - 0.75), Vector3(6, 3, 0.95))
-		for f: Dictionary in s.front_marks if front else s.rear_marks:
+		for mark: Dictionary in s.front_marks if front else s.rear_marks:
+			var f := mark
+			if bool(mark.get("smooth", false)):
+				f = mark.duplicate()
+				f.at = smoothed(mark.at)
 			var sides := [1.0, -1.0] if bool(f.get("both", false)) else [1.0]
 			for sgn: float in sides:
 				var o := PackedVector2Array()
@@ -550,8 +674,9 @@ func _lamp_bowl(k: CarMeshKit, f: Dictionary, sgn: float, front: bool) -> void:
 	for back: float in [0.004, deep]:
 		var row := PackedVector3Array()
 		for i in o.size():
-			for n in 4:
-				var p: Vector2 = (o[i] as Vector2).lerp(o[(i + 1) % o.size()], n / 4.0)
+			var steps := 4 if o.size() < 12 else 1
+			for n in steps:
+				var p: Vector2 = (o[i] as Vector2).lerp(o[(i + 1) % o.size()], n / float(steps))
 				row.append(Vector3(p.x * sgn, p.y, end_z(p.x, p.y, front) + back * dir))
 		rows.append(row)
 	k.grid(&"satin", rows, Transform3D.IDENTITY, true)

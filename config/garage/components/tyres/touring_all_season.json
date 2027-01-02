@@ -19,7 +19,10 @@
       "escort",
       "evo",
       "s15",
-      "mustang"
+      "mustang",
+      "mx5_na",
+      "mx5_nb",
+      "mx5_nc"
     ],
     "classes": [
       "open"

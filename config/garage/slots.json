@@ -21,7 +21,10 @@
         "gt3": "tyres.race_slick",
         "single": "tyres.race_slick",
         "sr5": "tyres.kart_hard",
-        "dmax": "tyres.kart_slick"
+        "dmax": "tyres.kart_slick",
+        "mx5_na": "tyres.road_std",
+        "mx5_nb": "tyres.road_std",
+        "mx5_nc": "tyres.road_std"
       }
     },
     "tyre_rear": {
@@ -117,7 +120,10 @@
         "gt3": "suspension.std",
         "single": "suspension.std",
         "sr5": "suspension.kart_frame",
-        "dmax": "suspension.kart_frame"
+        "dmax": "suspension.kart_frame",
+        "mx5_na": "suspension.std",
+        "mx5_nb": "suspension.std",
+        "mx5_nc": "suspension.std"
       }
     },
     "sway_bars": {

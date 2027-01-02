@@ -3,8 +3,8 @@ extends RefCounted
 ## What the garage bolts onto a RangeBody car: lips, skirts, wide arches, wings, lamps, flaps; and the numbers and
 ## made-up sponsor names of the racing versions. Shapes are ours; sizes ASSUMED.
 
-const SPONSORS := {"mini": ["PIPKIN", "TARNBECK TYRES"], "gti": ["QUILLMOOR", "PIPKIN"], "escort": ["TARNBECK TYRES", "QUILLMOOR OIL"], "evo": ["QUILLMOOR", "TARNBECK"], "s15": ["TARNBECK", "PIPKIN DRIFT"], "mustang": ["QUILLMOOR", "PIPKIN"], "gt3": ["TARNBECK", "QUILLMOOR OIL"]}
-const NUMBERS := {"mini": "14", "gti": "20", "escort": "8", "evo": "6", "s15": "15", "mustang": "65", "gt3": "92"}
+const SPONSORS := {"mini": ["PIPKIN", "TARNBECK TYRES"], "gti": ["QUILLMOOR", "PIPKIN"], "escort": ["TARNBECK TYRES", "QUILLMOOR OIL"], "evo": ["QUILLMOOR", "TARNBECK"], "s15": ["TARNBECK", "PIPKIN DRIFT"], "mustang": ["QUILLMOOR", "PIPKIN"], "gt3": ["TARNBECK", "QUILLMOOR OIL"], "mx5_na": ["QUILLMOOR", "PIPKIN"], "mx5_nb": ["TARNBECK", "PIPKIN"], "mx5_nc": ["QUILLMOOR", "TARNBECK"]}
+const NUMBERS := {"mini": "14", "gti": "20", "escort": "8", "evo": "6", "s15": "15", "mustang": "65", "gt3": "92", "mx5_na": "89", "mx5_nb": "98", "mx5_nc": "5"}
 
 var b: RangeBody
 var k: CarMeshKit
