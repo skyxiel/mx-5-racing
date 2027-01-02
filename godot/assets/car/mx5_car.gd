@@ -54,8 +54,8 @@ const Cockpit := preload("res://godot/assets/car/car_cockpit.gd")
 const PAINT_CUP := Color(0.70, 0.025, 0.045)
 const PAINT_RALLY := Color(0.90, 0.91, 0.93)     ## under the blue and orange bands
 const LIVERIES := ["plain", "race", "rally"]
-const RANGE_KEYS := ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax"]   ## cars drawn by RangeBody, SingleBody and KartBody
-const CAR_KEYS := ["cup", "road", "seven", "mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax"]      ## colour sets (Game.colours), in menu order
+const RANGE_KEYS := ["mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax", "mx5_na", "mx5_nb", "mx5_nc"]   ## cars drawn by RangeBody, SingleBody and KartBody
+const CAR_KEYS := ["cup", "road", "seven", "mini", "gti", "escort", "evo", "s15", "mustang", "gt3", "single", "sr5", "dmax", "mx5_na", "mx5_nb", "mx5_nc"]      ## colour sets (Game.colours), in menu order
 const KARTS := ["sr5", "dmax"]
 const BARE_ALUMINIUM := Color(0.60, 0.61, 0.63)
 const PAINT_ROAD := Color(0.42, 0.015, 0.025)
@@ -139,7 +139,7 @@ func set_look(to: Dictionary) -> void:
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"bare_metal", is_seven() and String(look.get("livery", "")) == "")
 	for k: StringName in [&"tub", &"body"]:
 		(_mats[k] as ShaderMaterial).set_shader_parameter(&"side_band", is_mx5())
-		(_mats[k] as ShaderMaterial).set_shader_parameter(&"closed_roof", _range != null and not _range is SingleBody and not _range is KartBody)
+		(_mats[k] as ShaderMaterial).set_shader_parameter(&"closed_roof", _range != null and not _range is SingleBody and not _range is KartBody and not _range.is_open())
 	(_mats[&"tub"] as ShaderMaterial).set_shader_parameter(&"livery", livery_of(look))
 	var design: Array = CarDesign.clean(look.get("design", []))
 	for k: StringName in [&"tub", &"body"]:
@@ -417,6 +417,8 @@ func set_brake(b: float) -> void:
 
 ## Headlamps lit or not; the tail lamps glow with them.
 func set_lamps(on: bool) -> void:
+	if _range != null:
+		_range.raise_lamps(on)
 	_tail_base = 1.5 if on else 0.6
 	_head_mat.emission_energy_multiplier = 5.0 if on else _head_idle
 	_lamp_mat.emission_energy_multiplier = 6.0 if on else 0.15

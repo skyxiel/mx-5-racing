@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "mx5_nc_road",
+  "name": "MX-5 NC, standard",
+  "base": "mx5_nc",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "The third MX-5, bigger and rounder. Not final: it drives on the ND road car's numbers for now."
+}

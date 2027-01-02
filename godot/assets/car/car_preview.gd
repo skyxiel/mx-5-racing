@@ -140,6 +140,7 @@ func _looks(out: String) -> void:
 		car.stand()
 		if "--driver" in OS.get_cmdline_user_args():
 			car.seat_driver(true)
+		car.set_lamps("--lamps" in OS.get_cmdline_user_args())
 		var small := 0.62 if car.range_body() is KartBody else 1.0       # closer to a kart
 		print("LOOK %s built in %d ms, %d triangles" % [n, Time.get_ticks_msec() - t0, car.tri_count])
 		if "--count" in OS.get_cmdline_user_args():

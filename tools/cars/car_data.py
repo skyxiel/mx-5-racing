@@ -150,3 +150,18 @@ ENGINES = {
     "mustang_drag": ("mustang", "Supercharged 5.0 V8", "About 700 hp from a belt-driven blower, there from the first touch.", 7500,
         [(700, 380), (1500, 545), (2000, 640), (2500, 710), (3000, 760), (3500, 795), (4000, 815), (4600, 825), (5200, 818), (5800, 795), (6400, 765), (7000, 715), (7400, 660), (7700, 610)]),
 }
+
+
+# The older MX-5s (ADR-155). Only the sizes are theirs: everything else is the ND road car's database until each has its
+# own physics. size: length, width, height [m]; tyre: size, unloaded radius from it [m], width [m], rim width [in], rim [in].
+OLD_MX5 = {
+    "mx5_na": dict(title="MX-5 NA 1.6 (drives like the ND)", name="Mazda MX-5 NA 1.6, 1990", ref="RR-315", url="https://auto-data.net/en/mazda-mx-5-i-na-1.6-115hp-11261",
+        L=2.265, tf=1.410, tr=1.430, size=(3.975, 1.675, 1.230), tyre=("185/60 R14 82H", 0.2888, 0.185, 5.5, 14),
+        preset=("mx5_na_road", "MX-5 NA, standard", "The first MX-5, with pop-up headlamps. Not final: it drives on the ND road car's numbers for now.")),
+    "mx5_nb": dict(title="MX-5 NB 1.8 (drives like the ND)", name="Mazda MX-5 NB 1.8, 1998", ref="RR-316", url="https://www.carexpert.com.au/mazda/mx-5/1998-two-door-convertible-jj8ks5k819980301",
+        L=2.265, tf=1.415, tr=1.440, size=(3.975, 1.680, 1.225), tyre=("195/50 R15 82V", 0.2880, 0.195, 6.0, 15),
+        preset=("mx5_nb_road", "MX-5 NB, standard", "The second MX-5, with fixed headlamps. Not final: it drives on the ND road car's numbers for now.")),
+    "mx5_nc": dict(title="MX-5 NC 2.0 (drives like the ND)", name="Mazda MX-5 NC 2.0, 2005", ref="RR-317", url="https://www.auto-data.net/en/mazda-mx-5-iii-nc-2.0-i-16v-167hp-11252",
+        L=2.330, tf=1.490, tr=1.495, size=(3.995, 1.720, 1.245), tyre=("205/45 R17 84W", 0.3079, 0.205, 7.0, 17),
+        preset=("mx5_nc_road", "MX-5 NC, standard", "The third MX-5, bigger and rounder. Not final: it drives on the ND road car's numbers for now.")),
+}

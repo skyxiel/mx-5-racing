@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "mx5_nb_road",
+  "name": "MX-5 NB, standard",
+  "base": "mx5_nb",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "The second MX-5, with fixed headlamps. Not final: it drives on the ND road car's numbers for now."
+}

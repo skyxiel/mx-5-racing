@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "mx5_na_road",
+  "name": "MX-5 NA, standard",
+  "base": "mx5_na",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "The first MX-5, with pop-up headlamps. Not final: it drives on the ND road car's numbers for now."
+}

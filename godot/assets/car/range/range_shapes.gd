@@ -8,17 +8,20 @@ extends RefCounted
 ##   cab: glasshouse. base, roof: z of the front and back edge in the middle; bow: how far the corners trail; rail: roof edge
 ##     height; half: half width of the roof; screen, back: across at the bottom, at the top, bottom, top (shares of the panel);
 ##     windows: outlines on the side panel, along (0 front, 1 back) and up
+##     open: no roof, only the windscreen; top: the folded soft top behind the seats, x half width, half length, height
+##   popups: lamps that rise out of the wings when lit: middle, half width, half length, how far up
 ##   wheel, wheel_rear: see CarWheelStyles
 
 const V := Vector2.ZERO
 
 const PAINTS := {"mini": Color(0.42, 0.02, 0.025), "gti": Color(0.62, 0.03, 0.03), "escort": Color(0.80, 0.81, 0.80), "evo": Color(0.72, 0.03, 0.03), "s15": Color(0.03, 0.12, 0.33),
 	"mustang": Color(0.80, 0.33, 0.02), "gt3": Color(0.76, 0.78, 0.80), "single": Color(0.02, 0.16, 0.40),
+	"mx5_na": Color(0.62, 0.025, 0.02), "mx5_nb": Color(0.035, 0.17, 0.42), "mx5_nc": Color(0.50, 0.52, 0.54),
 	"sr5": Color(0.02, 0.28, 0.42), "dmax": Color(0.72, 0.045, 0.03)}
 
 
 static func of(car: String) -> Dictionary:
-	return {"mini": MINI, "gti": GTI, "escort": ESCORT, "evo": EVO, "s15": S15, "mustang": MUSTANG, "gt3": GT3, "single": SINGLE, "sr5": SR5, "dmax": DMAX}[car]
+	return {"mini": MINI, "gti": GTI, "escort": ESCORT, "evo": EVO, "s15": S15, "mustang": MUSTANG, "gt3": GT3, "single": SINGLE, "sr5": SR5, "dmax": DMAX, "mx5_na": NA, "mx5_nb": NB, "mx5_nc": NC}[car]
 
 
 const MINI := {
@@ -250,4 +253,93 @@ const DMAX := {
 	"kart": "race", "wb": 1.060, "tf": 1.060, "tr": 1.200, "nose": -1.000, "tail": 1.000, "half_width": 0.700, "race": true, "lamp_at": Vector3(0.385, 0.158, -0.95), "disc_r": 0.090, "number_text": "27", "sponsor": "OAKMERE",
 	"wheel": {"width": 4.5, "color": Color(0.78, 0.66, 0.30), "metal": 0.6, "rough": 0.35, "rim_r": 0.066, "tyre_r": 0.127, "tyre_w": 0.117},
 	"wheel_rear": {"tyre_r": 0.1397, "tyre_w": 0.180, "width": 7.0},
+}
+
+
+# The older MX-5s (ADR-155): sizes RR-315 to RR-317, two seats and a folded soft top each.
+const NA := {
+	"wb": 2.265, "tf": 1.410, "tr": 1.430, "nose": -1.895, "tail": 2.080, "half_width": 0.8375,
+	"width": [[-1.895, 0.735], [-1.60, 0.800], [-1.13, 0.828], [-0.50, 0.812], [0.30, 0.814], [1.13, 0.8375], [1.60, 0.812], [2.08, 0.735]],
+	"belt": [[-1.895, 0.545], [-1.70, 0.620], [-1.40, 0.690], [-1.10, 0.728], [-0.60, 0.758], [0.0, 0.775], [0.60, 0.792], [1.13, 0.810], [1.60, 0.795], [2.08, 0.735]],
+	"top": [[-1.895, 0.580], [-1.80, 0.625], [-1.55, 0.690], [-1.10, 0.770], [-0.45, 0.845], [0.0, 0.850], [1.00, 0.855], [1.40, 0.860], [1.85, 0.830], [2.08, 0.765]],
+	"floor": [[-1.895, 0.215], [-1.60, 0.160], [-0.80, 0.145], [0.90, 0.145], [1.55, 0.190], [2.08, 0.290]],
+	"tuck": [[-1.895, 0.09], [-1.13, 0.115], [-0.4, 0.080], [0.5, 0.080], [1.13, 0.125], [2.08, 0.10]],
+	"nose_profile": [[0.20, 0.060], [0.27, 0.012], [0.38, 0.0], [0.48, 0.014], [0.56, 0.050], [0.64, 0.130], [0.72, 0.26]], "nose_bow": Vector2(0.30, 2.3), "nose_round": 0.16,
+	"tail_profile": [[0.28, 0.055], [0.36, 0.006], [0.46, 0.0], [0.53, 0.012], [0.58, 0.040], [0.72, 0.062], [0.80, 0.13]], "tail_bow": Vector2(0.24, 2.4), "tail_round": 0.16,
+	"shoulder": 0.085, "crown": 2.1, "wide_at": 0.52, "under_tuck": 0.070, "lean": 2.1,
+	"cab": {"base": Vector2(-0.440, 1.060), "roof": Vector2(0.040, 0.760), "bow": Vector4(0.235, 0.090, 0.130, 0.090), "rail": [[0.04, 1.140], [0.8, 1.150]], "crown": 0.050, "half": 0.560,
+		"side_bulge": 0.006, "end_bulge": 0.014, "corner": 0.030, "screen": Vector4(0.955, 0.945, 0.05, 0.945), "open": true, "top": Vector3(0.600, 0.155, 0.060)},
+	"arch_front": {"r": 0.330, "hub": 0.289, "flat": 0.97, "flare": 0.008, "wide": 0.050}, "arch_rear": {"r": 0.325, "hub": 0.289, "flat": 0.93, "flare": 0.008, "wide": 0.050},
+	"popups": {"at": Vector2(0.505, -1.475), "half": Vector2(0.125, 0.115), "up": 0.105}, "bezel": "black", "lamp_at": Vector3(0.505, 0.745, -1.560),
+	"front_marks": [{"key": "black", "smooth": true, "at": [Vector2(-0.330, 0.400), Vector2(-0.220, 0.425), Vector2(0.220, 0.425), Vector2(0.330, 0.400), Vector2(0.350, 0.345), Vector2(0.300, 0.275), Vector2(-0.300, 0.275), Vector2(-0.350, 0.345)], "round": 0.045, "slats": 1},
+		{"key": "head", "both": true, "at": [Vector2(0.445, 0.505), Vector2(0.545, 0.505), Vector2(0.545, 0.445), Vector2(0.445, 0.445)], "round": 0.010, "rim": "black", "rim_w": 0.006},
+		{"key": "amber", "both": true, "at": [Vector2(0.557, 0.505), Vector2(0.680, 0.505), Vector2(0.695, 0.475), Vector2(0.690, 0.445), Vector2(0.557, 0.445)], "round": 0.012, "rim": "black", "rim_w": 0.006},
+		{"key": "plate_front", "at": [Vector2(-0.17, 0.505), Vector2(0.17, 0.505), Vector2(0.17, 0.445), Vector2(-0.17, 0.445)], "rim": "black"}],
+	"rear_marks": [{"key": "lens_red", "back": true, "both": true, "smooth": true, "at": [Vector2(0.410, 0.710), Vector2(0.620, 0.710), Vector2(0.685, 0.690), Vector2(0.700, 0.640), Vector2(0.680, 0.590), Vector2(0.610, 0.575), Vector2(0.410, 0.580)], "round": 0.040, "rim": "black", "rim_w": 0.005},
+		{"key": "black", "at": [Vector2(-0.300, 0.700), Vector2(0.300, 0.700), Vector2(0.280, 0.575), Vector2(-0.280, 0.575)], "round": 0.02},
+		{"key": "plate_rear", "on": "black", "at": [Vector2(-0.235, 0.690), Vector2(0.235, 0.690), Vector2(0.235, 0.588), Vector2(-0.235, 0.588)]}],
+	"doors": [[Vector2(-0.330, 0.80), Vector2(-0.385, 0.55), Vector2(-0.370, 0.235), Vector2(0.560, 0.235), Vector2(0.650, 0.45), Vector2(0.670, 0.83)]],
+	"lids": [[Vector2(-0.60, -0.44), Vector2(-0.44, -1.10), Vector2(-0.34, -1.66), Vector2(0.34, -1.66), Vector2(0.44, -1.10), Vector2(0.60, -0.44)], [Vector2(-0.50, 1.87), Vector2(-0.56, 1.34), Vector2(0.56, 1.34), Vector2(0.50, 1.87)],
+		[Vector2(-0.63, -1.37), Vector2(-0.63, -1.59), Vector2(-0.38, -1.59), Vector2(-0.38, -1.36), Vector2(-0.62, -1.36)], [Vector2(0.63, -1.37), Vector2(0.63, -1.59), Vector2(0.38, -1.59), Vector2(0.38, -1.36), Vector2(0.62, -1.36)]],
+	"bumper_lines": [[Vector2(-1.95, 0.555), Vector2(-1.46, 0.480)], [Vector2(1.44, 0.500), Vector2(2.20, 0.555)]],
+	"handles": [Vector2(0.545, 0.700)], "handle_key": "lip", "mirror": Vector2(-0.16, 0.080), "mirror_size": Vector3(0.155, 0.105, 0.085), "exhaust": [[0.44, 0.260, 0.028]],
+	"wheel": {"spokes": 7, "pair": 0.0, "hub_w": 0.019, "rim_w": 0.025, "dish": 0.010, "width": 5.5, "color": Color(0.66, 0.67, 0.68), "metal": 0.5, "rough": 0.36, "rim_r": 0.1778, "tyre_r": 0.2888, "tyre_w": 0.185, "disc_r": 0.118},
+	"seat": {"x": -0.345, "eye": Vector3(-0.345, 1.045, 0.520), "floor": 0.185, "wheel_r": 0.184, "wheel_tilt": 22.0, "kind": "nineties", "vents": "round"}, "number": Vector2(0.14, 0.50),
+}
+
+const NB := {
+	"wb": 2.265, "tf": 1.415, "tr": 1.440, "nose": -1.900, "tail": 2.075, "half_width": 0.840,
+	"width": [[-1.90, 0.745], [-1.60, 0.806], [-1.13, 0.832], [-0.50, 0.808], [0.30, 0.812], [1.13, 0.840], [1.60, 0.816], [2.075, 0.740]],
+	"belt": [[-1.90, 0.560], [-1.70, 0.640], [-1.40, 0.712], [-1.10, 0.750], [-0.60, 0.768], [0.0, 0.782], [0.60, 0.802], [1.13, 0.830], [1.60, 0.822], [2.075, 0.775]],
+	"top": [[-1.90, 0.590], [-1.80, 0.630], [-1.55, 0.694], [-1.10, 0.772], [-0.45, 0.850], [0.0, 0.855], [1.00, 0.862], [1.40, 0.872], [1.90, 0.862], [2.075, 0.810]],
+	"floor": [[-1.90, 0.205], [-1.60, 0.155], [-0.80, 0.145], [0.90, 0.145], [1.55, 0.185], [2.075, 0.285]],
+	"tuck": [[-1.90, 0.09], [-1.13, 0.130], [-0.4, 0.085], [0.5, 0.085], [1.13, 0.140], [2.075, 0.10]],
+	"nose_profile": [[0.20, 0.050], [0.27, 0.008], [0.38, 0.0], [0.47, 0.016], [0.55, 0.055], [0.63, 0.135], [0.72, 0.27]], "nose_bow": Vector2(0.32, 2.2), "nose_round": 0.17,
+	"tail_profile": [[0.28, 0.050], [0.36, 0.005], [0.48, 0.0], [0.56, 0.014], [0.61, 0.036], [0.76, 0.052], [0.84, 0.12]], "tail_bow": Vector2(0.25, 2.3), "tail_round": 0.17,
+	"shoulder": 0.085, "crown": 2.3, "wide_at": 0.50, "under_tuck": 0.065, "lean": 2.3,
+	"cab": {"base": Vector2(-0.440, 1.060), "roof": Vector2(0.040, 0.760), "bow": Vector4(0.235, 0.090, 0.130, 0.090), "rail": [[0.04, 1.142], [0.8, 1.150]], "crown": 0.050, "half": 0.560,
+		"side_bulge": 0.006, "end_bulge": 0.016, "corner": 0.032, "screen": Vector4(0.955, 0.945, 0.05, 0.945), "open": true, "top": Vector3(0.600, 0.155, 0.056)},
+	"arch_front": {"r": 0.332, "hub": 0.288, "flare": 0.010, "wide": 0.055}, "arch_rear": {"r": 0.332, "hub": 0.288, "flat": 0.96, "flare": 0.010, "wide": 0.055},
+	"front_lamps": [[0.530, 0.315, 0.040, "fog", 0.0]], "bezel": "black", "lamp_at": Vector3(0.560, 0.585, -1.66),
+	"front_marks": [{"key": "lens", "back": true, "both": true, "smooth": true, "at": [Vector2(0.395, 0.555), Vector2(0.450, 0.610), Vector2(0.560, 0.645), Vector2(0.680, 0.640), Vector2(0.735, 0.600), Vector2(0.725, 0.555), Vector2(0.620, 0.520), Vector2(0.460, 0.515)], "round": 0.030, "rim": "black", "rim_w": 0.004},
+		{"key": "black", "smooth": true, "at": [Vector2(-0.360, 0.385), Vector2(-0.250, 0.425), Vector2(0.250, 0.425), Vector2(0.360, 0.385), Vector2(0.370, 0.325), Vector2(0.310, 0.255), Vector2(-0.310, 0.255), Vector2(-0.370, 0.325)], "round": 0.045, "slats": 2},
+		{"key": "plate_front", "at": [Vector2(-0.17, 0.505), Vector2(0.17, 0.505), Vector2(0.17, 0.445), Vector2(-0.17, 0.445)], "rim": "black"}],
+	"rear_marks": [{"key": "lens_red", "back": true, "both": true, "smooth": true, "at": [Vector2(0.400, 0.735), Vector2(0.560, 0.765), Vector2(0.680, 0.750), Vector2(0.725, 0.690), Vector2(0.700, 0.620), Vector2(0.590, 0.595), Vector2(0.420, 0.625)], "round": 0.045, "rim": "black", "rim_w": 0.004},
+		{"key": "black", "at": [Vector2(-0.290, 0.735), Vector2(0.290, 0.735), Vector2(0.270, 0.605), Vector2(-0.270, 0.605)], "round": 0.03},
+		{"key": "plate_rear", "on": "black", "at": [Vector2(-0.235, 0.722), Vector2(0.235, 0.722), Vector2(0.235, 0.618), Vector2(-0.235, 0.618)]}],
+	"doors": [[Vector2(-0.330, 0.81), Vector2(-0.385, 0.55), Vector2(-0.370, 0.235), Vector2(0.560, 0.235), Vector2(0.650, 0.45), Vector2(0.670, 0.84)]],
+	"lids": [[Vector2(-0.60, -0.44), Vector2(-0.43, -1.10), Vector2(-0.30, -1.72), Vector2(0.30, -1.72), Vector2(0.43, -1.10), Vector2(0.60, -0.44)], [Vector2(-0.50, 1.87), Vector2(-0.56, 1.34), Vector2(0.56, 1.34), Vector2(0.50, 1.87)]],
+	"bumper_lines": [[Vector2(-1.60, 0.560), Vector2(-1.46, 0.490)], [Vector2(1.44, 0.500), Vector2(1.86, 0.590)]],
+	"handles": [Vector2(0.545, 0.712)], "handle_key": "body", "mirror": Vector2(-0.16, 0.080), "mirror_size": Vector3(0.160, 0.110, 0.090), "exhaust": [[0.44, 0.255, 0.032]], "wing": "lip",
+	"wheel": {"spokes": 5, "pair": 0.0, "hub_w": 0.026, "rim_w": 0.040, "dish": 0.012, "width": 6.0, "color": Color(0.68, 0.69, 0.70), "metal": 0.55, "rough": 0.32, "rim_r": 0.1905, "tyre_r": 0.288, "tyre_w": 0.195, "disc_r": 0.128},
+	"seat": {"x": -0.345, "eye": Vector3(-0.345, 1.045, 0.520), "floor": 0.185, "wheel_r": 0.184, "wheel_tilt": 22.0, "kind": "nineties", "vents": "round"}, "number": Vector2(0.14, 0.50),
+}
+
+const NC := {
+	"wb": 2.330, "tf": 1.490, "tr": 1.495, "nose": -1.985, "tail": 2.010, "half_width": 0.860,
+	"width": [[-1.985, 0.765], [-1.70, 0.822], [-1.165, 0.858], [-0.55, 0.818], [0.35, 0.822], [1.165, 0.860], [1.60, 0.838], [2.01, 0.765]],
+	"belt": [[-1.985, 0.580], [-1.80, 0.665], [-1.50, 0.745], [-1.165, 0.795], [-0.60, 0.800], [0.0, 0.812], [0.60, 0.835], [1.165, 0.868], [1.60, 0.860], [2.01, 0.810]],
+	"top": [[-1.985, 0.610], [-1.88, 0.655], [-1.60, 0.725], [-1.15, 0.805], [-0.48, 0.885], [0.0, 0.89], [1.00, 0.900], [1.40, 0.912], [1.85, 0.900], [2.01, 0.850]],
+	"floor": [[-1.985, 0.190], [-1.65, 0.150], [-0.80, 0.145], [0.90, 0.145], [1.55, 0.185], [2.01, 0.280]],
+	"tuck": [[-1.985, 0.09], [-1.165, 0.150], [-0.5, 0.085], [0.5, 0.085], [1.165, 0.155], [2.01, 0.10]],
+	"nose_profile": [[0.19, 0.045], [0.26, 0.004], [0.38, 0.0], [0.48, 0.016], [0.57, 0.055], [0.66, 0.140], [0.76, 0.28]], "nose_bow": Vector2(0.33, 2.2), "nose_round": 0.17,
+	"tail_profile": [[0.28, 0.045], [0.36, 0.004], [0.52, 0.0], [0.60, 0.014], [0.66, 0.036], [0.80, 0.050], [0.88, 0.12]], "tail_bow": Vector2(0.26, 2.3), "tail_round": 0.17,
+	"shoulder": 0.080, "crown": 2.4, "wide_at": 0.50, "under_tuck": 0.060, "lean": 2.5,
+	"cab": {"base": Vector2(-0.480, 1.060), "roof": Vector2(0.040, 0.780), "bow": Vector4(0.250, 0.100, 0.130, 0.090), "rail": [[0.04, 1.160], [0.8, 1.165]], "crown": 0.050, "half": 0.580,
+		"side_bulge": 0.006, "end_bulge": 0.018, "corner": 0.035, "screen": Vector4(0.950, 0.940, 0.05, 0.940), "open": true, "top": Vector3(0.610, 0.150, 0.040), "hoops": true},
+	"arch_front": {"r": 0.358, "hub": 0.308, "flare": 0.018, "wide": 0.085}, "arch_rear": {"r": 0.358, "hub": 0.308, "flare": 0.018, "wide": 0.085},
+	"front_lamps": [[0.590, 0.330, 0.045, "fog", 0.0]], "bezel": "lip", "lamp_at": Vector3(0.590, 0.625, -1.72),
+	"front_marks": [{"key": "lens", "back": true, "both": true, "smooth": true, "at": [Vector2(0.420, 0.590), Vector2(0.475, 0.655), Vector2(0.590, 0.690), Vector2(0.700, 0.680), Vector2(0.755, 0.635), Vector2(0.735, 0.580), Vector2(0.620, 0.545), Vector2(0.490, 0.545)], "round": 0.035, "rim": "black", "rim_w": 0.004},
+		{"key": "black", "smooth": true, "at": [Vector2(-0.400, 0.395), Vector2(-0.270, 0.435), Vector2(0.270, 0.435), Vector2(0.400, 0.395), Vector2(0.410, 0.320), Vector2(0.340, 0.235), Vector2(-0.340, 0.235), Vector2(-0.410, 0.320)], "round": 0.050, "slats": 3},
+		{"key": "plate_front", "at": [Vector2(-0.17, 0.515), Vector2(0.17, 0.515), Vector2(0.17, 0.455), Vector2(-0.17, 0.455)], "rim": "black"}],
+	"rear_marks": [{"key": "lens_red", "back": true, "both": true, "smooth": true, "at": [Vector2(0.455, 0.770), Vector2(0.580, 0.805), Vector2(0.700, 0.790), Vector2(0.755, 0.725), Vector2(0.720, 0.655), Vector2(0.600, 0.640), Vector2(0.475, 0.680)], "round": 0.045, "rim": "black", "rim_w": 0.004},
+		{"key": "black", "at": [Vector2(-0.290, 0.610), Vector2(0.290, 0.610), Vector2(0.270, 0.480), Vector2(-0.270, 0.480)], "round": 0.03},
+		{"key": "plate_rear", "on": "black", "at": [Vector2(-0.235, 0.597), Vector2(0.235, 0.597), Vector2(0.235, 0.493), Vector2(-0.235, 0.493)]},
+		{"key": "black", "at": [Vector2(-0.42, 0.345), Vector2(0.42, 0.345), Vector2(0.38, 0.290), Vector2(-0.38, 0.290)], "round": 0.02}],
+	"doors": [[Vector2(-0.370, 0.84), Vector2(-0.430, 0.55), Vector2(-0.410, 0.235), Vector2(0.560, 0.235), Vector2(0.660, 0.45), Vector2(0.680, 0.87)]],
+	"lids": [[Vector2(-0.62, -0.48), Vector2(-0.47, -1.15), Vector2(-0.34, -1.78), Vector2(0.34, -1.78), Vector2(0.47, -1.15), Vector2(0.62, -0.48)], [Vector2(-0.52, 1.81), Vector2(-0.57, 1.34), Vector2(0.57, 1.34), Vector2(0.52, 1.81)]],
+	"bumper_lines": [[Vector2(-1.66, 0.600), Vector2(-1.525, 0.510)], [Vector2(1.53, 0.520), Vector2(1.80, 0.620)]],
+	"handles": [Vector2(0.555, 0.735)], "handle_key": "body", "mirror": Vector2(-0.18, 0.085), "mirror_size": Vector3(0.175, 0.115, 0.095), "exhaust": [[0.46, 0.250, 0.036], [-0.46, 0.250, 0.036]],
+	"wheel": {"spokes": 5, "pair": 0.17, "hub_w": 0.014, "rim_w": 0.018, "dish": 0.012, "width": 7.0, "color": Color(0.64, 0.65, 0.67), "metal": 0.6, "rough": 0.30, "rim_r": 0.2159, "tyre_r": 0.3079, "tyre_w": 0.205, "disc_r": 0.145},
+	"seat": {"x": -0.360, "eye": Vector3(-0.360, 1.065, 0.530), "floor": 0.185, "wheel_r": 0.184, "wheel_tilt": 22.0, "kind": "nineties", "vents": "round"}, "number": Vector2(0.14, 0.52),
 }
