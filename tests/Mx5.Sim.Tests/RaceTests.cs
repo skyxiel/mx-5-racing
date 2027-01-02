@@ -98,6 +98,29 @@ public class RaceTests(ITestOutputHelper log)
         return f;
     }
 
+    /// <summary>The kart grid is tighter than the cars' (the track's "grid" in its json): 14 karts still start clear of each other and on the road.</summary>
+    [Fact]
+    public void TheKartGridIsTightAndNobodyTouches()
+    {
+        var line = LineOf("kt_daytona_mk");
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.ChangeExtension(Csv("kt_daytona_mk"), ".json")));
+        var g = doc.RootElement.GetProperty("grid");
+        double half = g.GetProperty("car_half_len_m").GetDouble(), wide = g.GetProperty("box_half_width_m").GetDouble();
+        var f = new RaceField(line, 1, 1.0 / SimInfo.TickRateHz, 5) { FirstM = g.GetProperty("first_m").GetDouble() + half, GapM = g.GetProperty("gap_m").GetDouble() };
+        var at = Enumerable.Range(0, 14).Select(f.GridPlace).Select(p => (P: line.At(p.Index, p.Off), p.Index, p.Off)).ToArray();
+        for (int a = 0; a < at.Length; a++)
+        {
+            Assert.True(Math.Abs(at[a].Off) + wide <= Math.Min(line.HalfL[at[a].Index], line.HalfR[at[a].Index]), $"box {a + 1} is on the road");
+            for (int b = a + 1; b < at.Length; b++)
+            {
+                int q = at[a].Index;
+                double dx = at[b].P.X - at[a].P.X, dy = at[b].P.Y - at[a].P.Y;
+                double along = Math.Abs(dx * line.Ny[q] - dy * line.Nx[q]), across = Math.Abs(dx * line.Nx[q] + dy * line.Ny[q]);
+                Assert.True(along > 2 * half + 0.1 || across > 2 * wide + 0.1, $"karts {a + 1} and {b + 1}: {along:F2} m along, {across:F2} m across");
+            }
+        }
+    }
+
     [Fact]
     public void ARaceRunsToTheFlagAndIsRepeatable()
     {

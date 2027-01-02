@@ -247,6 +247,7 @@ func _selftest_street() -> void:
 		_check(houses.Buildings == (scene.buildings as Array).size() and dressing.solids > 1500 and dressing.lamps > 60 and houses.LampPoints.size() >= dressing.lamps,
 			"%s: %d buildings, %d wall pieces, %d lamps, %d spectators, %.0f m of tunnel" % [title, houses.Buildings, dressing.solids, dressing.lamps, dressing.people, dressing.works.tunnel_m])
 		_surroundings_clear(t, ground, title)
+		_pit_lane_clear(t, field, ground, title)
 		dressing.free()
 		houses.free()
 		var log_path := "user://time_trials_selftest_%s.json" % id
@@ -257,6 +258,29 @@ func _selftest_street() -> void:
 		SaveStore.remove(log_path)
 		_ram_barrier(cc, t, field)
 		ground.free()
+
+
+## A kart track's pit lane: nothing solid in it from end to end, and it is tarmac.
+func _pit_lane_clear(t: TrackGeometry, field: RefCounted, ground: Node3D, title: String) -> void:
+	var pts: Array = (t.meta.get("lane", {}) as Dictionary).get("points", [])
+	if pts.is_empty():
+		return
+	var blocked := 0
+	var grass := 0
+	var step := 0.0               ## [m] most the drawn ground lies below where the physics drives, away from the verge
+	for q: Array in pts:
+		var p := Vector3(-float(q[1]), 0, -float(q[0]))
+		p.y = float(ground.FieldHeightAt(p))
+		if (field.PushOut(p, 0.9) as Vector3).distance_to(p) > 0.05:
+			blocked += 1
+		if int(ground.FieldSurfaceAt(p)) != 0:
+			grass += 1
+		var i := t.nearest_index(p, -1)
+		var lat := t.lateral_offset(p, i)
+		var verge: Array = t.meta.get("verge_left_m" if lat > 0.0 else "verge_right_m", [])
+		if absf(lat) - t.half_width_left[i] > float(verge[(i / int(t.meta.barrier_every)) % verge.size()]) + 0.6:
+			step = maxf(step, absf(t.at(i, lat).y - p.y))
+	_check(blocked == 0 and grass == 0 and step < 0.25, "%s: the pit lane is clear, tarmac and level (%d points, %d blocked, %d on grass, off by %.2f m)" % [title, pts.size(), blocked, grass, step])
 
 
 ## Self-test part "karts": every kart track loads with its surroundings, its land and things stay off the road, its tyre walls stop a car, and a lap can be driven.
@@ -280,6 +304,7 @@ func _selftest_karts() -> void:
 		dressing.build(t, field, ground, houses, scene)
 		_check(dressing.solids > 300 and dressing.rails > 0, "%s: %d tyre wall pieces, %d buildings, %d railway tracks, %d masts" % [title, dressing.solids, houses.Buildings, dressing.rails, dressing.masts])
 		_surroundings_clear(t, ground, title)
+		_pit_lane_clear(t, field, ground, title)
 		dressing.free()
 		houses.free()
 		var log_path := "user://time_trials_selftest_%s.json" % id
