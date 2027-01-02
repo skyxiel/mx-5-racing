@@ -227,7 +227,7 @@ public partial class GarageBridge : Node
     }
 
     /// <summary>Readable name for a setup id in the time-trial log: a saved setup or preset with that id, the base
-    /// default ("Cup-spec"), the car alone when its data have changed since (they are part of the id), or the id itself.</summary>
+    /// default ("Cup-spec"), or the id itself: then the car in use is not saved under any name.</summary>
     public string NameForSetupId(string id)
     {
         if (id == "" || id == "base") return "Cup race car (standard)";
@@ -242,6 +242,14 @@ public partial class GarageBridge : Node
         catch (Exception) { }
         foreach (var p in Svc.Presets)
             if (SetupId(FromSelection(p.Selection)) == id) return p.Title;
+        return id;
+    }
+
+    /// <summary>As NameForSetupId, for an id out of a log: the car alone when its data have changed since (they are part of the id).</summary>
+    public string NameInRecords(string id)
+    {
+        string name = NameForSetupId(id);
+        if (name != id) return name;
         foreach (var b in Svc.Bases)
             if (id.StartsWith(b.Id + "-", StringComparison.Ordinal)) return ShortName(b) + " (older data)";
         return id;
