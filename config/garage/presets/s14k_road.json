@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "s14k_road",
+  "name": "Nissan Silvia S14 1996, standard",
+  "base": "s14k",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "The S14 with narrow, angry headlamps. Not final: it drives on the S15's numbers for now."
+}

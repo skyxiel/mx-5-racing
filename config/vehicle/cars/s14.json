@@ -1,0 +1,1158 @@
+{
+  "_note": "PROVISIONAL (ADR-156, KL-156). Nissan Silvia K's S14, 1994: only wheelbase, tracks, height and tyre size are this car's (RR-324). Everything else is the Silvia S15's. Written by tools/cars/build_cars.py.",
+  "schema_version": "1.2.0",
+  "vehicle": {
+    "name": "Nissan Silvia K's S14, 1994",
+    "base_id": "s14",
+    "definition_version": "sizes only",
+    "physics_from": "s15",
+    "final": false,
+    "purpose": "A body to look at and drive until the car has its own physics.",
+    "owner": "tools/cars/build_cars.py",
+    "decision": "ADR-156",
+    "register": "docs/RESEARCH_REGISTER.md",
+    "size_length_width_height_m": [4.5, 1.73, 1.295],
+    "not_yet_car_data": "Everything but the sizes. See KNOWN_LIMITATIONS KL-156."
+  },
+  "conventions": {
+    "dev_placeholder": "ASSUMED values whose notes say 'dev placeholder' exist only to exercise code paths and tests; no handling conclusion may rest on them.",
+    "status_values": [
+      "VERIFIED",
+      "PUBLISHED-INCOMPLETE",
+      "ESTIMATED",
+      "ASSUMED",
+      "UNKNOWN"
+    ],
+    "units": "Published units kept where they are in the PHYSICS_MODEL.md C1-C18 table (in, lb, lbf/in, psi, bar, hp, rpm, deg, km/h); otherwise SI. 'none' = dimensionless; 'text' = descriptive, not read by the solver; 'teeth' = gear tooth counts. The loader must accept m^3, m^2, N*m, kg*m^2, N*m/rad, N*m*s/rad, N*m*s^2/rad^2, rad, rad/s, 1/rad, 1/rad^2, s, m/s, N/m, Pa, m, kg, N, none, text, teeth, table[rpm, N*m] (list of [rpm, torque] knots) and table[m/s, N] (damper velocity, force).",
+    "unknown_rule": "value null + status UNKNOWN; the simulation must not run on an UNKNOWN value (ADR-018).",
+    "gap_ids": "'gap' = G-number in VEHICLE_SPECIFICATION.md section 10 and docs/UNKNOWN_PARAMETERS.md"
+  },
+  "parameters": {
+    "engine": {
+      "limiter_hysteresis": {
+        "value": 50,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rotating_inertia": {
+        "value": 0.15,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published."
+      },
+      "closed_throttle_c0": {
+        "value": 15,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "closed_throttle_c1": {
+        "value": 0.03,
+        "unit": "N*m*s/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "closed_throttle_c2": {
+        "value": 0,
+        "unit": "N*m*s^2/rad^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "throttle_map": {
+        "value": "linear pedal -> throttle fraction",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "throttle_time_constant": {
+        "value": 0.05,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "idle_speed": {
+        "value": 850,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "stall_speed": {
+        "value": 280.0,
+        "unit": "rpm",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "A third of the idle speed, as the MX-5."
+      },
+      "layout": {
+        "value": "SR20DET 2.0 litre turbo inline 4",
+        "unit": "text",
+        "status": "VERIFIED",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_power_road": {
+        "value": 246.6,
+        "unit": "hp",
+        "status": "VERIFIED",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_power_rpm_road": {
+        "value": 6400,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_torque_road": {
+        "value": 274.6,
+        "unit": "N*m",
+        "status": "VERIFIED",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "high",
+        "notes": ""
+      },
+      "peak_torque_rpm_road": {
+        "value": 4800,
+        "unit": "rpm",
+        "status": "VERIFIED",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "high",
+        "notes": ""
+      },
+      "rev_limit": {
+        "value": 7300,
+        "unit": "rpm",
+        "status": "ESTIMATED",
+        "ref": "RR-304",
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published in the source read."
+      },
+      "wot_torque_curve_4000_7500": {
+        "value": [
+          [4000, 270],
+          [4800, 274.6],
+          [5600, 274.5],
+          [6400, 274.4],
+          [6900, 248],
+          [7500, 210]
+        ],
+        "unit": "table[rpm, N*m]",
+        "status": "ESTIMATED",
+        "ref": "RR-304",
+        "url": null,
+        "confidence": "low",
+        "notes": "Goes through the published peaks; the shape between and below them is ours. The key name comes from the MX-5."
+      },
+      "wot_torque_curve_below_4000": {
+        "value": [
+          [850, 125],
+          [1500, 160],
+          [2000, 195],
+          [2500, 230],
+          [3000, 252],
+          [3500, 264]
+        ],
+        "unit": "table[rpm, N*m]",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Goes through the published peaks; the shape between and below them is ours. The key name comes from the MX-5."
+      },
+      "idle_throttle_max": {
+        "value": 0.35,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "How far the idle control may open the throttle. With the MX-5's 0.15 the Mini's engine died away at idle."
+      }
+    },
+    "transmission": {
+      "efficiency_per_gear_mesh": {
+        "value": 0.98,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "efficiency_hypoid": {
+        "value": 0.96,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "driveline_inertias": {
+        "value": 0,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "blip_band": {
+        "value": 10,
+        "unit": "rad/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "clutch_engagement_curve": {
+        "value": "linear",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "shift_time_up": {
+        "value": 0.32,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "By kind of gearbox: road 0.32 to 0.40 s, dog box 0.18 s, paddles about 0.05 s."
+      },
+      "shift_time_down": {
+        "value": 0.32,
+        "unit": "s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "By kind of gearbox: road 0.32 to 0.40 s, dog box 0.18 s, paddles about 0.05 s."
+      },
+      "driven_axles": {
+        "value": 0,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "high",
+        "notes": "0 rear, 1 front, 2 all four (ADR-150)."
+      },
+      "ring_and_pinion": {
+        "value": 3.692,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "high",
+        "notes": ""
+      },
+      "gear_ratios_1st_to_6th": {
+        "value": [3.626, 2.2, 1.541, 1.213, 1.0, 0.767],
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "high",
+        "notes": ""
+      },
+      "reverse_gear_ratio": {
+        "value": 3.437,
+        "unit": "none",
+        "status": "VERIFIED",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "high",
+        "notes": ""
+      },
+      "lsd_preload": {
+        "value": 60,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The real car has a helical differential; a mild plate one stands in."
+      },
+      "lsd_locking_coefficient_accel": {
+        "value": 0.3,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The real car has a helical differential; a mild plate one stands in."
+      },
+      "lsd_locking_coefficient_decel": {
+        "value": 0.3,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The real car has a helical differential; a mild plate one stands in."
+      },
+      "clutch_torque_capacity": {
+        "value": 412,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1.5 x peak engine torque, the rule used for the other cars."
+      }
+    },
+    "dimensions_mass": {
+      "cg_lateral_offset": {
+        "value": 0,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "inertia_product_Ixz": {
+        "value": 0,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "anti_dive_anti_squat": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheelbase_max": {
+        "value": 2.525,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-324",
+        "url": "https://www.nissan-global.com/EN/HERITAGE/silvia_ks_s14.html",
+        "confidence": "medium",
+        "notes": "Published 2.525 m, one source."
+      },
+      "track_front_max": {
+        "value": 1.48,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-324",
+        "url": "https://www.nissan-global.com/EN/HERITAGE/silvia_ks_s14.html",
+        "confidence": "medium",
+        "notes": "Published 1.480 m, one source."
+      },
+      "track_rear_max": {
+        "value": 1.47,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-324",
+        "url": "https://www.nissan-global.com/EN/HERITAGE/silvia_ks_s14.html",
+        "confidence": "medium",
+        "notes": "Published 1.470 m, one source."
+      },
+      "length_max": {
+        "value": 4.445,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "width_max_outer_rim": {
+        "value": 1.695,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "height_road": {
+        "value": 1.295,
+        "unit": "m",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-324",
+        "url": "https://www.nissan-global.com/EN/HERITAGE/silvia_ks_s14.html",
+        "confidence": "medium",
+        "notes": "Published 1.295 m, one source."
+      },
+      "curb_weight_road": {
+        "value": 1240,
+        "unit": "kg",
+        "status": "VERIFIED",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "high",
+        "notes": ""
+      },
+      "sim_total_mass": {
+        "value": 1317.1,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1240 kg car + 77.1 kg driver, the same driver as in the other cars."
+      },
+      "front_weight_fraction_road": {
+        "value": 0.555,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-304",
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "front_weight_fraction_cup": {
+        "value": 0.5489,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-304",
+        "url": null,
+        "confidence": "low",
+        "notes": "With the driver. The key name comes from the Cup car."
+      },
+      "fuel_capacity_road": {
+        "value": 0.065,
+        "unit": "m^3",
+        "status": "VERIFIED",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "high",
+        "notes": ""
+      },
+      "cg_height": {
+        "value": 0.475,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published; by the car's height and kind."
+      },
+      "unsprung_mass_front": {
+        "value": 38,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not weighed: by the size of the wheel, the brake and the axle.",
+        "range": [30.0, 46.0]
+      },
+      "unsprung_mass_rear": {
+        "value": 38,
+        "unit": "kg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not weighed: by the size of the wheel, the brake and the axle.",
+        "range": [30.0, 46.0]
+      },
+      "inertia_roll_Ixx": {
+        "value": 453,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The MX-5's, scaled with mass and track."
+      },
+      "inertia_pitch_Iyy": {
+        "value": 2030,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "A little under yaw."
+      },
+      "inertia_yaw_Izz": {
+        "value": 2183,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1.05 x m a b, by how far the heavy parts sit from the middle."
+      }
+    },
+    "suspension": {
+      "hard_points": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "wheel_travel_and_bump_stop_gap": {
+        "value": null,
+        "unit": "m",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "bump_stop_rate_factor": {
+        "value": 10,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "bump_stops": {
+        "value": "linear (n = 1), rate 10 x wheel rate; gap UNKNOWN",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "spring_rate_front": {
+        "value": 34290.0,
+        "unit": "N/m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. At the wheel (motion ratio 1), from an assumed ride frequency of 1.55 Hz on the springs alone; the tyres add their own give."
+      },
+      "motion_ratio_front": {
+        "value": 1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The spring rate is given at the wheel."
+      },
+      "damping_ratio_bump_front": {
+        "value": 0.32,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "damping_ratio_rebound_front": {
+        "value": 0.45,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "spring_rate_rear": {
+        "value": 33890.0,
+        "unit": "N/m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. At the wheel (motion ratio 1), from an assumed ride frequency of 1.7 Hz on the springs alone; the tyres add their own give."
+      },
+      "motion_ratio_rear": {
+        "value": 1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "The spring rate is given at the wheel."
+      },
+      "damping_ratio_bump_rear": {
+        "value": 0.32,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "damping_ratio_rebound_rear": {
+        "value": 0.45,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "arb_front_stiffness": {
+        "value": 26870.0,
+        "unit": "N*m/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. For about 3.3 deg of roll at 1 g with 60% of it held at the front."
+      },
+      "arb_rear_stiffness": {
+        "value": 6490.0,
+        "unit": "N*m/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. For about 3.3 deg of roll at 1 g with 60% of it held at the front."
+      },
+      "bump_stop_gap_from_static": {
+        "value": 0.055,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      }
+    },
+    "steering": {
+      "ackermann_fraction": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "steering_ratio": {
+        "value": 15.0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published in the sources read."
+      },
+      "mean_road_wheel_lock": {
+        "value": 33,
+        "unit": "deg",
+        "status": "ESTIMATED",
+        "ref": "RR-304",
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "steering_wheel_lock_each_side": {
+        "value": 495.0,
+        "unit": "deg",
+        "status": "ESTIMATED",
+        "ref": "RR-304",
+        "url": null,
+        "confidence": "low",
+        "notes": "Lock x ratio."
+      },
+      "caster_angle": {
+        "value": 5,
+        "unit": "deg",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "mechanical_trail": {
+        "value": 0.0276,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-304",
+        "url": null,
+        "confidence": "low",
+        "notes": "Radius x tan(caster)."
+      },
+      "scrub_radius": {
+        "value": 0.015,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      }
+    },
+    "tyre": {
+      "mu_load_sensitivity_x": {
+        "value": -0.09842519685039368,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "mu_load_sensitivity_y": {
+        "value": -0.09842519685039368,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_stiffness_x_normalised": {
+        "value": 20,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "cornering_stiffness_y_normalised": {
+        "value": 20.29090909090909,
+        "unit": "1/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "load_at_max_cornering_stiffness_factor": {
+        "value": 2.0290909090909093,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_stiffness_x_load_factor": {
+        "value": 0,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_ratio_at_peak": {
+        "value": 0.1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "slip_angle_at_peak": {
+        "value": 0.12,
+        "unit": "rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Production tyres peak at 6 to 10 deg (RR-180, RR-183): tall old sidewalls late, low-profile ones early (ADR-250)."
+      },
+      "sliding_ratio_x": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "sliding_ratio_y": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "camber_mu_loss": {
+        "value": 0,
+        "unit": "1/rad^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "camber_stiffness": {
+        "value": 0,
+        "unit": "1/rad",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "relaxation_length_long": {
+        "value": 0.3,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "relaxation_length_lat": {
+        "value": 0.3,
+        "unit": "m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "low_speed_blend_speed": {
+        "value": 3,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "low_speed_damping_ratio": {
+        "value": 0.5,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "carcass_damping_ratio_long": {
+        "value": 0.5,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rolling_resistance_smoothing_speed": {
+        "value": 0.1,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "rolling_resistance_coeff": {
+        "value": 0.012,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "vertical_stiffness_pressure_gain": {
+        "value": 0.75,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-343, RR-341",
+        "url": "https://saemobilus.sae.org/papers/experimental-evaluation-tyre-vertical-dynamic-stiffness-damping-ride-model-applications-using-flat-trac-2026-26-0607",
+        "confidence": "medium",
+        "notes": "Model setting, as the MX-5: relative change of the vertical stiffness per relative change of gauge pressure, about the tyre's standard warm pressure.",
+        "range": [0.6, 0.9]
+      },
+      "wheel_mass": {
+        "value": null,
+        "unit": "kg",
+        "status": "UNKNOWN",
+        "ref": null,
+        "url": null,
+        "confidence": "none",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "load_nominal": {
+        "value": 2750,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Project reference load (ADR-037)."
+      },
+      "load_max": {
+        "value": 6030,
+        "unit": "N",
+        "status": "ESTIMATED",
+        "ref": "RR-304",
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "load_clamp_model": {
+        "value": 9045,
+        "unit": "N",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "1.5 x rated load."
+      },
+      "radius_unloaded": {
+        "value": 0.316,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-324",
+        "url": "https://www.nissan-global.com/EN/HERITAGE/silvia_ks_s14.html",
+        "confidence": "low",
+        "notes": "From the size."
+      },
+      "radius_effective_rolling": {
+        "value": 0.311,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-324",
+        "url": "https://www.nissan-global.com/EN/HERITAGE/silvia_ks_s14.html",
+        "confidence": "low",
+        "notes": "5 mm less."
+      },
+      "width": {
+        "value": 0.205,
+        "unit": "m",
+        "status": "ESTIMATED",
+        "ref": "RR-324",
+        "url": "https://www.nissan-global.com/EN/HERITAGE/silvia_ks_s14.html",
+        "confidence": "low",
+        "notes": "From the size."
+      },
+      "contact_pressure": {
+        "value": 180000,
+        "unit": "Pa",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "mu_y_peak_nominal": {
+        "value": 1.11,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-304",
+        "url": null,
+        "confidence": "low",
+        "notes": "Grip class only, not this tyre's data."
+      },
+      "mu_x_peak_nominal": {
+        "value": 1.1907,
+        "unit": "none",
+        "status": "ESTIMATED",
+        "ref": "RR-304",
+        "url": null,
+        "confidence": "low",
+        "notes": "As sideways grip x 1.07, the project's proportion."
+      },
+      "wheel_spin_inertia": {
+        "value": 0.95,
+        "unit": "kg*m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": ""
+      },
+      "vertical_stiffness": {
+        "value": 230000.0,
+        "unit": "N/m",
+        "status": "ESTIMATED",
+        "ref": "RR-341",
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. A formula for radial tyres (RR-341) with this size at 220 kPa.",
+        "range": [170000.0, 290000.0]
+      },
+      "vertical_damping": {
+        "value": 210.0,
+        "unit": "N*s/m",
+        "status": "ASSUMED",
+        "ref": "RR-342, RR-345",
+        "url": null,
+        "confidence": "low",
+        "notes": "The same share of critical damping as the MX-5's rolling tyre, 3.5 %.",
+        "range": [50.0, 520.0]
+      }
+    },
+    "brakes": {
+      "ebd_cutout_speed": {
+        "value": 2.0,
+        "unit": "m/s",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_target_slip_fraction": {
+        "value": 0.8,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_target_slip_max": {
+        "value": 0.3,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "abs_enabled": {
+        "value": 1,
+        "unit": "none",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-304",
+        "url": "https://www.goo-net-exchange.com/catalog/NISSAN__SILVIA/1501995/",
+        "confidence": "medium",
+        "notes": ""
+      },
+      "ebd_enabled": {
+        "value": 1,
+        "unit": "none",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Goes with ABS."
+      },
+      "brake_torque_max_front_per_wheel": {
+        "value": 2350.0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. A quarter above what locks the front wheels on dry tarmac."
+      },
+      "brake_torque_hardware_rear_per_wheel": {
+        "value": 1010.0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Not published. Set so that the front wheels lock first."
+      },
+      "handbrake_torque_max_per_wheel": {
+        "value": 0,
+        "unit": "N*m",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "As the MX-5: the lever holds the parked car."
+      }
+    },
+    "aero": {
+      "environment_default": {
+        "value": "ISA sea level (ISO 2533), dry air, no wind",
+        "unit": "text",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "Model setting or placeholder, not data for this car: same value as the MX-5 road base."
+      },
+      "drag_area_CdA": {
+        "value": 0.65,
+        "unit": "m^2",
+        "status": "ESTIMATED",
+        "ref": "RR-304",
+        "url": null,
+        "confidence": "low",
+        "notes": "Low coupe; no figure read."
+      },
+      "lift_area_ClA_front": {
+        "value": 0,
+        "unit": "m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "None assumed: no figure found. Positive presses down."
+      },
+      "lift_area_ClA_rear": {
+        "value": 0,
+        "unit": "m^2",
+        "status": "ASSUMED",
+        "ref": null,
+        "url": null,
+        "confidence": "low",
+        "notes": "None assumed: no figure found. Positive presses down."
+      }
+    },
+    "tyres_wheels": {
+      "tyre_dry": {
+        "value": "205/55 R16 89V",
+        "unit": "text",
+        "status": "PUBLISHED-INCOMPLETE",
+        "ref": "RR-324",
+        "url": "https://www.nissan-global.com/EN/HERITAGE/silvia_ks_s14.html",
+        "confidence": "medium",
+        "notes": "Size only; the grip is the Silvia S15's."
+      }
+    }
+  }
+}

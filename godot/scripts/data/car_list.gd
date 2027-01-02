@@ -39,7 +39,8 @@ static func borrowed(model: Dictionary) -> String:
 	var from := of_base(String(model.get("physics_from", "")))
 	if from.is_empty():
 		return ""
-	return "Drives like the %s for now." % String(from.model.get("generation", from.model.title))
+	var g := String(from.model.get("generation", ""))
+	return "Drives like the %s for now." % (String(from.model.title).to_lower() if g != "" and g == String(model.get("generation", "")) else String(from.model.title).get_slice(",", 0) if g == "" else g.get_slice(" ", 0))
 
 
 ## The builds of a model that can be used, the player's own first.

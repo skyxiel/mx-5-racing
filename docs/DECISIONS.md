@@ -1498,6 +1498,14 @@ Owner: "just make models for the mx-5", with no work on their physics yet.
 4. They offer the parts and settings every car shares. Parts shaped for the ND's body are not offered, nor a roll cage.
 5. They replace these databases when each gets its own sourced figures; the bodies stay.
 
+## ADR-156 Model years of the MX-5, and the Silvia S13 and S14 (2027-01-02)
+Owner: "add set years to the mx5, build out another cars set of 3d models". The Silvia is our choice; models only, as in ADR-155.
+1. **A year is a model of its own** in the car menu, under its generation: NA 1989 and 1994, NB 1998 and 2001, NC 2005, 2009 and 2013, ND 2016, 2019 and 2024. Only years in which the car changed (RR-318 to RR-322). The Silvia gets the S13, the S14 and the S14 of 1996 (RR-323 to RR-325).
+2. Each has its own base and database (`YEARS` in `tools/cars/car_data.py`), copied from the ND road car or the S15 with its own published sizes. That leaves room for its own engine and weight later. Not final, and the menu says so.
+3. **`parts_of` in `bases.json`:** a base can share the parts, settings and defaults of another one. The garage adds it wherever that one is named, so no part file lists the years.
+4. A year's shape is the earlier table with only what differs (`RangeShapes._like`). The ND keeps one body; `year` in the look picks lamps and factory wheels.
+5. **The 2016 and 2019 ND lost the strip of light in the headlamps.** Their running lights sit in the bumper; the strip came in 2024.
+
 ## ADR-343 Daytona: kart-sized grid, kerbs and surroundings (2027-01-02)
 - The owner asked for realism first, looks second.
 - A kart track carries its own grid in its json (`grid`): first box 2.5 m behind the line, 2.5 m per place, two staggered columns. Cars keep 8.1 m and 8.0 m. `RaceField.FirstM` and `GapM` are now settable.

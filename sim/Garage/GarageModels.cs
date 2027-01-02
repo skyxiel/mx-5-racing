@@ -120,11 +120,11 @@ public sealed record GarageCategory(string Id, string Title, string Kind, int La
     public GarageOption? DefaultFor(string baseId) => Options.FirstOrDefault(o => o.IsDefaultOn(baseId));
 }
 
-/// <summary>A base file the garage builds on (config/garage/bases.json).</summary>
+/// <summary>A base file the garage builds on (config/garage/bases.json). PartsOf: the base whose parts, settings and defaults this one shares (ADR-156).</summary>
 public sealed record GarageBase(
     string Id, string Title, string DatabasePath, string? TestValuesPath, IReadOnlyList<GarageMode> Modes,
     string? MinimumMassKey, IReadOnlyList<GarageMode> MinimumMassModes, string? MinimumMassRule,
-    string SchemaVersion, string DefinitionVersion);
+    string SchemaVersion, string DefinitionVersion, string? PartsOf = null);
 
 /// <summary>A named preset (config/garage/presets).</summary>
 public sealed record GaragePreset(string Id, string Title, GarageSelection Selection, string? Notes);

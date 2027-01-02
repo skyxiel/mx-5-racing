@@ -45,7 +45,7 @@ const REAR := AABB(Vector3(-1, 0, 1.45), Vector3(2, 1.5, 0.7))
 
 static var _outlines := {}                   ## z in half millimetres -> half outline
 static var _ends := {}                       ## (x, y, front) -> z on the nose or tail
-static var _made: CarMeshKit                 ## the finished body, shared by every car
+static var _made := {}                       ## new lamps (2024) or not -> the finished body, shared by every car
 
 
 # --------------------------------------------------------------------- shape --
@@ -171,19 +171,20 @@ static func end_z(x: float, y: float, front: bool) -> float:
 # ---------------------------------------------------------------------- mesh --
 
 ## The whole body as a kit with these materials. Built once, then shared.
-static func kit(mats: Dictionary) -> CarMeshKit:
-	if _made == null:
-		_made = CarMeshKit.new()
-		_build(_made)
-	return _made.share(mats)
+## new_lamps: the lamps of 2024 (RR-322): running lights in the headlamps instead of the bumper, and bars of light at the back.
+static func kit(mats: Dictionary, new_lamps := false) -> CarMeshKit:
+	if not _made.has(new_lamps):
+		_made[new_lamps] = CarMeshKit.new()
+		_build(_made[new_lamps], new_lamps)
+	return _made[new_lamps].share(mats)
 
 
-static func _build(k: CarMeshKit) -> void:
+static func _build(k: CarMeshKit, new_lamps: bool) -> void:
 	_skin(k)
 	_tub(k)
 	_arches(k)
-	_nose(k)
-	_tail(k)
+	_nose(k, new_lamps)
+	_tail(k, new_lamps)
 	_shut_lines(k)
 
 
@@ -329,7 +330,7 @@ static func _across(points: Array, off: float, front: bool, n := 12) -> PackedVe
 	return path
 
 
-static func _nose(k: CarMeshKit) -> void:
+static func _nose(k: CarMeshKit, new_lamps: bool) -> void:
 	_pocket(k, _poly(GRILLE), 0.070, true, &"black")
 	for i in 5:
 		var y := 0.222 + i * 0.034
@@ -343,12 +344,15 @@ static func _nose(k: CarMeshKit) -> void:
 			var r: float = l[2]
 			k.lathe(&"lip", PackedVector2Array([Vector2(r, -0.018), Vector2(r, 0.004), Vector2(r * 0.86, 0.006), Vector2(r * 0.80, -0.002)]), 20, at)
 			k.lathe(&"lamp", PackedVector2Array([Vector2(r * 0.82, -0.002), Vector2(r * 0.55, 0.007), Vector2(0.0, 0.010)]), 20, at)
-		k.tube(&"drl", _across([Vector2(0.448 * sgn, 0.509), Vector2(0.52 * sgn, 0.4965), Vector2(0.615 * sgn, 0.4985), Vector2(0.700 * sgn, 0.516), Vector2(0.743 * sgn, 0.545)], -0.012, true, 4), 0.0045, 6)
+		if new_lamps:
+			k.tube(&"drl", _across([Vector2(0.448 * sgn, 0.509), Vector2(0.52 * sgn, 0.4965), Vector2(0.615 * sgn, 0.4985), Vector2(0.700 * sgn, 0.516), Vector2(0.743 * sgn, 0.545)], -0.012, true, 4), 0.0060, 6)
 		_pocket(k, _poly(INTAKE, sgn), 0.035, true, &"black")
-		k.tube(&"drl", _across([Vector2(0.690 * sgn, 0.300), Vector2(0.703 * sgn, 0.372)], -0.014, true, 4), 0.0055, 6)
+		for i in 0 if new_lamps else 4:                                                    # a row of small lights in the bumper
+			var p := Vector2(0.680, 0.290).lerp(Vector2(0.702, 0.368), i / 3.0)
+			k.cylinder(&"drl", 0.0085, 0.008, 12, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(p.x * sgn, p.y, end_z(p.x, p.y, true) + 0.012)))
 
 
-static func _tail(k: CarMeshKit) -> void:
+static func _tail(k: CarMeshKit, new_lamps: bool) -> void:
 	k.cut(&"body", 2, _poly(VALANCE), REAR, &"satin")
 	for sgn: float in [-1.0, 1.0]:
 		# A round lamp with a pointed wing towards the middle, as one opening.
@@ -367,10 +371,11 @@ static func _tail(k: CarMeshKit) -> void:
 		for i in 25:
 			var p := TAIL_ROUND + Vector2.from_angle(TAU * i / 24.0) * 0.042
 			ring.append(Vector3(p.x * sgn, p.y, end_z(p.x, p.y, false) - 0.016))
-		k.tube(&"tail", ring, 0.0075, 8)
+		k.tube(&"tail", ring, 0.0105 if new_lamps else 0.0075, 8)
 		var c := end_z(TAIL_ROUND.x, TAIL_ROUND.y, false)
 		k.cylinder(&"tail", 0.017, 0.012, 16, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(TAIL_ROUND.x * sgn, TAIL_ROUND.y, c - 0.022)))
-		k.tube(&"tail", _across([Vector2(0.415 * sgn, 0.680), Vector2(0.540 * sgn, 0.671)], -0.016, false, 6), 0.0065, 6)
+		for y: float in [0.681, 0.666] if new_lamps else [0.680]:
+			k.tube(&"tail", _across([Vector2((0.415 if y > 0.67 else 0.455) * sgn, y), Vector2(0.540 * sgn, y - (0.004 if new_lamps else 0.009))], -0.016, false, 6), 0.0050 if new_lamps else 0.0065, 6)
 		# Reflectors in the bumper.
 		k.tube(&"tail_dim", _across([Vector2(0.555 * sgn, 0.300), Vector2(0.640 * sgn, 0.318)], 0.002, false, 4), 0.008, 6)
 

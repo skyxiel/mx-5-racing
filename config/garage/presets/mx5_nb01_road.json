@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "mx5_nb01_road",
+  "name": "MX-5 NB 2001, standard",
+  "base": "mx5_nb01",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "The NB with slimmer headlamps, a new nose and 16-inch wheels. Not final: it drives on the ND road car's numbers for now."
+}

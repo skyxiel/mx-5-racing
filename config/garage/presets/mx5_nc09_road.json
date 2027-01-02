@@ -1,0 +1,11 @@
+{
+  "schema": "mx5-build/1",
+  "preset": true,
+  "build_id": "mx5_nc09_road",
+  "name": "MX-5 NC 2009, standard",
+  "base": "mx5_nc09",
+  "class": "open",
+  "components": {},
+  "setup": {},
+  "notes": "The NC with a wider mouth and new lamps. Not final: it drives on the ND road car's numbers for now."
+}

@@ -7,7 +7,8 @@ extends MenuScreen
 const REASONS := {"reset": "reset", "missed_sector": "missed sector", "off_track": "off track", "cut": "cut part of the stage", "pits": "went through the pits"}
 
 const CARS := [["", "All cars"], ["cup", "Cup race car"], ["road", "Road car"], ["seven", "Caterham Seven"], ["mini", "Mini Cooper S"], ["gti", "Peugeot 205 GTI"], ["escort", "Ford Escort RS1800"], ["evo", "Lancer Evolution VI"], ["s15", "Nissan Silvia S15"],
-	["mustang", "Ford Mustang GT"], ["gt3", "Porsche 911 GT3 Cup"], ["single", "Hill climb single-seater"], ["sr5", "Sodi SR5 hire kart"], ["dmax", "DMAX race kart"], ["mx5_na", "Mazda MX-5 NA"], ["mx5_nb", "Mazda MX-5 NB"], ["mx5_nc", "Mazda MX-5 NC"]]
+	["mustang", "Ford Mustang GT"], ["gt3", "Porsche 911 GT3 Cup"], ["single", "Hill climb single-seater"], ["sr5", "Sodi SR5 hire kart"], ["dmax", "DMAX race kart"], ["mx5_na", "Mazda MX-5 NA"], ["mx5_nb", "Mazda MX-5 NB"], ["mx5_nc", "Mazda MX-5 NC"], ["mx5_na94", "Mazda MX-5 NA 1994"], ["mx5_nb01", "Mazda MX-5 NB 2001"], ["mx5_nc09", "Mazda MX-5 NC 2009"], ["mx5_nc13", "Mazda MX-5 NC 2013"],
+	["s13", "Nissan Silvia S13"], ["s14", "Nissan Silvia S14"], ["s14k", "Nissan Silvia S14 1996"]]
 
 var _path := TimeTrial.DEFAULT_PATH
 var _course := ""

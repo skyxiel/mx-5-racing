@@ -409,11 +409,11 @@ func apply_sound() -> void:
 	sound.SetVolumes(float(s.get_value("sound", "engine")), float(s.get_value("sound", "tyres")), float(s.get_value("sound", "wind")))
 	var l: Dictionary = Game.car_look()
 	var parts: Dictionary = l.get("parts", {})
-	sound.Turbo = String(parts.get("engine", "")).contains("turbo") or Mx5Car.car_key(l) in ["evo", "s15"]
+	sound.Turbo = String(parts.get("engine", "")).contains("turbo") or Mx5Car.car_key(l) in ["evo", "s13", "s14", "s14k", "s15"]
 	sound.StraightCut = String(parts.get("gearbox", "")).contains("sadev") or ["sequential", "dog"].any(func(w: String) -> bool: return String(parts.get("gearbox", "")).contains(w)) or Mx5Car.car_key(l) in ["gt3", "escort", "single"]
 	sound.Rain = weather.rain if weather != null else 0.0
 	sound.Wet = weather.wetness if weather != null else 0.0
-	sound.OpenCar = Mx5Car.car_key(l) in ["seven", "single", "sr5", "dmax", "mx5_na", "mx5_nb", "mx5_nc"]
+	sound.OpenCar = Mx5Car.car_key(l) in ["seven", "single", "sr5", "dmax"] or Mx5Car.car_key(l).begins_with("mx5_")
 	sound.OpenExhaust = open_exhaust(l)
 	sound.Engine = engine_kind(l)
 	sound.KerbLeft = track_builder.kerb_left

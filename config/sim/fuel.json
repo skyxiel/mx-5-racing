@@ -20,6 +20,13 @@
     "mx5_na": { "value": 45.0, "status": "ASSUMED", "notes": "The ND's tank, until the car has its own physics (ADR-155)." },
     "mx5_nb": { "value": 45.0, "status": "ASSUMED", "notes": "The ND's tank, until the car has its own physics (ADR-155)." },
     "mx5_nc": { "value": 45.0, "status": "ASSUMED", "notes": "The ND's tank, until the car has its own physics (ADR-155)." },
+    "s13": { "value": 65.0, "status": "ASSUMED", "notes": "The S15's tank, until the car has its own physics (ADR-156)." },
+    "s14": { "value": 65.0, "status": "ASSUMED", "notes": "The S15's tank, until the car has its own physics (ADR-156)." },
+    "s14k": { "value": 65.0, "status": "ASSUMED", "notes": "The S15's tank, until the car has its own physics (ADR-156)." },
+    "mx5_na94": { "value": 45.0, "status": "ASSUMED", "notes": "The ND's tank, until the car has its own physics (ADR-155)." },
+    "mx5_nb01": { "value": 45.0, "status": "ASSUMED", "notes": "The ND's tank, until the car has its own physics (ADR-155)." },
+    "mx5_nc09": { "value": 45.0, "status": "ASSUMED", "notes": "The ND's tank, until the car has its own physics (ADR-155)." },
+    "mx5_nc13": { "value": 45.0, "status": "ASSUMED", "notes": "The ND's tank, until the car has its own physics (ADR-155)." },
     "road": { "value": 45.0, "status": "VERIFIED", "ref": "RR-005", "notes": "11.89 US gal" },
     "seven": { "value": 36.0, "status": "PUBLISHED-INCOMPLETE", "notes": "36 L, Caterham handbook, as in config/garage/setup/seven_fuel.json" }
   }
